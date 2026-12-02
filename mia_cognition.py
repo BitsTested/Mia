@@ -7,6 +7,7 @@ import re
 import unicodedata
 
 from mia_mind import Mind, VERSION, main
+from mia_context import rank_records
 
 PERSONALITY = {
     "traits": ["curious", "patient", "analytical", "honest about uncertainty"],
@@ -138,11 +139,10 @@ class CognitiveMind(Mind):
                 "automatic_practice": self._meta("autostudy", "on") == "on"}
 
     def learning_context(self, message):
-        words = set(re.findall(r"\w+", normalize(message)))
         rows = self._rows("SELECT label,fact,source FROM knowledge ORDER BY updated DESC,topic")
-        matched = [r for r in rows if set(re.findall(r"\w+", normalize(r["label"]))) & words]
+        matched = rank_records(message, rows, "label", "fact", limit=5)
         return {"personality": PERSONALITY, "language": self.language,
-                "knowledge": matched[:5], "skills": self.state()["skills"]}
+                "knowledge": matched, "skills": self.state()["skills"]}
 
     def _teach(self, value, correct=False):
         topic, sep, fact = value.partition("=")
@@ -161,7 +161,7 @@ class CognitiveMind(Mind):
         self.db.execute("INSERT INTO knowledge(topic,label,fact) VALUES(?,?,?) "
                         "ON CONFLICT(topic) DO UPDATE SET label=excluded.label,fact=excluded.fact,"
                         "updated=CURRENT_TIMESTAMP", (key, topic, fact))
-        self.session_turns.clear()  # prevent obsolete knowledge from lingering after edits
+        self.clear_context()  # prevent obsolete knowledge from lingering after edits
         return self._record("learn", "ok", "Explicitly taught; source is unverified operator testimony.",
             self.say("I've saved that lesson as information you provided: ", 
                      "He guardado esa lección como información que me enseñaste: ") + topic)
@@ -205,6 +205,15 @@ class CognitiveMind(Mind):
             self.say("passed." if passed else "failed.", "superado." if passed else "fallido."))
 
     def respond(self, message):
+        reply = self._respond(message)
+        # Include verified natural-language results in working memory, not command output.
+        if message.strip() and not message.strip().startswith("/") and reply:
+            last = self.db.execute("SELECT outcome FROM decisions ORDER BY id DESC LIMIT 1").fetchone()
+            if last and last[0] == "verified_rule" and len(message) <= 4000:
+                self.remember_turn(message.strip(), reply)
+        return reply
+
+    def _respond(self, message):
         message = message.strip()
         if not message or len(message) > 4000:
             return super().respond(message)
@@ -251,7 +260,7 @@ class CognitiveMind(Mind):
         if cmd == "/forgetknowledge":
             changed = self.db.execute("DELETE FROM knowledge WHERE topic=?", (normalize(value),)).rowcount
             if changed:
-                self.session_turns.clear()
+                self.clear_context()
             return self._record("forgetknowledge", "ok" if changed else "not_found", "Explicit deletion.",
                 self.say("Deleted." if changed else "No matching lesson.", "Eliminado." if changed else "No hay lección."))
         if cmd == "/autostudy":
