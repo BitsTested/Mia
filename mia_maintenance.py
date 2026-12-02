@@ -152,14 +152,57 @@ def rollback_update(install_dir):
     with mia_update.update_lock(root) as control:
         return mia_update.rollback(root, control)
 
+
+def create_shortcuts():
+    """Create standard Windows desktop shortcuts, never overwrite existing shortcuts."""
+    import os
+    import base64
+    import subprocess
+    if sys.platform != "win32":
+        raise ValueError("Desktop shortcut setup is for Windows only.")
+    root = Path(__file__).resolve().parent
+    voice = BASE / "voice-venv" / "Scripts" / "python.exe"
+    python = voice if voice.is_file() else Path(sys.executable)
+    # Use the hardware-tested entry point, rather than rerunning first-install setup.
+    payload = {"root":str(root), "python":str(python),
+               "open_args":'"' + str(root / "mia_cognition.py") + '" --intelligent',
+               "update_args":'"' + str(root / "mia_maintenance.py") + '" update'}
+    script = r"""
+$ErrorActionPreference = 'Stop'
+$p = [Console]::In.ReadToEnd() | ConvertFrom-Json
+$desktop = [Environment]::GetFolderPath('DesktopDirectory')
+if (-not $desktop -or -not (Test-Path -LiteralPath $desktop -PathType Container)) { throw 'Desktop folder unavailable' }
+$shell = New-Object -ComObject WScript.Shell
+foreach ($item in @(@{name='Open MIA.lnk';args=$p.open_args}, @{name='Update MIA.lnk';args=$p.update_args})) {
+    $file = Join-Path $desktop $item.name
+    if (Test-Path -LiteralPath $file) { Write-Output "Already exists: $file"; continue }
+    $link = $shell.CreateShortcut($file)
+    $link.TargetPath = [string]$p.python
+    $link.Arguments = [string]$item.args
+    $link.WorkingDirectory = [string]$p.root
+    $link.Description = 'Project MIA'
+    $link.Save()
+    Write-Output "Created: $file"
+}
+"""
+    encoded = base64.b64encode(script.encode("utf-16le")).decode("ascii")
+    exe = Path(os.environ.get("SystemRoot",r"C:\Windows")) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    result = subprocess.run([str(exe),"-NoProfile","-NonInteractive","-EncodedCommand",encoded],
+        input=json.dumps(payload,ensure_ascii=True),text=True,timeout=30,check=False)
+    if result.returncode:
+        raise RuntimeError("Windows shortcut creation did not complete.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="MIA backup and in-place source updater")
-    parser.add_argument("action", choices=["backup", "update", "rollback", "recover"])
+    parser.add_argument("action", choices=["backup", "update", "rollback", "recover", "shortcuts"])
     args = parser.parse_args()
     try:
         if args.action == "backup":
             result = backup_database()
             print(f"Verified local memory backup: {result}" if result else "No memory database yet. Start MIA first.")
+        elif args.action == "shortcuts":
+            create_shortcuts()
         elif args.action == "recover":
             root = Path(__file__).resolve().parent
             with mia_update.update_lock(root) as control:
