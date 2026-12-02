@@ -18,6 +18,16 @@ jobs:
       - name: Install virtual display and Tk
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-tk xvfb xauth
+          sudo apt-get install -y python3-tk xvfb xauth imagemagick
       - name: Exercise native window
+        env:
+          MIA_TEST_SCREENSHOTS: screenshots
         run: xvfb-run -a /usr/bin/python3 evaluate_desktop.py
+      - name: Save actual test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mia-desktop-test-screenshots
+          path: screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14
