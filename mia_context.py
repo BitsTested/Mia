@@ -19,6 +19,7 @@ ALIASES = {}
 for group in (
     "color colour colores", "red rojo roja", "blue azul", "green verde", "purple morado morada violeta",
     "name nombre", "goal goals meta metas objetivo objetivos", "project projects proyecto proyectos",
+    "creator creators create created creation origin origins developer developers developed programmer programmers programmed creador creadores creadora creadoras creado creada creacion origen origenes desarrollador desarrolladores programador programadores programado programada",
     "language languages idioma idiomas lengua lenguas", "memory memories memoria memorias recuerdo recuerdos",
     "learn learning aprender aprendizaje", "study studying estudiar estudio",
     "book books libro libros", "music musica", "dog dogs perro perros", "cat cats gato gatos",
