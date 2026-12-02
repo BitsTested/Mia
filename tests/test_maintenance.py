@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import mia_maintenance as maintenance
+import mia_update
 from mia_cognition import CognitiveMind
 
 SHA = "a" * 40
@@ -64,28 +65,95 @@ class MaintenanceTests(unittest.TestCase):
                 maintenance.backup_database(source, root / "backups")
             self.assertEqual(list((root / "backups").iterdir()), [])
 
-    def test_update_stages_without_overwriting(self):
+    def test_update_reuses_folder_and_preserves_memory(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             old = root / "Mia"
             old.mkdir()
+            (old / "mia_cognition.py").write_text("old code")
             (old / "README.md").write_text("original")
+            (old / "notes.txt").write_text("private")
             source = root / "mind.sqlite3"
             with closing(sqlite3.connect(source)) as db:
                 db.execute("CREATE TABLE lesson (value TEXT)")
                 db.execute("INSERT INTO lesson VALUES ('test')")
                 db.commit()
             original = source.read_bytes()
-            with patch.object(maintenance, "get_commit", return_value=SHA), patch.object(maintenance, "request_bytes", return_value=make_archive()) as download:
+            with patch.object(maintenance, "get_commit", return_value=SHA), patch.object(maintenance, "request_bytes", return_value=make_archive()):
                 new, backup, created = maintenance.stage_update(old, source, root / "backups")
                 self.assertTrue(created)
                 self.assertTrue(backup.is_file())
-                self.assertEqual(new.parent, old.parent)
-                self.assertEqual((new / "MIA-SOURCE-COMMIT.txt").read_text().strip(), SHA)
+                self.assertEqual(new, old)
+                self.assertEqual((old / "MIA-SOURCE-COMMIT.txt").read_text().strip(), SHA)
+                self.assertEqual((old / "README.md").read_text(), "synthetic test file")
+                self.assertEqual((old / "notes.txt").read_text(), "private")
+                self.assertEqual(source.read_bytes(), original)
+                unchanged = (old / "README.md").stat().st_mtime_ns
+                self.assertFalse(maintenance.stage_update(old, source, root / "backups")[2])
+                self.assertEqual((old / "README.md").stat().st_mtime_ns, unchanged)
+                self.assertTrue(maintenance.rollback_update(old))
                 self.assertEqual((old / "README.md").read_text(), "original")
                 self.assertEqual(source.read_bytes(), original)
-                self.assertFalse(maintenance.stage_update(old, source, root / "backups")[2])
-                self.assertEqual(download.call_count, 1)
+                self.assertFalse(maintenance.rollback_update(old))
+
+    def test_multiple_updates_keep_single_delta_and_remove_obsolete(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            app = root / "app"
+            app.mkdir()
+            (app / "mia_cognition.py").write_text("v0")
+            (app / "README.md").write_text("unchanged")
+            (app / "unmanaged.txt").write_text("keep")
+            stage = root / "stage"
+            stage.mkdir()
+            (stage / "mia_cognition.py").write_text("v1")
+            (stage / "README.md").write_text("unchanged")
+            (stage / "new.py").write_text("new")
+            original_mtime = (app / "README.md").stat().st_mtime_ns
+            with mia_update.update_lock(app) as ctl:
+                mia_update.apply(app, ctl, stage, SHA)
+                (stage / "mia_cognition.py").write_text("v2")
+                (stage / "new.py").unlink()
+                mia_update.apply(app, ctl, stage, "b"*40)
+                self.assertFalse((app / "new.py").exists())
+                self.assertEqual((app / "README.md").stat().st_mtime_ns, original_mtime)
+                self.assertEqual((app / "unmanaged.txt").read_text(), "keep")
+                self.assertTrue((ctl / "rollback").is_dir())
+                self.assertFalse((ctl / "pending").exists())
+                self.assertTrue(mia_update.rollback(app, ctl))
+                self.assertEqual((app / "mia_cognition.py").read_text(), "v1")
+                self.assertEqual((app / "new.py").read_text(), "new")
+
+    def test_failed_update_restores_changed_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            app, stage = root / "app", root / "stage"
+            app.mkdir(); stage.mkdir()
+            (app / "mia_cognition.py").write_text("original")
+            (stage / "mia_cognition.py").write_text("updated")
+            real_write = mia_update.write_atomic
+            def fail_once(path,data,scratch):
+                if path == app / mia_update.MANIFEST:
+                    raise OSError("simulated write failure")
+                return real_write(path,data,scratch)
+            with mia_update.update_lock(app) as ctl:
+                with patch.object(mia_update,"write_atomic",side_effect=fail_once):
+                    with self.assertRaises(OSError):
+                        mia_update.apply(app,ctl,stage,SHA)
+                self.assertEqual((app / "mia_cognition.py").read_text(),"original")
+                self.assertFalse((ctl / "pending").exists())
+
+    def test_unmanaged_collision_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            app, stage = root / "app", root / "stage"
+            app.mkdir(); stage.mkdir()
+            (app / "personal.txt").write_text("private")
+            (stage / "personal.txt").write_text("new")
+            with mia_update.update_lock(app) as ctl:
+                with self.assertRaises(ValueError):
+                    mia_update.apply(app,ctl,stage,SHA)
+            self.assertEqual((app / "personal.txt").read_text(),"private")
 
     def test_archive_traversal_and_private_data_rejected(self):
         for path in ("../escape.py", "C:/unsafe.py", "folder\\bad.py", "NUL.txt",
