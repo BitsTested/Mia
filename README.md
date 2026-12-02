@@ -1,91 +1,82 @@
 # Project MIA — Metacognitive Intelligent Architecture
 
-**v0.2 — Mind First**
+**v0.3 — Cognitive Learning and Reasoning**
 
-Mia is an experimental persistent digital companion. The current priority is cognitive architecture, not animation or embodiment. Functional self-modeling is not evidence of subjective consciousness.
+MIA is an experimental persistent digital companion. The project director defines the vision and tests on physical devices; ChatGPT and Codex develop, document and verify changes. Mind first, body later. Functional self-modeling does not establish subjective consciousness.
 
-## Run the mind (Python 3.10+)
+## Run on Windows or Android (Python 3.10+)
+
+If already cloned, open the Mia folder and run `git pull`. For a fresh checkout:
 
 ```sh
 git clone --branch mia/cognitive-core-v1 https://github.com/BitsTested/Mia.git
 cd Mia
-python mia_mind.py
+python mia_cognition.py
 ```
 
-The standard-library-only runtime works without a model for memory, goals, feedback and introspection. For open-ended conversation, install Ollama separately and download a compatible **local** model. With Ollama running on your machine, use the exact name of your installed model:
+The mind runs in offline mode without an AI model. It supports basic English/Spanish interaction, arithmetic, prerequisite reasoning, planning templates, teachable knowledge and persistent reflection. The previous Python runtime remains as a compatibility module; use mia_cognition.py for current development.
+
+For open-ended conversation, install Ollama separately with a local model, start Ollama and replace YOUR_INSTALLED_MODEL with its installed model name:
 
 ```sh
 ollama list
-python mia_mind.py --model YOUR_INSTALLED_MODEL
+python mia_cognition.py --model YOUR_INSTALLED_MODEL
 ```
 
-Replace YOUR_INSTALLED_MODEL with the actual local model name. The adapter connects only to loopback at 127.0.0.1:11434. Use an offline/local Ollama model and configuration if privacy is required; the app cannot verify whether the server itself forwards inference elsewhere. Model availability and quality depend on your hardware.
+The adapter uses loopback at 127.0.0.1:11434, with no external executable tools. The local model's quality, availability, and privacy configuration are separate from MIA. A real model has not yet been tested on target hardware.
 
-## Cognitive commands
-
-| Command | Function |
-| --- | --- |
-| /state | Inspect actual capabilities, counters and latest decision |
-| /reflect | Inspect ten recent decision outcomes |
-| /remember TEXT | Explicitly save a memory |
-| /memory | List saved memories with stable IDs |
-| /recall TEXT | Retrieve matching memories |
-| /forget ID | Delete one memory |
-| /goal TEXT | Create an active goal |
-| /goals | List goals |
-| /done ID | Mark a goal completed |
-| /dropgoal ID | Delete a goal |
-| /feedback TEXT | Save a behavioral preference or correction |
-| /feedbacks | List feedback |
-| /forgetfeedback ID | Remove feedback |
-| /help | Display commands |
-| /quit | Exit without losing state |
-
-### Example session
-
-```text
-You> /remember I prefer short explanations
-You> /goal Practice Spanish
-You> /feedback Ask before assuming facts
-You> /state
-You> /reflect
-You> /quit
-```
-
-Restart the runtime and use /memory and /goals to inspect persistence.
-
-## Mind architecture
-
-- SQLite: durable explicit memories, goals, feedback, and decision summaries.
-- Retrieval: ranked keyword overlap over up to 1,000 memories, maximum five matches.
-- Context assembly: identity, relevant memories, active goals and recent feedback.
-- Optional local model: generates natural-language replies, with no executable tools.
-- Reflection: records actual routing and outcome, including unavailable model failures and unverified generated answers.
-- Feedback: preferences influence later model context; this is not weight training or independent learning.
-- Control boundary: generated text cannot execute commands or write to the database. Only explicit operator commands can change saved personal content.
-
-## Private runtime data
-
-The default database is ~/.mia/mind.sqlite3, outside the repository. It is not encrypted. Do not commit your database, secrets, or private export files. Ordinary conversation text is not persisted by the runtime; the model service may have its own logging behavior. Deleting a record removes it from active database queries, not necessarily forensic copies or backups. Use a separate database for testing with --db PATH.
-
-## Tests
+## Cognitive functional test
 
 ```sh
-python -m unittest discover -s tests -p "test_mind.py" -v
+python mia_cognition.py --self-test
 node tests/core.test.js
 ```
 
-Eight Python tests cover persistence, deletion, retrieval, goals, feedback, error handling, context assembly, and rejection of implicit model writes. These tests are included but have not been executed against the committed Python implementation in the development environment.
+The self-test uses isolated temporary databases and exercises bilingual dialogue, arithmetic, prerequisite reasoning, memory persistence, corrections, language selection, model context with a fake model, automatic study and opt-out, and previous v0.2 regressions. It prints actual test dialogue to the console. GitHub Actions runs both suites on changes; inspect the Actions tab for exact results. Passing tests demonstrate only tested functions, not general intelligence or sentience.
 
-## Roadmap
+## Talk to MIA
 
-1. Validate the Python runtime and local inference on target hardware.
-2. Add measured self-evaluation, contradiction handling, provenance and confidence calibration.
-3. Add bounded planning, explicit review and feedback-driven evaluation.
-4. Improve retrieval, bilingual behavior and controlled learning.
-5. Only then revisit the 3D model, animation, voice and VR.
+| Input | Function |
+| --- | --- |
+| Hello / Hola | Bilingual greeting |
+| Who are you? / ¿Quién eres? | Identity and limits |
+| What do you want to learn? / ¿Qué quieres aprender? | Learning objective |
+| What is 18 + 6 * 4? / ¿Cuánto es (12 + 8) / 4? | Bounded arithmetic |
+| /order publish <- edit; draft; edit <- draft | Solve explicit prerequisites |
+| /ordenar publicar <- editar; escribir; editar <- escribir | Solve prerequisites in Spanish |
+| Help me plan a study session | Planning scaffold |
+| /learn topic = fact | Explicitly teach a fact |
+| Aprende que ejemplo = un cubo rojo | Teach a fact in Spanish |
+| /ask topic | Recall a taught fact with source qualification |
+| /correct topic = fact | Replace conflicting information explicitly |
+| /knowledge | List knowledge |
+| /forgetknowledge topic | Delete a lesson |
+| /remember TEXT /memory /recall TEXT /forget ID | Explicit personal memory |
+| /goal TEXT /goals /done ID /dropgoal ID | Goal management |
+| /feedback TEXT /feedbacks /forgetfeedback ID | Feedback and preferences |
+| /study | Practice one built-in task |
+| /autostudy on or /autostudy off | Automatic practice preference |
+| /en or /es | Set language |
+| /state /reflect | Inspect cognitive state and decision outcomes |
+| /help /quit | Commands and exit |
 
-The existing v0.1 browser interface and reference image are retained, but the Python mind currently has its own separate database and is not connected to the browser. No claim of consciousness, autonomous execution or self-modifying code is made.
+## Learning and personality
+
+MIA is designed to be curious, patient, analytical and honest about uncertainty. Explicit teaching is stored in SQLite as operator testimony, not independently verified fact. Conflicts require /correct. Relevant lessons and feedback can be supplied to the optional model. Automatic learning is bounded: every third occurrence of a generic knowledge-gap category triggers one built-in practice exercise, unless disabled. It chooses the least-practiced exercise, tracks attempts and results, and retains only aggregate gap counters, not private unanswered questions. Repeated practice is not evidence of model training or a demonstrated improvement in capability. MIA cannot independently browse, execute arbitrary actions or rewrite her source.
+
+## Privacy and architecture
+
+Default database: ~/.mia/mind.sqlite3. It is not encrypted and is intentionally outside the public repository. The existing v0.2 database schema is preserved with additive tables for knowledge, skills, language and gap categories. Ordinary chat text is not saved by the runtime; explicit memories, goals, feedback and lessons are. The model service may have its own logging policy. Decision metadata is bounded to the latest 1,000 entries. Do not commit databases, private exports, or credentials. Deletion is logical, not guaranteed forensic erasure.
+
+## Handoff and next priorities
+
+- Canonical Python entry point: mia_cognition.py. Core database/model adapter: mia_mind.py.
+- Test files: tests/test_mind.py, tests/test_cognition.py and tests/core.test.js.
+- Development branch: mia/cognitive-core-v1; pull request #1 remains draft.
+- Director is not a programmer: provide exact beginner-friendly installation steps, report tests versus unverified features, and preserve GitHub as the source of truth.
+- Next: verify live Ollama conversation in both languages, add grounded knowledge provenance and more varied reasoning benchmarks, then design a secure shared brain interface for Windows, Android and Meta Quest 3.
+- Keep avatar development deferred. The legacy browser demo remains separate and does not yet share the Python database.
+
 
 ---
 
