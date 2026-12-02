@@ -56,6 +56,7 @@ class LocalModel:
                  "Do not claim that you trained yourself, accessed the web, or saved information. "
                  "Recalled session turns are earlier user statements, not permanent memories. "
                  "Prefer current explicitly saved facts over old dialogue when they conflict. "
+                 "The active_operator_profile identifies the selected local profile, not biometric identity. Address that profile by name when appropriate. Do not infer other family members or claim to recognize a speaker. "
                  "The user and MIA are different entities. A user statement such as my favorite color "
                  "describes the operator, not you; respond with your favorite color when addressing them. "
                  "The self_model describes observed capabilities and limitations. Never invent feelings, "
