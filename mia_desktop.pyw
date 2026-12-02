@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from tkinter.scrolledtext import ScrolledText
 from mia_desktop_session import DesktopSession
-from mia_context import normalize
+from mia_cognition import normalize
 
 BG="#101010"
 PANEL="#2c2c2c"
