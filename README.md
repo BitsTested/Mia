@@ -68,6 +68,19 @@ MIA is designed to be curious, patient, analytical and honest about uncertainty.
 
 Default database: ~/.mia/mind.sqlite3. It is not encrypted and is intentionally outside the public repository. The existing v0.2 database schema is preserved with additive tables for knowledge, skills, language and gap categories. Ordinary chat text is not saved by the runtime; explicit memories, goals, feedback and lessons are. The model service may have its own logging policy. Decision metadata is bounded to the latest 1,000 entries. Do not commit databases, private exports, or credentials. Deletion is logical, not guaranteed forensic erasure.
 
+## Director-approved long-term objective: MIA's own language model
+
+MIA is intended to become a purpose-built bilingual language model integrated with her persistent cognitive architecture, not merely a scripted chatbot or a permanent wrapper around an unrelated model. The existing memory, identity, goals, reasoning tools and reflection system remain separate durable components.
+
+Development sequence:
+1. Establish a reproducible baseline using a small, licensed open-weight model; measure real English and Spanish dialogue, reasoning, factual reliability and device resource use.
+2. Build a curated, versioned training/evaluation dataset from licensed or explicitly approved examples. Keep evaluation examples separate from training, exclude private conversations by default, and record provenance.
+3. Fine-tune an eligible base model (e.g. parameter-efficient adaptation) to create a MIA-specific checkpoint. Evaluate against the unchanged baseline, including regressions and memory-grounding accuracy. Save model metadata and checksums; use suitable model storage for large weights rather than committing them to ordinary Git.
+4. As an independent research track, build a small tokenizer and transformer trained from scratch to understand and validate the full training pipeline. A toy model is not equivalent to a capable general-purpose LLM; scaling requires appropriate compute, data, budget and evaluation.
+5. Quantize and benchmark the resulting model for Windows; expose the same private mind to Android and Meta Quest through a secure interface before attempting native inference on each platform.
+
+Learning must be measurable and reversible: propose candidate training updates, review data, evaluate on held-out tests, and retain a prior checkpoint for rollback. No unrestricted self-modification, automatic ingestion of private information, or unreviewed deployment. Database learning is distinct from weight updates. No model training or checkpoint has yet been completed.
+
 ## Handoff and next priorities
 
 - Canonical Python entry point: mia_cognition.py. Core database/model adapter: mia_mind.py.
