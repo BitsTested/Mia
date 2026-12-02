@@ -1,0 +1,67 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError, URLError
+from mia_release import Release, check_release, install_release, installed_version, version_key
+
+SHA="a"*40
+
+class ReleaseTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.root=Path(self.tmp.name)
+        (self.root/"MIA-VERSION.txt").write_text("0.7.0\n")
+        self.addCleanup(self.tmp.cleanup)
+
+    def feed(self, tag, draft=False, prerelease=False):
+        calls=[]
+        def fetch(url,limit):
+            calls.append(url)
+            if url.endswith("/releases/latest"):
+                return json.dumps({"tag_name":tag,"draft":draft,"prerelease":prerelease}).encode()
+            return json.dumps({"sha":SHA}).encode()
+        return fetch,calls
+
+    def test_jump_directly_from_seven_to_nine(self):
+        fetch,calls=self.feed("v0.9.0")
+        release=check_release(self.root,fetch)
+        self.assertEqual(release,Release("0.9.0",SHA))
+        self.assertTrue(calls[-1].endswith("/commits/v0.9.0"))
+        with patch("mia_maintenance.stage_update",return_value=(self.root,None,True)) as update:
+            self.assertTrue(install_release(self.root,release))
+            update.assert_called_once_with(self.root,target_sha=SHA,expected_version="0.9.0")
+
+    def test_ignore_older_same_or_nonstable(self):
+        for tag,draft,prerelease in [("v0.6.0",False,False),("v0.7.0",False,False),("v0.9.0",True,False),("v0.9.0",False,True)]:
+            fetch,calls=self.feed(tag,draft,prerelease)
+            self.assertIsNone(check_release(self.root,fetch))
+            self.assertEqual(len(calls),1)
+
+    def test_no_published_release(self):
+        def fetch(url,limit):
+            raise HTTPError(url,404,"Not found",{},None)
+        self.assertIsNone(check_release(self.root,fetch))
+
+    def test_offline_does_not_change_version(self):
+        def fetch(url,limit):
+            raise URLError("offline")
+        with self.assertRaises(URLError):
+            check_release(self.root,fetch)
+        self.assertEqual(installed_version(self.root),"0.7.0")
+
+    def test_invalid_tag_and_sha_rejected(self):
+        fetch,_=self.feed("v0.9.0/../../")
+        with self.assertRaises(ValueError):
+            check_release(self.root,fetch)
+        with self.assertRaises(ValueError):
+            Release("0.9.0","invalid")
+
+    def test_development_to_stable(self):
+        self.assertLess(version_key("0.7.0-dev"),version_key("0.7.0"))
+
+    def test_stale_approval_never_downgrades(self):
+        with patch("mia_maintenance.stage_update") as update:
+            self.assertFalse(install_release(self.root,Release("0.6.0",SHA)))
+            update.assert_not_called()
