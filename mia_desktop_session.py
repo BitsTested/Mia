@@ -4,6 +4,7 @@ from pathlib import Path
 from mia_cognition import CognitiveMind, normalize
 from mia_profiles import ProfileRegistry
 from mia_mind import LocalModel, DEFAULT_MODEL
+from mia_neural_voice import VOICES, selected_engine, speak_neural, prepare, ready
 from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript
 
 class DesktopSession:
@@ -16,6 +17,7 @@ class DesktopSession:
         self.active_profile = "owner"
         self.mind = None
         self.pending = None
+        self.voice_notice = None
         self.switch_profile("owner")
 
     def profiles(self):
@@ -56,13 +58,15 @@ class DesktopSession:
         return self.profile_info()
 
     def preferences(self):
-        values = {"language":"auto", "spoken":False, "microphone":None}
+        values = {"language":"auto", "spoken":False, "microphone":None,"voice":"Dora"}
         for key,value in self.mind.db.execute("SELECT key,value FROM desktop_preferences"):
             if key in values:
                 try:
                     values[key] = json.loads(value)
                 except ValueError:
                     pass
+        if values["voice"] not in VOICES:
+            values["voice"]="Dora"
         return values
 
     def configure(self, language, spoken, microphone):
@@ -73,6 +77,15 @@ class DesktopSession:
         for key,value in {"language":language,"spoken":spoken,"microphone":microphone}.items():
             self.mind.db.execute("INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(key,json.dumps(value)))
         self.mind.db.commit()
+
+    def choose_voice(self,voice,install,progress):
+        if voice not in VOICES:
+            raise ValueError("Unknown speech voice.")
+        if voice!="Windows" and install and not ready(voice):
+            prepare(voice,progress)
+        self.mind.db.execute("INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",("voice",json.dumps(voice)))
+        self.mind.db.commit()
+        return voice
 
     def microphones(self):
         return self.speech.microphones()
@@ -140,6 +153,14 @@ class DesktopSession:
     def say(self, reply):
         if not reply["speak"]:
             return True
+        self.voice_notice=None
+        voice=self.preferences()["voice"]
+        engine=selected_engine(voice,reply["language"])
+        if engine!="Windows":
+            played=speak_neural(reply["text"],voice,reply["language"])
+            if played is not None:
+                return played
+            self.voice_notice=f"{engine} voice not ready; using the installed Windows voice for this reply."
         sink=getattr(self,"viseme_sink",None)
         if sink is not None:
             from mia_lipsync import speak_with_visemes
