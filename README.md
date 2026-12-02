@@ -1,10 +1,42 @@
 # Project MIA — Metacognitive Intelligent Architecture
 
-**v0.3 — Cognitive Learning and Reasoning**
+**v0.4 — Stage 2: Language Acquisition**
 
 MIA is an experimental persistent digital companion. The project director defines the vision and tests on physical devices; ChatGPT and Codex develop, document and verify changes. Mind first, body later. Functional self-modeling does not establish subjective consciousness.
 
-## Run on Windows or Android (Python 3.10+)
+## Stage 2 — Start MIA with a real language model
+
+**First on Windows (ROG Xbox Ally):**
+
+1. Install [Python 3.10 or newer](https://www.python.org/downloads/windows/) and [Ollama for Windows](https://ollama.com/download/windows). Enable Python's launcher/PATH if the installer offers it. Open Ollama once.
+2. On the [development branch](https://github.com/BitsTested/Mia/tree/mia/cognitive-core-v1), choose Code > Download ZIP. Extract the entire ZIP to a folder. If you previously cloned with Git, use git pull instead.
+3. Double-click Start-MIA.cmd. Read any prompts; approve the initial model download only if you want it. The recommended model is about 2.5 GB, excluding runtime and memory overhead.
+4. When the console says You>, type a message in English or Spanish. Type /quit to close. Type /state to inspect the active configuration; /newchat clears temporary conversation context.
+
+If using a terminal instead:
+```sh
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+python mia_cognition.py --intelligent
+```
+
+The baseline is Qwen3-4B-Instruct-2507, a four-billion-parameter open-weight model licensed Apache-2.0. [Model card](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) and [Ollama tags](https://ollama.com/library/qwen3/tags). The exact Ollama tag is pinned by name; live reports record the actual installed model digest. The 8,192-token runtime context and capped output are chosen to limit resource use on a 16 GB handheld. Performance is not yet measured on the Ally. This is a borrowed baseline, not a MIA-trained checkpoint.
+
+Use /chat followed by a question to explicitly route to the neural model; ordinary open-ended conversation also uses the model when configured. Known deterministic tasks and explicit memory commands remain local. Up to three recent neural exchanges are retained in RAM only, not in the SQLite database. Knowledge corrections and deletion clear stale dialogue context. Only explicit operator commands alter stored memories or lessons; generated text is not executable. Ollama itself may have its own logging behavior, so review its configuration before using private data.
+
+## Evaluate Stage 2
+
+```sh
+python mia_cognition.py --self-test
+python evaluate_model.py --output mia-baseline.json
+```
+
+The first command runs isolated regression tests without needing model weights. The second requires an installed running local model and evaluates real generation on synthetic English/Spanish dialogue, word problems, taught facts, session continuity and uncertainty. Five checks use simple deterministic criteria; three open-ended responses require human review. A digest and available latency/token metrics are captured. A passing smoke test is not a claim of broad language fluency or general intelligence. Neither evaluation uses your personal database.
+
+A separate GitHub Actions live-model workflow downloads the baseline to an isolated runner on its first workflow-file push or manual dispatch. It publishes synthetic evaluation results when available. See the Actions tab for actual run status. Do not confuse mocked integration tests with real neural output.
+
+Android may still run the Python offline runtime using Termux. Native Android or Meta inference and secure shared access to the Windows mind are future milestones, not implemented in this release.
+
+## Offline or advanced installation (Python 3.10+)
 
 If already cloned, open the Mia folder and run `git pull`. For a fresh checkout:
 
@@ -66,7 +98,7 @@ MIA is designed to be curious, patient, analytical and honest about uncertainty.
 
 ## Privacy and architecture
 
-Default database: ~/.mia/mind.sqlite3. It is not encrypted and is intentionally outside the public repository. The existing v0.2 database schema is preserved with additive tables for knowledge, skills, language and gap categories. Ordinary chat text is not saved by the runtime; explicit memories, goals, feedback and lessons are. The model service may have its own logging policy. Decision metadata is bounded to the latest 1,000 entries. Do not commit databases, private exports, or credentials. Deletion is logical, not guaranteed forensic erasure.
+Default database: ~/.mia/mind.sqlite3. It is not encrypted and is intentionally outside the public repository. The existing v0.2 database schema is preserved with additive tables for knowledge, skills, language and gap categories. Ordinary chat text is not saved to disk by the runtime; recent neural exchanges are temporarily held in RAM; explicit memories, goals, feedback and lessons are. The model service may have its own logging policy. Decision metadata is bounded to the latest 1,000 entries. Do not commit databases, private exports, or credentials. Deletion is logical, not guaranteed forensic erasure.
 
 ## Director-approved long-term objective: MIA's own language model
 
@@ -84,7 +116,7 @@ Learning must be measurable and reversible: propose candidate training updates, 
 ## Handoff and next priorities
 
 - Canonical Python entry point: mia_cognition.py. Core database/model adapter: mia_mind.py.
-- Test files: tests/test_mind.py, tests/test_cognition.py and tests/core.test.js.
+- Test files: tests/test_mind.py, tests/test_cognition.py, tests/test_language_model.py and tests/core.test.js. Live evaluation: evaluate_model.py.
 - Development branch: mia/cognitive-core-v1; pull request #1 remains draft.
 - Director is not a programmer: provide exact beginner-friendly installation steps, report tests versus unverified features, and preserve GitHub as the source of truth.
 - Next: verify live Ollama conversation in both languages, add grounded knowledge provenance and more varied reasoning benchmarks, then design a secure shared brain interface for Windows, Android and Meta Quest 3.
