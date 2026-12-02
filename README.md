@@ -6,7 +6,7 @@ MIA is an experimental persistent digital companion. The project director define
 
 ## Optional voice interface — local transcription prototype
 
-Typed chat remains available without extra dependencies. On Windows, use 64-bit Python 3.12 (the voice setup accepts 3.10–3.13), then double-click **Setup-Voice.cmd** once and approve its downloads. It installs optional dependencies in ~/.mia/voice-venv and downloads the multilingual Whisper base model into the private speech cache. The existing **Start-MIA.cmd** automatically uses that environment when present. No microphone access happens at startup. Internet is needed for initial setup, not normal transcription.
+Typed chat remains available without extra dependencies. On Windows, install 64-bit Python 3.12 (supported 3.10–3.13) and Ollama, download and extract the **entire** MIA project ZIP, then double-click **Start-MIA.cmd**. No separate voice installer is needed. On first launch, the unified startup script offers to install voice packages in ~/.mia/voice-venv and download the multilingual Whisper base model into the private speech cache. It also checks Ollama, attempts to start its local server if needed, and offers to download the language model if missing. Subsequent launches verify the cached voice model and installed dependencies without downloading them again when ready. Setup-Voice.cmd remains an optional standalone repair shortcut, not a required step. No microphone access or spoken output happens automatically at startup. Internet is needed for missing initial downloads or repairs, not normal local operation. If downloads are declined or fail, MIA can still run with typed input. An installed English or Spanish Windows local voice is needed for spoken output in that language.
 
 In the MIA console:
 
@@ -67,8 +67,8 @@ The integrated cognitive runtime now has a narrow deterministic route for suppor
 
 1. Install [Python 3.10 or newer](https://www.python.org/downloads/windows/) and [Ollama for Windows](https://ollama.com/download/windows). Enable Python's launcher/PATH if the installer offers it. Open Ollama once.
 2. On the [development branch](https://github.com/BitsTested/Mia/tree/mia/cognitive-core-v1), choose Code > Download ZIP. Extract the entire ZIP to a folder. If you previously cloned with Git, use git pull instead.
-3. Double-click Start-MIA.cmd. Read any prompts; approve the initial model download only if you want it. The recommended model is about 2.5 GB, excluding runtime and memory overhead.
-4. When the console says You>, type a message in English or Spanish. Type /quit to close. Type /state to inspect the active configuration; /newchat clears temporary conversation context.
+3. Double-click Start-MIA.cmd. Approve the optional automatic voice setup and initial local language-model download. The recommended language model is about 2.5 GB, excluding speech packages, speech model, runtime and memory overhead. No additional installer or manual pip command is required under normal conditions.
+4. When the console says You>, type a message in English or Spanish, or type /listen to record and /speak on to enable spoken replies. Type /quit to close. Type /state to inspect the active configuration; /newchat clears temporary conversation context.
 
 If using a terminal instead:
 ```sh
