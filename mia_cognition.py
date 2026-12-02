@@ -1,0 +1,228 @@
+"""MIA v0.3: bilingual cognition, curiosity and bounded learning."""
+import ast
+import json
+import math
+import operator
+import re
+import unicodedata
+
+from mia_mind import Mind, main
+
+PERSONALITY = {
+    "traits": ["curious", "patient", "analytical", "honest about uncertainty"],
+    "drive": "Explore gaps in knowledge, ask questions, practice and retain corrections.",
+    "boundary": "Curiosity is a designed behavior, not evidence of feelings or consciousness.",
+}
+
+def normalize(text):
+    return " ".join("".join(c for c in unicodedata.normalize("NFKD", text.casefold())
+                            if not unicodedata.combining(c)).split())
+
+def calculate(expression):
+    """Evaluate a limited arithmetic grammar, never executable Python."""
+    expression = expression.strip().replace("×", "*").replace("÷", "/").replace("−", "-")
+    if len(expression) > 100 or not re.fullmatch(r"[0-9+\-*/(). \t]+", expression):
+        raise ValueError("Unsupported expression")
+    tree = ast.parse(expression, mode="eval")
+    if sum(1 for _ in ast.walk(tree)) > 40:
+        raise ValueError("Expression too complex")
+    ops = {ast.Add: operator.add, ast.Sub: operator.sub,
+           ast.Mult: operator.mul, ast.Div: operator.truediv}
+    def visit(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            value = node.value
+        elif isinstance(node, ast.UnaryOp) and type(node.op) in (ast.UAdd, ast.USub):
+            value = visit(node.operand) * (-1 if isinstance(node.op, ast.USub) else 1)
+        elif isinstance(node, ast.BinOp) and type(node.op) in ops:
+            value = ops[type(node.op)](visit(node.left), visit(node.right))
+        else:
+            raise ValueError("Unsupported operation")
+        if not math.isfinite(value) or abs(value) > 10**12:
+            raise ValueError("Result out of bounds")
+        return value
+    return visit(tree.body)
+
+class CognitiveMind(Mind):
+    def __init__(self, path, model=None):
+        super().__init__(path, model)
+        self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS cognition_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS knowledge(
+                topic TEXT PRIMARY KEY, label TEXT NOT NULL, fact TEXT NOT NULL,
+                source TEXT NOT NULL DEFAULT 'operator testimony',
+                updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+            CREATE TABLE IF NOT EXISTS skills(
+                name TEXT PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0,
+                successes INTEGER NOT NULL DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS gaps(
+                category TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);
+        """)
+        self.language = self._meta("language", "en")
+
+    def _meta(self, key, default):
+        row = self.db.execute("SELECT value FROM cognition_meta WHERE key=?", (key,)).fetchone()
+        return row[0] if row else default
+
+    def say(self, en, es):
+        return es if self.language == "es" else en
+
+    def _language(self, language):
+        self.language = language
+        self.db.execute("INSERT INTO cognition_meta VALUES(?,?) ON CONFLICT(key) "
+                        "DO UPDATE SET value=excluded.value", ("language", language))
+        self.db.commit()
+
+    def _skill(self, name, passed):
+        self.db.execute("INSERT INTO skills VALUES(?,?,?) ON CONFLICT(name) DO UPDATE "
+                        "SET attempts=attempts+1, successes=successes+excluded.successes",
+                        (name, 1, int(passed)))
+
+    def _gap(self, category):
+        self.db.execute("INSERT INTO gaps VALUES(?,1) ON CONFLICT(category) DO UPDATE SET count=count+1",
+                        (category,))
+
+    def state(self):
+        return {**super().state(), "version": "0.3.0", "personality": PERSONALITY,
+                "language": self.language, "knowledge_count": self._count("knowledge"),
+                "skills": self._rows("SELECT * FROM skills ORDER BY name"),
+                "learning_gaps": self._rows("SELECT * FROM gaps ORDER BY count DESC,category"),
+                "learning_mode": "Explicit teaching and automatic aggregate skill tracking"}
+
+    def learning_context(self, message):
+        words = set(normalize(message).split())
+        rows = self._rows("SELECT label,fact,source FROM knowledge ORDER BY updated DESC,topic")
+        matched = [r for r in rows if set(normalize(r["label"]).split()) & words]
+        return {"personality": PERSONALITY, "language": self.language,
+                "knowledge": matched[:5], "skills": self.state()["skills"]}
+
+    def _teach(self, value, correct=False):
+        topic, sep, fact = value.partition("=")
+        topic, fact = topic.strip(), fact.strip()
+        key = normalize(topic)
+        if not sep or not key or not fact or len(topic) > 100 or len(fact) > 1000:
+            return self.say("Use /learn topic = fact (1–100 / 1–1000 characters).",
+                            "Usa /learn tema = dato (1–100 / 1–1000 caracteres).")
+        prior = self.db.execute("SELECT fact FROM knowledge WHERE topic=?", (key,)).fetchone()
+        if prior and prior[0] != fact and not correct:
+            return self._record("learn", "conflict", "Existing fact differs; require explicit correction.",
+                self.say("That conflicts with my stored information. Use /correct topic = fact to replace it.",
+                         "Contradice mi información guardada. Usa /correct tema = dato para corregirla."))
+        if not prior and self._count("knowledge") >= 1000:
+            return self.say("Knowledge limit reached.", "Límite de conocimiento alcanzado.")
+        self.db.execute("INSERT INTO knowledge(topic,label,fact) VALUES(?,?,?) "
+                        "ON CONFLICT(topic) DO UPDATE SET label=excluded.label,fact=excluded.fact,"
+                        "updated=CURRENT_TIMESTAMP", (key, topic, fact))
+        return self._record("learn", "ok", "Explicitly taught; source is unverified operator testimony.",
+            self.say("I've saved that lesson as information you provided: ", 
+                     "He guardado esa lección como información que me enseñaste: ") + topic)
+
+    def _ask(self, topic):
+        row = self.db.execute("SELECT fact FROM knowledge WHERE topic=?", (normalize(topic),)).fetchone()
+        if row:
+            return self._record("knowledge_recall", "ok", "Retrieved explicitly taught information.",
+                self.say("You taught me: ", "Me enseñaste: ") + row[0] +
+                self.say(" (not independently verified)", " (sin verificar de forma independiente)"))
+        self._gap("missing_knowledge")
+        return self._record("knowledge_recall", "unknown", "No matching lesson; record only gap category.",
+            self.say("I don't know that yet. Would you teach me using /learn topic = fact?",
+                     "Todavía no lo sé. ¿Me enseñas con /learn tema = dato?"))
+
+    def _math(self, expression):
+        try:
+            result = calculate(expression)
+        except (ValueError, SyntaxError, ArithmeticError):
+            self._skill("arithmetic", False)
+            return self._record("arithmetic", "unsupported", "Invalid or unsupported arithmetic.",
+                self.say("I couldn't safely calculate that expression.", "No pude calcular esa expresión de forma segura."))
+        self._skill("arithmetic", True)
+        return self._record("arithmetic", "verified_rule", "Evaluated bounded arithmetic expression.",
+            self.say("The result is ", "El resultado es ") + format(result, ".12g") + ".")
+
+    def _practice(self):
+        # Each study cycle runs one bounded task from a small built-in curriculum.
+        # Choose the least-practiced skill; no external execution or model training.
+        rows = {r["name"]: r["attempts"] for r in self._rows("SELECT * FROM skills")}
+        tasks = [
+            ("practice_arithmetic", lambda: calculate("7*(4+2)") == 42),
+            ("practice_logic", lambda: all(not (a and b) or a for a in (False, True) for b in (False, True))),
+            ("practice_language", lambda: normalize("¿Qué es MIA?") == "¿que es mia?"),
+        ]
+        name, task = min(tasks, key=lambda item: rows.get(item[0], 0))
+        passed = bool(task())
+        self._skill(name, passed)
+        return self._record("practice", "pass" if passed else "fail", "Executed one built-in practice check.",
+            self.say("I practiced ", "Practiqué ") + name + ": " +
+            self.say("passed." if passed else "failed.", "superado." if passed else "fallido."))
+
+    def respond(self, message):
+        message = message.strip()
+        if not message or len(message) > 4000:
+            return super().respond(message)
+        t = normalize(message).strip("¿?¡!., ")
+        cmd, _, value = message.partition(" ")
+        cmd, value = cmd.casefold(), value.strip()
+        if t in ("/es", "/en"):
+            self._language(t[1:])
+            return self._record("language", "ok", "Explicit language selection.",
+                                self.say("Let's speak English.", "Hablemos en español."))
+        if re.match(r"^(hola|buenos dias|buenas tardes|quien eres|como estas|que quieres aprender|cuanto es|calcula|que sabes de|aprende que|recuerda que|ayudame a planificar)\b", t):
+            self._language("es")
+        elif re.match(r"^(hello|hi|hey|good morning|who are you|how are you|what do you want to learn|what is|calculate|what do you know about|learn that|remember that|help me plan)\b", t):
+            self._language("en")
+        if t in ("hello", "hi", "hey", "good morning", "hola", "buenos dias", "buenas tardes"):
+            return self._record("greeting", "ok", "Recognized bilingual greeting.",
+                self.say("Hello! I'm Mia. What could we explore or learn together?",
+                         "¡Hola! Soy Mia. ¿Qué podemos explorar o aprender juntos?"))
+        if t in ("who are you", "quien eres", "what is mia", "que es mia"):
+            return self._record("identity", "ok", "Read identity and capability boundaries.",
+                self.say("I'm Mia, Metacognitive Intelligent Architecture. I'm designed to be curious, learn from feedback and recognize my limits. I cannot establish that I am conscious.",
+                         "Soy Mia, una arquitectura inteligente metacognitiva. Estoy diseñada para aprender, explorar y reconocer mis límites. No puedo demostrar que tenga conciencia."))
+        if t in ("how are you", "como estas", "what do you want to learn", "que quieres aprender", "/curiosity"):
+            gaps = self._count("gaps")
+            return self._record("curiosity", "ok", "Read designed learning objective and gap categories.",
+                self.say(f"My learning objective is to improve my knowledge and reasoning. I have {gaps} tracked gap categories. We can study a new topic or run /study.",
+                         f"Mi objetivo es mejorar mi conocimiento y razonamiento. Tengo {gaps} categorías de dudas. Podemos aprender un tema o usar /study."))
+        if cmd in ("/learn", "/correct"):
+            return self._teach(value, cmd == "/correct")
+        match = re.match(r"^(learn that|aprende que)\s+(.+)$", message, re.I)
+        if match:
+            return self._teach(match[2])
+        match = re.match(r"^(remember that|recuerda que)\s+(.+)$", message, re.I)
+        if match:
+            return super().respond("/remember " + match[2])
+        if cmd == "/ask":
+            return self._ask(value)
+        match = re.match(r"^[¿]?(what do you know about|qu[eé] sabes de)\s+(.+?)[?]?$", message, re.I)
+        if match:
+            return self._ask(match[2].strip())
+        if cmd == "/knowledge":
+            return self._record("knowledge_list", "ok", "List operator-taught information.",
+                json.dumps(self._rows("SELECT label,fact,source,updated FROM knowledge ORDER BY topic"), ensure_ascii=False, indent=2))
+        if cmd == "/forgetknowledge":
+            changed = self.db.execute("DELETE FROM knowledge WHERE topic=?", (normalize(value),)).rowcount
+            return self._record("forgetknowledge", "ok" if changed else "not_found", "Explicit deletion.",
+                self.say("Deleted." if changed else "No matching lesson.", "Eliminado." if changed else "No hay lección."))
+        if cmd == "/study":
+            return self._practice()
+        if cmd == "/calculate":
+            return self._math(value)
+        match = re.match(r"^[¿]?(what is|calculate|cu[aá]nto es|calcula)\s+([0-9+\-*/(). ×÷−]+)[?]?$", message, re.I)
+        if match:
+            return self._math(match[2])
+        match = re.match(r"^(?:/plan\s+|help me plan\s+|ay[uú]dame a planificar\s+)(.+)$", message, re.I)
+        if match:
+            goal = match[1]
+            return self._record("plan", "template", "Provided bounded planning scaffold; no external action.",
+                self.say(f"Let's plan: {goal}\n1. Define success and constraints.\n2. Break the goal into small tasks.\n3. Start with the prerequisite.\n4. Check the result and revise. What resources or deadline do you have?",
+                         f"Planifiquemos: {goal}\n1. Define el éxito y las limitaciones.\n2. Divide la meta en tareas.\n3. Empieza por el requisito previo.\n4. Revisa el resultado. ¿Qué recursos o plazo tienes?"))
+        if cmd == "/help":
+            return super().respond(message) + "\n/en /es /learn TOPIC = FACT /correct TOPIC = FACT /ask TOPIC /knowledge /forgetknowledge TOPIC /calculate EXPRESSION /plan GOAL /curiosity /study"
+        if not cmd.startswith("/") and self.model is None:
+            self._gap("open_conversation")
+            return self._record("conversation", "limited", "No model; record generic gap only.",
+                self.say("I'm not sure how to answer that yet. Could you teach me, or configure a local language model?",
+                         "Todavía no sé cómo responder. ¿Puedes enseñarme o configurar un modelo de lenguaje local?"))
+        return super().respond(message)
+
+if __name__ == "__main__":
+    main(CognitiveMind)
