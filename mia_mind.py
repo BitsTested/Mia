@@ -205,7 +205,12 @@ def main(mind_class=Mind):
     parser = argparse.ArgumentParser(description="Mia headless cognitive runtime")
     parser.add_argument("--db", type=Path, default=Path.home() / ".mia" / "mind.sqlite3")
     parser.add_argument("--model", help="Optional locally installed Ollama model name")
+    parser.add_argument("--self-test", action="store_true", help="Run isolated functional checks and exit")
     args = parser.parse_args()
+    if args.self_test:
+        import unittest
+        suite = unittest.defaultTestLoader.discover(str(Path(__file__).resolve().parent / "tests"), pattern="test_*.py")
+        raise SystemExit(0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1)
     args.db.parent.mkdir(parents=True, exist_ok=True)
     mind = mind_class(args.db, LocalModel(args.model) if args.model else None)
     try:
