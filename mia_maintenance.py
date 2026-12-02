@@ -163,9 +163,14 @@ def create_shortcuts():
     root = Path(__file__).resolve().parent
     voice = BASE / "voice-venv" / "Scripts" / "python.exe"
     python = voice if voice.is_file() else Path(sys.executable)
-    # Use the hardware-tested entry point, rather than rerunning first-install setup.
-    payload = {"root":str(root), "python":str(python),
-               "open_args":'"' + str(root / "mia_cognition.py") + '" --intelligent',
+    # Desktop UI uses pythonw; maintenance remains a separate console operation.
+    gui_python = python.with_name("pythonw.exe")
+    if not gui_python.is_file():
+        raise ValueError("Python windowed executable not found.")
+    if not (root / "mia_desktop.pyw").is_file():
+        raise ValueError("Desktop app source not found. Update MIA first.")
+    payload = {"root":str(root), "python":str(python), "gui_python":str(gui_python),
+               "open_args":'"' + str(root / "mia_desktop.pyw") + '"',
                "update_args":'"' + str(root / "mia_maintenance.py") + '" update'}
     script = r"""
 $ErrorActionPreference = 'Stop'
@@ -173,11 +178,11 @@ $p = [Console]::In.ReadToEnd() | ConvertFrom-Json
 $desktop = [Environment]::GetFolderPath('DesktopDirectory')
 if (-not $desktop -or -not (Test-Path -LiteralPath $desktop -PathType Container)) { throw 'Desktop folder unavailable' }
 $shell = New-Object -ComObject WScript.Shell
-foreach ($item in @(@{name='Open MIA.lnk';args=$p.open_args}, @{name='Update MIA.lnk';args=$p.update_args})) {
+foreach ($item in @(@{name='MIA Desktop.lnk';args=$p.open_args;target=$p.gui_python}, @{name='Update MIA.lnk';args=$p.update_args;target=$p.python})) {
     $file = Join-Path $desktop $item.name
     if (Test-Path -LiteralPath $file) { Write-Output "Already exists: $file"; continue }
     $link = $shell.CreateShortcut($file)
-    $link.TargetPath = [string]$p.python
+    $link.TargetPath = [string]$item.target
     $link.Arguments = [string]$item.args
     $link.WorkingDirectory = [string]$p.root
     $link.Description = 'Project MIA'
