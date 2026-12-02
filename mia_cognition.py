@@ -6,7 +6,7 @@ import operator
 import re
 import unicodedata
 
-from mia_mind import Mind, main
+from mia_mind import Mind, VERSION, main
 
 PERSONALITY = {
     "traits": ["curious", "patient", "analytical", "honest about uncertainty"],
@@ -113,7 +113,7 @@ class CognitiveMind(Mind):
             self._practice()
 
     def state(self):
-        return {**super().state(), "version": "0.3.0", "personality": PERSONALITY,
+        return {**super().state(), "version": VERSION, "personality": PERSONALITY,
                 "language": self.language, "knowledge_count": self._count("knowledge"),
                 "skills": self._rows("SELECT * FROM skills ORDER BY name"),
                 "learning_gaps": self._rows("SELECT * FROM gaps ORDER BY count DESC,category"),
@@ -144,6 +144,7 @@ class CognitiveMind(Mind):
         self.db.execute("INSERT INTO knowledge(topic,label,fact) VALUES(?,?,?) "
                         "ON CONFLICT(topic) DO UPDATE SET label=excluded.label,fact=excluded.fact,"
                         "updated=CURRENT_TIMESTAMP", (key, topic, fact))
+        self.session_turns.clear()  # prevent obsolete knowledge from lingering after edits
         return self._record("learn", "ok", "Explicitly taught; source is unverified operator testimony.",
             self.say("I've saved that lesson as information you provided: ", 
                      "He guardado esa lección como información que me enseñaste: ") + topic)
@@ -232,6 +233,8 @@ class CognitiveMind(Mind):
                 json.dumps(self._rows("SELECT label,fact,source,updated FROM knowledge ORDER BY topic"), ensure_ascii=False, indent=2))
         if cmd == "/forgetknowledge":
             changed = self.db.execute("DELETE FROM knowledge WHERE topic=?", (normalize(value),)).rowcount
+            if changed:
+                self.session_turns.clear()
             return self._record("forgetknowledge", "ok" if changed else "not_found", "Explicit deletion.",
                 self.say("Deleted." if changed else "No matching lesson.", "Eliminado." if changed else "No hay lección."))
         if cmd == "/autostudy":
@@ -265,8 +268,12 @@ class CognitiveMind(Mind):
             return self._record("plan", "template", "Provided bounded planning scaffold; no external action.",
                 self.say(f"Let's plan: {goal}\n1. Define success and constraints.\n2. Break the goal into small tasks.\n3. Start with the prerequisite.\n4. Check the result and revise. What resources or deadline do you have?",
                          f"Planifiquemos: {goal}\n1. Define el éxito y las limitaciones.\n2. Divide la meta en tareas.\n3. Empieza por el requisito previo.\n4. Revisa el resultado. ¿Qué recursos o plazo tienes?"))
+        if cmd == "/chat":
+            if not value or value.startswith("/"):
+                return self.say("Use /chat followed by a natural-language question.", "Usa /chat seguido de una pregunta.")
+            return super().respond(value)
         if cmd == "/help":
-            return super().respond(message) + "\n/en /es /learn TOPIC = FACT /correct TOPIC = FACT /ask TOPIC /knowledge /forgetknowledge TOPIC /calculate EXPRESSION /order TASKS /ordenar TAREAS /plan GOAL /curiosity /study /autostudy on|off"
+            return super().respond(message) + "\n/en /es /learn TOPIC = FACT /correct TOPIC = FACT /ask TOPIC /knowledge /forgetknowledge TOPIC /calculate EXPRESSION /order TASKS /ordenar TAREAS /plan GOAL /curiosity /study /autostudy on|off /chat QUESTION"
         if not cmd.startswith("/") and self.model is None:
             self._gap("open_conversation")
             return self._record("conversation", "limited", "No model; record generic gap only.",
