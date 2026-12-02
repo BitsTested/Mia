@@ -118,6 +118,15 @@ class CognitionTests(unittest.TestCase):
         self.assertEqual(sum(r["attempts"] for r in self.mind.state()["skills"]), 1)
         self.assertFalse(self.mind.state()["automatic_practice"])
 
+    def test_dependency_reasoning(self):
+        for message, expected in [("/order publish <- edit; draft; edit <- draft", "draft → edit → publish"), ("/ordenar publicar <- editar; escribir; editar <- escribir", "escribir → editar → publicar")]:
+            answer = self.mind.respond(message)
+            print(f"\nYou: {message}\nMIA: {answer}")
+            self.assertIn(expected, answer)
+        self.assertIn("ciclos", self.mind.respond("/ordenar A <- B; B <- A"))
+        self.assertIn("missing", self.mind.respond("/en") + self.mind.respond("/order A <- B"))
+        self.assertEqual(self.mind.state()["skills"][0]["successes"], 2)
+
     def test_planning(self):
         answer = self.mind.respond("Help me plan a study session")
         self.assertIn("study session", answer)
