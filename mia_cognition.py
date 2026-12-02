@@ -171,6 +171,32 @@ class CognitiveMind(Mind):
                 "active_operator_profile": getattr(self, "operator_name", None),
                 "knowledge": matched, "skills": self.state()["skills"]}
 
+    def _origin_recall(self, query):
+        """Answer explicit questions about my origin from current profile records."""
+        english = re.match(r"^(who (created|made|developed|programmed) you|who (programs|develops) you|who (is|are) your (creator|creators|developer|developers|programmer|programmers)|what is your origin|where did you come from)(?:[?!. ,]|$)", query)
+        spanish = re.match(r"^(quien te (creo|programo|desarrollo)|quienes son tus creadores|quien es tu creador|cual es tu origen)(?:[?!. ,]|$)", query)
+        if not (english or spanish):
+            return None
+        self._language("es" if spanish else "en")
+        rows = self._rows("SELECT id,text FROM memories ORDER BY id DESC LIMIT 1000")
+        # Restrict to affirmative self-origin statements; preserve the exact
+        # operator wording rather than guessing names or changing perspective.
+        matched = []
+        for row in rows:
+            fact = normalize(row["text"]).strip(" .!")
+            if re.match(r"^(you (were created|were developed|were programmed) by|i am your creator|i created you|mia (was created|was developed|was programmed) by|fuiste cread[oa] por|yo soy tu creador[a]?|yo te cree)(?:\s|$)", fact):
+                matched.append(row)
+        if not matched:
+            return self._record("memory_recall", "not_found", "No explicit self-origin record in active profile.",
+                self.say("I don't have an explicit saved memory about my creators in this profile yet.",
+                         "Todavía no tengo un recuerdo explícito sobre mis creadores en este perfil."))
+        reply = self.say("I remember what you told me about my origins: ",
+                         "Recuerdo lo que me dijiste sobre mi origen: ")
+        reply += " / ".join('“'+row["text"]+'”' for row in matched[:5])
+        self.awareness.observe_answer("memory", "operator_testimony", {"memory_count":len(matched[:5])})
+        self.remember_turn(query, reply, status="operator_testimony")
+        return self._record("memory_recall", "ok", "Read explicit self-origin records from active profile.", reply)
+
     def _teach(self, value, correct=False):
         topic, sep, fact = value.partition("=")
         topic, fact = topic.strip(), fact.strip()
@@ -271,6 +297,9 @@ class CognitiveMind(Mind):
             return super().respond("/memory")
         if n in ("new chat", "start a new chat", "nueva conversacion"):
             return super().respond("/newchat")
+        recalled = self._origin_recall(n)
+        if recalled is not None:
+            return recalled
         cmd, _, value = message.partition(" ")
         cmd, value = cmd.casefold(), value.strip()
         if t in ("what can you do", "what are your capabilities", "que puedes hacer", "cuales son tus capacidades"):
