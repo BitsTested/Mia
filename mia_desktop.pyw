@@ -1,5 +1,9 @@
 """Native MIA desktop window. Tk UI stays responsive during local inference."""
 import queue
+import subprocess
+from pathlib import Path
+from mia_release import check_release, installed_version
+from mia_update import update_lock, finish
 import re
 import sys
 import threading
@@ -82,6 +86,10 @@ class App:
         self.active_name=None
         self.active_id=None
         self.current_job=None
+        self.update_target=None
+        self.update_checking=False
+        self.restart_release=None
+        self.install_dir=Path(__file__).resolve().parent
         root.title("MIA Desktop")
         root.geometry("920x560")
         root.minsize(560,420)
@@ -126,6 +134,8 @@ class App:
         self.avatar_label.pack(side="left",padx=(0,10))
         self.status_label=ttk.Label(activity,textvariable=self.status,foreground=MUTED,wraplength=800)
         self.status_label.pack(side="left",fill="x",expand=True)
+        self.update_button=ttk.Button(activity,text="Check updates",command=self.update_action)
+        self.update_button.pack(side="right",padx=(8,0))
         self.avatar=WalkingSprite(root,self.avatar_label)
         if self.avatar.available:
             self.avatar.start()
@@ -218,6 +228,7 @@ class App:
         self.update_placeholder()
         root.bind("<Configure>",self.resize_labels,add="+")
         root.after(20,self.poll)
+        root.after(400,self.check_updates)
 
     def choose_profile(self):
         if self.busy or self.pending or self.closing:
@@ -416,6 +427,32 @@ class App:
         if not self.busy and self.profile_selected:
             self.submit("microphones")
 
+    def check_updates(self):
+        if self.closing or self.update_checking:
+            return
+        self.update_checking=True
+        self.update_button.configure(text="Checking…",state="disabled")
+        def work():
+            try:
+                self.worker.events.put(("update_result",check_release(self.install_dir)))
+            except Exception:
+                self.worker.events.put(("update_unavailable",None))
+        threading.Thread(target=work,daemon=True).start()
+
+    def update_action(self):
+        if self.busy or self.pending or self.closing:
+            messagebox.showinfo("MIA updates","Finish the current conversation turn before updating.")
+            return
+        if self.update_target is None:
+            self.check_updates()
+            return
+        release=self.update_target
+        if not messagebox.askyesno("Update MIA",
+            f"Install MIA v{release.version}?\n\nSaved memories and profiles will be backed up. This chat will close, the application files will be updated, and MIA will reopen."):
+            return
+        self.restart_release=release
+        self.close()
+
     def poll(self):
         try:
             while True:
@@ -427,7 +464,14 @@ class App:
                     return
                 if self.closing:
                     continue
-                if kind=="ready":
+                if kind=="update_result":
+                    self.update_checking=False
+                    self.update_target=value
+                    self.update_button.configure(text=f"Update to v{value.version}" if value else "Check updates",state="normal")
+                elif kind=="update_unavailable":
+                    self.update_checking=False
+                    self.update_button.configure(text="Check updates",state="normal")
+                elif kind=="ready":
                     self.avatar.stop()
                     self.apply_profile(value,False)
                 elif kind=="profile":
@@ -522,9 +566,31 @@ class App:
         self.worker.submit("close")
 
 def main():
-    root=tk.Tk()
-    App(root)
-    root.mainloop()
+    directory=Path(__file__).resolve().parent
+    release=None
+    try:
+        with update_lock(directory,"application.lock"):
+            with update_lock(directory) as control:
+                finish(directory,control)
+            root=tk.Tk()
+            app=App(root)
+            root.title("MIA — "+installed_version(directory))
+            root.mainloop()
+            release=app.restart_release
+    except (OSError,ValueError,RuntimeError) as exc:
+        root=tk.Tk()
+        root.withdraw()
+        messagebox.showerror("MIA","MIA is already running or needs update recovery.\n"+str(exc),parent=root)
+        root.destroy()
+        return
+    if release is not None:
+        try:
+            subprocess.Popen([sys.executable,str(directory/"mia_update_window.py"),release.version,release.sha],cwd=str(directory))
+        except OSError as exc:
+            root=tk.Tk()
+            root.withdraw()
+            messagebox.showerror("MIA","Could not start the updater. Open MIA and try again.\n"+str(exc),parent=root)
+            root.destroy()
 
 if __name__=="__main__":
     main()
