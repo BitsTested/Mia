@@ -80,18 +80,23 @@ class CognitiveMind(Mind):
     def _gap(self, category):
         self.db.execute("INSERT INTO gaps VALUES(?,1) ON CONFLICT(category) DO UPDATE SET count=count+1",
                         (category,))
+        count = self.db.execute("SELECT count FROM gaps WHERE category=?", (category,)).fetchone()[0]
+        # A recurring gap triggers one finite built-in exercise, not arbitrary research.
+        if count % 3 == 0 and self._meta("autostudy", "on") == "on":
+            self._practice()
 
     def state(self):
         return {**super().state(), "version": "0.3.0", "personality": PERSONALITY,
                 "language": self.language, "knowledge_count": self._count("knowledge"),
                 "skills": self._rows("SELECT * FROM skills ORDER BY name"),
                 "learning_gaps": self._rows("SELECT * FROM gaps ORDER BY count DESC,category"),
-                "learning_mode": "Explicit teaching and automatic aggregate skill tracking"}
+                "learning_mode": "Explicit teaching and automatic aggregate skill tracking",
+                "automatic_practice": self._meta("autostudy", "on") == "on"}
 
     def learning_context(self, message):
-        words = set(normalize(message).split())
+        words = set(re.findall(r"\w+", normalize(message)))
         rows = self._rows("SELECT label,fact,source FROM knowledge ORDER BY updated DESC,topic")
-        matched = [r for r in rows if set(normalize(r["label"]).split()) & words]
+        matched = [r for r in rows if set(re.findall(r"\w+", normalize(r["label"]))) & words]
         return {"personality": PERSONALITY, "language": self.language,
                 "knowledge": matched[:5], "skills": self.state()["skills"]}
 
@@ -202,6 +207,12 @@ class CognitiveMind(Mind):
             changed = self.db.execute("DELETE FROM knowledge WHERE topic=?", (normalize(value),)).rowcount
             return self._record("forgetknowledge", "ok" if changed else "not_found", "Explicit deletion.",
                 self.say("Deleted." if changed else "No matching lesson.", "Eliminado." if changed else "No hay lección."))
+        if cmd == "/autostudy":
+            if value not in ("on", "off"):
+                return self.say("Use /autostudy on or off.", "Usa /autostudy on u off.")
+            self.db.execute("INSERT INTO cognition_meta VALUES(?,?) ON CONFLICT(key) "
+                            "DO UPDATE SET value=excluded.value", ("autostudy", value))
+            return self._record("autostudy", "ok", "Explicit automatic practice setting.", value)
         if cmd == "/study":
             return self._practice()
         if cmd == "/calculate":
@@ -216,7 +227,7 @@ class CognitiveMind(Mind):
                 self.say(f"Let's plan: {goal}\n1. Define success and constraints.\n2. Break the goal into small tasks.\n3. Start with the prerequisite.\n4. Check the result and revise. What resources or deadline do you have?",
                          f"Planifiquemos: {goal}\n1. Define el éxito y las limitaciones.\n2. Divide la meta en tareas.\n3. Empieza por el requisito previo.\n4. Revisa el resultado. ¿Qué recursos o plazo tienes?"))
         if cmd == "/help":
-            return super().respond(message) + "\n/en /es /learn TOPIC = FACT /correct TOPIC = FACT /ask TOPIC /knowledge /forgetknowledge TOPIC /calculate EXPRESSION /plan GOAL /curiosity /study"
+            return super().respond(message) + "\n/en /es /learn TOPIC = FACT /correct TOPIC = FACT /ask TOPIC /knowledge /forgetknowledge TOPIC /calculate EXPRESSION /plan GOAL /curiosity /study /autostudy on|off"
         if not cmd.startswith("/") and self.model is None:
             self._gap("open_conversation")
             return self._record("conversation", "limited", "No model; record generic gap only.",
