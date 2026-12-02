@@ -16,6 +16,8 @@ on:
       - 'mia_cognition.py'
       - 'mia_mind.py'
       - 'mia_voice.py'
+      - 'mia_neural_voice.py'
+      - 'mia_wardrobe.py'
       - 'tests/**'
       - 'MIA-VERSION.txt'
       - 'assets/sprites/**'
@@ -60,3 +62,7 @@ jobs:
         run: python mia_cognition.py --self-test
       - name: Exercise Windows desktop with synthetic voice and model
         run: python evaluate_desktop.py
+      - name: Create and verify real desktop shortcut on clean Windows runner
+        run: |
+          python -c "from mia_maintenance import create_shortcuts; print(create_shortcuts(desktop_only=True,refresh_mia=True))"
+          python -c "from mia_maintenance import create_shortcuts; print(create_shortcuts(desktop_only=True,refresh_mia=True))"
