@@ -5,6 +5,7 @@ on:
     paths:
       - 'mia_neural_voice.py'
       - 'evaluate_neural_voice.py'
+      - 'build_voice_pack.py'
       - '.github/workflows/neural-voice.yml'
 permissions:
   contents: read
@@ -23,9 +24,17 @@ jobs:
         run: |
           python -c "import winsound; assert hasattr(winsound,'SND_MEMORY'); assert not hasattr(winsound,'SND_SYNC')"
           python evaluate_neural_voice.py --prepare
+      - name: Inventory the exact tested model assets
+        run: python build_voice_pack.py voice-pack
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mia-neural-voice-auditions
           path: voice-auditions/
           if-no-files-found: warn
+      - name: Archive voice asset inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: mia-voice-pack-inventory
+          path: voice-pack/manifest.json
+          if-no-files-found: error
