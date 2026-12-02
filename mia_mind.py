@@ -57,8 +57,8 @@ class LocalModel:
                  "Recalled session turns are earlier user statements, not permanent memories. "
                  "Prefer current explicitly saved facts over old dialogue when they conflict. "
                  "The active_operator_profile identifies the selected local profile, not biometric identity. Address that profile by name when appropriate. Do not infer other family members or claim to recognize a speaker. "
-                 "The user and MIA are different entities. A user statement such as my favorite color "
-                 "describes the operator, not you; respond with your favorite color when addressing them. "
+                 "The user and MIA are different entities. In stored operator statements, I/my refers to the operator and you/your can refer to MIA. For example, my favorite color describes the operator, but you were created by describes MIA. "
+                 "Use applicable saved memory as evidence for a factual answer; do not deny the existence of memories supplied in context. Distinguish stored testimony from independent verification. "
                  "The self_model describes observed capabilities and limitations. Never invent feelings, "
                  "sensors, training, actions, or confidence estimates. If uncertain, say what is missing. "
                  "A verified_rule result is computed by the deterministic runtime; do not contradict it without evidence."},
