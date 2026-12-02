@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
 from mia_desktop_session import DesktopSession
 from mia_cognition import normalize
-from mia_sprite import WalkingSprite
+from mia_sprite import WalkingSprite, SpeakingPortrait
 
 BG="#101010"
 PANEL="#2c2c2c"
@@ -26,6 +26,7 @@ class Worker:
         session=None
         try:
             session=factory()
+            session.viseme_sink=lambda event:self.events.put(("viseme",event))
             self.events.put(("ready",session.profile_info()))
             while True:
                 job,args=self.jobs.get()
@@ -152,6 +153,8 @@ class App:
         scrollbar=ttk.Scrollbar(self.chat_frame,orient="vertical",command=self.chat.yview)
         scrollbar.grid(row=0,column=1,sticky="ns",padx=(4,0))
         self.chat.configure(yscrollcommand=scrollbar.set)
+        self.portrait_label=ttk.Label(self.chat_frame)
+        self.portrait=SpeakingPortrait(root,self.portrait_label)
         self.chat.tag_config("speaker",foreground=ACCENT,font=("Segoe UI",10,"bold"),spacing1=8)
         self.chat.tag_config("user_label",foreground=MUTED,font=("Segoe UI",10,"bold"),justify="right",rmargin=6,spacing1=8)
         self.chat.tag_config("user",background=PANEL,justify="right",lmargin1=120,lmargin2=120,rmargin=6,spacing1=7,spacing3=7)
@@ -214,7 +217,7 @@ class App:
         self.set_busy(True)
         self.update_placeholder()
         root.bind("<Configure>",self.resize_labels,add="+")
-        root.after(80,self.poll)
+        root.after(20,self.poll)
 
     def choose_profile(self):
         if self.busy or self.pending or self.closing:
@@ -282,6 +285,7 @@ class App:
             self.review_label.configure(wraplength=width)
             self.status_label.configure(wraplength=max(220,width-90))
             self.avatar.resize(event.height)
+            self.portrait.resize(event.width,event.height)
 
     def resize_composer(self,event):
         w,h=event.width,event.height
@@ -418,6 +422,7 @@ class App:
                 kind,value=self.worker.events.get_nowait()
                 if kind=="closed":
                     self.avatar.stop()
+                    self.portrait.stop()
                     self.root.destroy()
                     return
                 if self.closing:
@@ -441,6 +446,10 @@ class App:
                     self.set_busy(False)
                 elif kind=="status":
                     self.status.set(value)
+                    if value=="MIA is speaking..." and self.chat_frame.winfo_ismapped():
+                        self.portrait.start()
+                elif kind=="viseme":
+                    self.portrait.event(value)
                 elif kind=="reply":
                     self.avatar.stop()
                     if self.reset_on_reply:
@@ -462,10 +471,12 @@ class App:
                     self.status.set("Edit or tap Send to confirm; Discard to cancel.")
                     self.entry.focus_set()
                 elif kind=="idle":
+                    self.portrait.stop()
                     self.avatar.stop()
                     self.set_busy(False)
                     self.status.set("Ready")
                 elif kind in ("notice","error","fatal"):
+                    self.portrait.stop()
                     self.avatar.stop()
                     if kind=="error" and self.current_job in ("switch_profile","create_profile","rename_profile"):
                         self.profile_selected=False
@@ -496,7 +507,7 @@ class App:
                         messagebox.showerror("MIA",value)
         except queue.Empty:
             pass
-        self.root.after(80,self.poll)
+        self.root.after(20,self.poll)
 
     def close(self):
         if self.closing:
@@ -504,6 +515,7 @@ class App:
         if self.busy and not messagebox.askyesno("Close MIA","Finish the current operation and close?"):
             return
         self.closing=True
+        self.portrait.stop()
         self.avatar.stop()
         self.set_busy(True)
         self.status.set("Finishing current operation before closing...")
