@@ -73,6 +73,7 @@ def main():
         def make_session():
             session=DesktopSession(Path(folder)/"test.sqlite3",Model(),Speech())
             def say(reply):
+                session.viseme_sink({"id":7,"position_ms":0,"duration_ms":5000})
                 speech_started.set()
                 if not speech_release.wait(8):
                     raise RuntimeError("Test speech release timed out")
@@ -146,6 +147,7 @@ def main():
             speech_release.set()
             wait(root,lambda:not app.busy)
             assert str(app.entry.cget("state"))=="normal"
+            assert not app.portrait.active
             app.command("/memory")
             wait(root,lambda:not app.busy)
             assert "None." in app.chat.get("1.0","end")
