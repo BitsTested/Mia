@@ -1,4 +1,7 @@
+import json
 import sqlite3
+from unittest.mock import patch
+import mia_voice
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,6 +23,15 @@ class FakeSpeech:
         return self.result
     def microphones(self):
         return [(1, "Test microphone")]
+
+class FullSpeechTests(unittest.TestCase):
+    def test_long_reply_is_not_truncated(self):
+        text = "A complete spoken response. " * 250
+        with patch.object(mia_voice.sys,"platform","win32"), patch.object(mia_voice.subprocess,"run",return_value=NS(returncode=0)) as run:
+            self.assertTrue(mia_voice.speak_local(text,"en"))
+            args=run.call_args.kwargs
+            self.assertEqual(json.loads(args["input"])["text"],text)
+            self.assertGreaterEqual(args["timeout"],len(text)//5)
 
 class VoiceTests(unittest.TestCase):
     def setUp(self):
