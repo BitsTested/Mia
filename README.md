@@ -1,4 +1,6 @@
-# Project Mia — v0.2 Mind First
+# Project MIA — Metacognitive Intelligent Architecture
+
+**v0.2 — Mind First**
 
 Mia is an experimental persistent digital companion. The current priority is cognitive architecture, not animation or embodiment. Functional self-modeling is not evidence of subjective consciousness.
 
