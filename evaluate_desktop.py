@@ -3,6 +3,7 @@ import importlib.machinery
 import importlib.util
 import tempfile
 import time
+import threading
 import tkinter as tk
 from pathlib import Path
 from mia_desktop_session import DesktopSession
@@ -44,7 +45,18 @@ def wait(root,predicate,seconds=10):
 def main():
     with tempfile.TemporaryDirectory() as folder:
         original=ui.Worker
-        ui.Worker=lambda:original(lambda:DesktopSession(Path(folder)/"test.sqlite3",Model(),Speech()))
+        speech_started=threading.Event()
+        speech_release=threading.Event()
+        def make_session():
+            session=DesktopSession(Path(folder)/"test.sqlite3",Model(),Speech())
+            def say(reply):
+                speech_started.set()
+                if not speech_release.wait(8):
+                    raise RuntimeError("Test speech release timed out")
+                return True
+            session.say=say
+            return session
+        ui.Worker=lambda:original(make_session)
         root=tk.Tk()
         app=ui.App(root)
         try:
@@ -70,6 +82,27 @@ def main():
             app.send()
             wait(root,lambda:not app.busy)
             assert "¡Hola! Soy Mia" in app.chat.get("1.0","end")
+            app.spoken.set(True)
+            app.save_settings()
+            wait(root,lambda:not app.busy)
+            app.entry.insert(0,"/chat Explain memory")
+            # Slash commands do not speak; use a normal neural conversation turn.
+            app.entry.delete(0,"end")
+            app.entry.insert(0,"Tell me something interesting about astronomy.")
+            app.send()
+            wait(root,lambda:speech_started.is_set() and app.status.get()=="MIA is speaking...")
+            assert app.busy
+            assert str(app.entry.cget("state"))=="disabled"
+            assert str(app.send_button.cget("state"))=="disabled"
+            assert str(app.mic_button.cget("state"))=="disabled"
+            assert str(app.top_voice.cget("state"))=="disabled"
+            app.send()
+            app.listen()
+            app.command("/newchat")
+            assert app.worker.jobs.empty()
+            speech_release.set()
+            wait(root,lambda:not app.busy)
+            assert str(app.entry.cget("state"))=="normal"
             app.command("/memory")
             wait(root,lambda:not app.busy)
             assert "None." in app.chat.get("1.0","end")
@@ -79,6 +112,7 @@ def main():
             assert not app.chat.get("1.0","end").strip()
             print("Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.")
         finally:
+            speech_release.set()
             app.worker.submit("close")
             app.worker.thread.join(timeout=10)
             assert not app.worker.thread.is_alive()
