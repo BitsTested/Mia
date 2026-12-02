@@ -96,3 +96,73 @@ class WalkingSprite:
             self.timer = None
         self.cycle.stop()
         self.render()
+
+
+class SpeakingPortrait:
+    """Four aligned provisional mouth frames; no arbitrary talking loop."""
+    def __init__(self,root,label):
+        import tkinter as tk
+        from mia_lipsync import mouth_frame
+        self.root=root
+        self.label=label
+        self.mouth_frame=mouth_frame
+        self.frames={}
+        self.available=False
+        self.active=False
+        self.index=0
+        self.scale=1
+        self.timer=None
+        try:
+            asset=ASSET.with_name("mia-portrait.png.b64")
+            png=base64.b64decode(asset.read_text(encoding="ascii").strip(),validate=True)
+            sheet=tk.PhotoImage(master=root,data=base64.b64encode(png).decode("ascii"),format="png")
+            if (sheet.width(),sheet.height())!=(384,96):
+                raise ValueError("Invalid portrait sheet dimensions")
+            for index in range(4):
+                frame=tk.PhotoImage(master=root,width=96,height=96)
+                frame.tk.call(str(frame),"copy",str(sheet),"-from",index*96,0,(index+1)*96,96)
+                self.frames[(index,1)]=frame
+                self.frames[(index,2)]=frame.zoom(2,2)
+            self.available=True
+        except (OSError,ValueError,tk.TclError):
+            self.frames.clear()
+
+    def render(self):
+        if self.active:
+            self.label.configure(image=self.frames[(self.index,self.scale)])
+
+    def resize(self,width,height):
+        self.scale=2 if width>=820 and height>=540 else 1
+        self.render()
+
+    def start(self):
+        if self.available:
+            self.active=True
+            self.index=0
+            self.label.grid(row=0,column=2,sticky="s",padx=(6,0),pady=(0,8))
+            self.render()
+
+    def event(self,event):
+        if not self.active:
+            return
+        if self.timer is not None:
+            self.root.after_cancel(self.timer)
+            self.timer=None
+        self.index=self.mouth_frame(event["id"])
+        self.render()
+        # Return to rest during silence or missing event gaps. The next real
+        # viseme supersedes this timer rather than starting a fake loop.
+        self.timer=self.root.after(max(30,min(30000,event["duration_ms"])),self.rest)
+
+    def rest(self):
+        self.timer=None
+        self.index=0
+        self.render()
+
+    def stop(self):
+        if self.timer is not None:
+            self.root.after_cancel(self.timer)
+            self.timer=None
+        self.active=False
+        self.index=0
+        self.label.grid_remove()
