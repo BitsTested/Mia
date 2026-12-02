@@ -96,6 +96,22 @@ class NeuralVoiceTests(unittest.TestCase):
                 neural_voice.download(name,"https://example.com/model")
                 self.assertEqual(target.read_bytes(),valid)
 
+    def test_integrity_rechecks_same_metadata_and_size(self):
+        # Reproduce Windows coarse/cached timestamps deterministically on every OS.
+        valid = b"verified asset"
+        bad = b"x" * len(valid)
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "asset.onnx"
+            target.write_bytes(valid)
+            unchanged = target.stat()
+            manifest = {target.name: (len(valid), hashlib.sha256(valid).hexdigest())}
+            with patch.object(neural_voice, "ASSET_INTEGRITY", manifest), patch.object(Path, "stat", return_value=unchanged):
+                self.assertTrue(neural_voice.asset_matches(target, target.name))
+                target.write_bytes(bad)
+                self.assertFalse(neural_voice.asset_matches(target, target.name))
+                target.write_bytes(valid)
+                self.assertTrue(neural_voice.asset_matches(target, target.name))
+
     def test_installed_claude_backup_is_used_for_spanish_conversation_only(self):
         with tempfile.TemporaryDirectory() as folder:
             session = DesktopSession(Path(folder) / "mind.sqlite3", object(), object())
