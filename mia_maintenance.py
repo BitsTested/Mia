@@ -102,7 +102,9 @@ def safe_extract(archive, target, sha):
             raise ValueError("Too many archive entries.")
         expected = "Mia-" + sha
         for entry in entries:
-            name = entry.filename
+            name = entry.orig_filename
+            if name != entry.filename or "\\" in name or "\x00" in name:
+                raise ValueError("Unsafe or normalized archive path.")
             raw = name.rstrip("/").split("/")
             if not raw or raw[0].casefold() != expected.casefold():
                 raise ValueError("Unexpected archive root.")
