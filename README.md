@@ -1,8 +1,25 @@
 # Project MIA — Metacognitive Intelligent Architecture
 
-**v0.4.1 — Stage 2: Neurocontext**
+**v0.5 — Stage 2: Functional Awareness**
 
 MIA is an experimental persistent digital companion. The project director defines the vision and tests on physical devices; ChatGPT and Codex develop, document and verify changes. Mind first, body later. Functional self-modeling does not establish subjective consciousness.
+
+## v0.5 — Functional awareness
+
+The runtime now keeps an observable self-model: whether its local language model is configured, has responded, or last failed; the last input modality actually observed by the console; whether the voice setup was checked; elapsed session time, local clock, saved-memory counts, learning goals, and operator-rated outcomes. These observations do not imply feelings, subjective consciousness, or access to sensors beyond explicitly supplied input.
+
+| Command | Function |
+| --- | --- |
+| /awareness | Read current observable self-model and local time |
+| /why | Inspect last tracked answer route, provenance and evidence counts |
+| /growth | Recommend a learning priority based on recorded skill failures or gaps |
+| /rate correct /rate incorrect /rate uncertain | Explicitly assess the last tracked answer once |
+
+The model receives a compact self-model and source rules in context. Operator memories and MIA's identity must not be confused. Verified calculations are labeled separately from unverified neural outputs. The evidence counts indicate records supplied, not proof that a generated claim is correct. Feedback ratings are stored as aggregate outcomes (up to 1,000 rows), not conversation transcripts or independently verified labels. Ratings do not alter model weights. Session reset or memory corrections clear the last rateable answer. The latest model status is an observation of a past call, not a continuous health probe.
+
+MIA can answer basic English and Spanish questions about her own capabilities and the distinction between functional monitoring and consciousness without requiring a neural model. No new user installation steps or external dependencies are introduced.
+
+The previous speech CI test failed at physical audio initialization because the Linux runner has no PulseAudio server. The revised CI readiness probe uses headless mode solely for synthetic waveform tests; the actual Windows launcher still checks audio initialization. Physical microphone and speaker verification remain outstanding.
 
 ## Optional voice interface — local transcription prototype
 
