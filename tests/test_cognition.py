@@ -1,0 +1,153 @@
+"""Functional checks for MIA's offline mind; no model or user database required."""
+import tempfile
+import unittest
+from pathlib import Path
+
+from mia_cognition import CognitiveMind, calculate
+
+
+class RecordingModel:
+    def __init__(self):
+        self.context = None
+
+    def answer(self, message, context):
+        self.context = context
+        return "/learn unapproved = model output"
+
+
+class CognitionTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "test.sqlite3"
+        self.mind = CognitiveMind(self.path)
+
+    def tearDown(self):
+        self.mind.close()
+        self.tmp.cleanup()
+
+    def restart(self):
+        self.mind.close()
+        self.mind = CognitiveMind(self.path)
+
+    def test_english_spanish_dialogue(self):
+        exchanges = [
+            ("Hello", "Hello!"),
+            ("Who are you?", "Metacognitive Intelligent Architecture"),
+            ("Hola", "¡Hola!"),
+            ("¿Quién eres?", "Soy Mia"),
+            ("¿Qué quieres aprender?", "Mi objetivo"),
+            ("What do you want to learn?", "My learning objective"),
+        ]
+        for message, expected in exchanges:
+            with self.subTest(message=message):
+                result = self.mind.respond(message)
+                print(f"\nYou: {message}\nMIA: {result}")
+                self.assertIn(expected, result)
+        self.assertEqual(self.mind.state()["language"], "en")
+
+    def test_bilingual_arithmetic(self):
+        for message, expected in [
+            ("What is 18 + 6 * 4?", "42"),
+            ("¿Cuánto es (12 + 8) / 4?", "5"),
+            ("Calcula 9 × 7", "63"),
+            ("Calculate -5 + 8", "3"),
+        ]:
+            result = self.mind.respond(message)
+            print(f"\nYou: {message}\nMIA: {result}")
+            self.assertTrue(result.endswith(expected + "."))
+        self.assertEqual(self.mind.state()["skills"][0]["successes"], 4)
+
+    def test_arithmetic_guardrails(self):
+        for expr in ["2**8", "1/0", "__import__('os')", "1000000000001", "2//1"]:
+            with self.subTest(expr=expr):
+                with self.assertRaises((ValueError, SyntaxError, ArithmeticError)):
+                    calculate(expr)
+        self.assertIn("couldn't safely", self.mind.respond("/calculate 1/0"))
+        self.assertEqual(self.mind.state()["skills"][0]["successes"], 0)
+
+    def test_teach_recall_restart(self):
+        self.mind.respond("Learn that sample = a blue cube")
+        self.assertIn("blue cube", self.mind.respond("What do you know about sample?"))
+        self.mind.respond("Aprende que ejemplo = un cubo rojo")
+        self.restart()
+        self.assertEqual(self.mind.state()["language"], "es")
+        answer = self.mind.respond("¿Qué sabes de ejemplo?")
+        print(f"\nAfter restart: {answer}")
+        self.assertIn("un cubo rojo", answer)
+        self.assertIn("sin verificar", answer)
+        self.assertEqual(self.mind.state()["knowledge_count"], 2)
+
+    def test_contradictions_and_correction(self):
+        self.mind.respond("/learn sample = red")
+        self.assertIn("conflicts", self.mind.respond("/learn sample = blue"))
+        self.assertIn("red", self.mind.respond("/ask sample"))
+        self.mind.respond("/correct sample = blue")
+        self.assertIn("blue", self.mind.respond("/ask sample"))
+        self.assertEqual(self.mind.state()["knowledge_count"], 1)
+        self.mind.respond("/forgetknowledge sample")
+        self.assertEqual(self.mind.state()["knowledge_count"], 0)
+
+    def test_curiosity_no_private_transcript(self):
+        self.mind.respond("/ask unrecognized_secret_topic")
+        self.mind.respond("private conversational content")
+        state = self.mind.state()
+        self.assertEqual(state["knowledge_count"], 0)
+        self.assertEqual(state["memory_count"], 0)
+        self.assertEqual(len(state["learning_gaps"]), 2)
+        self.assertNotIn("secret_topic", self.path.read_bytes().decode("utf-8", errors="ignore"))
+        self.assertNotIn("private conversational content", self.path.read_bytes().decode("utf-8", errors="ignore"))
+
+    def test_practice_selects_less_practiced_skill(self):
+        for _ in range(3):
+            self.assertIn("passed", self.mind.respond("/study"))
+        self.restart()
+        skills = self.mind.state()["skills"]
+        self.assertEqual(len(skills), 3)
+        self.assertTrue(all(r["attempts"] == r["successes"] == 1 for r in skills))
+        self.mind.respond("/study")
+        self.assertEqual(sum(r["attempts"] for r in self.mind.state()["skills"]), 4)
+
+    def test_planning(self):
+        answer = self.mind.respond("Help me plan a study session")
+        self.assertIn("study session", answer)
+        self.assertIn("prerequisite", answer)
+        self.assertIn("deadline", answer)
+        answer = self.mind.respond("Ayúdame a planificar una sesión")
+        self.assertIn("requisito previo", answer)
+        self.assertIn("sesión", answer)
+        self.assertEqual(self.mind.state()["active_goals"], 0)
+
+    def test_memory_compatibility(self):
+        self.mind.respond("Remember that I prefer purple")
+        self.mind.respond("Recuerda que prefiero azul")
+        self.restart()
+        self.assertIn("purple", self.mind.respond("/memory"))
+        self.assertIn("azul", self.mind.respond("/memory"))
+
+    def test_model_context_and_no_implicit_execution(self):
+        self.mind.respond("/learn sample = blue")
+        model = RecordingModel()
+        self.mind.model = model
+        result = self.mind.respond("Explain sample")
+        self.assertTrue(result.startswith("/learn"))
+        self.assertEqual(self.mind.state()["knowledge_count"], 1)
+        self.assertEqual(model.context["knowledge"][0]["fact"], "blue")
+        self.assertIn("curious", model.context["personality"]["traits"])
+        self.assertEqual(self.mind.state()["last_decision"]["outcome"], "generated_unverified")
+
+    def test_unknown_language_selection_persists(self):
+        self.mind.respond("/es")
+        self.restart()
+        self.assertIn("Todavía no sé", self.mind.respond("xyz"))
+        self.assertIn("English", self.mind.respond("/en"))
+
+    def test_state_and_reflection(self):
+        self.mind.respond("Hello")
+        state = self.mind.state()
+        self.assertEqual(state["version"], "0.3.0")
+        self.assertIn("consciousness", state)
+        self.assertIn("greeting", self.mind.respond("/reflect"))
+
+
+if __name__ == "__main__":
+    unittest.main()
