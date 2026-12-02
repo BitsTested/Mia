@@ -49,11 +49,21 @@ def main():
         app=ui.App(root)
         try:
             wait(root,lambda:not app.busy and "5: Synthetic microphone" in app.devices)
+            assert app.home.winfo_ismapped() and not app.chat.winfo_ismapped()
+            assert not app.options.winfo_ismapped()
+            app.toggle_settings()
+            root.update()
+            assert app.options.winfo_ismapped()
+            app.toggle_settings()
+            root.geometry("640x400")
+            root.update()
+            assert app.composer.winfo_width()>500
             app.entry.insert(0,"/chat Explain learning")
             app.send()
             assert app.busy
             wait(root,lambda:not app.busy)
             assert "Synthetic desktop response" in app.chat.get("1.0","end")
+            assert app.chat.winfo_ismapped() and not app.home.winfo_ismapped()
             app.listen()
             wait(root,lambda:app.pending and not app.busy)
             assert app.entry.get()=="Hola"
@@ -63,6 +73,10 @@ def main():
             app.command("/memory")
             wait(root,lambda:not app.busy)
             assert "None." in app.chat.get("1.0","end")
+            app.command("/newchat")
+            wait(root,lambda:not app.busy)
+            assert app.home.winfo_ismapped() and not app.chat.winfo_ismapped()
+            assert not app.chat.get("1.0","end").strip()
             print("Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.")
         finally:
             app.worker.submit("close")
