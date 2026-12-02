@@ -25,6 +25,9 @@ jobs:
         run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
       - name: Run actual neural conversation benchmark
         run: python3 evaluate_model.py --output mia-baseline.json
+      - name: Run extended neurocontext benchmark
+        if: success() || failure()
+        run: python3 evaluate_context.py
       - name: Preserve synthetic evaluation report
         if: always()
         uses: actions/upload-artifact@v4
