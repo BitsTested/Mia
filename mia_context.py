@@ -24,7 +24,8 @@ for group in (
     "learn learning aprender aprendizaje", "study studying estudiar estudio",
     "book books libro libros", "music musica", "dog dogs perro perros", "cat cats gato gatos",
     "food comida", "favorite favourite favorito favorita preferido preferida",
-    "coffee cafe", "tea te", "code codigo", "garden jardin", "flower flowers flor flores",
+    "coffee cafe", "tea te", "drink beverage drinks beverages bebida bebidas",
+    "code codigo", "garden gardens jardin jardineria gardening", "flower flowers flor flores",
     "appointment cita", "meeting reunion", "schedule horario", "time tiempo", "day dia",
     "number numero", "city ciudad", "work trabajo", "exercise ejercicio",
     "math mathematics matematica matematicas", "reasoning razonamiento",
@@ -38,6 +39,12 @@ def terms(text):
                    if not unicodedata.combining(c))
     return {ALIASES.get(w, w) for w in re.findall(r"\w+", text)
             if w not in STOP and len(w) > 1}
+
+def possessive_subject(text):
+    """Recognize an explicit possessive at the start of a saved statement."""
+    match = re.match(r"\s*(my|mi|mis|your|tu|tus|mia['’]s)\b", text.casefold())
+    if match:
+        return "operator" if match[1] in {"my", "mi", "mis"} else "mia"
 
 def rank_records(query, rows, primary, secondary=None, limit=5):
     """Rank lexical/alias overlap; rare terms count more than common terms."""

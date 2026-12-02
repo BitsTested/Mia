@@ -97,6 +97,30 @@ class DesktopSessionTests(unittest.TestCase):
         self.assertEqual(reply["language"],"es")
         self.assertTrue(reply["speak"])
         self.assertIn("MIA is thinking...",self.progress)
+
+    def test_bilingual_natural_memory_edits_and_recall_after_restart(self):
+        def respond(text):
+            return self.session.respond(text, self.progress.append)["text"]
+
+        respond("Remember that my favorite beverage is hibiscus tea.")
+        respond("Remember that your favorite beverage is coffee.")
+        respond("new chat")
+        self.session.close()
+        self.session = DesktopSession(self.path, self.model, self.speech)
+        answer = respond("¿Qué sabes de mi bebida favorita?")
+        self.assertIn("hibiscus tea", answer)
+        self.assertNotIn("coffee", answer)
+        self.assertIn("coffee", respond("What do you know about your favourite drink?"))
+        self.assertIn("Corregí", respond('Reemplaza el recuerdo "my favorite beverage is hibiscus tea" por "my favorite beverage is lemonade".'))
+        self.assertIn("lemonade", respond("¿Qué sabes de mi bebida favorita?"))
+        self.assertNotIn("hibiscus", respond("¿Qué sabes de mi bebida favorita?"))
+        self.assertIn("exact wording", respond("Forget that my favorite beverage"))
+        self.assertIn("lemonade", respond("What do you know about my favourite drink?"))
+        self.assertIn("Eliminé", respond("Olvida que my favorite beverage is lemonade."))
+        self.assertNotIn("lemonade", respond("What do you know about my favourite drink?"))
+        self.assertIn("coffee", respond("What do you know about your favourite drink?"))
+        self.session.create_profile("Taylor")
+        self.assertNotIn("coffee", respond("What do you know about your favourite drink?"))
     def test_discard_and_command_protection(self):
         self.session.listen(self.progress.append)
         self.session.discard()

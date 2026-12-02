@@ -7,7 +7,7 @@ import re
 import unicodedata
 
 from mia_mind import Mind, VERSION, main
-from mia_context import rank_records
+from mia_context import rank_records, possessive_subject
 
 PERSONALITY = {
     "traits": ["curious", "patient", "analytical", "honest about uncertainty"],
@@ -230,6 +230,28 @@ class CognitiveMind(Mind):
             self.say("I don't know that yet. Would you teach me using /learn topic = fact?",
                      "Todavía no lo sé. ¿Me enseñas con /learn tema = dato?"))
 
+    def _edit_memory(self, original, replacement=None):
+        # Only a unique saved statement may be edited. Retrieval ranking is
+        # deliberately excluded from write operations.
+        def key(value):
+            return normalize(value).strip(" .!?¿¡“”\"")
+
+        matches = [row for row in self._rows("SELECT id,text FROM memories")
+                   if key(row["text"]) == key(original)]
+        if len(matches) != 1:
+            return self.say("I need the exact wording of one saved memory.",
+                            "Necesito el texto exacto de un solo recuerdo guardado.")
+        entry = matches[0]["id"]
+        if replacement is not None and not 1 <= len(replacement) <= 1000:
+            return self.say("Give me 1–1,000 characters for the replacement.",
+                            "Dame entre 1 y 1.000 caracteres para el reemplazo.")
+        command = f"/forget {entry}" if replacement is None else f"/revise {entry} {replacement}"
+        if super().respond(command) != "Updated.":
+            return self.say("That memory could not be updated.", "No pude actualizar ese recuerdo.")
+        if replacement is None:
+            return self.say("I deleted that saved memory.", "Eliminé ese recuerdo guardado.")
+        return self.say("I corrected that saved memory.", "Corregí ese recuerdo guardado.")
+
     def _math(self, expression):
         try:
             result = calculate(expression)
@@ -297,6 +319,14 @@ class CognitiveMind(Mind):
             return super().respond("/memory")
         if n in ("new chat", "start a new chat", "nueva conversacion"):
             return super().respond("/newchat")
+        match = re.fullmatch(r'(replace the memory|reemplaza el recuerdo) ["“](.+?)["”] (with|por) ["“](.+?)["”][.!]?', natural, re.I)
+        if match:
+            self._language("es" if match[1].casefold().startswith("reemplaza") else "en")
+            return self._edit_memory(match[2], match[4])
+        match = re.fullmatch(r'(forget that|olvida que)\s+(.+?)[.!]?', natural, re.I)
+        if match and not natural.endswith("?"):
+            self._language("es" if match[1].casefold().startswith("olvida") else "en")
+            return self._edit_memory(match[2])
         recalled = self._origin_recall(n)
         if recalled is not None:
             return recalled
@@ -340,12 +370,23 @@ class CognitiveMind(Mind):
             return self._teach(match[2])
         match = re.match(r"^(remember that|recuerda que)\s+(.+)$", natural, re.I)
         if match:
-            return super().respond("/remember " + match[2])
+            self._language("es" if match[1].casefold() == "recuerda que" else "en")
+            return self._save_explicit_memory(match[2])
         if cmd == "/ask":
             return self._ask(value)
-        match = re.match(r"^[¿]?(what do you know about|qu[eé] sabes de)\s+(.+?)[?]?$", message, re.I)
+        match = re.fullmatch(r"^[¿]?(what do you know about|qu[eé] sabes de)\s+(.+?)[?]?", natural, re.I)
         if match:
-            return self._ask(match[2].strip())
+            topic = match[2].strip()
+            self._language("es" if match[1].casefold().startswith("qu") else "en")
+            if not self.db.execute("SELECT 1 FROM knowledge WHERE topic=?", (normalize(topic),)).fetchone():
+                subject = possessive_subject(topic)
+                saved = [row for row in self.retrieve(topic, limit=1000)
+                         if subject is None or possessive_subject(row["text"]) in (None, subject)][:5]
+                if saved:
+                    reply = self.say("Here’s what you asked me to remember: ", "Esto es lo que me pediste recordar: ")
+                    reply += " / ".join("“" + row["text"] + "”" for row in saved)
+                    return self._record("memory_recall", "ok", "Quoted saved records in the active profile.", reply)
+            return self._ask(topic)
         if cmd == "/knowledge":
             return self._record("knowledge_list", "ok", "List operator-taught information.",
                 json.dumps(self._rows("SELECT label,fact,source,updated FROM knowledge ORDER BY topic"), ensure_ascii=False, indent=2))

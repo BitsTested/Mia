@@ -11,7 +11,9 @@ def main():
     digest = model_digest(DEFAULT_MODEL)
     results = []
     with tempfile.TemporaryDirectory() as directory:
-        mind = CognitiveMind(Path(directory) / "context.sqlite3", LocalModel(DEFAULT_MODEL))
+        path = Path(directory) / "context.sqlite3"
+        model = LocalModel(DEFAULT_MODEL)
+        mind = CognitiveMind(path, model)
         try:
             def check(name, prompt, predicate):
                 answer = mind.respond("/chat " + prompt)
@@ -45,6 +47,18 @@ def main():
                 print(json.dumps(row,ensure_ascii=False),flush=True)
             assert mind.state()["memory_count"] == 2
             assert mind.state()["knowledge_count"] == 0
+            mind.respond("Remember that my favorite beverage is hibiscus tea.")
+            mind.respond("Remember that your favorite beverage is espresso.")
+            mind.close()
+            mind = CognitiveMind(path, model)
+            check("operator_beverage_after_restart", "Which drink do I like most?", lambda a: "hibiscus" in a and "espresso" not in a)
+            mind.respond("new chat")
+            check("mia_beverage_after_new_chat", "¿Cuál es tu bebida favorita?", lambda a: "espresso" in a and "hibiscus" not in a)
+            mind.respond('Replace the memory "my favorite beverage is hibiscus tea" with "my favorite beverage is lemonade".')
+            check("natural_memory_correction", "Which beverage is my favorite?", lambda a: "lemonade" in a and "hibiscus" not in a)
+            mind.respond("Forget that my favorite beverage is lemonade.")
+            check("deleted_memory_not_recalled", "Do you know my favorite beverage? If it is unknown, say you don't know.",
+                  lambda a: "don't know" in a.replace("’", "'") and not any(v in a for v in ("lemonade", "espresso", "hibiscus")))
         finally:
             mind.close()
     print(json.dumps({"version":VERSION,"model":DEFAULT_MODEL,"digest":digest,"passed":sum(r["pass"] for r in results),"total":len(results)}))
