@@ -3,7 +3,6 @@ import random
 from collections import OrderedDict
 from pathlib import Path
 from time import monotonic
-import tkinter as tk
 
 from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, sheet_path, shipped_outfits
 from mia_lipsync import mouth_frame
@@ -46,6 +45,9 @@ class WalkCycle:
 
 class CharacterArt:
     def __init__(self, root):
+        import tkinter
+
+        self.tk = tkinter
         self.root = root
         self.sheets = OrderedDict()
         self.frames = OrderedDict()
@@ -64,7 +66,7 @@ class CharacterArt:
 
     def sheet(self, outfit):
         if outfit not in self.sheets:
-            self.sheets[outfit] = tk.PhotoImage(master=self.root, file=sheet_path(outfit))
+            self.sheets[outfit] = self.tk.PhotoImage(master=self.root, file=sheet_path(outfit))
             if len(self.sheets) > 2:
                 self.sheets.popitem(last=False)
         else:
@@ -78,7 +80,7 @@ class CharacterArt:
             x = position % COLUMNS * WIDTH
             y = position // COLUMNS * HEIGHT
             sheet = self.sheet(outfit)
-            image = tk.PhotoImage(master=self.root)
+            image = self.tk.PhotoImage(master=self.root)
             image.tk.call(str(image), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
                           "-subsample", divisor, divisor)
             self.frames[key] = image
@@ -107,7 +109,7 @@ class WalkingSprite:
         if self.available:
             try:
                 self.render()
-            except tk.TclError:
+            except self.art.tk.TclError:
                 self.available = False
 
     def state(self):
@@ -167,7 +169,7 @@ class WalkingSprite:
             return False
         try:
             self.art.sheet(self.wardrobe.target)
-        except tk.TclError:
+        except self.art.tk.TclError:
             self.cancel_wardrobe()
             return False
         self.begin_stage(stage, progress, done)
