@@ -29,6 +29,42 @@ class CognitionTests(unittest.TestCase):
         self.mind.close()
         self.mind = CognitiveMind(self.path)
 
+    def test_natural_memory_request_persists_and_deduplicates(self):
+        message = "MIA, memorize this: My favorite planet is Saturn."
+        self.assertIn("long-term memory", self.mind.respond(message))
+        self.assertEqual(self.mind.state()["memory_count"], 1)
+        self.restart()
+        self.assertIn("My favorite planet is Saturn.", self.mind.respond("Show me your memories"))
+        self.assertIn("already", self.mind.respond(message))
+        self.assertEqual(self.mind.state()["memory_count"], 1)
+
+    def test_two_turn_memory_and_cancel(self):
+        self.assertIn("What would you like", self.mind.respond("Mia memorize this"))
+        self.assertEqual(self.mind.state()["memory_count"], 0)
+        self.assertIn("Saved", self.mind.respond("My preferred color is green."))
+        self.mind.respond("Mia, memorize this")
+        self.assertIn("didn't save", self.mind.respond("Never mind"))
+        self.mind.respond("Mia, memorize this")
+        self.mind.respond("Start a new chat")
+        self.mind.respond("This is ordinary conversation.")
+        self.assertEqual(self.mind.state()["memory_count"], 1)
+        self.restart()
+        self.assertIn("My preferred color is green.", self.mind.respond("/memory"))
+
+    def test_no_unrequested_memory_or_command_execution(self):
+        for message in ('Can you memorize this?', 'We discussed "memorize this" yesterday.',
+                        'Do not memorize this', 'MIA, memorize this?'):
+            self.mind.respond(message)
+        self.assertEqual(self.mind.state()["memory_count"], 0)
+        self.mind.respond("MIA, memorize this: /goal unapproved")
+        self.assertEqual(self.mind.state()["active_goals"], 0)
+        self.assertEqual(self.mind.state()["memory_count"], 0)
+
+    def test_spanish_explicit_memory(self):
+        self.assertIn("Guardado", self.mind.respond("MIA, memoriza esto: Mi color favorito es azul."))
+        self.restart()
+        self.assertIn("Mi color favorito es azul.", self.mind.respond("/memory"))
+
     def test_english_spanish_dialogue(self):
         exchanges = [
             ("Hello", "Hello!"),
