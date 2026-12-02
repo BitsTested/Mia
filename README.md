@@ -4,6 +4,18 @@
 
 MIA is an experimental persistent digital companion. The project director defines the vision and tests on physical devices; ChatGPT and Codex develop, document and verify changes. Mind first, body later. Functional self-modeling does not establish subjective consciousness.
 
+## MIA Desktop — development preview
+
+A native Tkinter desktop conversation window is now available in `mia_desktop.pyw`. This is a separate interface to the same CognitiveMind runtime and default private database, not a second AI or browser simulation. It uses the existing local Ollama model and installed Whisper environment. No new third-party GUI dependency is required on standard Windows Python with Tcl/Tk.
+
+- Type a message and tap Send, or tap Speak to record one eight-second turn. Review/edit the transcription and send or discard it. The microphone never records automatically.
+- The window displays preparation, listening, transcription, thinking and speaking status. Model and database work runs on a single worker thread; the GUI remains responsive. New messages are disabled while a turn runs. Closing waits for current work to finish.
+- Select auto, English or Spanish recognition, enable spoken replies, and select a microphone. The selected device index and name, language and spoken reply preference persist in SQLite. Reselect the device if Windows changes its enumeration.
+- Memory and New chat buttons access the existing runtime. Chat history is displayed in RAM; explicit memories and settings persist. Replies are displayed when complete, not streamed.
+- Ollama must be running with the configured model installed. No automatic downloads or setup run at desktop launch.
+
+After the new updater and desktop files are installed, run `py -3.12 mia_maintenance.py shortcuts` once. The new **MIA Desktop** shortcut targets pythonw.exe in the installed voice environment when available, and opens the graphical window directly rather than CMD. **Update MIA** remains a separate maintenance shortcut. The existing shortcut files are never overwritten. The desktop app and shortcut require Windows physical-device validation; the original working CLI is retained. Keep the known-good installation until the updated source is tested.
+
 ## v0.5 — Functional awareness
 
 The runtime now keeps an observable self-model: whether its local language model is configured, has responded, or last failed; the last input modality actually observed by the console; whether the voice setup was checked; elapsed session time, local clock, saved-memory counts, learning goals, and operator-rated outcomes. These observations do not imply feelings, subjective consciousness, or access to sensors beyond explicitly supplied input.
@@ -74,7 +86,7 @@ The updater uses the public development branch (not a signed stable release). In
 
 ### Windows desktop shortcuts
 
-After obtaining the new `mia_maintenance.py` and `mia_update.py` in the existing extracted folder, run `py -3.12 mia_maintenance.py shortcuts` once from that folder. The helper creates standard Open MIA and Update MIA desktop shortcuts without overwriting existing shortcuts. Open MIA uses the existing private voice Python environment if available and starts the neural runtime directly; Ollama must already be running and its model installed. Voice preferences still need manual commands. Update MIA opens the in-place updater; close the running app before updating. If Smart App Control blocks a shortcut or script, keep security enabled; the shortcut mechanism has not yet been tested on the Ally. Existing v0.5 installs must adopt the two new updater files once; the original updater cannot install in place.
+After obtaining the new updater and desktop files in the existing extracted folder, run `py -3.12 mia_maintenance.py shortcuts` once from that folder. The helper creates standard MIA Desktop and Update MIA desktop shortcuts without overwriting existing shortcuts. MIA Desktop uses the existing private voice Python environment if available and opens the graphical application directly; Ollama must already be running and its model installed. Desktop voice preferences persist. Update MIA opens the in-place updater; close the running app before updating. If Smart App Control blocks a shortcut or script, keep security enabled; the shortcut mechanism has not yet been tested on the Ally. Existing v0.5 installs must adopt the two new updater files once; the original updater cannot install in place.
 
 ## Stage 2 live evaluation findings
 
