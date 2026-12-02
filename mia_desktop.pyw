@@ -164,10 +164,11 @@ class App:
         else:
             self.avatar_label.pack_forget()
         # Only one of the welcome screen and conversation view is visible.
-        self.stage=ttk.Frame(outer)
+        self.stage=ttk.Frame(outer,height=88,width=1)
         self.stage.grid(row=2,column=0,sticky="nsew")
         self.stage.columnconfigure(0,weight=1)
         self.stage.rowconfigure(0,weight=1,minsize=88)
+        self.stage.grid_propagate(False)
         self.home=ttk.Frame(self.stage,width=1,height=88)
         greeting=ttk.Frame(self.home)
         greeting.place(relx=.5,rely=.46,anchor="center",relwidth=.95)
@@ -175,7 +176,7 @@ class App:
         ttk.Label(greeting,textvariable=self.greeting,font=("Segoe UI",26,"normal"),anchor="center").pack(fill="x")
         self.profile_hint=tk.StringVar(value="Choose your profile above.")
         ttk.Label(greeting,textvariable=self.profile_hint,font=("Segoe UI",17),foreground=MUTED,anchor="center").pack(fill="x",pady=(8,0))
-        self.home.grid(row=0,column=0,sticky="nsew")
+        self.home.place(x=0,y=0,relwidth=1,relheight=1)
         self.chat_frame=ttk.Frame(self.stage)
         self.chat_frame.columnconfigure(0,weight=1)
         self.chat_frame.rowconfigure(0,weight=1)
@@ -385,16 +386,16 @@ class App:
             self.options.grid_remove()
 
     def show_chat(self):
-        self.home.grid_remove()
-        self.chat_frame.grid(row=0,column=0,sticky="nsew")
+        self.home.place_forget()
+        self.chat_frame.place(x=0,y=0,relwidth=1,relheight=1)
         self.chat_frame.tkraise()
 
     def clear_chat(self):
         self.chat.configure(state="normal")
         self.chat.delete("1.0","end")
         self.chat.configure(state="disabled")
-        self.chat_frame.grid_remove()
-        self.home.grid(row=0,column=0,sticky="nsew")
+        self.chat_frame.place_forget()
+        self.home.place(x=0,y=0,relwidth=1,relheight=1)
         self.home.tkraise()
 
     def append(self,speaker,text):
