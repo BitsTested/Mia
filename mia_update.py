@@ -40,6 +40,7 @@ mia_desktop_session.py
 mia_profiles.py
 mia_sprite.py
 mia_lipsync.py
+mia_neural_voice.py
 mia_release.py
 mia_runtime.py
 mia_update_window.py
@@ -51,6 +52,7 @@ evaluate_desktop.py
 tests/test_desktop_session.py
 tests/test_sprite.py
 tests/test_lipsync.py
+tests/test_neural_voice.py
 tests/test_release.py
 tests/test_runtime.py
 mia_mind.py
@@ -68,7 +70,7 @@ tests/test_startup.py
 tests/test_voice.py
 """.split())
 PRIVATE = {".git", ".mia", ".env", CONTROL, MANIFEST.casefold(), COMMIT_MARKER.casefold(),
-           "__pycache__", ".venv", "venv", "voice-venv", "speech-models", "backups"}
+           "__pycache__", ".venv", "venv", "voice-venv", "speech-models", "neural-voice", "backups"}
 RESERVED = {"CON","PRN","AUX","NUL"} | {f"{p}{n}" for p in ("COM","LPT") for n in range(1,10)}
 
 def parts_for(name):
