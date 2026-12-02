@@ -1,0 +1,20 @@
+# MIA engineering and regression policy
+
+Owner directive: regression testing is mandatory for every change. Fix one subsystem at a time and preserve previously working behavior. Never declare a release ready merely because code was committed or one narrow test passed.
+
+## Baseline and release gates
+- Test Windows Python 3.12 (owner's actual runtime), not just the newest Python. Preserve offline use and existing voice/STT environments and model caches.
+- Run the complete cognitive suite, browser core tests, and real native desktop smoke tests. Retain existing tests; add a regression reproducing each discovered bug before declaring its fix verified.
+- Preserve memory, profiles, language settings, microphone selection, voice preferences, and local model operation. No destructive update, reinstall, or migration without appropriate backups and owner consent.
+- Preserve original Windows voice and its event-driven lip-sync even when adding neural speech.
+- Voice changes require real local synthesis validation for Dora English and Spanish and Claude Spanish, plus actual Windows playback on the owner's Ally. A WAV file, mock, or successful synthesis is not evidence of audible speaker playback.
+- Preserve sequential interaction: no overlapping prompts, voice playback, wardrobe actions, or updates.
+- Validate desktop layout, profile selection, new chat, voice confirmation, full reply playback, and all implemented animations/controls. Use real captured UI evidence, label synthetic model/audio tests accurately.
+- Validate version identity, in-place update, rollback, data preservation and desktop shortcut target.
+- A failed or pending relevant test is a release blocker. Do not silently weaken tests or remove assertions to obtain green results. Document root cause and any legitimate test correction.
+- Keep experimental work on the development branch; identify builds by immutable commit and visible version. Do not publish a stable release until relevant automated gates and owner hardware acceptance pass.
+- Report verified results, failures, skipped checks, and unresolved limitations separately. Never invent test output, audio, or screenshots.
+- Before beginning a change, inspect affected modules and tests. Afterward, review the exact diff and run focused and full regression suites. Maintain the QA baseline across Windows, Android, and Quest as those platforms become available.
+
+## Current owner hardware evidence
+December 2, 2026: v0.7.0-dev starts on base ROG Xbox Ally, Python 3.12. Local AI and profile selection work. Microphone recognition succeeded but was intermittent. Windows voice and upper-body lip-sync confirmed audible/visible by owner. Dora playback failed; Claude not hardware-verified. Full-body speaking sprite, replay and exercise loops are pending. The Python 3.12 missing SND_SYNC bug has a regression test; the repair is not yet verified on the owner's device. A desktop smoke-test failure remains a blocker.
