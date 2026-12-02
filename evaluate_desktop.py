@@ -60,6 +60,10 @@ def main():
         root=tk.Tk()
         app=ui.App(root)
         try:
+            wait(root,lambda:not app.busy and "Owner" in app.profile_names)
+            assert not app.profile_selected and str(app.entry.cget("state"))=="disabled"
+            app.profile.set("Owner")
+            app.choose_profile()
             wait(root,lambda:not app.busy and "5: Synthetic microphone" in app.devices)
             assert app.home.winfo_ismapped() and not app.chat.winfo_ismapped()
             assert not app.options.winfo_ismapped()
@@ -110,6 +114,13 @@ def main():
             wait(root,lambda:not app.busy)
             assert app.home.winfo_ismapped() and not app.chat.winfo_ismapped()
             assert not app.chat.get("1.0","end").strip()
+            app.submit("create_profile","Test family member")
+            wait(root,lambda:not app.busy and app.active_name=="Test family member")
+            assert app.home.winfo_ismapped() and not app.spoken.get()
+            app.profile.set("Owner")
+            app.choose_profile()
+            wait(root,lambda:not app.busy and app.active_name=="Owner")
+            assert app.spoken.get()
             print("Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.")
         finally:
             speech_release.set()
