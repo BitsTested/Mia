@@ -55,6 +55,27 @@ def backup_database(source=DATABASE, directory=BACKUPS):
     finally:
         temporary.unlink(missing_ok=True)
 
+def backup_profiles(source=DATABASE, directory=BACKUPS):
+    """Snapshot owner registry and each local profile; no profile data goes online."""
+    source, directory = Path(source), Path(directory)
+    owner = backup_database(source,directory)
+    profile_dir = source.parent / "profiles"
+    if profile_dir.is_dir():
+        for path in sorted(profile_dir.glob("*.sqlite3")):
+            if re.fullmatch(r"[a-f0-9]{32}\.sqlite3",path.name) and path.is_file():
+                copy = backup_database(path,directory/"profiles"/path.stem)
+                if directory.name == "automatic" and copy:
+                    prune_automatic(copy)
+    return owner
+
+def prune_automatic(backup):
+    for previous in backup.parent.glob("mind-*.sqlite3"):
+        if previous != backup and re.fullmatch(r"mind-\d{8}-\d{6}-[a-f0-9]{8}\.sqlite3",previous.name):
+            try:
+                previous.unlink()
+            except OSError:
+                print("An older automatic memory snapshot could not be removed.")
+
 def request_bytes(url, limit):
     opener = build_opener(NoRedirect())
     request = Request(url, headers={"User-Agent": "MIA-maintenance/1.0", "Accept": "application/json" if url == COMMIT_URL else "application/zip"})
@@ -135,16 +156,11 @@ def stage_update(install_dir, source=DATABASE, backups=BACKUPS):
             new = mia_update.source_manifest(unpacked, sha)
             if not mia_update.plan(install_dir, new) and mia_update.load_manifest(install_dir) == new:
                 return install_dir, None, False
-            backup = backup_database(source, Path(backups) / "automatic")
+            backup = backup_profiles(source, Path(backups) / "automatic")
             created, count = mia_update.apply(install_dir, control, unpacked, sha)
             print(f"Changed source files: {count}. Unchanged files were not rewritten.")
             if created and backup:
-                for previous in backup.parent.glob("mind-*.sqlite3"):
-                    if previous != backup and re.fullmatch(r"mind-\d{8}-\d{6}-[a-f0-9]{8}\.sqlite3", previous.name):
-                        try:
-                            previous.unlink()
-                        except OSError:
-                            print("An older automatic memory snapshot could not be removed.")
+                prune_automatic(backup)
             return install_dir, backup, created
 
 def rollback_update(install_dir):
@@ -204,7 +220,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.action == "backup":
-            result = backup_database()
+            result = backup_profiles()
             print(f"Verified local memory backup: {result}" if result else "No memory database yet. Start MIA first.")
         elif args.action == "shortcuts":
             create_shortcuts()
