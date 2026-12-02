@@ -35,6 +35,22 @@ mia_cognition.py
 mia_context.py
 mia_maintenance.py
 mia_update.py
+mia_desktop.pyw
+mia_desktop_session.py
+mia_profiles.py
+mia_sprite.py
+mia_lipsync.py
+mia_release.py
+mia_update_window.py
+MIA-VERSION.txt
+assets/sprites/mia-walk.png.b64
+assets/sprites/mia-portrait.png.b64
+evaluate_desktop.py
+.github/workflows/desktop.yml
+tests/test_desktop_session.py
+tests/test_sprite.py
+tests/test_lipsync.py
+tests/test_release.py
 mia_mind.py
 mia_start.py
 mia_voice.py
@@ -129,10 +145,12 @@ def source_manifest(staged, sha):
     return {"commit":sha, "files":{name:digest(path_for(staged,name)) for name in sorted(files)}}
 
 @contextmanager
-def update_lock(root):
+def update_lock(root, name="lock"):
     control = metadata(root, CONTROL)
     control.mkdir(exist_ok=True)
-    lock = checked(control, ["lock"])
+    if name not in ("lock","application.lock"):
+        raise ValueError("Invalid lock name.")
+    lock = checked(control, [name])
     with lock.open("a+b") as f:
         f.seek(0)
         if not f.read(1):
