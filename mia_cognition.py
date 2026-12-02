@@ -103,6 +103,32 @@ class CognitiveMind(Mind):
                 category TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);
         """)
         self.language = self._meta("language", "en")
+        self.awaiting_memory = False
+
+    def clear_context(self):
+        super().clear_context()
+        self.awaiting_memory = False
+
+    def _save_explicit_memory(self, value):
+        # Only an explicit operator message can enter this path, never model output.
+        value = value.strip()
+        if not 1 <= len(value) <= 1000:
+            return self.say("Please give me 1–1,000 characters to remember.",
+                            "Dame entre 1 y 1.000 caracteres para recordar.")
+        if value.startswith("/"):
+            return self.say("I can save ordinary text, not a command in this request.",
+                            "Puedo guardar texto normal, no un comando en esta solicitud.")
+        existing = self.db.execute("SELECT id FROM memories WHERE text=? ORDER BY id LIMIT 1", (value,)).fetchone()
+        if existing:
+            return self.say(f"I already have that saved in my long-term memory (#{existing[0]}).",
+                            f"Ya lo tengo guardado en mi memoria a largo plazo (#{existing[0]}).")
+        result = super().respond("/remember " + value)
+        # Mind._record commits the write before it returns a successful entry identifier.
+        match = re.fullmatch(r"Saved entry (\d+)\.", result)
+        if not match:
+            return result
+        return self.say(f"I'll remember that. Saved to my long-term memory (#{match[1]}).",
+                        f"Lo recordaré. Guardado en mi memoria a largo plazo (#{match[1]}).")
 
     def _meta(self, key, default):
         row = self.db.execute("SELECT value FROM cognition_meta WHERE key=?", (key,)).fetchone()
@@ -218,6 +244,32 @@ class CognitiveMind(Mind):
         if not message or len(message) > 4000:
             return super().respond(message)
         t = normalize(message).strip("¿?¡!., ")
+        # An anchored, affirmative intent is required. Questions, quotations and
+        # incidental mentions do not silently persist ordinary conversation.
+        natural = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message, count=1, flags=re.I)
+        n = normalize(natural).strip("¿?¡!., ")
+        if self.awaiting_memory:
+            self.awaiting_memory = False
+            if n in ("cancel", "never mind", "nevermind", "cancel that", "no thanks", "cancela", "olvidalo"):
+                return self.say("Okay, I didn't save anything.", "De acuerdo, no guardé nada.")
+            if not natural.startswith("/") and n not in ("new chat", "start a new chat", "nueva conversacion"):
+                return self._save_explicit_memory(message)
+        # Punctuation after "this" is optional; preserve the original text.
+        match = re.fullmatch(
+            r"(?:please\s+)?(memorize this|remember this|save this to memory|never forget this|memoriza esto|recuerda esto|guarda esto en tu memoria|no olvides esto)(?:[\s,:.!-]+([\s\S]*))?",
+            natural, re.I)
+        if match:
+            self._language("es" if normalize(match[1]).startswith(("memoriza","recuerda","guarda","no olvides")) else "en")
+            value = (match[2] or "").strip()
+            if value:
+                return self._save_explicit_memory(value)
+            self.awaiting_memory = True
+            return self.say("Of course. What would you like me to remember?",
+                            "Claro. ¿Qué quieres que recuerde?")
+        if n in ("show my memories", "show me your memories", "show saved memories", "what do you remember about me", "muestra tus recuerdos"):
+            return super().respond("/memory")
+        if n in ("new chat", "start a new chat", "nueva conversacion"):
+            return super().respond("/newchat")
         cmd, _, value = message.partition(" ")
         cmd, value = cmd.casefold(), value.strip()
         if t in ("what can you do", "what are your capabilities", "que puedes hacer", "cuales son tus capacidades"):
@@ -256,7 +308,7 @@ class CognitiveMind(Mind):
         match = re.match(r"^(learn that|aprende que)\s+(.+)$", message, re.I)
         if match:
             return self._teach(match[2])
-        match = re.match(r"^(remember that|recuerda que)\s+(.+)$", message, re.I)
+        match = re.match(r"^(remember that|recuerda que)\s+(.+)$", natural, re.I)
         if match:
             return super().respond("/remember " + match[2])
         if cmd == "/ask":
