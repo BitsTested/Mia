@@ -4,6 +4,8 @@ import importlib.util
 import tempfile
 import time
 import threading
+import os
+import subprocess
 import tkinter as tk
 from pathlib import Path
 from mia_desktop_session import DesktopSession
@@ -42,6 +44,15 @@ def wait(root,predicate,seconds=10):
         time.sleep(0.02)
     raise AssertionError("UI event did not arrive")
 
+def capture(root,name):
+    directory=os.environ.get('MIA_TEST_SCREENSHOTS')
+    if directory:
+        root.update_idletasks()
+        root.update()
+        target=Path(directory)
+        target.mkdir(parents=True,exist_ok=True)
+        subprocess.run(['import','-window',hex(root.winfo_id()),str(target/(name+'.png'))],check=True,timeout=15)
+
 def main():
     with tempfile.TemporaryDirectory() as folder:
         original=ui.Worker
@@ -62,11 +73,13 @@ def main():
         try:
             wait(root,lambda:not app.busy and "Owner" in app.profile_names)
             assert not app.profile_selected and str(app.entry.cget("state"))=="disabled"
+            capture(root,"01-profile-selection")
             app.profile.set("Owner")
             app.choose_profile()
             wait(root,lambda:not app.busy and "5: Synthetic microphone" in app.devices)
             assert app.home.winfo_ismapped() and not app.chat.winfo_ismapped()
             assert not app.options.winfo_ismapped()
+            capture(root,"02-home")
             app.toggle_settings()
             root.update()
             assert app.options.winfo_ismapped()
@@ -80,9 +93,11 @@ def main():
             wait(root,lambda:not app.busy)
             assert "Synthetic desktop response" in app.chat.get("1.0","end")
             assert app.chat.winfo_ismapped() and not app.home.winfo_ismapped()
+            capture(root,"03-conversation")
             app.listen()
             wait(root,lambda:app.pending and not app.busy)
             assert app.entry.get()=="Hola"
+            capture(root,"04-voice-review")
             app.send()
             wait(root,lambda:not app.busy)
             assert "¡Hola! Soy Mia" in app.chat.get("1.0","end")
@@ -96,6 +111,7 @@ def main():
             app.send()
             wait(root,lambda:speech_started.is_set() and app.status.get()=="MIA is speaking...")
             assert app.busy
+            capture(root,"05-speaking-locked")
             assert str(app.entry.cget("state"))=="disabled"
             assert str(app.send_button.cget("state"))=="disabled"
             assert str(app.mic_button.cget("state"))=="disabled"
@@ -117,6 +133,8 @@ def main():
             app.submit("create_profile","Test family member")
             wait(root,lambda:not app.busy and app.active_name=="Test family member")
             assert app.home.winfo_ismapped() and not app.spoken.get()
+            root.geometry("920x560")
+            capture(root,"06-family-profile")
             app.profile.set("Owner")
             app.choose_profile()
             wait(root,lambda:not app.busy and app.active_name=="Owner")
