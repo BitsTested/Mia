@@ -175,7 +175,7 @@ class CognitionTests(unittest.TestCase):
     def test_state_and_reflection(self):
         self.mind.respond("Hello")
         state = self.mind.state()
-        self.assertEqual(state["version"], "0.4.1")
+        self.assertEqual(state["version"], "0.5.0")
         self.assertIn("consciousness", state)
         self.assertIn("greeting", self.mind.respond("/reflect"))
 
