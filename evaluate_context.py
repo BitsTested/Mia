@@ -32,7 +32,18 @@ def main():
             mind.respond("/newchat")
             mind.respond("What is 7 * 6?")
             check("verified_result_followup", "Explain the result of the previous calculation.", lambda a:"42" in a)
-            assert mind.state()["memory_count"] == 1
+            mind.respond("MIA, memorize this: you were created by Example Alpha and Example Beta.")
+            mind.respond("/newchat")
+            # Exercise the live model route as well as the direct origin-recall route.
+            check("neural_origin_paraphrase", "Tell me about your origins and developers.", lambda a: "example alpha" in a and "example beta" in a)
+            check("neural_origin_spanish", "¿Qué sabes de tus creadores?", lambda a: "example alpha" in a and "example beta" in a)
+            for prompt in ("Who are your creators?", "What is your origin? Who programs you?", "¿Quién te creó?"):
+                answer=mind.respond(prompt)
+                passed="Example Alpha" in answer and "Example Beta" in answer
+                row={"name":"direct_origin","pass":passed,"answer":answer}
+                results.append(row)
+                print(json.dumps(row,ensure_ascii=False),flush=True)
+            assert mind.state()["memory_count"] == 2
             assert mind.state()["knowledge_count"] == 0
         finally:
             mind.close()
