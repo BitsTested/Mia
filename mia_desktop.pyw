@@ -94,6 +94,7 @@ class App:
         self.devices={}
         self.saved_mic=None
         self.selected_voice="Dora"
+        self.pending_wardrobe=None
         self.reset_on_reply=False
         self.settings_open=False
         self.profile_selected=False
@@ -242,6 +243,10 @@ class App:
         self.voice_choice=tk.StringVar(value="Dora")
         for voice in ("Dora","Claude","Windows"):
             self.voice_menu.add_radiobutton(label=voice+(" (backup)" if voice=="Claude" else ""),value=voice,variable=self.voice_choice,command=lambda v=voice:self.select_voice(v))
+        wardrobe_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
+        self.menu.add_cascade(label="Wardrobe",menu=wardrobe_menu)
+        for title,request in (("Gym attire","change into gym attire"),("Business attire","change into business attire"),("Casual clothes","change into casual clothes"),("Shower","take a shower")):
+            wardrobe_menu.add_command(label=title,command=lambda q=request:self.command(q))
         self.menu.add_separator()
         self.menu.add_command(label="Add profile",command=self.add_profile)
         self.menu.add_command(label="Rename current profile",command=self.rename_profile)
@@ -539,6 +544,7 @@ class App:
                 elif kind=="viseme":
                     self.portrait.event(value)
                 elif kind=="reply":
+                    self.pending_wardrobe=value.get("wardrobe")
                     self.avatar.stop()
                     if self.reset_on_reply:
                         self.clear_chat()
@@ -561,8 +567,12 @@ class App:
                 elif kind=="idle":
                     self.portrait.stop()
                     self.avatar.stop()
-                    self.set_busy(False)
-                    self.status.set("Ready")
+                    target,self.pending_wardrobe=self.pending_wardrobe,None
+                    if target:
+                        self.avatar.change_outfit(target,self.status.set,self.finish_wardrobe)
+                    else:
+                        self.set_busy(False)
+                        self.status.set("Ready")
                 elif kind in ("notice","error","fatal"):
                     self.portrait.stop()
                     self.avatar.stop()
@@ -590,6 +600,7 @@ class App:
                         continue
                     self.append("System",value)
                     if kind=="error":
+                        self.pending_wardrobe=None
                         self.pending=False
                         self.reset_on_reply=False
                         self.profile.set(self.active_name or "Choose profile")
@@ -602,12 +613,19 @@ class App:
             pass
         self.root.after(20,self.poll)
 
+    def finish_wardrobe(self):
+        if not self.closing:
+            self.set_busy(False)
+            self.status.set("Ready · "+self.avatar.wardrobe.outfit+" attire")
+
     def close(self):
         if self.closing:
             return
         if self.busy and not messagebox.askyesno("Close MIA","Finish the current operation and close?"):
             return
         self.closing=True
+        self.pending_wardrobe=None
+        self.avatar.cancel_wardrobe()
         self.portrait.stop()
         self.avatar.stop()
         self.set_busy(True)
