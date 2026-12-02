@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from mia_context import terms, rank_records, fit_context, CONTEXT_BYTES, SESSION_LIMIT
+from mia_context import terms, rank_records, fit_context, CONTEXT_BYTES, SESSION_LIMIT, model_memories
 from mia_cognition import CognitiveMind
 
 class CaptureModel:
@@ -33,6 +33,20 @@ class NeurocontextTests(unittest.TestCase):
         self.mind.respond("/learn garden = contains a silver fountain")
         self.mind.respond("/chat Describe el jardín")
         self.assertEqual(self.model.context["knowledge"][0]["fact"], "contains a silver fountain")
+
+    def test_model_evidence_excludes_wrong_subject_and_unrelated_preferences(self):
+        self.mind.respond("Remember that my favorite color is orange.")
+        self.mind.respond("Remember that my favorite beverage is hibiscus tea.")
+        self.mind.respond("Remember that your favorite beverage is espresso.")
+        self.mind.respond("/chat Which drink do I like most?")
+        self.assertEqual(model_memories(self.model.context["relevant_memories"]),
+                         [{"id":2,"text":"favorite beverage is hibiscus tea.","subject":"operator"}])
+        self.mind.respond("/chat ¿Cuál es tu bebida favorita?")
+        self.assertEqual(model_memories(self.model.context["relevant_memories"]),
+                         [{"id":3,"text":"favorite beverage is espresso.","subject":"mia"}])
+        self.mind.respond("Forget that my favorite beverage is hibiscus tea.")
+        self.mind.respond("/chat Do you know my favorite beverage? If it is unknown, say you don't know.")
+        self.assertEqual(self.model.context["relevant_memories"], [])
 
     def test_common_words_do_not_retrieve_unrelated_facts(self):
         self.mind.respond("/remember I have a cat")

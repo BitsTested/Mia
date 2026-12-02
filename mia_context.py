@@ -46,6 +46,36 @@ def possessive_subject(text):
     if match:
         return "operator" if match[1] in {"my", "mi", "mis"} else "mia"
 
+def question_subject(text):
+    """Resolve who a preference or factual question is asking about."""
+    query = "".join(c for c in unicodedata.normalize("NFKD", text.casefold())
+                    if not unicodedata.combining(c))
+    if re.search(r"\b(?:do i (?:like|prefer|drink|own|have)|my favou?rite|mi \w+ favorit[oa]|mis preferencias)\b", query):
+        return "operator"
+    if re.search(r"\b(?:do you (?:like|prefer|drink|own|have)|your favou?rite|tu \w+ favorit[oa]|tus preferencias)\b", query):
+        return "mia"
+
+def memory_subject(text):
+    subject = possessive_subject(text)
+    if subject:
+        return subject
+    statement = text.casefold().strip()
+    if re.match(r"i (?:prefer|like|enjoy|own|live|work|have)\b", statement):
+        return "operator"
+    if re.match(r"(?:you were|fuiste)\b", statement):
+        return "mia"
+
+def model_memories(records):
+    """Remove viewpoint-dependent possessives on the actual model boundary."""
+    result = []
+    for record in records:
+        text = record["text"]
+        subject = memory_subject(text)
+        if possessive_subject(text):
+            text = re.sub(r"^\s*(?:my|mi|mis|your|tu|tus|mia['’]s)\s+", "", text, flags=re.I)
+        result.append({**record, "text":text, "subject":subject or "unspecified"})
+    return result
+
 def rank_records(query, rows, primary, secondary=None, limit=5):
     """Rank lexical/alias overlap; rare terms count more than common terms."""
     query_terms = terms(query)

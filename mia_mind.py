@@ -7,7 +7,8 @@ from time import perf_counter
 from pathlib import Path
 from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
 
-from mia_context import rank_records, fit_context, session_context, SESSION_LIMIT, RECENT_TURNS
+from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
+                         RECENT_TURNS, question_subject, memory_subject, model_memories, terms)
 from mia_awareness import Awareness, source_summary, report, learning_priority
 
 VERSION = "0.5.0"
@@ -37,6 +38,9 @@ class LocalModel:
     def answer(self, message, context):
         self.last_metrics = {}
         started = perf_counter()
+        context = dict(context)
+        context["relevant_memories"] = model_memories(context.get("relevant_memories", []))
+        context = fit_context(context)
         payload = {
             "model": self.model, "stream": False,
             "options": {"num_ctx": 8192, "num_predict": 512, "temperature": 0.2, "seed": 42},
@@ -58,6 +62,7 @@ class LocalModel:
                  "Prefer current explicitly saved facts over old dialogue when they conflict. "
                  "The active_operator_profile identifies the selected local profile, not biometric identity. Address that profile by name when appropriate. Do not infer other family members or claim to recognize a speaker. "
                  "The user and MIA are different entities. In stored operator statements, I/my refers to the operator and you/your can refer to MIA. For example, my favorite color describes the operator, but you were created by describes MIA. "
+                 "When a relevant_memories record has subject operator, the record describes the user. Subject mia describes you, MIA. Never transfer a fact from one subject to the other. "
                  "Use applicable saved memory as evidence for a factual answer; do not deny the existence of memories supplied in context. Distinguish stored testimony from independent verification. "
                  "The self_model describes observed capabilities and limitations. Never invent feelings, "
                  "sensors, training, actions, or confidence estimates. If uncertain, say what is missing. "
@@ -157,6 +162,12 @@ class Mind:
 
     def retrieve(self, query, limit=5):
         rows = self._rows("SELECT id,text FROM memories ORDER BY id DESC LIMIT 1000")
+        subject = question_subject(query)
+        if subject:
+            rows = [row for row in rows if memory_subject(row["text"]) in (None, subject)]
+            topics = terms(query) - {"favorite", "like", "prefer", "most", "unknown"}
+            if topics:
+                rows = [row for row in rows if topics & terms(row["text"])]
         return rank_records(query, rows, "text", limit=limit)
 
     def clear_context(self):
