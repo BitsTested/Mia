@@ -254,7 +254,7 @@ def main():
             result = backup_profiles()
             print(f"Verified local memory backup: {result}" if result else "No memory database yet. Start MIA first.")
         elif args.action == "shortcuts":
-            create_shortcuts()
+            print(create_shortcuts())
         elif args.action == "recover":
             root = Path(__file__).resolve().parent
             with mia_update.update_lock(root,"application.lock"), mia_update.update_lock(root) as control:
