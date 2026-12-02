@@ -71,7 +71,7 @@ class Worker:
         self.jobs.put((job,args))
 
 class App:
-    def __init__(self,root):
+    def __init__(self,root,check_on_start=True):
         self.root=root
         self.worker=Worker()
         self.busy=True
@@ -133,9 +133,9 @@ class App:
         self.avatar_label=ttk.Label(activity)
         self.avatar_label.pack(side="left",padx=(0,10))
         self.status_label=ttk.Label(activity,textvariable=self.status,foreground=MUTED,wraplength=800)
-        self.status_label.pack(side="left",fill="x",expand=True)
         self.update_button=ttk.Button(activity,text="Check updates",command=self.update_action)
         self.update_button.pack(side="right",padx=(8,0))
+        self.status_label.pack(side="left",fill="x",expand=True)
         self.avatar=WalkingSprite(root,self.avatar_label)
         if self.avatar.available:
             self.avatar.start()
@@ -228,7 +228,8 @@ class App:
         self.update_placeholder()
         root.bind("<Configure>",self.resize_labels,add="+")
         root.after(20,self.poll)
-        root.after(400,self.check_updates)
+        if check_on_start:
+            root.after(400,self.check_updates)
 
     def choose_profile(self):
         if self.busy or self.pending or self.closing:
@@ -354,6 +355,7 @@ class App:
 
     def set_busy(self,busy):
         self.busy=busy
+        self.update_button.configure(state="disabled" if busy or self.pending or self.update_checking else "normal")
         locked=busy or not self.profile_selected
         self.profile_box.configure(state="disabled" if busy or self.pending else "readonly")
         for widget in (self.mic_button,self.top_voice,self.refresh_button,self.spoken_box,self.menu_button):
@@ -467,10 +469,10 @@ class App:
                 if kind=="update_result":
                     self.update_checking=False
                     self.update_target=value
-                    self.update_button.configure(text=f"Update to v{value.version}" if value else "Check updates",state="normal")
+                    self.update_button.configure(text=f"Update to v{value.version}" if value else "No update · Check again",state="disabled" if self.busy or self.pending else "normal")
                 elif kind=="update_unavailable":
                     self.update_checking=False
-                    self.update_button.configure(text="Check updates",state="normal")
+                    self.update_button.configure(text="Check unavailable · Retry",state="disabled" if self.busy or self.pending else "normal")
                 elif kind=="ready":
                     self.avatar.stop()
                     self.apply_profile(value,False)
