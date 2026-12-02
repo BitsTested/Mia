@@ -3,6 +3,7 @@ import base64
 import random
 from mia_wardrobe import WardrobeCycle, CLOTHES, dress_pixel
 from pathlib import Path
+from time import monotonic
 
 DIRECTIONS = ("down", "left", "right", "up")
 WALK_SEQUENCE = (0, 1, 0, 2)
@@ -235,11 +236,32 @@ class SpeakingPortrait:
         if self.timer is not None:
             self.root.after_cancel(self.timer)
             self.timer=None
+        if "wave_visemes" in event:
+            self.wave_start = monotonic()
+            self.wave_cues = iter(event["wave_visemes"])
+            self.next_wave_cue()
+            return
         self.index=self.mouth_frame(event["id"])
         self.render()
         # Return to rest during silence or missing event gaps. The next real
         # viseme supersedes this timer rather than starting a fake loop.
         self.timer=self.root.after(max(30,min(30000,event["duration_ms"])),self.rest)
+
+    def next_wave_cue(self):
+        self.timer = None
+        for position, viseme in self.wave_cues:
+            delay = round(position - (monotonic() - self.wave_start) * 1000)
+            if delay > 0:
+                self.render()
+                self.timer = self.root.after(delay, self.apply_wave_cue, viseme)
+                return
+            self.index = self.mouth_frame(viseme)
+        self.render()
+
+    def apply_wave_cue(self, viseme):
+        self.index = self.mouth_frame(viseme)
+        self.render()
+        self.next_wave_cue()
 
     def rest(self):
         self.timer=None

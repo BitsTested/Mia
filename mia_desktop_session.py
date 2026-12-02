@@ -162,12 +162,14 @@ class DesktopSession:
         self.voice_notice=None
         voice=self.preferences()["voice"]
         engine=selected_engine(voice,reply["language"])
+        sink=getattr(self,"viseme_sink",None)
         if engine!="Windows":
-            played=speak_neural(reply["text"],voice,reply["language"])
+            def diagnose(message):
+                self.voice_notice = message
+            played=speak_neural(reply["text"],voice,reply["language"],emit=sink,diagnostic=diagnose)
             if played is not None:
                 return played
-            self.voice_notice=f"{engine} voice not ready; using the installed Windows voice for this reply."
-        sink=getattr(self,"viseme_sink",None)
+            self.voice_notice=(self.voice_notice or f"{engine} voice unavailable.") + " Trying the installed Windows voice."
         if sink is not None:
             from mia_lipsync import speak_with_visemes
             return speak_with_visemes(reply["text"],reply["language"],sink)

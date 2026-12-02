@@ -3,6 +3,8 @@ All synthesis and playback take place offline. Setup is explicit and separate.
 """
 import io
 import json
+from array import array
+from math import sqrt
 import os
 from pathlib import Path
 import subprocess
@@ -28,9 +30,9 @@ def selected_engine(voice,language):
     # Claude is Spanish-only. Dora's English synthesis is experimental.
     return "Dora" if voice=="Claude" and language=="en" else voice
 
-def run(args,**kwargs):
+def run(args,stdout=subprocess.DEVNULL,**kwargs):
     return subprocess.run([str(a) for a in args],creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0),
-                          stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,**kwargs)
+                          stdout=stdout,stderr=subprocess.DEVNULL,**kwargs)
 
 def download(name,url):
     target=BASE/name
@@ -116,22 +118,67 @@ def synthesize(text,voice,language):
             raise ValueError("Silent voice audio.")
     return data
 
-def speak_neural(text,voice,language):
+def wave_visemes(audio):
+    """Derive approximate mouth opening from 60 ms windows of actual PCM."""
+    with wave.open(io.BytesIO(audio), "rb") as wav:
+        if wav.getsampwidth() != 2 or not 1 <= wav.getnchannels() <= 2:
+            raise ValueError("Unsupported speech PCM.")
+        rate = wav.getframerate()
+        window = max(1, round(rate * 0.06))
+        positions = []
+        for position in range(0, wav.getnframes(), window):
+            samples = array("h")
+            samples.frombytes(wav.readframes(window))
+            if sys.byteorder != "little":
+                samples.byteswap()
+            rms = sqrt(sum(sample * sample for sample in samples) / len(samples))
+            viseme = 0 if rms < 280 else 5 if rms < 1600 else 1
+            start = round(position * 1000 / rate)
+            if not positions or positions[-1][1] != viseme:
+                positions.append((start, viseme))
+        return positions
+
+def render_audio(text, engine, language):
+    return run([env_python(),ROOT/"mia_neural_voice.py","render",engine,language],
+               input=json.dumps({"text":text},ensure_ascii=True).encode("ascii"),
+               stdout=subprocess.PIPE,timeout=max(300,len(text)*2+120))
+
+def speak_neural(text,voice,language,emit=None,diagnostic=None):
     """True=played fully, None=not started/fallback safe, False=playback uncertain.
     Never repeat speech after an uncertain playback failure.
     """
     engine=selected_engine(voice,language)
+    report = diagnostic or (lambda _message: None)
     if sys.platform!="win32" or not ready(engine):
+        report(f"{engine} installation or Windows playback support is unavailable.")
         return None
     try:
-        result=run([env_python(),ROOT/"mia_neural_voice.py","speak",engine,language],
-            input=json.dumps({"text":text},ensure_ascii=True),text=True,
-            timeout=max(300,len(text)*2+120))
+        result=render_audio(text,engine,language)
     except OSError:
+        report(f"{engine} could not start the installed synthesis engine.")
         return None
     except subprocess.TimeoutExpired:
+        report(f"{engine} synthesis timed out before playback.")
+        return None
+    if result.returncode != 0:
+        report(f"{engine} synthesis failed before playback.")
+        return None
+    try:
+        audio = result.stdout
+        cues = wave_visemes(audio)
+        if not cues:
+            raise ValueError("Empty speech audio.")
+    except (EOFError, ValueError, wave.Error):
+        report(f"{engine} synthesis returned invalid audio.")
+        return None
+    try:
+        if emit is not None:
+            emit({"wave_visemes": cues})
+        play_audio(audio)
+    except (OSError, RuntimeError):
+        report(f"{engine} waveform was synthesized. Windows audio playback failed.")
         return False
-    return True if result.returncode==0 else None if result.returncode==3 else False
+    return True
 
 def play_audio(audio):
     """Synchronous in-memory WAV playback, compatible with Python 3.10–3.13."""
@@ -139,6 +186,9 @@ def play_audio(audio):
     # SND_SYNC is zero/default; the named constant only exists in Python 3.14+.
     winsound.PlaySound(audio,winsound.SND_MEMORY|winsound.SND_NODEFAULT)
 
+def prohibit_network(event, args):
+    if event in ("socket.connect", "socket.getaddrinfo", "socket.gethostbyname", "socket.gethostbyname_ex"):
+        raise RuntimeError("Neural synthesis runs offline.")
 
 def main():
     try:
@@ -148,17 +198,21 @@ def main():
             if voice=="Dora":
                 synthesize("Hello, I am Mia. I am ready to talk.",voice,"en")
             return 0
-        if action!="speak":
+        if action not in ("render", "speak"):
             return 3
         language=sys.argv[3]
         payload=json.loads(sys.stdin.read())
         text=payload["text"]
         if not isinstance(text,str) or not 1<=len(text)<=8000:
             return 3
+        sys.addaudithook(prohibit_network)
         audio=synthesize(text,voice,language)
     except Exception as exc:
         print("Speech synthesis failed: "+type(exc).__name__,file=sys.stderr)
         return 3
+    if action == "render":
+        sys.stdout.buffer.write(audio)
+        return 0
     try:
         play_audio(audio)
         return 0

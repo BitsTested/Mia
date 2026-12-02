@@ -32,10 +32,12 @@ def evaluate(folder,prepare=False,play=False):
         if not voice.ready(name):
             raise RuntimeError(name+" isn't ready. Use --prepare once.")
     results=[]
-    for name,lang,_ in SAMPLES:
+    for name,lang,text in SAMPLES:
         out=folder/(name.lower()+"-"+lang+".wav")
-        subprocess.run([str(voice.env_python()),str(Path(__file__).resolve()),"--generate",name,lang,str(out.resolve())],
-                       check=True,timeout=240)
+        rendered = voice.render_audio(text, name, lang)
+        rendered.check_returncode()
+        out.write_bytes(rendered.stdout)
+        assert any(viseme for _, viseme in voice.wave_visemes(rendered.stdout)), (name, lang, "No mouth cues")
         with wave.open(str(out),"rb") as wav:
             duration=wav.getnframes()/wav.getframerate()
             assert .5<duration<60, (name,lang,duration)

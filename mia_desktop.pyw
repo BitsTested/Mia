@@ -47,8 +47,13 @@ class Worker:
                     progress=lambda text:self.events.put(("status",text))
                     if job=="listen":
                         self.events.put(("review",session.listen(progress)))
-                    elif job in ("respond","confirm","replay"):
-                        if job=="replay":
+                    elif job in ("respond","confirm","replay","audition"):
+                        if job=="audition":
+                            language, = args
+                            text = ("Hola, soy MIA. Esta es mi voz de prueba." if language == "es"
+                                    else "Hello, I'm MIA. This is my voice test.")
+                            result = {"text":text,"language":language,"speak":True}
+                        elif job=="replay":
                             result=dict(args[0],speak=True,wardrobe=None)
                         else:
                             result=getattr(session,job)(*args,progress)
@@ -57,7 +62,7 @@ class Worker:
                         if result["speak"]:
                             progress("MIA is speaking...")
                             if not session.say(result):
-                                self.events.put(("notice","Speech playback failed. Text is available; use Replay to retry."))
+                                self.events.put(("speech_failed","Speech playback failed."))
                             if session.voice_notice:
                                 self.events.put(("notice",session.voice_notice))
                         self.events.put(("idle",None))
@@ -256,6 +261,9 @@ class App:
         self.voice_choice=tk.StringVar(value="Dora")
         for voice in ("Dora","Claude","Windows"):
             self.voice_menu.add_radiobutton(label=voice+(" (backup)" if voice=="Claude" else ""),value=voice,variable=self.voice_choice,command=lambda v=voice:self.select_voice(v))
+        self.voice_menu.add_separator()
+        self.voice_menu.add_command(label="Test voice in English",command=lambda:self.audition("en"))
+        self.voice_menu.add_command(label="Probar voz en español",command=lambda:self.audition("es"))
         wardrobe_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Wardrobe",menu=wardrobe_menu)
         for title,request in (("Gym attire","change into gym attire"),("Business attire","change into business attire"),("Casual clothes","change into casual clothes"),("Shower","take a shower")):
@@ -476,6 +484,11 @@ class App:
         self.status.set("Preparing voice replay...")
         self.submit("replay",dict(self.replay_reply))
 
+    def audition(self, language):
+        if not self.busy and not self.pending and not self.closing and self.profile_selected:
+            self.status.set("Preparing voice test...")
+            self.submit("audition",language)
+
     def listen(self):
         if not self.busy and not self.pending and self.profile_selected:
             self.status.set("Preparing microphone...")
@@ -611,6 +624,9 @@ class App:
                     else:
                         self.set_busy(False)
                         self.status.set("Ready")
+                elif kind == "speech_failed":
+                    self.pending_wardrobe = None
+                    self.append("System",value)
                 elif kind in ("notice","error","fatal"):
                     self.portrait.stop()
                     self.avatar.stop()

@@ -1,14 +1,26 @@
 import tempfile
 import sys
+import io
+import struct
+import subprocess
+import wave
 from types import SimpleNamespace
 from mia_neural_voice import play_audio
 import unittest
 from pathlib import Path
 from unittest.mock import patch, Mock
-from mia_neural_voice import selected_engine, speak_neural, VOICES
+from mia_neural_voice import selected_engine, speak_neural, wave_visemes
 from mia_desktop_session import DesktopSession
 
 class NeuralVoiceTests(unittest.TestCase):
+    @staticmethod
+    def speech_wave():
+        audio = io.BytesIO()
+        with wave.open(audio, "wb") as wav:
+            wav.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+            wav.writeframes(b"".join(struct.pack("<h", level) * 480 for level in (0, 800, 4000, 0)))
+        return audio.getvalue()
+
     def test_python312_playback_without_snd_sync(self):
         # Python 3.12 does not expose SND_SYNC. Synchronous is the default.
         player=Mock()
@@ -30,10 +42,31 @@ class NeuralVoiceTests(unittest.TestCase):
             run.assert_not_called()
 
     def test_fallback_only_before_playback(self):
-        with patch("mia_neural_voice.ready",return_value=True),patch("mia_neural_voice.sys.platform","win32"),patch("mia_neural_voice.run") as run:
-            for status,expected in [(0,True),(3,None),(4,False),(1,False)]:
+        audio = self.speech_wave()
+        messages = []
+        with patch("mia_neural_voice.ready",return_value=True),patch("mia_neural_voice.sys.platform","win32"),patch("mia_neural_voice.run") as run,patch("mia_neural_voice.play_audio") as play:
+            for status in (3,4,1):
                 run.return_value=Mock(returncode=status)
-                self.assertIs(speak_neural("Hola","Dora","es"),expected)
+                self.assertIsNone(speak_neural("Hola","Dora","es",diagnostic=messages.append))
+                self.assertIn("synthesis failed", messages[-1])
+            run.side_effect = subprocess.TimeoutExpired("render", 300)
+            self.assertIsNone(speak_neural("Hola","Dora","es",diagnostic=messages.append))
+            self.assertIn("synthesis timed out", messages[-1])
+            run.side_effect = None
+            run.return_value = Mock(returncode=0, stdout=b"no audio")
+            self.assertIsNone(speak_neural("Hola","Dora","es",diagnostic=messages.append))
+            play.assert_not_called()
+            run.return_value.stdout = audio
+            cues = []
+            play.side_effect = lambda wav: self.assertEqual(cues, [{"wave_visemes": wave_visemes(wav)}])
+            self.assertTrue(speak_neural("Hola","Dora","es",emit=cues.append))
+            play.assert_called_once_with(audio)
+            play.side_effect = RuntimeError("no audio device")
+            self.assertFalse(speak_neural("Hola","Dora","es",diagnostic=messages.append))
+            self.assertIn("playback failed", messages[-1])
+
+    def test_wave_visemes_follow_the_pcm_and_silence(self):
+        self.assertEqual(wave_visemes(self.speech_wave()), [(0,0),(60,5),(120,1),(180,0)])
 
     def test_default_and_saved_backup(self):
         with tempfile.TemporaryDirectory() as d:
