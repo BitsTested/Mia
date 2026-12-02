@@ -7,7 +7,6 @@ import json
 from array import array
 from math import sqrt
 import os
-from functools import lru_cache
 from pathlib import Path
 import subprocess
 import sys
@@ -45,9 +44,9 @@ def run(args,stdout=subprocess.DEVNULL,**kwargs):
     return subprocess.run([str(a) for a in args],creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0),
                           stdout=stdout,stderr=subprocess.DEVNULL,**kwargs)
 
-@lru_cache(maxsize=32)
-def asset_hash(path, mtime_ns, ctime_ns, size):
-    # Cache only for the lifetime of this process and invalidate on file changes.
+def asset_hash(path):
+    # Hash current bytes. Windows timestamps may be unchanged after a same-size
+    # rewrite; metadata alone cannot prove integrity.
     digest = hashlib.sha256()
     with path.open("rb") as source:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
@@ -58,7 +57,7 @@ def asset_matches(path, name):
     try:
         stat = path.stat()
         size, expected = ASSET_INTEGRITY[name]
-        return stat.st_size == size and asset_hash(path, stat.st_mtime_ns, stat.st_ctime_ns, size) == expected
+        return stat.st_size == size and asset_hash(path) == expected
     except OSError:
         return False
 
