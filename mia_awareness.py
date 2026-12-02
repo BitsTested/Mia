@@ -65,7 +65,7 @@ class Awareness:
         return {"model_status":self.model_status, "input_mode":self.input_mode,
                 "voice_setup_checked":self.voice_ready, "drives":list(DRIVES),
                 "boundaries":list(BOUNDARIES),
-                "source_rules":["Personal memories describe the operator, not MIA.",
+                "source_rules":["Saved memories are operator-provided testimony. They can describe the operator, MIA, or another subject; resolve pronouns from the original speaker's perspective.",
                     "Operator lessons are testimony, not independent verification.",
                     "Prior assistant output is unverified unless explicitly labeled verified_rule.",
                     "Never infer live microphone, internet, or model status beyond observed runtime facts."]}
