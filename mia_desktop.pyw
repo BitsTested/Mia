@@ -7,6 +7,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
 from mia_desktop_session import DesktopSession
 from mia_cognition import normalize
+from mia_sprite import WalkingSprite
 
 BG="#101010"
 PANEL="#2c2c2c"
@@ -118,8 +119,17 @@ class App:
         self.profile_box.pack(side="right",padx=5)
         self.profile_box.bind("<<ComboboxSelected>>",lambda _:self.choose_profile())
         self.status=tk.StringVar(value="Opening MIA...")
-        self.status_label=ttk.Label(outer,textvariable=self.status,foreground=MUTED,wraplength=800)
-        self.status_label.grid(row=1,column=0,sticky="ew",pady=(8,4))
+        activity=ttk.Frame(outer)
+        activity.grid(row=1,column=0,sticky="ew",pady=(8,4))
+        self.avatar_label=ttk.Label(activity)
+        self.avatar_label.pack(side="left",padx=(0,10))
+        self.status_label=ttk.Label(activity,textvariable=self.status,foreground=MUTED,wraplength=800)
+        self.status_label.pack(side="left",fill="x",expand=True)
+        self.avatar=WalkingSprite(root,self.avatar_label)
+        if self.avatar.available:
+            self.avatar.start()
+        else:
+            self.avatar_label.pack_forget()
         # Only one of the welcome screen and conversation view is visible.
         self.stage=ttk.Frame(outer)
         self.stage.grid(row=2,column=0,sticky="nsew")
@@ -270,7 +280,8 @@ class App:
         if event.widget is self.root:
             width=max(300,event.width-45)
             self.review_label.configure(wraplength=width)
-            self.status_label.configure(wraplength=width)
+            self.status_label.configure(wraplength=max(220,width-90))
+            self.avatar.resize(event.height)
 
     def resize_composer(self,event):
         w,h=event.width,event.height
@@ -345,6 +356,8 @@ class App:
     def submit(self,job,*args):
         self.set_busy(True)
         self.current_job=job
+        if job in ("respond","confirm","switch_profile","create_profile"):
+            self.avatar.start()
         self.worker.submit(job,*args)
 
     def send(self):
@@ -404,13 +417,16 @@ class App:
             while True:
                 kind,value=self.worker.events.get_nowait()
                 if kind=="closed":
+                    self.avatar.stop()
                     self.root.destroy()
                     return
                 if self.closing:
                     continue
                 if kind=="ready":
+                    self.avatar.stop()
                     self.apply_profile(value,False)
                 elif kind=="profile":
+                    self.avatar.stop()
                     self.apply_profile(value,True)
                 elif kind=="devices":
                     self.devices={"System default":None}
@@ -426,6 +442,7 @@ class App:
                 elif kind=="status":
                     self.status.set(value)
                 elif kind=="reply":
+                    self.avatar.stop()
                     if self.reset_on_reply:
                         self.clear_chat()
                         self.reset_on_reply=False
@@ -445,9 +462,11 @@ class App:
                     self.status.set("Edit or tap Send to confirm; Discard to cancel.")
                     self.entry.focus_set()
                 elif kind=="idle":
+                    self.avatar.stop()
                     self.set_busy(False)
                     self.status.set("Ready")
                 elif kind in ("notice","error","fatal"):
+                    self.avatar.stop()
                     if kind=="error" and self.current_job in ("switch_profile","create_profile","rename_profile"):
                         self.profile_selected=False
                         self.active_name=None
@@ -485,6 +504,7 @@ class App:
         if self.busy and not messagebox.askyesno("Close MIA","Finish the current operation and close?"):
             return
         self.closing=True
+        self.avatar.stop()
         self.set_busy(True)
         self.status.set("Finishing current operation before closing...")
         self.worker.submit("close")
