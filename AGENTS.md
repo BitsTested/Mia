@@ -16,5 +16,11 @@ Owner directive: regression testing is mandatory for every change. Fix one subsy
 - Report verified results, failures, skipped checks, and unresolved limitations separately. Never invent test output, audio, or screenshots.
 - Before beginning a change, inspect affected modules and tests. Afterward, review the exact diff and run focused and full regression suites. Maintain the QA baseline across Windows, Android, and Quest as those platforms become available.
 
+## Voice asset distribution (owner requirement)
+- Dora and Claude are permanent supported voice components. Each release must identify the exact neural voice model assets, source revisions, engine requirements and integrity hashes, and provide a compatible voice package or verified setup path.
+- Keep large binary models separate from small source updates. Preserve the existing local voice cache during source replacement and rollback; download or import only missing/incompatible assets with explicit consent.
+- The voice-model pack builder inventories the actual models following synthesis QA. No user audio, transcripts, memories, or local environments belong in a GitHub package.
+- Before publishing model binaries as durable release assets, complete third-party license/notice review, validate bundle installation and offline use on Windows Python 3.12, and verify audible playback on the Ally. An Actions inventory or audition artifact is not a published release package.
+
 ## Current owner hardware evidence
 December 2, 2026: v0.7.0-dev starts on base ROG Xbox Ally, Python 3.12. Local AI and profile selection work. Microphone recognition succeeded but was intermittent. Windows voice and upper-body lip-sync confirmed audible/visible by owner. Dora playback failed; Claude not hardware-verified. Full-body speaking sprite, replay and exercise loops are pending. The Python 3.12 missing SND_SYNC bug has a regression test; the repair is not yet verified on the owner's device. A desktop smoke-test failure remains a blocker.
