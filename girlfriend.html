@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Girlfriend Playtest</title>
+<style>
+  :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #141218; color: #f4edf6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 960px; margin: auto; padding: 24px 16px; }
+  h1 { margin: 0; }
+  h2 { margin: 0 0 12px; font-size: 1rem; }
+  p { color: #c8bdcc; }
+  .layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  section { min-width: 0; background: #211b25; padding: 16px; border: 1px solid #423646; border-radius: 14px; }
+  #chat { height: clamp(220px, 48vh, 460px); overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+  .message { align-self: flex-start; max-width: 88%; padding: 8px 12px; border-radius: 12px; background: #34293a; overflow-wrap: anywhere; }
+  .user { align-self: flex-end; background: #50334e; }
+  strong { display: block; color: #ead0ea; font-size: .8rem; }
+  form { display: flex; gap: 8px; margin: 12px 0; }
+  input, button, select { font: inherit; }
+  #message, select { min-width: 0; max-width: 100%; background: #18131c; color: inherit; border: 1px solid #65536c; border-radius: 8px; padding: 8px; }
+  #message { flex: 1; }
+  button, input::file-selector-button { background: #e9b2db; color: #251523; padding: 8px 12px; border: 0; border-radius: 8px; cursor: pointer; }
+  :focus-visible { outline: 2px solid #f9c4ef; outline-offset: 3px; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0e0b10; border-radius: 8px; margin-bottom: 12px; }
+  input[type="file"] { display: block; width: 100%; margin-top: 4px; }
+  .hint { font-size: .875rem; }
+  .voice { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Girlfriend Playtest</h1>
+  <p>Offline chat with scripted replies, local voice, and your own video clips.</p>
+  <div class="layout">
+    <section aria-labelledby="chat-title">
+      <h2 id="chat-title">Chat with Mia</h2>
+      <div id="chat" role="log" aria-labelledby="chat-title" tabindex="0"></div>
+      <form id="chat-form">
+        <input id="message" type="text" aria-label="Your message" placeholder="Type a message…" autocomplete="off" required>
+        <button>Send</button>
+      </form>
+      <div class="voice">
+        <label><input id="speak" type="checkbox" checked> Read replies aloud</label>
+        <select id="voice" aria-label="Offline voice"></select>
+      </div>
+      <p class="hint" id="voice-status" role="status"></p>
+    </section>
+    <section aria-labelledby="clips-title">
+      <h2 id="clips-title">Video clips</h2>
+      <video id="video" controls playsinline muted preload="metadata" aria-label="Keyword-matched clip"></video>
+      <label for="clips">Choose local video clips</label>
+      <input id="clips" type="file" accept="video/*,.mp4,.webm,.ogv,.mov,.m4v" multiple>
+      <p class="hint">Use filenames like <code>anal_01.mp4</code> or <code>slow-ride.webm</code>. Choose files again to replace the set. Use the video controls to unmute.</p>
+      <p class="hint" id="clip-status" role="status">No clips loaded.</p>
+      <p class="hint" id="playback-status" role="status"></p>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+
+const chat = document.querySelector("#chat");
+const input = document.querySelector("#message");
+const speakToggle = document.querySelector("#speak");
+const voiceSelect = document.querySelector("#voice");
+const voiceStatus = document.querySelector("#voice-status");
+const clipInput = document.querySelector("#clips");
+const clipStatus = document.querySelector("#clip-status");
+const playbackStatus = document.querySelector("#playback-status");
+const video = document.querySelector("#video");
+const synth = window.speechSynthesis;
+
+const topics = [
+  { key: "anal", pattern: /\b(?:anal|butt sex|ass play)\b/, reply: "I love anal, babe. When I orgasm from anal, I get so loud you can hear it down the hall." },
+  { key: "ass", pattern: /\b(?:ass|asses|booty|butts?)\b/, reply: "You love my big ass, don't you? Come closer. I like feeling you grab it." },
+  { key: "tits", pattern: /\b(?:tits|titties|boobs|breasts)\b/, reply: "I caught you staring at my tits again. Come here, babe. I like the way you look at me." },
+  { key: "fuck", pattern: /\bfuck(?:s|ed|ing)?\b/, reply: "I want you to fuck me slow, babe. I’ll tell you when I want it harder." },
+  { key: "orgasm", pattern: /\b(?:orgasms?|orgasming|climax(?:es|ed|ing)?)\b/, reply: "When I orgasm from vaginal sex, my whole body shakes and I say your name so loud." },
+  { key: "cum", pattern: /\bcum(?:s|ming)?\b/, reply: "When I’m about to cum, you’ll hear it in my voice. I get loud when it feels that good." },
+  { key: "ride", pattern: /\b(?:rides?|riding|rode|cowgirl)\b/, reply: "Let me ride you, babe. I like being on top so I can set the pace." },
+  { key: "pussy", pattern: /\b(?:pussy|pussies|vaginal|vagina)\b/, reply: "My pussy feels so good when you take your time. If I start getting loud, keep that rhythm." }
+];
+const casualReplies = [
+  "Hey, babe. Come sit with me and tell me what’s on your mind.",
+  "I like having you close. What are you thinking about?",
+  "Mm, come here. I want a kiss first."
+];
+const clips = new Map();
+const clipPositions = new Map();
+let localVoices = [];
+let nextReply = 0;
+let activeUrl = "";
+
+function findTopics(text) {
+  const words = text.replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/([a-z])(\d)/gi, "$1 $2")
+    .replace(/(\d)([a-z])/gi, "$1 $2")
+    .toLowerCase();
+  const matches = [];
+  for (const topic of topics) {
+    const match = topic.pattern.exec(words);
+    if (match) matches.push({ topic, index: match.index, length: match[0].length });
+  }
+  return matches.sort((a, b) => a.index - b.index || b.length - a.length)
+    .map(({ topic }) => topic);
+}
+
+function addMessage(name, text, fromUser = false) {
+  const item = document.createElement("div");
+  item.className = fromUser ? "message user" : "message";
+  const label = document.createElement("strong");
+  label.textContent = name;
+  item.append(label, document.createTextNode(text));
+  chat.append(item);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function voiceRank(voice) {
+  const english = /^en(?:[-_]|$)/i.test(voice.lang);
+  // The speech API exposes voice names and languages but no gender metadata.
+  const likelyFemale = /\b(?:female|zira|hazel|aria|jenny|samantha|karen|moira|tessa|serena|susan|sara|ava|victoria|kathy|fiona|allison|salli|joanna|emma)\b/i.test(voice.name);
+  return (english ? 4 : 0) + (likelyFemale ? 2 : 0) + (voice.default ? 1 : 0);
+}
+
+function loadVoices() {
+  const selected = voiceSelect.value;
+  localVoices = (synth?.getVoices() ?? []).filter(voice => voice.localService)
+    .sort((a, b) => voiceRank(b) - voiceRank(a));
+  voiceSelect.replaceChildren();
+  for (const voice of localVoices) {
+    voiceSelect.add(new Option(voice.name + " (" + voice.lang + ")", voice.voiceURI));
+  }
+  const available = localVoices.length > 0;
+  speakToggle.disabled = !available;
+  voiceSelect.disabled = !available;
+  if (!available) voiceSelect.add(new Option("No offline voice available", ""));
+  if (localVoices.some(voice => voice.voiceURI === selected)) voiceSelect.value = selected;
+  voiceStatus.textContent = available ? "" : "Chrome hasn’t reported an installed offline voice. Text chat is available.";
+}
+
+function speak(text) {
+  const voice = localVoices.find(option => option.voiceURI === voiceSelect.value);
+  if (!speakToggle.checked || !voice) return;
+  synth.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.voice = voice;
+  utterance.lang = voice.lang;
+  utterance.onstart = () => { voiceStatus.textContent = ""; };
+  utterance.onerror = event => {
+    if (event.error !== "canceled" && event.error !== "interrupted") {
+      voiceStatus.textContent = "Chrome couldn’t read this reply with the selected voice.";
+    }
+  };
+  synth.speak(utterance);
+}
+
+function clearVideo() {
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  if (activeUrl) URL.revokeObjectURL(activeUrl);
+  activeUrl = "";
+}
+
+clipInput.addEventListener("change", () => {
+  clearVideo();
+  clips.clear();
+  clipPositions.clear();
+  playbackStatus.textContent = "";
+  let matchedCount = 0;
+  for (const file of clipInput.files) {
+    const matches = findTopics(file.name.replace(/\.[^.]+$/, ""));
+    if (matches.length) matchedCount++;
+    for (const { key } of matches) {
+      if (!clips.has(key)) clips.set(key, []);
+      clips.get(key).push(file);
+    }
+  }
+  const total = clipInput.files.length;
+  const names = [...clips.keys()].join(", ");
+  clipStatus.textContent = total
+    ? matchedCount + " of " + total + " clips matched." + (names ? " Keywords: " + names + "." : "")
+    : "No clips loaded.";
+});
+
+function playClip({ key }) {
+  const files = clips.get(key);
+  const index = clipPositions.get(key) ?? 0;
+  const file = files[index];
+  clipPositions.set(key, (index + 1) % files.length);
+  clearVideo();
+  const url = URL.createObjectURL(file);
+  activeUrl = url;
+  video.src = url;
+  playbackStatus.textContent = file.name;
+  video.play().catch(error => {
+    if (url !== activeUrl || error.name === "AbortError") return;
+    playbackStatus.textContent = error.name === "NotAllowedError"
+      ? "Press Play to start " + file.name + "."
+      : "Chrome couldn’t play " + file.name + ". Try an MP4 or WebM clip.";
+  });
+}
+
+document.querySelector("#chat-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  addMessage("You", text, true);
+  input.value = "";
+  const userTopics = findTopics(text);
+  const userClip = userTopics.find(({ key }) => clips.has(key));
+  const replyTopic = userClip ?? userTopics[0];
+  const reply = replyTopic?.reply ?? casualReplies[nextReply++ % casualReplies.length];
+  addMessage("Mia", reply);
+  const replyClip = findTopics(reply).find(({ key }) => clips.has(key));
+  const clip = userClip ?? replyClip;
+  if (clip) playClip(clip);
+  speak(reply);
+});
+
+speakToggle.addEventListener("change", () => {
+  if (!speakToggle.checked) synth?.cancel();
+});
+voiceSelect.addEventListener("change", () => {
+  synth?.cancel();
+  voiceStatus.textContent = "";
+});
+synth?.addEventListener("voiceschanged", loadVoices);
+loadVoices();
+addMessage("Mia", "Hey, babe. Come sit with me. What are you in the mood to talk about?");
+</script>
+</body>
+</html>
