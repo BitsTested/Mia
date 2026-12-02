@@ -107,7 +107,8 @@ class App:
         self.update_checking=False
         self.restart_release=None
         self.install_dir=Path(__file__).resolve().parent
-        root.title("MIA Desktop")
+        self.build_version=installed_version(self.install_dir)
+        root.title("MIA Desktop · "+str(self.build_version))
         root.geometry("920x560")
         root.minsize(560,420)
         root.configure(bg=BG)
@@ -131,7 +132,7 @@ class App:
         outer=ttk.Frame(root,padding=16)
         outer.pack(fill="both",expand=True)
         outer.columnconfigure(0,weight=1)
-        outer.rowconfigure(2,weight=1)
+        outer.rowconfigure(2,weight=1,minsize=88)
         header=ttk.Frame(outer)
         header.grid(row=0,column=0,sticky="ew")
         self.menu_button=ttk.Button(header,text="☰",width=3,command=self.open_menu)
@@ -162,8 +163,8 @@ class App:
         self.stage=ttk.Frame(outer)
         self.stage.grid(row=2,column=0,sticky="nsew")
         self.stage.columnconfigure(0,weight=1)
-        self.stage.rowconfigure(0,weight=1)
-        self.home=ttk.Frame(self.stage)
+        self.stage.rowconfigure(0,weight=1,minsize=88)
+        self.home=ttk.Frame(self.stage,width=1,height=88)
         greeting=ttk.Frame(self.home)
         greeting.place(relx=.5,rely=.46,anchor="center",relwidth=.95)
         self.greeting=tk.StringVar(value="Who is speaking?")
@@ -371,9 +372,9 @@ class App:
             self.options.grid_remove()
 
     def show_chat(self):
-        if not self.chat_frame.winfo_ismapped():
-            self.home.grid_remove()
-            self.chat_frame.grid(row=0,column=0,sticky="nsew")
+        self.home.grid_remove()
+        self.chat_frame.grid(row=0,column=0,sticky="nsew")
+        self.chat_frame.tkraise()
 
     def clear_chat(self):
         self.chat.configure(state="normal")
@@ -381,6 +382,7 @@ class App:
         self.chat.configure(state="disabled")
         self.chat_frame.grid_remove()
         self.home.grid(row=0,column=0,sticky="nsew")
+        self.home.tkraise()
 
     def append(self,speaker,text):
         self.show_chat()
@@ -519,7 +521,7 @@ class App:
                 elif kind=="runtime":
                     self.runtime_state=value
                     descriptions={"ready":"Local AI model available","missing_model":"Local AI model missing · Basic features available","unavailable":"Local AI engine unavailable · Basic features available"}
-                    self.footer.configure(text=descriptions.get(value,"Local conversation")+" · No cloud AI required")
+                    self.footer.configure(text=descriptions.get(value,"Local conversation")+" · "+str(self.build_version))
                 elif kind=="ready":
                     self.avatar.stop()
                     self.apply_profile(value,False)
