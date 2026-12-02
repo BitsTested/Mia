@@ -1,4 +1,4 @@
-"""Mia v0.4.1: headless, persistent cognitive runtime (Python 3.10+)."""
+"""Mia v0.5: headless, persistent cognitive runtime (Python 3.10+)."""
 import argparse
 import json
 import re
@@ -8,8 +8,9 @@ from pathlib import Path
 from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
 
 from mia_context import rank_records, fit_context, session_context, SESSION_LIMIT, RECENT_TURNS
+from mia_awareness import Awareness, source_summary, report, learning_priority
 
-VERSION = "0.4.1"
+VERSION = "0.5.0"
 DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 IDENTITY = {
     "name": "Mia",
@@ -54,7 +55,12 @@ class LocalModel:
                  "Use only current evidence for personal facts; ask when uncertain. "
                  "Do not claim that you trained yourself, accessed the web, or saved information. "
                  "Recalled session turns are earlier user statements, not permanent memories. "
-                 "Prefer current explicitly saved facts over old dialogue when they conflict."},
+                 "Prefer current explicitly saved facts over old dialogue when they conflict. "
+                 "The user and MIA are different entities. A user statement such as my favorite color "
+                 "describes the operator, not you; respond with your favorite color when addressing them. "
+                 "The self_model describes observed capabilities and limitations. Never invent feelings, "
+                 "sensors, training, actions, or confidence estimates. If uncertain, say what is missing. "
+                 "A verified_rule result is computed by the deterministic runtime; do not contradict it without evidence."},
                 {"role": "user", "content": json.dumps(
                     {"context": context, "message": message}, ensure_ascii=False)}
             ],
@@ -98,6 +104,7 @@ class Mind:
                 outcome TEXT NOT NULL, reason TEXT NOT NULL,
                 created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
         """)
+        self.awareness = Awareness(self.db, model is not None)
 
     def close(self):
         self.db.close()
@@ -115,6 +122,14 @@ class Mind:
             (intent, outcome, reason))
         self.db.execute("DELETE FROM decisions WHERE id NOT IN (SELECT id FROM decisions ORDER BY id DESC LIMIT 1000)")
         self.db.commit()
+        if outcome == "verified_rule":
+            self.awareness.observe_answer("rule", "verified_rule")
+        elif intent == "knowledge_recall":
+            self.awareness.observe_answer("knowledge", "operator_testimony" if outcome == "ok" else "unknown")
+        elif intent in ("arithmetic", "dependency_reasoning", "word_problem"):
+            self.awareness.observe_answer("rule", outcome)
+        elif intent == "conversation" and outcome == "limited":
+            self.awareness.observe_answer("offline", "limited")
         return reply
 
     def state(self):
@@ -125,6 +140,7 @@ class Mind:
             "session_turn_count": len(self.session_turns),
             "session_limit": SESSION_LIMIT,
             "context_stats": dict(self.context_stats),
+            "self_model": self.awareness.snapshot(),
             "memory_count": self._count("memories"),
             "active_goals": self.db.execute(
                 "SELECT COUNT(*) FROM goals WHERE status='active'").fetchone()[0],
@@ -145,9 +161,10 @@ class Mind:
     def clear_context(self):
         self.session_turns.clear()
         self.context_stats.clear()
+        self.awareness.last_answer = None
 
-    def remember_turn(self, message, answer):
-        self.session_turns.append({"user": message[:1000], "mia": answer[:1500]})
+    def remember_turn(self, message, answer, status="unverified"):
+        self.session_turns.append({"user": message[:1000], "mia": answer[:1500], "status": status})
         self.session_turns = self.session_turns[-SESSION_LIMIT:]
 
     def _list(self, query):
@@ -164,6 +181,14 @@ class Mind:
             return "Message exceeds 4,000 characters."
         command, _, value = message.partition(" ")
         command, value = command.casefold(), value.strip()
+        if command == "/awareness":
+            return json.dumps(report(self), ensure_ascii=False, indent=2)
+        if command == "/why":
+            return json.dumps(self.awareness.last_answer or {"status":"no answer in this session"}, ensure_ascii=False, indent=2)
+        if command == "/growth":
+            return json.dumps(learning_priority(self), ensure_ascii=False, indent=2)
+        if command == "/rate":
+            return self.awareness.rate(value)[1]
         if command == "/newchat":
             self.clear_context()
             return self._record("newchat", "ok", "Cleared RAM-only conversation context.", "Session context cleared.")
@@ -179,7 +204,7 @@ class Mind:
             return self._record("reflection", "ok", "Read recent decision outcomes.",
                                 json.dumps(rows, indent=2, ensure_ascii=False))
         if command == "/help":
-            return "/state /reflect /remember TEXT /memory /recall TEXT /forget ID\n/goal TEXT /goals /done ID /dropgoal ID /feedback TEXT /feedbacks /forgetfeedback ID /revise ID TEXT /context /newchat /quit"
+            return "/state /reflect /remember TEXT /memory /recall TEXT /forget ID\n/goal TEXT /goals /done ID /dropgoal ID /feedback TEXT /feedbacks /forgetfeedback ID /revise ID TEXT /context /awareness /why /growth /rate correct|incorrect|uncertain /newchat /quit"
         if command == "/revise":
             entry, _, replacement = value.partition(" ")
             replacement = replacement.strip()
@@ -228,6 +253,7 @@ class Mind:
                                 "For open-ended conversation, configure a local model. Try /help.")
         context = {
             "identity": IDENTITY,
+            "self_model": self.awareness.context(),
             "relevant_memories": self.retrieve(message),
             "active_goals": self._rows("SELECT id,text FROM goals WHERE status='active' ORDER BY id DESC LIMIT 5"),
             "recent_feedback": self._rows("SELECT text FROM feedback ORDER BY id DESC LIMIT 5"),
@@ -243,9 +269,11 @@ class Mind:
             if not isinstance(answer, str) or not answer.strip():
                 raise ValueError("Invalid model output")
         except Exception:
+            self.awareness.observe_answer("neural", "unavailable", source_summary(context))
             return self._record("conversation", "model_unavailable",
                                 "Model call failed; no response fabricated.",
                                 "The local language model is unavailable. My saved state remains intact.")
+        self.awareness.observe_answer("neural", "unverified", source_summary(context))
         self.remember_turn(message, answer)
         return self._record("conversation", "generated_unverified",
                             "Local model generated text from supplied context; accuracy not verified.",
@@ -270,6 +298,7 @@ def main(mind_class=Mind):
     try:
         from mia_voice import VoiceSession
         voice = VoiceSession(mind)
+        mind.awareness.voice_ready = args.voice_ready
         if args.voice_ready:
             print("Voice ready. Type /listen to record, or /speak on for local spoken replies.")
         print(f"Mia {VERSION} | {('Local model configured: ' + model_name) if model_name else 'Offline command mode'} | /help")
@@ -281,11 +310,13 @@ def main(mind_class=Mind):
                 break
             if message.casefold() == "/quit":
                 break
+            mind.awareness.observe_input("typed")
             handled, confirmed = voice.handle(message)
             if handled:
                 if confirmed is None:
                     continue
                 message = confirmed
+                mind.awareness.observe_input("confirmed_voice")
                 if voice.reply_language and hasattr(mind, "_language"):
                     mind._language(voice.reply_language)
             reply = mind.respond(message)
