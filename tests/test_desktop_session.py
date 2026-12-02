@@ -38,6 +38,42 @@ class DesktopSessionTests(unittest.TestCase):
     def tearDown(self):
         self.session.close()
         self.tmp.cleanup()
+    def test_profiles_isolate_memory_context_and_settings(self):
+        self.session.rename_profile("Alex")
+        self.session.respond("MIA, memorize this: I prefer blue.",self.progress.append)
+        self.session.configure("en",True,"5: Realtek")
+        self.session.respond("/chat Explain blue",self.progress.append)
+        self.assertEqual(self.model.context["active_operator_profile"],"Alex")
+        self.session.create_profile("Taylor")
+        self.assertEqual(self.session.mind.state()["memory_count"],0)
+        self.assertFalse(self.session.preferences()["spoken"])
+        self.assertIn("Taylor",self.session.respond("Who am I?",self.progress.append)["text"])
+        self.session.respond("MIA, memorize this: I prefer red.",self.progress.append)
+        self.session.respond("/chat Explain red",self.progress.append)
+        self.assertEqual(self.model.context["active_operator_profile"],"Taylor")
+        self.assertNotIn("I prefer blue.",str(self.model.context))
+        self.session.switch_profile("owner")
+        self.assertIn("blue",self.session.respond("/memory",self.progress.append)["text"])
+        self.assertNotIn("red",self.session.respond("/memory",self.progress.append)["text"])
+        self.assertTrue(self.session.preferences()["spoken"])
+        self.assertEqual(self.session.mind.session_turns,[])
+        self.session.close()
+        self.session=DesktopSession(self.path,self.model,self.speech)
+        key=next(p["id"] for p in self.session.profiles() if p["name"]=="Taylor")
+        self.session.switch_profile(key)
+        self.assertIn("red",self.session.respond("/memory",self.progress.append)["text"])
+
+    def test_switch_discards_pending_speech_and_memory_request(self):
+        self.session.respond("MIA memorize this",self.progress.append)
+        self.session.listen(self.progress.append)
+        self.session.create_profile("Taylor")
+        with self.assertRaises(ValueError):
+            self.session.confirm("Hola",self.progress.append)
+        self.session.respond("An ordinary statement",self.progress.append)
+        self.assertEqual(self.session.mind.state()["memory_count"],0)
+        self.session.switch_profile("owner")
+        self.assertFalse(self.session.mind.awaiting_memory)
+
     def test_no_recording_or_download_at_launch(self):
         self.assertEqual(self.speech.records,0)
         self.assertIsNone(self.speech.model)
