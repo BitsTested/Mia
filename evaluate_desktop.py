@@ -85,6 +85,7 @@ def main():
         try:
             wait(root,lambda:not app.busy and "Owner" in app.profile_names)
             assert not app.profile_selected and str(app.entry.cget("state"))=="disabled"
+            assert app.avatar.available, "MIA sprite asset failed to load"
             capture(root,"01-profile-selection")
             app.profile.set("Owner")
             app.choose_profile()
@@ -104,7 +105,12 @@ def main():
             app.entry.insert(0,"/chat Explain learning")
             app.send()
             assert app.busy
+            assert app.avatar.cycle.active, "Thinking sprite did not start"
+            direction=app.avatar.cycle.direction
+            app.avatar.cycle.advance()
+            assert app.avatar.cycle.direction==direction
             wait(root,lambda:not app.busy)
+            assert not app.avatar.cycle.active and app.avatar.cycle.current()==("down",0)
             assert "Synthetic desktop response" in app.chat.get("1.0","end")
             assert app.chat.winfo_ismapped() and not app.home.winfo_ismapped()
             check_layout(root,app)
