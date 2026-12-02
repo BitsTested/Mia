@@ -138,7 +138,13 @@ class DesktopSession:
                 "model_status":self.mind.awareness.model_status}
 
     def say(self, reply):
-        return speak_local(reply["text"],reply["language"]) if reply["speak"] else True
+        if not reply["speak"]:
+            return True
+        sink=getattr(self,"viseme_sink",None)
+        if sink is not None:
+            from mia_lipsync import speak_with_visemes
+            return speak_with_visemes(reply["text"],reply["language"],sink)
+        return speak_local(reply["text"],reply["language"])
 
     def close(self):
         self.mind.close()
