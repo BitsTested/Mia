@@ -2,13 +2,16 @@
 All synthesis and playback take place offline. Setup is explicit and separate.
 """
 import io
+import hashlib
 import json
 from array import array
 from math import sqrt
 import os
+from functools import lru_cache
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import wave
 from urllib.request import urlopen
 
@@ -20,6 +23,14 @@ PIPER="https://huggingface.co/rhasspy/piper-voices/resolve/0c9c5d340496a47205a79
 ASSETS={"Dora":(("kokoro-v1.0.onnx",KOKORO+"kokoro-v1.0.onnx"),("voices-v1.0.bin",KOKORO+"voices-v1.0.bin")),
         "Claude":(("es_MX-claude-high.onnx",PIPER+"es_MX-claude-high.onnx"),("es_MX-claude-high.onnx.json",PIPER+"es_MX-claude-high.onnx.json"))}
 PACKAGES={"Dora":"kokoro-onnx==0.6.1","Claude":"piper-tts==1.3.0"}
+VOICE_PACK_VERSION = "2026.12.02.1"
+# Verified against the offline synthesis inventory from GitHub Actions 46987761887.
+ASSET_INTEGRITY = {
+    "kokoro-v1.0.onnx": (325505369, "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a"),
+    "voices-v1.0.bin": (28214398, "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"),
+    "es_MX-claude-high.onnx": (63122309, "3ef40a71ea63852cd8ab7e6fa7d2ecdcfa67a0b47c9c48e3f10e02ee02083ea0"),
+    "es_MX-claude-high.onnx.json": (4963, "1afc81f703c0e4cb3b4d7c0dca096b8b54a98806807f0170cf5eb5557723c12d"),
+}
 
 def env_python():
     return BASE/"venv"/("Scripts/python.exe" if os.name=="nt" else "bin/python")
@@ -34,14 +45,33 @@ def run(args,stdout=subprocess.DEVNULL,**kwargs):
     return subprocess.run([str(a) for a in args],creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0),
                           stdout=stdout,stderr=subprocess.DEVNULL,**kwargs)
 
+@lru_cache(maxsize=32)
+def asset_hash(path, mtime_ns, ctime_ns, size):
+    # Cache only for the lifetime of this process and invalidate on file changes.
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def asset_matches(path, name):
+    try:
+        stat = path.stat()
+        size, expected = ASSET_INTEGRITY[name]
+        return stat.st_size == size and asset_hash(path, stat.st_mtime_ns, stat.st_ctime_ns, size) == expected
+    except OSError:
+        return False
+
 def download(name,url):
     target=BASE/name
-    if target.is_file() and target.stat().st_size:
+    if asset_matches(target, name):
         return
-    partial=target.with_suffix(target.suffix+".partial")
+    max_size, _ = ASSET_INTEGRITY[name]
+    partial = None
     try:
         total=0
-        with urlopen(url,timeout=60) as response,partial.open("wb") as out:
+        with urlopen(url,timeout=60) as response, tempfile.NamedTemporaryFile(dir=BASE, suffix=".partial", delete=False) as out:
+            partial = Path(out.name)
             if not response.geturl().startswith("https://"):
                 raise ValueError("Voice download must use HTTPS.")
             while True:
@@ -49,14 +79,15 @@ def download(name,url):
                 if not data:
                     break
                 total+=len(data)
-                if total>600*1024*1024:
-                    raise ValueError("Voice file too large.")
+                if total > max_size:
+                    raise ValueError(f"Voice asset exceeded its manifest size: {name}")
                 out.write(data)
-        if not total:
-            raise ValueError("Empty voice file.")
+        if not asset_matches(partial, name):
+            raise ValueError(f"Voice asset failed its integrity check: {name}")
         os.replace(partial,target)
     finally:
-        partial.unlink(missing_ok=True)
+        if partial is not None:
+            partial.unlink(missing_ok=True)
 
 def prepare(voice,progress):
     """Run only after explicit setup consent. Does not transmit conversation."""
@@ -86,7 +117,8 @@ def prepare(voice,progress):
     return voice
 
 def ready(voice):
-    return voice in ASSETS and env_python().is_file() and (BASE/(voice+".ready")).is_file() and all((BASE/name).is_file() for name,_ in ASSETS[voice])
+    return (voice in ASSETS and env_python().is_file() and (BASE/(voice+".ready")).is_file()
+            and all(asset_matches(BASE/name, name) for name,_ in ASSETS[voice]))
 
 def synthesize(text,voice,language):
     """Generate a complete WAV in RAM; no user transcript or audio file saved."""

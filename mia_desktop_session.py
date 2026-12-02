@@ -187,12 +187,23 @@ class DesktopSession:
             return True
         self.voice_notice=None
         voice=self.preferences()["voice"]
-        engine=selected_engine(voice,reply["language"])
+        language=reply["language"]
+        engine=selected_engine(voice,language)
         sink=getattr(self,"viseme_sink",None)
         if engine!="Windows":
-            def diagnose(message):
-                self.voice_notice = message
-            played=speak_neural(reply["text"],voice,reply["language"],emit=sink,diagnostic=diagnose)
+            notices = []
+            if reply.get("audition") and engine != voice:
+                notices.append(f"{voice} uses {engine} for {language.upper()} speech.")
+            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append)
+            if played is None and not notices:
+                notices.append(f"{engine} voice unavailable.")
+            if played is None and reply.get("audition"):
+                self.voice_notice = " ".join(notices)
+                return False
+            if played is None and engine == "Dora" and language == "es" and ready("Claude"):
+                notices.append("Trying the installed Claude backup.")
+                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append)
+            self.voice_notice = " ".join(notices) or None
             if played is not None:
                 return played
             self.voice_notice=(self.voice_notice or f"{engine} voice unavailable.") + " Trying the installed Windows voice."

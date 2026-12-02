@@ -1,6 +1,7 @@
 import tempfile
 import sys
 import io
+import hashlib
 import struct
 import subprocess
 import wave
@@ -9,6 +10,7 @@ from mia_neural_voice import play_audio
 import unittest
 from pathlib import Path
 from unittest.mock import patch, Mock
+import mia_neural_voice as neural_voice
 from mia_neural_voice import selected_engine, speak_neural, wave_visemes
 from mia_desktop_session import DesktopSession
 
@@ -67,6 +69,46 @@ class NeuralVoiceTests(unittest.TestCase):
 
     def test_wave_visemes_follow_the_pcm_and_silence(self):
         self.assertEqual(wave_visemes(self.speech_wave()), [(0,0),(60,5),(120,1),(180,0)])
+
+    def test_install_reuses_verified_asset_and_rejects_bad_replacement(self):
+        class Download(io.BytesIO):
+            def geturl(self):
+                return "https://example.com/model"
+
+        name = "test-voice.onnx"
+        valid = b"known local model"
+        bad = b"x" * len(valid)
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            target = base / name
+            target.write_bytes(valid)
+            manifest = {name: (len(valid), hashlib.sha256(valid).hexdigest())}
+            with patch.object(neural_voice,"BASE",base), patch.object(neural_voice,"ASSET_INTEGRITY",manifest), patch.object(neural_voice,"urlopen") as urlopen:
+                neural_voice.download(name,"https://example.com/model")
+                urlopen.assert_not_called()
+                target.write_bytes(bad)
+                urlopen.return_value = Download(bad)
+                with self.assertRaisesRegex(ValueError, "integrity check"):
+                    neural_voice.download(name,"https://example.com/model")
+                self.assertEqual(target.read_bytes(),bad)
+                self.assertEqual(list(base.iterdir()),[target])
+                urlopen.return_value = Download(valid)
+                neural_voice.download(name,"https://example.com/model")
+                self.assertEqual(target.read_bytes(),valid)
+
+    def test_installed_claude_backup_is_used_for_spanish_conversation_only(self):
+        with tempfile.TemporaryDirectory() as folder:
+            session = DesktopSession(Path(folder) / "mind.sqlite3", object(), object())
+            reply = {"text":"Hola","speak":True,"language":"es"}
+            try:
+                with patch("mia_desktop_session.ready",return_value=True),patch("mia_desktop_session.speak_neural",side_effect=[None,True,None]) as neural,patch("mia_desktop_session.speak_local") as fallback:
+                    self.assertTrue(session.say(reply))
+                    self.assertEqual([call.args[1] for call in neural.call_args_list],["Dora","Claude"])
+                    self.assertFalse(session.say(dict(reply,audition=True)))
+                    self.assertEqual(neural.call_count,3)
+                    fallback.assert_not_called()
+            finally:
+                session.close()
 
     def test_default_and_saved_backup(self):
         with tempfile.TemporaryDirectory() as d:

@@ -53,7 +53,7 @@ class Worker:
                             language, = args
                             text = ("Hola, soy MIA. Esta es mi voz de prueba." if language == "es"
                                     else "Hello, I'm MIA. This is my voice test.")
-                            result = {"text":text,"language":language,"speak":True}
+                            result = {"text":text,"language":language,"speak":True,"audition":True}
                         elif job=="replay":
                             result=dict(args[0],speak=True,wardrobe=None)
                         else:
