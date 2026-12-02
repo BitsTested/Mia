@@ -1,0 +1,86 @@
+"""Bounded, local context retrieval for MIA. No model or external dependencies."""
+import json
+import re
+import unicodedata
+from collections import Counter
+from math import log
+
+RECENT_TURNS = 3
+SESSION_LIMIT = 24
+CONTEXT_BYTES = 10000
+STOP = set(("a an the and or is are was were be of in on to for from with about me my you your "
+            "i it its this that these those what which who how why can could would should do does "
+            "did tell explain please say know remember "
+            "el la los las un una unos unas y o es son era de del en al para por con sobre "
+            "yo mi mis tu tus usted su sus que cual quien como cuando donde porque puedes "
+            "dime explica porfavor saber recuerdo").split())
+# Small explicit bilingual vocabulary, not a translation model.
+ALIASES = {}
+for group in (
+    "color colour colores", "red rojo roja", "blue azul", "green verde", "purple morado morada violeta",
+    "name nombre", "goal goals meta metas objetivo objetivos", "project projects proyecto proyectos",
+    "language languages idioma idiomas lengua lenguas", "memory memories memoria memorias recuerdo recuerdos",
+    "learn learning aprender aprendizaje", "study studying estudiar estudio",
+    "book books libro libros", "music musica", "dog dogs perro perros", "cat cats gato gatos",
+    "food comida", "favorite favourite favorito favorita preferido preferida",
+    "coffee cafe", "tea te", "code codigo", "garden jardin", "flower flowers flor flores",
+    "appointment cita", "meeting reunion", "schedule horario", "time tiempo", "day dia",
+    "number numero", "city ciudad", "work trabajo", "exercise ejercicio",
+    "math mathematics matematica matematicas", "reasoning razonamiento",
+    "plan planning planificar planificacion", "practice practica practicar",
+):
+    words = group.split()
+    ALIASES.update({word: words[0] for word in words})
+
+def terms(text):
+    text = "".join(c for c in unicodedata.normalize("NFKD", str(text).casefold())
+                   if not unicodedata.combining(c))
+    return {ALIASES.get(w, w) for w in re.findall(r"\w+", text)
+            if w not in STOP and len(w) > 1}
+
+def rank_records(query, rows, primary, secondary=None, limit=5):
+    """Rank lexical/alias overlap; rare terms count more than common terms."""
+    query_terms = terms(query)
+    if not query_terms:
+        return []
+    corpus = [(row, terms(row.get(primary, "")),
+               terms(row.get(secondary, "")) if secondary else set()) for row in rows]
+    frequencies = Counter(t for _, p, s in corpus for t in p | s)
+    def weight(term):
+        return 1 + log((len(corpus) + 1) / (frequencies[term] + 1))
+    scored = []
+    for index, (row, p, s) in enumerate(corpus):
+        score = 3 * sum(weight(t) for t in p & query_terms)
+        score += sum(weight(t) for t in (s - p) & query_terms)
+        if score:
+            scored.append((score, -index, row))
+    scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    return [row for _, _, row in scored[:limit]]
+
+def fit_context(context, budget=CONTEXT_BYTES):
+    """Keep trusted configuration and fit complete records, not cut JSON strings."""
+    lists = ("recent_session_turns", "relevant_memories", "knowledge",
+             "recalled_session_turns", "active_goals", "recent_feedback", "skills")
+    out = {key: value for key, value in context.items() if key not in lists}
+    for key in lists:
+        if key in context:
+            out[key] = []
+    # Reserve a place for different kinds of evidence, then fill in round-robin order.
+    buckets = {key: list(context.get(key, [])) for key in lists if key in context}
+    while any(buckets.values()):
+        for key, remaining in buckets.items():
+            if not remaining:
+                continue
+            item = remaining.pop(0)
+            out[key].append(item)
+            if len(json.dumps(out, ensure_ascii=False).encode("utf-8")) > budget:
+                out[key].pop()
+    return out
+
+def session_context(message, turns):
+    recent = turns[-RECENT_TURNS:]
+    earlier = list(reversed(turns[:-RECENT_TURNS]))
+    recalled = rank_records(message, earlier, "user", limit=4)
+    # Earlier assistant answers are not evidence; retain only the user's original text.
+    return {"recent_session_turns": [dict(t) for t in recent],
+            "recalled_session_turns": [{"user": t["user"]} for t in recalled]}
