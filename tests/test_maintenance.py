@@ -176,3 +176,76 @@ class MaintenanceTests(unittest.TestCase):
         with patch.object(maintenance, "request_bytes", return_value=json.dumps({"sha":"bad"}).encode()):
             with self.assertRaises(ValueError):
                 maintenance.get_commit()
+
+    def test_version_jump_with_real_archive_and_family_backups(self):
+        from mia_release import Release, installed_version
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            app=root/"Mia"; app.mkdir()
+            (app/"mia_cognition.py").write_text("old")
+            (app/"MIA-VERSION.txt").write_text("0.7.0")
+            (app/"local-notes.txt").write_text("preserve")
+            data=root/"private"; data.mkdir()
+            profiles=data/"profiles"; profiles.mkdir()
+            databases=[data/"mind.sqlite3",profiles/("b"*32+".sqlite3")]
+            for index,path in enumerate(databases):
+                with closing(sqlite3.connect(path)) as db:
+                    db.execute("CREATE TABLE memory (value TEXT)")
+                    db.execute("INSERT INTO memory VALUES (?)",(str(index),))
+                    db.commit()
+            original=[p.read_bytes() for p in databases]
+            archive=make_archive([(f"Mia-{SHA}/MIA-VERSION.txt","0.9.0"),(f"Mia-{SHA}/mia_desktop.pyw","pass")])
+            with patch.object(maintenance,"request_bytes",return_value=archive):
+                _,backup,changed=maintenance.stage_update(app,databases[0],root/"backups",target_sha=SHA,expected_version="0.9.0")
+                self.assertTrue(changed)
+                self.assertEqual(installed_version(app),"0.9.0")
+                self.assertEqual([p.read_bytes() for p in databases],original)
+                self.assertEqual((app/"local-notes.txt").read_text(),"preserve")
+                self.assertTrue(backup.is_file())
+                profile_copies=list((root/"backups"/"automatic"/"profiles"/("b"*32)).glob("*.sqlite3"))
+                self.assertEqual(len(profile_copies),1)
+                with closing(sqlite3.connect(profile_copies[0])) as db:
+                    self.assertEqual(db.execute("SELECT value FROM memory").fetchone(),("1",))
+                self.assertFalse(maintenance.stage_update(app,databases[0],root/"backups",target_sha=SHA,expected_version="0.9.0")[2])
+            self.assertTrue(maintenance.rollback_update(app))
+            self.assertEqual(installed_version(app),"0.7.0")
+            self.assertEqual([p.read_bytes() for p in databases],original)
+
+    def test_wrong_release_version_never_replaces_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); app=root/"app"; app.mkdir()
+            (app/"mia_cognition.py").write_text("original")
+            (app/"MIA-VERSION.txt").write_text("0.7.0")
+            archive=make_archive([(f"Mia-{SHA}/MIA-VERSION.txt","0.8.0"),(f"Mia-{SHA}/mia_desktop.pyw","pass")])
+            with patch.object(maintenance,"request_bytes",return_value=archive):
+                with self.assertRaises(ValueError):
+                    maintenance.stage_update(app,root/"missing.sqlite3",root/"backups",target_sha=SHA,expected_version="0.9.0")
+            self.assertEqual((app/"mia_cognition.py").read_text(),"original")
+            self.assertEqual((app/"MIA-VERSION.txt").read_text(),"0.7.0")
+
+    def test_application_lock_prevents_update_while_open(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            (root/"mia_cognition.py").write_text("original")
+            with mia_update.update_lock(root,"application.lock"):
+                with patch.object(maintenance,"request_bytes") as download:
+                    with self.assertRaises(OSError):
+                        maintenance.stage_update(root,root/"missing.sqlite3",root/"backups")
+                    download.assert_not_called()
+
+    def test_recovery_of_interrupted_transaction(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); app=root/"app"; app.mkdir()
+            (app/"mia_cognition.py").write_text("partially installed")
+            with mia_update.update_lock(app) as ctl:
+                pending=ctl/"pending"
+                (pending/"files").mkdir(parents=True)
+                (pending/"files"/"mia_cognition.py").write_text("original")
+                (app/"new.py").write_text("incomplete")
+                (pending/"journal.json").write_text(json.dumps({"changes":[
+                    {"name":"mia_cognition.py","existed":True,"install":True},
+                    {"name":"new.py","existed":False,"install":True}]}))
+                mia_update.finish(app,ctl)
+                self.assertEqual((app/"mia_cognition.py").read_text(),"original")
+                self.assertFalse((app/"new.py").exists())
+                self.assertFalse(pending.exists())
