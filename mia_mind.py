@@ -267,6 +267,8 @@ def main(mind_class=Mind):
     model_name = args.model or (DEFAULT_MODEL if args.intelligent else None)
     mind = mind_class(args.db, LocalModel(model_name) if model_name else None)
     try:
+        from mia_voice import VoiceSession
+        voice = VoiceSession(mind)
         print(f"Mia {VERSION} | {('Local model configured: ' + model_name) if model_name else 'Offline command mode'} | /help")
         while True:
             try:
@@ -276,9 +278,21 @@ def main(mind_class=Mind):
                 break
             if message.casefold() == "/quit":
                 break
+            handled, confirmed = voice.handle(message)
+            if handled:
+                if confirmed is None:
+                    continue
+                message = confirmed
+                if voice.reply_language and hasattr(mind, "_language"):
+                    mind._language(voice.reply_language)
             reply = mind.respond(message)
             if reply:
                 print("Mia>", reply)
+                if not message.startswith("/"):
+                    voice.speak(reply)
+            if message.casefold() == "/help":
+                print("/listen [2–20 seconds] /mic [index|default] /voice auto|en|es /speak on|off")
+                print("/hearfix WRONG = RIGHT /hearfixes /hearforget ID")
     finally:
         mind.close()
 
