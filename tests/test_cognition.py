@@ -107,6 +107,17 @@ class CognitionTests(unittest.TestCase):
         self.mind.respond("/study")
         self.assertEqual(sum(r["attempts"] for r in self.mind.state()["skills"]), 4)
 
+    def test_automatic_practice_and_opt_out(self):
+        for _ in range(3):
+            self.mind.respond("/ask unknown")
+        self.assertEqual(sum(r["attempts"] for r in self.mind.state()["skills"]), 1)
+        self.mind.respond("/autostudy off")
+        self.restart()
+        for _ in range(3):
+            self.mind.respond("/ask unknown")
+        self.assertEqual(sum(r["attempts"] for r in self.mind.state()["skills"]), 1)
+        self.assertFalse(self.mind.state()["automatic_practice"])
+
     def test_planning(self):
         answer = self.mind.respond("Help me plan a study session")
         self.assertIn("study session", answer)
