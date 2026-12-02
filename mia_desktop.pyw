@@ -14,6 +14,7 @@ from mia_desktop_session import DesktopSession
 from mia_cognition import normalize
 from mia_sprite import WalkingSprite, SpeakingPortrait
 from mia_neural_voice import ready as voice_ready
+from mia_maintenance import create_shortcuts
 
 BG="#101010"
 PANEL="#2c2c2c"
@@ -62,6 +63,9 @@ class Worker:
                         self.events.put(("devices",session.microphones()))
                     elif job=="choose_voice":
                         self.events.put(("voice_selected",session.choose_voice(*args,progress)))
+                    elif job=="desktop_shortcut":
+                        result=create_shortcuts(desktop_only=True,refresh_mia=True)
+                        self.events.put(("shortcut_ready",result))
                     elif job=="configure":
                         session.configure(*args)
                         self.events.put(("idle",None))
@@ -251,6 +255,8 @@ class App:
         self.menu.add_separator()
         self.menu.add_command(label="Add profile",command=self.add_profile)
         self.menu.add_command(label="Rename current profile",command=self.rename_profile)
+        self.menu.add_separator()
+        self.menu.add_command(label="Create desktop shortcut",command=self.create_desktop_shortcut)
         self.set_busy(True)
         self.update_placeholder()
         root.bind("<Configure>",self.resize_labels,add="+")
@@ -353,6 +359,13 @@ class App:
             self.menu.tk_popup(self.menu_button.winfo_rootx(),self.menu_button.winfo_rooty()+self.menu_button.winfo_height())
         finally:
             self.menu.grab_release()
+
+    def create_desktop_shortcut(self):
+        if self.busy or self.pending or self.closing:
+            return
+        if messagebox.askyesno("MIA Desktop shortcut","Create a Windows desktop shortcut to this installation? An existing recognized MIA shortcut will be refreshed.",parent=self.root):
+            self.status.set("Creating desktop shortcut...")
+            self.submit("desktop_shortcut")
 
     def select_voice(self,voice):
         if self.busy or self.pending or self.closing or not self.profile_selected:
@@ -513,6 +526,10 @@ class App:
                 elif kind=="update_unavailable":
                     self.update_checking=False
                     self.update_button.configure(text="Check unavailable · Retry",state="disabled" if self.busy or self.pending else "normal")
+                elif kind=="shortcut_ready":
+                    self.set_busy(False)
+                    self.status.set("MIA Desktop shortcut ready")
+                    messagebox.showinfo("MIA Desktop","Your desktop shortcut is ready. Double-click MIA Desktop on your Windows desktop.",parent=self.root)
                 elif kind=="voice_selected":
                     self.selected_voice=value
                     self.voice_choice.set(value)
