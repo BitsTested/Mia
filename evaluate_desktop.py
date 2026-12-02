@@ -158,8 +158,13 @@ def main():
             app.command("/newchat")
             wait(root,lambda:not app.busy)
             root.update_idletasks()
-            assert app.home.winfo_manager()=="grid" and not app.chat_frame.winfo_manager(), (app.status.get(),app.chat.get("1.0","end"))
-            wait(root,lambda:app.home.winfo_viewable() and not app.chat.winfo_viewable())
+            assert app.home.winfo_manager()=="place" and not app.chat_frame.winfo_manager(), (app.status.get(),app.chat.get("1.0","end"))
+            try:
+                wait(root,lambda:app.home.winfo_viewable() and not app.chat.winfo_viewable())
+            except AssertionError:
+                print("New-chat geometry:", [(w.winfo_name(),w.winfo_manager(),w.winfo_ismapped(),w.winfo_viewable(),w.winfo_geometry()) for w in (root,app.stage,app.home,app.chat_frame,app.chat)],flush=True)
+                capture(root,"failure-new-chat")
+                raise
             assert not app.chat.get("1.0","end").strip()
             assert app.stage.winfo_height()>=80, "Welcome stage collapsed"
             app.spoken.set(False)
