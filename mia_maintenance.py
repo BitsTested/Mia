@@ -1,5 +1,6 @@
 """Local maintenance for MIA. No third-party packages, no elevated privileges."""
 import argparse
+import mia_update
 import json
 import re
 import shutil
@@ -119,34 +120,59 @@ def safe_extract(archive, target, sha):
 
 def stage_update(install_dir, source=DATABASE, backups=BACKUPS):
     install_dir = Path(install_dir).resolve()
-    sha = get_commit()
-    # Existing install is never overwritten. A new sibling is a deliberate rollback point.
-    destination = install_dir.parent / ("MIA-" + sha[:12])
-    if destination == install_dir or destination.exists():
-        return destination, None, False
-    backup = backup_database(source, backups)
-    with tempfile.TemporaryDirectory(prefix=".mia-stage-", dir=install_dir.parent) as folder:
-        scratch = Path(folder)
-        archive = scratch / "source.zip"
-        archive.write_bytes(request_bytes(ARCHIVE_URL + sha, MAX_DOWNLOAD))
-        unpacked = scratch / "app"
-        unpacked.mkdir()
-        safe_extract(archive, unpacked, sha)
-        (unpacked / "MIA-SOURCE-COMMIT.txt").write_text(sha + "\n", encoding="ascii")
-        unpacked.rename(destination)
-    return destination, backup, True
+    if not (install_dir / "mia_cognition.py").is_file() or (install_dir / ".git").exists():
+        raise ValueError("Use the extracted MIA application folder, not a Git checkout.")
+    with mia_update.update_lock(install_dir) as control:
+        mia_update.finish(install_dir, control)
+        sha = get_commit()
+        with tempfile.TemporaryDirectory(prefix="stage-", dir=control) as folder:
+            scratch = Path(folder)
+            archive = scratch / "source.zip"
+            archive.write_bytes(request_bytes(ARCHIVE_URL + sha, MAX_DOWNLOAD))
+            unpacked = scratch / "app"
+            unpacked.mkdir()
+            safe_extract(archive, unpacked, sha)
+            new = mia_update.source_manifest(unpacked, sha)
+            if not mia_update.plan(install_dir, new) and mia_update.load_manifest(install_dir) == new:
+                return install_dir, None, False
+            backup = backup_database(source, Path(backups) / "automatic")
+            created, count = mia_update.apply(install_dir, control, unpacked, sha)
+            print(f"Changed source files: {count}. Unchanged files were not rewritten.")
+            if created and backup:
+                for previous in backup.parent.glob("mind-*.sqlite3"):
+                    if previous != backup and re.fullmatch(r"mind-\d{8}-\d{6}-[a-f0-9]{8}\.sqlite3", previous.name):
+                        try:
+                            previous.unlink()
+                        except OSError:
+                            print("An older automatic memory snapshot could not be removed.")
+            return install_dir, backup, created
+
+def rollback_update(install_dir):
+    root = Path(install_dir).resolve()
+    with mia_update.update_lock(root) as control:
+        return mia_update.rollback(root, control)
 
 def main():
-    parser = argparse.ArgumentParser(description="MIA backup and side-by-side updater")
-    parser.add_argument("action", choices=["backup", "update"])
+    parser = argparse.ArgumentParser(description="MIA backup and in-place source updater")
+    parser.add_argument("action", choices=["backup", "update", "rollback", "recover"])
     args = parser.parse_args()
     try:
         if args.action == "backup":
             result = backup_database()
             print(f"Verified local memory backup: {result}" if result else "No memory database yet. Start MIA first.")
+        elif args.action == "recover":
+            root = Path(__file__).resolve().parent
+            with mia_update.update_lock(root) as control:
+                mia_update.finish(root, control)
+            print("Recovery check finished.")
+        elif args.action == "rollback":
+            print("Close MIA first. Rollback restores source files only, not the memory database.")
+            if input("Type YES to continue: ").strip() != "YES":
+                return 0
+            print("Previous source restored." if rollback_update(Path(__file__).resolve().parent) else "No rollback available.")
         else:
             print("Close MIA before updating. This downloads the current development branch from GitHub.")
-            print("A new folder is created beside this one. The existing version and memory database are not replaced.")
+            print("Updates replace managed source files in this folder. Unchanged files and private data are preserved.")
             if input("Type YES to continue: ").strip() != "YES":
                 print("Cancelled.")
                 return 0
@@ -156,11 +182,10 @@ def main():
                 print("No files were changed.")
             else:
                 print(f"Memory backup: {backup}" if backup else "No existing default memory database to back up.")
-                print(f"New MIA folder: {folder}")
-                print("Open the new folder and double-click Start-MIA.cmd when ready.")
-                print("The previous folder remains available. No new code was automatically executed.")
+                print(f"Updated existing MIA folder: {folder}")
+                print("One previous source revision is retained for rollback. No new code was automatically executed.")
         return 0
-    except (OSError, ValueError, KeyError, sqlite3.Error, zipfile.BadZipFile, RuntimeError) as exc:
+    except (OSError, ValueError, KeyError, sqlite3.Error, zipfile.BadZipFile, RuntimeError, TypeError) as exc:
         print(f"Maintenance did not complete: {exc}", file=sys.stderr)
         return 1
 
