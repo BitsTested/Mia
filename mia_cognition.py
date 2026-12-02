@@ -210,7 +210,7 @@ class CognitiveMind(Mind):
         if message.strip() and not message.strip().startswith("/") and reply:
             last = self.db.execute("SELECT outcome FROM decisions ORDER BY id DESC LIMIT 1").fetchone()
             if last and last[0] == "verified_rule" and len(message) <= 4000:
-                self.remember_turn(message.strip(), reply)
+                self.remember_turn(message.strip(), reply, status="verified_rule")
         return reply
 
     def _respond(self, message):
@@ -220,6 +220,16 @@ class CognitiveMind(Mind):
         t = normalize(message).strip("¿?¡!., ")
         cmd, _, value = message.partition(" ")
         cmd, value = cmd.casefold(), value.strip()
+        if t in ("what can you do", "what are your capabilities", "que puedes hacer", "cuales son tus capacidades"):
+            self._language("es" if t.startswith(("que", "cuales")) else "en")
+            status = self.awareness.model_status
+            return self.say(
+                f"I can store explicit memories and lessons, calculate supported problems, and review my goals. My local language model status is {status}. I do not have independent web access or demonstrated consciousness.",
+                f"Puedo guardar recuerdos y lecciones explícitas, calcular problemas compatibles y revisar mis metas. El estado de mi modelo local es {status}. No tengo acceso independiente a internet ni conciencia demostrada.")
+        if t in ("are you conscious", "are you self aware", "eres consciente", "tienes conciencia"):
+            self._language("es" if t.startswith(("eres", "tienes")) else "en")
+            return self.say("I can inspect my programmed state, capabilities and recorded outcomes. That is functional self-monitoring, not evidence of subjective consciousness.",
+                "Puedo inspeccionar mi estado, capacidades y resultados registrados. Es una supervisión funcional, no una prueba de conciencia subjetiva.")
         if t in ("/es", "/en"):
             self._language(t[1:])
             return self._record("language", "ok", "Explicit language selection.",
