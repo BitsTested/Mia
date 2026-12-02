@@ -161,6 +161,32 @@ def main():
             assert app.home.winfo_manager()=="grid" and not app.chat_frame.winfo_manager(), (app.status.get(),app.chat.get("1.0","end"))
             wait(root,lambda:app.home.winfo_viewable() and not app.chat.winfo_viewable())
             assert not app.chat.get("1.0","end").strip()
+            assert app.stage.winfo_height()>=80, "Welcome stage collapsed"
+            app.spoken.set(False)
+            app.save_settings()
+            wait(root,lambda:not app.busy)
+            app.command("change into business attire")
+            wait(root,lambda:app.avatar.wardrobe.active)
+            assert app.busy and str(app.entry.cget("state"))=="disabled"
+            capture(root,"09-changing-outfit")
+            wait(root,lambda:not app.busy)
+            assert app.avatar.wardrobe.outfit=="business"
+            capture(root,"10-business-attire")
+            app.command("take a shower")
+            wait(root,lambda:app.avatar.dressing_frame=="private")
+            assert app.busy and str(app.update_button.cget("state"))=="disabled"
+            capture(root,"11-private-shower")
+            wait(root,lambda:not app.busy)
+            assert app.avatar.wardrobe.outfit=="casual"
+            app.spoken.set(True)
+            app.save_settings()
+            wait(root,lambda:not app.busy)
+            app.submit("choose_voice","Claude",False)
+            wait(root,lambda:not app.busy)
+            assert app.selected_voice=="Claude"
+            app.submit("choose_voice","Dora",False)
+            wait(root,lambda:not app.busy)
+            assert app.selected_voice=="Dora"
             app.submit("create_profile","Test family member")
             wait(root,lambda:not app.busy and app.active_name=="Test family member")
             wait(root,lambda:app.home.winfo_viewable() and not app.chat.winfo_viewable())
