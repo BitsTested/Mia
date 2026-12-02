@@ -47,13 +47,17 @@ class Worker:
                     progress=lambda text:self.events.put(("status",text))
                     if job=="listen":
                         self.events.put(("review",session.listen(progress)))
-                    elif job in ("respond","confirm"):
-                        result=getattr(session,job)(*args,progress)
-                        self.events.put(("reply",result))
+                    elif job in ("respond","confirm","replay"):
+                        if job=="replay":
+                            result=dict(args[0],speak=True,wardrobe=None)
+                        else:
+                            result=getattr(session,job)(*args,progress)
+                            result["replayable"]=not args[0].strip().startswith("/")
+                            self.events.put(("reply",result))
                         if result["speak"]:
                             progress("MIA is speaking...")
                             if not session.say(result):
-                                self.events.put(("notice","Local voice unavailable; text is still available."))
+                                self.events.put(("notice","Speech playback failed. Text is available; use Replay to retry."))
                             if session.voice_notice:
                                 self.events.put(("notice",session.voice_notice))
                         self.events.put(("idle",None))
@@ -99,6 +103,7 @@ class App:
         self.saved_mic=None
         self.selected_voice="Dora"
         self.pending_wardrobe=None
+        self.replay_reply=None
         self.reset_on_reply=False
         self.settings_open=False
         self.profile_selected=False
@@ -218,6 +223,8 @@ class App:
         actions=tk.Frame(self.composer_body,bg=PANEL)
         actions.pack(fill="x",pady=(5,0))
         ttk.Label(actions,text="MIA Local",background=PANEL,foreground=MUTED,font=("Segoe UI",10,"bold")).pack(side="left",padx=4)
+        self.replay_button=ttk.Button(actions,text="Replay",command=self.replay_voice)
+        self.replay_button.pack(side="left",padx=(4,0))
         self.send_button=ttk.Button(actions,text="Send ↑",style="Send.TButton",command=self.send)
         self.send_button.pack(side="right")
         self.mic_button=ttk.Button(actions,text="Mic",command=self.listen)
@@ -391,6 +398,8 @@ class App:
         self.chat_frame.tkraise()
 
     def clear_chat(self):
+        self.replay_reply=None
+        self.replay_button.configure(state="disabled")
         self.chat.configure(state="normal")
         self.chat.delete("1.0","end")
         self.chat.configure(state="disabled")
@@ -416,6 +425,7 @@ class App:
             widget.configure(state="disabled" if locked or self.pending else "normal")
         for widget in (self.language_box,self.mic_box):
             widget.configure(state="disabled" if locked or self.pending else "readonly")
+        self.replay_button.configure(state="normal" if not locked and not self.pending and self.replay_reply else "disabled")
         self.send_button.configure(state="disabled" if locked else "normal")
         self.entry.configure(state="disabled" if locked else "normal")
         self.cancel_button.configure(state="normal" if self.pending and not busy else "disabled")
@@ -459,6 +469,12 @@ class App:
             self.reset_on_reply=(cmd=="/newchat")
             self.status.set("Reading local state...")
             self.submit("respond",cmd)
+
+    def replay_voice(self):
+        if self.busy or self.pending or self.closing or not self.profile_selected or self.replay_reply is None:
+            return
+        self.status.set("Preparing voice replay...")
+        self.submit("replay",dict(self.replay_reply))
 
     def listen(self):
         if not self.busy and not self.pending and self.profile_selected:
@@ -571,6 +587,8 @@ class App:
                         self.reset_on_reply=False
                     else:
                         self.append("MIA",value["text"])
+                        if value.get("replayable"):
+                            self.replay_reply={key:value[key] for key in ("text","language")}
                 elif kind=="review":
                     self.pending=True
                     self.set_busy(False)
