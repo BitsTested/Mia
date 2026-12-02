@@ -6,6 +6,7 @@ on:
       - 'mia_desktop.pyw'
       - 'mia_desktop_session.py'
       - 'mia_sprite.py'
+      - 'mia_character.py'
       - 'mia_lipsync.py'
       - 'mia_release.py'
       - 'mia_runtime.py'
@@ -21,6 +22,7 @@ on:
       - 'tests/**'
       - 'MIA-VERSION.txt'
       - 'assets/sprites/**'
+      - 'tools/build_character_art.py'
       - 'evaluate_desktop.py'
       - '.github/workflows/desktop.yml'
 permissions:

@@ -12,6 +12,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
 from mia_desktop_session import DesktopSession
 from mia_cognition import normalize
+from mia_character import OUTFITS
 from mia_sprite import WalkingSprite, SpeakingPortrait
 from mia_neural_voice import ready as voice_ready
 from mia_maintenance import create_shortcuts
@@ -72,6 +73,8 @@ class Worker:
                         self.events.put(("devices",session.microphones()))
                     elif job=="choose_voice":
                         self.events.put(("voice_selected",session.choose_voice(*args,progress)))
+                    elif job=="set_outfit":
+                        self.events.put(("outfit_saved",session.set_outfit(*args)))
                     elif job=="desktop_shortcut":
                         result=create_shortcuts(desktop_only=True,refresh_mia=True)
                         self.events.put(("shortcut_ready",result))
@@ -108,6 +111,7 @@ class App:
         self.saved_mic=None
         self.selected_voice="Dora"
         self.pending_wardrobe=None
+        self.audition_on_home=False
         self.replay_reply=None
         self.reset_on_reply=False
         self.settings_open=False
@@ -169,9 +173,7 @@ class App:
         self.update_button.pack(side="right",padx=(8,0))
         self.status_label.pack(side="left",fill="x",expand=True)
         self.avatar=WalkingSprite(root,self.avatar_label)
-        if self.avatar.available:
-            self.avatar.start()
-        else:
+        if not self.avatar.available:
             self.avatar_label.pack_forget()
         # Only one of the welcome screen and conversation view is visible.
         self.stage=ttk.Frame(outer,height=88,width=1)
@@ -197,7 +199,9 @@ class App:
         scrollbar.grid(row=0,column=1,sticky="ns",padx=(4,0))
         self.chat.configure(yscrollcommand=scrollbar.set)
         self.portrait_label=ttk.Label(self.chat_frame)
-        self.portrait=SpeakingPortrait(root,self.portrait_label)
+        self.portrait=SpeakingPortrait(root,self.portrait_label,self.avatar)
+        self.avatar.changed=self.portrait.render
+        self.stage.bind("<Configure>",lambda event:self.portrait.resize(event.height))
         self.chat.tag_config("speaker",foreground=ACCENT,font=("Segoe UI",10,"bold"),spacing1=8)
         self.chat.tag_config("user_label",foreground=MUTED,font=("Segoe UI",10,"bold"),justify="right",rmargin=6,spacing1=8)
         self.chat.tag_config("user",background=PANEL,justify="right",lmargin1=120,lmargin2=120,rmargin=6,spacing1=7,spacing3=7)
@@ -236,6 +240,7 @@ class App:
         self.mic_button.pack(side="right",padx=(0,6))
         self.cancel_button=ttk.Button(actions,text="Discard",command=self.discard)
         self.cancel_button.pack(side="right",padx=(0,6))
+        self.cancel_outfit_button=ttk.Button(actions,text="Cancel change",command=self.cancel_outfit)
         self.language=tk.StringVar(value="auto")
         self.spoken=tk.BooleanVar(value=False)
         self.mic=tk.StringVar(value="System default")
@@ -250,7 +255,7 @@ class App:
         self.mic_box.bind("<<ComboboxSelected>>",lambda _:self.select_mic())
         self.refresh_button=ttk.Button(self.options,text="Mics",command=self.refresh_mics)
         self.refresh_button.pack(side="left",padx=6)
-        self.footer=ttk.Label(outer,text="Local conversation · No cloud AI required",foreground=MUTED,font=("Segoe UI",9),anchor="center")
+        self.footer=ttk.Label(outer,text="Local conversation · "+self.build_version,foreground=MUTED,font=("Segoe UI",9),anchor="center")
         self.footer.grid(row=6,column=0,sticky="ew",pady=(6,0))
         self.menu=tk.Menu(root,tearoff=False,bg=PANEL,fg=TEXT,activebackground="#414141",activeforeground=TEXT)
         self.menu.add_command(label="New chat",command=lambda:self.command("/newchat"))
@@ -266,8 +271,21 @@ class App:
         self.voice_menu.add_command(label="Probar voz en español",command=lambda:self.audition("es"))
         wardrobe_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Wardrobe",menu=wardrobe_menu)
-        for title,request in (("Gym attire","change into gym attire"),("Business attire","change into business attire"),("Casual clothes","change into casual clothes"),("Shower","take a shower")):
-            wardrobe_menu.add_command(label=title,command=lambda q=request:self.command(q))
+        wardrobe_menu.add_command(label="Shuffle outfits",command=lambda:self.command("shuffle your wardrobe"))
+        for category, title, request in (("gym","Gym","change into gym attire"),
+                                          ("business","Business","change into business attire"),
+                                          ("casual","Casual","change into casual clothes"),
+                                          ("sleep","Sleepwear","change into sleepwear"),
+                                          ("layers","Base layers","change into base layers")):
+            group = tk.Menu(wardrobe_menu,tearoff=False,bg=PANEL,fg=TEXT)
+            wardrobe_menu.add_cascade(label=title,menu=group)
+            group.add_command(label="Surprise me",command=lambda q=request:self.command(q))
+            group.add_separator()
+            for outfit in self.avatar.art.available:
+                kind, name, _ = OUTFITS[outfit]
+                if kind == category:
+                    group.add_command(label=name,command=lambda q="wear "+name:self.command(q))
+        wardrobe_menu.add_command(label="Shower",command=lambda:self.command("take a shower"))
         self.menu.add_separator()
         self.menu.add_command(label="Add profile",command=self.add_profile)
         self.menu.add_command(label="Rename current profile",command=self.rename_profile)
@@ -276,6 +294,7 @@ class App:
         self.set_busy(True)
         self.update_placeholder()
         root.bind("<Configure>",self.resize_labels,add="+")
+        root.bind("<Escape>",lambda _event:self.cancel_outfit(),add="+")
         root.after(20,self.poll)
         if check_on_start:
             root.after(400,self.check_updates)
@@ -317,6 +336,7 @@ class App:
         self.active_id=info["active"] if selected else None
         self.profile.set(self.active_name or "Choose profile")
         prefs=info["preferences"]
+        self.avatar.load_outfit(info["outfit"] if selected else "gym")
         self.language.set(prefs["language"])
         self.spoken.set(prefs["spoken"])
         self.selected_voice=prefs.get("voice","Dora")
@@ -348,7 +368,6 @@ class App:
             self.review_label.configure(wraplength=width)
             self.status_label.configure(wraplength=max(220,width-90))
             self.avatar.resize(event.height)
-            self.portrait.resize(event.width,event.height)
 
     def resize_composer(self,event):
         w,h=event.width,event.height
@@ -404,6 +423,7 @@ class App:
         self.home.place_forget()
         self.chat_frame.place(x=0,y=0,relwidth=1,relheight=1)
         self.chat_frame.tkraise()
+        self.portrait.show_idle(True)
 
     def clear_chat(self):
         self.replay_reply=None
@@ -412,6 +432,7 @@ class App:
         self.chat.delete("1.0","end")
         self.chat.configure(state="disabled")
         self.chat_frame.place_forget()
+        self.portrait.show_idle(False)
         self.home.place(x=0,y=0,relwidth=1,relheight=1)
         self.home.tkraise()
 
@@ -445,7 +466,7 @@ class App:
     def submit(self,job,*args):
         self.set_busy(True)
         self.current_job=job
-        if job in ("respond","confirm","switch_profile","create_profile"):
+        if job in ("respond","confirm"):
             self.avatar.start()
         self.worker.submit(job,*args)
 
@@ -486,6 +507,8 @@ class App:
 
     def audition(self, language):
         if not self.busy and not self.pending and not self.closing and self.profile_selected:
+            self.audition_on_home = not self.chat_frame.winfo_manager()
+            self.show_chat()
             self.status.set("Preparing voice test...")
             self.submit("audition",language)
 
@@ -565,6 +588,10 @@ class App:
                     self.voice_choice.set(value)
                     self.set_busy(False)
                     self.status.set("Speaking voice: "+value)
+                elif kind=="outfit_saved":
+                    self.avatar.commit_wardrobe(value)
+                    self.set_busy(False)
+                    self.status.set("Ready · "+OUTFITS[value][1])
                 elif kind=="runtime":
                     self.runtime_state=value
                     descriptions={"ready":"Local AI model available","missing_model":"Local AI model missing · Basic features available","unavailable":"Local AI engine unavailable · Basic features available"}
@@ -588,7 +615,7 @@ class App:
                     self.set_busy(False)
                 elif kind=="status":
                     self.status.set(value)
-                    if value=="MIA is speaking..." and self.chat_frame.winfo_ismapped():
+                    if value=="MIA is speaking..." and self.chat_frame.winfo_manager():
                         self.portrait.start()
                 elif kind=="viseme":
                     self.portrait.event(value)
@@ -620,8 +647,15 @@ class App:
                     self.avatar.stop()
                     target,self.pending_wardrobe=self.pending_wardrobe,None
                     if target:
-                        self.avatar.change_outfit(target,self.status.set,self.finish_wardrobe)
+                        if self.avatar.change_outfit(target,self.status.set,self.finish_wardrobe):
+                            self.cancel_outfit_button.pack(side="right",before=self.mic_button,padx=(0,6))
+                        else:
+                            self.set_busy(False)
+                            self.status.set("Wardrobe artwork unavailable.")
                     else:
+                        if self.audition_on_home and not self.chat.get("1.0","end").strip():
+                            self.clear_chat()
+                        self.audition_on_home=False
                         self.set_busy(False)
                         self.status.set("Ready")
                 elif kind == "speech_failed":
@@ -654,6 +688,8 @@ class App:
                         continue
                     self.append("System",value)
                     if kind=="error":
+                        self.cancel_outfit_button.pack_forget()
+                        self.avatar.cancel_wardrobe()
                         self.pending_wardrobe=None
                         self.pending=False
                         self.reset_on_reply=False
@@ -667,10 +703,18 @@ class App:
             pass
         self.root.after(20,self.poll)
 
-    def finish_wardrobe(self):
+    def finish_wardrobe(self, outfit):
         if not self.closing:
+            self.cancel_outfit_button.pack_forget()
+            self.status.set("Saving outfit…")
+            self.submit("set_outfit",outfit)
+
+    def cancel_outfit(self):
+        if self.avatar.stage is not None and not self.closing:
+            self.avatar.cancel_wardrobe()
+            self.cancel_outfit_button.pack_forget()
             self.set_busy(False)
-            self.status.set("Ready · "+self.avatar.wardrobe.outfit+" attire")
+            self.status.set("Outfit change canceled.")
 
     def close(self):
         if self.closing:

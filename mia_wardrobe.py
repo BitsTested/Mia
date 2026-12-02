@@ -1,107 +1,117 @@
-"""Desktop wardrobe: covered intermediate outfits and a private shower scene.
-No nudity. Pure plans are deterministic and only executed for explicit commands.
-"""
+"""Explicit bilingual wardrobe intents and a transactional animation sequence."""
+import random
 import re
 import unicodedata
+from dataclasses import dataclass
 
-OUTFITS=("gym","business","casual")
-CLOTHES=("gym","base","shirt","business","casual")
-COMMANDS={
- "change into business attire":"business","change into business clothes":"business",
- "put on your business attire":"business","put on your business clothes":"business",
- "change into a suit":"business","wear business attire":"business",
- "change into gym attire":"gym","change into gym clothes":"gym",
- "put on your gym clothes":"gym","wear gym clothes":"gym",
- "change into casual clothes":"casual","put on casual clothes":"casual",
- "take a shower":"shower","go take a shower":"shower","go shower":"shower",
- "cambiate a ropa de trabajo":"business","ponte ropa de trabajo":"business",
- "ponte ropa de gimnasio":"gym","cambiate a ropa de gimnasio":"gym",
- "ponte ropa casual":"casual","date una ducha":"shower","ve a ducharte":"shower",
+from mia_character import OUTFITS, shipped_outfits
+
+COMMANDS = {
+    "gym": ("change into gym attire", "change into gym clothes", "put on your gym clothes", "wear gym clothes", "ponte ropa de gimnasio", "cambiate a ropa de gimnasio"),
+    "business": ("change into business attire", "change into business clothes", "put on your business attire", "put on your business clothes", "change into a suit", "wear business attire", "cambiate a ropa de trabajo", "ponte ropa de trabajo"),
+    "casual": ("change into casual clothes", "put on casual clothes", "ponte ropa casual", "cambiate a ropa casual"),
+    "sleep": ("change into sleepwear", "put on pajamas", "ponte el pijama", "ponte ropa de dormir"),
+    "layers": ("change into base layers", "put on a base layer", "ponte ropa interior deportiva"),
+    "shower": ("take a shower", "go take a shower", "go shower", "date una ducha", "ve a ducharte", "duchate"),
+    "shuffle": ("shuffle your wardrobe", "pick a random outfit", "elige un atuendo al azar", "cambia de ropa al azar"),
 }
 
+
+def normalized(text):
+    return "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c))
+
+
 def command(text):
-    text="".join(c for c in unicodedata.normalize("NFKD",text.casefold()) if not unicodedata.combining(c))
-    text=re.sub(r"^mia(?:\s*[,!:]\s*|\s+)","",text.strip())
-    text=re.sub(r"^please\s+","",text)
-    text=text.strip(" .!?¿¡")
-    return COMMANDS.get(text)
-
-def plan(current,target):
-    if current not in OUTFITS or target not in (*OUTFITS,"shower"):
-        raise ValueError("Invalid wardrobe action.")
-    if target=="shower":
-        return (("base","Getting ready for a shower",800),
-                ("private","Showering in private",3000),
-                ("base","Getting dressed",700),
-                ("shirt","Putting on a fresh shirt",800),
-                ("casual","Fresh casual clothes",700))
-    if target==current:
-        return ((target,"Already dressed",350),)
-    return (("base","Changing outer clothes",800),
-            ("shirt","Putting on a shirt",800),
-            (target,"Finishing outfit",800))
-
-def rgb(color):
-    if isinstance(color,str):
-        return tuple(int(v) for v in color.split())
-    return tuple(color)
-
-def dress_pixel(x,y,color,outfit,direction):
-    """Small, palette-based garment art. Keeps face, hair, hands, and silhouette.
-    This is a staged costume prototype, not skeletal dressing animation.
-    """
-    color=rgb(color)
-    if outfit=="gym" or y<28:
-        return None
-    dark=color in ((43,32,31),(10,5,3))
-    if 28<=y<=35 and dark and 9<=x<=23:
-        if outfit=="base":
-            return "#278b8c" if color==(43,32,31) else "#173d45"
-        if outfit=="shirt":
-            return "#e1dbe2" if color==(43,32,31) else "#8b8e9c"
-        if outfit=="business":
-            if direction=="down" and abs(x-16)<=1 and y<=31:
-                return "#e9e5de"
-            return "#334a68" if color==(43,32,31) else "#18283e"
-        if outfit=="casual":
-            return "#9c6389" if color==(43,32,31) else "#57374d"
-    if 36<=y<=41 and dark:
-        if outfit in ("base","shirt","casual"):
-            return "#405b70" if color==(43,32,31) else "#293e51"
-        if outfit=="business":
-            return "#2c354a" if color==(43,32,31) else "#151d2b"
-    if outfit=="business" and y>=42 and max(color)-min(color)<45 and min(color)>60:
-        return "#34343e" if min(color)>140 else "#171820"
+    text = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", normalized(text).strip(" .!?¿¡"))
+    text = re.sub(r"^(?:please|por favor)(?:,\s*|\s+)", "", text).strip(" .!?¿¡")
+    for action, phrases in COMMANDS.items():
+        if text in phrases:
+            return action
+    for outfit, (_, english, spanish) in OUTFITS.items():
+        if text in ("wear " + normalized(english), "put on " + normalized(english), "ponte " + normalized(spanish)):
+            return "outfit:" + outfit
     return None
 
+
+def select_outfit(current, request, available, choose=random.choice):
+    if request.startswith("outfit:"):
+        target = request.partition(":")[2]
+        return target if target in available else None
+    category = "casual" if request == "shower" else request
+    options = tuple(o for o in available if category == "shuffle" or OUTFITS[o][0] == category)
+    if not options:
+        return None
+    return choose(tuple(o for o in options if o != current) or options)
+
+
+@dataclass(frozen=True)
+class Stage:
+    clip: str
+    outfit: str
+    duration: int
+    label: str
+
+
+def plan(current, target, shower=False):
+    if current not in OUTFITS or target not in OUTFITS:
+        raise ValueError("Invalid wardrobe outfit.")
+    if current == target and not shower:
+        return (Stage("idle", target, 350, "Already dressed"),)
+    remove = (Stage("remove_outer", current, 780, "Removing outer garment"),
+              Stage("remove_lower", current, 780, "Changing into covered attire"))
+    dress = (Stage("put_on_lower", target, 780, "Putting on fresh clothes"),
+             Stage("shirt", target, 780, "Putting on top layer"),
+             Stage("adjust", target, 780, "Adjusting clothes"))
+    if not shower:
+        return remove + dress
+    return ((Stage("enter", current, 650, "Entering the bathroom"),) + remove
+            + (Stage("shower_controls", current, 680, "Turning on the shower"),
+               Stage("private", current, 2350, "Showering in private"),
+               Stage("dry", target, 900, "Drying with a towel")) + dress
+            + (Stage("exit", target, 650, "Leaving the bathroom"),))
+
+
 class WardrobeCycle:
-    def __init__(self):
-        self.outfit="gym"
-        self.steps=()
-        self.index=0
+    def __init__(self, available=None, choose=random.choice):
+        self.available = shipped_outfits() if available is None else tuple(available)
+        self.choose = choose
+        self.outfit = "gym"
+        self.stages = ()
+        self.index = 0
+        self.target = None
+        self.shower = False
 
     @property
     def active(self):
-        return bool(self.steps)
+        return self.target is not None
 
-    def begin(self,target):
+    def load(self, outfit):
+        self.cancel()
+        self.outfit = outfit if outfit in self.available else "gym"
+
+    def begin(self, request):
         if self.active:
             return None
-        self.steps=plan(self.outfit,target)
-        self.index=0
-        return self.steps[0]
+        target = select_outfit(self.outfit, request, self.available, self.choose)
+        if target is None:
+            return None
+        self.target = target
+        self.shower = request == "shower"
+        self.stages = plan(self.outfit, target, self.shower)
+        return self.stages[0]
 
     def advance(self):
-        if not self.active:
-            return None
-        self.index+=1
-        if self.index<len(self.steps):
-            return self.steps[self.index]
-        self.outfit=self.steps[-1][0]
-        self.steps=()
-        self.index=0
-        return None
+        self.index += 1
+        return self.stages[self.index] if self.index < len(self.stages) else None
+
+    def commit(self, outfit):
+        if outfit != self.target or self.index != len(self.stages):
+            raise ValueError("Wardrobe sequence has not completed.")
+        self.outfit = outfit
+        self.cancel()
 
     def cancel(self):
-        self.steps=()
-        self.index=0
+        self.stages = ()
+        self.index = 0
+        self.target = None
+        self.shower = False

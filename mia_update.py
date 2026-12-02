@@ -28,6 +28,21 @@ Setup-Voice.cmd
 Start-MIA.cmd
 Update-MIA.cmd
 assets/reference/mia.jpg
+assets/sprites/character/business-navy.png
+assets/sprites/character/business-skirt.png
+assets/sprites/character/business.png
+assets/sprites/character/casual-dress.png
+assets/sprites/character/casual-hoodie.png
+assets/sprites/character/casual.png
+assets/sprites/character/gym-jacket.png
+assets/sprites/character/gym-teal.png
+assets/sprites/character/gym.png
+assets/sprites/character/layer-bike.png
+assets/sprites/character/layer-cotton.png
+assets/sprites/character/layer-thermal.png
+assets/sprites/character/sleep-robe.png
+assets/sprites/character/sleep-set.png
+assets/sprites/character/sleep.png
 build_voice_pack.py
 docs/hardware-validation-2026-12-02.md
 docs/wardrobe-acceptance.md
@@ -38,6 +53,7 @@ evaluate_voice.py
 index.html
 mia-core.js
 mia_awareness.py
+mia_character.py
 mia_cognition.py
 mia_context.py
 mia_maintenance.py
@@ -79,6 +95,7 @@ tests/test_origin_recall.py
 tests/test_startup.py
 tests/test_voice.py
 tests/test_wardrobe.py
+tools/build_character_art.py
 """.split())
 PRIVATE = {".git", ".mia", ".env", CONTROL, MANIFEST.casefold(), COMMIT_MARKER.casefold(),
            "__pycache__", ".venv", "venv", "voice-venv", "speech-models", "neural-voice", "backups"}

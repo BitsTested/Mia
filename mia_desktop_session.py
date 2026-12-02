@@ -1,10 +1,12 @@
 """MIA desktop conversation backend. All database and model work stays on one worker."""
 import json
+import re
 from pathlib import Path
 from mia_cognition import CognitiveMind, normalize
 from mia_profiles import ProfileRegistry
 from mia_mind import LocalModel, DEFAULT_MODEL
-from mia_wardrobe import command as wardrobe_command
+from mia_character import shipped_outfits
+from mia_wardrobe import command as wardrobe_command, normalized
 from mia_neural_voice import VOICES, selected_engine, speak_neural, prepare, ready
 from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript
 
@@ -26,7 +28,28 @@ class DesktopSession:
 
     def profile_info(self):
         return {"profiles":self.profiles(), "active":self.active_profile,
-                "name":self.registry.name(self.active_profile), "preferences":self.preferences()}
+                "name":self.registry.name(self.active_profile), "preferences":self.preferences(),
+                "outfit": self.outfit()}
+
+    def outfit(self):
+        row = self.mind.db.execute("SELECT value FROM desktop_preferences WHERE key='outfit'").fetchone()
+        if row:
+            try:
+                saved = json.loads(row[0])
+                if saved in shipped_outfits():
+                    return saved
+            except ValueError:
+                pass
+        return "gym"
+
+    def set_outfit(self, outfit):
+        if outfit not in shipped_outfits():
+            raise ValueError("Outfit artwork unavailable.")
+        with self.mind.db:
+            self.mind.db.execute(
+                "INSERT INTO desktop_preferences VALUES('outfit',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                (json.dumps(outfit),))
+        return outfit
 
     def create_profile(self,name):
         key = self.registry.create(name)
@@ -144,9 +167,12 @@ class DesktopSession:
         question = normalize(text).strip("¿?¡!., ")
         wardrobe=wardrobe_command(text)
         if wardrobe:
-            english={"gym":"Sure, I’ll change into my gym clothes.","business":"Sure, I’ll change into business attire.","casual":"Sure, I’ll change into something casual.","shower":"I’ll take a quick shower and get dressed."}
-            spanish={"gym":"Claro, me pondré la ropa de gimnasio.","business":"Claro, me pondré ropa de trabajo.","casual":"Claro, me pondré ropa casual.","shower":"Voy a ducharme y vestirme."}
-            reply=self.mind.say(english[wardrobe],spanish[wardrobe])
+            spanish = re.search(r"\b(?:ponte|cambiate|date|ve a|duchate|elige|cambia)\b", normalized(text))
+            self.mind._language(voice_language or ("es" if spanish else "en"))
+            if wardrobe == "shower":
+                reply = self.mind.say("I’ll shower and put on fresh clothes.", "Voy a ducharme y ponerme ropa limpia.")
+            else:
+                reply = self.mind.say("I’ll change outfits.", "Me voy a cambiar de ropa.")
         elif question in ("who am i","mia who am i","mia, who am i","do you know my name","what is my name","quien soy","como me llamo"):
             name = self.registry.name(self.active_profile)
             reply = self.mind.say(f"You're using the {name} profile.",f"Estás usando el perfil de {name}.")

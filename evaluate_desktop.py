@@ -9,6 +9,7 @@ import subprocess
 import tkinter as tk
 from pathlib import Path
 from mia_desktop_session import DesktopSession
+from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS
 from mia_voice import Transcript
 
 ROOT=Path(__file__).resolve().parent
@@ -65,15 +66,43 @@ def capture(root,name):
         target.mkdir(parents=True,exist_ok=True)
         subprocess.run(['import','-window',hex(root.winfo_id()),str(target/(name+'.png'))],check=True,timeout=15)
 
+def check_character_art(app):
+    art = app.avatar.art
+    assert set(art.available) == set(OUTFITS), "Shipped outfit sheet missing"
+    def pixels(image):
+        return image.tk.call(str(image), "data", "-format", "png")
+    for outfit in art.available:
+        torso = pixels(art.frame(outfit, "idle", 0, 1))
+        assert len(torso) > 100, outfit
+        walk = {pixels(art.frame(outfit, "down", i, 1)) for i in range(CLIPS["down"])}
+        for clip in (*THINKING, *ROUTINES):
+            images = {pixels(art.frame(outfit, clip, i, 1)) for i in range(CLIPS[clip])}
+            assert len(images) >= 3, (outfit, clip, "Insufficient motion frames")
+            if clip not in THINKING[:4]:
+                assert images - walk, (outfit, clip, "Walk frames reused")
+        mouths = {pixels(art.frame(outfit, f"talk{i}", 0, 1)) for i in range(4)}
+        assert len(mouths) == 4, (outfit, "Missing speaking mouth shapes")
+
+def check_full_body(app):
+    label = app.portrait_label
+    assert label.winfo_viewable(), "Full-body avatar not visible"
+    assert label.winfo_rooty() >= app.stage.winfo_rooty()
+    assert label.winfo_rooty() + label.winfo_height() <= app.stage.winfo_rooty() + app.stage.winfo_height()
+    assert app.portrait.image.height() <= label.winfo_height()
+
 def main():
     with tempfile.TemporaryDirectory() as folder:
         original=ui.Worker
         speech_started=threading.Event()
         speech_release=threading.Event()
+        speech_mode={"pcm":False}
         def make_session():
             session=DesktopSession(Path(folder)/"test.sqlite3",Model(),Speech())
             def say(reply):
-                session.viseme_sink({"id":7,"position_ms":0,"duration_ms":5000})
+                if speech_mode["pcm"]:
+                    session.viseme_sink({"wave_visemes":[(0,0),(70,1),(3000,0)]})
+                else:
+                    session.viseme_sink({"id":7,"position_ms":0,"duration_ms":5000})
                 speech_started.set()
                 if not speech_release.wait(8):
                     raise RuntimeError("Test speech release timed out")
@@ -87,6 +116,7 @@ def main():
             wait(root,lambda:not app.busy and "Owner" in app.profile_names)
             assert not app.profile_selected and str(app.entry.cget("state"))=="disabled"
             assert app.avatar.available, "MIA sprite asset failed to load"
+            check_character_art(app)
             capture(root,"01-profile-selection")
             app.profile.set("Owner")
             app.choose_profile()
@@ -116,6 +146,21 @@ def main():
             assert app.chat.winfo_viewable() and not app.home.winfo_viewable()
             check_layout(root,app)
             capture(root,"03-conversation")
+            original_choice = app.avatar.cycle.choose
+            for activity in THINKING:
+                app.avatar.cycle.choose = lambda _, selected=activity: selected
+                app.entry.insert(0,"/chat Verify the activity frames")
+                app.send()
+                assert app.avatar.cycle.current() == (activity,0)
+                first = app.avatar.image
+                # Display the next frame using the same renderer as its scheduled callback.
+                app.avatar.clear_timer()
+                app.avatar.tick()
+                assert app.avatar.image is not first and app.avatar.cycle.current() == (activity,1)
+                capture(root,"activity-"+activity)
+                wait(root,lambda:not app.busy)
+                assert app.avatar.cycle.current()==("down",0)
+            app.avatar.cycle.choose = original_choice
             app.listen()
             wait(root,lambda:app.pending and not app.busy)
             assert app.entry.get()=="Hola"
@@ -138,6 +183,7 @@ def main():
             assert app.portrait.index==3, "Viseme cue not reflected in portrait"
             assert not app.avatar.cycle.active
             check_layout(root,app)
+            check_full_body(app)
             capture(root,"05-speaking-locked")
             assert str(app.entry.cget("state"))=="disabled"
             assert str(app.send_button.cget("state"))=="disabled"
@@ -156,10 +202,14 @@ def main():
             previous_chat=app.chat.get("1.0","end")
             speech_started.clear()
             speech_release.clear()
+            speech_mode["pcm"]=True
+            root.geometry("1280x720")
             app.replay_voice()
-            wait(root,lambda:speech_started.is_set() and app.portrait.active)
+            wait(root,lambda:speech_started.is_set() and app.portrait.active and app.portrait.index==2)
             assert app.busy and str(app.replay_button.cget("state"))=="disabled"
             assert str(app.entry.cget("state"))=="disabled"
+            check_full_body(app)
+            capture(root,"13-full-body-replay-1280x720")
             app.replay_voice()
             app.send()
             assert app.worker.jobs.empty()
@@ -167,6 +217,15 @@ def main():
             wait(root,lambda:not app.busy)
             assert app.chat.get("1.0","end")==previous_chat, "Replay duplicated the chat"
             assert not app.portrait.active
+            speech_started.clear()
+            speech_release.clear()
+            app.audition("es")
+            wait(root,lambda:speech_started.is_set() and app.portrait.active)
+            check_full_body(app)
+            speech_release.set()
+            wait(root,lambda:not app.busy)
+            assert app.chat.get("1.0","end")==previous_chat, "Audition modified the chat"
+            root.geometry("640x420")
             app.command("/memory")
             wait(root,lambda:not app.busy)
             assert "None." in app.chat.get("1.0","end")
@@ -186,17 +245,28 @@ def main():
             app.spoken.set(False)
             app.save_settings()
             wait(root,lambda:not app.busy)
-            app.command("change into business attire")
+            app.command("Wear Charcoal suit")
             wait(root,lambda:app.avatar.wardrobe.active)
             assert app.busy and str(app.entry.cget("state"))=="disabled"
+            assert app.avatar.wardrobe.outfit=="gym"
+            check_full_body(app)
             capture(root,"09-changing-outfit")
             wait(root,lambda:not app.busy)
             assert app.avatar.wardrobe.outfit=="business"
             capture(root,"10-business-attire")
+            app.command("Ponte blusa y falda")
+            wait(root,lambda:app.avatar.wardrobe.active)
+            app.cancel_outfit()
+            assert not app.busy and app.avatar.wardrobe.outfit=="business"
+            assert not app.avatar.wardrobe.active
+            app.avatar.wardrobe.choose=lambda options:options[0]
             app.command("take a shower")
             wait(root,lambda:app.avatar.dressing_frame=="private")
             assert app.busy and str(app.update_button.cget("state"))=="disabled"
+            check_full_body(app)
             capture(root,"11-private-shower")
+            wait(root,lambda:app.avatar.dressing_frame=="dry")
+            capture(root,"12-towel-drying")
             wait(root,lambda:not app.busy)
             assert app.avatar.wardrobe.outfit=="casual"
             app.spoken.set(True)
@@ -212,12 +282,14 @@ def main():
             wait(root,lambda:not app.busy and app.active_name=="Test family member")
             wait(root,lambda:app.home.winfo_viewable() and not app.chat.winfo_viewable())
             assert not app.spoken.get()
+            assert app.avatar.wardrobe.outfit=="gym"
             root.geometry("920x560")
             capture(root,"06-family-profile")
             app.profile.set("Owner")
             app.choose_profile()
             wait(root,lambda:not app.busy and app.active_name=="Owner")
             assert app.spoken.get()
+            assert app.avatar.wardrobe.outfit=="casual"
             app.toggle_settings()
             check_layout(root,app)
             capture(root,"07-settings")

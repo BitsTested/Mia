@@ -78,6 +78,24 @@ class DesktopSessionTests(unittest.TestCase):
         self.assertEqual(self.speech.records,0)
         self.assertIsNone(self.speech.model)
         self.assertFalse(self.session.preferences()["spoken"])
+
+    def test_completed_outfit_persists_in_each_profile(self):
+        self.assertEqual(self.session.outfit(), "gym")
+        self.session.set_outfit("business-navy")
+        self.session.respond("new chat", self.progress.append)
+        self.assertEqual(self.session.outfit(), "business-navy")
+        self.session.create_profile("Taylor")
+        self.assertEqual(self.session.outfit(), "gym")
+        self.session.set_outfit("sleep-set")
+        key = self.session.active_profile
+        self.session.close()
+        self.session = DesktopSession(self.path, self.model, self.speech)
+        self.assertEqual(self.session.outfit(), "business-navy")
+        self.session.switch_profile(key)
+        self.assertEqual(self.session.outfit(), "sleep-set")
+        with self.assertRaises(ValueError):
+            self.session.set_outfit("incomplete")
+        self.assertEqual(self.session.outfit(), "sleep-set")
     def test_shared_database_and_settings_persist(self):
         self.session.respond("Remember that the test color is blue",self.progress.append)
         self.session.configure("es",True,"5: Realtek")
