@@ -1,0 +1,17 @@
+"use strict";
+const assert = require("node:assert/strict");
+const {createMia} = require("../mia-core.js");
+const m = createMia({}, 1000);
+assert.equal(m.reply("hello",1001).decision.intent,"greeting");
+assert.equal(m.reply("/remember purple",1002).decision.intent,"remember");
+assert.ok(m.reply("/memory",1003).text.includes("purple"));
+assert.equal(m.reply("/goal learn",1004).state.goal,"learn");
+assert.ok(m.reply("/es",1005).text.includes("español"));
+assert.equal(m.reply("quién eres",1006).decision.intent,"identity");
+const n=createMia(m.snapshot(),2000);
+assert.equal(n.selfModel().memoryCount,1);
+assert.equal(n.reply("/forget 1",2001).state.memories.length,0);
+assert.equal(n.reply("unrecognized xyz",2002).decision.confidence,"low");
+assert.equal(createMia({energy:NaN,affinity:999,memories:[null]},1000).selfModel().energy,80);
+assert.equal(n.reply(" ",2003),null);
+console.log("Mia cognitive core: 11 checks passed.");
