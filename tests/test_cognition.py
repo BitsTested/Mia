@@ -127,6 +127,17 @@ class CognitionTests(unittest.TestCase):
         self.assertIn("missing", self.mind.respond("/en") + self.mind.respond("/order A <- B"))
         self.assertEqual(self.mind.state()["skills"][0]["successes"], 2)
 
+    def test_verified_word_problem_route(self):
+        for prompt, answer in [
+            ("A box has 8 packs, each with 7 pencils. 5 pencils are lost. How many remain?", "51"),
+            ("Hay 6 bolsas con 9 canicas cada una. Se regalan 8 canicas. ¿Cuántas quedan?", "46"),
+            ("Hay 3 bolsas con 7 canicas cada una. Se regalan 2 canicas. ¿Cuántas quedan?", "19"),
+        ]:
+            self.assertIn(answer + ".", self.mind.respond(prompt))
+            self.assertEqual(self.mind.state()["last_decision"]["outcome"], "verified_rule")
+        self.assertIn("inconsistentes", self.mind.respond("Hay 1 bolsas con 2 canicas cada una. Se regalan 3 canicas. ¿Cuántas quedan?"))
+        self.assertEqual(self.mind.state()["last_decision"]["outcome"], "inconsistent")
+
     def test_planning(self):
         answer = self.mind.respond("Help me plan a study session")
         self.assertIn("study session", answer)
