@@ -4,6 +4,33 @@
 
 MIA is an experimental persistent digital companion. The project director defines the vision and tests on physical devices; ChatGPT and Codex develop, document and verify changes. Mind first, body later. Functional self-modeling does not establish subjective consciousness.
 
+## Optional voice interface — local transcription prototype
+
+Typed chat remains available without extra dependencies. On Windows, use 64-bit Python 3.12 (the voice setup accepts 3.10–3.13), then double-click **Setup-Voice.cmd** once and approve its downloads. It installs optional dependencies in ~/.mia/voice-venv and downloads the multilingual Whisper base model into the private speech cache. The existing **Start-MIA.cmd** automatically uses that environment when present. No microphone access happens at startup. Internet is needed for initial setup, not normal transcription.
+
+In the MIA console:
+
+| Command | Function |
+| --- | --- |
+| /listen | Start one eight-second recording from the default microphone |
+| /listen 15 | Start one 15-second recording (2–20 seconds supported) |
+| /voice auto | Detect spoken language |
+| /voice en or /voice es | Force English or Spanish |
+| /mic | List microphone indices |
+| /mic INDEX or /mic default | Select microphone or reset to OS default |
+| /speak on or /speak off | Opt in or out of Windows local spoken replies |
+| /hearfix ola ma = Ollama | Explicitly teach a recurring transcription correction |
+| /hearfixes | View stored correction mappings |
+| /hearforget ID | Delete a mapping |
+
+After each recording, MIA shows the original transcript, uncertain words and any literal learned correction suggestion. Press Enter to send the original, type /suggest to approve the suggestion, type an edited sentence to send that instead, or /cancel to discard. A typed edit does not become a permanent correction unless explicitly taught. Slash commands in transcripts cannot execute. Confirmed ordinary text reaches the same cognitive engine as typed messages; explicit natural-language memory requests may save information as usual. There is no always-listening mode.
+
+Speech uses [faster-whisper](https://github.com/SYSTRAN/faster-whisper) CPU int8 inference and [sounddevice](https://python-sounddevice.readthedocs.io/en/latest/) input. Recording and resampling occur in memory; raw audio and rejected transcripts are not intentionally saved. Operating system, driver or model dependencies may have separate behavior. User-approved phrase mappings are stored in the existing private SQLite database and included in its backups. Word probability and language detection thresholds are heuristic, not proof of transcription accuracy. Correction matching is literal and case-insensitive, not semantic or automatic retraining. Auto-language recognition may be wrong on short or mixed-language recordings; select a language explicitly if necessary.
+
+Windows local speech synthesis prefers an installed feminine voice matching the language, falling back to another installed voice in that language; if none is available, text remains available. No custom voice has been trained. The voice interface is turn-based timed recording, not continuous hands-free speech. Actual Ally microphone, speaker and Windows setup still require physical-device testing. `python mia_cognition.py --self-test` tests correction and confirmation with simulated speech; the separate live-voice workflow tests actual Whisper transcription on synthetic English and Spanish audio without a physical microphone.
+
+The earlier neurocontext live run passed five of five simple automated matching criteria, but the model occasionally confused its own preferences with the operator's and produced an unnecessary contradictory sentence when explaining a correct calculation. These are real quality limitations. Raw neural arithmetic still failed two strict checks; see the [run](https://github.com/BitsTested/Mia/actions/runs/46879635046).
+
 ## v0.4.1 — Neurocontext
 
 MIA's working memory now retains up to 24 exchanges in RAM, rather than only three. The model receives the latest three exchanges plus up to four relevant earlier user statements, ranked by lexical overlap and a small explicit bilingual vocabulary. Older generated replies are not recalled as facts. Relevant persistent memories and lessons use weighted keyword matching, accent normalization, common-word filtering, and a small English/Spanish alias dictionary. The context builder fits complete records into a 10,000-byte context budget; the user message and system prompt are separate. This is a byte budget, not a guaranteed model-token count. It is not embedding-based semantic search or comprehensive translation.
