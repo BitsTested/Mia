@@ -5,6 +5,8 @@ on:
     paths:
       - 'mia_desktop.pyw'
       - 'mia_desktop_session.py'
+      - 'mia_sprite.py'
+      - 'assets/sprites/**'
       - 'evaluate_desktop.py'
       - '.github/workflows/desktop.yml'
 permissions:
