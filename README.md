@@ -271,3 +271,12 @@ No network calls are made by the application code. The UI and core have no exter
 4. Integrate English/Spanish speech, then test game-engine and VR embodiment, including Quest 3, subject to hardware testing.
 
 The roadmap describes future work, not implemented features. Functional self-modeling and subjective consciousness are distinct concepts; this release makes no claim of consciousness.
+
+
+### Desktop experience and voice design requirements
+
+The desktop home screen is a dark minimalist welcome view, with a centered greeting, an Ask MIA composer, and menu-accessible memories and settings. Sending a prompt opens the conversation view. New chat clears temporary context and returns to the welcome screen without deleting saved memories.
+
+Turn-taking is deliberately sequential: with spoken replies enabled, new input is disabled during generation and until local speech synthesis finishes (or reports an error). The UI remains responsive; no overlapping conversation turns. Full reply text is passed to synthesis without the former 2,000-character truncation.
+
+Operator feedback (2026-12-02): the existing feminine Windows synthesized voice sounds robotic but is acceptable for the current prototype. A more natural feminine voice is a future quality improvement, not a current dependency change. Preserve offline-first speech and user control. The current voice is not GPT voice and no custom voice model has been trained.
