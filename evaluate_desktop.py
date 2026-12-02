@@ -44,6 +44,18 @@ def wait(root,predicate,seconds=10):
         time.sleep(0.02)
     raise AssertionError("UI event did not arrive")
 
+def check_layout(root,app):
+    root.update_idletasks()
+    root.update()
+    assert app.composer.winfo_ismapped(), "Composer disappeared"
+    assert app.footer.winfo_ismapped(), "Footer disappeared"
+    for widget in (app.entry,app.mic_button,app.send_button):
+        assert widget.winfo_ismapped(), "Composer control disappeared"
+        assert widget.winfo_rooty()+widget.winfo_height() <= app.composer.winfo_rooty()+app.composer.winfo_height(), "Composer control clipped vertically"
+        assert widget.winfo_rootx()+widget.winfo_width() <= app.composer.winfo_rootx()+app.composer.winfo_width(), "Composer control clipped horizontally"
+    if app.chat.winfo_ismapped():
+        assert app.chat.winfo_rooty()+app.chat.winfo_height() <= app.composer.winfo_rooty(), "Chat overlapped composer"
+
 def capture(root,name):
     directory=os.environ.get('MIA_TEST_SCREENSHOTS')
     if directory:
@@ -84,19 +96,23 @@ def main():
             root.update()
             assert app.options.winfo_ismapped()
             app.toggle_settings()
-            root.geometry("640x400")
+            check_layout(root,app)
+            root.geometry("640x420")
             root.update()
             assert app.composer.winfo_width()>500
+            check_layout(root,app)
             app.entry.insert(0,"/chat Explain learning")
             app.send()
             assert app.busy
             wait(root,lambda:not app.busy)
             assert "Synthetic desktop response" in app.chat.get("1.0","end")
             assert app.chat.winfo_ismapped() and not app.home.winfo_ismapped()
+            check_layout(root,app)
             capture(root,"03-conversation")
             app.listen()
             wait(root,lambda:app.pending and not app.busy)
             assert app.entry.get()=="Hola"
+            check_layout(root,app)
             capture(root,"04-voice-review")
             app.send()
             wait(root,lambda:not app.busy)
@@ -111,6 +127,7 @@ def main():
             app.send()
             wait(root,lambda:speech_started.is_set() and app.status.get()=="MIA is speaking...")
             assert app.busy
+            check_layout(root,app)
             capture(root,"05-speaking-locked")
             assert str(app.entry.cget("state"))=="disabled"
             assert str(app.send_button.cget("state"))=="disabled"
@@ -139,6 +156,13 @@ def main():
             app.choose_profile()
             wait(root,lambda:not app.busy and app.active_name=="Owner")
             assert app.spoken.get()
+            app.toggle_settings()
+            check_layout(root,app)
+            capture(root,"07-settings")
+            app.toggle_settings()
+            root.geometry("1280x720")
+            check_layout(root,app)
+            capture(root,"08-wide-layout")
             print("Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.")
         finally:
             speech_release.set()
