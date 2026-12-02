@@ -150,6 +150,22 @@ class MaintenanceTests(unittest.TestCase):
                 self.assertEqual((app / "mia_cognition.py").read_text(),"original")
                 self.assertFalse((ctl / "pending").exists())
 
+    def test_extracted_desktop_archive_can_update_and_roll_back(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            app, stage = root / "app", root / "stage"
+            app.mkdir()
+            stage.mkdir()
+            (app / "mia_wardrobe.py").write_text("previous shipped file")
+            (stage / "mia_wardrobe.py").write_text("new shipped file")
+            (app / "mind.sqlite3").write_bytes(b"local memory fixture")
+            with mia_update.update_lock(app) as ctl:
+                self.assertEqual(mia_update.apply(app, ctl, stage, SHA), (True, 1))
+                self.assertEqual((app / "mia_wardrobe.py").read_text(), "new shipped file")
+                self.assertTrue(mia_update.rollback(app, ctl))
+            self.assertEqual((app / "mia_wardrobe.py").read_text(), "previous shipped file")
+            self.assertEqual((app / "mind.sqlite3").read_bytes(), b"local memory fixture")
+
     def test_unmanaged_collision_refused(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

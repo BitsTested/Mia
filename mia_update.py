@@ -12,21 +12,28 @@ from pathlib import Path, PurePosixPath
 MANIFEST = "MIA-SOURCE-MANIFEST.json"
 COMMIT_MARKER = "MIA-SOURCE-COMMIT.txt"
 CONTROL = ".mia-update"
-# Known paths from the last pre-manifest v0.5 tree. Unknown local files are not managed.
+# Known paths shipped in source archives through v0.7.1-dev. Extracted archives
+# can exist without an installed manifest. Other local files are not managed.
 LEGACY = frozenset("""
 .github/workflows/cognition.yml
 .github/workflows/live-model.yml
 .github/workflows/live-voice.yml
+.github/workflows/memory-stress.yml
+.github/workflows/neural-voice.yml
 .gitignore
+AGENTS.md
 Backup-MIA.cmd
 README.md
 Setup-Voice.cmd
 Start-MIA.cmd
 Update-MIA.cmd
 assets/reference/mia.jpg
+build_voice_pack.py
 docs/hardware-validation-2026-12-02.md
+docs/wardrobe-acceptance.md
 evaluate_context.py
 evaluate_model.py
+evaluate_neural_voice.py
 evaluate_voice.py
 index.html
 mia-core.js
@@ -44,6 +51,7 @@ mia_neural_voice.py
 mia_release.py
 mia_runtime.py
 mia_update_window.py
+mia_wardrobe.py
 MIA-VERSION.txt
 assets/sprites/mia-walk.png.b64
 assets/sprites/mia-portrait.png.b64
@@ -64,10 +72,13 @@ tests/test_awareness.py
 tests/test_cognition.py
 tests/test_language_model.py
 tests/test_maintenance.py
+tests/test_memory_stress.py
 tests/test_mind.py
 tests/test_neurocontext.py
+tests/test_origin_recall.py
 tests/test_startup.py
 tests/test_voice.py
+tests/test_wardrobe.py
 """.split())
 PRIVATE = {".git", ".mia", ".env", CONTROL, MANIFEST.casefold(), COMMIT_MARKER.casefold(),
            "__pycache__", ".venv", "venv", "voice-venv", "speech-models", "neural-voice", "backups"}
