@@ -8,6 +8,7 @@ on:
       - 'mia_sprite.py'
       - 'mia_lipsync.py'
       - 'mia_release.py'
+      - 'mia_runtime.py'
       - 'mia_update.py'
       - 'mia_maintenance.py'
       - 'mia_update_window.py'
@@ -47,6 +48,8 @@ jobs:
 
   windows:
     runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
