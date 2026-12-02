@@ -82,7 +82,7 @@ def main():
             return session
         ui.Worker=lambda:original(make_session)
         root=tk.Tk()
-        app=ui.App(root)
+        app=ui.App(root,check_on_start=False)
         try:
             wait(root,lambda:not app.busy and "Owner" in app.profile_names)
             assert not app.profile_selected and str(app.entry.cget("state"))=="disabled"
@@ -140,6 +140,7 @@ def main():
             assert str(app.send_button.cget("state"))=="disabled"
             assert str(app.mic_button.cget("state"))=="disabled"
             assert str(app.top_voice.cget("state"))=="disabled"
+            assert str(app.update_button.cget("state"))=="disabled"
             app.send()
             app.listen()
             app.command("/newchat")
