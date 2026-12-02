@@ -2,6 +2,10 @@
 import json
 import re
 import subprocess
+import wave
+import numpy as np
+from math import gcd
+from scipy.signal import resample_poly
 import tempfile
 from pathlib import Path
 from mia_voice import LocalSpeech
@@ -19,7 +23,13 @@ def main():
         for language, voice, sentence, expected in cases:
             path = Path(d) / (language + ".wav")
             subprocess.run(["espeak-ng", "-v", voice, "-s", "140", "-w", str(path), sentence], check=True)
-            transcript = speech.transcribe(str(path), language)
+            with wave.open(str(path), "rb") as wav:
+                assert wav.getnchannels() == 1 and wav.getsampwidth() == 2
+                rate = wav.getframerate()
+                samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2").astype(np.float32) / 32768
+            factor = gcd(rate, 16000)
+            audio = resample_poly(samples, 16000 // factor, rate // factor).astype(np.float32)
+            transcript = speech.transcribe(audio, language)
             matched = expected & terms(transcript.text)
             result = {"language":language, "expected":sentence, "transcript":transcript.text,
                       "matched":sorted(matched), "uncertain":list(transcript.uncertain),
