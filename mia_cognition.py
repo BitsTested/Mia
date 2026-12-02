@@ -168,6 +168,7 @@ class CognitiveMind(Mind):
         rows = self._rows("SELECT label,fact,source FROM knowledge ORDER BY updated DESC,topic")
         matched = rank_records(message, rows, "label", "fact", limit=5)
         return {"personality": PERSONALITY, "language": self.language,
+                "active_operator_profile": getattr(self, "operator_name", None),
                 "knowledge": matched, "skills": self.state()["skills"]}
 
     def _teach(self, value, correct=False):
