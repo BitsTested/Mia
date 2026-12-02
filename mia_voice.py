@@ -184,9 +184,10 @@ def speak_local(text, language):
     encoded = base64.b64encode(TTS_SCRIPT.encode("utf-16le")).decode("ascii")
     try:
         result = subprocess.run([str(executable), "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
-            input=json.dumps({"text": text[:2000], "language": language}, ensure_ascii=True),
+            input=json.dumps({"text": text, "language": language}, ensure_ascii=True),
             text=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            timeout=180, check=False)
+            timeout=max(180, len(text) // 5 + 60), check=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         return result.returncode == 0
     except (OSError, subprocess.TimeoutExpired):
         return False
