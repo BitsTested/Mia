@@ -4,6 +4,7 @@ from pathlib import Path
 from mia_cognition import CognitiveMind, normalize
 from mia_profiles import ProfileRegistry
 from mia_mind import LocalModel, DEFAULT_MODEL
+from mia_wardrobe import command as wardrobe_command
 from mia_neural_voice import VOICES, selected_engine, speak_neural, prepare, ready
 from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript
 
@@ -141,14 +142,19 @@ class DesktopSession:
             self.mind._language(voice_language)
         progress("MIA is thinking...")
         question = normalize(text).strip("¿?¡!., ")
-        if question in ("who am i","mia who am i","mia, who am i","do you know my name","what is my name","quien soy","como me llamo"):
+        wardrobe=wardrobe_command(text)
+        if wardrobe:
+            english={"gym":"Sure, I’ll change into my gym clothes.","business":"Sure, I’ll change into business attire.","casual":"Sure, I’ll change into something casual.","shower":"I’ll take a quick shower and get dressed."}
+            spanish={"gym":"Claro, me pondré la ropa de gimnasio.","business":"Claro, me pondré ropa de trabajo.","casual":"Claro, me pondré ropa casual.","shower":"Voy a ducharme y vestirme."}
+            reply=self.mind.say(english[wardrobe],spanish[wardrobe])
+        elif question in ("who am i","mia who am i","mia, who am i","do you know my name","what is my name","quien soy","como me llamo"):
             name = self.registry.name(self.active_profile)
             reply = self.mind.say(f"You're using the {name} profile.",f"Estás usando el perfil de {name}.")
         else:
             reply = self.mind.respond(text)
         return {"text":reply,"speak":self.preferences()["spoken"] and not text.startswith("/"),
                 "language":voice_language or self.mind.language,
-                "model_status":self.mind.awareness.model_status}
+                "model_status":self.mind.awareness.model_status,"wardrobe":wardrobe}
 
     def say(self, reply):
         if not reply["speak"]:
