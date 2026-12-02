@@ -69,6 +69,23 @@ def order_tasks(spec):
     return result
 
 
+
+def grouped_subtraction(message):
+    """Recognize only the two explicitly supported equal-group problem templates."""
+    english = re.fullmatch(
+        r"A box has (\d{1,6}) packs, each with (\d{1,6}) pencils\. (\d{1,6}) pencils are lost\. How many remain\??",
+        message.strip(), re.I)
+    spanish = re.fullmatch(
+        r"Hay (\d{1,6}) bolsas con (\d{1,6}) canicas cada una\. Se regalan (\d{1,6}) canicas\. ¿Cuántas quedan\?",
+        message.strip(), re.I)
+    match = english or spanish
+    if not match:
+        return None
+    groups, per_group, removed = map(int, match.groups())
+    remaining = groups * per_group - removed
+    return ("es" if spanish else "en", groups, per_group, removed, remaining)
+
+
 class CognitiveMind(Mind):
     def __init__(self, path, model=None):
         super().__init__(path, model)
@@ -259,6 +276,16 @@ class CognitiveMind(Mind):
                 self.say("A valid order is: ", "Un orden válido es: ") + " → ".join(steps))
         if cmd == "/calculate":
             return self._math(value)
+        problem = grouped_subtraction(message)
+        if problem is not None:
+            language, groups, per_group, removed, remaining = problem
+            self._language(language)
+            self._skill("word_problem", remaining >= 0)
+            if remaining < 0:
+                return self._record("word_problem", "inconsistent", "Removed quantity exceeds starting quantity.",
+                    self.say("The quantities are inconsistent.", "Las cantidades son inconsistentes."))
+            return self._record("word_problem", "verified_rule", "Computed equal groups minus removed quantity.",
+                self.say("The result is ", "El resultado es ") + f"{remaining}. ({groups} × {per_group} − {removed})")
         match = re.match(r"^[¿]?(what is|calculate|cu[aá]nto es|calcula)\s+([0-9+\-*/(). ×÷−]+)[?]?$", message, re.I)
         if match:
             return self._math(match[2])
