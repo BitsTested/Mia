@@ -16,6 +16,8 @@ permissions:
 jobs:
   stress:
     runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
