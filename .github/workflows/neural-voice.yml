@@ -1,0 +1,31 @@
+name: MIA actual neural voice validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mia_neural_voice.py'
+      - 'evaluate_neural_voice.py'
+      - '.github/workflows/neural-voice.yml'
+permissions:
+  contents: read
+jobs:
+  synthesize:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test actual local neural synthesis and Python 3.12 playback compatibility
+        run: |
+          python -c "import winsound; assert hasattr(winsound,'SND_MEMORY'); assert not hasattr(winsound,'SND_SYNC')"
+          python evaluate_neural_voice.py --prepare
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-neural-voice-auditions
+          path: voice-auditions/
+          if-no-files-found: warn
