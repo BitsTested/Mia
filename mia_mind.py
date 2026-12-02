@@ -257,6 +257,7 @@ def main(mind_class=Mind):
     parser.add_argument("--db", type=Path, default=Path.home() / ".mia" / "mind.sqlite3")
     parser.add_argument("--model", help="Optional locally installed Ollama model name")
     parser.add_argument("--intelligent", action="store_true", help="Use the recommended local model")
+    parser.add_argument("--voice-ready", action="store_true", help="Voice environment checked by launcher")
     parser.add_argument("--self-test", action="store_true", help="Run isolated functional checks and exit")
     args = parser.parse_args()
     if args.self_test:
@@ -269,6 +270,8 @@ def main(mind_class=Mind):
     try:
         from mia_voice import VoiceSession
         voice = VoiceSession(mind)
+        if args.voice_ready:
+            print("Voice ready. Type /listen to record, or /speak on for local spoken replies.")
         print(f"Mia {VERSION} | {('Local model configured: ' + model_name) if model_name else 'Offline command mode'} | /help")
         while True:
             try:
