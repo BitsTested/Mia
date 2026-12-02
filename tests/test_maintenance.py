@@ -22,7 +22,14 @@ def make_archive(extra=None, omit=None):
             if name != omit:
                 z.writestr(f"Mia-{SHA}/{name}", "synthetic test file")
         for name, data in extra or []:
-            z.writestr(name, data)
+            if isinstance(name,str) and "\\" in name:
+                # ZipInfo normalizes Windows separators on construction; preserve
+                # malicious raw member names when building the test archive.
+                raw = zipfile.ZipInfo(name)
+                raw.filename = name
+                z.writestr(raw, data)
+            else:
+                z.writestr(name, data)
     return buffer.getvalue()
 
 class MaintenanceTests(unittest.TestCase):
@@ -83,7 +90,7 @@ class MaintenanceTests(unittest.TestCase):
                 new, backup, created = maintenance.stage_update(old, source, root / "backups")
                 self.assertTrue(created)
                 self.assertTrue(backup.is_file())
-                self.assertEqual(new, old)
+                self.assertEqual(new, old.resolve())
                 self.assertEqual((old / "MIA-SOURCE-COMMIT.txt").read_text().strip(), SHA)
                 self.assertEqual((old / "README.md").read_text(), "synthetic test file")
                 self.assertEqual((old / "notes.txt").read_text(), "private")
