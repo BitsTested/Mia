@@ -142,6 +142,10 @@ def safe_extract(archive, target, sha):
 def stage_update(install_dir, source=DATABASE, backups=BACKUPS, target_sha=None, expected_version=None):
     root=Path(install_dir).resolve()
     with mia_update.update_lock(root,"application.lock"):
+        if expected_version is not None:
+            from mia_release import installed_version, version_key
+            if version_key(expected_version)<=version_key(installed_version(root)):
+                return root,None,False
         return _stage_update(root,source,backups,target_sha,expected_version)
 
 def _stage_update(install_dir, source=DATABASE, backups=BACKUPS, target_sha=None, expected_version=None):
