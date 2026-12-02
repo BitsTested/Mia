@@ -25,7 +25,7 @@ jobs:
       - name: Verify local model and dependency readiness without downloads
         env:
           HF_HUB_OFFLINE: '1'
-        run: python mia_voice.py --check
+        run: python mia_voice.py --check --headless
       - name: Run local transcription on synthetic bilingual audio
         env:
           HF_HUB_OFFLINE: '1'
