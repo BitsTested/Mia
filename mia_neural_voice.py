@@ -133,11 +133,20 @@ def speak_neural(text,voice,language):
         return False
     return True if result.returncode==0 else None if result.returncode==3 else False
 
+def play_audio(audio):
+    """Synchronous in-memory WAV playback, compatible with Python 3.10–3.13."""
+    import winsound
+    # SND_SYNC is zero/default; the named constant only exists in Python 3.14+.
+    winsound.PlaySound(audio,winsound.SND_MEMORY|winsound.SND_NODEFAULT)
+
+
 def main():
     try:
         action,voice=sys.argv[1:3]
         if action=="probe":
             synthesize("Hola, soy Mia. Estoy lista para conversar.",voice,"es")
+            if voice=="Dora":
+                synthesize("Hello, I am Mia. I am ready to talk.",voice,"en")
             return 0
         if action!="speak":
             return 3
@@ -147,13 +156,14 @@ def main():
         if not isinstance(text,str) or not 1<=len(text)<=8000:
             return 3
         audio=synthesize(text,voice,language)
-    except Exception:
+    except Exception as exc:
+        print("Speech synthesis failed: "+type(exc).__name__,file=sys.stderr)
         return 3
     try:
-        import winsound
-        winsound.PlaySound(audio,winsound.SND_MEMORY|winsound.SND_SYNC)
+        play_audio(audio)
         return 0
-    except Exception:
+    except Exception as exc:
+        print("Windows audio playback failed: "+type(exc).__name__,file=sys.stderr)
         return 4
 
 if __name__=="__main__":
