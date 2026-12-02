@@ -286,13 +286,16 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prepare", action="store_true", help="Explicitly download multilingual Whisper weights")
     mode.add_argument("--check", action="store_true", help="Check local voice readiness without recording or downloading")
+    parser.add_argument("--headless", action="store_true", help="Skip physical audio initialization in synthetic CI checks")
     args = parser.parse_args()
     if args.check:
         try:
-            import sounddevice
+            if not args.headless:
+                import sounddevice
             import scipy.signal
             from faster_whisper import WhisperModel
-        except (ImportError, OSError):
+        except Exception as exc:
+            print("Voice dependencies unavailable:", type(exc).__name__)
             raise SystemExit(2)
         try:
             LocalSpeech().load(download=False)
