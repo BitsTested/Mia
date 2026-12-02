@@ -13,6 +13,7 @@ from tkinter import ttk, messagebox, simpledialog
 from mia_desktop_session import DesktopSession
 from mia_cognition import normalize
 from mia_sprite import WalkingSprite, SpeakingPortrait
+from mia_neural_voice import ready as voice_ready
 
 BG="#101010"
 PANEL="#2c2c2c"
@@ -52,11 +53,15 @@ class Worker:
                             progress("MIA is speaking...")
                             if not session.say(result):
                                 self.events.put(("notice","Local voice unavailable; text is still available."))
+                            if session.voice_notice:
+                                self.events.put(("notice",session.voice_notice))
                         self.events.put(("idle",None))
                     elif job in ("switch_profile","create_profile","rename_profile"):
                         self.events.put(("profile",getattr(session,job)(*args)))
                     elif job=="microphones":
                         self.events.put(("devices",session.microphones()))
+                    elif job=="choose_voice":
+                        self.events.put(("voice_selected",session.choose_voice(*args,progress)))
                     elif job=="configure":
                         session.configure(*args)
                         self.events.put(("idle",None))
@@ -88,6 +93,7 @@ class App:
         self.pending=False
         self.devices={}
         self.saved_mic=None
+        self.selected_voice="Dora"
         self.reset_on_reply=False
         self.settings_open=False
         self.profile_selected=False
@@ -231,6 +237,11 @@ class App:
         self.menu.add_command(label="New chat",command=lambda:self.command("/newchat"))
         self.menu.add_command(label="Saved memories",command=lambda:self.command("/memory"))
         self.menu.add_command(label="Voice settings",command=self.toggle_settings)
+        self.voice_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
+        self.menu.add_cascade(label="Speaking voice",menu=self.voice_menu)
+        self.voice_choice=tk.StringVar(value="Dora")
+        for voice in ("Dora","Claude","Windows"):
+            self.voice_menu.add_radiobutton(label=voice+(" (backup)" if voice=="Claude" else ""),value=voice,variable=self.voice_choice,command=lambda v=voice:self.select_voice(v))
         self.menu.add_separator()
         self.menu.add_command(label="Add profile",command=self.add_profile)
         self.menu.add_command(label="Rename current profile",command=self.rename_profile)
@@ -280,6 +291,8 @@ class App:
         prefs=info["preferences"]
         self.language.set(prefs["language"])
         self.spoken.set(prefs["spoken"])
+        self.selected_voice=prefs.get("voice","Dora")
+        self.voice_choice.set(self.selected_voice)
         self.saved_mic=prefs["microphone"]
         self.greeting.set(("Hola, " if prefs["language"]=="es" else "Hi, ")+self.active_name+"." if selected else "Who is speaking?")
         self.profile_hint.set(("¿Qué te gustaría explorar?" if prefs["language"]=="es" else "What are you curious about?") if selected else "Choose your profile above.")
@@ -334,6 +347,16 @@ class App:
             self.menu.tk_popup(self.menu_button.winfo_rootx(),self.menu_button.winfo_rooty()+self.menu_button.winfo_height())
         finally:
             self.menu.grab_release()
+
+    def select_voice(self,voice):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
+            self.voice_choice.set(self.selected_voice)
+            return
+        install=voice!="Windows" and not voice_ready(voice)
+        if install and not messagebox.askyesno("Prepare "+voice,"Download the optional local neural voice and its dependencies? Internet is needed for setup only. Existing memories and speech recognition are preserved."):
+            self.voice_choice.set(self.selected_voice)
+            return
+        self.submit("choose_voice",voice,install)
 
     def toggle_settings(self):
         self.settings_open=not self.settings_open
@@ -483,6 +506,11 @@ class App:
                 elif kind=="update_unavailable":
                     self.update_checking=False
                     self.update_button.configure(text="Check unavailable · Retry",state="disabled" if self.busy or self.pending else "normal")
+                elif kind=="voice_selected":
+                    self.selected_voice=value
+                    self.voice_choice.set(value)
+                    self.set_busy(False)
+                    self.status.set("Speaking voice: "+value)
                 elif kind=="runtime":
                     self.runtime_state=value
                     descriptions={"ready":"Local AI model available","missing_model":"Local AI model missing · Basic features available","unavailable":"Local AI engine unavailable · Basic features available"}
@@ -550,6 +578,11 @@ class App:
                         self.profile.set("Choose profile")
                         self.set_busy(False)
                         self.status.set("Profile not opened: "+value)
+                        continue
+                    if kind=="error" and self.current_job=="choose_voice":
+                        self.voice_choice.set(self.selected_voice)
+                        self.set_busy(False)
+                        self.status.set("Voice setup failed: "+value)
                         continue
                     if kind=="error" and self.current_job=="microphones":
                         self.set_busy(False)
