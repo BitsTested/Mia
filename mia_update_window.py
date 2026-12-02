@@ -1,0 +1,62 @@
+"""Standalone, windowed updater. Launched only after the app has closed."""
+import queue
+import sys
+import threading
+import tkinter as tk
+from tkinter import ttk, messagebox
+from pathlib import Path
+import subprocess
+from mia_release import Release, install_release
+
+def main():
+    root=tk.Tk()
+    root.title("MIA — Software update")
+    root.geometry("470x220")
+    root.resizable(False,False)
+    root.protocol("WM_DELETE_WINDOW",lambda:None)
+    directory=Path(__file__).resolve().parent
+    events=queue.Queue()
+    panel=ttk.Frame(root,padding=20)
+    panel.pack(fill="both",expand=True)
+    message=tk.StringVar(value="Preparing update...")
+    ttk.Label(panel,text="Updating MIA",font=("Segoe UI",17,"bold")).pack(anchor="w")
+    ttk.Label(panel,textvariable=message,wraplength=420).pack(fill="x",pady=12)
+    bar=ttk.Progressbar(panel,mode="indeterminate")
+    bar.pack(fill="x")
+    bar.start(12)
+    def work():
+        try:
+            release=Release(*sys.argv[1:])
+            events.put(("progress","Downloading and verifying the release, then backing up memories and replacing source files."))
+            changed=install_release(directory,release)
+            events.put(("done",changed))
+        except Exception as exc:
+            events.put(("error",str(exc)[:600]))
+    def poll():
+        try:
+            kind,value=events.get_nowait()
+        except queue.Empty:
+            root.after(80,poll)
+            return
+        if kind=="progress":
+            message.set(value)
+            root.after(80,poll)
+            return
+        bar.stop()
+        if kind=="done":
+            try:
+                subprocess.Popen([sys.executable,str(directory/"mia_desktop.pyw")],cwd=str(directory))
+            except OSError as exc:
+                messagebox.showerror("MIA","Update completed, but reopening failed. Open MIA from your desktop shortcut.\n"+str(exc),parent=root)
+            root.destroy()
+        else:
+            message.set("Update did not complete. No automatic restart.")
+            messagebox.showerror("MIA update",value+"\nOpen your existing MIA shortcut after checking recovery if necessary.",parent=root)
+            ttk.Button(panel,text="Close",command=root.destroy).pack(pady=10)
+            root.protocol("WM_DELETE_WINDOW",root.destroy)
+    threading.Thread(target=work,daemon=False).start()
+    root.after(80,poll)
+    root.mainloop()
+
+if __name__=="__main__":
+    main()
