@@ -41,6 +41,7 @@ mia_profiles.py
 mia_sprite.py
 mia_lipsync.py
 mia_release.py
+mia_runtime.py
 mia_update_window.py
 MIA-VERSION.txt
 assets/sprites/mia-walk.png.b64
@@ -51,6 +52,7 @@ tests/test_desktop_session.py
 tests/test_sprite.py
 tests/test_lipsync.py
 tests/test_release.py
+tests/test_runtime.py
 mia_mind.py
 mia_start.py
 mia_voice.py
