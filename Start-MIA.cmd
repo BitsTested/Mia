@@ -6,6 +6,7 @@ set "MODEL=qwen3:4b-instruct-2507-q4_K_M"
 set "PYTHON=py -3"
 where py >nul 2>&1
 if errorlevel 1 set "PYTHON=python"
+if exist "%USERPROFILE%\.mia\voice-venv\Scripts\python.exe" set PYTHON="%USERPROFILE%\.mia\voice-venv\Scripts\python.exe"
 %PYTHON% -c "import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)" >nul 2>&1
 if errorlevel 1 goto python_missing
 where ollama >nul 2>&1
@@ -21,6 +22,7 @@ ollama pull %MODEL%
 if errorlevel 1 goto download_failed
 :run_mia
 echo Starting MIA with local language intelligence.
+echo Type /listen for voice after optional Setup-Voice.cmd, or type a message.
 %PYTHON% mia_cognition.py --intelligent
 goto finish
 :offline
