@@ -1,8 +1,22 @@
 # Project MIA — Metacognitive Intelligent Architecture
 
-**v0.4 — Stage 2: Language Acquisition**
+**v0.4.1 — Stage 2: Neurocontext**
 
 MIA is an experimental persistent digital companion. The project director defines the vision and tests on physical devices; ChatGPT and Codex develop, document and verify changes. Mind first, body later. Functional self-modeling does not establish subjective consciousness.
+
+## v0.4.1 — Neurocontext
+
+MIA's working memory now retains up to 24 exchanges in RAM, rather than only three. The model receives the latest three exchanges plus up to four relevant earlier user statements, ranked by lexical overlap and a small explicit bilingual vocabulary. Older generated replies are not recalled as facts. Relevant persistent memories and lessons use weighted keyword matching, accent normalization, common-word filtering, and a small English/Spanish alias dictionary. The context builder fits complete records into a 10,000-byte context budget; the user message and system prompt are separate. This is a byte budget, not a guaranteed model-token count. It is not embedding-based semantic search or comprehensive translation.
+
+- `/context` shows counts and context size without revealing stored personal text.
+- `/revise ID TEXT` explicitly updates an existing personal memory using its stable identifier. Corrections and deletions clear stale session context. Use /memory to see IDs.
+- `/newchat` clears working memory; it does not delete permanent knowledge.
+- Supported deterministic natural-language calculation results can be used in a later neural follow-up.
+- Normal conversation remains RAM-only; only explicit saves persist in the private SQLite database. No training of neural weights occurs.
+
+Run `python mia_cognition.py --self-test` for the regression suite, including ten new context checks. Run `python evaluate_context.py` with the installed baseline model for a separate live five-prompt evaluation of cross-language recall, memory correction, older session recall and verified-result follow-up. The original raw-model benchmark remains distinct. Passing synthetic context-selection tests does not establish the live model will reliably use the supplied evidence.
+
+The existing Start-MIA.cmd launcher remains the entry point; no new package installation is required beyond Python and Ollama. Windows installation and physical-device validation are deferred until the director is ready. Future priorities: test live context grounding, broaden multilingual semantic retrieval and implement explicitly approved training examples with independent evaluation.
 
 ## Maintenance — no reinstall required
 
@@ -37,7 +51,7 @@ python mia_cognition.py --intelligent
 
 The baseline is Qwen3-4B-Instruct-2507, a four-billion-parameter open-weight model licensed Apache-2.0. [Model card](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) and [Ollama tags](https://ollama.com/library/qwen3/tags). The exact Ollama tag is pinned by name; live reports record the actual installed model digest. The 8,192-token runtime context and capped output are chosen to limit resource use on a 16 GB handheld. Performance is not yet measured on the Ally. This is a borrowed baseline, not a MIA-trained checkpoint.
 
-Use /chat followed by a question to explicitly route to the neural model; ordinary open-ended conversation also uses the model when configured. Known deterministic tasks and explicit memory commands remain local. Up to three recent neural exchanges are retained in RAM only, not in the SQLite database. Knowledge corrections and deletion clear stale dialogue context. Only explicit operator commands alter stored memories or lessons; generated text is not executable. Ollama itself may have its own logging behavior, so review its configuration before using private data.
+Use /chat followed by a question to explicitly route to the neural model; ordinary open-ended conversation also uses the model when configured. Known deterministic tasks and explicit memory commands remain local. Up to 24 exchanges are retained in RAM only; the context builder selects the latest three and relevant earlier user statements, not a permanent transcript. Knowledge corrections and deletion clear stale dialogue context. Only explicit operator commands alter stored memories or lessons; generated text is not executable. Ollama itself may have its own logging behavior, so review its configuration before using private data.
 
 ## Evaluate Stage 2
 
