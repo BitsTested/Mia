@@ -49,7 +49,7 @@ def check_layout(root,app):
     root.update()
     assert app.composer.winfo_ismapped(), "Composer disappeared"
     assert app.footer.winfo_ismapped(), "Footer disappeared"
-    for widget in (app.entry,app.mic_button,app.send_button):
+    for widget in (app.entry,app.mic_button,app.send_button,app.replay_button):
         assert widget.winfo_ismapped(), "Composer control disappeared"
         assert widget.winfo_rooty()+widget.winfo_height() <= app.composer.winfo_rooty()+app.composer.winfo_height(), "Composer control clipped vertically"
         assert widget.winfo_rootx()+widget.winfo_width() <= app.composer.winfo_rootx()+app.composer.winfo_width(), "Composer control clipped horizontally"
@@ -152,6 +152,21 @@ def main():
             wait(root,lambda:not app.busy)
             assert str(app.entry.cget("state"))=="normal"
             assert not app.portrait.active
+            assert str(app.replay_button.cget("state"))=="normal"
+            previous_chat=app.chat.get("1.0","end")
+            speech_started.clear()
+            speech_release.clear()
+            app.replay_voice()
+            wait(root,lambda:speech_started.is_set() and app.portrait.active)
+            assert app.busy and str(app.replay_button.cget("state"))=="disabled"
+            assert str(app.entry.cget("state"))=="disabled"
+            app.replay_voice()
+            app.send()
+            assert app.worker.jobs.empty()
+            speech_release.set()
+            wait(root,lambda:not app.busy)
+            assert app.chat.get("1.0","end")==previous_chat, "Replay duplicated the chat"
+            assert not app.portrait.active
             app.command("/memory")
             wait(root,lambda:not app.busy)
             assert "None." in app.chat.get("1.0","end")
@@ -166,6 +181,7 @@ def main():
                 capture(root,"failure-new-chat")
                 raise
             assert not app.chat.get("1.0","end").strip()
+            assert app.replay_reply is None and str(app.replay_button.cget("state"))=="disabled"
             assert app.stage.winfo_height()>=80, "Welcome stage collapsed"
             app.spoken.set(False)
             app.save_settings()
