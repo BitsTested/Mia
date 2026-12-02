@@ -53,7 +53,7 @@ def check_layout(root,app):
         assert widget.winfo_ismapped(), "Composer control disappeared"
         assert widget.winfo_rooty()+widget.winfo_height() <= app.composer.winfo_rooty()+app.composer.winfo_height(), "Composer control clipped vertically"
         assert widget.winfo_rootx()+widget.winfo_width() <= app.composer.winfo_rootx()+app.composer.winfo_width(), "Composer control clipped horizontally"
-    if app.chat.winfo_ismapped():
+    if app.chat.winfo_viewable():
         assert app.chat.winfo_rooty()+app.chat.winfo_height() <= app.composer.winfo_rooty(), "Chat overlapped composer"
 
 def capture(root,name):
@@ -91,7 +91,7 @@ def main():
             app.profile.set("Owner")
             app.choose_profile()
             wait(root,lambda:not app.busy and "5: Synthetic microphone" in app.devices)
-            assert app.home.winfo_ismapped() and not app.chat.winfo_ismapped()
+            assert app.home.winfo_viewable() and not app.chat.winfo_viewable()
             assert not app.options.winfo_ismapped()
             capture(root,"02-home")
             app.toggle_settings()
@@ -113,7 +113,7 @@ def main():
             wait(root,lambda:not app.busy)
             assert not app.avatar.cycle.active and app.avatar.cycle.current()==("down",0)
             assert "Synthetic desktop response" in app.chat.get("1.0","end")
-            assert app.chat.winfo_ismapped() and not app.home.winfo_ismapped()
+            assert app.chat.winfo_viewable() and not app.home.winfo_viewable()
             check_layout(root,app)
             capture(root,"03-conversation")
             app.listen()
@@ -159,11 +159,11 @@ def main():
             wait(root,lambda:not app.busy)
             root.update_idletasks()
             assert app.home.winfo_manager()=="grid" and not app.chat_frame.winfo_manager(), (app.status.get(),app.chat.get("1.0","end"))
-            wait(root,lambda:app.home.winfo_ismapped() and not app.chat.winfo_ismapped())
+            wait(root,lambda:app.home.winfo_viewable() and not app.chat.winfo_viewable())
             assert not app.chat.get("1.0","end").strip()
             app.submit("create_profile","Test family member")
             wait(root,lambda:not app.busy and app.active_name=="Test family member")
-            wait(root,lambda:app.home.winfo_ismapped() and not app.chat.winfo_ismapped())
+            wait(root,lambda:app.home.winfo_viewable() and not app.chat.winfo_viewable())
             assert not app.spoken.get()
             root.geometry("920x560")
             capture(root,"06-family-profile")
