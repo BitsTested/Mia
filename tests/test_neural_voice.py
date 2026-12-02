@@ -1,4 +1,7 @@
 import tempfile
+import sys
+from types import SimpleNamespace
+from mia_neural_voice import play_audio
 import unittest
 from pathlib import Path
 from unittest.mock import patch, Mock
@@ -6,6 +9,14 @@ from mia_neural_voice import selected_engine, speak_neural, VOICES
 from mia_desktop_session import DesktopSession
 
 class NeuralVoiceTests(unittest.TestCase):
+    def test_python312_playback_without_snd_sync(self):
+        # Python 3.12 does not expose SND_SYNC. Synchronous is the default.
+        player=Mock()
+        module=SimpleNamespace(SND_MEMORY=4,SND_NODEFAULT=2,PlaySound=player)
+        with patch.dict(sys.modules,{"winsound":module}):
+            play_audio(b"test-wave")
+        player.assert_called_once_with(b"test-wave",6)
+
     def test_language_routing(self):
         self.assertEqual(selected_engine("Dora","es"),"Dora")
         self.assertEqual(selected_engine("Dora","en"),"Dora")
