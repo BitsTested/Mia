@@ -1,0 +1,43 @@
+"""Synthetic live context checks, separate from the original raw-model benchmark."""
+import json
+import sys
+import tempfile
+from pathlib import Path
+from mia_cognition import CognitiveMind
+from mia_mind import LocalModel, DEFAULT_MODEL, VERSION
+from evaluate_model import model_digest
+
+def main():
+    digest = model_digest(DEFAULT_MODEL)
+    results = []
+    with tempfile.TemporaryDirectory() as directory:
+        mind = CognitiveMind(Path(directory) / "context.sqlite3", LocalModel(DEFAULT_MODEL))
+        try:
+            def check(name, prompt, predicate):
+                answer = mind.respond("/chat " + prompt)
+                success = mind.state()["last_decision"]["outcome"] == "generated_unverified" and predicate(answer.casefold())
+                row = {"name":name, "pass":success, "answer":answer, "context":mind.state()["context_stats"]}
+                results.append(row)
+                print(json.dumps(row, ensure_ascii=False), flush=True)
+            mind.respond("/remember My favorite color is blue")
+            check("cross_language_memory", "¿Cuál es mi color favorito? Responde en español.", lambda a: "azul" in a)
+            mind.respond("/revise 1 My favorite color is green")
+            check("memory_correction", "¿Cuál es mi color favorito ahora? Responde en español.", lambda a: "verde" in a and "azul" not in a)
+            mind.respond("/newchat")
+            check("session_setup", "The fictional project Aurora uses a copper compass. Reply OK.", lambda a:"ok" in a)
+            # Real unrelated deterministic conversations fill the recent context without extra inference.
+            for i in range(4):
+                mind.respond(f"What is {i+2} * 3?")
+            check("older_recall", "What tool does project Aurora use?", lambda a:"copper" in a and "compass" in a)
+            mind.respond("/newchat")
+            mind.respond("What is 7 * 6?")
+            check("verified_result_followup", "Explain the result of the previous calculation.", lambda a:"42" in a)
+            assert mind.state()["memory_count"] == 1
+            assert mind.state()["knowledge_count"] == 0
+        finally:
+            mind.close()
+    print(json.dumps({"version":VERSION,"model":DEFAULT_MODEL,"digest":digest,"passed":sum(r["pass"] for r in results),"total":len(results)}))
+    return 0 if all(r["pass"] for r in results) else 1
+
+if __name__ == "__main__":
+    sys.exit(main())
