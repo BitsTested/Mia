@@ -219,15 +219,11 @@ class App:
                     self.set_busy(False)
                     self.refresh_mics()
                 elif kind=="devices":
-                    counts={}
-                    for _,name in value:
-                        counts[name]=counts.get(name,0)+1
                     self.devices={"System default":None}
-                    self.devices.update({name:name for _,name in value if counts[name]==1})
-                    # Duplicate names cannot be reliably persisted; use default or choose a unique input.
+                    self.devices.update({f"{i}: {name}":f"{i}: {name}" for i,name in value})
                     if self.saved_mic and self.saved_mic not in self.devices:
                         self.status.set("Saved microphone unavailable. Choose another input.")
-                        self.mic.set("System default")
+                        self.mic.set("Select microphone")
                     else:
                         self.mic.set(self.saved_mic or "System default")
                         self.status.set("Ready — microphone list loaded")
