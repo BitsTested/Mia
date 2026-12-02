@@ -1,0 +1,23 @@
+name: MIA desktop smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mia_desktop.pyw'
+      - 'mia_desktop_session.py'
+      - 'evaluate_desktop.py'
+      - '.github/workflows/desktop.yml'
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install virtual display and Tk
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk xvfb xauth
+      - name: Exercise native window
+        run: xvfb-run -a /usr/bin/python3 evaluate_desktop.py
