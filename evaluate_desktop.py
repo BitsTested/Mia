@@ -134,6 +134,9 @@ def main():
             app.send()
             wait(root,lambda:speech_started.is_set() and app.status.get()=="MIA is speaking...")
             assert app.busy
+            assert app.portrait.available and app.portrait.active, "Speaking portrait unavailable"
+            assert app.portrait.index==3, "Viseme cue not reflected in portrait"
+            assert not app.avatar.cycle.active
             check_layout(root,app)
             capture(root,"05-speaking-locked")
             assert str(app.entry.cget("state"))=="disabled"
@@ -154,11 +157,14 @@ def main():
             assert "None." in app.chat.get("1.0","end")
             app.command("/newchat")
             wait(root,lambda:not app.busy)
-            assert app.home.winfo_ismapped() and not app.chat.winfo_ismapped()
+            root.update_idletasks()
+            assert app.home.winfo_manager()=="grid" and not app.chat_frame.winfo_manager(), (app.status.get(),app.chat.get("1.0","end"))
+            wait(root,lambda:app.home.winfo_ismapped() and not app.chat.winfo_ismapped())
             assert not app.chat.get("1.0","end").strip()
             app.submit("create_profile","Test family member")
             wait(root,lambda:not app.busy and app.active_name=="Test family member")
-            assert app.home.winfo_ismapped() and not app.spoken.get()
+            wait(root,lambda:app.home.winfo_ismapped() and not app.chat.winfo_ismapped())
+            assert not app.spoken.get()
             root.geometry("920x560")
             capture(root,"06-family-profile")
             app.profile.set("Owner")
