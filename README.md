@@ -310,3 +310,8 @@ Neural speech runs in an isolated user-local environment under ~/.mia/neural-voi
 Dora is a Spanish voice; English with the same voice vector is experimental. Claude is Mexican Spanish; when Claude is selected, English routes through Dora (or the installed Windows voice if Dora is unavailable). These engines do not yet supply the SAPI viseme events used by the speaking portrait. The neural portrait stays at rest; precise lip-sync and full-body animation remain pending. Real audio, pronunciation, package installation, model integrity and performance must be validated on the Ally. No claim of an exact North Philadelphia accent or modified pitch is made.
 
 Upstream: https://github.com/thewh1teagle/kokoro-onnx (MIT wrapper; Kokoro model Apache-2.0), https://github.com/OHF-Voice/piper1-gpl (GPL-3.0-or-later, separately installed), https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_MX/claude/high (voice model card and dataset licensing). Review third-party license obligations before distributing a bundled installer.
+
+
+### Desktop wardrobe prototype
+
+Use the Wardrobe menu or type/say "MIA, change into business attire", "change into gym attire", "change into casual clothes", or "take a shower" (also supports listed Spanish phrases). The existing sprite moves through a covered base outfit, shirt and final outfit. Shower is represented by a private curtain followed by fresh casual clothes. These are provisional palette and frame changes on the existing sprite, not detailed garment handling. Changes run after the reply and any speech finish; new input is locked until the sequence completes. The outfit remains for the current desktop session. No explicit nudity. Speaking portrait art is separate and does not yet follow wardrobe state. 
