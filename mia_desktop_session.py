@@ -1,7 +1,8 @@
 """MIA desktop conversation backend. All database and model work stays on one worker."""
 import json
 from pathlib import Path
-from mia_cognition import CognitiveMind
+from mia_cognition import CognitiveMind, normalize
+from mia_profiles import ProfileRegistry
 from mia_mind import LocalModel, DEFAULT_MODEL
 from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript
 
@@ -9,12 +10,50 @@ class DesktopSession:
     def __init__(self, path=None, model=None, speech=None):
         path = Path(path or Path.home() / ".mia" / "mind.sqlite3")
         path.parent.mkdir(parents=True, exist_ok=True)
-        self.mind = CognitiveMind(path, model if model is not None else LocalModel(DEFAULT_MODEL))
+        self.registry = ProfileRegistry(path)
+        self.model = model if model is not None else LocalModel(DEFAULT_MODEL)
         self.speech = speech if speech is not None else LocalSpeech()
-        self.corrections = SpeechCorrections(self.mind.db)
-        self.mind.db.execute("CREATE TABLE IF NOT EXISTS desktop_preferences(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
-        self.mind.db.commit()
+        self.active_profile = "owner"
+        self.mind = None
         self.pending = None
+        self.switch_profile("owner")
+
+    def profiles(self):
+        return self.registry.list()
+
+    def profile_info(self):
+        return {"profiles":self.profiles(), "active":self.active_profile,
+                "name":self.registry.name(self.active_profile), "preferences":self.preferences()}
+
+    def create_profile(self,name):
+        key = self.registry.create(name)
+        return self.switch_profile(key)
+
+    def rename_profile(self,name):
+        self.registry.rename(self.active_profile,name)
+        self.mind.operator_name = self.registry.name(self.active_profile)
+        self.mind.clear_context()
+        return self.profile_info()
+
+    def switch_profile(self,key):
+        path = self.registry.path(key)
+        path.parent.mkdir(parents=True,exist_ok=True)
+        new_mind = CognitiveMind(path,self.model)
+        try:
+            new_mind.operator_name = self.registry.name(key)
+            corrections = SpeechCorrections(new_mind.db)
+            new_mind.db.execute("CREATE TABLE IF NOT EXISTS desktop_preferences(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
+            new_mind.db.commit()
+        except BaseException:
+            new_mind.close()
+            raise
+        if self.mind is not None:
+            self.mind.close()
+        self.mind = new_mind
+        self.corrections = corrections
+        self.active_profile = key
+        self.pending = None
+        return self.profile_info()
 
     def preferences(self):
         values = {"language":"auto", "spoken":False, "microphone":None}
@@ -88,7 +127,12 @@ class DesktopSession:
         if voice_language:
             self.mind._language(voice_language)
         progress("MIA is thinking...")
-        reply = self.mind.respond(text)
+        question = normalize(text).strip("¿?¡!., ")
+        if question in ("who am i","mia who am i","mia, who am i","do you know my name","what is my name","quien soy","como me llamo"):
+            name = self.registry.name(self.active_profile)
+            reply = self.mind.say(f"You're using the {name} profile.",f"Estás usando el perfil de {name}.")
+        else:
+            reply = self.mind.respond(text)
         return {"text":reply,"speak":self.preferences()["spoken"] and not text.startswith("/"),
                 "language":voice_language or self.mind.language,
                 "model_status":self.mind.awareness.model_status}
