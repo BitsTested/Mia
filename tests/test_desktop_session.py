@@ -84,7 +84,7 @@ class DesktopSessionTests(unittest.TestCase):
         self.session.close()
         self.session=DesktopSession(self.path,self.model,self.speech)
         self.assertIn("blue",self.session.respond("/memory",self.progress.append)["text"])
-        self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek"})
+        self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek","voice":"Dora"})
     def test_transcript_confirmation_and_progress(self):
         self.session.configure("es",True,"5: Realtek")
         review=self.session.listen(self.progress.append)
