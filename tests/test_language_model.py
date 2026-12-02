@@ -50,7 +50,7 @@ class LanguageIntegrationTests(unittest.TestCase):
                 for i in range(5):
                     mind.respond("/chat unique_synthetic_turn_" + str(i))
                 self.assertEqual(len(model.context["recent_session_turns"]), 3)
-                self.assertEqual(mind.state()["session_turn_count"], 3)
+                self.assertEqual(mind.state()["session_turn_count"], 5)
                 self.assertNotIn(b"unique_synthetic_turn_", path.read_bytes())
                 mind.respond("/newchat")
                 self.assertEqual(mind.state()["session_turn_count"], 0)
