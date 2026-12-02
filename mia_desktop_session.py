@@ -29,7 +29,7 @@ class DesktopSession:
     def configure(self, language, spoken, microphone):
         if language not in ("auto","en","es") or type(spoken) is not bool:
             raise ValueError("Invalid voice preferences.")
-        if microphone is not None and (not isinstance(microphone,str) or len(microphone)>300):
+        if microphone is not None and (not isinstance(microphone,str) or len(microphone)>300 or microphone not in self.device_labels()):
             raise ValueError("Invalid microphone.")
         for key,value in {"language":language,"spoken":spoken,"microphone":microphone}.items():
             self.mind.db.execute("INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(key,json.dumps(value)))
@@ -38,14 +38,17 @@ class DesktopSession:
     def microphones(self):
         return self.speech.microphones()
 
+    def device_labels(self):
+        return {f"{i}: {name}":i for i,name in self.microphones()}
+
     def listen(self, progress):
         self.pending = None
         prefs = self.preferences()
         if prefs["microphone"] is not None:
-            matches = [i for i,name in self.microphones() if name == prefs["microphone"]]
-            if len(matches) != 1:
-                raise ValueError("Saved microphone missing or ambiguous; select a device again.")
-            self.speech.device = matches[0]
+            devices = self.device_labels()
+            if prefs["microphone"] not in devices:
+                raise ValueError("Saved microphone missing; select a device again.")
+            self.speech.device = devices[prefs["microphone"]]
         else:
             self.speech.device = None
         if getattr(self.speech,"model",None) is None:
