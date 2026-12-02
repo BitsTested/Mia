@@ -1,11 +1,13 @@
 """Native MIA desktop window. Tk UI stays responsive during local inference."""
 import queue
+import re
 import sys
 import threading
 import tkinter as tk
 from tkinter import ttk, messagebox
 from tkinter.scrolledtext import ScrolledText
 from mia_desktop_session import DesktopSession
+from mia_context import normalize
 
 BG="#101010"
 PANEL="#2c2c2c"
@@ -259,7 +261,8 @@ class App:
             self.close()
             return
         self.entry.delete(0,"end")
-        self.reset_on_reply=(text.casefold()=="/newchat" and not self.pending)
+        request = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", text, count=1, flags=re.I)
+        self.reset_on_reply = normalize(request).strip("¿?¡!., ") in ("/newchat", "new chat", "start a new chat", "nueva conversacion")
         if not self.reset_on_reply:
             self.append("You",text)
         self.review.set("")
