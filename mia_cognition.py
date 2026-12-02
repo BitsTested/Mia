@@ -42,6 +42,33 @@ def calculate(expression):
         return value
     return visit(tree.body)
 
+
+def order_tasks(spec):
+    """Topological ordering of named tasks with explicit prerequisites."""
+    parts = [p.strip() for p in spec.split(";") if p.strip()]
+    if not 1 <= len(parts) <= 25:
+        raise ValueError("Provide 1–25 tasks")
+    deps = {}
+    for part in parts:
+        task, sep, requirements = part.partition("<-")
+        task = task.strip()
+        if not task or len(task) > 80 or task in deps:
+            raise ValueError("Invalid or duplicate task")
+        if sep and not requirements.strip():
+            raise ValueError("Missing prerequisite")
+        deps[task] = {r.strip() for r in requirements.split(",") if r.strip()} if sep else set()
+    if any(not requirements <= deps.keys() for requirements in deps.values()):
+        raise ValueError("Unknown prerequisite")
+    result = []
+    while len(result) < len(deps):
+        ready = next((task for task, requirements in deps.items()
+                      if task not in result and requirements <= set(result)), None)
+        if ready is None:
+            raise ValueError("Circular prerequisites")
+        result.append(ready)
+    return result
+
+
 class CognitiveMind(Mind):
     def __init__(self, path, model=None):
         super().__init__(path, model)
@@ -215,6 +242,18 @@ class CognitiveMind(Mind):
             return self._record("autostudy", "ok", "Explicit automatic practice setting.", value)
         if cmd == "/study":
             return self._practice()
+        if cmd in ("/order", "/ordenar"):
+            if cmd == "/ordenar":
+                self._language("es")
+            try:
+                steps = order_tasks(value)
+            except ValueError:
+                self._skill("dependency_reasoning", False)
+                return self._record("dependency_reasoning", "unsupported", "Invalid, missing or circular prerequisites.",
+                    self.say("I cannot resolve those prerequisites. Check for missing or circular tasks.", "No puedo resolver esos requisitos. Comprueba si faltan tareas o hay ciclos."))
+            self._skill("dependency_reasoning", True)
+            return self._record("dependency_reasoning", "verified_rule", "Computed a valid topological ordering.",
+                self.say("A valid order is: ", "Un orden válido es: ") + " → ".join(steps))
         if cmd == "/calculate":
             return self._math(value)
         match = re.match(r"^[¿]?(what is|calculate|cu[aá]nto es|calcula)\s+([0-9+\-*/(). ×÷−]+)[?]?$", message, re.I)
@@ -227,7 +266,7 @@ class CognitiveMind(Mind):
                 self.say(f"Let's plan: {goal}\n1. Define success and constraints.\n2. Break the goal into small tasks.\n3. Start with the prerequisite.\n4. Check the result and revise. What resources or deadline do you have?",
                          f"Planifiquemos: {goal}\n1. Define el éxito y las limitaciones.\n2. Divide la meta en tareas.\n3. Empieza por el requisito previo.\n4. Revisa el resultado. ¿Qué recursos o plazo tienes?"))
         if cmd == "/help":
-            return super().respond(message) + "\n/en /es /learn TOPIC = FACT /correct TOPIC = FACT /ask TOPIC /knowledge /forgetknowledge TOPIC /calculate EXPRESSION /plan GOAL /curiosity /study /autostudy on|off"
+            return super().respond(message) + "\n/en /es /learn TOPIC = FACT /correct TOPIC = FACT /ask TOPIC /knowledge /forgetknowledge TOPIC /calculate EXPRESSION /order TASKS /ordenar TAREAS /plan GOAL /curiosity /study /autostudy on|off"
         if not cmd.startswith("/") and self.model is None:
             self._gap("open_conversation")
             return self._record("conversation", "limited", "No model; record generic gap only.",
