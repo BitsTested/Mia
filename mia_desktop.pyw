@@ -4,7 +4,7 @@ import re
 import sys
 import threading
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk, messagebox, simpledialog
 from tkinter.scrolledtext import ScrolledText
 from mia_desktop_session import DesktopSession
 from mia_cognition import normalize
@@ -26,7 +26,7 @@ class Worker:
         session=None
         try:
             session=factory()
-            self.events.put(("ready",session.preferences()))
+            self.events.put(("ready",session.profile_info()))
             while True:
                 job,args=self.jobs.get()
                 if job=="close":
@@ -43,6 +43,8 @@ class Worker:
                             if not session.say(result):
                                 self.events.put(("notice","Local voice unavailable; text is still available."))
                         self.events.put(("idle",None))
+                    elif job in ("switch_profile","create_profile","rename_profile"):
+                        self.events.put(("profile",getattr(session,job)(*args)))
                     elif job=="microphones":
                         self.events.put(("devices",session.microphones()))
                     elif job=="configure":
@@ -74,6 +76,9 @@ class App:
         self.saved_mic=None
         self.reset_on_reply=False
         self.settings_open=False
+        self.profile_selected=False
+        self.profile_names={}
+        self.active_name=None
         root.title("MIA Desktop")
         root.geometry("920x560")
         root.minsize(560,380)
@@ -98,6 +103,10 @@ class App:
         ttk.Button(header,text="Settings",command=self.toggle_settings).pack(side="right")
         self.top_voice=ttk.Button(header,text="Voice",command=self.listen)
         self.top_voice.pack(side="right",padx=6)
+        self.profile=tk.StringVar(value="Choose profile")
+        self.profile_box=ttk.Combobox(header,textvariable=self.profile,state="disabled",width=15)
+        self.profile_box.pack(side="right",padx=5)
+        self.profile_box.bind("<<ComboboxSelected>>",lambda _:self.choose_profile())
         self.status=tk.StringVar(value="Opening MIA...")
         self.status_label=ttk.Label(outer,textvariable=self.status,foreground=MUTED,wraplength=800)
         self.status_label.pack(fill="x",pady=(8,4))
@@ -107,8 +116,10 @@ class App:
         self.home=ttk.Frame(self.stage)
         greeting=ttk.Frame(self.home)
         greeting.place(relx=.5,rely=.46,anchor="center",relwidth=.95)
-        ttk.Label(greeting,text="Hi again.",font=("Segoe UI",26,"normal"),anchor="center").pack(fill="x")
-        ttk.Label(greeting,text="What are you curious about?",font=("Segoe UI",17),foreground=MUTED,anchor="center").pack(fill="x",pady=(8,0))
+        self.greeting=tk.StringVar(value="Who is speaking?")
+        ttk.Label(greeting,textvariable=self.greeting,font=("Segoe UI",26,"normal"),anchor="center").pack(fill="x")
+        self.profile_hint=tk.StringVar(value="Choose your profile above.")
+        ttk.Label(greeting,textvariable=self.profile_hint,font=("Segoe UI",17),foreground=MUTED,anchor="center").pack(fill="x",pady=(8,0))
         self.home.pack(fill="both",expand=True)
         self.chat=ScrolledText(self.stage,wrap="word",bg=BG,fg=TEXT,insertbackground=TEXT,
                                 relief="flat",padx=16,pady=12,font=("Segoe UI",12),state="disabled",highlightthickness=0)
@@ -167,10 +178,66 @@ class App:
         self.menu.add_command(label="New chat",command=lambda:self.command("/newchat"))
         self.menu.add_command(label="Saved memories",command=lambda:self.command("/memory"))
         self.menu.add_command(label="Voice settings",command=self.toggle_settings)
+        self.menu.add_separator()
+        self.menu.add_command(label="Add profile",command=self.add_profile)
+        self.menu.add_command(label="Rename current profile",command=self.rename_profile)
         self.set_busy(True)
         self.update_placeholder()
         root.bind("<Configure>",self.resize_labels,add="+")
         root.after(80,self.poll)
+
+    def choose_profile(self):
+        if self.busy or self.pending or self.closing:
+            return
+        key=self.profile_names.get(self.profile.get())
+        if key=="__new__":
+            self.add_profile()
+        elif key:
+            self.profile_selected=False
+            self.status.set("Opening selected profile...")
+            self.submit("switch_profile",key)
+
+    def add_profile(self):
+        if self.busy or self.pending:
+            return
+        name=simpledialog.askstring("New profile","Enter a display name:",parent=self.root)
+        if name:
+            self.status.set("Creating local profile...")
+            self.submit("create_profile",name)
+        else:
+            self.profile.set(self.active_name or "Choose profile")
+
+    def rename_profile(self):
+        if self.busy or self.pending or not self.profile_selected:
+            return
+        name=simpledialog.askstring("Rename profile","Enter a display name:",initialvalue=self.active_name,parent=self.root)
+        if name:
+            self.submit("rename_profile",name)
+
+    def apply_profile(self,info,selected):
+        self.profile_names={p["name"]:p["id"] for p in info["profiles"]}
+        self.profile_names["＋ Create profile"]="__new__"
+        self.profile_box.configure(values=list(self.profile_names))
+        self.profile_selected=selected
+        self.active_name=info["name"] if selected else None
+        self.profile.set(self.active_name or "Choose profile")
+        prefs=info["preferences"]
+        self.language.set(prefs["language"])
+        self.spoken.set(prefs["spoken"])
+        self.saved_mic=prefs["microphone"]
+        self.greeting.set(("Hola, " if prefs["language"]=="es" else "Hi, ")+self.active_name+"." if selected else "Who is speaking?")
+        self.profile_hint.set(("¿Qué te gustaría explorar?" if prefs["language"]=="es" else "What are you curious about?") if selected else "Choose your profile above.")
+        self.pending=False
+        self.reset_on_reply=False
+        self.clear_chat()
+        self.entry_value.set("")
+        self.review.set("")
+        self.set_busy(False)
+        if selected:
+            self.status.set("Ready — "+self.active_name+" · local profile")
+            self.refresh_mics()
+        else:
+            self.status.set("Select a profile to start a conversation.")
 
     def resize_labels(self,event):
         if event.widget is self.root:
@@ -232,12 +299,14 @@ class App:
 
     def set_busy(self,busy):
         self.busy=busy
+        locked=busy or not self.profile_selected
+        self.profile_box.configure(state="disabled" if busy or self.pending else "readonly")
         for widget in (self.mic_button,self.top_voice,self.refresh_button,self.spoken_box,self.menu_button):
-            widget.configure(state="disabled" if busy or self.pending else "normal")
+            widget.configure(state="disabled" if locked or self.pending else "normal")
         for widget in (self.language_box,self.mic_box):
-            widget.configure(state="disabled" if busy or self.pending else "readonly")
-        self.send_button.configure(state="disabled" if busy else "normal")
-        self.entry.configure(state="disabled" if busy else "normal")
+            widget.configure(state="disabled" if locked or self.pending else "readonly")
+        self.send_button.configure(state="disabled" if locked else "normal")
+        self.entry.configure(state="disabled" if locked else "normal")
         self.cancel_button.configure(state="normal" if self.pending and not busy else "disabled")
         if self.pending:
             self.cancel_button.pack(side="right",before=self.mic_button,padx=(0,6))
@@ -249,7 +318,7 @@ class App:
         self.worker.submit(job,*args)
 
     def send(self):
-        if self.busy or self.closing:
+        if self.busy or self.closing or not self.profile_selected:
             return
         text=self.entry.get().strip()
         if not text or len(text)>4000:
@@ -272,7 +341,7 @@ class App:
         self.submit(job,text)
 
     def command(self,cmd):
-        if not self.busy and not self.pending:
+        if not self.busy and not self.pending and self.profile_selected:
             self.reset_on_reply=(cmd=="/newchat")
             self.status.set("Reading local state...")
             self.submit("respond",cmd)
@@ -289,7 +358,7 @@ class App:
         self.submit("discard")
 
     def save_settings(self):
-        if not self.busy:
+        if not self.busy and self.profile_selected:
             self.submit("configure",self.language.get(),self.spoken.get(),self.saved_mic)
 
     def select_mic(self):
@@ -297,7 +366,7 @@ class App:
         self.save_settings()
 
     def refresh_mics(self):
-        if not self.busy:
+        if not self.busy and self.profile_selected:
             self.submit("microphones")
 
     def poll(self):
@@ -310,12 +379,9 @@ class App:
                 if self.closing:
                     continue
                 if kind=="ready":
-                    self.language.set(value["language"])
-                    self.spoken.set(value["spoken"])
-                    self.saved_mic=value["microphone"]
-                    self.status.set("Ready — local model configured, not yet tested")
-                    self.set_busy(False)
-                    self.refresh_mics()
+                    self.apply_profile(value,False)
+                elif kind=="profile":
+                    self.apply_profile(value,True)
                 elif kind=="devices":
                     self.devices={"System default":None}
                     self.devices.update({f"{i}: {name}":f"{i}: {name}" for i,name in value})
@@ -356,8 +422,9 @@ class App:
                     if kind=="error":
                         self.pending=False
                         self.reset_on_reply=False
+                        self.profile.set(self.active_name or "Choose profile")
                         self.set_busy(False)
-                        self.status.set("Check message above; typed input remains available.")
+                        self.status.set("Check message above.")
                     elif kind=="fatal":
                         self.status.set("Could not start MIA.")
                         messagebox.showerror("MIA",value)
