@@ -1,0 +1,69 @@
+"""Live model validation: install explicitly, then generate three local audition WAVs.
+Fixed test phrases only; never includes private conversation data.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import wave
+import mia_neural_voice as voice
+
+SAMPLES=(("Dora","es","Hola, soy Mia. Estoy lista para conversar contigo."),
+         ("Dora","en","Hello, I'm Mia. I'm ready to talk whenever you are."),
+         ("Claude","es","Hola, soy Mia. Estoy lista para conversar contigo."))
+
+def prohibit_network(event,args):
+    if event in ("socket.connect","socket.getaddrinfo","socket.gethostbyname","socket.gethostbyname_ex"):
+        raise RuntimeError("Network disabled during offline voice validation.")
+
+def generate(voice_name,lang,out):
+    sample=next(text for name,language,text in SAMPLES if name==voice_name and language==lang)
+    sys.addaudithook(prohibit_network)
+    audio=voice.synthesize(sample,voice_name,lang)
+    out.write_bytes(audio)
+
+def evaluate(folder,prepare=False,play=False):
+    folder.mkdir(parents=True,exist_ok=True)
+    for name in ("Dora","Claude"):
+        if prepare:
+            voice.prepare(name,print)
+        if not voice.ready(name):
+            raise RuntimeError(name+" isn't ready. Use --prepare once.")
+    results=[]
+    for name,lang,_ in SAMPLES:
+        out=folder/(name.lower()+"-"+lang+".wav")
+        subprocess.run([str(voice.env_python()),str(Path(__file__).resolve()),"--generate",name,lang,str(out.resolve())],
+                       check=True,timeout=240)
+        with wave.open(str(out),"rb") as wav:
+            duration=wav.getnframes()/wav.getframerate()
+            assert .5<duration<60, (name,lang,duration)
+            assert wav.getsampwidth()==2 and wav.getnchannels()==1
+            data=wav.readframes(wav.getnframes())
+            import array
+            samples=array.array("h")
+            samples.frombytes(data)
+            if sys.byteorder!="little":
+                samples.byteswap()
+            peak=max(abs(x) for x in samples)
+            assert peak>=100, (name,lang,"Silent waveform")
+        result={"voice":name,"language":lang,"seconds":round(duration,2),"peak":peak,
+                "sha256":hashlib.sha256(out.read_bytes()).hexdigest()}
+        results.append(result)
+        print(json.dumps(result),flush=True)
+        if play:
+            voice.play_audio(out.read_bytes())
+    (folder/"report.json").write_text(json.dumps(results,indent=2),encoding="utf-8")
+    print("Three actual local synthesis checks passed. Speaker audibility requires human confirmation.")
+
+if __name__=="__main__":
+    if len(sys.argv)==5 and sys.argv[1]=="--generate":
+        generate(sys.argv[2],sys.argv[3],Path(sys.argv[4]))
+    else:
+        parser=argparse.ArgumentParser()
+        parser.add_argument("--prepare",action="store_true",help="Explicit consent to install and download models")
+        parser.add_argument("--play",action="store_true",help="Play the fixed test samples on Windows")
+        parser.add_argument("--output",type=Path,default=Path("voice-auditions"))
+        args=parser.parse_args()
+        evaluate(args.output,args.prepare,args.play)
