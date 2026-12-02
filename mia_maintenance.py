@@ -78,7 +78,7 @@ def prune_automatic(backup):
 
 def request_bytes(url, limit):
     opener = build_opener(NoRedirect())
-    request = Request(url, headers={"User-Agent": "MIA-maintenance/1.0", "Accept": "application/json" if url == COMMIT_URL else "application/zip"})
+    request = Request(url, headers={"User-Agent": "MIA-maintenance/1.0", "Accept": "application/json" if url.startswith("https://api.github.com/repos/BitsTested/Mia/") else "application/zip"})
     with opener.open(request, timeout=30) as response:
         data = response.read(limit + 1)
     if len(data) > limit:
@@ -139,13 +139,20 @@ def safe_extract(archive, target, sha):
         if not REQUIRED <= files:
             raise ValueError("Archive does not contain the required MIA files.")
 
-def stage_update(install_dir, source=DATABASE, backups=BACKUPS):
+def stage_update(install_dir, source=DATABASE, backups=BACKUPS, target_sha=None, expected_version=None):
+    root=Path(install_dir).resolve()
+    with mia_update.update_lock(root,"application.lock"):
+        return _stage_update(root,source,backups,target_sha,expected_version)
+
+def _stage_update(install_dir, source=DATABASE, backups=BACKUPS, target_sha=None, expected_version=None):
     install_dir = Path(install_dir).resolve()
     if not (install_dir / "mia_cognition.py").is_file() or (install_dir / ".git").exists():
         raise ValueError("Use the extracted MIA application folder, not a Git checkout.")
     with mia_update.update_lock(install_dir) as control:
         mia_update.finish(install_dir, control)
-        sha = get_commit()
+        sha = target_sha if target_sha is not None else get_commit()
+        if not isinstance(sha,str) or not re.fullmatch(r"[a-f0-9]{40}",sha):
+            raise ValueError("Invalid update revision.")
         with tempfile.TemporaryDirectory(prefix="stage-", dir=control) as folder:
             scratch = Path(folder)
             archive = scratch / "source.zip"
@@ -153,6 +160,11 @@ def stage_update(install_dir, source=DATABASE, backups=BACKUPS):
             unpacked = scratch / "app"
             unpacked.mkdir()
             safe_extract(archive, unpacked, sha)
+            if expected_version is not None:
+                if (unpacked/"MIA-VERSION.txt").read_text(encoding="ascii").strip()!=expected_version:
+                    raise ValueError("Release version does not match the downloaded package.")
+                if not (unpacked/"mia_desktop.pyw").is_file():
+                    raise ValueError("Release has no desktop entry point.")
             new = mia_update.source_manifest(unpacked, sha)
             if not mia_update.plan(install_dir, new) and mia_update.load_manifest(install_dir) == new:
                 return install_dir, None, False
@@ -165,7 +177,7 @@ def stage_update(install_dir, source=DATABASE, backups=BACKUPS):
 
 def rollback_update(install_dir):
     root = Path(install_dir).resolve()
-    with mia_update.update_lock(root) as control:
+    with mia_update.update_lock(root,"application.lock"), mia_update.update_lock(root) as control:
         return mia_update.rollback(root, control)
 
 
@@ -226,7 +238,7 @@ def main():
             create_shortcuts()
         elif args.action == "recover":
             root = Path(__file__).resolve().parent
-            with mia_update.update_lock(root) as control:
+            with mia_update.update_lock(root,"application.lock"), mia_update.update_lock(root) as control:
                 mia_update.finish(root, control)
             print("Recovery check finished.")
         elif args.action == "rollback":
