@@ -3,6 +3,7 @@ import queue
 import subprocess
 from pathlib import Path
 from mia_release import check_release, installed_version
+from mia_runtime import LocalRuntime
 from mia_update import update_lock, finish
 import re
 import sys
@@ -20,7 +21,8 @@ MUTED="#a6a6a6"
 ACCENT="#b9a4ed"
 
 class Worker:
-    def __init__(self, factory=DesktopSession):
+    def __init__(self, factory=DesktopSession, runtime=None):
+        self.runtime=LocalRuntime() if factory is DesktopSession and runtime is None else runtime
         self.jobs=queue.Queue()
         self.events=queue.Queue()
         self.thread=threading.Thread(target=self.loop,args=(factory,),daemon=False)
@@ -29,6 +31,9 @@ class Worker:
     def loop(self,factory):
         session=None
         try:
+            if self.runtime is not None:
+                state=self.runtime.prepare(lambda value:self.events.put(("status",value)))
+                self.events.put(("runtime",state))
             session=factory()
             session.viseme_sink=lambda event:self.events.put(("viseme",event))
             self.events.put(("ready",session.profile_info()))
@@ -63,9 +68,13 @@ class Worker:
         except Exception as exc:
             self.events.put(("fatal",str(exc)[:350]))
         finally:
-            if session:
-                session.close()
-            self.events.put(("closed",None))
+            try:
+                if session:
+                    session.close()
+            finally:
+                if self.runtime is not None:
+                    self.runtime.close()
+                self.events.put(("closed",None))
 
     def submit(self,job,*args):
         self.jobs.put((job,args))
@@ -87,6 +96,7 @@ class App:
         self.active_id=None
         self.current_job=None
         self.update_target=None
+        self.runtime_state="unchecked"
         self.update_checking=False
         self.restart_release=None
         self.install_dir=Path(__file__).resolve().parent
@@ -473,6 +483,10 @@ class App:
                 elif kind=="update_unavailable":
                     self.update_checking=False
                     self.update_button.configure(text="Check unavailable · Retry",state="disabled" if self.busy or self.pending else "normal")
+                elif kind=="runtime":
+                    self.runtime_state=value
+                    descriptions={"ready":"Local AI model available","missing_model":"Local AI model missing · Basic features available","unavailable":"Local AI engine unavailable · Basic features available"}
+                    self.footer.configure(text=descriptions.get(value,"Local conversation")+" · No cloud AI required")
                 elif kind=="ready":
                     self.avatar.stop()
                     self.apply_profile(value,False)
