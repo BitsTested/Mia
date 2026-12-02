@@ -22,6 +22,10 @@ jobs:
           python -m pip install -r requirements-voice.txt
       - name: Download multilingual speech model explicitly
         run: python mia_voice.py --prepare
+      - name: Verify local model and dependency readiness without downloads
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python mia_voice.py --check
       - name: Run local transcription on synthetic bilingual audio
         env:
           HF_HUB_OFFLINE: '1'
