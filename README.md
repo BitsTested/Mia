@@ -4,6 +4,22 @@
 
 MIA is an experimental persistent digital companion. The project director defines the vision and tests on physical devices; ChatGPT and Codex develop, document and verify changes. Mind first, body later. Functional self-modeling does not establish subjective consciousness.
 
+## Maintenance — no reinstall required
+
+After downloading and extracting this revision, three Windows launchers are available:
+
+- **Start-MIA.cmd:** run MIA with the installed local model or use rule-based mode.
+- **Backup-MIA.cmd:** copy the default memory database into your home folder under .mia/backups, using SQLite's backup API and a database integrity check. No internet is required. These copies contain private information and are not encrypted. Keep an additional protected copy somewhere you control.
+- **Update-MIA.cmd:** close MIA first, then run the updater and type YES. It resolves the current GitHub development branch to a commit, backs up the default memory database if it exists, downloads that commit's source archive over HTTPS, validates archive paths and required files, and stages a new MIA-<commit> folder beside the old one. It does not overwrite the old installation, change the live memory database, update Python/Ollama, or execute downloaded code automatically. Open the new folder and start MIA manually. You can return to the old program folder if necessary; this is source rollback, not automatic database migration rollback.
+
+The updater uses the public development branch (not a signed stable release); review the changes before launching a new version. Internet is required for updates but not backup or local inference. The launcher manages the default database only; users specifying a custom --db path must back that database up separately. Archive downloads and expanded sizes are capped. An invalid archive or failed database backup prevents the new installation from being staged. Existing revision folders are retained; a previously staged revision is not overwritten. Windows physical-device tests are still required.
+
+## Stage 2 live evaluation findings
+
+The first actual Qwen baseline [run](https://github.com/BitsTested/Mia/actions/runs/46877738394) completed all eight prompts: three automatic passes (learned fact and two session continuity checks), two strict failures, and three human-review items. The English word problem returned the correct result (51) with extra calculation text contrary to the requested number-only format. The Spanish word problem returned 45 instead of 46. The reviewed English and Spanish open dialogue and uncertainty responses were coherent on these examples. This is not a complete language benchmark. The original raw-model evaluator remains unchanged so failures are reproducible.
+
+The integrated cognitive runtime now has a narrow deterministic route for supported bilingual equal-group subtraction templates with numeric quantities. It calculates the result and detects inconsistent quantities. This is not a general word-problem solver; /chat still explicitly invokes the raw model. Separate regression tests measure the integrated route. Continue to evaluate live neural reasoning independently.
+
 ## Stage 2 — Start MIA with a real language model
 
 **First on Windows (ROG Xbox Ally):**
