@@ -234,7 +234,7 @@ class VoiceSession:
                     self.speech.device = int(arg)
                 show("Microphones (default unless selected): " + str(devices))
             except Exception:
-                show("Microphone unavailable. Check Windows microphone permissions and run Setup-Voice.cmd.")
+                show("Microphone unavailable. Check Windows microphone permissions and restart Start-MIA.cmd to repair voice setup.")
         elif cmd == "/listen":
             self.reply_language = None
             try:
@@ -283,9 +283,23 @@ class VoiceSession:
 
 def main():
     parser = argparse.ArgumentParser(description="MIA local speech setup")
-    parser.add_argument("--prepare", action="store_true", help="Explicitly download multilingual Whisper weights")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prepare", action="store_true", help="Explicitly download multilingual Whisper weights")
+    mode.add_argument("--check", action="store_true", help="Check local voice readiness without recording or downloading")
     args = parser.parse_args()
-    if args.prepare:
+    if args.check:
+        try:
+            import sounddevice
+            import scipy.signal
+            from faster_whisper import WhisperModel
+        except (ImportError, OSError):
+            raise SystemExit(2)
+        try:
+            LocalSpeech().load(download=False)
+        except Exception:
+            raise SystemExit(3)
+        print("Local voice system ready.")
+    elif args.prepare:
         LocalSpeech().load(download=True)
         print("Speech model prepared. Normal recording uses the local cache only.")
     else:
