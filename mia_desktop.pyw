@@ -7,11 +7,11 @@ from tkinter import ttk, messagebox
 from tkinter.scrolledtext import ScrolledText
 from mia_desktop_session import DesktopSession
 
-BG="#10141e"
-PANEL="#1a2130"
-TEXT="#e6edf7"
-MUTED="#9eafc6"
-ACCENT="#a88cf7"
+BG="#101010"
+PANEL="#2c2c2c"
+TEXT="#f2f2f2"
+MUTED="#a6a6a6"
+ACCENT="#b9a4ed"
 
 class Worker:
     def __init__(self, factory=DesktopSession):
@@ -70,85 +70,177 @@ class App:
         self.pending=False
         self.devices={}
         self.saved_mic=None
-        root.title("MIA — Local companion")
-        root.geometry("920x650")
-        root.minsize(600,460)
+        self.reset_on_reply=False
+        self.settings_open=False
+        root.title("MIA Desktop")
+        root.geometry("920x560")
+        root.minsize(560,380)
         root.configure(bg=BG)
         root.protocol("WM_DELETE_WINDOW",self.close)
         style=ttk.Style()
         style.theme_use("clam")
         style.configure("TFrame",background=BG)
         style.configure("TLabel",background=BG,foreground=TEXT,font=("Segoe UI",11))
-        style.configure("TButton",font=("Segoe UI",11),padding=(12,9))
+        style.configure("TButton",font=("Segoe UI",11),padding=(12,9),background=PANEL,foreground=TEXT,borderwidth=0)
+        style.map("TButton",background=[("active","#414141"),("disabled","#242424")],foreground=[("disabled","#777777")])
         style.configure("TCheckbutton",background=BG,foreground=TEXT,font=("Segoe UI",11))
         style.configure("TCombobox",padding=5)
-        outer=ttk.Frame(root,padding=18)
+        style.map("TCheckbutton",background=[("active",BG)],foreground=[("disabled",MUTED)])
+        outer=ttk.Frame(root,padding=16)
         outer.pack(fill="both",expand=True)
         header=ttk.Frame(outer)
         header.pack(fill="x")
-        ttk.Label(header,text="MIA",font=("Segoe UI",25,"bold"),foreground=ACCENT).pack(side="left")
-        ttk.Label(header,text="Local companion",foreground=MUTED).pack(side="left",padx=12)
+        self.menu_button=ttk.Button(header,text="☰",width=3,command=self.open_menu)
+        self.menu_button.pack(side="left")
+        ttk.Label(header,text="MIA",font=("Segoe UI",18,"bold")).pack(side="left",padx=12)
+        ttk.Button(header,text="Settings",command=self.toggle_settings).pack(side="right")
+        self.top_voice=ttk.Button(header,text="Voice",command=self.listen)
+        self.top_voice.pack(side="right",padx=6)
         self.status=tk.StringVar(value="Opening MIA...")
-        ttk.Label(outer,textvariable=self.status,foreground=ACCENT,wraplength=800).pack(fill="x",pady=(5,12))
-        self.chat=ScrolledText(outer,wrap="word",bg=PANEL,fg=TEXT,insertbackground=TEXT,
-                                relief="flat",padx=14,pady=12,font=("Segoe UI",12),state="disabled")
-        self.chat.pack(fill="both",expand=True)
-        self.chat.tag_config("speaker",foreground=ACCENT,font=("Segoe UI",11,"bold"))
+        self.status_label=ttk.Label(outer,textvariable=self.status,foreground=MUTED,wraplength=800)
+        self.status_label.pack(fill="x",pady=(8,4))
+        # Only one of the welcome screen and conversation view is visible.
+        self.stage=ttk.Frame(outer)
+        self.stage.pack(fill="both",expand=True)
+        self.home=ttk.Frame(self.stage)
+        greeting=ttk.Frame(self.home)
+        greeting.place(relx=.5,rely=.46,anchor="center",relwidth=.95)
+        ttk.Label(greeting,text="Hi again.",font=("Segoe UI",26,"normal"),anchor="center").pack(fill="x")
+        ttk.Label(greeting,text="What are you curious about?",font=("Segoe UI",17),foreground=MUTED,anchor="center").pack(fill="x",pady=(8,0))
+        self.home.pack(fill="both",expand=True)
+        self.chat=ScrolledText(self.stage,wrap="word",bg=BG,fg=TEXT,insertbackground=TEXT,
+                                relief="flat",padx=16,pady=12,font=("Segoe UI",12),state="disabled",highlightthickness=0)
+        self.chat.tag_config("speaker",foreground=ACCENT,font=("Segoe UI",10,"bold"),spacing1=8)
+        self.chat.tag_config("user_label",foreground=MUTED,font=("Segoe UI",10,"bold"),justify="right",rmargin=6,spacing1=8)
+        self.chat.tag_config("user",background=PANEL,justify="right",lmargin1=70,lmargin2=70,rmargin=6,spacing1=5,spacing3=5)
+        self.chat.tag_config("assistant",lmargin1=4,lmargin2=4,rmargin=45,spacing1=3,spacing3=5)
         self.chat.tag_config("notice",foreground=MUTED)
         self.review=tk.StringVar(value="")
-        ttk.Label(outer,textvariable=self.review,foreground=ACCENT,wraplength=820).pack(fill="x",pady=(8,0))
-        inputrow=ttk.Frame(outer)
-        inputrow.pack(fill="x",pady=6)
-        self.entry=ttk.Entry(inputrow,font=("Segoe UI",13))
-        self.entry.pack(side="left",fill="x",expand=True,ipady=8)
+        self.review_label=ttk.Label(outer,textvariable=self.review,foreground=ACCENT,wraplength=800)
+        self.review_label.pack(fill="x",pady=(4,0))
+        # Rounded outer composer; native input and controls sit inside the inset.
+        self.composer=tk.Canvas(outer,bg=BG,height=94,highlightthickness=0)
+        self.composer.pack(fill="x",pady=(4,0))
+        self.composer_body=tk.Frame(self.composer,bg=PANEL)
+        self.composer_window=self.composer.create_window(14,10,anchor="nw",window=self.composer_body)
+        self.composer.bind("<Configure>",self.resize_composer)
+        self.entry_value=tk.StringVar()
+        entryrow=tk.Frame(self.composer_body,bg=PANEL)
+        entryrow.pack(fill="x")
+        self.entry=tk.Entry(entryrow,textvariable=self.entry_value,font=("Segoe UI",14),bg=PANEL,fg=TEXT,
+                            insertbackground=TEXT,relief="flat",highlightthickness=0,disabledbackground=PANEL,disabledforeground=MUTED)
+        self.entry.pack(fill="x",ipady=5)
         self.entry.bind("<Return>",lambda _:self.send())
-        self.send_button=ttk.Button(inputrow,text="Send",command=self.send)
-        self.send_button.pack(side="left",padx=(8,0))
-        self.mic_button=ttk.Button(inputrow,text="Speak",command=self.listen)
-        self.mic_button.pack(side="left",padx=(8,0))
-        self.cancel_button=ttk.Button(inputrow,text="Discard",command=self.discard)
-        self.cancel_button.pack(side="left",padx=(8,0))
-        options=ttk.Frame(outer)
-        options.pack(fill="x")
+        self.placeholder=tk.Label(entryrow,text="Ask MIA",bg=PANEL,fg=MUTED,font=("Segoe UI",14),cursor="xterm")
+        self.placeholder.bind("<Button-1>",lambda _:self.entry.focus_set())
+        self.entry_value.trace_add("write",lambda *_:self.update_placeholder())
+        self.entry.bind("<FocusIn>",lambda _:self.update_placeholder())
+        self.entry.bind("<FocusOut>",lambda _:self.update_placeholder())
+        actions=tk.Frame(self.composer_body,bg=PANEL)
+        actions.pack(fill="x",pady=(5,0))
+        ttk.Label(actions,text="MIA Local",background=PANEL,foreground=MUTED,font=("Segoe UI",10,"bold")).pack(side="left",padx=4)
+        self.send_button=ttk.Button(actions,text="Send ↑",command=self.send)
+        self.send_button.pack(side="right")
+        self.mic_button=ttk.Button(actions,text="Mic",command=self.listen)
+        self.mic_button.pack(side="right",padx=(0,6))
+        self.cancel_button=ttk.Button(actions,text="Discard",command=self.discard)
+        self.cancel_button.pack(side="right",padx=(0,6))
         self.language=tk.StringVar(value="auto")
         self.spoken=tk.BooleanVar(value=False)
         self.mic=tk.StringVar(value="System default")
-        self.language_box=ttk.Combobox(options,textvariable=self.language,values=("auto","en","es"),state="readonly",width=6)
+        self.options=ttk.Frame(outer)
+        self.language_box=ttk.Combobox(self.options,textvariable=self.language,values=("auto","en","es"),state="readonly",width=6)
         self.language_box.pack(side="left",padx=(0,8))
         self.language_box.bind("<<ComboboxSelected>>",lambda _:self.save_settings())
-        self.spoken_box=ttk.Checkbutton(options,text="Spoken replies",variable=self.spoken,command=self.save_settings)
+        self.spoken_box=ttk.Checkbutton(self.options,text="Spoken replies",variable=self.spoken,command=self.save_settings)
         self.spoken_box.pack(side="left",padx=(0,8))
-        self.mic_box=ttk.Combobox(options,textvariable=self.mic,values=("System default",),state="readonly",width=25)
+        self.mic_box=ttk.Combobox(self.options,textvariable=self.mic,values=("System default",),state="readonly",width=18)
         self.mic_box.pack(side="left",fill="x",expand=True)
         self.mic_box.bind("<<ComboboxSelected>>",lambda _:self.select_mic())
-        self.refresh_button=ttk.Button(options,text="Mics",command=self.refresh_mics)
+        self.refresh_button=ttk.Button(self.options,text="Mics",command=self.refresh_mics)
         self.refresh_button.pack(side="left",padx=6)
-        tools=ttk.Frame(outer)
-        tools.pack(fill="x",pady=(6,0))
-        self.memory_button=ttk.Button(tools,text="Memory",command=lambda:self.command("/memory"))
-        self.memory_button.pack(side="left")
-        self.new_button=ttk.Button(tools,text="New chat",command=lambda:self.command("/newchat"))
-        self.new_button.pack(side="left",padx=6)
-        self.append("MIA","Hello. I'm ready to talk when the local engine is available.")
+        self.footer=ttk.Label(outer,text="Local conversation · No cloud AI required",foreground=MUTED,font=("Segoe UI",9),anchor="center")
+        self.footer.pack(fill="x",pady=(6,0))
+        self.menu=tk.Menu(root,tearoff=False,bg=PANEL,fg=TEXT,activebackground="#414141",activeforeground=TEXT)
+        self.menu.add_command(label="New chat",command=lambda:self.command("/newchat"))
+        self.menu.add_command(label="Saved memories",command=lambda:self.command("/memory"))
+        self.menu.add_command(label="Voice settings",command=self.toggle_settings)
         self.set_busy(True)
+        self.update_placeholder()
+        root.bind("<Configure>",self.resize_labels,add="+")
         root.after(80,self.poll)
 
-    def append(self,speaker,text):
+    def resize_labels(self,event):
+        if event.widget is self.root:
+            width=max(300,event.width-45)
+            self.review_label.configure(wraplength=width)
+            self.status_label.configure(wraplength=width)
+
+    def resize_composer(self,event):
+        w,h=event.width,event.height
+        r=23
+        if w<2*r or h<2*r:
+            return
+        self.composer.delete("shell")
+        self.composer.create_polygon(r,1,w-r,1,w-1,1,w-1,r,w-1,h-r,w-1,h-1,w-r,h-1,r,h-1,1,h-1,1,h-r,1,r,1,1,r,1,
+                                     smooth=True,splinesteps=24,fill=PANEL,outline="#3e3e3e",tags="shell")
+        self.composer.tag_lower("shell")
+        self.composer.itemconfigure(self.composer_window,width=w-28,height=h-20)
+
+    def update_placeholder(self):
+        if not self.entry_value.get() and self.root.focus_get()!=self.entry:
+            self.placeholder.place(x=2,rely=.5,anchor="w")
+        else:
+            self.placeholder.place_forget()
+
+    def open_menu(self):
+        if self.busy or self.pending or self.closing:
+            return
+        try:
+            self.menu.tk_popup(self.menu_button.winfo_rootx(),self.menu_button.winfo_rooty()+self.menu_button.winfo_height())
+        finally:
+            self.menu.grab_release()
+
+    def toggle_settings(self):
+        self.settings_open=not self.settings_open
+        if self.settings_open:
+            self.options.pack(fill="x",before=self.footer,pady=(8,0))
+        else:
+            self.options.pack_forget()
+
+    def show_chat(self):
+        if self.home.winfo_manager():
+            self.home.pack_forget()
+            self.chat.pack(fill="both",expand=True)
+
+    def clear_chat(self):
         self.chat.configure(state="normal")
-        self.chat.insert("end",speaker+"\n","speaker")
-        self.chat.insert("end",text+"\n\n")
+        self.chat.delete("1.0","end")
+        self.chat.configure(state="disabled")
+        self.chat.pack_forget()
+        self.home.pack(fill="both",expand=True)
+
+    def append(self,speaker,text):
+        self.show_chat()
+        self.chat.configure(state="normal")
+        self.chat.insert("end",speaker+"\n","user_label" if speaker=="You" else "speaker")
+        self.chat.insert("end",str(text)+"\n\n","user" if speaker=="You" else ("notice" if speaker=="System" else "assistant"))
         self.chat.configure(state="disabled")
         self.chat.see("end")
 
     def set_busy(self,busy):
         self.busy=busy
-        for widget in (self.mic_button,self.refresh_button,self.spoken_box,self.memory_button,self.new_button):
+        for widget in (self.mic_button,self.top_voice,self.refresh_button,self.spoken_box,self.menu_button):
             widget.configure(state="disabled" if busy or self.pending else "normal")
         for widget in (self.language_box,self.mic_box):
             widget.configure(state="disabled" if busy or self.pending else "readonly")
         self.send_button.configure(state="disabled" if busy else "normal")
         self.entry.configure(state="disabled" if busy else "normal")
         self.cancel_button.configure(state="normal" if self.pending and not busy else "disabled")
+        if self.pending:
+            self.cancel_button.pack(side="right",before=self.mic_button,padx=(0,6))
+        else:
+            self.cancel_button.pack_forget()
 
     def submit(self,job,*args):
         self.set_busy(True)
@@ -167,7 +259,9 @@ class App:
             self.close()
             return
         self.entry.delete(0,"end")
-        self.append("You",text)
+        self.reset_on_reply=(text.casefold()=="/newchat" and not self.pending)
+        if not self.reset_on_reply:
+            self.append("You",text)
         self.review.set("")
         job="confirm" if self.pending else "respond"
         self.pending=False
@@ -176,6 +270,7 @@ class App:
 
     def command(self,cmd):
         if not self.busy and not self.pending:
+            self.reset_on_reply=(cmd=="/newchat")
             self.status.set("Reading local state...")
             self.submit("respond",cmd)
 
@@ -232,7 +327,11 @@ class App:
                 elif kind=="status":
                     self.status.set(value)
                 elif kind=="reply":
-                    self.append("MIA",value["text"])
+                    if self.reset_on_reply:
+                        self.clear_chat()
+                        self.reset_on_reply=False
+                    else:
+                        self.append("MIA",value["text"])
                 elif kind=="review":
                     self.pending=True
                     self.set_busy(False)
@@ -253,6 +352,7 @@ class App:
                     self.append("System",value)
                     if kind=="error":
                         self.pending=False
+                        self.reset_on_reply=False
                         self.set_busy(False)
                         self.status.set("Check message above; typed input remains available.")
                     elif kind=="fatal":
