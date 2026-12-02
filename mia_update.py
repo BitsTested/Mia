@@ -34,6 +34,7 @@ mia_awareness.py
 mia_cognition.py
 mia_context.py
 mia_maintenance.py
+mia_update.py
 mia_mind.py
 mia_start.py
 mia_voice.py
