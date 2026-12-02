@@ -1,0 +1,97 @@
+"""MIA desktop conversation backend. All database and model work stays on one worker."""
+import json
+from pathlib import Path
+from mia_cognition import CognitiveMind
+from mia_mind import LocalModel, DEFAULT_MODEL
+from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript
+
+class DesktopSession:
+    def __init__(self, path=None, model=None, speech=None):
+        path = Path(path or Path.home() / ".mia" / "mind.sqlite3")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.mind = CognitiveMind(path, model if model is not None else LocalModel(DEFAULT_MODEL))
+        self.speech = speech if speech is not None else LocalSpeech()
+        self.corrections = SpeechCorrections(self.mind.db)
+        self.mind.db.execute("CREATE TABLE IF NOT EXISTS desktop_preferences(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
+        self.mind.db.commit()
+        self.pending = None
+
+    def preferences(self):
+        values = {"language":"auto", "spoken":False, "microphone":None}
+        for key,value in self.mind.db.execute("SELECT key,value FROM desktop_preferences"):
+            if key in values:
+                try:
+                    values[key] = json.loads(value)
+                except ValueError:
+                    pass
+        return values
+
+    def configure(self, language, spoken, microphone):
+        if language not in ("auto","en","es") or type(spoken) is not bool:
+            raise ValueError("Invalid voice preferences.")
+        if microphone is not None and (not isinstance(microphone,str) or len(microphone)>300):
+            raise ValueError("Invalid microphone.")
+        for key,value in {"language":language,"spoken":spoken,"microphone":microphone}.items():
+            self.mind.db.execute("INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(key,json.dumps(value)))
+        self.mind.db.commit()
+
+    def microphones(self):
+        return self.speech.microphones()
+
+    def listen(self, progress):
+        self.pending = None
+        prefs = self.preferences()
+        if prefs["microphone"] is not None:
+            matches = [i for i,name in self.microphones() if name == prefs["microphone"]]
+            if len(matches) != 1:
+                raise ValueError("Saved microphone missing or ambiguous; select a device again.")
+            self.speech.device = matches[0]
+        else:
+            self.speech.device = None
+        if getattr(self.speech,"model",None) is None:
+            progress("Preparing local speech model...")
+            self.speech.load(download=False)
+        progress("Listening for 8 seconds...")
+        audio = self.speech.record(8)
+        progress("Transcribing locally...")
+        transcript = self.speech.transcribe(audio,prefs["language"])
+        if not transcript.text or transcript.language not in ("en","es"):
+            raise ValueError("No supported speech recognized. Try again.")
+        suggestion = self.corrections.suggest(transcript.text)
+        self.pending = (transcript,suggestion)
+        return {"original":transcript.text,"suggestion":suggestion,"uncertain":list(transcript.uncertain),
+                "language":transcript.language,"language_probability":transcript.language_probability}
+
+    def discard(self):
+        self.pending = None
+
+    def confirm(self, text, progress):
+        if self.pending is None:
+            raise ValueError("No recording to confirm.")
+        transcript,suggestion = self.pending
+        self.pending = None
+        if not text.strip():
+            raise ValueError("Nothing to send.")
+        accepted = select_transcript(transcript.text,suggestion,text)
+        if accepted is None:
+            raise ValueError("Invalid spoken message; commands must be typed.")
+        return self.respond(accepted,progress,transcript.language)
+
+    def respond(self, text, progress, voice_language=None):
+        text = text.strip()
+        if not text or len(text)>4000:
+            raise ValueError("Enter 1–4,000 characters.")
+        self.mind.awareness.observe_input("confirmed_voice" if voice_language else "typed")
+        if voice_language:
+            self.mind._language(voice_language)
+        progress("MIA is thinking...")
+        reply = self.mind.respond(text)
+        return {"text":reply,"speak":self.preferences()["spoken"] and not text.startswith("/"),
+                "language":voice_language or self.mind.language,
+                "model_status":self.mind.awareness.model_status}
+
+    def say(self, reply):
+        return speak_local(reply["text"],reply["language"]) if reply["speak"] else True
+
+    def close(self):
+        self.mind.close()
