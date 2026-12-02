@@ -342,7 +342,7 @@ class App:
         self.chat.delete("1.0","end")
         self.chat.configure(state="disabled")
         self.chat_frame.grid_remove()
-        self.home.pack(fill="both",expand=True)
+        self.home.grid(row=0,column=0,sticky="nsew")
 
     def append(self,speaker,text):
         self.show_chat()
