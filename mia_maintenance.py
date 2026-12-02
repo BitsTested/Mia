@@ -222,8 +222,13 @@ foreach ($item in $items) {
     if (Test-Path -LiteralPath $file) {
         if (-not $p.refresh_mia) { Write-Output "Already exists: $file"; continue }
         $old = $shell.CreateShortcut($file)
-        if ($old.Description -ne 'Project MIA' -or
-            $old.Arguments -notmatch ([regex]::Escape($item.entry) + '"(?: update)?
+        $oldArgs = [string]$old.Arguments
+        $suffix = $item.entry + [char]34
+        if ($item.entry -eq 'mia_maintenance.py') { $suffix += ' update' }
+        if ($old.Description -ne 'Project MIA' -or -not $oldArgs.EndsWith($suffix,[StringComparison]::OrdinalIgnoreCase)) {
+            throw "Existing shortcut is not a recognized MIA shortcut; rename it before retrying: $file"
+        }
+    }
     $link = $shell.CreateShortcut($file)
     $link.TargetPath = [string]$item.target
     $link.Arguments = [string]$item.args
@@ -255,68 +260,6 @@ def main():
             print(f"Verified local memory backup: {result}" if result else "No memory database yet. Start MIA first.")
         elif args.action == "shortcuts":
             print(create_shortcuts())
-        elif args.action == "recover":
-            root = Path(__file__).resolve().parent
-            with mia_update.update_lock(root,"application.lock"), mia_update.update_lock(root) as control:
-                mia_update.finish(root, control)
-            print("Recovery check finished.")
-        elif args.action == "rollback":
-            print("Close MIA first. Rollback restores source files only, not the memory database.")
-            if input("Type YES to continue: ").strip() != "YES":
-                return 0
-            print("Previous source restored." if rollback_update(Path(__file__).resolve().parent) else "No rollback available.")
-        else:
-            print("Close MIA before updating. This downloads the current development branch from GitHub.")
-            print("Updates replace managed source files in this folder. Unchanged files and private data are preserved.")
-            if input("Type YES to continue: ").strip() != "YES":
-                print("Cancelled.")
-                return 0
-            folder, backup, created = stage_update(Path(__file__).resolve().parent)
-            if not created:
-                print(f"That source revision is already present: {folder}")
-                print("No files were changed.")
-            else:
-                print(f"Memory backup: {backup}" if backup else "No existing default memory database to back up.")
-                print(f"Updated existing MIA folder: {folder}")
-                print("One previous source revision is retained for rollback. No new code was automatically executed.")
-        return 0
-    except (OSError, ValueError, KeyError, sqlite3.Error, zipfile.BadZipFile, RuntimeError, TypeError) as exc:
-        print(f"Maintenance did not complete: {exc}", file=sys.stderr)
-        return 1
-
-if __name__ == "__main__":
-    sys.exit(main())
-)) {
-            throw "Existing shortcut is not a recognized MIA shortcut; rename it before retrying: $file"
-        }
-    }
-    $link = $shell.CreateShortcut($file)
-    $link.TargetPath = [string]$item.target
-    $link.Arguments = [string]$item.args
-    $link.WorkingDirectory = [string]$p.root
-    $link.Description = 'Project MIA'
-    $link.Save()
-    Write-Output "Created: $file"
-}
-"""
-    encoded = base64.b64encode(script.encode("utf-16le")).decode("ascii")
-    exe = Path(os.environ.get("SystemRoot",r"C:\Windows")) / "System32/WindowsPowerShell/v1.0/powershell.exe"
-    result = subprocess.run([str(exe),"-NoProfile","-NonInteractive","-EncodedCommand",encoded],
-        input=json.dumps(payload,ensure_ascii=True),text=True,timeout=30,check=False)
-    if result.returncode:
-        raise RuntimeError("Windows shortcut creation did not complete.")
-
-
-def main():
-    parser = argparse.ArgumentParser(description="MIA backup and in-place source updater")
-    parser.add_argument("action", choices=["backup", "update", "rollback", "recover", "shortcuts"])
-    args = parser.parse_args()
-    try:
-        if args.action == "backup":
-            result = backup_profiles()
-            print(f"Verified local memory backup: {result}" if result else "No memory database yet. Start MIA first.")
-        elif args.action == "shortcuts":
-            create_shortcuts()
         elif args.action == "recover":
             root = Path(__file__).resolve().parent
             with mia_update.update_lock(root,"application.lock"), mia_update.update_lock(root) as control:
