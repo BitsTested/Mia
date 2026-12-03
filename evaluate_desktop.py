@@ -263,7 +263,31 @@ def main():
             assert app.entry.get()=="Holañ"
             app.keyboard.backspace()
             assert app.entry.get()=="Hola"
+            # Use actual Tk key positions to simulate a finger gesture, then
+            # controller navigation in the same open keyboard without mode switches.
+            from types import SimpleNamespace
+            keyboard=app.keyboard
+            keys={char:key for key,char in keyboard.key_chars.items()}
+            app.entry.delete(0,"end")
+            root.update()
+            def pointer(char):
+                key=keys[char]
+                return SimpleNamespace(widget=key,x_root=key.winfo_rootx()+key.winfo_width()//2,
+                                       y_root=key.winfo_rooty()+key.winfo_height()//2)
+            keyboard.pointer_down(pointer("h"))
+            for char in "elo":
+                keyboard.pointer_move(pointer(char))
+            keyboard.pointer_up(pointer("o"))
+            assert app.entry.get()=="hello ", app.entry.get()
+            keyboard.select_key(keys["h"])
+            keyboard.navigate("select")
+            assert app.entry.get()=="hello h"
+            keyboard.navigate("backspace")
+            assert app.entry.get()=="hello "
+            app.entry.delete(0,"end")
+            app.entry.insert(0,"Hola")
             app.keyboard.hide()
+            assert app.keyboard.controller_timer is None
             check_layout(root,app)
             capture(root,"04-voice-review")
             assert app.spoken.get(), "Owner auto speak should default on"
