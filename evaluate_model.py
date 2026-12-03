@@ -26,9 +26,9 @@ def model_digest(model):
 def contains_number(answer, number):
     return bool(re.search(r"(?<!\d)" + str(number) + r"(?!\d)", answer))
 
-def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=True):
+def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=True, gpu_layers=None):
     digest = model_digest(model_name)
-    adapter = LocalModel(model_name, context_size=context_size, cpu_threads=cpu_threads, compact_prompt=compact_prompt)
+    adapter = LocalModel(model_name, context_size=context_size, cpu_threads=cpu_threads, compact_prompt=compact_prompt, gpu_layers=gpu_layers)
     results = []
     with tempfile.TemporaryDirectory() as directory:
         mind = CognitiveMind(Path(directory) / "evaluation.sqlite3", adapter)
