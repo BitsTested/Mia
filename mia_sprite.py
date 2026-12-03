@@ -104,6 +104,7 @@ class WalkingSprite:
         self.stage = None
         self.dressing_frame = None
         self.dressing_phase = 0
+        self.stage_started = 0.0
         self.changed = lambda: None
         self.image = None
         if self.available:
@@ -184,6 +185,7 @@ class WalkingSprite:
             done(self.wardrobe.target)
             return
         progress(stage.label)
+        self.stage_started = monotonic()
         self.animate_stage(0, progress, done)
 
     def animate_stage(self, index, progress, done):
@@ -194,7 +196,10 @@ class WalkingSprite:
             callback = lambda: self.begin_stage(self.wardrobe.advance(), progress, done)
         else:
             callback = lambda: self.animate_stage(index + 1, progress, done)
-        self.timer = self.root.after(max(1, self.stage.duration // length), callback)
+        # Rendering time counts toward the frame interval rather than adding
+        # an additional full interval on slow Windows displays. Never skip a frame.
+        deadline = self.stage_started + self.stage.duration * (index + 1) / length / 1000
+        self.timer = self.root.after(max(1, round((deadline - monotonic()) * 1000)), callback)
 
     def commit_wardrobe(self, outfit):
         self.wardrobe.commit(outfit)
@@ -240,8 +245,10 @@ class SpeakingPortrait:
         if not self.avatar.stage and not self.avatar.cycle.active:
             clip = f"talk{self.index}" if self.active else "idle"
             index = self.pose
-        self.image = self.avatar.art.frame(outfit, clip, index, self.divisor)
-        self.label.configure(image=self.image)
+        image = self.avatar.art.frame(outfit, clip, index, self.divisor)
+        if image is not self.image:
+            self.image = image
+            self.label.configure(image=self.image)
 
     def resize(self, height):
         divisor = 1 if height >= HEIGHT + 8 else 2 if height >= HEIGHT // 2 + 8 else 3
