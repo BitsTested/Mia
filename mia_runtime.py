@@ -33,6 +33,56 @@ def locate_ollama():
                 return str(candidate)
     return None
 
+def performance_enabled():
+    return os.environ.get("MIA_PERFORMANCE","").strip()=="1"
+
+
+def performance_model_options():
+    """Opt-in launch settings, not a promise of GPU availability."""
+    options={}
+    for key,name,lower,upper in (("MIA_GPU_LAYERS","gpu_layers",0,256),
+                                  ("MIA_CPU_THREADS","cpu_threads",1,64)):
+        value=os.environ.get(key,"").strip()
+        if value:
+            try:
+                number=int(value)
+            except ValueError:
+                continue
+            if lower<=number<=upper:
+                options[name]=number
+    return options
+
+
+def boost_process():
+    """Temporarily raise only this Windows application's priority, never realtime."""
+    if sys.platform!="win32" or not performance_enabled():
+        return None
+    try:
+        import ctypes
+        kernel=ctypes.windll.kernel32
+        kernel.GetCurrentProcess.restype=ctypes.c_void_p
+        handle=kernel.GetCurrentProcess()
+        kernel.GetPriorityClass.argtypes=[ctypes.c_void_p]
+        kernel.SetPriorityClass.argtypes=[ctypes.c_void_p,ctypes.c_ulong]
+        previous=kernel.GetPriorityClass(handle)
+        if previous not in (0x20,0x40,0x4000):
+            return None
+        if not kernel.SetPriorityClass(handle,0x8000):
+            return None
+        return kernel,handle,previous
+    except (AttributeError,OSError):
+        return None
+
+
+def restore_process(token):
+    if token is not None:
+        kernel,handle,previous=token
+        try:
+            kernel.SetPriorityClass(handle,previous)
+        except (AttributeError,OSError):
+            pass
+
+
 class LocalRuntime:
     def __init__(self):
         self.owned=None
@@ -48,10 +98,18 @@ class LocalRuntime:
             return "unavailable"
         progress("Starting local AI engine...")
         try:
+            env=dict(os.environ,OLLAMA_HOST="127.0.0.1:11434")
+            flags=getattr(subprocess,"CREATE_NO_WINDOW",0)
+            if performance_enabled():
+                # Limit memory contention. Only affects a server MIA starts.
+                env.update(OLLAMA_NUM_PARALLEL="1",OLLAMA_MAX_LOADED_MODELS="1")
+                if os.environ.get("MIA_VULKAN","")=="1":
+                    env["OLLAMA_VULKAN"]="1"
+                if sys.platform=="win32":
+                    flags |= getattr(subprocess,"ABOVE_NORMAL_PRIORITY_CLASS",0x8000)
             self.owned=subprocess.Popen([executable,"serve"],
-                env=dict(os.environ,OLLAMA_HOST="127.0.0.1:11434"),
-                stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
-                creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+                env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                creationflags=flags)
         except OSError:
             return "unavailable"
         deadline=time.monotonic()+15
