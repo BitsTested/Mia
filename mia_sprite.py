@@ -1,11 +1,14 @@
 """Tk renderers for MIA's shared character and action state."""
 import random
 import hashlib
+import base64
 from collections import OrderedDict
 from pathlib import Path
 from time import monotonic
 
 from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, GBA_ASSET, GBA_SHA256, GBA_ROWS, frame_source, sheet_path, shipped_outfits
+from mia_atlas_cleanup import clean_atlas
+from mia_character import GBA_INDEX
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
 
@@ -53,13 +56,17 @@ class CharacterArt:
         self.sheets = OrderedDict()
         self.frames = OrderedDict()
         self.gba_available = False
+        self.gba_data = None
         try:
             data = GBA_ASSET.read_bytes()
             self.gba_available = (hashlib.sha256(data).hexdigest() == GBA_SHA256
                                   and int.from_bytes(data[16:20], 'big') == WIDTH * COLUMNS
                                   and int.from_bytes(data[20:24], 'big') == HEIGHT * GBA_ROWS)
-        except OSError:
-            pass
+            if self.gba_available:
+                self.gba_data, self.gba_removed = clean_atlas(data, WIDTH, HEIGHT,
+                    [i for (clip, frame), i in GBA_INDEX.items() if clip in ("squats","stationary_cycling","left","right")])
+        except (OSError, ValueError):
+            self.gba_available = False
         # Read each PNG's IHDR before making an outfit available.
         self.available = []
         for outfit in shipped_outfits():
@@ -75,7 +82,10 @@ class CharacterArt:
 
     def sheet(self, outfit):
         if outfit not in self.sheets:
-            self.sheets[outfit] = self.tk.PhotoImage(master=self.root, file=sheet_path(outfit))
+            if outfit == "gym-gba" and self.gba_data is not None:
+                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(self.gba_data))
+            else:
+                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, file=sheet_path(outfit))
             if len(self.sheets) > 2:
                 self.sheets.popitem(last=False)
         else:

@@ -121,7 +121,7 @@ class LocalSpeech:
         return [(i, d["name"]) for i, d in enumerate(sd.query_devices())
                 if d["max_input_channels"] > 0]
 
-    def record(self, seconds=8):
+    def record(self, seconds=8, progress=None):
         import sounddevice as sd
         import numpy as np
         if not 2 <= seconds <= MAX_SECONDS:
@@ -131,16 +131,26 @@ class LocalSpeech:
         rate = int(info["default_samplerate"])
         if not 8000 <= rate <= 192000:
             raise ValueError("Unsupported microphone sampling rate.")
-        print(f"Recording for {seconds} seconds using {info['name']}. Speak now.", flush=True)
-        try:
-            audio = sd.rec(int(seconds * rate), samplerate=rate, channels=1,
-                           dtype="float32", device=self.device, blocking=True).reshape(-1)
-            if sd.get_status().input_overflow:
-                raise ValueError("Microphone input overflow; try again.")
-        finally:
-            sd.stop()
+        report = progress or (lambda value: print(value, flush=True))
+        report("Opening microphone...")
+        chunks = []
+        # Open the actual input stream first. Every countdown step follows the
+        # number of samples acquired, not a guessed UI timer.
+        with sd.InputStream(samplerate=rate, channels=1, dtype="float32", device=self.device) as stream:
+            for remaining in range(seconds,0,-1):
+                report(f"Listening — speak now · {remaining}s")
+                chunk, overflow = stream.read(rate)
+                if overflow:
+                    raise ValueError("Microphone input overflow; try again.")
+                chunks.append(chunk.reshape(-1))
+        audio = np.concatenate(chunks)
+        report("Recording complete.")
         if not np.isfinite(audio).all() or float(np.sqrt(np.mean(audio ** 2))) < MIN_RMS:
             raise ValueError("No usable speech detected; check microphone volume.")
+        # Modest peak-limited gain for quiet speech; never amplify rejected silence.
+        rms = float(np.sqrt(np.mean(audio ** 2)))
+        peak = float(np.max(np.abs(audio)))
+        audio = audio * min(4.0, max(1.0, 0.035/max(rms,1e-9)), 0.95/max(peak,1e-9))
         if rate != 16000:
             # Resample in memory, never write raw audio to disk.
             from scipy.signal import resample_poly
@@ -154,7 +164,8 @@ class LocalSpeech:
             self.load(download=False)
         segments, info = self.model.transcribe(audio, task="transcribe",
             language=None if language == "auto" else language, beam_size=5,
-            vad_filter=True, word_timestamps=True, condition_on_previous_text=False,
+            vad_filter=True, vad_parameters={"speech_pad_ms":400,"min_silence_duration_ms":500},
+            word_timestamps=True, condition_on_previous_text=False,
             hotwords=DEFAULT_HOTWORDS)
         return summarize_segments(segments, info)
 

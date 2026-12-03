@@ -31,7 +31,10 @@ class Speech:
     def load(self,download=False):
         assert not download
         self.model=object()
-    def record(self,seconds):
+    def record(self,seconds,progress=None):
+        if progress:
+            for remaining in range(seconds,0,-1):
+                progress(f'Listening — speak now · {remaining}s')
         return None
     def transcribe(self,audio,language):
         return Transcript("Hola","es",0.99)
@@ -131,6 +134,8 @@ def main():
                 raise
             assert app.home.winfo_viewable() and not app.chat.winfo_viewable()
             assert not app.options.winfo_ismapped()
+            assert app.spoken_box.winfo_ismapped()
+            assert app.replay_button.cget("text")=="Speak aloud"
             capture(root,"02-home")
             app.toggle_settings()
             root.update()
@@ -174,8 +179,13 @@ def main():
             assert app.entry.get()=="Hola"
             check_layout(root,app)
             capture(root,"04-voice-review")
+            assert app.spoken.get(), "Owner auto speak should default on"
             app.send()
+            wait(root,lambda:speech_started.is_set() and app.portrait.active)
+            speech_release.set()
             wait(root,lambda:not app.busy)
+            speech_started.clear()
+            speech_release.clear()
             assert "¡Hola! Soy Mia" in app.chat.get("1.0","end")
             app.spoken.set(True)
             app.save_settings()

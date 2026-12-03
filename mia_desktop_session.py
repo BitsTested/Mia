@@ -2,7 +2,7 @@
 import json
 import re
 from pathlib import Path
-from mia_cognition import CognitiveMind, normalize
+from mia_cognition import CognitiveMind, normalize, conversational_language
 from mia_profiles import ProfileRegistry
 from mia_mind import LocalModel, DEFAULT_MODEL
 from mia_character import shipped_outfits
@@ -82,7 +82,7 @@ class DesktopSession:
         return self.profile_info()
 
     def preferences(self):
-        values = {"language":"auto", "spoken":False, "microphone":None,"voice":"Dora"}
+        values = {"language":"auto", "spoken":self.active_profile=="owner", "microphone":None,"voice":"Dora"}
         for key,value in self.mind.db.execute("SELECT key,value FROM desktop_preferences"):
             if key in values:
                 try:
@@ -130,16 +130,37 @@ class DesktopSession:
         if getattr(self.speech,"model",None) is None:
             progress("Preparing local speech model...")
             self.speech.load(download=False)
-        progress("Listening for 8 seconds...")
-        audio = self.speech.record(8)
+        audio = self.speech.record(8, progress=progress)
         progress("Transcribing locally...")
         transcript = self.speech.transcribe(audio,prefs["language"])
+        # If auto-detection misidentifies short speech, retry the same in-memory
+        # audio once in the last conversational language. Never silently send it.
+        if prefs["language"]=="auto" and (not transcript.text or transcript.language not in ("en","es")):
+            progress("Language uncertain — retrying local recognition...")
+            retry = self.speech.transcribe(audio,self.mind.language)
+            if retry.text and retry.language in ("en","es"):
+                from mia_voice import Transcript
+                transcript=Transcript(retry.text,retry.language,0.0,retry.uncertain)
         if not transcript.text or transcript.language not in ("en","es"):
-            raise ValueError("No supported speech recognized. Try again.")
+            raise ValueError("No supported speech recognized. Try again or select English/Spanish in Settings.")
         suggestion = self.corrections.suggest(transcript.text)
+        repaired=False
+        repair=getattr(self.model,"repair_transcript",None)
+        if callable(repair) and (transcript.uncertain or transcript.language_probability<0.75):
+            progress("Checking possible transcription errors locally...")
+            context={"recent_user_statements":[t["user"][:300] for t in self.mind.session_turns[-3:]],
+                     "relevant_saved_terms":[r["text"][:200] for r in self.mind.retrieve(suggestion,limit=3)]}
+            try:
+                candidate=repair(suggestion,transcript.language,transcript.uncertain,context)
+                if isinstance(candidate,str) and candidate.strip() and not candidate.lstrip().startswith("/") and len(candidate)<=4000:
+                    repaired=candidate.strip()!=suggestion
+                    suggestion=candidate.strip()
+            except Exception:
+                pass  # The original and deterministic suggestion remain reviewable.
         self.pending = (transcript,suggestion)
         return {"original":transcript.text,"suggestion":suggestion,"uncertain":list(transcript.uncertain),
-                "language":transcript.language,"language_probability":transcript.language_probability}
+                "language":transcript.language,"language_probability":transcript.language_probability,
+                "model_suggested":repaired}
 
     def discard(self):
         self.pending = None
@@ -154,7 +175,8 @@ class DesktopSession:
         accepted = select_transcript(transcript.text,suggestion,text)
         if accepted is None:
             raise ValueError("Invalid spoken message; commands must be typed.")
-        return self.respond(accepted,progress,transcript.language)
+        language=conversational_language(accepted,transcript.language)
+        return self.respond(accepted,progress,language)
 
     def respond(self, text, progress, voice_language=None):
         text = text.strip()
@@ -179,7 +201,7 @@ class DesktopSession:
         else:
             reply = self.mind.respond(text)
         return {"text":reply,"speak":self.preferences()["spoken"] and not text.startswith("/"),
-                "language":voice_language or self.mind.language,
+                "language":self.mind.language,
                 "model_status":self.mind.awareness.model_status,"wardrobe":wardrobe}
 
     def say(self, reply):

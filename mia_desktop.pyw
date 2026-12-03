@@ -232,7 +232,7 @@ class App:
         actions=tk.Frame(self.composer_body,bg=PANEL)
         actions.pack(fill="x",pady=(5,0))
         ttk.Label(actions,text="MIA Local",background=PANEL,foreground=MUTED,font=("Segoe UI",10,"bold")).pack(side="left",padx=4)
-        self.replay_button=ttk.Button(actions,text="Replay",command=self.replay_voice)
+        self.replay_button=ttk.Button(actions,text="Speak aloud",command=self.replay_voice)
         self.replay_button.pack(side="left",padx=(4,0))
         self.send_button=ttk.Button(actions,text="Send ↑",style="Send.TButton",command=self.send)
         self.send_button.pack(side="right")
@@ -248,8 +248,8 @@ class App:
         self.language_box=ttk.Combobox(self.options,textvariable=self.language,values=("auto","en","es"),state="readonly",width=6)
         self.language_box.pack(side="left",padx=(0,8))
         self.language_box.bind("<<ComboboxSelected>>",lambda _:self.save_settings())
-        self.spoken_box=ttk.Checkbutton(self.options,text="Spoken replies",variable=self.spoken,command=self.save_settings)
-        self.spoken_box.pack(side="left",padx=(0,8))
+        self.spoken_box=ttk.Checkbutton(actions,text="Auto speak",variable=self.spoken,command=self.save_settings)
+        self.spoken_box.pack(side="left",padx=(6,0))
         self.mic_box=ttk.Combobox(self.options,textvariable=self.mic,values=("System default",),state="readonly",width=18)
         self.mic_box.pack(side="left",fill="x",expand=True)
         self.mic_box.bind("<<ComboboxSelected>>",lambda _:self.select_mic())
@@ -639,8 +639,10 @@ class App:
                         details+=" | Possibly misheard: "+", ".join(value["uncertain"])
                     if value["language_probability"]<0.75:
                         details+=" | Language uncertain"
+                    if value.get("model_suggested"):
+                        details+=" | Suggested correction — review before sending"
                     self.review.set(details)
-                    self.status.set("Edit or tap Send to confirm; Discard to cancel.")
+                    self.status.set("Review or edit, then Send. Discard to cancel.")
                     self.entry.focus_set()
                 elif kind=="idle":
                     self.portrait.stop()

@@ -21,7 +21,10 @@ class Speech:
         if download:
             raise AssertionError("No download allowed")
         self.model=object()
-    def record(self,seconds):
+    def record(self,seconds,progress=None):
+        if progress:
+            for remaining in range(seconds,0,-1):
+                progress(f'Listening — speak now · {remaining}s')
         self.records+=1
         return None
     def transcribe(self,audio,language):
@@ -77,7 +80,9 @@ class DesktopSessionTests(unittest.TestCase):
     def test_no_recording_or_download_at_launch(self):
         self.assertEqual(self.speech.records,0)
         self.assertIsNone(self.speech.model)
-        self.assertFalse(self.session.preferences()["spoken"])
+        self.assertTrue(self.session.preferences()["spoken"])
+        self.session.configure("auto",False,None)
+        self.assertFalse(self.session.respond("Hello",self.progress.append)["speak"])
 
     def test_completed_outfit_persists_in_each_profile(self):
         self.assertEqual(self.session.outfit(), "gym")
@@ -115,6 +120,7 @@ class DesktopSessionTests(unittest.TestCase):
         self.assertEqual(reply["language"],"es")
         self.assertTrue(reply["speak"])
         self.assertIn("MIA is thinking...",self.progress)
+        self.assertEqual([p for p in self.progress if p.startswith("Listening")], [f"Listening — speak now · {i}s" for i in range(8,0,-1)])
 
     def test_bilingual_natural_memory_edits_and_recall_after_restart(self):
         def respond(text):

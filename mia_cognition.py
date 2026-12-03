@@ -87,6 +87,37 @@ def grouped_subtraction(message):
     return ("es" if spanish else "en", groups, per_group, removed, remaining)
 
 
+
+def requested_language(text):
+    n=normalize(text).strip("¿?¡!., ")
+    n=re.sub(r"^mia(?:\s*[,!:]\s*|\s+)","",n)
+    en=re.fullmatch(r"(?:please[ ,]+)?(?:(?:can|could|would) you )?(?:(?:speak|talk|respond|reply|chat|communicate)(?: (?:to|with) me)? (?:in )?|with me in |switch to |in )(english|spanish)(?:[ ,]+please)?",n)
+    if en:
+        return "es" if en[1]=="spanish" else "en"
+    es=re.fullmatch(r"(?:por favor[ ,]+)?(?:habla(?:me| conmigo)?|hablemos|responde(?:me)?|contesta(?:me)?|cambia|en)(?: en| a)? (espanol|ingles)(?:[ ,]+por favor)?",n)
+    if es:
+        return "es" if es[1]=="espanol" else "en"
+    return None
+
+def conversational_language(text, fallback="en"):
+    """Conservative language hint, not a general-purpose language classifier."""
+    requested=requested_language(text)
+    if requested:
+        return requested
+    n=normalize(text)
+    words=set(re.findall(r"\w+",n))
+    es=set("hola buenos buenas gracias dime puedes quiero necesito donde quien cual cuales como estas somos estoy para contigo conmigo eres tienes hablas entiendo espanol castellano explicar explica porque nosotros ustedes vamos hablar puedo ayudame".split())
+    en=set("hello thanks please what which where who why would could should can tell explain help think want need understand english speak are about with your my you the and".split())
+    a,b=len(words&es),len(words&en)
+    if any(c in text for c in "¿¡") or a>=2 and a>b:
+        return "es"
+    if b>=2 and b>a:
+        return "en"
+    if a>b and a>=1 and b==0:
+        return "es"
+    return fallback
+
+
 class CognitiveMind(Mind):
     def __init__(self, path, model=None):
         super().__init__(path, model)
@@ -303,6 +334,15 @@ class CognitiveMind(Mind):
                 return self.say("Okay, I didn't save anything.", "De acuerdo, no guardé nada.")
             if not natural.startswith("/") and n not in ("new chat", "start a new chat", "nueva conversacion"):
                 return self._save_explicit_memory(message)
+        if not natural.startswith("/"):
+            requested = requested_language(natural)
+            if requested:
+                self._language(requested)
+                return self._record("language","ok","Explicit conversational language request.",
+                    self.say("Of course. Let's speak English.","Claro. Hablemos en español."))
+            detected=conversational_language(natural,self.language)
+            if detected!=self.language:
+                self._language(detected)
         # Punctuation after "this" is optional; preserve the original text.
         match = re.fullmatch(
             r"(?:please\s+)?(memorize this|remember this|save this to memory|never forget this|memoriza esto|recuerda esto|guarda esto en tu memoria|no olvides esto)(?:[\s,:.!-]+([\s\S]*))?",
