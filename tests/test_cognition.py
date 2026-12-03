@@ -99,14 +99,14 @@ class CognitionTests(unittest.TestCase):
         from unittest.mock import patch
         local = timezone(timedelta(hours=-5), "EST")
         with patch("mia_cognition.datetime") as clock:
-            clock.now.return_value = datetime(2026, 12, 3, 9, 34, tzinfo=local)
+            clock.now.return_value.astimezone.return_value = datetime(2026, 12, 3, 9, 34, tzinfo=local)
             for question in ("What time is it?", "MIA, check your internal clock",
                              "Can you check the date and time?"):
                 self.assertIn("9:34 AM", self.mind.respond(question))
             self.assertIn("2026-12-03", self.mind.respond("What's today's date?"))
             self.assertIn("2026-12-03", self.mind.respond("¿Qué día es hoy?"))
             self.assertIn("9:34 AM", self.mind.respond("¿Qué hora es?"))
-            clock.now.return_value = datetime(2026, 12, 4, 10, 1, tzinfo=local)
+            clock.now.return_value.astimezone.return_value = datetime(2026, 12, 4, 10, 1, tzinfo=local)
             self.assertIn("2026-12-04", self.mind.respond("Check the date and time"))
             self.assertIn("10:01 AM", self.mind.respond("What time is it?"))
         self.assertEqual(self.mind.state()["memory_count"], 0)
