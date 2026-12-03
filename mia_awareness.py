@@ -41,7 +41,31 @@ def host_identity():
         product=field("product_name")
         if product:
             source="Linux DMI firmware"
-    return describe_host(system,manufacturer,product,source,platform.machine(),os.cpu_count())
+    host=describe_host(system,manufacturer,product,source,platform.machine(),os.cpu_count())
+    host["os_release"]=platform.release()
+    host["processor"]=None
+    if system=="Windows":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+                host["processor"]=str(winreg.QueryValueEx(key,"ProcessorNameString")[0]).strip()[:120]
+        except (OSError,ImportError):
+            pass
+    elif system=="Linux":
+        try:
+            with Path("/etc/os-release").open(encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("PRETTY_NAME="):
+                        host["os_release"]=line.partition("=")[2].strip().strip('"')[:120]
+                        break
+            with Path("/proc/cpuinfo").open(encoding="utf-8",errors="replace") as f:
+                for line in f:
+                    if line.startswith("model name"):
+                        host["processor"]=line.partition(":")[2].strip()[:120]
+                        break
+        except OSError:
+            pass
+    return host
 
 
 def describe_host(system,manufacturer,product,source,machine,cores):
