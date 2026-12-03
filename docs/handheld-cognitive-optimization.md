@@ -19,6 +19,29 @@ Optional full-4 and full-8 profiles isolate the thread comparison at the current
 
 Compare errors, correctness, manually reviewed responses, output truncation, prompt processing and decode throughput before selecting a faster configuration. The 4096-token option can truncate evidence from a long prompt; validate retrieval and memory separately before using it in production. Thread tuning can be irrelevant on a GPU. Keep the current 8192-token/default-thread configuration until tested. Do not force GPU offload or change drivers. Test actual GPU backend compatibility separately.
 
+## Two primary regression targets
+
+| Tier | ROG Xbox Ally (Z2 A) | Steam Deck LCD/OLED |
+|---|---|---|
+| Shared cognitive | Windows Python 3.12 CI | Linux Python 3.12 CI (Ubuntu proxy, not SteamOS) |
+| Inference A/B | Same fixed synthetic questions and exact model digest | Same questions and digest |
+| Constrained CI | Four CPU quota / 10 GiB container, no GPU | Same shared proxy, not a hardware emulation |
+| Physical gate | Windows audio, touch, controller, external keyboard, dock, update and rollback | SteamOS compatibility, Linux audio, controller and desktop/game mode, dock, updates and rollback |
+| Performance gate | Measured on actual Ally at recorded power | Measured on actual Deck at recorded power |
+
+The compact system prompt removes redundant prose while keeping the full prior prompt selectable for benchmark comparison. Context packing uses exact serialized item sizes; retrieval keeps ranking and tie order. These changes reduce avoidable processing, but the speedup is not established by source size alone. Test compact versus full at identical context/thread settings before promoting a stable build.
+
+Run the A/B tests on each physical system with the local model already installed:
+
+```shell
+python evaluate_handheld.py --target ally-z2a --profile baseline --prompt full --power-mode 15W --output ally-full.json
+python evaluate_handheld.py --target ally-z2a --profile baseline --prompt compact --power-mode 15W --output ally-compact.json
+python3 evaluate_handheld.py --target steam-deck --profile baseline --prompt full --power-mode 15W --output deck-full.json
+python3 evaluate_handheld.py --target steam-deck --profile baseline --prompt compact --power-mode 15W --output deck-compact.json
+```
+
+The target flag is a report label, not automatic device identification. Keep reports separate. Inspect quality failures, model load time, prompt tokens, decode rate, length limits, and subsequent-turn medians. Ubuntu CI cannot certify SteamOS-specific functionality. Linux playback and controller support are not yet complete; do not advertise full Steam Deck parity until those gates pass.
+
 ## Quality and hardware gates
 
 1. Retain the existing live language, memory, speech, desktop, update and rollback gates. Expand to a versioned MCB-100 with held-out prompts and separate model-only versus integrated results.
