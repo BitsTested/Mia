@@ -97,6 +97,22 @@ class LanguageIntegrationTests(unittest.TestCase):
         self.assertEqual(summary["decode_tokens_per_second_median"],10)
         self.assertEqual(summary["length_limited"],1)
 
+    def test_explicit_brief_answer_uses_smaller_budget_and_reports_calls(self):
+        from mia_mind import reply_token_budget
+        self.assertEqual(reply_token_budget("What is a neutron? One sentence."),96)
+        self.assertEqual(reply_token_budget("¿Qué es un neutrón? Una frase."),96)
+        self.assertEqual(reply_token_budget("Explain in detail, one sentence."),512)
+        adapter=LocalModel(DEFAULT_MODEL)
+        with patch("mia_mind.build_opener") as factory:
+            response=factory.return_value.open.return_value.__enter__.return_value
+            response.read.return_value=json.dumps({"message":{"content":"A neutral subatomic particle."}}).encode()
+            self.assertEqual(adapter.answer_calls,0)
+            adapter.answer("What is a neutron? One sentence.",{"language":"en"})
+            self.assertEqual(adapter.answer_calls,1)
+            self.assertEqual(adapter.last_metrics["reply_token_budget"],96)
+            payload=json.loads(factory.return_value.open.call_args.args[0].data)
+            self.assertEqual(json.loads(payload["messages"][1]["content"])["context"]["language"],"en")
+
     def test_handheld_reply_budget_preserves_detailed_requests(self):
         from mia_mind import reply_token_budget
         for message in ("How are you?","Epa pana, cómo estás?","That jawn is cool."):
