@@ -12,7 +12,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog, filedialog
 from mia_desktop_session import DesktopSession
 from mia_cognition import normalize
-from mia_character import OUTFITS
+from mia_character import OUTFITS, frame_source
 from mia_sprite import WalkingSprite, SpeakingPortrait
 from mia_neural_voice import ready as voice_ready
 from mia_maintenance import create_shortcuts
@@ -48,6 +48,10 @@ class Worker:
                     break
                 try:
                     progress=lambda text:self.events.put(("status",text))
+                    if job in ("respond","confirm") and len(args)==2:
+                        text,render_state=args
+                        session.mind.awareness.observe_render_state(render_state)
+                        args=(text,)
                     if job=="listen":
                         self.events.put(("review",session.listen(progress,self.record_stop)))
                     elif job in ("respond","confirm","replay","audition"):
@@ -607,7 +611,17 @@ class App:
         self.current_job=job
         if job in ("respond","confirm"):
             self.avatar.start()
-        self.worker.submit(job,*args)
+            self.worker.submit(job,*args,self.avatar_snapshot())
+        else:
+            self.worker.submit(job,*args)
+
+    def avatar_snapshot(self):
+        # Read current renderer metadata, not screenshot pixels. No frame streaming.
+        if not self.avatar.available or self.avatar.image is None:
+            return None
+        outfit,clip,index=self.avatar.state()
+        source,_=frame_source(outfit,clip,index,self.avatar.art.gba_available)
+        return {"outfit":outfit,"clip":clip,"frame":index,"artwork":source}
 
     def send(self):
         if self.busy or self.closing or not self.profile_selected:
