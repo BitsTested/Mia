@@ -379,7 +379,10 @@ def props(draw, clip, i, body, limb, pose, outfit):
         x, y = min(left[0], right[0]), min(left[1], right[1])
         w = max(12, abs(right[0] - left[0]))
         color, shadow, highlight, _ = TOPS[outfit] if clip != "put_on_lower" else BOTTOMS[outfit]
-        if (clip in ("remove_outer", "shirt") and i < 4) or (clip == "put_on_lower" and i < 3):
+        # A one-piece garment is handled in the upper-garment stage; do not
+        # display a separate pair of trousers for a dress or robe.
+        one_piece = TOPS[outfit][3] in ("dress", "robe")
+        if (clip in ("remove_outer", "shirt") and i < 4) or (clip == "put_on_lower" and i < 3 and not one_piece):
             if clip == "put_on_lower":
                 draw.polygon(((x,y),(x+w,y),(x+w-1,y+27),(x+w//2+2,y+26),
                               (x+w//2,y+10),(x+w//2-2,y+26),(x-1,y+25)), fill=color, outline=INK)
@@ -387,20 +390,51 @@ def props(draw, clip, i, body, limb, pose, outfit):
                 # Recognizable held garment with sleeves, neckline and hem.
                 # All intermediate character layers remain covered.
                 mid = x + w // 2
+                hem = 27 if one_piece else 17
                 draw.polygon(((x-5,y+3),(x+3,y),(mid-4,y),(mid,y+4),
                               (mid+4,y),(x+w-3,y),(x+w+5,y+3),
-                              (x+w+2,y+9),(x+w-2,y+7),(x+w-1,y+17),
-                              (x+1,y+17),(x+2,y+7),(x-2,y+9)),
+                              (x+w+2,y+9),(x+w-2,y+7),(x+w-1,y+hem),
+                              (x+1,y+hem),(x+2,y+7),(x-2,y+9)),
                              fill=color, outline=INK)
             draw.line((x+3,y+5,x+w-4,y+4), fill=highlight)
             draw.line((x+2,y+13,x+w-2,y+14), fill=shadow)
+            for hx, hy in (left, right):
+                draw.ellipse((hx-2,hy-2,hx+2,hy+2), fill=SKIN, outline=SKIN_SHADE)
+
+
+def wardrobe_layers(outfit, clip, i):
+    """Keep covered layers continuous across the entire wardrobe transaction."""
+    top, bottom = TOPS[outfit], BOTTOMS[outfit]
+    one_piece = top[3] in ("dress", "robe")
+    if clip == "remove_outer":
+        if i >= 2:
+            top = BASE
+            if one_piece:
+                bottom = BASE
+    elif clip == "remove_lower":
+        top = BASE
+        if one_piece or i >= 2:
+            bottom = BASE
+    elif clip == "put_on_lower":
+        top = BASE
+        if one_piece or i < 3:
+            bottom = BASE
+    elif clip == "shirt":
+        if i < 4:
+            top = BASE
+            if one_piece:
+                bottom = BASE
+    elif clip == "shower_controls":
+        top = bottom = BASE
+    elif clip == "dry":
+        top = bottom = TOWEL
+    return top, bottom
 
 
 def frame_for(heads, outfit, clip, i):
     image = Image.new("RGBA", (WIDTH, HEIGHT))
     draw = ImageDraw.Draw(image)
     pose = action(clip, i)
-    top, bottom = TOPS[outfit], BOTTOMS[outfit]
     if clip == "private":
         shower(image, draw, heads, i)
         return image
@@ -409,16 +443,7 @@ def frame_for(heads, outfit, clip, i):
     else:
         draw.ellipse((24, 161, 87, 170), fill="#292331")
         draw.ellipse((35, 162, 76, 167), fill="#3d3448")
-    if (clip == "remove_outer" and i >= 2) or clip in ("remove_lower", "put_on_lower", "shirt", "shower_controls"):
-        top = BASE
-    if (clip == "remove_lower" and i >= 2) or (clip == "put_on_lower" and i < 3):
-        bottom = BASE
-    if clip == "shower_controls":
-        bottom = BASE
-    if clip == "shirt" and i >= 4:
-        top = TOPS[outfit]
-    if clip == "dry":
-        top = bottom = TOWEL
+    top, bottom = wardrobe_layers(outfit, clip, i)
     if clip in ("cycling", "stationary_cycling"):
         # Draw wheels and frame behind the body. Hands and feet stay in front.
         props(draw, clip, i, None, None, pose, outfit)
