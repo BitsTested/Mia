@@ -454,6 +454,68 @@ class CognitiveMind(Mind):
         natural = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message, count=1, flags=re.I)
         natural = natural.lstrip("¿¡")
         n = normalize(natural).strip("¿?¡!., ")
+        # Explicit local location declaration; never infer geography from IP,
+        # timezone, a profile name, or model weights. Preserve original spelling.
+        location_set=re.fullmatch(r"(?:/location\s+|(?:please )?(?:remember|record|set) (?:that )?(?:your|our|the device's) (?:current )?location (?:is |to )|(?:recuerda|registra) (?:que )?(?:tu|nuestra) ubicaci[oó]n (?:es |en ))(.+?)\s*[.!]?",natural,re.I)
+        if location_set and n!="/location clear" and not natural.endswith("?"):
+            self.awaiting_memory=False
+            self._language(conversational_language(natural,self.language))
+            city=location_set[1].strip()
+            try:
+                self.awareness.set_location(city)
+            except ValueError:
+                return self.say("Enter a city and optionally a region, not an address or coordinates.",
+                                "Indica una ciudad y, opcionalmente, una región; no una dirección ni coordenadas.")
+            return self._record("location_setting","ok","Operator explicitly reported a city.",
+                self.say("Saved your reported device location: ","Guardé la ubicación indicada del dispositivo: ")+city+
+                self.say(". I cannot verify it with live GPS.",". No puedo verificarla con GPS en vivo."))
+        if n in ("/location clear","forget your location","forget our location","olvida tu ubicacion"):
+            self.awareness.clear_location()
+            return self._record("location_setting","ok","Explicitly cleared private location.",
+                self.say("Cleared the saved device location.","Borré la ubicación guardada del dispositivo."))
+        # Recognize bounded first-person device questions; no model or network.
+        host_question=bool(re.match(r"^(?:do you know |can you tell me |tell me |please tell me )?(?:what|which|where|how much|are you|is your|que|cual|donde|cuanta|cuanto|sabes|dime)",n))
+        battery=bool(re.search(r"\b(?:battery|bateria|charge level|nivel de carga|plugged in|charging|cargando|enchufad[oa])\b",n))
+        hardware=bool(re.search(r"\b(?:device|hardware|computer|pc|handheld|operating system|os|ram|memory capacity|processor|cpu|dispositivo|equipo|ordenador|computadora|sistema operativo|memoria ram|procesador|consola)\b",n))
+        geographic=bool(re.search(r"\b(?:where (?:you|are you|do you)|physically|physical location|your location|current location|ubicacion|donde (?:estas|te encuentras|funcionas))\b",n))
+        host_ref=bool(re.search(r"\b(?:you|your|this|my|the device|tu|tus|este|esta|estas|funcionas|tienes|te encuentras)\b",n))
+        complex_query=bool(re.search(r"\b(?:translate|traduce|compare|compara|recommend|recomienda|buy|comprar|invent|imagine|hypothetical|fictional|should|upgrade|install|instala|repair|repara|calculate|calcula|replace|reemplaza|how to|como se)\b",n))
+        if n=="/device" or (host_question and host_ref and (battery or hardware or geographic) and not complex_query):
+            self.awaiting_memory=False
+            self._language(conversational_language(natural,self.language))
+            device=self.awareness.live_device()
+            loc=self.awareness.location()
+            replies=[]
+            if n=="/device" or hardware:
+                if device:
+                    name=device.get("device") or self.say("an unidentified device","un dispositivo sin modelo identificado")
+                    replies.append(self.say("I run on ","Funciono en ")+name+
+                                   " ("+device["operating_system"]+", "+device["architecture"]+").")
+                    if device.get("logical_cpus") is not None:
+                        replies.append(self.say("Logical CPU threads: ","Hilos lógicos de CPU: ")+str(device["logical_cpus"])+".")
+                    if device.get("ram_bytes") is not None:
+                        replies.append(self.say("OS-visible RAM: ","RAM visible para el sistema: ")+f'{device["ram_bytes"]/2**30:.1f} GiB.')
+                    if device.get("available_ram_bytes") is not None:
+                        replies.append(self.say("Available RAM: ","RAM disponible: ")+f'{device["available_ram_bytes"]/2**30:.1f} GiB.')
+                else:
+                    replies.append(self.say("Host hardware information is unavailable in this interface.","No hay datos del equipo en esta interfaz."))
+            if n=="/device" or battery:
+                pct=device.get("battery_percent") if device else None
+                replies.append(self.say("Battery: ","Batería: ")+str(pct)+"%." if pct is not None else
+                               self.say("Battery percentage unavailable.","Porcentaje de batería no disponible."))
+                power=device.get("external_power") if device else None
+                if power is not None:
+                    replies.append(self.say("External power connected.","Alimentación externa conectada.") if power else
+                                   self.say("External power disconnected.","Alimentación externa desconectada."))
+            if n=="/device" or geographic:
+                if loc:
+                    replies.append(self.say("Last operator-reported location: ","Última ubicación indicada por el usuario: ")+
+                                   loc["city"]+" ("+loc["reported_at"]+"). "+
+                                   self.say("I cannot verify your current location with GPS.","No puedo verificar la ubicación actual por GPS."))
+                else:
+                    replies.append(self.say("I do not have a verified city or live GPS location. You can set one with /location City, Region.",
+                                            "No tengo una ciudad confirmada ni GPS en vivo. Puedes indicar una con /location Ciudad, Región."))
+            return self._record("host_awareness","verified_rule","Read local device data and separately labeled operator location."," ".join(replies))
         # Direct questions about this interface use actual runtime metadata,
         # not model guesses. Never intercept requests to store or edit memory.
         visual=self.awareness.visual_interface
