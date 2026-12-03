@@ -106,7 +106,7 @@ def controller_actions(buttons, previous, lx=0, ly=0):
     return mask, actions
 
 
-def keyboard_position(anchor, size, screen, avoid=None):
+def keyboard_position(anchor, size, screen, avoid=None, entry_bounds=None):
     """Choose a floating position minimizing overlap with the visible avatar.
 
     All rectangles use screen coordinates. On cramped screens, some overlap
@@ -121,13 +121,23 @@ def keyboard_position(anchor, size, screen, avoid=None):
     if avoid is None:
         return preferred
     left, top, right, bottom = avoid
-    positions = [preferred, clamp(left-w-8,ay-h-8), clamp(right+8,ay-h-8),
-                 clamp(ax,top-h-8), clamp(ax,bottom+8), clamp(0,ay-h-8),
-                 clamp(sw-w,ay-h-8)]
-    def score(point):
+    # Cross horizontal and vertical candidates so a free corner isn't missed.
+    xs=[ax,left-w-8,right+8,0,sw-w]
+    ys=[ay-h-8,top-h-8,bottom+8,0,sh-h]
+    if entry_bounds:
+        ex,ey,er,eb=entry_bounds
+        xs.extend((ex-w-8,er+8))
+        ys.extend((ey-h-8,eb+8))
+    positions=[clamp(x,y) for x in xs for y in ys]
+    def overlap(point,rect):
+        if rect is None:
+            return 0
         x,y=point
-        overlap=max(0,min(x+w,right)-max(x,left))*max(0,min(y+h,bottom)-max(y,top))
-        return overlap, abs(x-preferred[0])+abs(y-preferred[1])
+        l,t,r,b=rect
+        return max(0,min(x+w,r)-max(x,l))*max(0,min(y+h,b)-max(y,t))
+    def score(point):
+        # Preserve the avatar first, then the user's visible input field.
+        return overlap(point,avoid), overlap(point,entry_bounds), abs(point[0]-preferred[0])+abs(point[1]-preferred[1])
     return min(positions,key=score)
 
 
@@ -176,6 +186,12 @@ class TouchKeyboard:
         style.map("SelectedTouchKey.TButton", foreground=[("!disabled","#1767b0")])
         panel=ttk.Frame(win,padding=6)
         panel.pack(fill="both",expand=True)
+        # A touch-friendly drag strip works even when the native title bar is
+        # awkward to reach on a handheld display.
+        handle=ttk.Label(panel,text="Drag to move keyboard",anchor="center",cursor="fleur")
+        handle.pack(fill="x",pady=(0,3))
+        handle.bind("<ButtonPress-1>",self.move_start)
+        handle.bind("<B1-Motion>",self.move_window)
         self.shift=False
         self.letters=[]
         self.rows=[]
@@ -221,15 +237,31 @@ class TouchKeyboard:
         ttk.Label(panel,text="Swipe letters • D-pad/stick + A • B erase • X space • Y hide").pack(pady=(3,0))
         self.highlight()
         win.update_idletasks()
-        x,y=keyboard_position((self.entry.winfo_rootx(),self.entry.winfo_rooty()),
+        ex,ey=self.entry.winfo_rootx(),self.entry.winfo_rooty()
+        x,y=keyboard_position((ex,ey),
                               (win.winfo_reqwidth(),win.winfo_reqheight()),
                               (win.winfo_screenwidth(),win.winfo_screenheight()),
-                              self.avoid() if self.avoid else None)
+                              self.avoid() if self.avoid else None,
+                              (ex,ey,ex+self.entry.winfo_width(),ey+self.entry.winfo_height()))
         win.geometry(f"+{x}+{y}")
         win.deiconify()
         win.lift()
         if self.controller:
             self.poll_controller()
+
+    def move_start(self,event):
+        if self.window is not None:
+            self.move_origin=(event.x_root,event.y_root,self.window.winfo_x(),self.window.winfo_y())
+        return "break"
+
+    def move_window(self,event):
+        if self.window is not None and hasattr(self,"move_origin"):
+            px,py,x,y=self.move_origin
+            win=self.window
+            x=max(0,min(x+event.x_root-px,win.winfo_screenwidth()-win.winfo_width()))
+            y=max(0,min(y+event.y_root-py,win.winfo_screenheight()-win.winfo_height()))
+            win.geometry(f"+{x}+{y}")
+        return "break"
 
     def pointer_down(self,event):
         if self.can_edit():
