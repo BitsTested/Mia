@@ -152,8 +152,17 @@ def action(clip, i):
         return Pose(x=-12, tilt=i, face="right",
                     arms=(((33, 80), (39, 95)), ((78, 73), (87 + i * 2, 81 - i * 4))))
     if clip == "dry":
-        return replace(idle, tilt=sway * 3, arms=(((29, 64), (51 - i * 2, 48 + i * 7)),
-                                                ((79, 65), (58 + i * 2, 47 + i * 8))))
+        # Planted stance; wrists define the two ends of the folded towel.
+        # Shoulder, collarbone, neck, other shoulder, forearm, settle.
+        drying = (
+            Pose(tilt=-2, arms=(((31, 71), (45, 59)), ((79, 84), (66, 88)))),
+            Pose(tilt=-1, arms=(((32, 76), (49, 71)), ((78, 77), (60, 70)))),
+            Pose(tilt=0, arms=(((33, 58), (47, 42)), ((78, 60), (63, 47)))),
+            Pose(tilt=2, arms=(((33, 77), (50, 70)), ((78, 71), (66, 57)))),
+            Pose(tilt=1, arms=(((32, 83), (49, 91)), ((78, 76), (61, 83)))),
+            Pose(tilt=0, arms=(((32, 80), (42, 88)), ((79, 80), (69, 88)))),
+        )
+        return drying[i]
     return idle
 
 
@@ -341,12 +350,36 @@ def props(draw, clip, i, body, limb, pose, outfit):
             draw.line(((x-28,y+17),(x+39,y+17),(x+29,y-66)), fill="#8a7bc8", width=4)
             draw.line(((x+25,y-68),(x+43,y-68)), fill=INK, width=4)
         draw.line(((x-16,y-27),(x+4,y-27)), fill=INK, width=4)
-    elif clip in ("remove_outer", "put_on_lower", "shirt", "dry"):
+    elif clip == "dry":
+        # Follow the actual grip axis rather than an axis-aligned rectangle.
+        left, right = [limb(arm[1]) for arm in pose.arms]
+        color, shadow, highlight, _ = TOWEL
+        dx, dy = right[0]-left[0], right[1]-left[1]
+        length = math.hypot(dx, dy) or 1
+        ux, uy = dx/length, dy/length
+        nx, ny = -uy, ux
+        depth = (12, 13, 10, 12, 15, 13)[i]
+        def cloth(t, offset):
+            return (round(left[0] + ux*t + nx*offset),
+                    round(left[1] + uy*t + ny*offset))
+        outline = [cloth(-4,-4), cloth(length*.5,-5), cloth(length+4,-4),
+                   cloth(length+3,depth-2), cloth(length*.55,depth+2), cloth(-3,depth)]
+        draw.polygon(outline, fill=color, outline=INK)
+        draw.line((cloth(-1,-1), cloth(length*.5,-2), cloth(length+1,-1)),
+                  fill=highlight, width=2)
+        draw.line((cloth(0,depth-3), cloth(length*.55,depth-1), cloth(length,depth-4)),
+                  fill=shadow, width=2)
+        draw.line((cloth(length*.33,2), cloth(length*.46,depth-3)), fill=shadow)
+        # Put fingertips back over the fabric; hands remain attached to wrists.
+        for x, y in (left, right):
+            draw.ellipse((x-2,y-2,x+2,y+2), fill=SKIN, outline=SKIN_SHADE)
+            draw.point((x-1,y-1), fill=SKIN_LIGHT)
+    elif clip in ("remove_outer", "put_on_lower", "shirt"):
         left, right = [limb(arm[1]) for arm in pose.arms]
         x, y = min(left[0], right[0]), min(left[1], right[1])
         w = max(12, abs(right[0] - left[0]))
-        color, shadow, highlight, _ = TOWEL if clip == "dry" else TOPS[outfit] if clip != "put_on_lower" else BOTTOMS[outfit]
-        if clip == "dry" or (clip in ("remove_outer", "shirt") and i < 4) or (clip == "put_on_lower" and i < 3):
+        color, shadow, highlight, _ = TOPS[outfit] if clip != "put_on_lower" else BOTTOMS[outfit]
+        if (clip in ("remove_outer", "shirt") and i < 4) or (clip == "put_on_lower" and i < 3):
             if clip == "put_on_lower":
                 draw.polygon(((x,y),(x+w,y),(x+w-1,y+27),(x+w//2+2,y+26),
                               (x+w//2,y+10),(x+w//2-2,y+26),(x-1,y+25)), fill=color, outline=INK)
@@ -359,8 +392,6 @@ def props(draw, clip, i, body, limb, pose, outfit):
                               (x+w+2,y+9),(x+w-2,y+7),(x+w-1,y+17),
                               (x+1,y+17),(x+2,y+7),(x-2,y+9)),
                              fill=color, outline=INK)
-            else:
-                draw.polygon(((x-4,y+3),(x,y),(x+w,y),(x+w+4,y+3),(x+w,y+17),(x,y+18)), fill=color, outline=INK)
             draw.line((x+3,y+5,x+w-4,y+4), fill=highlight)
             draw.line((x+2,y+13,x+w-2,y+14), fill=shadow)
 
