@@ -6,10 +6,20 @@ This branch separates the intentionally small GBA avatar from the detailed full-
 
 - Create original, clothed fictional MIA artwork at 448 x 704 RGBA PNG per frame (4x the legacy logical cell). Use one canonical head, body, proportions and baseline across outfits. Keep the full figure and props inside the transparent frame.
 - Place a complete clip in `assets/sprites/detail/<outfit>/<clip>/00.png` and subsequent zero-padded numbered frames. Outfit IDs and counts come from mia_character.py; idle and each talk mouth clip need four frames, walks six, exercises eight. Every frame must be genuinely authored at the new resolution; upscaling a legacy sprite is not a replacement.
-- A missing, wrong-size or undecodable frame rejects that whole candidate clip at initialization/first use. The small avatar still uses the existing atlas. A detailed frame never changes the outfit ID. Covered dressing and private shower retain their existing dedicated art.
-- Keep automatic exercise eligibility, lip-sync, conversation locking, profiles and memory unchanged. No third-party runtime dependency is introduced.
+- A missing, wrong-size or undecodable frame rejects that whole candidate clip at initialization/first use. The small avatar still uses the existing atlas. A detailed frame never changes the outfit ID. Covered dressing may use a complete native-detail sequence; private shower retains dedicated privacy artwork.
+- Keep lip-sync, conversation locking, profiles and memory unchanged. Automatic exercise eligibility is intentionally restricted by the quality gate below. No third-party runtime dependency is introduced.
 - These optional local files are not a release distribution format. The source updater has a 1,000-file cap; use a validated separately packaged atlas or asset bundle before distributing a full wardrobe. Do not put personal photos or third-party artwork into public GitHub without appropriate permission.
 
 ## Required QA
 
 Review real native frames, not only file headers. Check silhouette, limb lengths and joint placement, stable head and feet, consistent outfits across the two views, genuine motion, frame clipping and stray pixels, mouth poses, and 1280 x 720 layout on the Ally. Run the complete regression suite and Windows Python 3.12 native desktop acceptance before merging or release. No hardware acceptance or complete replacement artwork is claimed.
+
+## Owner visual rejection — full reconciliation scope
+
+The owner's December 3 hardware photograph shows an unconvincing cycling sprite with crude equipment geometry and inconsistent body rendering. Earlier photographs in this thread also show inconsistent wardrobe and talking character quality. Treat this as a visual acceptance failure, not an atlas decoding failure.
+
+- All seven automatic exercise clips are quarantined: jogging, squats, stationary cycling, cycling, curls, triceps and lateral raises. Source assets are preserved for review. The verified gym atlas retains its directional walks; other outfits keep their own idle poses instead of automatically showing unreconciled walking artwork. If the upgraded gym atlas is unavailable, use the corresponding idle pose.
+- This quarantine does not certify the remaining idle, walking, speaking or dressing artwork. The 15 existing outfits remain selectable. Clothing changes retain covered intermediate layers and the private shower sequence.
+- Replace every rejected clip with original, consistently proportioned artwork, not geometric approximations or enlarged legacy cells. Review all four mouth shapes, directional walking, garment handling, exercise equipment contact, and every wardrobe category at native display scale. Do not re-enable automatic clips based on structural tests alone.
+- Record the exact reviewed asset hashes and owner hardware acceptance before re-enabling an activity. A rejected or missing asset must not be silently substituted with a different outfit.
+- The earlier dressing changes improve timing and the artwork builder. The generated preview is not a shipped replacement asset. Existing low-resolution idle, speaking and dressing frames are still fallbacks until replacement artwork is approved and committed.
