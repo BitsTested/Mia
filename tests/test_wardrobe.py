@@ -1,7 +1,8 @@
 import unittest
 
-from mia_character import OUTFITS, ROUTINES, shipped_outfits
-from mia_wardrobe import command, plan, select_outfit, WardrobeCycle
+from mia_character import OUTFITS, ROUTINES, CLIPS, shipped_outfits
+from mia_wardrobe import command, plan, select_outfit, WardrobeCycle, frame_deadline_ms
+from mia_sprite import WalkingSprite
 
 
 class WardrobeTests(unittest.TestCase):
@@ -59,3 +60,38 @@ class WardrobeTests(unittest.TestCase):
         self.assertEqual(select_outfit("casual", "shower", available), "casual")
         for category in ("gym", "business", "casual", "sleep", "layers"):
             self.assertGreaterEqual(sum(OUTFITS[outfit][0] == category for outfit in shipped_outfits()), 3)
+
+    def test_all_outfit_transitions_have_monotonic_frame_deadlines(self):
+        for current in OUTFITS:
+            for target in OUTFITS:
+                for shower in (False, True):
+                    with self.subTest(current=current, target=target, shower=shower):
+                        for stage in plan(current, target, shower):
+                            count = CLIPS[stage.clip]
+                            ends = [frame_deadline_ms(stage, i, count) for i in range(count)]
+                            self.assertEqual(ends[-1], stage.duration)
+                            self.assertTrue(all(b > a for a, b in zip([0] + ends, ends)))
+        stage = plan("gym", "business")[0]
+        self.assertGreater(stage.duration-frame_deadline_ms(stage, 4, 6),
+                           frame_deadline_ms(stage, 1, 6)-frame_deadline_ms(stage, 0, 6))
+
+    def test_finished_target_is_visible_before_commit(self):
+        state = WardrobeCycle(("gym", "business"))
+        avatar = WalkingSprite.__new__(WalkingSprite)
+        avatar.wardrobe = state
+        avatar.stage = None
+        from types import SimpleNamespace
+        avatar.cycle = SimpleNamespace(active=False)
+        state.begin("outfit:business")
+        self.assertFalse(state.awaiting_commit)
+        while state.advance() is not None:
+            pass
+        self.assertTrue(state.awaiting_commit)
+        self.assertEqual(state.outfit, "gym")
+        self.assertEqual(avatar.state(), ("business", "idle", 0))
+        self.assertIsNone(state.advance())
+        state.commit("business")
+        self.assertEqual(avatar.state(), ("business", "idle", 0))
+        state.begin("outfit:gym")
+        state.cancel()
+        self.assertEqual(avatar.state(), ("business", "idle", 0))
