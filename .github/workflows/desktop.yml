@@ -28,6 +28,7 @@ on:
       - 'MIA-VERSION.txt'
       - 'assets/sprites/**'
       - 'tools/build_character_art.py'
+      - 'tools/verify_wardrobe_art.py'
       - 'evaluate_desktop.py'
       - 'evaluate_animation_cells.py'
       - 'evaluate_legacy_update.py'
@@ -61,8 +62,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/mia-dressing-preview"
           cp -a tools assets mia_character.py mia_atlas_cleanup.py evaluate_animation_cells.py "$RUNNER_TEMP/mia-dressing-preview/"
           cd "$RUNNER_TEMP/mia-dressing-preview"
-          /usr/bin/python3 tools/build_character_art.py
+          /usr/bin/python3 tools/build_character_art.py --wardrobe-only
+          /usr/bin/python3 tools/verify_wardrobe_art.py "$GITHUB_WORKSPACE/assets/sprites/character"
           /usr/bin/python3 evaluate_animation_cells.py "$GITHUB_WORKSPACE/dressing-preview"
+          mkdir -p "$GITHUB_WORKSPACE/dressing-preview/candidate-atlases"
+          cp assets/sprites/character/*.png "$GITHUB_WORKSPACE/dressing-preview/candidate-atlases/"
       - name: Save rebuilt animation review sheets
         if: always()
         uses: actions/upload-artifact@v4
