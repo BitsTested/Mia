@@ -38,9 +38,11 @@ class HardwareFeedbackTests(unittest.TestCase):
         self.assertEqual(result[2*20+19],0)
     def test_real_atlas_cleanup(self):
         original=GBA_ASSET.read_bytes()
-        indices=[i for (clip,frame),i in GBA_INDEX.items() if clip in ("squats","stationary_cycling","left","right")]
+        indices=list(GBA_INDEX.values())
         clean,removed=clean_atlas(original,WIDTH,HEIGHT,indices)
         self.assertTrue(removed,"Expected actual owner-observed stray edge fragments")
+        self.assertTrue(any(i in removed for (clip,frame),i in GBA_INDEX.items() if clip=="squats"))
+        self.assertTrue(any(i in removed for (clip,frame),i in GBA_INDEX.items() if clip=="stationary_cycling"))
         print("Actual GBA edge fragment pixels removed:",removed)
         w,h,_,_,alpha,old=decode_indexed(original)
         _,_,_,_,_,new=decode_indexed(clean)

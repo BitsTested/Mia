@@ -25,6 +25,7 @@ on:
       - 'assets/sprites/**'
       - 'tools/build_character_art.py'
       - 'evaluate_desktop.py'
+      - 'evaluate_animation_cells.py'
       - 'evaluate_legacy_update.py'
       - '.github/workflows/desktop.yml'
 permissions:
@@ -38,7 +39,16 @@ jobs:
       - name: Install virtual display and Tk
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-tk xvfb xauth imagemagick
+          sudo apt-get install -y python3-tk python3-pil xvfb xauth imagemagick
+      - name: Audit every animation cell and export review sheets
+        run: /usr/bin/python3 evaluate_animation_cells.py animation-audit
+      - name: Save all animation review sheets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mia-animation-cell-audit
+          path: animation-audit/
+          if-no-files-found: error
       - name: Exercise native window
         env:
           MIA_TEST_SCREENSHOTS: screenshots

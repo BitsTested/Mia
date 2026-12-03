@@ -9,7 +9,7 @@ import subprocess
 import tkinter as tk
 from pathlib import Path
 from mia_desktop_session import DesktopSession
-from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS
+from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, automatic_activities
 from mia_voice import Transcript
 
 ROOT=Path(__file__).resolve().parent
@@ -160,7 +160,7 @@ def main():
             check_layout(root,app)
             capture(root,"03-conversation")
             original_choice = app.avatar.cycle.choose
-            for activity in THINKING:
+            for activity in automatic_activities("gym",app.avatar.art.gba_available):
                 app.avatar.cycle.choose = lambda _, selected=activity: selected
                 app.entry.insert(0,"/chat Verify the activity frames")
                 app.send()
@@ -173,6 +173,13 @@ def main():
                 capture(root,"activity-"+activity)
                 wait(root,lambda:not app.busy)
                 assert app.avatar.cycle.current()==("down",0)
+            # Reject the unfinished triceps clip even if a chooser returns it.
+            # All raw legacy clips still undergo check_character_art above.
+            app.avatar.cycle.choose = lambda _: "triceps"
+            app.entry.insert(0,"/chat Check quarantined animation")
+            app.send()
+            assert app.avatar.cycle.current()[0] != "triceps"
+            wait(root,lambda:not app.busy)
             app.avatar.cycle.choose = original_choice
             app.listen()
             wait(root,lambda:app.pending and not app.busy)

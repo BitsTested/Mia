@@ -6,7 +6,7 @@ import unittest
 
 from mia_character import ACTIVITIES, CLIPS, COLUMNS, HEIGHT, ROWS, THINKING, WIDTH, sheet_path, shipped_outfits
 from mia_sprite import ASSET, DIRECTIONS, WalkCycle
-from mia_character import GBA_ASSET, GBA_SHA256, GBA_ROWS, GBA_INDEX, GBA_CLIPS, frame_source
+from mia_character import GBA_ASSET, GBA_SHA256, GBA_ROWS, GBA_INDEX, GBA_CLIPS, frame_source, automatic_activities, OUTFITS
 
 
 class SpriteTests(unittest.TestCase):
@@ -46,6 +46,22 @@ class SpriteTests(unittest.TestCase):
                 self.assertEqual(frame_source("gym",clip,i,False)[0], "gym")
         for clip in ("cycling", "triceps", "private", "remove_outer"):
             self.assertEqual(frame_source("gym",clip,0)[0], "gym")
+
+    def test_only_upgraded_activities_are_automatic(self):
+        approved=automatic_activities("gym")
+        self.assertIn("squats",approved)
+        self.assertIn("stationary_cycling",approved)
+        self.assertNotIn("triceps",approved)
+        self.assertNotIn("cycling",approved)
+        for clip in approved:
+            for i in range(CLIPS[clip]):
+                self.assertEqual(frame_source("gym",clip,i)[0],"gym-gba")
+        for outfit in OUTFITS:
+            if outfit!="gym":
+                self.assertEqual(automatic_activities(outfit),DIRECTIONS)
+        self.assertEqual(automatic_activities("gym",False),DIRECTIONS)
+        cycle=WalkCycle(lambda _: "triceps",approved)
+        self.assertEqual(cycle.start(),(approved[0],0))
 
     def test_sprite_sheet_dimensions(self):
         data = base64.b64decode(ASSET.read_text().strip(), validate=True)

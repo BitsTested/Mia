@@ -8,7 +8,7 @@ from time import monotonic
 
 from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, GBA_ASSET, GBA_SHA256, GBA_ROWS, frame_source, sheet_path, shipped_outfits
 from mia_atlas_cleanup import clean_atlas
-from mia_character import GBA_INDEX
+from mia_character import GBA_INDEX, automatic_activities
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
 
@@ -26,7 +26,8 @@ class WalkCycle:
 
     def start(self):
         if not self.active:
-            self.direction = self.choose(self.activities)
+            selected = self.choose(self.activities)
+            self.direction = selected if selected in self.activities else self.activities[0]
             self.phase = 0
             self.active = True
         return self.current()
@@ -64,7 +65,7 @@ class CharacterArt:
                                   and int.from_bytes(data[20:24], 'big') == HEIGHT * GBA_ROWS)
             if self.gba_available:
                 self.gba_data, self.gba_removed = clean_atlas(data, WIDTH, HEIGHT,
-                    [i for (clip, frame), i in GBA_INDEX.items() if clip in ("squats","stationary_cycling","left","right")])
+                    list(GBA_INDEX.values()))
         except (OSError, ValueError):
             self.gba_available = False
         # Read each PNG's IHDR before making an outfit available.
@@ -162,6 +163,7 @@ class WalkingSprite:
     def start(self):
         if not self.available or self.cycle.active or self.wardrobe.active:
             return
+        self.cycle.activities = automatic_activities(self.wardrobe.outfit, self.art.gba_available)
         self.cycle.start()
         self.render()
         self.timer = self.root.after(FRAME_MS, self.tick)
