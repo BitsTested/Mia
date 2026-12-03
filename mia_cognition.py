@@ -8,6 +8,7 @@ import unicodedata
 from datetime import datetime
 
 from mia_mind import Mind, VERSION, main
+from mia_awareness import CHARACTER_IDENTITY
 from mia_memory import interpret_fact, memory_key, preference
 from mia_context import rank_records, possessive_subject
 
@@ -237,6 +238,9 @@ class CognitiveMind(Mind):
         return es if self.language == "es" else en
 
     def _language(self, language):
+        # Avoid repeated SQLite commits for an unchanged conversational language.
+        if self.language == language:
+            return
         self.language = language
         self.db.execute("INSERT INTO cognition_meta VALUES(?,?) ON CONFLICT(key) "
                         "DO UPDATE SET value=excluded.value", ("language", language))
@@ -268,7 +272,7 @@ class CognitiveMind(Mind):
         matched = rank_records(message, rows, "label", "fact", limit=5)
         return {"personality": PERSONALITY, "language": self.language,
                 "active_operator_profile": getattr(self, "operator_name", None),
-                "knowledge": matched, "skills": self.state()["skills"]}
+                "knowledge": matched, "skills": self._rows("SELECT * FROM skills ORDER BY name")}
 
     def _origin_recall(self, query):
         """Answer explicit questions about my origin from current profile records."""
@@ -518,6 +522,47 @@ class CognitiveMind(Mind):
                     replies.append(self.say("I do not have a verified city or live GPS location. You can set one with /location City, Region.",
                                             "No tengo una ciudad confirmada ni GPS en vivo. Puedes indicar una con /location Ciudad, Región."))
             return self._record("host_awareness","verified_rule","Read local device data and separately labeled operator location."," ".join(replies))
+        # User-directed response preferences are real persisted feedback, not
+        # neural self-training. Narrow intent: never retain arbitrary dialogue.
+        concise_en=re.fullmatch(r"(?:please )?(?:i prefer(?: that)? you (?:have |give |use )?(?:quicker|faster|shorter|more concise|brief) (?:response times|responses|replies|answers)(?: to who you are)?|(?:please )?(?:give|use) (?:shorter|more concise|brief) (?:responses|replies|answers) (?:from now on|in future chats))",n)
+        concise_es=re.fullmatch(r"(?:prefiero que (?:des|uses) respuestas (?:mas cortas|mas breves|mas rapidas)|(?:por favor )?responde de forma mas breve a partir de ahora)",n)
+        # Handle the reported compound feedback without promising automatic storage
+        # of every future correction or a change to model weights.
+        reported_feedback=re.fullmatch(r"i prefer that you have quicker response times to who you are and when it['’]s corrected you memorize it[., ]+you need to understand inference patterns from transcript errors also",n)
+        if concise_en or concise_es or reported_feedback:
+            self.awaiting_memory=False
+            self._language("es" if concise_es else "en")
+            value=("Prefer brief, direct answers, especially about MIA's identity. "
+                   "Use confirmed corrections and contextual transcription evidence; never claim unsaved learning.")
+            existing=self.db.execute("SELECT id FROM feedback WHERE text=? ORDER BY id LIMIT 1",(value,)).fetchone()
+            if existing:
+                result=f"Saved entry {existing[0]}."
+            else:
+                result=super().respond("/feedback "+value)
+            if not re.fullmatch(r"Saved entry \d+\.",result):
+                return result
+            return self.say("Preference saved. I'll keep ordinary replies brief and use confirmed corrections. I can't change my own model weights.",
+                            "Preferencia guardada. Daré respuestas breves y usaré correcciones confirmadas. No puedo cambiar los pesos de mi modelo.")
+        if n in ("did you save that","did you actually save that","did you save it to memory",
+                 "did you really save that to memory","did you memorize that","did you commit that to memory",
+                 "lo guardaste","lo guardaste en tu memoria","de verdad lo guardaste"):
+            self.awaiting_memory=False
+            self._language("es" if n.startswith(("lo ","de verdad")) else "en")
+            row=self.db.execute("SELECT id,text FROM memories ORDER BY id DESC LIMIT 1").fetchone()
+            if row:
+                return self._record("memory_recall","ok","Checked actual stored memory, not a prior model claim.",
+                    self.say("My latest saved entry is ","Mi último recuerdo guardado es ")+f'#{row[0]}: '+row[1]+
+                    self.say(". That confirms this entry exists, not that a different statement was saved.",
+                             ". Esto confirma que existe esta entrada, no que se guardara otra declaración."))
+            return self._record("memory_recall","not_found","No saved memory exists in active profile.",
+                self.say("There are no saved memories in this profile yet.","Todavía no hay recuerdos guardados en este perfil."))
+        if n in ("what does mia stand for and how do you function","what does mia stand for and how do you work",
+                 "what is your name and how do you function","what is your full name and how do you work",
+                 "que significa mia y como funcionas"):
+            self._language("es" if n.startswith("que ") else "en")
+            return self._record("canonical_name","verified_rule","Read canonical name and runtime architecture.",
+                self.say("I'm MIA — Metacognitive Intelligent Architecture. My local language model handles conversation; my runtime handles memory, device information and supported calculations directly.",
+                         "Soy MIA — Metacognitive Intelligent Architecture. Mi modelo local conversa; mi programa gestiona la memoria, los datos del dispositivo y los cálculos compatibles directamente."))
         # Canonical system name is available even without an installed avatar.
         acronym_en={"what does mia stand for","what does your name stand for","what does your acronym mean",
                     "what is your full name","what's your full name","what is your name","what's your name",
@@ -530,8 +575,7 @@ class CognitiveMind(Mind):
         if n in acronym_en | acronym_es | compound_en | compound_es:
             self.awaiting_memory=False
             self._language("es" if n in acronym_es | compound_es else "en")
-            reply=self.say("I'm MIA — Metacognitive Intelligent Architecture.",
-                           "Soy MIA — Metacognitive Intelligent Architecture.")
+            reply=self.say("I'm ","Soy ")+CHARACTER_IDENTITY["name"]+" — "+CHARACTER_IDENTITY["full_name"]+"."
             if n in compound_en | compound_es:
                 origin=self._origin_recall("quien te creo" if self.language=="es" else "who created you")
                 if origin:
@@ -737,12 +781,17 @@ class CognitiveMind(Mind):
             return recalled
         cmd, _, value = message.partition(" ")
         cmd, value = cmd.casefold(), value.strip()
-        if t in ("what can you do", "what are your capabilities", "que puedes hacer", "cuales son tus capacidades"):
+        if n in ("what can you do", "what are your capabilities", "que puedes hacer", "cuales son tus capacidades"):
             self._language("es" if t.startswith(("que", "cuales")) else "en")
-            status = self.awareness.model_status
-            return self.say(
-                f"I can store explicit memories and lessons, calculate supported problems, and review my goals. My local language model status is {status}. I do not have independent web access or demonstrated consciousness.",
-                f"Puedo guardar recuerdos y lecciones explícitas, calcular problemas compatibles y revisar mis metas. El estado de mi modelo local es {status}. No tengo acceso independiente a internet ni conciencia demostrada.")
+            reply=self.say("I can store explicit memories, learn taught facts, calculate and converse in English and Spanish.",
+                           "Puedo guardar recuerdos explícitos, aprender datos enseñados, calcular y conversar en inglés y español.")
+            if self.awareness.host is not None:
+                reply+=" "+self.say("I can read my device clock, hardware and battery when available, and selected local text files.",
+                                    "Puedo leer el reloj, el equipo y la batería cuando estén disponibles, y archivos de texto seleccionados.")
+            if self.awareness.visual_interface.get("avatar_available"):
+                reply+=" "+self.say("I have an illustrated avatar and can inspect its animation metadata.",
+                                    "Tengo un avatar ilustrado y puedo consultar sus datos de animación.")
+            return self._record("capabilities","verified_rule","Read configured runtime capabilities.",reply)
         if t in ("are you conscious", "are you self aware", "eres consciente", "tienes conciencia"):
             self._language("es" if t.startswith(("eres", "tienes")) else "en")
             return self.say("I can inspect my programmed state, capabilities and recorded outcomes. That is functional self-monitoring, not evidence of subjective consciousness.",
