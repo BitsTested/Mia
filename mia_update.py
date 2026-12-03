@@ -323,6 +323,12 @@ def apply(root, control, staged, sha, before_write=None):
     finish(root,control)
     return True,len(changes)
 
+def rollback_available(root):
+    try:
+        return checked(root, [CONTROL, "rollback", "journal.json"]).is_file()
+    except (OSError, ValueError):
+        return False
+
 def rollback(root, control):
     finish(root,control)
     previous = checked(control,["rollback"])

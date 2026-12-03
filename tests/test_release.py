@@ -7,6 +7,7 @@ from urllib.error import HTTPError, URLError
 from mia_release import Release, check_release, install_release, installed_version, version_key
 
 SHA="a"*40
+TREE="b"*40
 
 class ReleaseTests(unittest.TestCase):
     def setUp(self):
@@ -21,17 +22,17 @@ class ReleaseTests(unittest.TestCase):
             calls.append(url)
             if url.endswith("/releases/latest"):
                 return json.dumps({"tag_name":tag,"draft":draft,"prerelease":prerelease}).encode()
-            return json.dumps({"sha":SHA}).encode()
+            return json.dumps({"sha":SHA,"commit":{"tree":{"sha":TREE}}}).encode()
         return fetch,calls
 
     def test_jump_directly_from_seven_to_nine(self):
         fetch,calls=self.feed("v0.9.0")
         release=check_release(self.root,fetch)
-        self.assertEqual(release,Release("0.9.0",SHA))
+        self.assertEqual(release,Release("0.9.0",SHA,TREE))
         self.assertTrue(calls[-1].endswith("/commits/v0.9.0"))
         with patch("mia_maintenance.stage_update",return_value=(self.root,None,True)) as update:
             self.assertTrue(install_release(self.root,release))
-            update.assert_called_once_with(self.root,target_sha=SHA,expected_version="0.9.0")
+            update.assert_called_once_with(self.root,target_sha=SHA,expected_version="0.9.0",expected_tree=TREE)
 
     def test_ignore_older_same_or_nonstable(self):
         for tag,draft,prerelease in [("v0.6.0",False,False),("v0.7.0",False,False),("v0.9.0",True,False),("v0.9.0",False,True)]:
@@ -64,4 +65,10 @@ class ReleaseTests(unittest.TestCase):
     def test_stale_approval_never_downgrades(self):
         with patch("mia_maintenance.stage_update") as update:
             self.assertFalse(install_release(self.root,Release("0.6.0",SHA)))
+            update.assert_not_called()
+
+    def test_incomplete_approval_never_installs(self):
+        with patch("mia_maintenance.stage_update") as update:
+            with self.assertRaisesRegex(ValueError,"approved Git tree"):
+                install_release(self.root,Release("0.9.0",SHA))
             update.assert_not_called()

@@ -1,5 +1,6 @@
 """Local maintenance for MIA. No third-party packages, no elevated privileges."""
 import argparse
+import hashlib
 import mia_update
 import json
 import re
@@ -98,7 +99,7 @@ def get_commit():
 def safe_extract(archive, target, sha):
     target = Path(target)
     seen = set()
-    files = set()
+    modes = {}
     total = 0
     with zipfile.ZipFile(archive) as z:
         entries = z.infolist()
@@ -141,20 +142,51 @@ def safe_extract(archive, target, sha):
             dest.parent.mkdir(parents=True, exist_ok=True)
             with z.open(entry) as src, dest.open("xb") as dst:
                 shutil.copyfileobj(src, dst, length=65536)
-            files.add(rel)
-        if not REQUIRED <= files:
+            modes[rel] = "100755" if (entry.external_attr >> 16) & 0o111 else "100644"
+        if not REQUIRED <= modes.keys():
             raise ValueError("Archive does not contain the required MIA files.")
+    return modes
 
-def stage_update(install_dir, source=DATABASE, backups=BACKUPS, target_sha=None, expected_version=None):
+def verify_git_tree(staged, modes, expected):
+    """Compare raw ZIP payload bytes and mode bits to the approved Git tree."""
+    roots = {}
+
+    def object_digest(kind, value):
+        header = f"{kind} {len(value)}\0".encode("ascii")
+        return hashlib.sha1(header + value).digest()
+
+    def tree_digest(entries):
+        ordered = sorted(entries, key=lambda name: (name + ("/" if isinstance(entries[name], dict) else "")).encode("ascii"))
+        result = bytearray()
+        for name in ordered:
+            member = entries[name]
+            if isinstance(member, dict):
+                mode, digest = "40000", tree_digest(member)
+            else:
+                mode, digest = member
+            result.extend(f"{mode} {name}\0".encode("ascii"))
+            result.extend(digest)
+        return object_digest("tree", result)
+
+    for name, mode in modes.items():
+        branch = roots
+        parts = name.split("/")
+        for segment in parts[:-1]:
+            branch = branch.setdefault(segment, {})
+        branch[parts[-1]] = mode, object_digest("blob", (staged / name).read_bytes())
+    if tree_digest(roots).hex() != expected:
+        raise ValueError("Downloaded application files do not match the approved Git tree.")
+
+def stage_update(install_dir, source=DATABASE, backups=BACKUPS, target_sha=None, expected_version=None, expected_tree=None):
     root=Path(install_dir).resolve()
     with mia_update.update_lock(root,"application.lock"):
         if expected_version is not None:
             from mia_release import installed_version, version_key
             if version_key(expected_version)<=version_key(installed_version(root)):
                 return root,None,False
-        return _stage_update(root,source,backups,target_sha,expected_version)
+        return _stage_update(root,source,backups,target_sha,expected_version,expected_tree)
 
-def _stage_update(install_dir, source=DATABASE, backups=BACKUPS, target_sha=None, expected_version=None):
+def _stage_update(install_dir, source, backups, target_sha, expected_version, expected_tree):
     install_dir = Path(install_dir).resolve()
     if not (install_dir / "mia_cognition.py").is_file() or (install_dir / ".git").exists():
         raise ValueError("Use the extracted MIA application folder, not a Git checkout.")
@@ -169,7 +201,9 @@ def _stage_update(install_dir, source=DATABASE, backups=BACKUPS, target_sha=None
             archive.write_bytes(request_bytes(ARCHIVE_URL + sha, MAX_DOWNLOAD))
             unpacked = scratch / "app"
             unpacked.mkdir()
-            safe_extract(archive, unpacked, sha)
+            archive_modes = safe_extract(archive, unpacked, sha)
+            if expected_tree is not None:
+                verify_git_tree(unpacked, archive_modes, expected_tree)
             if expected_version is not None:
                 if (unpacked/"MIA-VERSION.txt").read_text(encoding="ascii").strip()!=expected_version:
                     raise ValueError("Release version does not match the downloaded package.")

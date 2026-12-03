@@ -88,3 +88,28 @@ jobs:
         run: |
           python -c "from mia_maintenance import create_shortcuts; print(create_shortcuts(desktop_only=True,refresh_mia=True))"
           python -c "from mia_maintenance import create_shortcuts; print(create_shortcuts(desktop_only=True,refresh_mia=True))"
+      - name: Launch the versioned app through its real Windows shortcut
+        shell: pwsh
+        run: |
+          $shortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Project Mia.lnk'
+          $version = (Get-Content -Raw -LiteralPath 'MIA-VERSION.txt').Trim()
+          $app = Start-Process -FilePath $shortcut -PassThru
+          if (-not $app) { throw "The shortcut did not start a process." }
+          try {
+            $deadline = (Get-Date).AddSeconds(35)
+            do {
+              Start-Sleep -Milliseconds 250
+              $app.Refresh()
+              if ($app.HasExited) { throw "Project Mia exited before showing a window." }
+              if ($app.MainWindowTitle -like "Project Mia *$version") { break }
+            } while ((Get-Date) -lt $deadline)
+            if ($app.MainWindowTitle -notlike "Project Mia *$version") {
+              throw "Expected the versioned Project Mia window. Observed: $($app.MainWindowTitle)"
+            }
+            Write-Output "Shortcut opened $($app.MainWindowTitle)"
+          } finally {
+            if (-not $app.HasExited) {
+              $null = $app.CloseMainWindow()
+              if (-not $app.WaitForExit(10000)) { Stop-Process -Id $app.Id }
+            }
+          }

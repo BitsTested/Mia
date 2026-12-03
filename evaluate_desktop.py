@@ -6,10 +6,13 @@ import time
 import threading
 import os
 import subprocess
+import sys
+import shutil
 import tkinter as tk
 from pathlib import Path
 from unittest.mock import patch
 from mia_release import Release
+from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
 from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, automatic_activities
 from mia_voice import Transcript
@@ -19,6 +22,31 @@ loader=importlib.machinery.SourceFileLoader("mia_desktop",str(ROOT/"mia_desktop.
 spec=importlib.util.spec_from_loader(loader.name,loader)
 ui=importlib.util.module_from_spec(spec)
 loader.exec_module(ui)
+
+def check_rollback_relaunch(folder):
+    app_dir = folder / "installed"
+    staged = folder / "staged"
+    app_dir.mkdir()
+    staged.mkdir()
+    for name in ("mia_update_window.py","mia_update.py","mia_release.py","mia_maintenance.py"):
+        shutil.copyfile(ROOT/name, app_dir/name)
+        shutil.copyfile(ROOT/name, staged/name)
+    launch = app_dir/"mia_desktop.pyw"
+    launch.write_text("from pathlib import Path\nPath('reopened.txt').write_text('restored')\n", encoding="utf-8")
+    (staged/launch.name).write_text("raise RuntimeError('Wrong launcher')\n", encoding="utf-8")
+    memory = app_dir/"mind.sqlite3"
+    memory.write_bytes(b"untouched synthetic data")
+    with update_lock(app_dir) as control:
+        assert apply(app_dir,control,staged,"e"*40) == (True, 1)
+    subprocess.run([sys.executable,str(app_dir/"mia_update_window.py"),"rollback"],
+                   cwd=app_dir, check=True, timeout=30)
+    marker = app_dir/"reopened.txt"
+    end = time.monotonic() + 10
+    while not marker.is_file() and time.monotonic() < end:
+        time.sleep(.05)
+    assert marker.read_text() == "restored", "Rollback did not reopen the restored launcher"
+    assert memory.read_bytes() == b"untouched synthetic data"
+    print("Windowed rollback reopened the restored launcher with memory intact.", flush=True)
 
 class Model:
     def answer(self,message,context):
@@ -358,7 +386,7 @@ def main():
             assert "Project Mia" in root.title()
             # Exercise the real update button with a simulated public release.
             # Do not publish or install an actual release from the GUI fixture.
-            fake_release=Release("9.0.0","a"*40)
+            fake_release=Release("9.0.0","a"*40,"b"*40)
             with patch.object(ui,"check_release",return_value=fake_release):
                 app.update_button.invoke()
                 wait(root,lambda:not app.update_checking and app.update_target==fake_release)
@@ -390,6 +418,7 @@ def main():
             app.worker.thread.join(timeout=10)
             assert not app.worker.thread.is_alive()
             root.destroy()
+        check_rollback_relaunch(Path(folder))
 
 if __name__=="__main__":
     main()

@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 from mia_release import check_release, installed_version
 from mia_runtime import LocalRuntime
-from mia_update import update_lock, finish
+from mia_update import update_lock, finish, rollback_available
 import re
 import sys
 import threading
@@ -127,6 +127,7 @@ class App:
         self.runtime_state="unchecked"
         self.update_checking=False
         self.restart_release=None
+        self.rollback_requested=False
         self.install_dir=Path(__file__).resolve().parent
         self.build_version=installed_version(self.install_dir)
         root.title("Project Mia · "+str(self.build_version))
@@ -304,6 +305,8 @@ class App:
         self.menu.add_command(label="Rename current profile",command=self.rename_profile)
         self.menu.add_separator()
         self.menu.add_command(label="Create desktop shortcut",command=self.create_desktop_shortcut)
+        self.menu.add_command(label="Restore previous version",command=self.restore_previous)
+        self.rollback_item=self.menu.index("end")
         self.menu.add_separator()
         self.menu.add_command(label="Save and quit",command=self.close)
         self.set_busy(True)
@@ -412,6 +415,8 @@ class App:
         if self.busy or self.pending or self.closing:
             return
         try:
+            self.menu.entryconfigure(self.rollback_item,
+                                     state="normal" if rollback_available(self.install_dir) else "disabled")
             self.menu.tk_popup(self.menu_button.winfo_rootx(),self.menu_button.winfo_rooty()+self.menu_button.winfo_height())
         finally:
             self.menu.grab_release()
@@ -598,6 +603,15 @@ class App:
         self.restart_release=release
         self.close()
 
+    def restore_previous(self):
+        if self.busy or self.pending or self.closing or not rollback_available(self.install_dir):
+            return
+        if messagebox.askyesno("Restore previous Project Mia version",
+                "Restore the previous application files and reopen Project Mia? Your saved memories, profiles and local models will be kept.",
+                parent=self.root):
+            self.rollback_requested=True
+            self.close()
+
     def poll(self):
         try:
             while True:
@@ -783,6 +797,7 @@ class App:
 def main():
     directory=Path(__file__).resolve().parent
     release=None
+    restore=False
     try:
         with update_lock(directory,"application.lock"):
             with update_lock(directory) as control:
@@ -792,15 +807,17 @@ def main():
             root.title("Project Mia — "+installed_version(directory))
             root.mainloop()
             release=app.restart_release
+            restore=app.rollback_requested
     except (OSError,ValueError,RuntimeError) as exc:
         root=tk.Tk()
         root.withdraw()
         messagebox.showerror("MIA","MIA is already running or needs update recovery.\n"+str(exc),parent=root)
         root.destroy()
         return
-    if release is not None:
+    if restore or release is not None:
         try:
-            subprocess.Popen([sys.executable,str(directory/"mia_update_window.py"),release.version,release.sha],cwd=str(directory))
+            arguments = ("rollback",) if restore else (release.version, release.sha, release.tree)
+            subprocess.Popen([sys.executable,str(directory/"mia_update_window.py"),*arguments],cwd=str(directory))
         except OSError as exc:
             root=tk.Tk()
             root.withdraw()

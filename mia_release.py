@@ -28,10 +28,13 @@ def installed_version(root):
 class Release:
     version:str
     sha:str
+    tree:str | None = None
     def __post_init__(self):
         version_key(self.version)
         if self.version.endswith("-dev") or not SHA_RE.fullmatch(self.sha):
             raise ValueError("Invalid published release.")
+        if self.tree is not None and not SHA_RE.fullmatch(self.tree):
+            raise ValueError("Invalid released Git tree.")
 
 def check_release(root,fetch=None):
     if fetch is None:
@@ -55,11 +58,16 @@ def check_release(root,fetch=None):
     if version_key(version)<=version_key(current):
         return None
     commit=json.loads(fetch(API+"/commits/"+tag,2*1024*1024))
-    return Release(version,commit["sha"])
+    try:
+        return Release(version,commit["sha"],commit["commit"]["tree"]["sha"])
+    except (KeyError, TypeError) as exc:
+        raise ValueError("GitHub did not supply the approved release's Git tree.") from exc
 
 def install_release(root,release):
     from mia_maintenance import stage_update
     if version_key(release.version)<=version_key(installed_version(root)):
         return False
-    _,_,changed=stage_update(root,target_sha=release.sha,expected_version=release.version)
+    if release.tree is None:
+        raise ValueError("This release has no approved Git tree. Check for updates again.")
+    _,_,changed=stage_update(root,target_sha=release.sha,expected_version=release.version,expected_tree=release.tree)
     return changed

@@ -12,6 +12,7 @@ import sys
 import tempfile
 import urllib.request
 import zipfile
+from mia_maintenance import request_bytes, safe_extract, verify_git_tree
 
 INSTALLED="2abf2ea472049e196681a5c51a4bb926a0d9aa08"
 LIMIT=40*1024*1024
@@ -47,6 +48,13 @@ def main():
             archive.extractall(root)
         app=root/("Mia-"+INSTALLED)
         (root/"candidate.zip").write_bytes(candidate)
+        proof = json.loads(request_bytes(f"https://api.github.com/repos/BitsTested/Mia/commits/{sha}", 2 * 1024 * 1024))
+        assert proof["sha"] == sha
+        verification = root/"verified-candidate"
+        verification.mkdir()
+        modes = safe_extract(root/"candidate.zip", verification, sha)
+        verify_git_tree(verification, modes, proof["commit"]["tree"]["sha"])
+        print("Public candidate ZIP matched its GitHub commit tree, including file bytes and executable modes.", flush=True)
         (root/"stable-fixture.zip").write_bytes(stable_fixture(candidate,sha,stable))
         env=dict(os.environ,HOME=str(home),USERPROFILE=str(home),PYTHONUTF8="1")
         # Explicitly remove common GitHub credential variables.
@@ -71,12 +79,21 @@ registry=ProfileRegistry(DATABASE)
 session=DesktopSession(DATABASE,model=object(),speech=object())
 try:
     session.respond('Remember that my favorite color is emerald.',lambda _:None)
+    session.configure('es', True, None)
+    session.choose_voice('Claude', False, lambda _:None)
+    session.set_outfit('business')
     family=session.create_profile('Synthetic family')['active']
     session.respond('Remember that my favorite color is orange.',lambda _:None)
 finally:
     session.close()
 (root/'local-notes.txt').write_text('keep this')
-private={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (registry.path('owner'),registry.path(family))}
+local_files=[registry.path('owner'), registry.path(family)]
+for cache in (DATABASE.parent/'speech-models', DATABASE.parent/'neural-voice', Path.home()/'.ollama'/'models'):
+    cache.mkdir(parents=True,exist_ok=True)
+    sentinel=cache/'synthetic-cache-marker'
+    sentinel.write_bytes(b'preserved synthetic cache')
+    local_files.append(sentinel)
+private={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in local_files}
 (root.parent/'private-hashes.json').write_text(json.dumps(private))
 _,backup,changed=stage_update(root,target_sha=sys.argv[1],expected_version=sys.argv[2])
 assert changed and backup.is_file()
@@ -92,12 +109,20 @@ import hashlib,json
 from mia_maintenance import DATABASE,rollback_update
 from mia_profiles import ProfileRegistry
 from mia_cognition import CognitiveMind
+from mia_desktop_session import DesktopSession
 root=Path.cwd()
 registry=ProfileRegistry(DATABASE)
 for p in registry.list():
     mind=CognitiveMind(registry.path(p['id']))
     assert ('emerald' if p['id']=='owner' else 'orange') in mind.respond('/memory')
     mind.close()
+session=DesktopSession(DATABASE, model=object(), speech=object())
+try:
+    assert session.preferences()['language']=='es'
+    assert session.preferences()['voice']=='Claude'
+    assert session.outfit()=='business'
+finally:
+    session.close()
 assert rollback_update(root)
 assert (root/'MIA-VERSION.txt').read_text().strip()=='0.7.2-dev'
 assert (root/'local-notes.txt').read_text()=='keep this'

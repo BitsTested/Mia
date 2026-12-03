@@ -8,6 +8,7 @@ import zipfile
 from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import URLError
 
 import mia_maintenance as maintenance
 import mia_update
@@ -33,6 +34,42 @@ def make_archive(extra=None, omit=None):
     return buffer.getvalue()
 
 class MaintenanceTests(unittest.TestCase):
+    def test_interrupted_or_unapproved_download_never_reaches_memory_backup(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            app = root / "app"
+            app.mkdir()
+            source = app / "mia_cognition.py"
+            source.write_text("installed code", encoding="utf-8")
+            with patch.object(maintenance,"backup_profiles") as backup:
+                with patch.object(maintenance,"request_bytes",side_effect=URLError("interrupted download")):
+                    with self.assertRaises(URLError):
+                        maintenance.stage_update(app,target_sha=SHA,expected_tree="b"*40)
+                with patch.object(maintenance,"request_bytes",return_value=make_archive()):
+                    with self.assertRaisesRegex(ValueError,"approved Git tree"):
+                        maintenance.stage_update(app,target_sha=SHA,expected_tree="b"*40)
+                backup.assert_not_called()
+            self.assertEqual(source.read_text(encoding="utf-8"), "installed code")
+            self.assertFalse(mia_update.rollback_available(app))
+            self.assertFalse(list((app/mia_update.CONTROL).glob("stage-*")))
+
+    def test_release_git_tree_requires_exact_bytes_and_mode(self):
+        # Git calculated this tree ID independently using git hash-object.
+        expected = "0d3e0081d8cfd1760512dff6521f4a412702aaa1"
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "tools").mkdir()
+            (root / "README.md").write_bytes(b"original\n")
+            launcher = root / "tools" / "launch.cmd"
+            launcher.write_bytes(b"echo ready\r\n")
+            modes = {"README.md":"100644","tools/launch.cmd":"100755"}
+            maintenance.verify_git_tree(root, modes, expected)
+            with self.assertRaisesRegex(ValueError,"approved Git tree"):
+                maintenance.verify_git_tree(root, dict(modes, **{"tools/launch.cmd":"100644"}), expected)
+            launcher.write_bytes(b"echo ready\n")
+            with self.assertRaisesRegex(ValueError,"approved Git tree"):
+                maintenance.verify_git_tree(root, modes, expected)
+
     def test_memory_backup_preserves_cognitive_state(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
