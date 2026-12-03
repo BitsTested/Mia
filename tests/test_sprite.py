@@ -47,21 +47,24 @@ class SpriteTests(unittest.TestCase):
         for clip in ("cycling", "triceps", "private", "remove_outer"):
             self.assertEqual(frame_source("gym",clip,0)[0], "gym")
 
-    def test_only_upgraded_activities_are_automatic(self):
+    def test_only_visually_eligible_thinking_clips_are_automatic(self):
+        # The owner's rejection changes product eligibility, not the underlying
+        # atlas contract: the previous integrity/routing tests remain intact.
         approved=automatic_activities("gym")
-        self.assertIn("squats",approved)
-        self.assertIn("stationary_cycling",approved)
-        self.assertNotIn("triceps",approved)
-        self.assertNotIn("cycling",approved)
+        self.assertEqual(approved,DIRECTIONS)
+        for outfit in OUTFITS:
+            for upgraded in (True,False):
+                eligible=automatic_activities(outfit,upgraded)
+                self.assertTrue(set(ACTIVITIES).isdisjoint(eligible))
+                self.assertEqual(eligible, DIRECTIONS if outfit=="gym" and upgraded else ("idle",))
+                for rejected in ACTIVITIES:
+                    cycle=WalkCycle(lambda _, clip=rejected:clip,eligible)
+                    self.assertEqual(cycle.start(),(eligible[0],0))
         for clip in approved:
             for i in range(CLIPS[clip]):
                 self.assertEqual(frame_source("gym",clip,i)[0],"gym-gba")
-        for outfit in OUTFITS:
-            if outfit!="gym":
-                self.assertEqual(automatic_activities(outfit),DIRECTIONS)
-        self.assertEqual(automatic_activities("gym",False),DIRECTIONS)
-        cycle=WalkCycle(lambda _: "triceps",approved)
-        self.assertEqual(cycle.start(),(approved[0],0))
+        for clip in ACTIVITIES:
+            self.assertIn(clip,CLIPS)  # Quarantine, not destructive asset removal.
 
     def test_sprite_sheet_dimensions(self):
         data = base64.b64decode(ASSET.read_text().strip(), validate=True)
