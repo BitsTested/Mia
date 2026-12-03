@@ -800,6 +800,8 @@ class App:
                         details+=" | Possibly misheard: "+", ".join(value["uncertain"])
                     if value["language_probability"]<0.75:
                         details+=" | Language uncertain"
+                    if value.get("interface_suggested"):
+                        details+=" | Contextual word correction suggested — review before sending"
                     if value.get("model_suggested"):
                         details+=" | Suggested correction — review before sending"
                     self.review.set(details)
