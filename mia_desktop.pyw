@@ -278,16 +278,27 @@ class App:
         self.spoken=tk.BooleanVar(value=False)
         self.mic=tk.StringVar(value="System default")
         self.options=ttk.Frame(outer)
-        self.language_box=ttk.Combobox(self.options,textvariable=self.language,values=("auto","en","es"),state="readonly",width=6)
+        voice_row=ttk.Frame(self.options)
+        voice_row.pack(fill="x")
+        self.language_box=ttk.Combobox(voice_row,textvariable=self.language,values=("auto","en","es"),state="readonly",width=6)
         self.language_box.pack(side="left",padx=(0,8))
         self.language_box.bind("<<ComboboxSelected>>",lambda _:self.save_settings())
         self.spoken_box=ttk.Checkbutton(actions,text="Auto speak",variable=self.spoken,command=self.save_settings)
         self.spoken_box.pack(side="left",padx=(6,0))
-        self.mic_box=ttk.Combobox(self.options,textvariable=self.mic,values=("System default",),state="readonly",width=18)
+        self.mic_box=ttk.Combobox(voice_row,textvariable=self.mic,values=("System default",),state="readonly",width=18)
         self.mic_box.pack(side="left",fill="x",expand=True)
         self.mic_box.bind("<<ComboboxSelected>>",lambda _:self.select_mic())
-        self.refresh_button=ttk.Button(self.options,text="Mics",command=self.refresh_mics)
+        self.refresh_button=ttk.Button(voice_row,text="Mics",command=self.refresh_mics)
         self.refresh_button.pack(side="left",padx=6)
+        keyboard_row=ttk.Frame(self.options)
+        keyboard_row.pack(fill="x",pady=(4,0))
+        self.keyboard_modes={"Automatic":"automatic","Always pop up":"always","Off (manual only)":"manual"}
+        self.keyboard_mode=tk.StringVar(value="Automatic")
+        ttk.Label(keyboard_row,text="Keyboard pop-up").pack(side="left",padx=(0,8))
+        self.keyboard_mode_box=ttk.Combobox(keyboard_row,textvariable=self.keyboard_mode,
+                                           values=tuple(self.keyboard_modes),state="readonly",width=19)
+        self.keyboard_mode_box.pack(side="left")
+        self.keyboard_mode_box.bind("<<ComboboxSelected>>",lambda _:self.save_settings())
         self.footer=ttk.Label(outer,text="Local conversation · "+self.build_version,foreground=MUTED,font=("Segoe UI",9),anchor="center")
         self.footer.grid(row=6,column=0,sticky="ew",pady=(6,0))
         self.menu=tk.Menu(root,tearoff=False,bg=PANEL,fg=TEXT,activebackground="#414141",activeforeground=TEXT)
@@ -414,6 +425,7 @@ class App:
         self.avatar.load_outfit(info["outfit"] if selected else "gym")
         self.language.set(prefs["language"])
         self.spoken.set(prefs["spoken"])
+        self.keyboard_mode.set(next((label for label,mode in self.keyboard_modes.items() if mode==prefs.get("keyboard_mode","automatic")),"Automatic"))
         self.selected_voice=prefs.get("voice","Dora")
         self.voice_choice.set(self.selected_voice)
         self.saved_mic=prefs["microphone"]
@@ -485,7 +497,8 @@ class App:
     def touch_entry(self,event=None):
         if not self.busy and self.profile_selected and not self.closing:
             self.entry.focus_set()
-            if sys.platform=="win32" and not external_keyboard_present():
+            mode=self.keyboard_modes[self.keyboard_mode.get()]
+            if mode=="always" or (mode=="automatic" and sys.platform=="win32" and not external_keyboard_present()):
                 self.keyboard.show()
 
     def update_placeholder(self):
@@ -561,7 +574,7 @@ class App:
         self.profile_box.configure(state="disabled" if busy or self.pending else "readonly")
         for widget in (self.mic_button,self.top_voice,self.refresh_button,self.spoken_box,self.menu_button):
             widget.configure(state="disabled" if locked or self.pending else "normal")
-        for widget in (self.language_box,self.mic_box):
+        for widget in (self.language_box,self.mic_box,self.keyboard_mode_box):
             widget.configure(state="disabled" if locked or self.pending else "readonly")
         self.replay_button.configure(state="normal" if not locked and not self.pending and self.replay_reply else "disabled")
         self.send_button.configure(state="disabled" if locked else "normal")
@@ -650,7 +663,7 @@ class App:
 
     def save_settings(self):
         if not self.busy and self.profile_selected:
-            self.submit("configure",self.language.get(),self.spoken.get(),self.saved_mic)
+            self.submit("configure",self.language.get(),self.spoken.get(),self.saved_mic,self.keyboard_modes[self.keyboard_mode.get()])
 
     def select_mic(self):
         self.saved_mic=self.devices.get(self.mic.get())
