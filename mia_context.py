@@ -3,6 +3,7 @@ import json
 import re
 import unicodedata
 from collections import Counter
+from heapq import nlargest
 from math import log
 from mia_memory import interpret_fact, preference
 
@@ -95,16 +96,18 @@ def rank_records(query, rows, primary, secondary=None, limit=5):
     corpus = [(row, terms(row.get(primary, "")),
                terms(row.get(secondary, "")) if secondary else set()) for row in rows]
     frequencies = Counter(t for _, p, s in corpus for t in p | s)
+    weights = {term:1 + log((len(corpus) + 1) / (frequencies[term] + 1)) for term in query_terms}
     def weight(term):
-        return 1 + log((len(corpus) + 1) / (frequencies[term] + 1))
+        return weights[term]
     scored = []
     for index, (row, p, s) in enumerate(corpus):
         score = 3 * sum(weight(t) for t in p & query_terms)
         score += sum(weight(t) for t in (s - p) & query_terms)
         if score:
             scored.append((score, -index, row))
-    scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
-    return [row for _, _, row in scored[:limit]]
+    if limit<=0:
+        return []
+    return [row for _, _, row in nlargest(limit, scored, key=lambda item:(item[0],item[1]))]
 
 def fit_context(context, budget=CONTEXT_BYTES):
     """Keep trusted configuration and fit complete records, not cut JSON strings."""
@@ -116,14 +119,18 @@ def fit_context(context, budget=CONTEXT_BYTES):
             out[key] = []
     # Reserve a place for different kinds of evidence, then fill in round-robin order.
     buckets = {key: list(context.get(key, [])) for key in lists if key in context}
+    # JSON uses a two-byte separator between list elements. Account for each
+    # item exactly once instead of serializing the entire prompt on every attempt.
+    used = len(json.dumps(out, ensure_ascii=False).encode("utf-8"))
     while any(buckets.values()):
         for key, remaining in buckets.items():
             if not remaining:
                 continue
             item = remaining.pop(0)
-            out[key].append(item)
-            if len(json.dumps(out, ensure_ascii=False).encode("utf-8")) > budget:
-                out[key].pop()
+            added = len(json.dumps(item, ensure_ascii=False).encode("utf-8")) + (2 if out[key] else 0)
+            if used + added <= budget:
+                out[key].append(item)
+                used += added
     return out
 
 def session_context(message, turns):
