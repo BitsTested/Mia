@@ -376,3 +376,9 @@ class SpeakingPortrait:
         self.active = False
         self.index = 0
         self.render()
+
+    def cancel_timers(self):
+        for timer in (self.timer, self.idle_timer):
+            if timer is not None:
+                self.root.after_cancel(timer)
+        self.timer = self.idle_timer = None

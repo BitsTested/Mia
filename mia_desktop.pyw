@@ -314,9 +314,21 @@ class App:
         self.update_placeholder()
         root.bind("<Configure>",self.resize_labels,add="+")
         root.bind("<Escape>",lambda _event:self.cancel_outfit(),add="+")
-        root.after(20,self.poll)
-        if check_on_start:
-            root.after(400,self.check_updates)
+        self.poll_after = root.after(20,self.poll)
+        self.update_after = root.after(400,self.startup_update) if check_on_start else None
+        root.bind("<Destroy>",self.cancel_window_timers,add="+")
+
+    def startup_update(self):
+        self.update_after = None
+        self.check_updates()
+
+    def cancel_window_timers(self, event):
+        if event.widget is self.root:
+            for timer in (self.poll_after,self.update_after):
+                if timer is not None:
+                    self.root.after_cancel(timer)
+            self.avatar.clear_timer()
+            self.portrait.cancel_timers()
 
     def choose_profile(self):
         if self.busy or self.pending or self.closing:
@@ -614,6 +626,7 @@ class App:
             self.close()
 
     def poll(self):
+        self.poll_after = None
         try:
             while True:
                 kind,value=self.worker.events.get_nowait()
@@ -765,7 +778,7 @@ class App:
                         messagebox.showerror("MIA",value)
         except queue.Empty:
             pass
-        self.root.after(20,self.poll)
+        self.poll_after = self.root.after(20,self.poll)
 
     def finish_wardrobe(self, outfit):
         if not self.closing:

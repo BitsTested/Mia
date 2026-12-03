@@ -48,6 +48,32 @@ def check_rollback_relaunch(folder):
     assert memory.read_bytes() == b"untouched synthetic data"
     print("Windowed rollback reopened the restored launcher with memory intact.", flush=True)
 
+def check_scaled_layouts():
+    # Tk scaling models larger native font metrics without changing host settings.
+    for scale in (125,150):
+        root = tk.Tk()
+        root.tk.call("tk","scaling", (96/72) * scale / 100)
+        app = ui.App(root,check_on_start=False)
+        try:
+            wait(root,lambda:not app.busy and "Owner" in app.profile_names)
+            app.profile.set("Owner")
+            app.choose_profile()
+            wait(root,lambda:not app.busy and app.profile_selected)
+            app.command("/chat Check scaled layout")
+            wait(root,lambda:not app.busy)
+            for geometry in ("920x560", "1280x720"):
+                root.geometry(geometry)
+                check_layout(root,app)
+                check_full_body(app)
+                capture(root,f"layout-{geometry}-tk-{scale}")
+        finally:
+            app.worker.submit("close")
+            app.worker.thread.join(timeout=10)
+            assert not app.worker.thread.is_alive()
+            root.destroy()
+            assert not root.tk.call("after","info"), "Destroyed window left Tk callbacks queued"
+    print("Native layout passed at 125% and 150% Tk scaling.", flush=True)
+
 class Model:
     def answer(self,message,context):
         time.sleep(0.15)
@@ -434,6 +460,7 @@ def main():
             assert not app.worker.thread.is_alive()
             root.destroy()
         check_rollback_relaunch(Path(folder))
+        check_scaled_layouts()
 
 if __name__=="__main__":
     main()
