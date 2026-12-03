@@ -493,6 +493,20 @@ class CognitiveMind(Mind):
                         "don't forget this", "dont forget this", "hard memorize this",
                         "hard-memorize this", "ten esto presente para la proxima",
                         "no olvides esto", "guardalo para la proxima")
+        backward = n in ("remember what i just told you", "save what i just told you",
+                         "hard memorize what i just told you", "keep that in mind for next time",
+                         "remember that for next time", "save that for future chats",
+                         "recuerda lo que te acabo de decir", "guarda lo que te acabo de decir",
+                         "ten eso presente para la proxima")
+        if backward:
+            prior = self.session_turns[-1] if self.session_turns else None
+            if prior and prior.get("status") == "operator_statement":
+                return self._save_explicit_memory(prior["user"])
+            # Ambiguous previous text must not accidentally persist a question,
+            # assistant answer, or unrelated conversation.
+            self.awaiting_memory = True
+            return self.say("Please repeat the exact statement you want me to save.",
+                            "Repite el texto exacto que quieres que guarde.")
         if polite or implied:
             self.awaiting_memory = True
             return self.say("Of course. What would you like me to save to long-term memory?",
@@ -511,6 +525,24 @@ class CognitiveMind(Mind):
             return self._record("memory_recall", "ok" if row else "not_found", "Read latest saved private memory.",
                                 (self.say("Your latest saved memory is: ", "Tu último recuerdo guardado es: ") + row[0])
                                 if row else self.say("No saved memories in this profile yet.", "Todavía no hay recuerdos guardados en este perfil."))
+        recalled_topic = re.fullmatch(
+            r"(?:do you remember what i told you about|what did i tell you about|"
+            r"what do you remember about|recuerdas lo que te dije sobre|que te dije sobre|"
+            r"que recuerdas de)\s+(.+)", n)
+        if recalled_topic and n != "what do you remember about me":
+            rows = self.retrieve(recalled_topic[1])
+            if rows:
+                return self._record("memory_recall", "ok", "Read matching saved private memory.",
+                                    self.say("Here is what you asked me to remember: ", "Esto me pediste recordar: ")
+                                    + " / ".join(row["text"] for row in rows))
+            # Use user testimony from working memory, never a model's own reply.
+            recent = rank_records(recalled_topic[1], self.session_turns, "user", limit=3)
+            if recent:
+                return self._record("working_memory", "ok", "Read matching current-session user statements.",
+                                    self.say("Earlier in this chat you said: ", "Antes en esta conversación dijiste: ")
+                                    + " / ".join(row["user"] for row in recent))
+            return self._record("memory_recall", "not_found", "No matching private saved or session record.",
+                                self.say("I don't have a matching memory in this profile.", "No tengo un recuerdo correspondiente en este perfil."))
         # Punctuation after "this" is optional; preserve the original text.
         match = re.fullmatch(
             r"(?:please\s+)?(memorize this|remember this|save this to memory|never forget this|memoriza esto|recuerda esto|guarda esto en tu memoria|no olvides esto)(?:[\s,:.!-]+([\s\S]*))?",
