@@ -77,6 +77,32 @@ class SpriteTests(unittest.TestCase):
         self.assertEqual(clean_atlas(cleaned, WIDTH, HEIGHT, list(GBA_INDEX.values())),
                          (cleaned, {}))
 
+    def test_all_illustrated_frames_have_one_connected_silhouette_and_clear_edges(self):
+        from mia_atlas_cleanup import clean_atlas, decode_indexed
+        cleaned, _ = clean_atlas(GBA_ASSET.read_bytes(), WIDTH, HEIGHT, list(GBA_INDEX.values()))
+        w,h,header,palette,alpha,pixels = decode_indexed(cleaned)
+        transparent = {i for i,a in enumerate(alpha) if a == 0}
+        for (clip, index), n in GBA_INDEX.items():
+            with self.subTest(clip=clip, index=index):
+                x,y = n % COLUMNS * WIDTH, n // COLUMNS * HEIGHT
+                solid = {j * WIDTH + i for j in range(HEIGHT) for i in range(WIDTH)
+                         if pixels[(y+j)*w+x+i] not in transparent}
+                self.assertTrue(solid)
+                self.assertTrue(all(0 < p % WIDTH < WIDTH-1 and
+                                    0 < p // WIDTH < HEIGHT-1 for p in solid),
+                                "Illustrated frame touches atlas cell edge")
+                pending = [solid.pop()]
+                for p in pending:
+                    px,py = p % WIDTH,p // WIDTH
+                    for dy in (-1,0,1):
+                        for dx in (-1,0,1):
+                            if 0 <= px+dx < WIDTH and 0 <= py+dy < HEIGHT:
+                                q = (py+dy)*WIDTH+px+dx
+                                if q in solid:
+                                    solid.remove(q)
+                                    pending.append(q)
+                self.assertFalse(solid, "Disconnected sprite fragment remains")
+
     def test_only_visually_eligible_thinking_clips_are_automatic(self):
         # The owner's rejection changes product eligibility, not the underlying
         # atlas contract: the previous integrity/routing tests remain intact.
