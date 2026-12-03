@@ -8,6 +8,7 @@ on:
       - 'mia_touch_keyboard.py'
       - 'mia_desktop_session.py'
       - 'mia_sprite.py'
+      - 'mia_detail_art.py'
       - 'mia_atlas_cleanup.py'
       - 'mia_character.py'
       - 'mia_lipsync.py'
@@ -53,6 +54,22 @@ jobs:
           name: mia-animation-cell-audit
           path: animation-audit/
           if-no-files-found: error
+      - name: Focused wardrobe regressions
+        run: /usr/bin/python3 -m unittest discover -s tests -p test_wardrobe.py
+      - name: Render revised dressing poses in isolated build
+        run: |
+          mkdir -p "$RUNNER_TEMP/mia-dressing-preview"
+          cp -a tools assets mia_character.py mia_atlas_cleanup.py evaluate_animation_cells.py "$RUNNER_TEMP/mia-dressing-preview/"
+          cd "$RUNNER_TEMP/mia-dressing-preview"
+          /usr/bin/python3 tools/build_character_art.py
+          /usr/bin/python3 evaluate_animation_cells.py "$GITHUB_WORKSPACE/dressing-preview"
+      - name: Save rebuilt animation review sheets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mia-dressing-preview
+          path: dressing-preview/
+          if-no-files-found: warn
       - name: Exercise native window
         env:
           MIA_TEST_SCREENSHOTS: screenshots
