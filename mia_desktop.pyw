@@ -16,7 +16,7 @@ from mia_character import OUTFITS
 from mia_sprite import WalkingSprite, SpeakingPortrait
 from mia_neural_voice import ready as voice_ready
 from mia_maintenance import create_shortcuts
-from mia_touch_keyboard import TouchKeyboard
+from mia_touch_keyboard import TouchKeyboard, display_state
 
 BG="#101010"
 PANEL="#2c2c2c"
@@ -335,6 +335,8 @@ class App:
         root.bind("<Escape>",lambda _event:self.cancel_outfit(),add="+")
         self.poll_after = root.after(20,self.poll)
         self.update_after = root.after(400,self.startup_update) if check_on_start else None
+        self.last_display=display_state(root)
+        self.display_after=root.after(750,self.check_display)
         root.bind("<Destroy>",self.cancel_window_timers,add="+")
 
     def startup_update(self):
@@ -343,11 +345,34 @@ class App:
 
     def cancel_window_timers(self, event):
         if event.widget is self.root:
-            for timer in (self.poll_after,self.update_after):
+            for timer in (self.poll_after,self.update_after,self.display_after):
                 if timer is not None:
                     self.root.after_cancel(timer)
             self.avatar.clear_timer()
             self.portrait.cancel_timers()
+
+    def check_display(self):
+        self.display_after=None
+        if self.closing:
+            return
+        try:
+            current=display_state(self.root)
+            if current!=self.last_display:
+                self.last_display=current
+                # A genuine display transition overrides the keyboard-only scale
+                # lock. Never restart inference, discard a draft or change OS settings.
+                self.root.update_idletasks()
+                self.reflow_display()
+        finally:
+            if not self.closing:
+                self.display_after=self.root.after(750,self.check_display)
+
+    def reflow_display(self):
+        self.portrait.resize(self.stage.winfo_height(),self.stage.winfo_width())
+        self.avatar.resize(self.root.winfo_height())
+        self.root.update_idletasks()
+        if self.keyboard.window is not None:
+            self.keyboard.reposition(self.last_display[0])
 
     def choose_profile(self):
         if self.busy or self.pending or self.closing:
@@ -431,6 +456,10 @@ class App:
 
     def resize_portrait(self,event):
         if not self.keyboard_visible:
+            self.portrait.resize(event.height,event.width)
+        elif self.portrait.image and self.portrait.image.height()>event.height:
+            # If the actual application is resized, fit the full body rather
+            # than clipping it. Opening the overlay alone changes no geometry.
             self.portrait.resize(event.height,event.width)
 
     def resize_labels(self,event):
