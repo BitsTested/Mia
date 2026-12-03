@@ -25,6 +25,22 @@ class FakeSpeech:
         return [(1, "Test microphone")]
 
 class FullSpeechTests(unittest.TestCase):
+    def test_whisper_never_presupplies_unspoken_brand_names(self):
+        from unittest.mock import Mock
+
+        speech = LocalSpeech()
+        speech.model = Mock()
+        speech.model.transcribe.return_value = ([], NS(language="en",language_probability=.92))
+        speech.transcribe(object(),"auto")
+        options = speech.model.transcribe.call_args.kwargs
+        self.assertNotIn("hotwords",options)
+        self.assertIsNone(options["language"])
+        self.assertTrue(options["multilingual"])
+        speech.transcribe(object(),"es")
+        options = speech.model.transcribe.call_args.kwargs
+        self.assertEqual(options["language"],"es")
+        self.assertFalse(options["multilingual"])
+
     def test_transcript_repair_keeps_certain_names_negations_and_quantities(self):
         from mia_voice import safe_transcript_suggestion
 

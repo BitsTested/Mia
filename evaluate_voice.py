@@ -47,11 +47,14 @@ def main():
             transcript = speech.transcribe(audio, language)
             latency = (perf_counter() - start) * 1000
             matched = keywords & terms(transcript.text)
+            output = transcript.text.casefold()
+            echoed = [name for name in ("project mia","tideglass","ollama","codex","rog ally","meta quest") if name in output]
             passed = (expected_language in (None, transcript.language) and len(matched) >= minimum
-                      and (extra is None or extra(transcript.text.casefold())))
+                      and not echoed and (extra is None or extra(output)))
             result = {"case":name,"language":transcript.language,"expected":sentence,
                       "transcript":transcript.text,"matched":sorted(matched),"uncertain":list(transcript.uncertain),
                       "latency_ms":round(latency,3),"audio_seconds":round(len(audio)/16000,3),
+                      "prompt_echoes":echoed,
                       "exploratory":exploratory,"pass":passed}
             results.append(result)
             print(json.dumps(result, ensure_ascii=False), flush=True)

@@ -15,7 +15,6 @@ MODEL_CACHE = Path.home() / ".mia" / "speech-models"
 MAX_SECONDS = 20
 MIN_RMS = 0.002
 WORD_THRESHOLD = 0.65  # heuristic, not calibrated confidence
-DEFAULT_HOTWORDS = "MIA, Project MIA, Tideglass, Ollama, Codex, ROG Ally, Meta Quest"
 
 def normalize_phrase(text):
     return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
@@ -261,7 +260,7 @@ class LocalSpeech:
             language=None if language == "auto" else language, beam_size=5,
             vad_filter=True, vad_parameters={"speech_pad_ms":400,"min_silence_duration_ms":500},
             word_timestamps=True, condition_on_previous_text=False,
-            hotwords=DEFAULT_HOTWORDS)
+            multilingual=language == "auto")
         return summarize_segments(segments, info)
 
 # Fixed PowerShell script; reply text is supplied as JSON on stdin, never executable code.
