@@ -865,8 +865,11 @@ class CognitiveMind(Mind):
         cmd, value = cmd.casefold(), value.strip()
         if n in ("what can you do", "what are your capabilities", "que puedes hacer", "cuales son tus capacidades"):
             self._language("es" if t.startswith(("que", "cuales")) else "en")
-            reply=self.say("I can store explicit memories, learn taught facts, calculate and converse in English and Spanish.",
-                           "Puedo guardar recuerdos explícitos, aprender datos enseñados, calcular y conversar en inglés y español.")
+            reply=self.say("I can store explicit memories, learn taught facts and calculate in English and Spanish.",
+                           "Puedo guardar recuerdos explícitos, aprender datos enseñados y calcular en inglés y español.")
+            if self.model is not None:
+                reply+=" "+self.say("My local model supports open conversation.","Mi modelo local permite conversar.")
+            reply+=" "+self.say("Local model status: ","Estado del modelo local: ")+self.awareness.model_status+"."
             if self.awareness.host is not None:
                 reply+=" "+self.say("I can read my device clock, hardware and battery when available, and selected local text files.",
                                     "Puedo leer el reloj, el equipo y la batería cuando estén disponibles, y archivos de texto seleccionados.")
