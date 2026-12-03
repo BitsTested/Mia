@@ -7,6 +7,14 @@ from pathlib import Path
 from datetime import datetime, timezone
 from time import monotonic
 
+# Owner-authored fictional character identity; never a claim of biological embodiment.
+CHARACTER_IDENTITY = {"name":"MIA","full_name":"Metacognitive Intelligent Architecture",
+                      "kind":"fictional illustrated digital companion",
+                      "gender":"woman","age":35,"age_fixed":True,
+                      "heritage":"Venezuelan descent; Latina",
+                      "appearance":"attractive, muscular, athletic illustrated woman",
+                      "personality":"passionate about fitness and strength training",
+                      "activity":"often exercises during prompt processing when supported artwork is available"}
 DRIVES = ("help the operator", "learn from explicit corrections", "recognize uncertainty")
 BOUNDARIES = ("No proven subjective consciousness", "No independent web access or arbitrary execution",
               "No autonomous weight training", "No sensing beyond explicitly supplied input")
@@ -163,6 +171,7 @@ class Awareness:
         self.voice_ready = False
         self.visual_interface = {"frontend":"unspecified","avatar_available":False}
         self.host = None
+        self.render_state = None
         self.db.execute("CREATE TABLE IF NOT EXISTS host_location (id INTEGER PRIMARY KEY CHECK(id=1), city TEXT NOT NULL, reported_at TEXT NOT NULL)")
         self.last_answer = None
         self.db.execute("""CREATE TABLE IF NOT EXISTS answer_feedback(
@@ -180,6 +189,20 @@ class Awareness:
                                "speech_animation":"mouth cues synchronized to supported playback",
                                "outfit_count":len(outfits),
                                "limitations":"Graphical representation; no physical body or ability to see the screen."}
+
+    def observe_render_state(self, state):
+        # Immutable metadata captured on the UI thread; never inspect Tk from a worker.
+        from mia_character import CLIPS, OUTFITS
+        if not isinstance(state,dict):
+            self.render_state=None
+            return
+        outfit,clip,index=state.get("outfit"),state.get("clip"),state.get("frame")
+        if outfit not in OUTFITS or clip not in CLIPS or type(index) is not int or not 0<=index<CLIPS[clip]:
+            self.render_state=None
+            return
+        self.render_state={"outfit":outfit,"clip":clip,"frame":index,
+                           "artwork":state.get("artwork") if state.get("artwork") in (outfit,"gym-gba") else outfit,
+                           "source":"desktop renderer snapshot at prompt submission, not pixel vision"}
 
     def configure_host(self, host):
         self.host=dict(host)
@@ -237,6 +260,8 @@ class Awareness:
             "input_mode": self.input_mode,
             "voice_setup_checked": self.voice_ready,
             "visual_interface": dict(self.visual_interface),
+            "character_identity":dict(CHARACTER_IDENTITY),
+            "animation_snapshot":dict(self.render_state) if self.render_state else None,
             "host_device":self.live_device(),
             "last_reported_location":self.location(),
             "session_seconds": int(monotonic() - self.started),
@@ -252,7 +277,9 @@ class Awareness:
                 "clock_source":"Operating system local clock",
                 "model_status":self.model_status, "input_mode":self.input_mode,
                 "voice_setup_checked":self.voice_ready, "visual_interface":dict(self.visual_interface),
-                "host_device":dict(self.host) if self.host else None, "last_reported_location":self.location(), "drives":list(DRIVES),
+                "character_identity":dict(CHARACTER_IDENTITY),
+                "animation_snapshot":dict(self.render_state) if self.render_state else None,
+                "host_device":self.live_device(), "last_reported_location":self.location(), "drives":list(DRIVES),
                 "boundaries":list(BOUNDARIES),
                 "source_rules":["Saved memories are operator-provided testimony. They can describe the operator, MIA, or another subject; resolve pronouns from the original speaker's perspective.",
                     "Operator lessons are testimony, not independent verification.",
