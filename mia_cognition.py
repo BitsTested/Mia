@@ -518,6 +518,42 @@ class CognitiveMind(Mind):
                     replies.append(self.say("I do not have a verified city or live GPS location. You can set one with /location City, Region.",
                                             "No tengo una ciudad confirmada ni GPS en vivo. Puedes indicar una con /location Ciudad, Región."))
             return self._record("host_awareness","verified_rule","Read local device data and separately labeled operator location."," ".join(replies))
+        # Canonical fictional identity does not age with the operating system clock.
+        identity_questions={
+            "how old are you","what is your age","what's your age","are you 35",
+            "what is your heritage","what is your ethnicity","what is your descent",
+            "are you latina","are you venezuelan","what is your nationality",
+            "what do you look like","describe your appearance","describe yourself",
+            "who are you","what is your name","what does mia stand for",
+            "do you like fitness","do you work out","do you exercise","what are your hobbies",
+            "cuantos anos tienes","cual es tu edad","eres latina","eres venezolana",
+            "cual es tu origen","como te ves","describe tu apariencia","quien eres",
+            "te gusta el ejercicio","haces ejercicio","que significa mia"
+        }
+        if n in identity_questions and self.awareness.visual_interface.get("avatar_available"):
+            self.awaiting_memory=False
+            self._language(conversational_language(natural,self.language))
+            return self._record("character_identity","verified_rule","Read canonical fictional character design.",
+                self.say("I'm MIA, Metacognitive Intelligent Architecture. My illustrated character is a permanently 35-year-old woman of Venezuelan descent, a muscular, attractive Latina passionate about fitness. I often animate workouts while processing prompts when the artwork supports them. My character age never increases.",
+                         "Soy MIA, Metacognitive Intelligent Architecture. Mi personaje ilustrado es una mujer de ascendencia venezolana, latina, atractiva y musculosa, de 35 años permanentes y apasionada por el ejercicio. A menudo entreno en mis animaciones mientras proceso tus mensajes, cuando el arte lo permite. Mi edad no aumenta."))
+        animation_questions={"what are you doing","what are you doing right now","what animation are you playing",
+                             "what frame are you displaying","what are you wearing","can you see your artwork",
+                             "can you see your frames","can you see yourself","do you know your current animation",
+                             "que estas haciendo","que haces ahora","que animacion estas mostrando",
+                             "que ropa llevas","puedes ver tus animaciones","puedes ver tus cuadros"}
+        if n in animation_questions and self.awareness.visual_interface.get("avatar_available"):
+            self.awaiting_memory=False
+            self._language(conversational_language(natural,self.language))
+            frame=self.awareness.render_state
+            if frame:
+                from mia_character import OUTFITS
+                outfit=OUTFITS[frame["outfit"]][2 if self.language=="es" else 1]
+                detail=(self.say("At the start of this request, my rendered avatar was using ","Al iniciar esta solicitud, mi avatar mostraba ")+outfit+
+                    self.say(", animation ",", animación ")+frame["clip"]+self.say(", frame ",", fotograma ")+str(frame["frame"]+1)+".")
+            else:
+                detail=self.say("I know my artwork catalog, but have no renderer snapshot for this request.","Conozco mi catálogo de arte, pero no tengo una captura del estado de animación para esta solicitud.")
+            return self._record("avatar_state","verified_rule","Read renderer metadata; no pixel interpretation.",
+                detail+" "+self.say("I can inspect animation metadata, not visually interpret images yet.","Puedo consultar los datos de animación, pero todavía no interpretar imágenes visualmente."))
         # Direct questions about this interface use actual runtime metadata,
         # not model guesses. Never intercept requests to store or edit memory.
         visual=self.awareness.visual_interface
