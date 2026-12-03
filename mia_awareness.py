@@ -50,9 +50,9 @@ def describe_host(system,manufacturer,product,source,machine,cores):
     model=product.casefold()
     label=None
     if "asus" in vendor or "asustek" in vendor:
-        if re.search(r"\brc73ya\b",model):
+        if re.search(r"(?<![a-z0-9])rc73ya(?![a-z0-9])",model):
             label="ASUS ROG Xbox Ally (2025, Z2 A)"
-        elif re.search(r"\brc73xa\b",model):
+        elif re.search(r"(?<![a-z0-9])rc73xa(?![a-z0-9])",model):
             label="ASUS ROG Xbox Ally X (2025)"
         elif "rog xbox ally x" in model:
             label="ASUS ROG Xbox Ally X"
@@ -74,6 +74,60 @@ def describe_host(system,manufacturer,product,source,machine,cores):
     return {"device":label or None,"operating_system":system or "unknown",
             "architecture":machine or "unknown","logical_cpus":cores,
             "source":source}
+
+
+def device_status():
+    """Fresh local battery and memory readings; unavailable values stay unknown."""
+    status={"battery_percent":None,"external_power":None,"ram_bytes":None,
+            "available_ram_bytes":None}
+    try:
+        if platform.system()=="Windows":
+            import ctypes
+            from ctypes import wintypes
+            class Power(ctypes.Structure):
+                _fields_=[("ac",ctypes.c_ubyte),("flag",ctypes.c_ubyte),
+                          ("percent",ctypes.c_ubyte),("reserved",ctypes.c_ubyte),
+                          ("life",wintypes.DWORD),("full",wintypes.DWORD)]
+            class Memory(ctypes.Structure):
+                _fields_=[("length",wintypes.DWORD),("load",wintypes.DWORD)]+[
+                    (name,ctypes.c_ulonglong) for name in
+                    ("total","available","page_total","page_available","virtual_total","virtual_available","extended")]
+            power=Power()
+            if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(power)):
+                if power.percent<=100 and not (power.flag!=255 and power.flag & 128):
+                    status["battery_percent"]=int(power.percent)
+                if power.ac in (0,1):
+                    status["external_power"]=bool(power.ac)
+            memory=Memory()
+            memory.length=ctypes.sizeof(memory)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(memory)):
+                status.update(ram_bytes=int(memory.total),available_ram_bytes=int(memory.available))
+        elif platform.system()=="Linux":
+            for line in Path("/proc/meminfo").read_text(encoding="ascii").splitlines():
+                key,_,value=line.partition(":")
+                if key in ("MemTotal","MemAvailable"):
+                    status["ram_bytes" if key=="MemTotal" else "available_ram_bytes"]=int(value.split()[0])*1024
+            batteries=[]
+            supplies=[]
+            for path in Path("/sys/class/power_supply").glob("*"):
+                try:
+                    kind=(path/"type").read_text().strip()
+                    if kind=="Battery":
+                        value=int((path/"capacity").read_text().strip())
+                        if 0<=value<=100:
+                            batteries.append(value)
+                    elif kind in ("Mains","USB","USB_C","USB_PD"):
+                        supplies.append((path/"online").read_text().strip()=="1")
+                except (OSError,ValueError):
+                    continue
+            # Multiple batteries require energy weighting; do not invent a percentage.
+            if len(batteries)==1:
+                status["battery_percent"]=batteries[0]
+            if supplies:
+                status["external_power"]=any(supplies)
+    except (OSError,ValueError,AttributeError,ImportError):
+        pass
+    return status
 
 
 class Awareness:
@@ -105,6 +159,9 @@ class Awareness:
 
     def configure_host(self, host):
         self.host=dict(host)
+
+    def live_device(self):
+        return {**self.host,**device_status()} if self.host else None
 
     def location(self):
         row=self.db.execute("SELECT city,reported_at FROM host_location WHERE id=1").fetchone()
@@ -156,7 +213,7 @@ class Awareness:
             "input_mode": self.input_mode,
             "voice_setup_checked": self.voice_ready,
             "visual_interface": dict(self.visual_interface),
-            "host_device":dict(self.host) if self.host else None,
+            "host_device":self.live_device(),
             "last_reported_location":self.location(),
             "session_seconds": int(monotonic() - self.started),
             "drives": list(DRIVES),
