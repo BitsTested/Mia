@@ -120,7 +120,13 @@ def conversational_language(text, fallback="en"):
     words=set(re.findall(r"\w+",n))
     es=set("hola buenos buenas gracias dime puedes quiero necesito donde quien cual cuales como estas somos estoy para contigo conmigo eres tienes hablas entiendo espanol castellano explicar explica porque nosotros ustedes vamos hablar puedo ayudame".split())
     en=set("hello thanks please what which where who why would could should can tell explain help think want need understand english speak are about with your my you the and".split())
+    # High-signal regional greetings and colloquial markers supplement, not
+    # override, explicit language requests and ordinary grammatical evidence.
+    regional_es = set("epa chamo chama pana chevere quiubo parce parcero bacano cachai bacan porfa xfa tqm ntp kiero".split())
+    regional_en = set("jawn jawns drawlin boul youse tryna wanna gotta idk lmk pls thx".split())
     a,b=len(words&es),len(words&en)
+    a += len(words & regional_es)
+    b += len(words & regional_en)
     if any(c in text for c in "¿¡") or a>=2 and a>b:
         return "es"
     if b>=2 and b>a:
