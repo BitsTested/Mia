@@ -55,6 +55,43 @@ class CognitionTests(unittest.TestCase):
             self.assertEqual(context["language"],"en")
             self.assertIn("skills",context)
 
+    def test_speaker_identity_compound_questions_without_qwen(self):
+        from unittest.mock import patch
+        model=RecordingModel()
+        self.mind.model=model
+        self.mind.respond("Remember that my birthday is June 12, 1994.")
+        self.mind.respond("Remember that my name is Alex.")
+        self.mind.respond("Remember that you were created by Alex.")
+        with patch.object(model,"answer",side_effect=AssertionError("Known identity must not require Qwen")):
+            answer=self.mind.respond("What is my birthday? Who am I? Who are you? Who created you?")
+            self.assertIn("Your saved birthday is June 12, 1994",answer)
+            self.assertIn("You told me your name is Alex",answer)
+            self.assertIn("I'm MIA",answer)
+            self.assertIn("identifies Alex",answer)
+            self.assertNotIn("My birthday is June",answer)
+            self.assertNotIn("I'm Alex",answer)
+            self.assertIn("no assigned birthday",self.mind.respond("What is your birthday?"))
+            self.assertIn("June 12, 1994",self.mind.respond("¿Cuándo es mi cumpleaños?"))
+            self.assertNotIn("June 12, 1994",self.mind.respond("¿Cuándo es tu cumpleaños?"))
+        self.restart()
+        self.assertIn("June 12, 1994",self.mind.respond("When was I born?"))
+        self.assertIn("Alex",self.mind.respond("Who am I?"))
+        self.mind.respond("Remember that my birthday is July 15, 1995.")
+        self.assertIn("conflicting",self.mind.respond("What is my birthday?"))
+
+    def test_model_memory_evidence_preserves_speaker_roles(self):
+        from mia_context import model_memories
+        records=model_memories([
+            {"id":1,"text":"My birthday is June 12, 1994."},
+            {"id":2,"text":"Your birthday is August 9."},
+            {"id":3,"text":"I am Alex your creator, and your full name is Metacognitive Intelligent Architecture"},
+        ])
+        self.assertEqual([r["subject"] for r in records],["operator","mia","mia"])
+        self.assertEqual(records[0]["text"],"Operator's reported birthday: June 12, 1994")
+        self.assertEqual(records[1]["text"],"MIA's reported fictional birthday: August 9")
+        self.assertEqual(records[2]["text"],"Operator-reported creator of MIA: Alex")
+        self.assertTrue(all(r["source_speaker"]=="operator" for r in records))
+
     def test_spoken_style_identity_correction_commit_to_memory(self):
         from unittest.mock import patch
         message="That's not what I named you I am Alex your creator, and your full name is Metacognitive Intelligent Architecture commit this to memory"
