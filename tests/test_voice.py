@@ -41,6 +41,16 @@ class FullSpeechTests(unittest.TestCase):
         self.assertEqual(options["language"],"es")
         self.assertFalse(options["multilingual"])
 
+    def test_contextual_sound_alike_correction_is_narrow(self):
+        from mia_voice import interface_transcript_suggestion
+        self.assertEqual(interface_transcript_suggestion("Your avatar has ammunition when you talk."),
+                         "Your avatar has animation when you talk.")
+        for original in ("I bought ammunition.", "My avatar displays ammunition for a gun.",
+                         "The sprite has 12 rounds of ammunition.", "Your avatar has animation.",
+                         "The avatar is loading a box of ammunition into a rifle.",
+                         "Pana, that jawn has ammunition.", "I don't have ammunition."):
+            self.assertEqual(interface_transcript_suggestion(original),original)
+
     def test_skip_repair_for_only_protected_or_missing_words(self):
         from mia_voice import repairable_uncertain_words
         self.assertEqual(repairable_uncertain_words("Epa pana, no 12.", ("epa","pana","no","12","missing")), ())
