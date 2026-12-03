@@ -10,6 +10,10 @@ import os
 from pathlib import Path
 from time import perf_counter
 import subprocess
+import struct
+import queue
+import threading
+from contextlib import redirect_stdout
 import sys
 import tempfile
 import wave
@@ -120,13 +124,17 @@ def ready(voice):
     return (voice in ASSETS and env_python().is_file() and (BASE/(voice+".ready")).is_file()
             and all(asset_matches(BASE/name, name) for name,_ in ASSETS[voice]))
 
-def synthesize(text,voice,language):
+def synthesize(text,voice,language,engines=None):
     """Generate a complete WAV in RAM; no user transcript or audio file saved."""
     buffer=io.BytesIO()
+    engines={} if engines is None else engines
     if voice=="Dora":
         from kokoro_onnx import Kokoro
         import numpy as np
-        engine=Kokoro(str(BASE/"kokoro-v1.0.onnx"),str(BASE/"voices-v1.0.bin"))
+        if voice not in engines:
+            engines.clear()
+            engines[voice]=Kokoro(str(BASE/"kokoro-v1.0.onnx"),str(BASE/"voices-v1.0.bin"))
+        engine=engines[voice]
         # Use the same voice vector for English; pronunciation/accent needs audition.
         samples,rate=engine.create(text,voice="ef_dora",speed=1.0,lang="es" if language=="es" else "en-us")
         samples=np.asarray(samples)
@@ -137,7 +145,10 @@ def synthesize(text,voice,language):
             out.writeframes((np.clip(samples,-1,1)*32767).astype("<i2").tobytes())
     elif voice=="Claude" and language=="es":
         from piper import PiperVoice
-        engine=PiperVoice.load(str(BASE/"es_MX-claude-high.onnx"))
+        if voice not in engines:
+            engines.clear()
+            engines[voice]=PiperVoice.load(str(BASE/"es_MX-claude-high.onnx"))
+        engine=engines[voice]
         with wave.open(buffer,"wb") as out:
             engine.synthesize_wav(text,out)
     else:
@@ -175,7 +186,112 @@ def render_audio(text, engine, language):
                input=json.dumps({"text":text},ensure_ascii=True).encode("ascii"),
                stdout=subprocess.PIPE,timeout=max(300,len(text)*2+120))
 
-def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_ready=None,cache=None):
+MAX_WAVE_BYTES=64*1024*1024
+
+def read_exact(stream,count):
+    data=stream.read(count)
+    if len(data)!=count:
+        raise EOFError("Voice worker closed its pipe.")
+    return data
+
+
+class WarmVoiceRenderer:
+    """One offline voice process per desktop session, with a bounded pipe protocol.
+
+    Never stores conversation on disk. Terminate on failure, engine change or
+    shutdown. Retain the original single-render path for setup and CLI callers.
+    """
+    def __init__(self):
+        self.process=None
+        self.engine=None
+        self.reused=False
+
+    def close(self):
+        child,self.process=self.process,None
+        self.engine=None
+        if child is None:
+            return
+        if child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait(timeout=3)
+        for pipe in (child.stdin,child.stdout):
+            if pipe is not None:
+                pipe.close()
+
+    def render(self,text,engine,language):
+        self.reused=bool(self.process is not None and self.process.poll() is None and self.engine==engine)
+        if not self.reused:
+            self.close()
+            self.process=subprocess.Popen(
+                [str(env_python()),str(ROOT/"mia_neural_voice.py"),"serve",engine],
+                stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+            self.engine=engine
+        child=self.process
+        outcome=queue.Queue(maxsize=1)
+        def exchange():
+            try:
+                request=json.dumps({"text":text,"language":language},ensure_ascii=True).encode("ascii")+b"\n"
+                child.stdin.write(request)
+                child.stdin.flush()
+                size=struct.unpack("<I",read_exact(child.stdout,4))[0]
+                if size>MAX_WAVE_BYTES:
+                    raise ValueError("Voice worker returned oversized audio.")
+                outcome.put(read_exact(child.stdout,size) if size else b"")
+            except Exception as exc:
+                outcome.put(exc)
+        thread=threading.Thread(target=exchange,daemon=True)
+        thread.start()
+        try:
+            data=outcome.get(timeout=max(300,len(text)*2+120))
+            if isinstance(data,Exception):
+                raise OSError("Voice worker protocol failed.") from data
+            if not data:
+                self.close()
+            return subprocess.CompletedProcess("voice-worker",0 if data else 3,stdout=data)
+        except queue.Empty:
+            self.close()
+            raise subprocess.TimeoutExpired("voice-worker",max(300,len(text)*2+120))
+        except OSError:
+            self.close()
+            raise
+        finally:
+            thread.join(timeout=5)
+
+
+def serve_voice(voice):
+    if voice not in ASSETS:
+        return 3
+    sys.addaudithook(prohibit_network)
+    engines={}
+    output=sys.stdout.buffer
+    for line in sys.stdin.buffer:
+        try:
+            if len(line)>100000:
+                raise ValueError("Oversized voice request.")
+            payload=json.loads(line)
+            text,language=payload["text"],payload["language"]
+            if not isinstance(text,str) or not 1<=len(text)<=8000 or language not in ("en","es"):
+                raise ValueError("Invalid voice request.")
+            with redirect_stdout(sys.stderr):
+                audio=synthesize(text,voice,language,engines)
+            if len(audio)>MAX_WAVE_BYTES:
+                raise ValueError("Oversized waveform.")
+        except Exception:
+            audio=b""
+        output.write(struct.pack("<I",len(audio)))
+        output.write(audio)
+        output.flush()
+        if not audio:
+            return 3
+    return 0
+
+
+def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_ready=None,cache=None,renderer=None):
     """True=played fully, None=not started/fallback safe, False=playback uncertain.
     Never repeat speech after an uncertain playback failure.
     """
@@ -195,7 +311,9 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
     else:
         started = perf_counter()
         try:
-            result=render_audio(text,engine,language)
+            result=renderer.render(text,engine,language) if renderer is not None else render_audio(text,engine,language)
+            if timings is not None:
+                timings["voice_engine_reused"]=bool(renderer is not None and renderer.reused)
         except OSError:
             report(f"{engine} could not start the installed synthesis engine.")
             return None
@@ -248,6 +366,8 @@ def prohibit_network(event, args):
 def main():
     try:
         action,voice=sys.argv[1:3]
+        if action=="serve":
+            return serve_voice(voice)
         if action=="probe":
             synthesize("Hola, soy Mia. Estoy lista para conversar.",voice,"es")
             if voice=="Dora":
