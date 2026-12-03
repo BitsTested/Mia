@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 MANIFEST = "MIA-SOURCE-MANIFEST.json"
 COMMIT_MARKER = "MIA-SOURCE-COMMIT.txt"
 CONTROL = ".mia-update"
-# Known paths shipped in source archives through v0.7.2-dev. Extracted archives
+# Known paths shipped in source archives through v0.7.3-dev. Extracted archives
 # can exist without an installed manifest. Other local files are not managed.
 LEGACY = frozenset("""
 .github/workflows/cognition.yml
@@ -48,6 +48,9 @@ build_voice_pack.py
 docs/hardware-validation-2026-12-02.md
 docs/wardrobe-acceptance.md
 docs/gba-art-upgrade.md
+docs/hardware-feedback-0.7.3.md
+evaluate_animation_cells.py
+evaluate_installed_update.py
 evaluate_context.py
 evaluate_legacy_update.py
 evaluate_model.py
@@ -56,6 +59,8 @@ evaluate_voice.py
 index.html
 mia-core.js
 mia_awareness.py
+mia_app_icon.py
+mia_atlas_cleanup.py
 mia_character.py
 mia_cognition.py
 mia_context.py
@@ -70,6 +75,7 @@ mia_neural_voice.py
 mia_release.py
 mia_runtime.py
 mia_update_window.py
+mia_touch_keyboard.py
 mia_wardrobe.py
 MIA-VERSION.txt
 assets/sprites/mia-walk.png.b64
@@ -87,14 +93,17 @@ mia_start.py
 mia_voice.py
 requirements-voice.txt
 tests/core.test.js
+tests/test_app_icon.py
 tests/test_awareness.py
 tests/test_cognition.py
+tests/test_hardware_feedback.py
 tests/test_language_model.py
 tests/test_maintenance.py
 tests/test_memory_stress.py
 tests/test_mind.py
 tests/test_neurocontext.py
 tests/test_origin_recall.py
+tests/test_recording_cue.py
 tests/test_startup.py
 tests/test_voice.py
 tests/test_wardrobe.py

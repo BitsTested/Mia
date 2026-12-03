@@ -57,9 +57,9 @@ def main():
         run("""
 from pathlib import Path
 import hashlib,json,sys
-from mia_cognition import CognitiveMind
 from mia_profiles import ProfileRegistry
-from mia_maintenance import DATABASE,stage_update,backup_profiles
+from mia_desktop_session import DesktopSession
+from mia_maintenance import DATABASE,stage_update
 from mia_update import LEGACY,load_manifest
 root=Path.cwd()
 assert load_manifest(root) is None
@@ -68,11 +68,13 @@ assert (root/'MIA-VERSION.txt').read_text().strip()=='0.7.2-dev'
 archive_paths={p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
 assert archive_paths<=LEGACY, archive_paths-LEGACY
 registry=ProfileRegistry(DATABASE)
-family=registry.create('Synthetic family')
-for key,fact in [('owner','Remember that my favorite color is emerald.'),(family,'Remember that my favorite color is orange.')]:
-    mind=CognitiveMind(registry.path(key))
-    mind.respond(fact)
-    mind.close()
+session=DesktopSession(DATABASE,model=object(),speech=object())
+try:
+    session.respond('Remember that my favorite color is emerald.',lambda _:None)
+    family=session.create_profile('Synthetic family')['active']
+    session.respond('Remember that my favorite color is orange.',lambda _:None)
+finally:
+    session.close()
 (root/'local-notes.txt').write_text('keep this')
 private={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (registry.path('owner'),registry.path(family))}
 (root.parent/'private-hashes.json').write_text(json.dumps(private))
