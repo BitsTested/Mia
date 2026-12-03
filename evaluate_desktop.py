@@ -1,6 +1,8 @@
 """Display smoke test for the native window with a synthetic local backend."""
 import importlib.machinery
 import importlib.util
+import hashlib
+import json
 import tempfile
 import time
 import threading
@@ -11,10 +13,13 @@ import shutil
 import tkinter as tk
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
-from mia_character import CLIPS, DIRECTIONS, THINKING, ROUTINES, OUTFITS, automatic_activities
+from mia_character import CLIPS, DIRECTIONS, HEIGHT, THINKING, ROUTINES, OUTFITS, WIDTH, automatic_activities
+from mia_detail_art import DETAIL_ROOT, strip_member
+from mia_sprite import CharacterArt
 from mia_voice import Transcript
 
 ROOT=Path(__file__).resolve().parent
@@ -244,6 +249,66 @@ def check_character_art(app):
         mouths = {pixels(art.frame(outfit, f"talk{i}", 0, 1)) for i in range(4)}
         assert len(mouths) == 4, (outfit, "Missing speaking mouth shapes")
 
+
+def check_replacement_art(app):
+    assert app.avatar.art.detail_root == DETAIL_ROOT
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        colors = (("#bb6821", "#d29243"), ("#2059bd", "#5299df"))
+        strips = []
+        for scale, palette in zip((1, 4), colors, strict=True):
+            width, height = WIDTH * scale, HEIGHT * scale
+            strip = tk.PhotoImage(master=app.root, width=width, height=height * CLIPS["idle"])
+            for phase in range(CLIPS["idle"]):
+                y = height * phase
+                strip.put(palette[phase % 2], to=(4 * scale, y + 3 * scale, 8 * scale, y + 7 * scale))
+            strips.append(strip.tk.call(str(strip), "data", "-format", "png"))
+        registry = root / "approved.json"
+        baseline = app.avatar.art
+        with patch("mia_sprite.PACK_ROOT", root):
+            without_approval = CharacterArt(app.root)
+            assert not without_approval.approved_clip("gym", "idle")
+            for broken in (False, True):
+                logical, detailed = strips
+                if broken:
+                    detailed = detailed[:29]  # Correct signed header, undecodable by Tk.
+                assets = (logical, detailed)
+                with ZipFile(root / "gym.zip", "w") as pack:
+                    for scale, data in zip((1, 4), assets, strict=True):
+                        pack.writestr(strip_member("idle", scale), data)
+                digest = [hashlib.sha256(data).hexdigest() for data in assets]
+                registry.write_text(json.dumps({"schema": 1, "source_revision": "a" * 40,
+                                                "outfits": {"gym": {"idle": digest, "private": digest}}}),
+                                    encoding="utf-8")
+                art = CharacterArt(app.root)
+                assert not art.approved_clip("gym", "private")
+                assert not art.approved_clip("business", "idle")
+                for detail, palette in zip((False, True), colors, strict=True):
+                    for phase in range(CLIPS["idle"]):
+                        image = art.frame("gym", "idle", phase, 1, detail=detail)
+                        assert (image.width(), image.height()) == (WIDTH, HEIGHT)
+                        if broken:
+                            fallback = baseline.frame("gym", "idle", phase, 1, detail=detail)
+                            assert image.tk.call(str(image), "data", "-format", "png") == (
+                                fallback.tk.call(str(fallback), "data", "-format", "png"))
+                        else:
+                            rgb = bytes.fromhex(palette[phase % 2][1:])
+                            assert image.get(5, 4) == tuple(rgb)
+                            assert image.transparency_get(5, 0)
+        loose = root / "detail"
+        clip = loose / "gym" / "idle"
+        clip.mkdir(parents=True)
+        for phase in range(CLIPS["idle"]):
+            frame = tk.PhotoImage(master=app.root, width=WIDTH * 4, height=HEIGHT * 4)
+            frame.put("#c27e47", to=(16, 12, 32, 28))
+            frame.write(str(clip / f"{phase:02d}.png"), format="png")
+        with patch("mia_sprite.DETAIL_ROOT", loose):
+            art = CharacterArt(app.root)
+            assert art.frame("gym", "idle", 0, 1, detail=True).get(5, 4) == (194, 126, 71)
+            assert art.frame("gym", "idle", 0, 1).transparency_get(5, 4)
+    print("Native artwork passed paired approval, exact cells, whole-clip fallback and loose detail routing.")
+
+
 def check_full_body(app):
     label = app.portrait_label
     assert label.winfo_viewable(), "Full-body avatar not visible"
@@ -278,6 +343,7 @@ def main():
             assert not app.profile_selected and str(app.entry.cget("state"))=="disabled"
             assert app.avatar.available, "MIA sprite asset failed to load"
             check_character_art(app)
+            check_replacement_art(app)
             capture(root,"01-profile-selection")
             app.profile.set("Owner")
             app.choose_profile()
@@ -314,19 +380,23 @@ def main():
             check_layout(root,app)
             capture(root,"03-conversation")
             original_choice = app.avatar.cycle.choose
+            root.geometry("1280x720")
+            root.update()
             for activity in automatic_activities("gym",app.avatar.art.gba_available):
                 app.avatar.cycle.choose = lambda _, selected=activity: selected
                 app.entry.insert(0,"/chat Verify the activity frames")
                 app.send()
                 assert app.avatar.cycle.current() == (activity,0)
-                first = app.avatar.image
-                # Display the next frame using the same renderer as its scheduled callback.
-                app.avatar.clear_timer()
-                app.avatar.tick()
-                assert app.avatar.image is not first and app.avatar.cycle.current() == (activity,1)
+                for phase in range(1, CLIPS[activity]):
+                    previous = app.avatar.image
+                    app.avatar.clear_timer()
+                    app.avatar.tick()
+                    assert app.avatar.image is not previous and app.avatar.cycle.current() == (activity, phase)
                 capture(root,"activity-"+activity)
                 wait(root,lambda:not app.busy)
                 assert app.avatar.cycle.current()==("down",0)
+            root.geometry("640x420")
+            root.update()
             # Reject the unfinished triceps clip even if a chooser returns it.
             # All raw legacy clips still undergo check_character_art above.
             app.avatar.cycle.choose = lambda _: "triceps"
