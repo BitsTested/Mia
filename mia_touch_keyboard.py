@@ -106,6 +106,43 @@ def controller_actions(buttons, previous, lx=0, ly=0):
     return mask, actions
 
 
+def display_state(root):
+    """Read the monitor containing MIA, not the primary display or dock brand."""
+    fallback=(0,0,root.winfo_screenwidth(),root.winfo_screenheight())
+    if sys.platform!="win32":
+        return fallback, round(float(root.tk.call("tk","scaling")),3)
+    try:
+        from ctypes import wintypes
+        class MonitorInfo(ctypes.Structure):
+            _fields_=[("cbSize",wintypes.DWORD),("rcMonitor",wintypes.RECT),
+                      ("rcWork",wintypes.RECT),("dwFlags",wintypes.DWORD)]
+        user=ctypes.windll.user32
+        monitor=user.MonitorFromWindow
+        monitor.argtypes=[wintypes.HWND,wintypes.DWORD]
+        monitor.restype=wintypes.HANDLE
+        info=user.GetMonitorInfoW
+        info.argtypes=[wintypes.HANDLE,ctypes.POINTER(MonitorInfo)]
+        info.restype=wintypes.BOOL
+        hwnd=root.winfo_id()
+        data=MonitorInfo()
+        data.cbSize=ctypes.sizeof(data)
+        handle=monitor(hwnd,2)  # nearest monitor
+        if handle and info(handle,ctypes.byref(data)):
+            work=data.rcWork
+            dpi=round(float(root.tk.call("tk","scaling")),3)
+            try:
+                get_dpi=user.GetDpiForWindow
+                get_dpi.argtypes=[wintypes.HWND]
+                get_dpi.restype=wintypes.UINT
+                dpi=get_dpi(hwnd) or dpi
+            except AttributeError:
+                pass
+            return (work.left,work.top,work.right,work.bottom),dpi
+    except (OSError,AttributeError,ValueError):
+        pass
+    return fallback, round(float(root.tk.call("tk","scaling")),3)
+
+
 def keyboard_position(anchor, size, screen, avoid=None, entry_bounds=None):
     """Choose a floating position minimizing overlap with the visible avatar.
 
@@ -114,16 +151,17 @@ def keyboard_position(anchor, size, screen, avoid=None, entry_bounds=None):
     """
     ax, ay = anchor
     w, h = size
-    sw, sh = screen
+    # Accept legacy screen dimensions or a signed monitor work rectangle.
+    left_edge,top_edge,right_edge,bottom_edge=(0,0,*screen) if len(screen)==2 else screen
     def clamp(x, y):
-        return max(0,min(x,sw-w)), max(0,min(y,sh-h))
+        return max(left_edge,min(x,right_edge-w)), max(top_edge,min(y,bottom_edge-h))
     preferred = clamp(ax,ay-h-8)
     if avoid is None:
         return preferred
     left, top, right, bottom = avoid
     # Cross horizontal and vertical candidates so a free corner isn't missed.
-    xs=[ax,left-w-8,right+8,0,sw-w]
-    ys=[ay-h-8,top-h-8,bottom+8,0,sh-h]
+    xs=[ax,left-w-8,right+8,left_edge,right_edge-w]
+    ys=[ay-h-8,top-h-8,bottom+8,top_edge,bottom_edge-h]
     if entry_bounds:
         ex,ey,er,eb=entry_bounds
         xs.extend((ex-w-8,er+8))
@@ -237,17 +275,47 @@ class TouchKeyboard:
         ttk.Label(panel,text="Swipe letters • D-pad/stick + A • B erase • X space • Y hide").pack(pady=(3,0))
         self.highlight()
         win.update_idletasks()
-        ex,ey=self.entry.winfo_rootx(),self.entry.winfo_rooty()
-        x,y=keyboard_position((ex,ey),
-                              (win.winfo_reqwidth(),win.winfo_reqheight()),
-                              (win.winfo_screenwidth(),win.winfo_screenheight()),
-                              self.avoid() if self.avoid else None,
-                              (ex,ey,ex+self.entry.winfo_width(),ey+self.entry.winfo_height()))
-        win.geometry(f"+{x}+{y}")
         win.deiconify()
+        win.update_idletasks()
+        self.reposition()
         win.lift()
         if self.controller:
             self.poll_controller()
+
+    def place_window(self,x,y):
+        win=self.window
+        if win is None:
+            return
+        if sys.platform=="win32":
+            try:
+                from ctypes import wintypes
+                user=ctypes.windll.user32
+                ancestor=user.GetAncestor
+                ancestor.argtypes=[wintypes.HWND,wintypes.UINT]
+                ancestor.restype=wintypes.HWND
+                move=user.SetWindowPos
+                move.argtypes=[wintypes.HWND,wintypes.HWND,ctypes.c_int,ctypes.c_int,
+                               ctypes.c_int,ctypes.c_int,wintypes.UINT]
+                move.restype=wintypes.BOOL
+                hwnd=ancestor(win.winfo_id(),2) or win.winfo_id()
+                if move(hwnd,None,x,y,0,0,0x0015): # no size, z-order or activation change
+                    return
+            except (OSError,AttributeError,ValueError):
+                pass
+        win.geometry(f"{x:+d}{y:+d}")
+
+    def reposition(self,work=None):
+        if self.window is None:
+            return
+        win=self.window
+        work=work or display_state(self.root)[0]
+        ex,ey=self.entry.winfo_rootx(),self.entry.winfo_rooty()
+        x,y=keyboard_position((ex,ey),
+                              (max(win.winfo_width(),win.winfo_reqwidth()),
+                               max(win.winfo_height(),win.winfo_reqheight())),
+                              work,self.avoid() if self.avoid else None,
+                              (ex,ey,ex+self.entry.winfo_width(),ey+self.entry.winfo_height()))
+        self.place_window(x,y)
 
     def move_start(self,event):
         if self.window is not None:
@@ -258,9 +326,10 @@ class TouchKeyboard:
         if self.window is not None and hasattr(self,"move_origin"):
             px,py,x,y=self.move_origin
             win=self.window
-            x=max(0,min(x+event.x_root-px,win.winfo_screenwidth()-win.winfo_width()))
-            y=max(0,min(y+event.y_root-py,win.winfo_screenheight()-win.winfo_height()))
-            win.geometry(f"+{x}+{y}")
+            left,top,right,bottom=display_state(self.root)[0]
+            x=max(left,min(x+event.x_root-px,right-win.winfo_width()))
+            y=max(top,min(y+event.y_root-py,bottom-win.winfo_height()))
+            self.place_window(x,y)
         return "break"
 
     def pointer_down(self,event):
