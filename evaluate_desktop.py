@@ -162,10 +162,18 @@ def main():
         original=ui.Worker
         speech_started=threading.Event()
         speech_release=threading.Event()
-        speech_mode={"pcm":False}
+        speech_mode={"pcm":False,"hold_prepare":False}
+        preparation_started=threading.Event()
+        preparation_release=threading.Event()
         def make_session():
             session=DesktopSession(Path(folder)/"test.sqlite3",Model(),Speech())
-            def say(reply):
+            def say(reply,on_ready=None):
+                if speech_mode["hold_prepare"]:
+                    preparation_started.set()
+                    if not preparation_release.wait(8):
+                        raise RuntimeError("Test preparation release timed out")
+                if on_ready is not None:
+                    on_ready()
                 if speech_mode["pcm"]:
                     session.viseme_sink({"wave_visemes":[(0,0),(70,1),(3000,0)]})
                 else:
@@ -273,8 +281,16 @@ def main():
             # Slash commands do not speak; use a normal neural conversation turn.
             app.entry.delete(0,"end")
             app.entry.insert(0,"Tell me something interesting about astronomy.")
+            speech_mode["hold_prepare"]=True
+            before=app.chat.get("1.0","end").count("Synthetic desktop response")
             app.send()
+            wait(root,lambda:preparation_started.is_set() and app.status.get()=="MIA is preparing her reply...")
+            assert app.chat.get("1.0","end").count("Synthetic desktop response")==before
+            assert not app.portrait.active and app.busy
+            speech_mode["hold_prepare"]=False
+            preparation_release.set()
             wait(root,lambda:speech_started.is_set() and app.status.get()=="MIA is speaking...")
+            assert app.chat.get("1.0","end").count("Synthetic desktop response")==before+1
             assert app.busy
             assert app.portrait.available and app.portrait.active, "Speaking portrait unavailable"
             assert app.portrait.index==3, "Viseme cue not reflected in portrait"
