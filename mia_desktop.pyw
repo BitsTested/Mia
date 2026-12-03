@@ -210,6 +210,7 @@ class App:
         self.portrait_label=ttk.Label(self.chat_frame)
         self.portrait=SpeakingPortrait(root,self.portrait_label,self.avatar)
         self.avatar.changed=self.portrait.render
+        self.avatar.wardrobe_failed=self.wardrobe_failed
         self.stage.bind("<Configure>",lambda event:self.portrait.resize(event.height,event.width))
         self.chat.tag_config("speaker",foreground=ACCENT,font=("Segoe UI",10,"bold"),spacing1=8)
         self.chat.tag_config("user_label",foreground=MUTED,font=("Segoe UI",10,"bold"),justify="right",rmargin=6,spacing1=8)
@@ -710,7 +711,8 @@ class App:
                     target,self.pending_wardrobe=self.pending_wardrobe,None
                     if target:
                         if self.avatar.change_outfit(target,self.status.set,self.finish_wardrobe):
-                            self.cancel_outfit_button.pack(side="right",before=self.mic_button,padx=(0,6))
+                            if self.avatar.wardrobe.active:
+                                self.cancel_outfit_button.pack(side="right",before=self.mic_button,padx=(0,6))
                         else:
                             self.set_busy(False)
                             self.status.set("Wardrobe artwork unavailable.")
@@ -777,6 +779,11 @@ class App:
             self.cancel_outfit_button.pack_forget()
             self.set_busy(False)
             self.status.set("Outfit change canceled.")
+
+    def wardrobe_failed(self):
+        self.cancel_outfit_button.pack_forget()
+        self.set_busy(False)
+        self.status.set("Could not finish the animation. The previous outfit is still saved.")
 
     def close(self):
         if self.closing:

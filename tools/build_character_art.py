@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mia_character import ART, COLUMNS, FRAME_INDEX, FRAMES, HEIGHT, OUTFITS, ROWS, WIDTH
+from mia_character import ART, BATHROOM_ASSET, COLUMNS, FRAME_INDEX, FRAMES, HEIGHT, OUTFITS, ROWS, WIDTH
 
 INK = "#211925"
 SKIN = "#df9964"
@@ -372,6 +372,9 @@ def frame_for(heads, outfit, clip, i):
 
 def main():
     ART.mkdir(parents=True, exist_ok=True)
+    bathroom = Image.new("RGBA", (WIDTH, HEIGHT))
+    room(ImageDraw.Draw(bathroom), 0)
+    bathroom.save(BATHROOM_ASSET, optimize=True)
     heads = load_faces()
     for outfit in OUTFITS:
         sheet = Image.new("RGBA", (COLUMNS * WIDTH, ROWS * HEIGHT))

@@ -9,6 +9,7 @@ from time import monotonic
 from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, GBA_ASSET, GBA_SHA256, GBA_ROWS, frame_source, sheet_path, shipped_outfits
 from mia_atlas_cleanup import clean_atlas
 from mia_character import GBA_INDEX, automatic_activities
+from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
 
@@ -54,6 +55,7 @@ class CharacterArt:
 
         self.tk = tkinter
         self.root = root
+        self.bathroom = None
         self.sheets = OrderedDict()
         self.frames = OrderedDict()
         self.gba_available = False
@@ -93,8 +95,8 @@ class CharacterArt:
             self.sheets.move_to_end(outfit)
         return self.sheets[outfit]
 
-    def frame(self, outfit, clip, index, divisor):
-        key = outfit, clip, index, divisor
+    def frame(self, outfit, clip, index, divisor, bathroom=False):
+        key = outfit, clip, index, divisor, bathroom
         if key not in self.frames:
             source, position = frame_source(outfit, clip, index, self.gba_available)
             x = position % COLUMNS * WIDTH
@@ -103,8 +105,14 @@ class CharacterArt:
             image = self.tk.PhotoImage(master=self.root)
             factor = max(1, -divisor)
             reduction = max(1, divisor)
+            if bathroom:
+                if self.bathroom is None:
+                    self.bathroom = self.tk.PhotoImage(master=self.root, file=BATHROOM_ASSET)
+                image.tk.call(str(image), "copy", str(self.bathroom),
+                              "-zoom", factor, factor, "-subsample", reduction, reduction)
             image.tk.call(str(image), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
-                          "-zoom", factor, factor, "-subsample", reduction, reduction)
+                          "-zoom", factor, factor, "-subsample", reduction, reduction,
+                          "-compositingrule", "overlay")
             self.frames[key] = image
             if len(self.frames) > 110:
                 self.frames.popitem(last=False)
@@ -128,6 +136,7 @@ class WalkingSprite:
         self.dressing_phase = 0
         self.stage_started = 0.0
         self.changed = lambda: None
+        self.wardrobe_failed = lambda: None
         self.image = None
         if self.available:
             try:
@@ -145,9 +154,12 @@ class WalkingSprite:
 
     def render(self):
         if self.available:
-            self.image = self.art.frame(*self.state(), self.divisor)
+            self.image = self.art.frame(*self.state(), self.divisor, self.in_bathroom())
             self.label.configure(image=self.image)
         self.changed()
+
+    def in_bathroom(self):
+        return bool(self.stage and self.wardrobe.shower and self.stage.clip in COVERED_TRANSITIONS)
 
     def resize(self, height):
         divisor = 3 if height >= 560 else 4
@@ -212,8 +224,20 @@ class WalkingSprite:
         self.animate_stage(0, progress, done)
 
     def animate_stage(self, index, progress, done):
+        self.timer = None
+        if self.stage is None:
+            return
         self.dressing_phase = index
-        self.render()
+        try:
+            self.render()
+        except (OSError, ValueError, KeyError, self.art.tk.TclError):
+            try:
+                self.cancel_wardrobe()
+            except (OSError, ValueError, KeyError, self.art.tk.TclError):
+                self.available = False
+                self.label.configure(image="")
+            self.wardrobe_failed()
+            return
         length = CLIPS[self.stage.clip]
         if index + 1 == length:
             callback = lambda: self.begin_stage(self.wardrobe.advance(), progress, done)
@@ -222,7 +246,7 @@ class WalkingSprite:
         # Rendering time counts toward the frame interval rather than adding
         # an additional full interval on slow Windows displays. Never skip a frame.
         deadline = self.stage_started + self.stage.duration * (index + 1) / length / 1000
-        self.timer = self.root.after(max(1, round((deadline - monotonic()) * 1000)), callback)
+        self.timer = self.root.after(max(32, round((deadline - monotonic()) * 1000)), callback)
 
     def commit_wardrobe(self, outfit):
         self.wardrobe.commit(outfit)
@@ -268,7 +292,10 @@ class SpeakingPortrait:
         if not self.avatar.stage and not self.avatar.cycle.active:
             clip = f"talk{self.index}" if self.active else "idle"
             index = self.pose
-        image = self.avatar.art.frame(outfit, clip, index, self.divisor)
+        if not self.avatar.available:
+            self.label.grid_remove()
+            return
+        image = self.avatar.art.frame(outfit, clip, index, self.divisor, self.avatar.in_bathroom())
         if image is not self.image:
             self.image = image
             self.label.configure(image=self.image)
@@ -283,8 +310,9 @@ class SpeakingPortrait:
     def animate_idle(self):
         self.idle_timer = None
         if self.visible or self.active:
-            self.pose = (self.pose + 1) % 4
-            self.render()
+            if not self.avatar.stage and not self.avatar.cycle.active:
+                self.pose = (self.pose + 1) % 4
+                self.render()
             self.idle_timer = self.root.after(420, self.animate_idle)
 
     def show_idle(self, visible):

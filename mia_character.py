@@ -2,12 +2,14 @@
 from pathlib import Path
 
 ART = Path(__file__).resolve().parent / "assets" / "sprites" / "character"
+BATHROOM_ASSET = ART / "bathroom.png"
 WIDTH, HEIGHT, COLUMNS = 112, 176, 8
 DIRECTIONS = ("down", "left", "right", "up")
 ACTIVITIES = ("jogging", "squats", "stationary_cycling", "cycling", "curls", "triceps", "lateral_raises")
 THINKING = (*DIRECTIONS, *ACTIVITIES)
 ROUTINES = ("enter", "remove_outer", "remove_lower", "shower_controls", "private",
             "dry", "put_on_lower", "shirt", "adjust", "exit")
+COVERED_TRANSITIONS = frozenset(("remove_outer", "remove_lower", "put_on_lower", "shirt", "adjust"))
 CLIPS = {"idle": 4, **{f"talk{i}": 4 for i in range(4)},
          **dict.fromkeys(DIRECTIONS, 6), **dict.fromkeys(ACTIVITIES, 8),
          **dict.fromkeys(ROUTINES, 6), "private": 8}

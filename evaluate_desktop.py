@@ -332,6 +332,17 @@ def main():
             assert not app.busy and app.avatar.wardrobe.outfit=="business"
             assert not app.avatar.wardrobe.active
             app.avatar.wardrobe.choose=lambda options:options[0]
+            render_frame = app.avatar.art.frame
+            def fail_private_frame(outfit, clip, index, divisor, bathroom=False):
+                if clip == "private" and divisor <= 2:
+                    raise tk.TclError("synthetic full-body decode failure")
+                return render_frame(outfit,clip,index,divisor,bathroom)
+            with patch.object(app.avatar.art,"frame",side_effect=fail_private_frame):
+                app.command("take a shower")
+                wait(root,lambda:"previous outfit is still saved" in app.status.get(),seconds=30)
+                assert not app.busy and not app.avatar.wardrobe.active
+                assert app.avatar.wardrobe.outfit=="business"
+                assert str(app.entry.cget("state"))=="normal"
             stages = []
             original_stage = app.avatar.begin_stage
             def trace_stage(stage,progress,done):
@@ -341,6 +352,10 @@ def main():
             app.avatar.begin_stage=trace_stage
             app.command("take a shower")
             try:
+                wait(root,lambda:app.avatar.dressing_frame=="remove_outer",seconds=30)
+                assert app.avatar.in_bathroom()
+                assert not app.portrait.image.transparency_get(4,8), "Bathroom disappeared during a covered change"
+                capture(root,"14-bathroom-covered-change")
                 wait(root,lambda:app.avatar.dressing_frame=="private",seconds=30)
             except AssertionError:
                 print("Shower diagnostics:",stages,app.status.get(),app.busy,app.avatar.state(),flush=True)
