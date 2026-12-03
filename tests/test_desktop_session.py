@@ -157,6 +157,25 @@ class DesktopSessionTests(unittest.TestCase):
         self.session.configure("auto",False,None)
         self.assertFalse(self.session.respond("Hello",self.progress.append)["speak"])
 
+    def test_keyboard_mode_defaults_persists_and_is_profile_specific(self):
+        self.assertEqual(self.session.preferences()["keyboard_mode"],"automatic")
+        self.session.configure("auto",True,None,"manual")
+        self.session.configure("es",True,None)
+        self.assertEqual(self.session.preferences()["keyboard_mode"],"manual")
+        with self.assertRaises(ValueError):
+            self.session.configure("auto",True,None,"unknown")
+        self.session.create_profile("Keyboard tester")
+        self.assertEqual(self.session.preferences()["keyboard_mode"],"automatic")
+        self.session.configure("auto",False,None,"always")
+        self.session.switch_profile("owner")
+        self.assertEqual(self.session.preferences()["keyboard_mode"],"manual")
+        self.session.close()
+        self.session=DesktopSession(self.path,self.model,self.speech)
+        self.assertEqual(self.session.preferences()["keyboard_mode"],"manual")
+        key=next(p["id"] for p in self.session.profiles() if p["name"]=="Keyboard tester")
+        self.session.switch_profile(key)
+        self.assertEqual(self.session.preferences()["keyboard_mode"],"always")
+
     def test_completed_outfit_persists_in_each_profile(self):
         self.assertEqual(self.session.outfit(), "gym")
         self.session.set_outfit("business-navy")
@@ -180,7 +199,7 @@ class DesktopSessionTests(unittest.TestCase):
         self.session.close()
         self.session=DesktopSession(self.path,self.model,self.speech)
         self.assertIn("blue",self.session.respond("/memory",self.progress.append)["text"])
-        self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek","voice":"Dora"})
+        self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek","voice":"Dora","keyboard_mode":"automatic"})
     def test_transcript_confirmation_and_progress(self):
         self.session.configure("es",True,"5: Realtek")
         review=self.session.listen(self.progress.append)
