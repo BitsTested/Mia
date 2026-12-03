@@ -8,6 +8,8 @@ import os
 import subprocess
 import tkinter as tk
 from pathlib import Path
+from unittest.mock import patch
+from mia_release import Release
 from mia_desktop_session import DesktopSession
 from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, automatic_activities
 from mia_voice import Transcript
@@ -354,6 +356,28 @@ def main():
             capture(root,"08-wide-layout")
             assert app.app_icon is not None, "Project Mia icon failed to load"
             assert "Project Mia" in root.title()
+            # Exercise the real update button with a simulated public release.
+            # Do not publish or install an actual release from the GUI fixture.
+            fake_release=Release("9.0.0","a"*40)
+            with patch.object(ui,"check_release",return_value=fake_release):
+                app.update_button.invoke()
+                wait(root,lambda:not app.update_checking and app.update_target==fake_release)
+            assert "9.0.0" in app.update_button.cget("text")
+            with patch.object(ui.messagebox,"askyesno",return_value=False):
+                app.update_button.invoke()
+                assert app.restart_release is None and not app.closing
+            with patch.object(ui.messagebox,"askyesno",return_value=True), patch.object(app,"close") as close:
+                app.update_button.invoke()
+                close.assert_called_once_with()
+                assert app.restart_release==fake_release
+            app.restart_release=None
+            app.update_target=None
+            with patch.object(ui,"check_release",side_effect=OSError("offline fixture")):
+                app.update_button.invoke()
+                wait(root,lambda:not app.update_checking)
+            assert "unavailable" in app.update_button.cget("text")
+            assert app.restart_release is None
+            print("Update button: discovery, decline, approved close dispatch and offline error passed.")
             # Exercise the menu action rather than killing the GUI process.
             app.menu.invoke("Save and quit")
             assert app.closing
