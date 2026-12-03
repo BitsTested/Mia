@@ -41,6 +41,11 @@ class FullSpeechTests(unittest.TestCase):
         self.assertEqual(options["language"],"es")
         self.assertFalse(options["multilingual"])
 
+    def test_skip_repair_for_only_protected_or_missing_words(self):
+        from mia_voice import repairable_uncertain_words
+        self.assertEqual(repairable_uncertain_words("Epa pana, no 12.", ("epa","pana","no","12","missing")), ())
+        self.assertEqual(repairable_uncertain_words("Please open ola ma.", ("ola","ma","ola")), ("ola","ma"))
+
     def test_transcript_repair_keeps_certain_names_negations_and_quantities(self):
         from mia_voice import safe_transcript_suggestion
 
