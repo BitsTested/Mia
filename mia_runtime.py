@@ -93,6 +93,9 @@ class LocalRuntime:
             return "ready" if DEFAULT_MODEL in models else "missing_model"
         except (OSError,ValueError,KeyError,TypeError):
             pass
+        if self.owned is not None and self.owned.poll() is None:
+            return self.wait_ready(progress)
+        self.owned=None
         executable=locate_ollama()
         if not executable:
             return "unavailable"
@@ -112,16 +115,22 @@ class LocalRuntime:
                 creationflags=flags)
         except OSError:
             return "unavailable"
-        deadline=time.monotonic()+15
+        return self.wait_ready(progress)
+
+    def wait_ready(self,progress):
+        deadline=time.monotonic()+30
         while time.monotonic()<deadline:
             try:
                 models=local_models()
                 return "ready" if DEFAULT_MODEL in models else "missing_model"
             except (OSError,ValueError,KeyError,TypeError):
-                if self.owned.poll() is not None:
-                    break
+                # Windows login may start its own Ollama concurrently. A child
+                # exiting on a port conflict does not prove the service is down.
                 time.sleep(.3)
-        self.close()
+        # Keep a still-starting owned server alive for the next request; never
+        # kill an external server or discard a live handle on a slow boot.
+        if self.owned is not None and self.owned.poll() is not None:
+            self.owned=None
         return "unavailable"
 
     def close(self):
