@@ -51,6 +51,20 @@ class TouchInputTests(unittest.TestCase):
         x,y=keyboard_position((700,600),(600,350),(640,420),(100,0,600,420))
         self.assertTrue(0<=x<=40 and 0<=y<=70)
 
+    def test_keyboard_uses_secondary_monitor_coordinates_and_work_area(self):
+        from mia_touch_keyboard import keyboard_position
+        # A secondary monitor can sit left of the Ally at negative coordinates.
+        work=(-1920,0,0,1040)
+        avatar=(-500,250,-200,900)
+        entry=(-1800,960,-600,1000)
+        x,y=keyboard_position((-1800,960),(480,280),work,avatar,entry)
+        self.assertTrue(-1920<=x and x+480<=0 and 0<=y and y+280<=1040)
+        self.assertTrue(x+480<=avatar[0] or x>=avatar[2] or y+280<=avatar[1] or y>=avatar[3])
+        # Taskbar work area on the monitor to the right of the built-in panel.
+        work=(1280,0,3200,1000)
+        x,y=keyboard_position((1350,950),(480,280),work)
+        self.assertTrue(1280<=x and x+480<=3200 and 0<=y and y+280<=1000)
+
     def test_controller_navigation_edges_and_stick_deadzone(self):
         from mia_touch_keyboard import controller_actions
         mask, actions = controller_actions(0x1008, 0)
