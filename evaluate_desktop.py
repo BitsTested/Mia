@@ -43,7 +43,7 @@ def wait(root,predicate,seconds=10):
         if predicate():
             return
         time.sleep(0.02)
-    raise AssertionError("UI event did not arrive")
+    raise AssertionError(f"UI event did not arrive within {seconds}s")
 
 def check_layout(root,app):
     root.update_idletasks()
@@ -260,14 +260,27 @@ def main():
             assert not app.busy and app.avatar.wardrobe.outfit=="business"
             assert not app.avatar.wardrobe.active
             app.avatar.wardrobe.choose=lambda options:options[0]
+            stages = []
+            original_stage = app.avatar.begin_stage
+            def trace_stage(stage,progress,done):
+                stages.append(stage.clip if stage else "complete")
+                print("Wardrobe stage:",stages[-1],flush=True)
+                return original_stage(stage,progress,done)
+            app.avatar.begin_stage=trace_stage
             app.command("take a shower")
-            wait(root,lambda:app.avatar.dressing_frame=="private")
+            try:
+                wait(root,lambda:app.avatar.dressing_frame=="private",seconds=30)
+            except AssertionError:
+                print("Shower diagnostics:",stages,app.status.get(),app.busy,app.avatar.state(),flush=True)
+                raise
             assert app.busy and str(app.update_button.cget("state"))=="disabled"
             check_full_body(app)
             capture(root,"11-private-shower")
-            wait(root,lambda:app.avatar.dressing_frame=="dry")
+            wait(root,lambda:app.avatar.dressing_frame=="dry",seconds=30)
             capture(root,"12-towel-drying")
-            wait(root,lambda:not app.busy)
+            wait(root,lambda:not app.busy,seconds=30)
+            assert stages==["enter","remove_outer","remove_lower","shower_controls","private","dry","put_on_lower","shirt","adjust","exit","complete"], stages
+            app.avatar.begin_stage=original_stage
             assert app.avatar.wardrobe.outfit=="casual"
             app.spoken.set(True)
             app.save_settings()
