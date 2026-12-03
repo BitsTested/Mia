@@ -1,5 +1,7 @@
 """Mia v0.5: headless, persistent cognitive runtime (Python 3.10+)."""
 import argparse
+import errno
+from urllib.error import URLError
 import json
 import re
 import sqlite3
@@ -211,6 +213,23 @@ class LocalModel:
             self.runner_options["num_gpu"]=gpu_layers
         self.last_metrics = {}
         self.answer_calls=0
+        self.recover_runtime=None
+
+    def _read_chat(self, request, timeout, limit):
+        opener=build_opener(ProxyHandler({}),NoRedirect())
+        try:
+            response=opener.open(request,timeout=timeout)
+        except URLError as exc:
+            # Only retry a refused connection, before inference could start.
+            # Never duplicate a slow generation, HTTP error or read timeout.
+            reason=exc.reason
+            refused=isinstance(reason,ConnectionRefusedError) or (
+                isinstance(reason,OSError) and (reason.errno==errno.ECONNREFUSED or getattr(reason,"winerror",None)==10061))
+            if not refused or self.recover_runtime is None or self.recover_runtime()!="ready":
+                raise
+            response=opener.open(request,timeout=timeout)
+        with response as stream:
+            return stream.read(limit)
 
     def answer(self, message, context):
         self.last_metrics = {}
@@ -233,9 +252,7 @@ class LocalModel:
         request = Request("http://127.0.0.1:11434/api/chat",
                           data=json.dumps(payload).encode(),
                           headers={"Content-Type": "application/json"})
-        opener = build_opener(ProxyHandler({}), NoRedirect())
-        with opener.open(request, timeout=180) as response:
-            raw = response.read(1024 * 1024 + 1)
+        raw=self._read_chat(request,180,1024*1024+1)
         if len(raw) > 1024 * 1024:
             raise ValueError("Model response too large")
         data = json.loads(raw)
@@ -281,9 +298,7 @@ class LocalModel:
         request = Request("http://127.0.0.1:11434/api/chat",
                           data=json.dumps(payload).encode(),
                           headers={"Content-Type":"application/json"})
-        opener = build_opener(ProxyHandler({}), NoRedirect())
-        with opener.open(request,timeout=35) as response:
-            raw=response.read(65537)
+        raw=self._read_chat(request,35,65537)
         if len(raw)>65536:
             raise ValueError("Transcript repair response too large")
         value=json.loads(json.loads(raw)["message"]["content"])["corrected"]
