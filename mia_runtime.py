@@ -23,7 +23,20 @@ def local_models():
         raise ValueError("Invalid local model inventory.")
     return {item["name"] for item in payload["models"] if isinstance(item,dict) and isinstance(item.get("name"),str)}
 
+def managed_ollama():
+    """Stable per-user location reserved for a verified runtime package.
+    Source updates must not contain or overwrite these binary assets.
+    """
+    root=Path.home()/".mia"/"runtime"/"ollama"
+    executable=root/("ollama.exe" if sys.platform=="win32" else "ollama")
+    if executable.is_file() and (sys.platform=="win32" or os.access(executable,os.X_OK)):
+        return str(executable)
+    return None
+
 def locate_ollama():
+    managed=managed_ollama()
+    if managed:
+        return managed
     found=shutil.which("ollama")
     if found:
         return found
@@ -122,6 +135,8 @@ class LocalRuntime:
         progress("Starting local AI engine...")
         try:
             env=dict(os.environ,OLLAMA_HOST="127.0.0.1:11434")
+            # Retain the existing model cache; no download or copy at startup.
+            # The engine executable may be managed by MIA or already installed.
             flags=getattr(subprocess,"CREATE_NO_WINDOW",0)
             if performance_enabled():
                 # Limit memory contention. Only affects a server MIA starts.
