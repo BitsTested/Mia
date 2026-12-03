@@ -62,7 +62,9 @@ class Awareness:
         }
 
     def context(self):
-        return {"model_status":self.model_status, "input_mode":self.input_mode,
+        return {"local_time":datetime.now().astimezone().isoformat(timespec="seconds"),
+                "clock_source":"Operating system local clock",
+                "model_status":self.model_status, "input_mode":self.input_mode,
                 "voice_setup_checked":self.voice_ready, "drives":list(DRIVES),
                 "boundaries":list(BOUNDARIES),
                 "source_rules":["Saved memories are operator-provided testimony. They can describe the operator, MIA, or another subject; resolve pronouns from the original speaker's perspective.",
