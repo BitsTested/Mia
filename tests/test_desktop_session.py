@@ -200,6 +200,30 @@ class DesktopSessionTests(unittest.TestCase):
         self.session=DesktopSession(self.path,self.model,self.speech)
         self.assertIn("blue",self.session.respond("/memory",self.progress.append)["text"])
         self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek","voice":"Dora","keyboard_mode":"automatic"})
+    def test_canonical_character_and_animation_snapshot(self):
+        from mia_awareness import CHARACTER_IDENTITY
+        self.assertEqual(CHARACTER_IDENTITY["age"],35)
+        self.assertTrue(CHARACTER_IDENTITY["age_fixed"])
+        self.session.mind.awareness.observe_render_state(
+            {"outfit":"gym","clip":"curls","frame":2,"artwork":"gym-gba"})
+        with patch.object(self.model,"answer",side_effect=AssertionError("Character facts should not require Qwen")):
+            identity=self.session.respond("How old are you?",self.progress.append)["text"]
+            self.assertIn("35",identity)
+            self.assertIn("Venezuelan",identity)
+            self.assertIn("never increases",identity)
+            self.assertIn("35",self.session.respond("¿Cuántos años tienes?",self.progress.append)["text"])
+            animation=self.session.respond("What frame are you displaying?",self.progress.append)["text"]
+            self.assertIn("curls",animation)
+            self.assertIn("3",animation)
+            self.assertIn("not visually interpret",animation)
+        context=self.session.mind.awareness.context()
+        self.assertEqual(context["animation_snapshot"]["frame"],2)
+        self.session.mind.awareness.observe_render_state({"outfit":"gym","clip":"curls","frame":999})
+        self.assertIsNone(self.session.mind.awareness.context()["animation_snapshot"])
+        self.session.create_profile("Character test")
+        self.assertEqual(self.session.mind.awareness.context()["character_identity"]["age"],35)
+        self.assertIsNone(self.session.mind.awareness.context()["animation_snapshot"])
+
     def test_local_device_and_reported_city_grounded_without_inference(self):
         from mia_awareness import describe_host
         host=describe_host("Windows","ASUSTeK COMPUTER INC.","ROG Xbox Ally RC73YA_RC73YA","fixture","AMD64",8)
