@@ -70,7 +70,8 @@ class CognitionTests(unittest.TestCase):
             self.assertIn("identifies Alex",answer)
             self.assertNotIn("My birthday is June",answer)
             self.assertNotIn("I'm Alex",answer)
-            self.assertIn("no assigned birthday",self.mind.respond("What is your birthday?"))
+            self.assertIn("2026-12-02",self.mind.respond("What is your birthday?"))
+            self.assertNotIn("June 12, 1994",self.mind.respond("What is your birthday?"))
             self.assertIn("June 12, 1994",self.mind.respond("¿Cuándo es mi cumpleaños?"))
             self.assertNotIn("June 12, 1994",self.mind.respond("¿Cuándo es tu cumpleaños?"))
         self.restart()
@@ -91,6 +92,28 @@ class CognitionTests(unittest.TestCase):
         self.assertEqual(records[1]["text"],"MIA's reported fictional birthday: August 9")
         self.assertEqual(records[2]["text"],"Operator-reported creator of MIA: Alex")
         self.assertTrue(all(r["source_speaker"]=="operator" for r in records))
+
+    def test_canonical_origin_uses_device_clock_and_fixed_avatar_age(self):
+        from datetime import datetime, timezone
+        from unittest.mock import patch
+        from mia_awareness import PROJECT_ORIGIN, CHARACTER_IDENTITY
+        self.assertEqual(PROJECT_ORIGIN["date"],"2026-12-02")
+        self.assertEqual(PROJECT_ORIGIN["local_time"],"03:30")
+        self.assertEqual(PROJECT_ORIGIN["creators"],"project owner and ChatGPT")
+        self.assertEqual(CHARACTER_IDENTITY["age"],35)
+        model=RecordingModel()
+        self.mind.model=model
+        with patch.object(model,"answer",side_effect=AssertionError("Project history must not require Qwen")),patch("mia_cognition.datetime",wraps=datetime) as clock:
+            clock.now.return_value=datetime(2026,12,3,12,tzinfo=timezone.utc)
+            reply=self.mind.respond("When were you created?")
+            for expected in ("2026-12-02","3:30 AM","hospital parking lot","ChatGPT","BitsTested/Mia","in the past","2026-12-03","35"):
+                self.assertIn(expected,reply)
+            self.assertIn("2026-12-02",self.mind.respond("¿Cuándo te crearon?"))
+            clock.now.return_value=datetime(2026,12,1,12,tzinfo=timezone.utc)
+            self.assertIn("in the future according to my device clock",self.mind.respond("What is your origin story?"))
+            self.assertIn("permanently 35",self.mind.respond("What is your birthday?"))
+        self.restart()
+        self.assertEqual(self.mind.awareness.context()["project_origin"],PROJECT_ORIGIN)
 
     def test_spoken_style_identity_correction_commit_to_memory(self):
         from unittest.mock import patch
