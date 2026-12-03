@@ -41,6 +41,16 @@ class TouchInputTests(unittest.TestCase):
         self.assertEqual(swipe_candidates("zzz"), [])
         self.assertEqual(swipe_candidates("helo", limit=1), ["hello"])
 
+    def test_keyboard_overlay_avoids_avatar_when_room_exists(self):
+        from mia_touch_keyboard import keyboard_position
+        self.assertEqual(keyboard_position((10,600),(480,240),(1280,720)),(10,352))
+        # Original anchor would overlap the avatar; move to its left.
+        avatar=(700,260,900,620)
+        x,y=keyboard_position((580,620),(480,240),(1280,720),avatar)
+        self.assertTrue(x+480<=avatar[0] or x>=avatar[2] or y+240<=avatar[1] or y>=avatar[3])
+        x,y=keyboard_position((700,600),(600,350),(640,420),(100,0,600,420))
+        self.assertTrue(0<=x<=40 and 0<=y<=70)
+
     def test_controller_navigation_edges_and_stick_deadzone(self):
         from mia_touch_keyboard import controller_actions
         mask, actions = controller_actions(0x1008, 0)
