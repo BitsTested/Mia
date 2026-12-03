@@ -90,7 +90,7 @@ class DesktopSession:
         return self.profile_info()
 
     def preferences(self):
-        values = {"language":"auto", "spoken":self.active_profile=="owner", "microphone":None,"voice":"Dora"}
+        values = {"language":"auto", "spoken":self.active_profile=="owner", "microphone":None,"voice":"Dora","keyboard_mode":"automatic"}
         for key,value in self.mind.db.execute("SELECT key,value FROM desktop_preferences"):
             if key in values:
                 try:
@@ -99,14 +99,21 @@ class DesktopSession:
                     pass
         if values["voice"] not in VOICES:
             values["voice"]="Dora"
+        if values["keyboard_mode"] not in ("automatic","always","manual"):
+            values["keyboard_mode"]="automatic"
         return values
 
-    def configure(self, language, spoken, microphone):
+    def configure(self, language, spoken, microphone, keyboard_mode=None):
         if language not in ("auto","en","es") or type(spoken) is not bool:
             raise ValueError("Invalid voice preferences.")
         if microphone is not None and (not isinstance(microphone,str) or len(microphone)>300 or microphone not in self.device_labels()):
             raise ValueError("Invalid microphone.")
-        for key,value in {"language":language,"spoken":spoken,"microphone":microphone}.items():
+        if keyboard_mode is not None and keyboard_mode not in ("automatic","always","manual"):
+            raise ValueError("Invalid keyboard mode.")
+        settings={"language":language,"spoken":spoken,"microphone":microphone}
+        if keyboard_mode is not None:
+            settings["keyboard_mode"]=keyboard_mode
+        for key,value in settings.items():
             self.mind.db.execute("INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(key,json.dumps(value)))
         self.mind.db.commit()
 
