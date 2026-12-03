@@ -25,6 +25,16 @@ Development hardware candidate. The 0.8.0 stable decision requires current regre
 - The reported "ammunition" misrecognition in an avatar/loading/speaking context now suggests "animation" during transcript review even when recognition confidence is high. The raw transcript stays visible, genuine ammunition references remain unchanged, and nothing is saved or sent without confirmation.
 - Hardware acceptance: dictate the original reported sentence, verify both original and corrected text, send the correction, confirm MIA acknowledges the illustrated avatar, then repeat in Spanish and after switching profiles. Also dictate an unrelated sentence containing ammunition and verify that it remains unchanged.
 
+## Device and character self-awareness
+
+- MIA's canonical fictional character is an attractive, muscular, athletic Latina woman of Venezuelan descent, permanently age 35, passionate about fitness. Character age is independent of the system clock and software version. Existing illustrated assets remain unchanged.
+- The desktop passes the rendered status sprite's outfit, artwork source, animation clip and frame index at prompt submission to the runtime. This metadata lets MIA describe her own animation without a vision model or pixel analysis. Fitness animations are used when supported by the existing artwork.
+- Local Windows firmware and Linux DMI data identify the host when available. The runtime reads processor, OS, architecture, CPU threads, battery, power and RAM. Device questions use local rules; date/time uses the OS clock.
+- The city is explicitly reported and timestamped per profile, not a live GPS fix. The user can set or clear it through the menu or the /location command. No precise location or device identifiers are collected.
+- The desktop menu supports explicitly selected small UTF-8 text files for one local read-only AI request, without persisting their contents as memories. No arbitrary filesystem access, commands, or writes.
+- Future development: permission-based OS location if supported, document handling and local image/photo interpretation. No vision model, screenshot analysis or arbitrary PC control has been added in this update.
+- Hardware acceptance: verify actual Xbox Ally and Steam Deck firmware naming, battery changes and OS readings, city update/clear and profile isolation, selected-file reading, and the real displayed sprite metadata. Confirm the canonical age and heritage after restart and across profiles.
+
 ## Additional performance acceptance on the Ally
 
 Use the same fixed short English and Spanish questions for a cold response and at least three consecutive warm turns. Enable Auto speak and compare time from Send to first audible word, model load/prompt/decode timings, neural synthesis and playback. Replay once and verify cache hit and audible output. Test both Dora languages, Claude Spanish, and Windows voice. Record the power mode, available RAM, model and voice settings. Do not treat CI timings as measurements of the handheld. Check detail-request truncation, profile isolation, manual keyboard override, physical Xbox controls, Bluetooth/USB keyboard hotplug, docking and undocking with unsent text. A failed or pending gate remains a blocker to stable publication.
