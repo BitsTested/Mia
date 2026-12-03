@@ -35,6 +35,14 @@ Development hardware candidate. The 0.8.0 stable decision requires current regre
 - Future development: permission-based OS location if supported, document handling and local image/photo interpretation. No vision model, screenshot analysis or arbitrary PC control has been added in this update.
 - Hardware acceptance: verify actual Xbox Ally and Steam Deck firmware naming, battery changes and OS readings, city update/clear and profile isolation, selected-file reading, and the real displayed sprite metadata. Confirm the canonical age and heritage after restart and across profiles.
 
+## Cognitive fast paths and correction feedback
+
+- Recognize the reported request for faster self-explanation and confirmed transcript corrections as explicit persistent feedback. Deduplicate the preference. Do not claim autonomous weight training, verified memory or unlimited automatic correction storage.
+- Name and combined name/function questions use the canonical system identity without a neural request. Memory-confirmation questions inspect the actual latest saved database entry rather than trusting earlier assistant text.
+- Avoid full state inspection to collect skill rows and skip redundant writes of unchanged conversational language. Compact JSON serialization reduces prompt overhead without deleting context records. Explicit brief-response requests have a 96-token generation ceiling; ordinary and detailed ceilings remain 256/512.
+- Performance timings identify actual neural answer call counts per turn, distinguish local runtime responses from neural attempts, and suppress stale model timings on zero-call turns. Hardware targets remain the base Xbox Ally Z2 A and Steam Deck. No measured hardware speedup is asserted.
+- Validate the new fast paths with inference disabled, actual persistence across restart, bilingual identity and memory questions, no unwanted memory creation, and the existing desktop and live Qwen gates.
+
 ## Additional performance acceptance on the Ally
 
 Use the same fixed short English and Spanish questions for a cold response and at least three consecutive warm turns. Enable Auto speak and compare time from Send to first audible word, model load/prompt/decode timings, neural synthesis and playback. Replay once and verify cache hit and audible output. Test both Dora languages, Claude Spanish, and Windows voice. Record the power mode, available RAM, model and voice settings. Do not treat CI timings as measurements of the handheld. Check detail-request truncation, profile isolation, manual keyboard override, physical Xbox controls, Bluetooth/USB keyboard hotplug, docking and undocking with unsent text. A failed or pending gate remains a blocker to stable publication.
