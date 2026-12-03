@@ -108,12 +108,39 @@ def controller_actions(buttons, previous, lx=0, ly=0):
     return mask, actions
 
 
+def keyboard_position(anchor, size, screen, avoid=None):
+    """Choose a floating position minimizing overlap with the visible avatar.
+
+    All rectangles use screen coordinates. On cramped screens, some overlap
+    may be unavoidable; the window stays movable and never resizes the parent.
+    """
+    ax, ay = anchor
+    w, h = size
+    sw, sh = screen
+    def clamp(x, y):
+        return max(0,min(x,sw-w)), max(0,min(y,sh-h))
+    preferred = clamp(ax,ay-h-8)
+    if avoid is None:
+        return preferred
+    left, top, right, bottom = avoid
+    positions = [preferred, clamp(left-w-8,ay-h-8), clamp(right+8,ay-h-8),
+                 clamp(ax,top-h-8), clamp(ax,bottom+8), clamp(0,ay-h-8),
+                 clamp(sw-w,ay-h-8)]
+    def score(point):
+        x,y=point
+        overlap=max(0,min(x+w,right)-max(x,left))*max(0,min(y+h,bottom)-max(y,top))
+        return overlap, abs(x-preferred[0])+abs(y-preferred[1])
+    return min(positions,key=score)
+
+
 class TouchKeyboard:
-    def __init__(self,root,entry,can_edit,send):
+    def __init__(self,root,entry,can_edit,send,*,avoid=None,on_visibility=None):
         self.root=root
         self.entry=entry
         self.can_edit=can_edit
         self.send=send
+        self.avoid=avoid
+        self.on_visibility=on_visibility
         self.window=None
         self.shift=False
         self.letters=[]
@@ -134,6 +161,8 @@ class TouchKeyboard:
         if self.window is not None:
             self.window.lift()
             return
+        if self.on_visibility:
+            self.on_visibility(True)
         win=self.window=tk.Toplevel(self.root)
         win.withdraw()
         win.title("Project Mia keyboard")
@@ -191,9 +220,10 @@ class TouchKeyboard:
         ttk.Label(panel,text="Swipe letters • D-pad/stick + A • B erase • X space • Y hide").pack(pady=(3,0))
         self.highlight()
         win.update_idletasks()
-        x=max(0,min(self.entry.winfo_rootx(),win.winfo_screenwidth()-win.winfo_reqwidth()))
-        y=max(0,min(self.entry.winfo_rooty()-win.winfo_reqheight()-8,
-                    win.winfo_screenheight()-win.winfo_reqheight()))
+        x,y=keyboard_position((self.entry.winfo_rootx(),self.entry.winfo_rooty()),
+                              (win.winfo_reqwidth(),win.winfo_reqheight()),
+                              (win.winfo_screenwidth(),win.winfo_screenheight()),
+                              self.avoid() if self.avoid else None)
         win.geometry(f"+{x}+{y}")
         win.deiconify()
         win.lift()
@@ -320,6 +350,8 @@ class TouchKeyboard:
         if self.window is not None:
             win,self.window=self.window,None
             win.destroy()
+            if self.on_visibility:
+                self.on_visibility(False)
         self.letters=[]
         self.rows=[]
         self.suggestions=[]
