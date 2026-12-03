@@ -248,9 +248,6 @@ class DesktopSession:
                 reply = self.mind.say("I’ll shower and put on fresh clothes.", "Voy a ducharme y ponerme ropa limpia.")
             else:
                 reply = self.mind.say("I’ll change outfits.", "Me voy a cambiar de ropa.")
-        elif question in ("who am i","mia who am i","mia, who am i","do you know my name","what is my name","quien soy","como me llamo"):
-            name = self.registry.name(self.active_profile)
-            reply = self.mind.say(f"You're using the {name} profile.",f"Estás usando el perfil de {name}.")
         else:
             reply = self.mind.respond(text)
         if text != "/timings":
