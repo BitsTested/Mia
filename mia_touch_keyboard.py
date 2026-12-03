@@ -106,6 +106,117 @@ def controller_actions(buttons, previous, lx=0, ly=0):
     return mask, actions
 
 
+def keyboard_is_external(instance_ids, descriptions=()):
+    """Conservative transport classification; exclude known virtual/gamepad HID."""
+    ids=tuple(value.casefold() for value in instance_ids)
+    labels=" ".join(descriptions).casefold()
+    if any(marker in labels for marker in ("gamepad","game controller","xbox controller",
+                                           "rog ally","armoury crate","virtual keyboard",
+                                           "hotkey","remote desktop","keyboard emulation")):
+        return False
+    if any(value.startswith(("root\\rdp","root\\virtual","swd\\","root\\vjoy")) for value in ids):
+        return False
+    return any(value.startswith(("usb\\vid_","bthenum\\","bthledevice\\","bthle\\")) for value in ids)
+
+
+def _raw_keyboard_paths():
+    """Enumerate connected Raw Input keyboard interfaces, not keystrokes."""
+    from ctypes import wintypes
+    class Device(ctypes.Structure):
+        _fields_=[("handle",wintypes.HANDLE),("kind",wintypes.DWORD)]
+    user=ctypes.windll.user32
+    devices=user.GetRawInputDeviceList
+    devices.argtypes=[ctypes.POINTER(Device),ctypes.POINTER(wintypes.UINT),wintypes.UINT]
+    devices.restype=wintypes.UINT
+    name=user.GetRawInputDeviceInfoW
+    name.argtypes=[wintypes.HANDLE,wintypes.UINT,ctypes.c_void_p,ctypes.POINTER(wintypes.UINT)]
+    name.restype=wintypes.UINT
+    error=0xffffffff
+    for _ in range(2):
+        count=wintypes.UINT()
+        if devices(None,ctypes.byref(count),ctypes.sizeof(Device))==error or count.value>256:
+            return ()
+        if not count.value:
+            return ()
+        array=(Device*count.value)()
+        result=devices(array,ctypes.byref(count),ctypes.sizeof(Device))
+        if result==error:
+            continue  # Device hotplug may have changed the required size.
+        paths=[]
+        for device in array[:result]:
+            if device.kind!=1:  # RIM_TYPEKEYBOARD
+                continue
+            length=wintypes.UINT()
+            if name(device.handle,0x20000007,None,ctypes.byref(length))==error or not 0<length.value<=4096:
+                continue
+            value=ctypes.create_unicode_buffer(length.value+1)
+            length.value+=1
+            if name(device.handle,0x20000007,value,ctypes.byref(length))!=error:
+                paths.append(value.value)
+        return tuple(paths)
+    return ()
+
+
+def _keyboard_ancestry(path):
+    """Follow live PnP parents to distinguish physical transports from virtual HID."""
+    from ctypes import wintypes
+    instance=path
+    if instance.startswith("\\\\?\\"):
+        instance=instance[4:]
+    parts=instance.split("#")
+    if len(parts)>=3:
+        instance="\\".join(parts[:3])
+    cfg=ctypes.windll.cfgmgr32
+    locate=cfg.CM_Locate_DevNodeW
+    locate.argtypes=[ctypes.POINTER(wintypes.DWORD),wintypes.LPWSTR,wintypes.ULONG]
+    locate.restype=wintypes.ULONG
+    parent=cfg.CM_Get_Parent
+    parent.argtypes=[ctypes.POINTER(wintypes.DWORD),wintypes.DWORD,wintypes.ULONG]
+    parent.restype=wintypes.ULONG
+    identity=cfg.CM_Get_Device_IDW
+    identity.argtypes=[wintypes.DWORD,wintypes.LPWSTR,wintypes.ULONG,wintypes.ULONG]
+    identity.restype=wintypes.ULONG
+    prop=cfg.CM_Get_DevNode_Registry_PropertyW
+    prop.argtypes=[wintypes.DWORD,wintypes.ULONG,ctypes.POINTER(wintypes.ULONG),
+                   ctypes.c_void_p,ctypes.POINTER(wintypes.ULONG),wintypes.ULONG]
+    prop.restype=wintypes.ULONG
+    node=wintypes.DWORD()
+    if locate(ctypes.byref(node),ctypes.create_unicode_buffer(instance),0)!=0:
+        return (),()
+    ids,labels=[],[]
+    for _ in range(12):
+        value=ctypes.create_unicode_buffer(512)
+        if identity(node,value,len(value),0)!=0:
+            break
+        ids.append(value.value)
+        for key in (1,13):  # device description / friendly name
+            text=ctypes.create_unicode_buffer(512)
+            size=wintypes.ULONG(ctypes.sizeof(text))
+            kind=wintypes.ULONG()
+            if prop(node,key,ctypes.byref(kind),text,ctypes.byref(size),0)==0 and kind.value==1:
+                labels.append(text.value)
+        # Stop above the actual transport so the Bluetooth radio/USB host does
+        # not turn an unrelated internal device into an external keyboard.
+        if value.value.casefold().startswith(("usb\\vid_","bthenum\\","bthledevice\\","bthle\\")):
+            break
+        next_node=wintypes.DWORD()
+        if parent(ctypes.byref(next_node),node,0)!=0:
+            break
+        node=next_node
+    return tuple(ids),tuple(labels)
+
+
+def external_keyboard_present():
+    """Fresh local probe on composer tap. Unknown hardware keeps touch available."""
+    if sys.platform!="win32":
+        return False
+    try:
+        return any(keyboard_is_external(*_keyboard_ancestry(path))
+                   for path in _raw_keyboard_paths())
+    except (OSError,AttributeError,ValueError,ctypes.ArgumentError):
+        return False
+
+
 def display_state(root):
     """Read the monitor containing MIA, not the primary display or dock brand."""
     fallback=(0,0,root.winfo_screenwidth(),root.winfo_screenheight())
