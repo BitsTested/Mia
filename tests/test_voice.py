@@ -52,6 +52,9 @@ class FullSpeechTests(unittest.TestCase):
             ("Give her doce.", "Give her trece.", ("doce",)),
             ("Don't close the app.", "Close the app.", ("don't",)),
             ("She is ready.", "She is definitely ready.", ("ready",)),
+            ("Epa pana.", "Hello friend.", ("Epa", "pana")),
+            ("That jawn works.", "That thing works.", ("jawn",)),
+            ("Pana, no quiero that jawn.", "Pana, no quiero that thing.", ("jawn",)),
         ):
             with self.subTest(original=original, candidate=candidate):
                 self.assertFalse(safe_transcript_suggestion(original,candidate,uncertain))
