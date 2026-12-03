@@ -3,6 +3,7 @@ No third-party image library is needed on the Ally. Keep the source PNG immutabl
 """
 import struct
 import zlib
+import hashlib
 
 SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -50,7 +51,18 @@ def decode_indexed(data):
         pixels[y*w:(y+1)*w]=row
     return w,h,header,palette,alpha,pixels
 
-def clean_cell(pixels,w,h,transparent,edge=5,max_area=140):
+# Reviewed against the original illustrated gym sheet, not generated poses.
+# These six fragments lie outside the previous five-pixel edge band.
+# Bounds are half-open (left, top, right, bottom), with exact pixel count.
+REVIEWED_ATLAS_SHA = "586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c"
+REVIEWED_FRAGMENTS = {
+    33: (90,158,92,168,19), 37: (90,158,92,168,19),
+    39: (20,152,24,166,44), 43: (20,152,24,166,44),
+    54: (99,57,105,79,64), 55: (99,57,105,79,64),
+}
+
+
+def clean_cell(pixels,w,h,transparent,edge=5,max_area=140,reviewed=None):
     """Discard only small disconnected components that touch a lateral edge.
     Never trim the largest connected component or erase any connected limb/prop.
     """
@@ -77,7 +89,9 @@ def clean_cell(pixels,w,h,transparent,edge=5,max_area=140):
     for group in groups:
         if group is largest or len(group)>max_area:
             continue
-        if min(i%w for i in group)<edge or max(i%w for i in group)>=w-edge:
+        bounds=(min(i%w for i in group),min(i//w for i in group),
+                max(i%w for i in group)+1,max(i//w for i in group)+1,len(group))
+        if bounds==reviewed or bounds[0]<edge or bounds[2]>w-edge:
             for i in group:
                 pixels[i]=min(transparent)
             removed+=len(group)
@@ -92,13 +106,15 @@ def clean_atlas(data,cell_w,cell_h,indices):
         raise ValueError("Sprite has no transparent palette entry")
     cols=w//cell_w
     removed={}
+    reviewed_sheet=(cell_w,cell_h)==(112,176) and hashlib.sha256(data).hexdigest()==REVIEWED_ATLAS_SHA
     for index in indices:
         if not 0<=index<cols*(h//cell_h):
             raise ValueError("Invalid frame index")
         x=index%cols*cell_w; y=index//cols*cell_h
         starts=[(y+j)*w+x for j in range(cell_h)]
         cell=bytearray().join(pixels[i:i+cell_w] for i in starts)
-        cell,count=clean_cell(cell,cell_w,cell_h,transparent)
+        cell,count=clean_cell(cell,cell_w,cell_h,transparent,
+                              reviewed=REVIEWED_FRAGMENTS.get(index) if reviewed_sheet else None)
         if count:
             removed[index]=count
             for j,i in enumerate(starts):
