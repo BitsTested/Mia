@@ -72,20 +72,31 @@ def order_tasks(spec):
 
 
 
+EN_COUNTS = {word:index for index,word in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
+ES_COUNTS = {word:index for index,word in enumerate(
+    "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte".split())}
+
 def grouped_subtraction(message):
-    """Recognize only the two explicitly supported equal-group problem templates."""
+    """Recognize the supported equal-group templates, including small spoken counts."""
+    suffix = r"\s+(?:answer with the final number only|responde solo con el numero final)[.!]?$"
+    text = normalize(message.strip())
+    text, only_number = re.subn(suffix, "", text)
+    count = r"([0-9]{1,6}|[a-z]+)"
     english = re.fullmatch(
-        r"A box has (\d{1,6}) packs, each with (\d{1,6}) pencils\. (\d{1,6}) pencils are lost\. How many remain\??",
-        message.strip(), re.I)
+        rf"a box has {count} packs, each with {count} pencils\. {count} pencils are lost\. how many remain\??", text)
     spanish = re.fullmatch(
-        r"Hay (\d{1,6}) bolsas con (\d{1,6}) canicas cada una\. Se regalan (\d{1,6}) canicas\. ¿Cuántas quedan\?",
-        message.strip(), re.I)
+        rf"hay {count} bolsas con {count} canicas cada una\. se regalan {count} canicas\. ¿?cuantas quedan\?", text)
     match = english or spanish
     if not match:
         return None
-    groups, per_group, removed = map(int, match.groups())
+    vocabulary = ES_COUNTS if spanish else EN_COUNTS
+    try:
+        groups, per_group, removed = [int(word) if word.isdecimal() else vocabulary[word] for word in match.groups()]
+    except KeyError:
+        return None
     remaining = groups * per_group - removed
-    return ("es" if spanish else "en", groups, per_group, removed, remaining)
+    return ("es" if spanish else "en", groups, per_group, removed, remaining, bool(only_number))
 
 
 
@@ -137,6 +148,8 @@ class CognitiveMind(Mind):
         self.language = self._meta("language", "en")
         self.awaiting_memory = False
         self.referent = None
+        self.turn_number = 0
+        self.turn_outcome = None
 
     def clear_context(self):
         super().clear_context()
@@ -169,7 +182,7 @@ class CognitiveMind(Mind):
         if not match:
             return result
         if fact and fact.subject.startswith("person:"):
-            self.referent = fact.subject
+            self.referent = fact.subject, self.turn_number
         return self.say(f"I'll remember that. Saved to my long-term memory (#{match[1]}).",
                         f"Lo recordaré. Guardado en mi memoria a largo plazo (#{match[1]}).")
 
@@ -249,12 +262,12 @@ class CognitiveMind(Mind):
     def _recall_preference(self, fact):
         subject = fact.subject
         if subject == "third_party":
-            subject = self.referent
-            if subject is None:
+            if self.referent is None or self.turn_number - self.referent[1] > 3:
                 return self.say("Whose preference do you mean? Please give me their name.",
                                 "¿De quién hablas? Dime su nombre.")
+            subject = self.referent[0]
         elif subject.startswith("person:"):
-            self.referent = subject
+            self.referent = subject, self.turn_number
         records = self.memory_metadata.records(fact.relation)
         if self.shared is not None:
             records += self.shared.records(fact.relation)
@@ -375,13 +388,17 @@ class CognitiveMind(Mind):
             self.say("I practiced ", "Practiqué ") + name + ": " +
             self.say("passed." if passed else "failed.", "superado." if passed else "fallido."))
 
+    def _record(self, intent, outcome, reason, reply):
+        self.turn_outcome = outcome
+        return super()._record(intent, outcome, reason, reply)
+
     def respond(self, message):
+        self.turn_number += 1
+        self.turn_outcome = None
         reply = self._respond(message)
         # Include verified natural-language results in working memory, not command output.
-        if message.strip() and not message.strip().startswith("/") and reply:
-            last = self.db.execute("SELECT outcome FROM decisions ORDER BY id DESC LIMIT 1").fetchone()
-            if last and last[0] == "verified_rule" and len(message) <= 4000:
-                self.remember_turn(message.strip(), reply, status="verified_rule")
+        if self.turn_outcome == "verified_rule" and reply and not message.lstrip().startswith("/"):
+            self.remember_turn(message.strip(), reply, status="verified_rule")
         return reply
 
     def _respond(self, message):
@@ -500,7 +517,7 @@ class CognitiveMind(Mind):
         fact = preference(natural)
         if fact and not natural.endswith("?"):
             if fact.subject.startswith("person:"):
-                self.referent = fact.subject
+                self.referent = fact.subject, self.turn_number
             reply = self.say("I’ll keep that in mind for this conversation.",
                              "Lo tendré presente en esta conversación.")
             self.remember_turn(natural, reply, status="operator_statement")
@@ -553,13 +570,14 @@ class CognitiveMind(Mind):
             return self._math(value)
         problem = grouped_subtraction(message)
         if problem is not None:
-            language, groups, per_group, removed, remaining = problem
+            language, groups, per_group, removed, remaining, only_number = problem
             self._language(language)
             self._skill("word_problem", remaining >= 0)
             if remaining < 0:
                 return self._record("word_problem", "inconsistent", "Removed quantity exceeds starting quantity.",
                     self.say("The quantities are inconsistent.", "Las cantidades son inconsistentes."))
             return self._record("word_problem", "verified_rule", "Computed equal groups minus removed quantity.",
+                str(remaining) if only_number else
                 self.say("The result is ", "El resultado es ") + f"{remaining}. ({groups} × {per_group} − {removed})")
         match = re.match(r"^[¿]?(what is|calculate|cu[aá]nto es|calcula)\s+([0-9+\-*/(). ×÷−]+)[?]?$", message, re.I)
         if match:

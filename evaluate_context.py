@@ -22,7 +22,16 @@ def labeled_preferences(answer, expected):
         return False
     return {key: value.strip().casefold() for key, value in fields.items()} == expected
 
+def restrict_network(event, args):
+    if event == "socket.connect":
+        address = args[1]
+        if not isinstance(address, tuple) or address[0] not in ("127.0.0.1","::1"):
+            raise RuntimeError("Cognitive QA permits only the local Ollama server.")
+    if event in ("socket.getaddrinfo", "socket.gethostbyname") and args[0] not in ("localhost","127.0.0.1","::1"):
+        raise RuntimeError("Cognitive QA does not resolve external hosts.")
+
 def main():
+    sys.addaudithook(restrict_network)
     digest = model_digest(DEFAULT_MODEL)
     results = []
     with tempfile.TemporaryDirectory() as directory:

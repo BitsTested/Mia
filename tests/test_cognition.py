@@ -174,6 +174,23 @@ class CognitionTests(unittest.TestCase):
         self.assertIn("inconsistentes", self.mind.respond("Hay 1 bolsas con 2 canicas cada una. Se regalan 3 canicas. ¿Cuántas quedan?"))
         self.assertEqual(self.mind.state()["last_decision"]["outcome"], "inconsistent")
 
+    def test_verified_bilingual_word_problem_honors_number_only_format(self):
+        cases = [
+            ("A box has 8 packs, each with 7 pencils. Five pencils are lost. How many remain? Answer with the final number only.", "51"),
+            ("Hay seis bolsas con nueve canicas cada una. Se regalan ocho canicas. ¿Cuántas quedan? Responde solo con el número final.", "46"),
+        ]
+        for prompt, expected in cases:
+            self.assertEqual(self.mind.respond(prompt), expected)
+            self.assertEqual(self.mind.state()["last_decision"]["outcome"], "verified_rule")
+
+    def test_previous_calculation_does_not_certify_new_unrecorded_turn(self):
+        self.assertIn("42", self.mind.respond("What is 7 * 6?"))
+        verified, = self.mind.session_turns
+        self.assertEqual(verified["status"],"verified_rule")
+        self.assertIn("remember",self.mind.respond("Remember this").lower())
+        self.assertEqual(self.mind.session_turns,[verified])
+        self.assertEqual(self.mind.state()["memory_count"],0)
+
     def test_planning(self):
         answer = self.mind.respond("Help me plan a study session")
         self.assertIn("study session", answer)

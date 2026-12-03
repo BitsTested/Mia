@@ -101,6 +101,9 @@ class StructuredMemoryTests(unittest.TestCase):
             self.assertIn("don't know",self.speak(session, "What is my favorite color?"))
             self.assertEqual(self.speak(session, "Mateo's favorite food is tacos."), "I’ll keep that in mind for this conversation.")
             self.assertIn("tacos", self.speak(session, "What is his favorite food?"))
+            for _ in range(4):
+                self.speak(session, "Hello")
+            self.assertIn("their name",self.speak(session, "What is his favorite food?"))
             self.speak(session, "new chat")
             self.assertIn("their name",self.speak(session, "What is his favorite food?"))
         finally:
