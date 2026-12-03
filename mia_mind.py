@@ -18,6 +18,13 @@ DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 # Match runner options for chat and repair to avoid context-size switching.
 LOCAL_CONTEXT = 8192
 LOCAL_KEEP_ALIVE = "5m"
+
+
+def reply_token_budget(message):
+    """Keep ordinary handheld conversation bounded; retain the full detailed path."""
+    if len(message)>220 or re.search(r"\b(?:detail(?:ed|s)?|in.depth|thorough|comprehensive|step.by.step|explain|write|draft|list|compare|analyze|analyse|translate|story|poem|code|detall\w*|explica\w*|escrib\w*|tradu\w*|compara\w*|analiza\w*|lista|paso a paso|cuento|poema|código)\b",message,re.I):
+        return 512
+    return 256
 IDENTITY = {
     "name": "Mia",
     "kind": "digital companion",
@@ -138,7 +145,7 @@ class LocalModel:
         context = fit_context(context)
         payload = {
             "model": self.model, "stream": False, "keep_alive": LOCAL_KEEP_ALIVE,
-            "options": {"num_ctx": LOCAL_CONTEXT, "num_predict": 512, "temperature": 0.2, "seed": 42},
+            "options": {"num_ctx": LOCAL_CONTEXT, "num_predict": reply_token_budget(message), "temperature": 0.2, "seed": 42},
             "messages": [
                 {"role": "system", "content":
                  "You are Mia, an experimental digital companion. Do not claim "
@@ -181,7 +188,9 @@ class LocalModel:
         answer = data["message"]["content"]
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError("Empty or invalid model reply")
-        self.last_metrics = {"wall_seconds": round(perf_counter() - started, 3)}
+        self.last_metrics = {"wall_seconds": round(perf_counter() - started, 3),
+                             "reply_token_budget":payload["options"]["num_predict"],
+                             "done_reason":data.get("done_reason","unreported")}
         for key in ("eval_count", "eval_duration", "prompt_eval_count", "prompt_eval_duration", "load_duration", "total_duration"):
             if type(data.get(key)) is int and data[key] >= 0:
                 self.last_metrics[key] = data[key]
