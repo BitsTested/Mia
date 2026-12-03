@@ -24,6 +24,7 @@ on:
       - 'assets/sprites/**'
       - 'tools/build_character_art.py'
       - 'evaluate_desktop.py'
+      - 'evaluate_legacy_update.py'
       - '.github/workflows/desktop.yml'
 permissions:
   contents: read
@@ -64,6 +65,8 @@ jobs:
         run: python mia_cognition.py --self-test
       - name: Exercise Windows desktop with synthetic voice and model
         run: python evaluate_desktop.py
+      - name: Exercise exact original Ally archive upgrade and rollback
+        run: python evaluate_legacy_update.py
       - name: Create and verify real desktop shortcut on clean Windows runner
         run: |
           python -c "from mia_maintenance import create_shortcuts; print(create_shortcuts(desktop_only=True,refresh_mia=True))"
