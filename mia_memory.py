@@ -92,6 +92,35 @@ def preference(text, is_query=False):
     return None
 
 
+def personal_identity_fact(text):
+    """Recognize a narrow identity assertion from the original operator's viewpoint.
+
+    Preserve the supplied value as testimony, never derive a birthday from age.
+    This parser also works on legacy saved text without rewriting the database.
+    """
+    statement=text.strip(" .!¡")
+    match=re.fullmatch(r"(my|your) (?:birthday|birth date|date of birth) is (.+)",statement,re.I)
+    if not match:
+        match=re.fullmatch(r"(mi|tu) (?:cumplea[ñn]os|fecha de nacimiento) es (.+)",statement,re.I)
+    if match:
+        value=match[2].strip()
+        if 1<=len(value)<=80 and not re.search(r"[?;!\r\n]",value):
+            return Fact(OWNERS[match[1].casefold()],"birthday",value)
+    match=re.fullmatch(r"(i|you) (?:was|were) born (?:on )?(.+)",statement,re.I)
+    if match and 1<=len(match[2])<=80 and not re.search(r"[?;!\r\n]",match[2]):
+        return Fact("operator" if match[1].casefold()=="i" else "mia","birthday",match[2].strip())
+    match=re.fullmatch(r"(?:yo )?nac[ií] el (.+)",statement,re.I)
+    if match and 1<=len(match[1])<=80 and not re.search(r"[?;!\r\n]",match[1]):
+        return Fact("operator","birthday",match[1].strip())
+    match=re.fullmatch(rf"(?:my name is|mi nombre es|me llamo) ({PERSON})",statement,re.I)
+    if match:
+        return Fact("operator","personal_name",match[1])
+    match=re.fullmatch(rf"(?:that['’]s not what i named you[.!,: ]+)?i am ({PERSON})\s*,?\s+your creator(?:\s*,?\s*(?:and )?your full name is metacognitive intelligent architecture)?",statement,re.I)
+    if match:
+        return Fact("operator","personal_name",match[1])
+    return None
+
+
 def interpret_fact(text):
     normalized = memory_key(text).strip(" .!¡")
     if re.fullmatch(r"(?:i am your (?:creator|developer|programmer)|i (?:created|made|developed|programmed) you|(?:yo )?soy tu (?:creador[a]?|programador[a]?|desarrollador[a]?)|(?:yo )?te (?:cree|programe|desarrolle))", normalized):
@@ -109,7 +138,7 @@ def interpret_fact(text):
         text.strip(" .!¡"), re.I)
     if match:
         return Fact("mia","created_by",match[1],"named")
-    return preference(text) or Fact("unspecified", "statement", text)
+    return personal_identity_fact(text) or preference(text) or Fact("unspecified", "statement", text)
 
 
 SCHEMA = """
