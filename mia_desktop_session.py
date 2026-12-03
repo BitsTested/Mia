@@ -10,7 +10,7 @@ from mia_memory import GeneralMemory, general_path, prepare_profile_storage
 from mia_character import shipped_outfits
 from mia_wardrobe import command as wardrobe_command, normalized
 from mia_neural_voice import VOICES, selected_engine, speak_neural, prepare, ready
-from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion
+from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion, repairable_uncertain_words
 
 class DesktopSession:
     def __init__(self, path=None, model=None, speech=None):
@@ -155,14 +155,18 @@ class DesktopSession:
         suggestion = self.corrections.suggest(transcript.text)
         repaired=False
         repair=getattr(self.model,"repair_transcript",None)
-        if callable(repair) and transcript.uncertain:
+        eligible = repairable_uncertain_words(suggestion, transcript.uncertain)
+        self.voice_timings["transcript_repair_attempted"] = False
+        self.voice_timings["transcript_repair_ms"] = 0.0
+        if callable(repair) and eligible:
+            self.voice_timings["transcript_repair_attempted"] = True
             progress("Checking possible transcription errors locally...")
             repair_started = perf_counter()
             context={"recent_user_statements":[t["user"][:300] for t in self.mind.session_turns[-3:]],
                      "relevant_saved_terms":[r["text"][:200] for r in self.mind.retrieve(suggestion,limit=3)]}
             try:
-                candidate=repair(suggestion,transcript.language,transcript.uncertain,context)
-                if safe_transcript_suggestion(suggestion, candidate, transcript.uncertain):
+                candidate=repair(suggestion,transcript.language,eligible,context)
+                if safe_transcript_suggestion(suggestion, candidate, eligible):
                     repaired=candidate.strip()!=suggestion
                     suggestion=candidate.strip()
             except Exception:
