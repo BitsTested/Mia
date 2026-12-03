@@ -39,7 +39,11 @@ class OriginRecallTests(unittest.TestCase):
             separate=CognitiveMind(Path(directory)/"other.sqlite3",DenyingModel())
             try:
                 self.assertNotIn("Alex",separate.respond("Who created you?"))
-                self.assertIn("this profile",separate.respond("Who created you?"))
+                answer=separate.respond("Who created you?")
+                self.assertIn("project owner and ChatGPT",answer)
+                self.assertNotIn("Sam",answer)
+                self.assertNotIn("Taylor",answer)
+                self.assertEqual(separate.state()["memory_count"],0)
             finally:
                 separate.close()
 
