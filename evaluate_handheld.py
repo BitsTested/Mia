@@ -31,11 +31,16 @@ def summarize(report):
             "subsequent_turn_median_seconds":med("wall_seconds",True),
             "prompt_tokens_per_second_median":med("prompt_eval_tokens_per_second",True),
             "decode_tokens_per_second_median":med("eval_tokens_per_second",True),
-            "length_limited":sum(r["metrics"].get("done_reason")=="length" for r in rows)}
+            "length_limited":sum(r["metrics"].get("done_reason")=="length" for r in rows),
+            "request_bytes_median":med("request_bytes"),
+            "prompt_token_count_median":med("prompt_eval_count"),
+            "model_load_ms_median":(round(med("load_duration")/1e6,3) if med("load_duration") is not None else None)}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--profile",choices=PROFILES,default="baseline")
+    p.add_argument("--target",choices=("ally-z2a","steam-deck","other"),default="other",help="Declared hardware target, not hardware detection")
+    p.add_argument("--prompt",choices=("full","compact"),default="compact")
     p.add_argument("--model",default=DEFAULT_MODEL,help="Already installed local model; never downloaded")
     p.add_argument("--power-mode",default="not recorded",help="User-observed power mode, e.g. 15W")
     p.add_argument("--output",type=Path,required=True,help="New local JSON report")
@@ -43,8 +48,8 @@ def main():
     if args.output.exists():
         p.error("Choose a new output filename; preserve previous measurements.")
     ctx,threads=PROFILES[args.profile]
-    report=evaluate(args.model,context_size=ctx,cpu_threads=threads)
-    report.update(profile=args.profile,power_mode=args.power_mode,
+    report=evaluate(args.model,context_size=ctx,cpu_threads=threads,compact_prompt=args.prompt=="compact")
+    report.update(profile=args.profile,target=args.target,power_mode=args.power_mode,
                   platform=platform.system(),machine=platform.machine(),logical_cpus=os.cpu_count(),
                   summary=summarize(report),
                   caveat="First turn is not guaranteed cold; use consistent server and power state. "
