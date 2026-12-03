@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from mia_mind import LocalModel, DEFAULT_MODEL
+from mia_mind import LocalModel, DEFAULT_MODEL, language_hints
 from mia_cognition import CognitiveMind
 
 class EchoModel:
@@ -32,6 +32,46 @@ class LanguageIntegrationTests(unittest.TestCase):
             self.assertIn("¿Podemos aprender?", payload["messages"][1]["content"])
             self.assertIn("Hola", answer)
             self.assertEqual(adapter.last_metrics["eval_count"], 7)
+
+    def test_regional_glosses_are_bounded_and_ambiguous(self):
+        hints = language_hints("Epa pana, that jawn is chévere, idk xq.")
+        by_term = {item["term"]: item["possible_meaning"] for item in hints}
+        self.assertTrue({"epa", "pana", "jawn", "chévere", "idk", "xq"} <= by_term.keys())
+        self.assertIn("context decides", by_term["jawn"])
+        self.assertEqual(language_hints("jawnish, brb123, drawlinx"), [])
+        self.assertEqual(len(language_hints("epa pana jawn idk xq pls btw lmk asap thx")), 8)
+        self.assertEqual(language_hints("de pana")[0]["term"], "de pana")
+        self.assertEqual(language_hints("drawlin'")[0]["term"], "drawlin'")
+
+    def test_colloquial_prompt_preserves_original_and_target_language(self):
+        adapter = LocalModel(DEFAULT_MODEL)
+        original = "Translate to standard English: Epa pana, no quiero ese jawn."
+        with patch("mia_mind.build_opener") as factory:
+            opener = factory.return_value
+            opener.open.return_value.__enter__.return_value.read.return_value = json.dumps({
+                "message": {"content": "Hey buddy, I don't want that thing."}
+            }).encode()
+            adapter.answer(original, {"language": "es"})
+            payload = json.loads(opener.open.call_args.args[0].data)
+            user = json.loads(payload["messages"][1]["content"])
+            self.assertEqual(user["message"], original)
+            self.assertIn("jawn", {h["term"] for h in user["language_hints"]})
+            self.assertIn("target language", payload["messages"][0]["content"])
+
+    def test_repair_dialect_hints_do_not_replace_original(self):
+        adapter = LocalModel(DEFAULT_MODEL)
+        original = "Epa pana, no quiero ese jawn."
+        with patch("mia_mind.build_opener") as factory:
+            opener = factory.return_value
+            opener.open.return_value.__enter__.return_value.read.return_value = json.dumps({
+                "message": {"content": json.dumps({"corrected": original})}
+            }).encode()
+            self.assertEqual(adapter.repair_transcript(original, "es", ["jawn"], {}), original)
+            payload = json.loads(opener.open.call_args.args[0].data)
+            user = json.loads(payload["messages"][1]["content"])
+            self.assertEqual(user["transcript"], original)
+            self.assertIn("jawn", {h["term"] for h in user["language_hints"]})
+            self.assertIn("do not standardize or translate", payload["messages"][0]["content"])
 
     def test_empty_response_rejected(self):
         adapter = LocalModel(DEFAULT_MODEL)
