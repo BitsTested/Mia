@@ -30,3 +30,14 @@ Previously supplied photographic inspiration is not a production asset. Use orig
 Reject the downgraded geometric sprite work. Keep the stronger illustrated MIA model and finish and clean all frames from that base. Do not overwrite the approved illustrated atlas or promote rejected fallback art.
 
 See [visual reconciliation specifications](../../docs/visual-reconciliation.md) for runtime contracts and regression requirements. Do not mark missing image files as present or approved implementation as complete.
+
+## New illustrated wardrobe source — review candidate
+
+The owner supplied three additional sheets in the December 3 development conversation: `1000123026.png` (1448×1086 RGBA illustrated pose sheet), `1000123025.png` (labeled sprite asset reference board), and `1000123001.png` (84-frame review contact sheet). These are not yet verified as new attachments in the central GitHub reference discussion. The original 15-entry count is unchanged.
+
+The first sheet provides actual illustrated gym, business, casual and towel-covered poses and a four-pose stylized outfit change. Its background has alpha fringe and colored debris. The review-only extractor `tools/extract_reference_poses.py` uses fixed, source-hash-pinned crops, alpha filtering, connected-component selection and a common foot baseline. It produces eight 240×280 RGBA images, a contact sheet, a four-frame GIF and an audit JSON. It does not synthesize missing movements or replace the runtime assets.
+
+Run with Pillow and the exact original `1000123026.png`:
+`python tools/extract_reference_poses.py 1000123026.png review-output`
+
+The local extraction preview was executed and all eight frame bounds were internal to the canvas; the GIF contains four frames. These are review candidates, not approved production clothing clips. The source image and generated binaries are not committed by this change. Static business/casual/towel poses are not complete animation loops. Obtain owner approval before integration and preserve the existing approved 84-frame atlas.
