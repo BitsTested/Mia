@@ -8,100 +8,102 @@
   "views": {
     "standing-front": [
       62,
-      25,
+      28,
       514,
       485
     ],
     "standing-three-quarter-front": [
       109,
-      25,
+      28,
       485,
       486
     ],
     "standing-side": [
-      238,
-      25,
+      243,
+      28,
       341,
       487
     ],
     "standing-three-quarter-rear": [
       130,
-      25,
+      28,
       469,
       486
     ],
     "standing-rear": [
       62,
-      25,
+      28,
       514,
       484
     ],
     "seated-front": [
       34,
-      40,
+      44,
       542,
       469
     ],
     "seated-three-quarter-front": [
       63,
-      41,
+      44,
       485,
       470
     ],
     "seated-side": [
-      186,
-      42,
+      192,
+      45,
       391,
       470
     ],
     "seated-three-quarter-rear": [
       82,
-      42,
+      46,
       463,
       468
     ],
     "seated-rear": [
       34,
-      43,
+      46,
       542,
       466
     ],
     "supine-front": [
       27,
       60,
-      487,
+      484,
       516
     ],
     "supine-three-quarter-front": [
       26,
       93,
-      487,
+      484,
       473
     ],
     "supine-side": [
       25,
-      239,
-      487,
+      244,
+      484,
       339
     ],
     "supine-three-quarter-rear": [
       26,
       111,
-      487,
+      484,
       454
     ],
     "supine-rear": [
       28,
       60,
-      487,
+      484,
       516
     ]
   },
   "geometry": {
     "maximum_rest_displacement_mm": 2.769,
     "axillary_vertices": 128,
-    "posterior_vertices": 10,
-    "body_vertex_count": 13380
+    "posterior_vertices": 5,
+    "body_vertex_count": 13380,
+    "anterior_vertices": 17,
+    "maximum_pelvic_refinement_mm": 1.391
   },
   "mesh_qa": {
     "standing": {
@@ -126,10 +128,425 @@
       "bone_length_error_mm": 0.000215
     }
   },
+  "motion_mesh_qa": {
+    "standing": [
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      }
+    ],
+    "seated": [
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      }
+    ],
+    "supine": [
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      }
+    ],
+    "shower": [
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      },
+      {
+        "nonadjacent_triangle_intersections": {
+          "underarm": 0,
+          "pelvis": 0
+        },
+        "bone_length_error_mm": 0.000215
+      }
+    ]
+  },
   "logical_size": [
     112,
     176
   ],
+  "detail_size": [
+    448,
+    704
+  ],
+  "preview_size": [
+    224,
+    352
+  ],
+  "previews": {
+    "overview": "pixel-motion-preview.gif",
+    "all_views": "pixel-motion-all-views.png",
+    "shower": "shower-motion-preview.gif"
+  },
   "motion": {
     "standing": {
       "frames": [
@@ -138,16 +555,791 @@
         "standing-02.png",
         "standing-03.png",
         "standing-04.png",
-        "standing-05.png"
+        "standing-05.png",
+        "standing-06.png",
+        "standing-07.png",
+        "standing-08.png",
+        "standing-09.png",
+        "standing-10.png",
+        "standing-11.png"
       ],
       "duration_ms": [
-        120,
-        105,
-        105,
-        145,
-        105,
-        105
-      ]
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "preview_view": "front",
+      "views": {
+        "front": {
+          "logical_atlas": "atlases/standing-front-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/standing-front-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        },
+        "three-quarter-front": {
+          "logical_atlas": "atlases/standing-three-quarter-front-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/standing-three-quarter-front-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        },
+        "side": {
+          "logical_atlas": "atlases/standing-side-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/standing-side-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        },
+        "three-quarter-rear": {
+          "logical_atlas": "atlases/standing-three-quarter-rear-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/standing-three-quarter-rear-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        },
+        "rear": {
+          "logical_atlas": "atlases/standing-rear-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/standing-rear-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        }
+      }
     },
     "seated": {
       "frames": [
@@ -156,16 +1348,791 @@
         "seated-02.png",
         "seated-03.png",
         "seated-04.png",
-        "seated-05.png"
+        "seated-05.png",
+        "seated-06.png",
+        "seated-07.png",
+        "seated-08.png",
+        "seated-09.png",
+        "seated-10.png",
+        "seated-11.png"
       ],
       "duration_ms": [
-        120,
-        105,
-        105,
-        145,
-        105,
-        105
-      ]
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "preview_view": "front",
+      "views": {
+        "front": {
+          "logical_atlas": "atlases/seated-front-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/seated-front-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        },
+        "three-quarter-front": {
+          "logical_atlas": "atlases/seated-three-quarter-front-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/seated-three-quarter-front-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        },
+        "side": {
+          "logical_atlas": "atlases/seated-side-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/seated-side-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        },
+        "three-quarter-rear": {
+          "logical_atlas": "atlases/seated-three-quarter-rear-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/seated-three-quarter-rear-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        },
+        "rear": {
+          "logical_atlas": "atlases/seated-rear-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/seated-rear-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        }
+      }
     },
     "supine": {
       "frames": [
@@ -174,15 +2141,1107 @@
         "supine-02.png",
         "supine-03.png",
         "supine-04.png",
-        "supine-05.png"
+        "supine-05.png",
+        "supine-06.png",
+        "supine-07.png",
+        "supine-08.png",
+        "supine-09.png",
+        "supine-10.png",
+        "supine-11.png"
       ],
       "duration_ms": [
-        120,
-        105,
-        105,
-        145,
-        105,
-        105
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "preview_view": "front",
+      "views": {
+        "front": {
+          "logical_atlas": "atlases/supine-front-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/supine-front-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        },
+        "three-quarter-front": {
+          "logical_atlas": "atlases/supine-three-quarter-front-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/supine-three-quarter-front-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        },
+        "side": {
+          "logical_atlas": "atlases/supine-side-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/supine-side-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        },
+        "three-quarter-rear": {
+          "logical_atlas": "atlases/supine-three-quarter-rear-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/supine-three-quarter-rear-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        },
+        "rear": {
+          "logical_atlas": "atlases/supine-rear-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/supine-rear-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ]
+          ]
+        }
+      }
+    },
+    "shower": {
+      "frames": [
+        "shower-00.png",
+        "shower-01.png",
+        "shower-02.png",
+        "shower-03.png",
+        "shower-04.png",
+        "shower-05.png",
+        "shower-06.png",
+        "shower-07.png",
+        "shower-08.png",
+        "shower-09.png",
+        "shower-10.png",
+        "shower-11.png",
+        "shower-12.png",
+        "shower-13.png",
+        "shower-14.png",
+        "shower-15.png",
+        "shower-16.png",
+        "shower-17.png",
+        "shower-18.png",
+        "shower-19.png"
+      ],
+      "duration_ms": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "preview_view": "three-quarter-front",
+      "views": {
+        "three-quarter-front": {
+          "logical_atlas": "atlases/shower-three-quarter-front-logical.png",
+          "logical_cells_xywh": [
+            [
+              0,
+              0,
+              112,
+              176
+            ],
+            [
+              112,
+              0,
+              112,
+              176
+            ],
+            [
+              224,
+              0,
+              112,
+              176
+            ],
+            [
+              336,
+              0,
+              112,
+              176
+            ],
+            [
+              0,
+              176,
+              112,
+              176
+            ],
+            [
+              112,
+              176,
+              112,
+              176
+            ],
+            [
+              224,
+              176,
+              112,
+              176
+            ],
+            [
+              336,
+              176,
+              112,
+              176
+            ],
+            [
+              0,
+              352,
+              112,
+              176
+            ],
+            [
+              112,
+              352,
+              112,
+              176
+            ],
+            [
+              224,
+              352,
+              112,
+              176
+            ],
+            [
+              336,
+              352,
+              112,
+              176
+            ],
+            [
+              0,
+              528,
+              112,
+              176
+            ],
+            [
+              112,
+              528,
+              112,
+              176
+            ],
+            [
+              224,
+              528,
+              112,
+              176
+            ],
+            [
+              336,
+              528,
+              112,
+              176
+            ],
+            [
+              0,
+              704,
+              112,
+              176
+            ],
+            [
+              112,
+              704,
+              112,
+              176
+            ],
+            [
+              224,
+              704,
+              112,
+              176
+            ],
+            [
+              336,
+              704,
+              112,
+              176
+            ]
+          ],
+          "detail_atlas": "atlases/shower-three-quarter-front-detail.png",
+          "detail_cells_xywh": [
+            [
+              0,
+              0,
+              448,
+              704
+            ],
+            [
+              448,
+              0,
+              448,
+              704
+            ],
+            [
+              896,
+              0,
+              448,
+              704
+            ],
+            [
+              1344,
+              0,
+              448,
+              704
+            ],
+            [
+              0,
+              704,
+              448,
+              704
+            ],
+            [
+              448,
+              704,
+              448,
+              704
+            ],
+            [
+              896,
+              704,
+              448,
+              704
+            ],
+            [
+              1344,
+              704,
+              448,
+              704
+            ],
+            [
+              0,
+              1408,
+              448,
+              704
+            ],
+            [
+              448,
+              1408,
+              448,
+              704
+            ],
+            [
+              896,
+              1408,
+              448,
+              704
+            ],
+            [
+              1344,
+              1408,
+              448,
+              704
+            ],
+            [
+              0,
+              2112,
+              448,
+              704
+            ],
+            [
+              448,
+              2112,
+              448,
+              704
+            ],
+            [
+              896,
+              2112,
+              448,
+              704
+            ],
+            [
+              1344,
+              2112,
+              448,
+              704
+            ],
+            [
+              0,
+              2816,
+              448,
+              704
+            ],
+            [
+              448,
+              2816,
+              448,
+              704
+            ],
+            [
+              896,
+              2816,
+              448,
+              704
+            ],
+            [
+              1344,
+              2816,
+              448,
+              704
+            ]
+          ]
+        }
+      },
+      "detail_fixture_xy": [
+        365,
+        313
+      ],
+      "logical_fixture_xy": [
+        91,
+        78
+      ],
+      "preview_fixture_xy": [
+        182,
+        156
+      ],
+      "preview_content_origin_xy": [
+        0,
+        32
+      ],
+      "preview_cell_size": [
+        112,
+        176
       ]
     }
   }

@@ -8,7 +8,7 @@ The master artwork has five separate RGBA layers and a toggleable joint overlay.
 
 Keep near-black warm shadows and restrained highlights in the hair. Keep skin warm with a softer shadow side and dimensional muscle planes. The opaque fitting layer is charcoal with muted violet seams. Use the same joint locations and silhouette when fitting garments in a later approved stage.
 
-The [3D and pixel-art pose review](pose-qa/README.md) uses this character reference for the standing, seated, and supine studies. The pose manifest records the five views, motion timings, and deformation checks.
+The [pixel-art pose review](pose-qa/README.md) uses the unclothed figure reference for the standing, seated, and supine studies at five angles. It includes a shower-motion study, the polygonal reference, and a manifest of the motion timings, atlas cells, and deformation checks.
 
 ## Original material recovered
 

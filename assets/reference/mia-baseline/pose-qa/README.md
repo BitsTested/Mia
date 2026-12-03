@@ -1,29 +1,43 @@
-# MIA pose and pixel-art review
+# MIA motion and pose review
 
-[Five-view pose contact sheet](3d-pose-contact-sheet.png) · [Pixel motion preview](pixel-motion-preview.gif) · [Editable Blender pose rig](mia-pose-qa.blend) · [Pose and frame manifest](pose-manifest.json)
+[Pixel-art motion GIF](pixel-motion-preview.gif) · [Five-angle lossless animation](pixel-motion-all-views.png) · [Shower-motion GIF](shower-motion-preview.gif) · [Frame manifest](pose-manifest.json)
 
-The pose reference uses the fictional age-35 MIA, her existing rig, and the established portrait. The three original studies cover a standing open stance, a supported seating posture, and a face-up resting posture. Each uses the five existing turnaround angles. The supine images show a body-relative orbit, so the rear view is a structural underside view. Individual transparent studies are in [views](views/).
+## Pixel-art reference
 
-The Blender file exposes standing, seated, and supine at frames 1, 31, and 61. **Warm body tan** grades the same skin material across all three poses. The fitted outfit material switches in only for the 2D movement exports. Each study uses the existing vulvar surface and editable relief. A small reversible contour key defines the underarm folds and posterior landmark on the same closed mesh. The approved head remains a calibrated portrait layer in the rendered images. The editable rig has its existing head mesh.
+The unclothed standing open stance, seated pose, and face-up resting pose each have twelve rendered motion frames from five fixed angles. The reclined cameras orbit relative to the body, so the rear view is a structural underside view. The studio, bench, and mat appear only in the previews. Each group uses the same original fictional body, illustrated portrait, warm skin grade, and shaded surface.
 
-## Cross-platform reference
+The GIF shows the three poses from the front. The lossless APNG shows all five angles together and retains the original timing and colors. The transparent detail atlases under [atlases](atlases/) use 448 × 704 pixels per cell, sampled directly from the body render and registered portrait. The shared pixel treatment reduces render grain and uses a restrained inner outline and consistent palette across the face and body. The same poses have 112 × 176 logical cells and 224 × 352 playback cells. The manifest gives the frame rectangles and playback durations for each view.
 
-The Blender rig is the source for both variants. The short pixel-art loops use sampled joint motion, the same portrait and tan, one shared color palette, and one pixel scale. The frames are transparent 112 × 176 PNGs with the timing and order recorded in the manifest. The preview includes the studio floor, bench, and mat as presentation backgrounds. The transparent pose and motion frames are reference assets for visual review.
+The separate shower study has twenty frames at 90 ms per frame. The figure, tile, valve and water share one 112 × 176 pixel grid enlarged 2× for playback. MIA reaches toward the valve, raises both hands to wash her hair, returns to the valve, and lowers her arms again. Two frames reuse the actor position at the valve. The water state differentiates the complete frames. The full bathroom sequence still needs entry, private changing, and towel-drying transitions.
+
+## Polygonal reference
+
+[Five-angle contact sheet](3d-pose-contact-sheet.png) · [Individual renders](views/) · [Editable Blender scene](mia-pose-qa.blend)
+
+The original 13,380-vertex body and 163-bone rig drive the stills and motion. The Blender scene exposes standing, seated, and supine at frames 1, 31, and 61. A reversible contour key adds localized vulvar and anal definition to the existing closed surface. A packed texture keeps the local shading and relief attached to the body through posing. The same bare-skin material drives the polygonal renders and pixel bakes. The frame angle and natural occlusion determine which landmarks are visible. The polygonal sheet shows the mesh and its existing head. The illustrated portrait is in the 2D path. Polygonal hair and the final 3D likeness are still pending.
+
+## Approved 84-frame source
+
+The [approved frame index](approved-84-index.json) registers each existing illustrated cell by clip, subframe, source rectangle, silhouette bounds, and compatible repeat. It also records the mouth-only change boxes across the four speaking shapes. The approved atlas contains 56 unique full cells and 41 distinct crops below the face band. Use those relationships to keep body layers aligned with the approved movements and their wardrobe overlays.
+
+The checked-in atlas is a flattened indexed PNG. Its hidden skin and garment layers are unavailable. The 84 unclothed redraws are pending. The current standing, seated, supine, and shower studies use their own frame sets.
 
 ## Verification
 
-The pose renderer checks frame clearance, existing bone lengths, and nonadjacent triangle intersections in the evaluated underarm and pelvic cage at the three inspection poses. All three returned zero overlapping triangle pairs in those regions. This is a static regional deformation check. All 15 reference PNGs have connected, unclipped silhouettes. Each pixel loop has six frames with four distinct poses. The reopened Blender scene matched the baseline mesh, skin weights, all 163 bones, earlier shape keys, and packed labial relief.
+All 200 detail cells and 200 logical cells passed transparency, clipping, and disconnected-pixel checks. The 15 polygonal stills are unclipped. The three pose checks and 56 motion-phase checks found zero regional underarm or pelvic intersections. Reopening the Blender scene verified the exact source topology, skin weights, 163 bones, prior keys, and earlier packed relief. Matched renders verified localized surface shading changes where the geometry is visible.
 
-Linux Python 3.12 passed 164 runtime unit tests, 11 JavaScript checks, and the native Tk smoke suite with synthetic voice and model fixtures at 125% and 150% scaling. The existing atlas audit covered 2,514 nonempty cells across 16 atlases. Windows and handheld acceptance follow the visual approval process.
+Linux Python 3.12 passed 164 runtime tests and 12 art-pipeline tests. JavaScript passed 11 checks. Native Tk passed the synthetic voice and model smoke suite, updater rollback, and layouts at 125% and 150% scaling. The runtime atlas audit covered 2,514 cells across 16 atlases. The review assets await visual approval before runtime integration. Windows hardware acceptance is pending.
 
 ## Reproduce
 
-From the repository root, run the Blender script on [the approved athletic study](../recovered/figure-study/editable-athletic-study.blend).
+Run from the repository root with Blender 4.3 and Python with Pillow and NumPy.
 
 ```bash
 blender -b assets/reference/mia-baseline/recovered/figure-study/editable-athletic-study.blend \
   --python-exit-code 1 --python tools/render_pose_qa.py -- build/pose-render
 python tools/build_pose_qa.py build/pose-render build/pose-art
+python -m unittest discover -s tools -p 'test_*pose_qa.py'
+python tools/index_approved_gba.py build/pose-art/approved-84-index.json
 ```
 
-The first command produces the editable scene, source renders, and camera registrations. The second uses Pillow and NumPy to compose the existing head, produce the contact sheet, and bake the pixel-art cells. Run `python -m unittest discover -s tools -p test_build_pose_qa.py` to check common sprite scale and motion alignment.
+The renderer writes the high-detail source frames, camera registrations, and editable pose scene. Pass `--audit-only` after the output directory to run the joint and framing checks without rendering. The baker registers the portrait, crops and aligns the frames, and assembles the transparent atlases and review animations.

@@ -14,6 +14,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from refine_figure_surface import smoothstep
+from refine_pelvic_review import refine_pelvic_review
 
 
 VIEWS = (("front", 0), ("three-quarter-front", -35), ("side", -85),
@@ -25,6 +26,9 @@ POSES = {
     "supine": ((.95, .02, -.31), (.98, .01, -.14), (.34, -.04, -.94), (.33, .03, -.94)),
 }
 POSE_FRAMES = {"standing": 1, "seated": 31, "supine": 61}
+MOTION_FRAMES = {"standing": 12, "seated": 12, "supine": 12, "shower": 20}
+MOTION_DURATION_MS = {"standing": 80, "seated": 80, "supine": 80, "shower": 90}
+SHOWER_VIEWS = (VIEWS[1],)
 SIZE = (576, 512)
 SOURCE_SIZE = (448, 576)
 SOURCE_ORTHO = 1.94
@@ -167,18 +171,59 @@ def audit_deformation(body, rig):
             "bone_length_error_mm": round(length_error * 1000, 6)}
 
 
-def set_pose(body, rig, name, phase=0):
+def shower_arms(sign, phase, wash):
+    # Lowered hands, valve reach, and hands raised toward the hair.
+    lowered = ((sign * .53, -.12, -.85), (sign * .33, -.17, -.93))
+    valve = ((.76, -.48, -.43), (.86, -.48, .05)) if sign == 1 else lowered
+    gathered = ((sign * .88, -.14, .47), (sign * .32, -.62, .58))
+    hair = ((sign * .72, .09, .69), (-sign * .87, -.06, .48))
+    schedule = (lowered, valve, valve, gathered, hair, hair, gathered, valve, valve, lowered)
+    points = (0, .16, .22, .34, .47, .69, .76, .83, .87, 1)
+    step = next(index for index in range(len(points) - 1) if phase <= points[index + 1])
+    amount = float(smoothstep(phase, points[step], points[step + 1]))
+    arms = [Vector(a).lerp(Vector(b), amount) for a, b in zip(schedule[step], schedule[step + 1])]
+    arms[1].y += wash * .16 * math.sin(math.tau * (4 * phase + (sign + 1) / 8))
+    arms[1].z += wash * .12 * math.cos(math.tau * (4 * phase + (sign + 1) / 8))
+    if sign == 1:
+        turn_on = smoothstep(phase, .15, .19) * (1 - smoothstep(phase, .22, .28))
+        turn_off = smoothstep(phase, .81, .85) * (1 - smoothstep(phase, .87, .94))
+        arms[1].z += .11 * float(turn_on + turn_off)
+    return arms
+
+
+def set_pose(body, rig, name, phase=None):
     body.location = rig.location = (0, 0, 0)
     body.rotation_euler = rig.rotation_euler = (0, 0, 0)
     for bone in rig.pose.bones:
         bone.rotation_mode = "QUATERNION"
         bone.rotation_quaternion = (1, 0, 0, 0)
-    upper, forearm, thigh, calf = POSES[name]
+    upper, forearm, thigh, calf = POSES["standing" if name == "shower" else name]
+    lift, sweep = 0, 0
+    wash = 0
+    if name == "shower":
+        phase = phase or 0
+        wash = float(smoothstep(phase, .36, .50) * (1 - smoothstep(phase, .67, .76)))
+        thigh = (.13, -.04, -.99)
+        calf = (.13, .02, -.99)
+    if phase is not None and name != "shower":
+        theta = math.tau * phase
+        lift = .225 * math.sin(theta) - .026 * math.sin(2 * theta)
+        sweep = .105 * math.cos(theta)
     for side, sign in (("L", 1), ("R", -1)):
-        aim(rig, f"upperarm01.{side}", f"lowerarm01.{side}",
-            (sign * upper[0], upper[1], upper[2] + phase))
-        aim(rig, f"lowerarm01.{side}", f"wrist.{side}",
-            (sign * forearm[0], forearm[1], forearm[2] + .8 * phase))
+        if name == "shower":
+            upper_aim, forearm_aim = shower_arms(sign, phase, wash)
+        else:
+            upper_aim = (sign * upper[0], upper[1] + sign * .35 * sweep, upper[2] + lift)
+            forearm_aim = (sign * forearm[0], forearm[1] + .9 * sweep, forearm[2] + .65 * lift)
+        aim(rig, f"upperarm01.{side}", f"lowerarm01.{side}", upper_aim)
+        aim(rig, f"lowerarm01.{side}", f"wrist.{side}", forearm_aim)
+        if wash > 0:
+            wrist = f"wrist.{side}"
+            finger = f"finger3-1.{side}"
+            bpy.context.view_layer.update()
+            current = rig.pose.bones[finger].head - rig.pose.bones[wrist].head
+            target = Vector((-sign * .91, -.12, .34))
+            aim(rig, wrist, finger, current.normalized().lerp(target, .75 * wash))
         aim(rig, f"upperleg01.{side}", f"lowerleg01.{side}", (sign * thigh[0], *thigh[1:]))
         aim(rig, f"lowerleg01.{side}", f"foot.{side}", (sign * calf[0], *calf[1:]))
         orient_foot(rig, side, math.radians(sign * 12))
@@ -258,6 +303,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--samples", type=int, default=24)
+    parser.add_argument("--motion-samples", type=int, default=8)
+    parser.add_argument("--audit-only", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     output = args.output.resolve()
     review_folder = output / "pose-source"
@@ -276,46 +323,77 @@ def main():
         camera.rotation_euler = (Vector((0, 0, .85)) - camera.location).to_track_quat("-Z", "Y").to_euler()
         bpy.context.view_layer.update()
         ref[label] = screen_point(scene, camera, rig.matrix_world @ rig.pose.bones["head"].head)
-    gate, anatomy = add_review_material(body)
+    _, anatomy = add_review_material(body)
+    anatomy.update(refine_pelvic_review(body))
     scene.render.resolution_x, scene.render.resolution_y = SIZE
     scene.render.resolution_percentage = 100
     scene.cycles.use_denoising = False
     scene.cycles.samples = args.samples
     lights = [(o, o.location.copy(), o.rotation_euler.to_quaternion())
               for o in scene.objects if o.type == "LIGHT"]
+    manifest_path = output / "view-anchors.json"
     study = {"source_head": ref, "poses": {}, "pixel": {}, "anatomy": anatomy,
-             "pose_frames": POSE_FRAMES, "mesh_qa": {}}
-    for name in POSES:
+             "pose_frames": POSE_FRAMES, "mesh_qa": {}, "motion_mesh_qa": {},
+             "duration_ms": MOTION_DURATION_MS}
+    cameras = {}
+    for name, count in MOTION_FRAMES.items():
         rotation = set_pose(body, rig, name)
-        study["mesh_qa"][name] = audit_deformation(body, rig)
-        points = evaluated_points(body)
-        dimensions = [(min(p[k] for p in points), max(p[k] for p in points)) for k in range(3)]
-        center = Vector(tuple((low + high) / 2 for low, high in dimensions))
+        if name in POSES:
+            study["mesh_qa"][name] = audit_deformation(body, rig)
+        rest = evaluated_points(body)
+        center = Vector(tuple((min(p[k] for p in rest) + max(p[k] for p in rest)) / 2 for k in range(3)))
+        high = max((rotation.inverted() @ (p - center)).z for p in rest)
+        low = min((rotation.inverted() @ (p - center)).z for p in rest)
+        scale = max(1.84, (high - low) * SIZE[0] / SIZE[1] + (.42 if name == "shower" else .23))
+        cameras[name] = center, rotation, scale
         place_studio_lights(lights, center, rotation)
-        local = [rotation.inverted() @ (p - center) for p in points]
-        span = max(p.z for p in local) - min(p.z for p in local)
-        scale = max(1.84, span * SIZE[0] / SIZE[1] + .23)
-        review = {}
+        views = SHOWER_VIEWS if name == "shower" else VIEWS
+        study["pixel"][name] = {label: [] for label, _ in views}
+        study["motion_mesh_qa"][name] = []
+        if name == "shower":
+            set_pose(body, rig, name, .20)
+            set_camera(camera, center, rotation, views[0][1], scale)
+            fingertip = rig.matrix_world @ rig.pose.bones["finger3-3.L"].tail
+            fixture = screen_point(scene, camera, fingertip)
+        for number in range(count):
+            set_pose(body, rig, name, number / count)
+            print(f"Checking {name} phase {number + 1}/{count}", flush=True)
+            study["motion_mesh_qa"][name].append(audit_deformation(body, rig))
+            points = evaluated_points(body)
+            for view, angle in views:
+                set_camera(camera, center, rotation, angle, scale)
+                anchors = camera_anchors(scene, camera, rig, points, f"{name}-{view}", scale)
+                if name == "shower":
+                    anchors["fixture"] = fixture
+                study["pixel"][name][view].append(anchors)
+    if args.audit_only:
+        manifest_path.write_text(json.dumps(study, indent=2) + "\n")
+        return
+    for name in ("shower", *POSES):
+        scene.cycles.samples = max(args.motion_samples, 16) if name == "shower" else args.motion_samples
+        center, rotation, scale = cameras[name]
+        place_studio_lights(lights, center, rotation)
+        views = SHOWER_VIEWS if name == "shower" else VIEWS
+        count = MOTION_FRAMES[name]
+        for number in range(count):
+            set_pose(body, rig, name, number / count)
+            for view, angle in views:
+                set_camera(camera, center, rotation, angle, scale)
+                render(scene, pixel_folder / f"{name}-{view}-{number:02d}.png")
+    scene.cycles.samples = args.samples
+    for name in POSES:
+        center, rotation, scale = cameras[name]
+        set_pose(body, rig, name)
+        points = evaluated_points(body)
+        place_studio_lights(lights, center, rotation)
+        study["poses"][name] = {}
         for view, angle in VIEWS:
             set_camera(camera, center, rotation, angle, scale)
-            review[view] = camera_anchors(scene, camera, rig, points, view, scale)
+            study["poses"][name][view] = camera_anchors(scene, camera, rig, points, view, scale)
             render(scene, review_folder / f"{name}-{view}.png")
-        study["poses"][name] = review
-        set_camera(camera, center, rotation, 0, scale)
-        gate.inputs[1].default_value = 1
-        scene.cycles.samples = max(4, args.samples // 3)
-        pixel = []
-        for number, phase in enumerate((-.21, -.105, .055, .16, .055, -.105)):
-            set_pose(body, rig, name, phase)
-            pixel.append(camera_anchors(scene, camera, rig, evaluated_points(body), name, scale))
-            render(scene, pixel_folder / f"{name}-{number:02d}.png")
-        study["pixel"][name] = pixel
-        gate.inputs[1].default_value = 0
-        scene.cycles.samples = args.samples
-
     place_studio_lights(lights, Vector((0, 0, .85)), Quaternion())
     save_pose_scene(scene, body, rig, camera, output / "mia-pose-qa.blend")
-    (output / "view-anchors.json").write_text(json.dumps(study, indent=2) + "\n")
+    manifest_path.write_text(json.dumps(study, indent=2) + "\n")
 
 
 if __name__ == "__main__":
