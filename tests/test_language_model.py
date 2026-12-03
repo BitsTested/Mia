@@ -19,7 +19,7 @@ class LanguageIntegrationTests(unittest.TestCase):
         with patch("mia_mind.build_opener") as factory:
             opener = factory.return_value
             opener.open.return_value.__enter__.return_value.read.return_value = json.dumps({
-                "message": {"content": "Hola, podemos aprender juntos."}, "eval_count": 7
+                "message": {"content": "Hola, podemos aprender juntos."}, "eval_count": 7, "eval_duration": 1000000000, "prompt_eval_count": 20, "prompt_eval_duration": 2000000000
             }).encode()
             answer = adapter.answer("¿Podemos aprender?", {"language":"es"})
             request = opener.open.call_args.args[0]
@@ -32,6 +32,9 @@ class LanguageIntegrationTests(unittest.TestCase):
             self.assertIn("¿Podemos aprender?", payload["messages"][1]["content"])
             self.assertIn("Hola", answer)
             self.assertEqual(adapter.last_metrics["eval_count"], 7)
+            self.assertEqual(adapter.last_metrics["eval_tokens_per_second"], 7.0)
+            self.assertEqual(adapter.last_metrics["prompt_eval_tokens_per_second"], 10.0)
+            self.assertEqual(payload["keep_alive"], "5m")
 
     def test_regional_glosses_are_bounded_and_ambiguous(self):
         hints = language_hints("Epa pana, that jawn is chévere, idk xq.")
@@ -70,6 +73,8 @@ class LanguageIntegrationTests(unittest.TestCase):
             payload = json.loads(opener.open.call_args.args[0].data)
             user = json.loads(payload["messages"][1]["content"])
             self.assertEqual(user["transcript"], original)
+            self.assertEqual(payload["options"]["num_ctx"], 8192)
+            self.assertEqual(payload["keep_alive"], "5m")
             self.assertIn("jawn", {h["term"] for h in user["language_hints"]})
             self.assertIn("do not standardize or translate", payload["messages"][0]["content"])
 
