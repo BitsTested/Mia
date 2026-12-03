@@ -1,0 +1,59 @@
+"""Opt-in, offline handheld quality/latency comparison; no personal data or tuning writes."""
+import argparse
+import json
+import os
+import platform
+from pathlib import Path
+from statistics import median
+from evaluate_model import evaluate
+from mia_mind import DEFAULT_MODEL
+
+PROFILES={
+    "baseline":(8192,None),
+    "compact-auto":(4096,None),
+    "compact-4":(4096,4),
+    "compact-8":(4096,8),
+    "full-4":(8192,4),
+    "full-8":(8192,8),
+}
+
+def summarize(report):
+    rows=report["results"]
+    counts={s:sum(r["status"]==s for r in rows) for s in ("pass","fail","error","review")}
+    def med(key, warm=False):
+        # First turn may include a model load. Report it separately.
+        values=[r["metrics"][key] for r in (rows[1:] if warm else rows)
+                if type(r["metrics"].get(key)) in (int,float)]
+        return round(median(values),3) if values else None
+    first=rows[0]["metrics"] if rows else {}
+    return {"counts":counts,
+            "first_turn_seconds":first.get("wall_seconds"),
+            "subsequent_turn_median_seconds":med("wall_seconds",True),
+            "prompt_tokens_per_second_median":med("prompt_eval_tokens_per_second",True),
+            "decode_tokens_per_second_median":med("eval_tokens_per_second",True),
+            "length_limited":sum(r["metrics"].get("done_reason")=="length" for r in rows)}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--profile",choices=PROFILES,default="baseline")
+    p.add_argument("--model",default=DEFAULT_MODEL,help="Already installed local model; never downloaded")
+    p.add_argument("--power-mode",default="not recorded",help="User-observed power mode, e.g. 15W")
+    p.add_argument("--output",type=Path,required=True,help="New local JSON report")
+    args=p.parse_args()
+    if args.output.exists():
+        p.error("Choose a new output filename; preserve previous measurements.")
+    ctx,threads=PROFILES[args.profile]
+    report=evaluate(args.model,context_size=ctx,cpu_threads=threads)
+    report.update(profile=args.profile,power_mode=args.power_mode,
+                  platform=platform.system(),machine=platform.machine(),logical_cpus=os.cpu_count(),
+                  summary=summarize(report),
+                  caveat="First turn is not guaranteed cold; use consistent server and power state. "
+                         "Subsequent turns may include reloads. Synthetic prompts only. "
+                         "No configuration selected automatically; manual quality review required.")
+    with args.output.open("x",encoding="utf-8") as out:
+        json.dump(report,out,ensure_ascii=False,indent=2)
+    print(json.dumps(report["summary"],indent=2))
+    return int(bool(report["summary"]["counts"]["fail"] or report["summary"]["counts"]["error"]))
+
+if __name__=="__main__":
+    raise SystemExit(main())
