@@ -233,7 +233,7 @@ class DesktopSession:
                 "language":self.mind.language,
                 "model_status":self.mind.awareness.model_status,"wardrobe":wardrobe}
 
-    def say(self, reply):
+    def say(self, reply, on_ready=None):
         if not reply["speak"]:
             return True
         self.voice_notice=None
@@ -245,7 +245,7 @@ class DesktopSession:
             notices = []
             if reply.get("audition") and engine != voice:
                 notices.append(f"{voice} uses {engine} for {language.upper()} speech.")
-            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=self.voice_timings)
+            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready)
             if played is None and not notices:
                 notices.append(f"{engine} voice unavailable.")
             if played is None and reply.get("audition"):
@@ -253,11 +253,15 @@ class DesktopSession:
                 return False
             if played is None and engine == "Dora" and language == "es" and ready("Claude"):
                 notices.append("Trying the installed Claude backup.")
-                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=self.voice_timings)
+                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready)
             self.voice_notice = " ".join(notices) or None
             if played is not None:
                 return played
             self.voice_notice=(self.voice_notice or f"{engine} voice unavailable.") + " Trying the installed Windows voice."
+        # Windows voice exposes no pre-rendered WAV in this path. Signal just
+        # before the existing synchronous speaker/viseme bridge starts.
+        if on_ready is not None:
+            on_ready()
         started = perf_counter()
         try:
             if sink is not None:
