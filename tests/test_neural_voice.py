@@ -96,7 +96,7 @@ class NeuralVoiceTests(unittest.TestCase):
             path=Path(folder)/"mia_neural_voice.py"
             # Real subprocess transport, synthetic PCM. Actual neural synthesis
             # is validated separately using installed models.
-            path.write_text("import sys, json, struct\\nfor line in sys.stdin.buffer:\\n p=json.loads(line); data="+repr(self.speech_wave())+"; sys.stdout.buffer.write(struct.pack('<I',len(data))+data); sys.stdout.buffer.flush()\\n",encoding="utf-8")
+            path.write_text("import sys, json, struct\nfor line in sys.stdin.buffer:\n p=json.loads(line); data="+repr(self.speech_wave())+"; sys.stdout.buffer.write(struct.pack('<I',len(data))+data); sys.stdout.buffer.flush()\n",encoding="utf-8")
             renderer=neural_voice.WarmVoiceRenderer()
             try:
                 with patch.object(neural_voice,"ROOT",Path(folder)),patch.object(neural_voice,"env_python",return_value=Path(sys.executable)):
