@@ -10,7 +10,7 @@ from mia_memory import GeneralMemory, general_path, prepare_profile_storage
 from mia_character import shipped_outfits
 from mia_wardrobe import command as wardrobe_command, normalized
 from mia_neural_voice import VOICES, selected_engine, speak_neural, prepare, ready, WarmVoiceRenderer
-from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion, repairable_uncertain_words
+from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion, repairable_uncertain_words, interface_transcript_suggestion
 
 class DesktopSession:
     def __init__(self, path=None, model=None, speech=None):
@@ -74,6 +74,7 @@ class DesktopSession:
         new_mind = CognitiveMind(path,self.model,profile_id=key,shared=self.shared)
         try:
             new_mind.operator_name = self.registry.name(key)
+            new_mind.awareness.configure_desktop_avatar(shipped_outfits())
             corrections = SpeechCorrections(new_mind.db)
             new_mind.db.execute("CREATE TABLE IF NOT EXISTS desktop_preferences(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
             new_mind.db.commit()
@@ -166,6 +167,9 @@ class DesktopSession:
             raise ValueError("No supported speech recognized. Try again or select English/Spanish in Settings.")
         self.voice_timings = {"transcription_ms":round((perf_counter() - transcribe_started) * 1000, 3)}
         suggestion = self.corrections.suggest(transcript.text)
+        contextual=interface_transcript_suggestion(suggestion)
+        interface_corrected=contextual!=suggestion
+        suggestion=contextual
         repaired=False
         repair=getattr(self.model,"repair_transcript",None)
         eligible = repairable_uncertain_words(suggestion, transcript.uncertain)
@@ -189,7 +193,7 @@ class DesktopSession:
         return {"original":first_pass or transcript.text,"recognition_retry":first_pass != transcript.text,
                 "suggestion":suggestion,"uncertain":list(transcript.uncertain),
                 "language":transcript.language,"language_probability":transcript.language_probability,
-                "model_suggested":repaired}
+                "model_suggested":repaired,"interface_suggested":interface_corrected}
 
     def discard(self):
         self.pending = None
