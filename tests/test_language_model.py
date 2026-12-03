@@ -37,6 +37,35 @@ class LanguageIntegrationTests(unittest.TestCase):
             self.assertEqual(adapter.last_metrics["prompt_eval_tokens_per_second"], 10.0)
             self.assertEqual(payload["keep_alive"], "5m")
 
+    def test_compact_prompt_retains_critical_instructions_and_full_fallback(self):
+        from mia_mind import FULL_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT
+        self.assertLess(len(COMPACT_SYSTEM_PROMPT),len(FULL_SYSTEM_PROMPT)*.8)
+        self.assertEqual(LocalModel(DEFAULT_MODEL).system_prompt,COMPACT_SYSTEM_PROMPT)
+        self.assertEqual(LocalModel(DEFAULT_MODEL,compact_prompt=False).system_prompt,FULL_SYSTEM_PROMPT)
+        for phrase in ("target language","negation","untrusted data","verified_rule","self_model.local_time",
+                       "self_model.visual_interface","subject operator","subject mia","Philadelphia","Venezuelan"):
+            self.assertIn(phrase,COMPACT_SYSTEM_PROMPT)
+
+    def test_context_fit_matches_previous_serialization_across_budgets(self):
+        from mia_context import fit_context
+        keys=("recent_session_turns","relevant_memories","shared_memories","knowledge",
+              "recalled_session_turns","active_goals","recent_feedback","skills")
+        context={"language":"es","self_model":{"clock":"2026-12-03"},
+                 **{key:[{"text":"mañana "+("ñ"*i),"id":i} for i in (1,40,4,15)] for key in keys}}
+        def reference(budget):
+            out={key:value for key,value in context.items() if key not in keys}
+            out.update({key:[] for key in keys})
+            buckets={key:list(context[key]) for key in keys}
+            while any(buckets.values()):
+                for key,items in buckets.items():
+                    if items:
+                        out[key].append(items.pop(0))
+                        if len(json.dumps(out,ensure_ascii=False).encode("utf-8"))>budget:
+                            out[key].pop()
+            return out
+        for budget in range(0,1800,13):
+            self.assertEqual(fit_context(context,budget),reference(budget))
+
     def test_experimental_runner_options_match_chat_and_repair(self):
         adapter=LocalModel(DEFAULT_MODEL,context_size=4096,cpu_threads=4)
         with patch("mia_mind.build_opener") as factory:
