@@ -228,7 +228,8 @@ class App:
         self.portrait=SpeakingPortrait(root,self.portrait_label,self.avatar)
         self.avatar.changed=self.portrait.render
         self.avatar.wardrobe_failed=self.wardrobe_failed
-        self.stage.bind("<Configure>",lambda event:self.portrait.resize(event.height,event.width))
+        self.keyboard_visible=False
+        self.stage.bind("<Configure>",self.resize_portrait)
         self.chat.tag_config("speaker",foreground=ACCENT,font=("Segoe UI",10,"bold"),spacing1=8)
         self.chat.tag_config("user_label",foreground=MUTED,font=("Segoe UI",10,"bold"),justify="right",rmargin=6,spacing1=8)
         self.chat.tag_config("user",background=PANEL,justify="right",lmargin1=120,lmargin2=120,rmargin=6,spacing1=7,spacing3=7)
@@ -250,7 +251,8 @@ class App:
         self.entry=tk.Entry(entryrow,textvariable=self.entry_value,font=("Segoe UI",14),bg=PANEL,fg=TEXT,
                             insertbackground=TEXT,relief="flat",highlightthickness=0,disabledbackground=PANEL,disabledforeground=MUTED)
         self.entry.pack(side="left",fill="x",expand=True,ipady=5)
-        self.keyboard=TouchKeyboard(root,self.entry,lambda:not self.busy and self.profile_selected and not self.closing,self.send)
+        self.keyboard=TouchKeyboard(root,self.entry,lambda:not self.busy and self.profile_selected and not self.closing,self.send,
+                                    avoid=self.avatar_bounds,on_visibility=self.keyboard_visibility)
         self.keyboard_button=ttk.Button(entryrow,text="Keyboard",command=self.keyboard.toggle)
         self.keyboard_button.pack(side="right",padx=(4,0))
         self.entry.bind("<Return>",lambda _:self.send())
@@ -410,12 +412,34 @@ class App:
         if int(self.composer.cget("height"))!=needed:
             self.composer.configure(height=needed)
 
+    def avatar_bounds(self):
+        label = self.portrait_label
+        if not label.winfo_viewable():
+            label = self.avatar_label
+        if not label.winfo_viewable():
+            return None
+        x,y=label.winfo_rootx(),label.winfo_rooty()
+        return x,y,x+label.winfo_width(),y+label.winfo_height()
+
+    def keyboard_visibility(self,visible):
+        # The keyboard is a separate floating window, not a composer row.
+        # Keep both existing avatar scales while typing; reflow on dismissal.
+        self.keyboard_visible=visible
+        if not visible and self.root.winfo_exists():
+            self.portrait.resize(self.stage.winfo_height(),self.stage.winfo_width())
+            self.avatar.resize(self.root.winfo_height())
+
+    def resize_portrait(self,event):
+        if not self.keyboard_visible:
+            self.portrait.resize(event.height,event.width)
+
     def resize_labels(self,event):
         if event.widget is self.root:
             width=max(300,event.width-45)
             self.review_label.configure(wraplength=width)
             self.status_label.configure(wraplength=max(220,width-90))
-            self.avatar.resize(event.height)
+            if not self.keyboard_visible:
+                self.avatar.resize(event.height)
 
     def resize_composer(self,event):
         w,h=event.width,event.height
