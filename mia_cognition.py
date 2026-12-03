@@ -452,6 +452,7 @@ class CognitiveMind(Mind):
         # An anchored, affirmative intent is required. Questions, quotations and
         # incidental mentions do not silently persist ordinary conversation.
         natural = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message, count=1, flags=re.I)
+        natural = natural.lstrip("¿¡")
         n = normalize(natural).strip("¿?¡!., ")
         # Live clock queries always bypass Qwen and pending memory capture.
         clock = clock_question(natural)
@@ -460,7 +461,8 @@ class CognitiveMind(Mind):
             language, kind = clock
             self._language(language)
             now = datetime.now().astimezone()
-            date = now.date().isoformat()
+            weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday") if language == "en" else ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+            date = weekdays[now.weekday()] + ", " + now.date().isoformat()
             time = now.strftime("%I:%M %p").lstrip("0") + " " + (now.tzname() or "local")
             answer = {"date": date, "time": time, "both": date + " — " + time}[kind]
             return self._record("local_clock", "verified_rule", "Read current operating system clock.",
