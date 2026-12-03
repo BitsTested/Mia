@@ -133,8 +133,15 @@ def language_hints(text, limit=8):
 
 class LocalModel:
     """Optional Ollama adapter; no tools, no redirects, no external endpoint."""
-    def __init__(self, model):
+    def __init__(self, model, *, context_size=LOCAL_CONTEXT, cpu_threads=None):
+        if type(context_size) is not int or context_size not in (4096,8192):
+            raise ValueError("Unsupported experimental context size")
+        if cpu_threads is not None and (type(cpu_threads) is not int or not 1<=cpu_threads<=64):
+            raise ValueError("Invalid CPU thread count")
         self.model = model
+        self.runner_options={"num_ctx":context_size}
+        if cpu_threads is not None:
+            self.runner_options["num_thread"]=cpu_threads
         self.last_metrics = {}
 
     def answer(self, message, context):
@@ -145,7 +152,7 @@ class LocalModel:
         context = fit_context(context)
         payload = {
             "model": self.model, "stream": False, "keep_alive": LOCAL_KEEP_ALIVE,
-            "options": {"num_ctx": LOCAL_CONTEXT, "num_predict": reply_token_budget(message), "temperature": 0.2, "seed": 42},
+            "options": {**self.runner_options, "num_predict": reply_token_budget(message), "temperature": 0.2, "seed": 42},
             "messages": [
                 {"role": "system", "content":
                  "You are Mia, an experimental digital companion. Do not claim "
@@ -207,7 +214,7 @@ class LocalModel:
         """Bounded local second opinion, never an executed command or saved memory."""
         payload = {
             "model": self.model, "stream": False, "format": "json", "keep_alive": LOCAL_KEEP_ALIVE,
-            "options": {"num_ctx": LOCAL_CONTEXT, "num_predict": 300, "temperature": 0.0},
+            "options": {**self.runner_options, "num_predict": 300, "temperature": 0.0},
             "messages": [
                 {"role":"system","content":
                  "You correct speech recognition errors in English or Spanish. "
