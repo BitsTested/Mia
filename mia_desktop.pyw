@@ -611,10 +611,10 @@ class App:
                 if kind=="update_result":
                     self.update_checking=False
                     self.update_target=value
-                    self.update_button.configure(text=f"Update to v{value.version}" if value else "No update · Check again",state="disabled" if self.busy or self.pending else "normal")
+                    self.update_button.configure(text=f"Update to v{value.version}" if value else "No newer release · Check again",state="disabled" if self.busy or self.pending else "normal")
                 elif kind=="update_unavailable":
                     self.update_checking=False
-                    self.update_button.configure(text="Check unavailable · Retry",state="disabled" if self.busy or self.pending else "normal")
+                    self.update_button.configure(text="Update check unavailable · Retry",state="disabled" if self.busy or self.pending else "normal")
                 elif kind=="shortcut_ready":
                     self.set_busy(False)
                     self.status.set("Project Mia shortcut ready")

@@ -38,9 +38,16 @@ db = root.parent / 'synthetic.sqlite3'
 mind = CognitiveMind(db)
 mind.respond('Remember that my favorite color is emerald.')
 mind.close()
-original = (root/'tests/test_wardrobe.py').read_bytes()
-assert hashlib.sha1(b'blob '+str(len(original)).encode()+b'\\0'+original).hexdigest() == '6094897618bf11db72ca0f7f6447ec682d9ac59e'
-mia_update.LEGACY = mia_update.LEGACY | {'tests/test_wardrobe.py'}
+# These two exact files were omitted by the old updater. This is a
+# test-only compatibility bridge, not a claim that unpatched 0.7.0 works.
+for name, expected in {
+    'tests/test_wardrobe.py':'6094897618bf11db72ca0f7f6447ec682d9ac59e',
+    'mia_wardrobe.py':'dd28825b879c2a5ff247bc2828987c6d814a6d75',
+}.items():
+    original=(root/name).read_bytes()
+    assert hashlib.sha1(b'blob '+str(len(original)).encode()+b'\\0'+original).hexdigest()==expected
+    mia_update.LEGACY=mia_update.LEGACY|{name}
+print('Verified compatibility bridge for two omitted 0.7.0 files.')
 _, backup, changed = mia_maintenance.stage_update(root, source=db, backups=root.parent/'backups', target_sha=sys.argv[1], expected_version=sys.argv[2])
 assert changed and backup is not None
 assert (root/'MIA-VERSION.txt').read_text().strip() == sys.argv[2]

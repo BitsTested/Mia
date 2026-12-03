@@ -29,6 +29,7 @@ on:
       - 'evaluate_desktop.py'
       - 'evaluate_animation_cells.py'
       - 'evaluate_legacy_update.py'
+      - 'evaluate_installed_update.py'
       - '.github/workflows/desktop.yml'
 permissions:
   contents: read
@@ -68,7 +69,7 @@ jobs:
     runs-on: windows-latest
     env:
       PYTHONUTF8: '1'
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -78,7 +79,9 @@ jobs:
         run: python mia_cognition.py --self-test
       - name: Exercise Windows desktop with synthetic voice and model
         run: python evaluate_desktop.py
-      - name: Exercise exact original Ally archive upgrade and rollback
+      - name: Exercise exact currently installed Ally archive, public release discovery and rollback
+        run: python evaluate_installed_update.py
+      - name: Exercise original 0.7.0 archive with verified compatibility bridge
         run: python evaluate_legacy_update.py
       - name: Create and verify real desktop shortcut on clean Windows runner
         run: |

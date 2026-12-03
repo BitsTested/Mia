@@ -24,3 +24,10 @@ Owner directive: regression testing is mandatory for every change. Fix one subsy
 
 ## Current owner hardware evidence
 December 2, 2026: v0.7.0-dev starts on base ROG Xbox Ally, Python 3.12. Local AI and profile selection work. Microphone recognition succeeded but was intermittent. Windows voice and upper-body lip-sync confirmed audible/visible by owner. Dora playback failed; Claude not hardware-verified. Full-body speaking sprite, replay and exercise loops are pending. The Python 3.12 missing SND_SYNC bug has a regression test; the repair is not yet verified on the owner's device. A desktop smoke-test failure remains a blocker.
+
+## Public release and updater policy
+- Public source and release downloads must remain accessible without GitHub credentials. Never store a write token in the application, update manifest, logs, or source archive.
+- Contributors may fork and propose pull requests. Only authorized maintainers may modify the upstream repository or publish trusted releases. Do not grant anonymous write access or automatically install contributor commits.
+- Validate the exact currently installed owner build (0.7.2-dev, 2abf2ea) using its unmodified updater. The older 0.7.0 migration needs a verified compatibility bridge for two omitted files; report that separately.
+- Test stable-release discovery, version checks, commit pinning, no-auth downloads, offline refusal, memory/profile backups, reopen and rollback before publication. Simulated publication is not evidence that a public release exists. Keep all personal profile data and tokens off GitHub.
+- Public visibility alone is not an open-source license. Do not assign a license to owner code or redistribute third-party model/artwork without applicable permission and review.
