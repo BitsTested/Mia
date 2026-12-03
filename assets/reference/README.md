@@ -19,6 +19,12 @@ The first two sheets are complementary: use the turnaround for the physical silh
 
 Previously supplied photographic inspiration is not a production asset. Use original or appropriately licensed non-explicit anatomy references for general athletic proportions and avoid reproducing a real person's intimate likeness.
 
+## Shared anatomy standard
+
+Use the same fictional MIA anatomy in native pixel art, detailed illustration, and polygonal models. Match her established shoulder, waist, hip, and thigh proportions, skin undertone, and face. Keep nipple and areola placement and pigment consistent across changes in pose and perspective. Place the external vulvar contours along the anterior pelvis and maintain their relationship to the perineum and posterior landmarks. Let the pose and camera determine which contours are visible.
+
+At game scale, use a few calibrated pixel clusters for form and pigment. Preserve the same placements in full-resolution sketches, value studies, and the editable 3D body. Use educational references for general anatomy and the original fictional artwork for MIA’s individual features. Keep the published visual library focused on the character studies and general reference guidance.
+
 ## Pipeline and approval gate
 
 1. Recover the editable higher-detail artwork and original full-resolution exports; preserve the two new reference sheets once their actual bytes are available.

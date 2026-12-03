@@ -113,11 +113,11 @@ def equipment_layer(anchors):
     return layer
 
 
-def proof_sheet(output, clips):
+def proof_sheet(output, clips, heading="MIA / GEN 3-INSPIRED BODY STUDY"):
     width, height = 96 + COLUMNS * WIDTH + 16, 43 + len(clips) * (HEIGHT + 8)
     sheet = Image.new("RGBA", (width, height), PAPER)
     title = ImageDraw.Draw(sheet)
-    title.text((15, 12), "MIA / GEN 3-INSPIRED BODY STUDY", fill=INK, font=font(19))
+    title.text((15, 12), heading, fill=INK, font=font(19))
     for row, (clip, frames) in enumerate(clips.items()):
         y = 43 + row * (HEIGHT + 8)
         title.text((15, y + 14), clip.replace("_", " ").replace("stationary ", ""), fill=INK, font=font(12))

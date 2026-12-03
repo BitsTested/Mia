@@ -1,0 +1,362 @@
+{
+  "status": "visual-review-candidate",
+  "source": "assets/sprites/character/gym-gba.png",
+  "source_sha256": "586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c",
+  "cell_size": [
+    112,
+    176
+  ],
+  "columns": 5,
+  "duration_ms": 90,
+  "valve": [
+    103,
+    66
+  ],
+  "layers": [
+    "room.png",
+    "actor-atlas.png",
+    "water-atlas.png"
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "rect_xywh": [
+        0,
+        0,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        92,
+        169
+      ],
+      "water_on": false,
+      "valve_contact": false
+    },
+    {
+      "index": 1,
+      "rect_xywh": [
+        112,
+        0,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        99,
+        169
+      ],
+      "water_on": false,
+      "valve_contact": false
+    },
+    {
+      "index": 2,
+      "rect_xywh": [
+        224,
+        0,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        106,
+        169
+      ],
+      "water_on": false,
+      "valve_contact": false
+    },
+    {
+      "index": 3,
+      "rect_xywh": [
+        336,
+        0,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        109,
+        169
+      ],
+      "water_on": false,
+      "valve_contact": false
+    },
+    {
+      "index": 4,
+      "rect_xywh": [
+        448,
+        0,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        107,
+        169
+      ],
+      "water_on": true,
+      "valve_contact": true
+    },
+    {
+      "index": 5,
+      "rect_xywh": [
+        0,
+        176,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        108,
+        169
+      ],
+      "water_on": true,
+      "valve_contact": false
+    },
+    {
+      "index": 6,
+      "rect_xywh": [
+        112,
+        176,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        102,
+        169
+      ],
+      "water_on": true,
+      "valve_contact": false
+    },
+    {
+      "index": 7,
+      "rect_xywh": [
+        224,
+        176,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        97,
+        169
+      ],
+      "water_on": true,
+      "valve_contact": false
+    },
+    {
+      "index": 8,
+      "rect_xywh": [
+        336,
+        176,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        93,
+        169
+      ],
+      "water_on": true,
+      "valve_contact": false
+    },
+    {
+      "index": 9,
+      "rect_xywh": [
+        448,
+        176,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        91,
+        169
+      ],
+      "water_on": true,
+      "valve_contact": false
+    },
+    {
+      "index": 10,
+      "rect_xywh": [
+        0,
+        352,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        91,
+        169
+      ],
+      "water_on": true,
+      "valve_contact": false
+    },
+    {
+      "index": 11,
+      "rect_xywh": [
+        112,
+        352,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        89,
+        169
+      ],
+      "water_on": true,
+      "valve_contact": false
+    },
+    {
+      "index": 12,
+      "rect_xywh": [
+        224,
+        352,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        91,
+        169
+      ],
+      "water_on": true,
+      "valve_contact": false
+    },
+    {
+      "index": 13,
+      "rect_xywh": [
+        336,
+        352,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        92,
+        169
+      ],
+      "water_on": true,
+      "valve_contact": false
+    },
+    {
+      "index": 14,
+      "rect_xywh": [
+        448,
+        352,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        93,
+        169
+      ],
+      "water_on": true,
+      "valve_contact": false
+    },
+    {
+      "index": 15,
+      "rect_xywh": [
+        0,
+        528,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        101,
+        169
+      ],
+      "water_on": true,
+      "valve_contact": false
+    },
+    {
+      "index": 16,
+      "rect_xywh": [
+        112,
+        528,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        108,
+        169
+      ],
+      "water_on": true,
+      "valve_contact": false
+    },
+    {
+      "index": 17,
+      "rect_xywh": [
+        224,
+        528,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        107,
+        169
+      ],
+      "water_on": false,
+      "valve_contact": true
+    },
+    {
+      "index": 18,
+      "rect_xywh": [
+        336,
+        528,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        106,
+        169
+      ],
+      "water_on": false,
+      "valve_contact": false
+    },
+    {
+      "index": 19,
+      "rect_xywh": [
+        448,
+        528,
+        112,
+        176
+      ],
+      "bounds_xyxy": [
+        20,
+        11,
+        96,
+        169
+      ],
+      "water_on": false,
+      "valve_contact": false
+    }
+  ]
+}
