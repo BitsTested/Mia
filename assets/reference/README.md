@@ -25,6 +25,8 @@ Use the same fictional MIA anatomy in native pixel art, detailed illustration, a
 
 At game scale, use a few calibrated pixel clusters for form and pigment. Preserve the same placements in full-resolution sketches, value studies, and the editable 3D body. Use educational references for general anatomy and the original fictional artwork for MIA’s individual features. Keep the published visual library focused on the character studies and general reference guidance.
 
+Review matching full-body views across media before fitting an outfit. Evaluate shoulder, ribcage, pelvis, knee and ankle placement first, then compare the character’s silhouette, face, hair, and shading. Save the body and wardrobe as separately editable layers. The [master guide](mia-baseline/anatomy-boards/drawn-2d/MIA-2D-master-guide.pdf) includes the cross-style practice views alongside the native motion drawings.
+
 ## Pipeline and approval gate
 
 1. Recover the editable higher-detail artwork and original full-resolution exports; preserve the two new reference sheets once their actual bytes are available.

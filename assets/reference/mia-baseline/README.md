@@ -24,7 +24,7 @@ Rebuild the character and portrait boards with `python tools/build_mia_anatomy_b
 
 ## Body atlas and raised-leg pose
 
-The [2D master reference guide](anatomy-boards/drawn-2d/MIA-2D-master-guide.pdf) collects the native pixel redraws. It includes the profile views, contour and value studies, all 84 motion cells, the 20 shower frames, the raised-leg study, and one wardrobe layering proof. Images in the guide preserve the pixel grid.
+The [2D master reference guide](anatomy-boards/drawn-2d/MIA-2D-master-guide.pdf) collects the native pixel redraws. It includes the profile views, contour and value studies, all 84 motion cells, the 20 shower frames, the raised-leg study, and one wardrobe layering proof. The cross-style pages compare the native drawings with the registered detailed figure and the editable polygonal body. The guide preserves the native image pixels.
 
 The [native atlas](anatomy-boards/drawn-2d/atlas/mia-native-84.png) and [motion preview](anatomy-boards/drawn-2d/atlas/body-motion-review.gif) use the approved 2D sprites as the source for MIA’s face, hair, and poses. The body painters add anatomy and shading directly on the 112 × 176 pixel grid. The [form study](anatomy-boards/drawn-2d/atlas/mia-form-study.png) pairs the three-quarter and rear contours with their value and color passes. The [wardrobe proof](anatomy-boards/drawn-2d/atlas/mia-wardrobe-proof.png) shows the bare base, transparent gym outfit layer, and composite of the same pose.
 

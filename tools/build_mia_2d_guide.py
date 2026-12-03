@@ -11,10 +11,11 @@ from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
-ART = (
+BASELINE = (
     Path(__file__).resolve().parents[1]
-    / "assets/reference/mia-baseline/anatomy-boards/drawn-2d"
+    / "assets/reference/mia-baseline"
 )
+ART = BASELINE / "anatomy-boards/drawn-2d"
 OUTPUT = ART / "MIA-2D-master-guide.pdf"
 WIDTH = 612
 MARGIN = 28
@@ -43,8 +44,8 @@ CLIP_NAMES = {
 }
 
 
-def read_rgb(relative):
-    with Image.open(ART / relative) as image:
+def read_rgb(relative, root=ART):
+    with Image.open(root / relative) as image:
         return image.convert("RGBA")
 
 
@@ -136,6 +137,49 @@ class Guide:
         self.pdf.save()
 
 
+def comparison_page(guide, atlas, records, title, views):
+    page_height = 875
+    pdf = guide.page(title, "Equal display height and a common foot line within each view.", page_height)
+    columns = (
+        ("Native pixel art", "Original 112 × 176 sprite"),
+        ("Detailed figure study", "Illustrated head + rendered body"),
+        ("Polygonal model", "Mesh render with provisional head"),
+    )
+    card_width = CONTENT / len(columns)
+    for col, (label, source) in enumerate(columns):
+        center = MARGIN + (col + .5) * card_width
+        color(pdf, FOREGROUND)
+        pdf.setFont("Helvetica-Bold", 14)
+        pdf.drawCentredString(center, 748, label)
+        color(pdf, SECONDARY)
+        pdf.setFont("Helvetica", 10.5)
+        pdf.drawCentredString(center, 732, source)
+
+    figure_height = 257
+    for row, (view, index, cue) in enumerate(views):
+        native = cell(atlas, records[index]["cell_xywh"])
+        illustrated = read_rgb(f"recovered/figure-study/{view}.png", BASELINE)
+        polygonal = read_rgb(f"anatomy-boards/technical/{view}.png", BASELINE)
+        floor = 434 - row * 328
+        color(pdf, ACCENT)
+        pdf.setFont("Helvetica-Bold", 14)
+        pdf.drawString(MARGIN, floor + figure_height + 18, view.replace("-", " ").title())
+        pdf.setStrokeColor(HexColor("#554660"))
+        pdf.line(MARGIN, floor, WIDTH - MARGIN, floor)
+        for col, image in enumerate((native, illustrated, polygonal)):
+            art = image.crop(image.getchannel("A").getbbox())
+            picture(pdf, art, MARGIN + col * card_width + 3, floor,
+                    card_width - 6, figure_height, pixel_scale=2 if col == 0 else 1)
+        color(pdf, SECONDARY)
+        pdf.setFont("Helvetica", 11.5)
+        pdf.drawString(MARGIN, floor - 19, cue)
+
+    color(pdf, SECONDARY)
+    pdf.setFont("Helvetica", 10.5)
+    pdf.drawString(MARGIN, 63, "The sprite gait and neutral standing references keep their original poses.")
+    pdf.showPage()
+
+
 def atlas_pages(guide, atlas, records):
     for start in range(0, 84, 12):
         cards = []
@@ -196,6 +240,14 @@ def build(output):
     guide = Guide(output, sha256(atlas_path.read_bytes()).hexdigest())
     guide.board("Character profiles", "Front, three-quarter, left, right and rear views.", profiles)
     guide.board("Anatomical form and values", "Contour and color studies from the native 2D artwork.", form)
+    comparison_page(guide, atlas, records, "Cross-style study | Front and side", (
+        ("front", 20, "Compare shoulder width, pelvis width and knee height."),
+        ("side", 38, "Follow the ribcage, pelvis and ankle through the side silhouette."),
+    ))
+    comparison_page(guide, atlas, records, "Cross-style study | Rear and oblique", (
+        ("rear", 26, "Track the back and hip contours into the thighs and calves."),
+        ("three-quarter-front", 0, "Follow the same landmarks as the torso turns toward the viewer."),
+    ))
     guide.board("Wardrobe layers", "Body base, independent gym outfit and composited sprite.", wardrobe)
     atlas_pages(guide, atlas, records)
     shower_pages(guide)
