@@ -66,6 +66,16 @@ def check_scaled_layouts():
                 check_layout(root,app)
                 check_full_body(app)
                 capture(root,f"layout-{geometry}-tk-{scale}")
+                original=(app.portrait.divisor,app.portrait.image.height(),app.stage.winfo_height())
+                app.keyboard_button.invoke()
+                root.update()
+                assert app.keyboard_visible and app.keyboard.window is not None
+                assert (app.portrait.divisor,app.portrait.image.height(),app.stage.winfo_height())==original
+                check_full_body(app)
+                app.keyboard.hide()
+                root.update()
+                assert not app.keyboard_visible
+                assert (app.portrait.divisor,app.portrait.image.height(),app.stage.winfo_height())==original
         finally:
             app.worker.submit("close")
             app.worker.thread.join(timeout=10)
