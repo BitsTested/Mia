@@ -31,3 +31,14 @@ December 2, 2026: v0.7.0-dev starts on base ROG Xbox Ally, Python 3.12. Local AI
 - Validate the exact currently installed owner build (0.7.2-dev, 2abf2ea) using its unmodified updater. The older 0.7.0 migration needs a verified compatibility bridge for two omitted files; report that separately.
 - Test stable-release discovery, version checks, commit pinning, no-auth downloads, offline refusal, memory/profile backups, reopen and rollback before publication. Simulated publication is not evidence that a public release exists. Keep all personal profile data and tokens off GitHub.
 - Public visibility alone is not an open-source license. Do not assign a license to owner code or redistribute third-party model/artwork without applicable permission and review.
+
+## Mandatory visual reference preflight (owner requirement)
+
+Before creating, modifying, or reviewing any MIA character artwork, sprite, pose, outfit, animation, or 3D model:
+
+- Read [the canonical reference index](assets/reference/README.md) and [visual reconciliation specifications](docs/visual-reconciliation.md).
+- Recheck the owner's single ongoing reference discussion at https://github.com/BitsTested/Mia/commit/33561853345604c3509b5fcb31aa3a36b1b74e62 for newly posted image attachments. The original JPEG commit is the designated intake location for future reference additions, including when developing from a different branch or session.
+- Inspect the current eligible illustrated references directly, not just filenames, cached descriptions or prior chat memory. Use the commit comments API (GET /repos/BitsTested/Mia/commits/33561853345604c3509b5fcb31aa3a36b1b74e62/comments; follow pagination) or the browser. If a tool cannot open the images, report the limitation; do not claim visual inspection or invent a replacement model.
+- The age-35 illustrated baseline and five-angle turnaround are in [the December 3 reference comment](https://github.com/BitsTested/Mia/commit/33561853345604c3509b5fcb31aa3a36b1b74e62#commitcomment-213130240). Preserve the original concept and the 84 approved cleaned illustrated frames. Use appropriate non-explicit, original or licensed references; comment attachments are not automatically licensed or distributable production assets.
+- Record new attachment metadata and visual roles in the reference index after verification. New reference uploads are not automatic approvals of changed character proportions or new features; reconcile conflicts with the owner before modifying the master character.
+- Preserve the stronger illustrated model; reject downgraded procedural art. Establish one consistent anatomical base before deriving outfits and animations. Obtain owner approval of the master model before bulk frame production. Supply actual contact sheets and runtime screenshots; run required regressions and preserve release gates.
