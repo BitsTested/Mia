@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from mia_mind import LocalModel, DEFAULT_MODEL, language_hints
-from mia_cognition import CognitiveMind
+from mia_cognition import CognitiveMind, conversational_language
 
 class EchoModel:
     def __init__(self):
@@ -72,6 +72,12 @@ class LanguageIntegrationTests(unittest.TestCase):
             self.assertEqual(user["transcript"], original)
             self.assertIn("jawn", {h["term"] for h in user["language_hints"]})
             self.assertIn("do not standardize or translate", payload["messages"][0]["content"])
+
+    def test_regional_language_selection_and_explicit_switch(self):
+        self.assertEqual(conversational_language("Epa pana", "en"), "es")
+        self.assertEqual(conversational_language("That jawn is drawlin", "es"), "en")
+        self.assertEqual(conversational_language("Hola pana, please help", "es"), "es")
+        self.assertEqual(conversational_language("Speak English", "es"), "en")
 
     def test_empty_response_rejected(self):
         adapter = LocalModel(DEFAULT_MODEL)
