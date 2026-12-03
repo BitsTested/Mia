@@ -49,6 +49,7 @@ class Worker:
             if self.runtime is not None:
                 if hasattr(session.model,"recover_runtime"):
                     session.model.recover_runtime=recover
+                    session.model.ensure_runtime=lambda: "ready" if runtime_state=="ready" else recover()
                 recover()
             session.viseme_sink=lambda event:self.events.put(("viseme",event))
             self.events.put(("ready",session.profile_info()))
@@ -81,9 +82,11 @@ class Worker:
                         else:
                             result=getattr(session,job)(*args,progress)
                             if self.runtime is not None and result.get("model_status")=="responded" and session.voice_timings.get("neural_answer_calls",0):
+                                runtime_state="ready"
                                 self.events.put(("runtime","ready"))
                             elif self.runtime is not None and result.get("model_status")=="last_call_failed" and session.voice_timings.get("neural_answer_calls",0):
-                                self.events.put(("runtime",self.runtime.status if self.runtime.status=="missing_model" else "unavailable"))
+                                runtime_state=self.runtime.status if self.runtime.status=="missing_model" else "unavailable"
+                                self.events.put(("runtime",runtime_state))
                             result["replayable"]=not args[0].strip().startswith("/")
                         show_reply = job in ("respond","confirm")
                         published = False
