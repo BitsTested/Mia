@@ -201,7 +201,7 @@ class App:
         self.portrait_label=ttk.Label(self.chat_frame)
         self.portrait=SpeakingPortrait(root,self.portrait_label,self.avatar)
         self.avatar.changed=self.portrait.render
-        self.stage.bind("<Configure>",lambda event:self.portrait.resize(event.height))
+        self.stage.bind("<Configure>",lambda event:self.portrait.resize(event.height,event.width))
         self.chat.tag_config("speaker",foreground=ACCENT,font=("Segoe UI",10,"bold"),spacing1=8)
         self.chat.tag_config("user_label",foreground=MUTED,font=("Segoe UI",10,"bold"),justify="right",rmargin=6,spacing1=8)
         self.chat.tag_config("user",background=PANEL,justify="right",lmargin1=120,lmargin2=120,rmargin=6,spacing1=7,spacing3=7)

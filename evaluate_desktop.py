@@ -69,6 +69,10 @@ def capture(root,name):
 def check_character_art(app):
     art = app.avatar.art
     assert set(art.available) == set(OUTFITS), "Shipped outfit sheet missing"
+    assert art.gba_available, "New gym artwork failed integrity validation"
+    assert art.frame("gym","idle",0,1).transparency_get(0,0), "Gym sprite background is opaque"
+    large=art.frame("gym","idle",0,-2)
+    assert (large.width(),large.height())==(224,352), "Pixel-art enlargement failed"
     def pixels(image):
         return image.tk.call(str(image), "data", "-format", "png")
     for outfit in art.available:
@@ -120,7 +124,11 @@ def main():
             capture(root,"01-profile-selection")
             app.profile.set("Owner")
             app.choose_profile()
-            wait(root,lambda:not app.busy and "5: Synthetic microphone" in app.devices)
+            try:
+                wait(root,lambda:not app.busy and "5: Synthetic microphone" in app.devices,seconds=30)
+            except AssertionError:
+                print("Profile diagnostics:", app.status.get(), app.busy, app.active_id, app.devices, flush=True)
+                raise
             assert app.home.winfo_viewable() and not app.chat.winfo_viewable()
             assert not app.options.winfo_ismapped()
             capture(root,"02-home")
@@ -210,6 +218,7 @@ def main():
             assert str(app.entry.cget("state"))=="disabled"
             check_full_body(app)
             capture(root,"13-full-body-replay-1280x720")
+            assert app.portrait.image.height() >= 176, "Wide view lost full-size avatar"
             app.replay_voice()
             app.send()
             assert app.worker.jobs.empty()

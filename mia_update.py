@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 MANIFEST = "MIA-SOURCE-MANIFEST.json"
 COMMIT_MARKER = "MIA-SOURCE-COMMIT.txt"
 CONTROL = ".mia-update"
-# Known paths shipped in source archives through v0.7.1-dev. Extracted archives
+# Known paths shipped in source archives through v0.7.2-dev. Extracted archives
 # can exist without an installed manifest. Other local files are not managed.
 LEGACY = frozenset("""
 .github/workflows/cognition.yml
@@ -37,6 +37,7 @@ assets/sprites/character/casual.png
 assets/sprites/character/gym-jacket.png
 assets/sprites/character/gym-teal.png
 assets/sprites/character/gym.png
+assets/sprites/character/gym-gba.png
 assets/sprites/character/layer-bike.png
 assets/sprites/character/layer-cotton.png
 assets/sprites/character/layer-thermal.png
@@ -46,7 +47,9 @@ assets/sprites/character/sleep.png
 build_voice_pack.py
 docs/hardware-validation-2026-12-02.md
 docs/wardrobe-acceptance.md
+docs/gba-art-upgrade.md
 evaluate_context.py
+evaluate_legacy_update.py
 evaluate_model.py
 evaluate_neural_voice.py
 evaluate_voice.py

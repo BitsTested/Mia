@@ -1,10 +1,11 @@
 """Tk renderers for MIA's shared character and action state."""
 import random
+import hashlib
 from collections import OrderedDict
 from pathlib import Path
 from time import monotonic
 
-from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, sheet_path, shipped_outfits
+from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, GBA_ASSET, GBA_SHA256, GBA_ROWS, frame_source, sheet_path, shipped_outfits
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
 
@@ -51,6 +52,14 @@ class CharacterArt:
         self.root = root
         self.sheets = OrderedDict()
         self.frames = OrderedDict()
+        self.gba_available = False
+        try:
+            data = GBA_ASSET.read_bytes()
+            self.gba_available = (hashlib.sha256(data).hexdigest() == GBA_SHA256
+                                  and int.from_bytes(data[16:20], 'big') == WIDTH * COLUMNS
+                                  and int.from_bytes(data[20:24], 'big') == HEIGHT * GBA_ROWS)
+        except OSError:
+            pass
         # Read each PNG's IHDR before making an outfit available.
         self.available = []
         for outfit in shipped_outfits():
@@ -76,13 +85,15 @@ class CharacterArt:
     def frame(self, outfit, clip, index, divisor):
         key = outfit, clip, index, divisor
         if key not in self.frames:
-            position = FRAME_INDEX[clip, index]
+            source, position = frame_source(outfit, clip, index, self.gba_available)
             x = position % COLUMNS * WIDTH
             y = position // COLUMNS * HEIGHT
-            sheet = self.sheet(outfit)
+            sheet = self.sheet(source)
             image = self.tk.PhotoImage(master=self.root)
+            factor = max(1, -divisor)
+            reduction = max(1, divisor)
             image.tk.call(str(image), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
-                          "-subsample", divisor, divisor)
+                          "-zoom", factor, factor, "-subsample", reduction, reduction)
             self.frames[key] = image
             if len(self.frames) > 110:
                 self.frames.popitem(last=False)
@@ -128,7 +139,7 @@ class WalkingSprite:
         self.changed()
 
     def resize(self, height):
-        divisor = 3 if height >= 620 else 4
+        divisor = 3 if height >= 560 else 4
         if self.divisor != divisor:
             self.divisor = divisor
             self.render()
@@ -250,8 +261,9 @@ class SpeakingPortrait:
             self.image = image
             self.label.configure(image=self.image)
 
-    def resize(self, height):
-        divisor = 1 if height >= HEIGHT + 8 else 2 if height >= HEIGHT // 2 + 8 else 3
+    def resize(self, height, width=0):
+        # Integer enlargement keeps crisp pixels and fits the entire figure.
+        divisor = -2 if height >= HEIGHT * 2 + 12 and width >= 760 else 1 if height >= HEIGHT + 8 else 2 if height >= HEIGHT // 2 + 8 else 3
         if self.divisor != divisor:
             self.divisor = divisor
             self.render()

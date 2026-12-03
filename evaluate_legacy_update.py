@@ -15,6 +15,7 @@ OLD_WARDROBE = "6094897618bf11db72ca0f7f6447ec682d9ac59e"
 
 def main():
     sha = os.environ["GITHUB_SHA"]
+    version = (Path(__file__).resolve().parent / "MIA-VERSION.txt").read_text().strip()
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         archive = root / "original.zip"
@@ -40,13 +41,13 @@ mind.close()
 original = (root/'tests/test_wardrobe.py').read_bytes()
 assert hashlib.sha1(b'blob '+str(len(original)).encode()+b'\\0'+original).hexdigest() == '6094897618bf11db72ca0f7f6447ec682d9ac59e'
 mia_update.LEGACY = mia_update.LEGACY | {'tests/test_wardrobe.py'}
-_, backup, changed = mia_maintenance.stage_update(root, source=db, backups=root.parent/'backups', target_sha=sys.argv[1], expected_version='0.7.1-dev')
+_, backup, changed = mia_maintenance.stage_update(root, source=db, backups=root.parent/'backups', target_sha=sys.argv[1], expected_version=sys.argv[2])
 assert changed and backup is not None
-assert (root/'MIA-VERSION.txt').read_text().strip() == '0.7.1-dev'
+assert (root/'MIA-VERSION.txt').read_text().strip() == sys.argv[2]
 assert (root/'assets/sprites/character/gym.png').is_file()
 assert sqlite3.connect(db).execute('select count(*) from memories').fetchone()[0] == 1
 """
-        subprocess.run([sys.executable, "-c", script, sha], cwd=app, env=env, check=True, timeout=120)
+        subprocess.run([sys.executable, "-c", script, sha, version], cwd=app, env=env, check=True, timeout=120)
         # Verify the actual new source opens the same DB after update, then roll back.
         subprocess.run([sys.executable, "-c", """
 from pathlib import Path

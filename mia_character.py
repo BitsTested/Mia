@@ -15,6 +15,20 @@ FRAMES = tuple((clip, frame) for clip, length in CLIPS.items() for frame in rang
 FRAME_INDEX = {key: index for index, key in enumerate(FRAMES)}
 ROWS = (len(FRAMES) + COLUMNS - 1) // COLUMNS
 
+# Artist-authored default gym appearance. Keep legacy clips for actions not yet redrawn.
+GBA_CLIPS = ("idle", "talk0", "talk1", "talk2", "talk3", "down", "up", "left",
+             "right", "curls", "squats", "stationary_cycling", "jogging", "lateral_raises")
+GBA_FRAMES = tuple((clip, frame) for clip in GBA_CLIPS for frame in range(CLIPS[clip]))
+GBA_INDEX = {key: index for index, key in enumerate(GBA_FRAMES)}
+GBA_ROWS = (len(GBA_FRAMES) + COLUMNS - 1) // COLUMNS
+GBA_ASSET = ART / "gym-gba.png"
+GBA_SHA256 = "586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c"
+
+def frame_source(outfit, clip, index, upgraded=True):
+    if upgraded and outfit == "gym" and (clip, index) in GBA_INDEX:
+        return "gym-gba", GBA_INDEX[clip, index]
+    return outfit, FRAME_INDEX[clip, index]
+
 # Each design has English and Spanish names and separately drawn garment geometry.
 OUTFITS = {
     "gym": ("gym", "Black training set", "conjunto negro de gimnasio"),

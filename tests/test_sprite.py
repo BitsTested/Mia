@@ -1,10 +1,12 @@
 """Asset and activity regressions usable without a display or a model."""
 import base64
 import struct
+import hashlib
 import unittest
 
 from mia_character import ACTIVITIES, CLIPS, COLUMNS, HEIGHT, ROWS, THINKING, WIDTH, sheet_path, shipped_outfits
 from mia_sprite import ASSET, DIRECTIONS, WalkCycle
+from mia_character import GBA_ASSET, GBA_SHA256, GBA_ROWS, GBA_INDEX, GBA_CLIPS, frame_source
 
 
 class SpriteTests(unittest.TestCase):
@@ -30,6 +32,20 @@ class SpriteTests(unittest.TestCase):
             self.assertEqual(cycle.advance(), ("down", 0))
         self.assertEqual(calls, list(selected))
         self.assertTrue(all(direction in THINKING for direction in DIRECTIONS))
+
+    def test_gba_pack_integrity_and_routing(self):
+        data = GBA_ASSET.read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), GBA_SHA256)
+        self.assertEqual(struct.unpack(">II", data[16:24]), (WIDTH*COLUMNS, HEIGHT*GBA_ROWS))
+        self.assertIn(b"tRNS", data, "Transparent palette missing")
+        self.assertEqual(len(GBA_INDEX), 84)
+        for clip in GBA_CLIPS:
+            for i in range(CLIPS[clip]):
+                self.assertEqual(frame_source("gym",clip,i), ("gym-gba", GBA_INDEX[clip,i]))
+                self.assertEqual(frame_source("business",clip,i)[0], "business")
+                self.assertEqual(frame_source("gym",clip,i,False)[0], "gym")
+        for clip in ("cycling", "triceps", "private", "remove_outer"):
+            self.assertEqual(frame_source("gym",clip,0)[0], "gym")
 
     def test_sprite_sheet_dimensions(self):
         data = base64.b64decode(ASSET.read_text().strip(), validate=True)
