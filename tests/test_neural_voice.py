@@ -67,6 +67,30 @@ class NeuralVoiceTests(unittest.TestCase):
             self.assertFalse(speak_neural("Hola","Dora","es",diagnostic=messages.append))
             self.assertIn("playback failed", messages[-1])
 
+    def test_reply_ready_before_playback_and_replay_uses_cached_wave(self):
+        audio = self.speech_wave()
+        events, cache, timings = [], {}, {}
+        def render(*args):
+            events.append("render")
+            return Mock(returncode=0, stdout=audio)
+        with patch("mia_neural_voice.ready",return_value=True),patch("mia_neural_voice.sys.platform","win32"),patch("mia_neural_voice.render_audio",side_effect=render) as synth,patch("mia_neural_voice.play_audio",side_effect=lambda _: events.append("play")):
+            def speak(text):
+                return speak_neural(text,"Dora","es",emit=lambda _: events.append("viseme"),
+                                    on_ready=lambda: events.append("ready"),cache=cache,timings=timings)
+            self.assertTrue(speak("Hola"))
+            self.assertEqual(events, ["render","ready","viseme","play"])
+            self.assertFalse(timings["neural_audio_cache_hit"])
+            events.clear()
+            self.assertTrue(speak("Hola"))
+            self.assertEqual(events, ["ready","viseme","play"])
+            self.assertTrue(timings["neural_audio_cache_hit"])
+            self.assertEqual(timings["Dora_synthesis_ms"],0.0)
+            synth.assert_called_once()
+            events.clear()
+            self.assertTrue(speak("Otra respuesta"))
+            self.assertEqual(events, ["render","ready","viseme","play"])
+            self.assertEqual(cache["key"],("Otra respuesta","Dora","es"))
+
     def test_wave_visemes_follow_the_pcm_and_silence(self):
         self.assertEqual(wave_visemes(self.speech_wave()), [(0,0),(60,5),(120,1),(180,0)])
 
