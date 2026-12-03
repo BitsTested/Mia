@@ -9,7 +9,7 @@ from datetime import datetime
 
 from mia_mind import Mind, VERSION, main
 from mia_awareness import CHARACTER_IDENTITY
-from mia_memory import interpret_fact, memory_key, preference
+from mia_memory import interpret_fact, memory_key, preference, personal_identity_fact
 from mia_context import rank_records, possessive_subject
 
 PERSONALITY = {
@@ -274,6 +274,83 @@ class CognitiveMind(Mind):
                 "active_operator_profile": getattr(self, "operator_name", None),
                 "knowledge": matched, "skills": self._rows("SELECT * FROM skills ORDER BY name")}
 
+    def _identity_recall(self, text):
+        """Answer only fully recognized identity queries, including mixed-subject turns."""
+        groups={
+            "operator_birthday":("what is my birthday","what's my birthday","when is my birthday",
+                "when was i born","what is my date of birth","what is my birth date",
+                "cuando es mi cumpleanos","cual es mi cumpleanos","cuando naci","cual es mi fecha de nacimiento"),
+            "operator_name":("who am i","what is my name","what's my name","do you know my name",
+                "quien soy","como me llamo","cual es mi nombre"),
+            "mia_name":("who are you","what is your name","what is your full name","what does mia stand for",
+                "what's your name","quien eres","como te llamas","cual es tu nombre","que significa mia"),
+            "mia_birthday":("what is your birthday","what's your birthday","when is your birthday",
+                "when were you born","what is your date of birth","cuando es tu cumpleanos","cuando naciste","cual es tu fecha de nacimiento"),
+            "creator":("who created you","who made you","who is your creator","quien te creo","quien es tu creador"),
+            "conversation_partner":("who am i talking to","who am i speaking to","who was i talking to",
+                "con quien estoy hablando","con quien estaba hablando"),
+            "speaker_roles":("who is i and who is you","who is you and who is i","what do i and you refer to",
+                "quien soy yo y quien eres tu")
+        }
+        lookup={q:kind for kind,questions in groups.items() for q in questions}
+        normalized=normalize(text).strip("¿?¡!., ")
+        if normalized in lookup:
+            parts=[normalized]
+        else:
+            # Split only at question boundaries or conjunctions before a new
+            # interrogative; reject an entire turn if any clause is unsupported.
+            parts=[p.strip("¿?¡!., ") for p in re.split(
+                r"[?]+\s*|(?:,\s*)?\s+(?:and|y)\s+(?=(?:who|what|when|quien|que|cual|cuando|como|con quien)\b)",normalized) if p.strip("¿?¡!., ")]
+            if not 2<=len(parts)<=6 or any(p not in lookup for p in parts):
+                return None
+        kinds=[lookup[p] for p in parts]
+        # Leave established detailed character and creator single-question paths intact.
+        if len(parts)==1 and kinds[0] in ("mia_name","creator"):
+            return None
+        self.awaiting_memory=False
+        self._language(conversational_language(text,self.language))
+        # Read only this profile's explicitly saved operator statements. Parse
+        # legacy rows on read; no migration, no hardcoded owner name or birthday.
+        rows=self._rows("SELECT id,text FROM memories ORDER BY id DESC LIMIT 1000") if any(k in ("operator_name","operator_birthday","mia_birthday") for k in kinds) else []
+        facts=[fact for row in rows if (fact:=personal_identity_fact(row["text"]))]
+        def values(subject,relation):
+            return list(dict.fromkeys(f.value for f in facts if f.subject==subject and f.relation==relation))
+        replies=[]
+        for kind in kinds:
+            if kind=="operator_name":
+                names=values("operator","personal_name")
+                if len(names)==1:
+                    replies.append(self.say("You told me your name is ","Me dijiste que tu nombre es ")+names[0]+".")
+                elif len(names)>1:
+                    replies.append(self.say("I have conflicting saved names for you; please confirm the correct one.",
+                                            "Tengo nombres guardados contradictorios; confirma el correcto."))
+                else:
+                    profile=getattr(self,"operator_name",None)
+                    replies.append(self.say(f"You're using the {profile} profile.",f"Estás usando el perfil de {profile}.") if profile else
+                                   self.say("I don't have your name saved in this profile.","No tengo tu nombre guardado en este perfil."))
+            elif kind in ("operator_birthday","mia_birthday"):
+                dates=values("operator" if kind=="operator_birthday" else "mia","birthday")
+                if len(dates)>1:
+                    replies.append(self.say("There are conflicting saved dates for this person; please confirm the correct one.",
+                                            "Hay fechas guardadas contradictorias para esta persona; confirma la correcta."))
+                elif kind=="operator_birthday":
+                    replies.append(self.say("Your saved birthday is ","Tu cumpleaños guardado es ")+dates[0]+"." if dates else
+                                   self.say("I don't have your birthday saved in this profile.","No tengo tu cumpleaños guardado en este perfil."))
+                else:
+                    replies.append(self.say("My recorded fictional birthday is ","Mi cumpleaños ficticio registrado es ")+dates[0]+"." if dates else
+                                   self.say("I have no assigned birthday; my fictional character is permanently 35.",
+                                            "No tengo un cumpleaños asignado; mi personaje ficticio tiene 35 años permanentes."))
+            elif kind=="mia_name":
+                replies.append(self.say("I'm ","Soy ")+CHARACTER_IDENTITY["name"]+" — "+CHARACTER_IDENTITY["full_name"]+".")
+            elif kind=="creator":
+                replies.append(self._origin_recall("quien te creo" if self.language=="es" else "who created you"))
+            elif kind=="conversation_partner":
+                replies.append(self.say("You're speaking with MIA in this conversation.","Estás hablando con MIA en esta conversación."))
+            else:
+                replies.append(self.say("In your messages, I means you, the operator; you refers to me, MIA. In my replies, I means MIA and you refers to you.",
+                                        "En tus mensajes, yo se refiere a ti, y tú a MIA. En mis respuestas, yo soy MIA y tú eres el usuario."))
+        return self._record("speaker_identity","ok","Resolved each question using explicit subject and local evidence."," ".join(replies))
+
     def _origin_recall(self, query):
         """Answer explicit questions about my origin from current profile records."""
         english = re.match(r"^(who (created|made|developed|programmed) you|who (programs|develops) you|who (is|are) your (creator|creators|developer|developers|programmer|programmers)|what is your origin|where did you come from|tell me about (?:your origins|who created you))(?:[?!. ,]|$)", query)
@@ -298,6 +375,8 @@ class CognitiveMind(Mind):
             elif row["actor"] == "owner_and_chatgpt":
                 evidence.append(self.say("The project owner and ChatGPT collaborated in my creation.",
                                          "El propietario del proyecto y ChatGPT colaboraron en mi creación."))
+            elif row["actor"] == "named":
+                evidence.append(self.say("My saved creator information identifies ","La información guardada sobre mi creador identifica ")+row["value"]+".")
             else:
                 evidence.append("“" + row["original_statement"] + "”")
         reply = self.say("My saved information about my origins says: ",
@@ -458,6 +537,9 @@ class CognitiveMind(Mind):
         natural = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message, count=1, flags=re.I)
         natural = natural.lstrip("¿¡")
         n = normalize(natural).strip("¿?¡!., ")
+        identity_reply=self._identity_recall(natural)
+        if identity_reply is not None:
+            return identity_reply
         # Explicit local location declaration; never infer geography from IP,
         # timezone, a profile name, or model weights. Preserve original spelling.
         location_set=re.fullmatch(r"(?:/location\s+|(?:please )?(?:remember|record|set) (?:that )?(?:your|our|the device's) (?:current )?location (?:is |to )|(?:recuerda|registra) (?:que )?(?:tu|nuestra) ubicaci[oó]n (?:es |en ))(.+?)\s*[.!]?",natural,re.I)
