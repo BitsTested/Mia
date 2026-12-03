@@ -127,6 +127,8 @@ class StructuredMemoryTests(unittest.TestCase):
             session.switch_profile("owner")
             self.assertIn("don't know",self.speak(session, "What is my favorite food?"))
             self.speak(session, "Forget shared memory the project owner and ChatGPT collaborated in your creation.")
-            self.assertNotIn("ChatGPT",self.speak(session, "Who created you?"))
+            # Deleting shared testimony must not delete maintainer-defined project history.
+            self.assertEqual(session.shared.records("created_by"),[])
+            self.assertIn("project owner and ChatGPT",self.speak(session, "Who created you?"))
         finally:
             session.close()
