@@ -1,5 +1,6 @@
 """Real offline Whisper tests with synthetic audio and no personal data."""
 import json
+import re
 import subprocess
 import sys
 import wave
@@ -77,6 +78,18 @@ def main():
                                 sample(path,"es","Y después cierra la puerta.")))
         check("mixed_language",mixed,"auto","Please open the window. Y después cierra la puerta.",
               None,{"window","puerta","cierra"},3,exploratory=True)
+        # Exploratory dialect/Spanglish baseline: synthetic voices cannot establish
+        # real Philadelphia or Venezuelan accent accuracy; retain raw results.
+        philly = "That jawn is nice, but you are drawlin."
+        check("philly_colloquial_synthetic",sample(path,"en-us",philly),"auto",philly,"en",{"jawn","drawlin"},2,exploratory=True)
+        venezuelan = "Epa pana, eso está chévere."
+        check("venezuelan_vocab_synthetic",sample(path,"es",venezuelan),"auto",venezuelan,"es",{"epa","pana","chevere"},3,exploratory=True)
+        code_switch = np.concatenate((sample(path,"es","Epa pana, no quiero"),
+                                      np.zeros(1600,dtype=np.float32),
+                                      sample(path,"en-us","that jawn.")))
+        check("regional_code_switch_synthetic",code_switch,"auto","Epa pana, no quiero that jawn.",
+              None,{"pana","quiero","jawn"},3,exploratory=True,
+              extra=lambda text: bool(re.search(r"\bno\b",text)))
     return 0 if all(r["pass"] for r in results if not r["exploratory"]) else 1
 
 
