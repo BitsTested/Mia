@@ -200,6 +200,24 @@ class DesktopSessionTests(unittest.TestCase):
         self.session=DesktopSession(self.path,self.model,self.speech)
         self.assertIn("blue",self.session.respond("/memory",self.progress.append)["text"])
         self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek","voice":"Dora","keyboard_mode":"automatic"})
+    def test_compound_identity_questions_stay_in_active_profile(self):
+        self.session.respond("Remember that my name is Alex.",self.progress.append)
+        self.session.respond("Remember that my birthday is June 12, 1994.",self.progress.append)
+        question="What is my birthday? Who am I? Who are you?"
+        with patch.object(self.model,"answer",side_effect=AssertionError("Identity must not call Qwen")):
+            reply=self.session.respond(question,self.progress.append)["text"]
+            self.assertIn("Your saved birthday is June 12, 1994",reply)
+            self.assertIn("your name is Alex",reply)
+            self.assertIn("I'm MIA",reply)
+            self.session.create_profile("Taylor")
+            reply=self.session.respond(question,self.progress.append)["text"]
+            self.assertNotIn("June 12, 1994",reply)
+            self.assertNotIn("Alex",reply)
+            self.assertIn("Taylor profile",reply)
+            self.assertIn("I'm MIA",reply)
+            self.session.switch_profile("owner")
+            self.assertIn("June 12, 1994",self.session.respond(question,self.progress.append)["text"])
+
     def test_canonical_character_and_animation_snapshot(self):
         from mia_awareness import CHARACTER_IDENTITY
         self.assertEqual(CHARACTER_IDENTITY["age"],35)
