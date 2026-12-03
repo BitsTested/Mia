@@ -175,7 +175,7 @@ def render_audio(text, engine, language):
                input=json.dumps({"text":text},ensure_ascii=True).encode("ascii"),
                stdout=subprocess.PIPE,timeout=max(300,len(text)*2+120))
 
-def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None):
+def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_ready=None):
     """True=played fully, None=not started/fallback safe, False=playback uncertain.
     Never repeat speech after an uncertain playback failure.
     """
@@ -207,6 +207,9 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None):
     except (EOFError, ValueError, wave.Error):
         report(f"{engine} synthesis returned invalid audio.")
         return None
+    # Notify the UI only after the complete WAV and mouth cues are ready.
+    if on_ready is not None:
+        on_ready()
     started = perf_counter()
     try:
         if emit is not None:
