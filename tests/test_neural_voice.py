@@ -91,6 +91,45 @@ class NeuralVoiceTests(unittest.TestCase):
             self.assertEqual(events, ["render","ready","viseme","play"])
             self.assertEqual(cache["key"],("Otra respuesta","Dora","es"))
 
+    def test_warm_renderer_reuses_real_child_and_switches_engine(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"mia_neural_voice.py"
+            # Real subprocess transport, synthetic PCM. Actual neural synthesis
+            # is validated separately using installed models.
+            path.write_text("import sys, json, struct\\nfor line in sys.stdin.buffer:\\n p=json.loads(line); data="+repr(self.speech_wave())+"; sys.stdout.buffer.write(struct.pack('<I',len(data))+data); sys.stdout.buffer.flush()\\n",encoding="utf-8")
+            renderer=neural_voice.WarmVoiceRenderer()
+            try:
+                with patch.object(neural_voice,"ROOT",Path(folder)),patch.object(neural_voice,"env_python",return_value=Path(sys.executable)):
+                    first=renderer.render("Hola","Dora","es")
+                    self.assertFalse(renderer.reused)
+                    child=renderer.process
+                    second=renderer.render("Hello","Dora","en")
+                    self.assertTrue(renderer.reused)
+                    self.assertIs(renderer.process,child)
+                    self.assertEqual(first.stdout,self.speech_wave())
+                    self.assertEqual(second.stdout,first.stdout)
+                    renderer.render("Hola","Claude","es")
+                    self.assertFalse(renderer.reused)
+                    self.assertIsNot(renderer.process,child)
+                    self.assertIsNotNone(child.poll())
+                    child=renderer.process
+            finally:
+                renderer.close()
+            self.assertIsNone(renderer.process)
+            self.assertIsNotNone(child.poll())
+
+    def test_cached_fallback_replay_does_not_retry_dora(self):
+        with tempfile.TemporaryDirectory() as folder:
+            session=DesktopSession(Path(folder)/"mind.sqlite3",object(),object())
+            try:
+                session.audio_cache["key"]=("Hola","Claude","es")
+                with patch("mia_desktop_session.speak_neural",return_value=True) as neural:
+                    self.assertTrue(session.say({"text":"Hola","speak":True,"language":"es"}))
+                    self.assertEqual(neural.call_args.args[1],"Claude")
+                    self.assertEqual(neural.call_count,1)
+            finally:
+                session.close()
+
     def test_wave_visemes_follow_the_pcm_and_silence(self):
         self.assertEqual(wave_visemes(self.speech_wave()), [(0,0),(60,5),(120,1),(180,0)])
 
