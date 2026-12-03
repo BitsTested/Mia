@@ -8,6 +8,7 @@ from time import monotonic
 
 from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, GBA_ASSET, GBA_SHA256, GBA_ROWS, frame_source, sheet_path, shipped_outfits
 from mia_atlas_cleanup import clean_atlas
+from mia_detail_art import DETAIL_SCALE, detail_clip, portrait_divisor, scaling
 from mia_character import GBA_INDEX, automatic_activities
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS
 from mia_lipsync import mouth_frame
@@ -58,6 +59,8 @@ class CharacterArt:
         self.bathroom = None
         self.sheets = OrderedDict()
         self.frames = OrderedDict()
+        self.detail_root = GBA_ASSET.parent / "detail"
+        self.detail_clips = {}
         self.gba_available = False
         self.gba_data = None
         try:
@@ -95,16 +98,48 @@ class CharacterArt:
             self.sheets.move_to_end(outfit)
         return self.sheets[outfit]
 
-    def frame(self, outfit, clip, index, divisor, bathroom=False):
-        key = outfit, clip, index, divisor, bathroom
+    def detail_path(self, outfit, clip, index):
+        # The private/covered routines retain their existing dedicated art.
+        if clip not in ("idle", "talk0", "talk1", "talk2", "talk3", *THINKING):
+            return None
+        key = outfit, clip
+        if key not in self.detail_clips:
+            paths = detail_clip(self.detail_root, outfit, clip, CLIPS[clip], WIDTH, HEIGHT)
+            try:
+                # Decode every candidate before enabling a clip, so a malformed
+                # frame cannot switch visual styles in the middle of an animation.
+                for path in paths:
+                    self.tk.PhotoImage(master=self.root, file=str(path))
+            except (OSError, self.tk.TclError):
+                paths = ()
+            self.detail_clips[key] = paths
+        paths = self.detail_clips[key]
+        return paths[index] if paths else None
+
+    def frame(self, outfit, clip, index, divisor, bathroom=False, detail=False):
+        key = outfit, clip, index, divisor, bathroom, detail
         if key not in self.frames:
             source, position = frame_source(outfit, clip, index, self.gba_available)
             x = position % COLUMNS * WIDTH
             y = position // COLUMNS * HEIGHT
             sheet = self.sheet(source)
             image = self.tk.PhotoImage(master=self.root)
-            factor = max(1, -divisor)
-            reduction = max(1, divisor)
+            factor, reduction = scaling(divisor)
+            path = self.detail_path(outfit, clip, index) if detail and not bathroom else None
+            if path is not None:
+                try:
+                    native = self.tk.PhotoImage(master=self.root, file=str(path))
+                    zoom, sub = scaling(divisor, DETAIL_SCALE)
+                    image.tk.call(str(image), "copy", str(native),
+                                  "-zoom", zoom, zoom, "-subsample", sub, sub,
+                                  "-compositingrule", "overlay")
+                except (OSError, self.tk.TclError):
+                    self.detail_clips[outfit, clip] = ()
+                else:
+                    self.frames[key] = image
+                    if len(self.frames) > 110:
+                        self.frames.popitem(last=False)
+                    return image
             if bathroom:
                 if self.bathroom is None:
                     self.bathroom = self.tk.PhotoImage(master=self.root, file=BATHROOM_ASSET)
@@ -295,14 +330,14 @@ class SpeakingPortrait:
         if not self.avatar.available:
             self.label.grid_remove()
             return
-        image = self.avatar.art.frame(outfit, clip, index, self.divisor, self.avatar.in_bathroom())
+        image = self.avatar.art.frame(outfit, clip, index, self.divisor, self.avatar.in_bathroom(), detail=True)
         if image is not self.image:
             self.image = image
             self.label.configure(image=self.image)
 
     def resize(self, height, width=0):
-        # Integer enlargement keeps crisp pixels and fits the entire figure.
-        divisor = -2 if height >= HEIGHT * 2 + 12 and width >= 760 else 1 if height >= HEIGHT + 8 else 2 if height >= HEIGHT // 2 + 8 else 3
+        # Reserve chat space and choose a closer fit for the full-body view.
+        divisor = portrait_divisor(height, width, HEIGHT, WIDTH)
         if self.divisor != divisor:
             self.divisor = divisor
             self.render()
