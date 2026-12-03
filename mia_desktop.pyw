@@ -356,6 +356,10 @@ class App:
 
     def cancel_window_timers(self, event):
         if event.widget is self.root:
+            # Cancel the keyboard controller callback as well on forced window destruction.
+            if self.keyboard.controller_timer is not None:
+                self.root.after_cancel(self.keyboard.controller_timer)
+                self.keyboard.controller_timer=None
             for timer in (self.poll_after,self.update_after,self.display_after):
                 if timer is not None:
                     self.root.after_cancel(timer)
