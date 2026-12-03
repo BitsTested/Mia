@@ -9,7 +9,7 @@ import re
 import sys
 import threading
 import tkinter as tk
-from tkinter import ttk, messagebox, simpledialog
+from tkinter import ttk, messagebox, simpledialog, filedialog
 from mia_desktop_session import DesktopSession
 from mia_cognition import normalize
 from mia_character import OUTFITS
@@ -85,6 +85,9 @@ class Worker:
                                 self.events.put(("notice",session.voice_notice))
                         else:
                             publish()
+                        self.events.put(("idle",None))
+                    elif job=="read_selected_file":
+                        self.events.put(("reply",session.read_selected_file(*args,progress)))
                         self.events.put(("idle",None))
                     elif job in ("switch_profile","create_profile","rename_profile"):
                         self.events.put(("profile",getattr(session,job)(*args)))
@@ -306,6 +309,10 @@ class App:
         self.menu.add_command(label="Saved memories",command=lambda:self.command("/memory"))
         self.menu.add_command(label="Voice settings",command=self.toggle_settings)
         self.menu.add_command(label="Performance timings",command=lambda:self.command("/timings"))
+        self.menu.add_command(label="Device information",command=lambda:self.command("/device"))
+        self.menu.add_command(label="Set reported city",command=self.set_reported_city)
+        self.menu.add_command(label="Clear reported city",command=lambda:self.command("/location clear"))
+        self.menu.add_command(label="Read selected text file",command=self.select_text_file)
         self.voice_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Speaking voice",menu=self.voice_menu)
         self.voice_choice=tk.StringVar(value="Dora")
@@ -630,6 +637,30 @@ class App:
             self.reset_on_reply=(cmd=="/newchat")
             self.status.set("Reading local state...")
             self.submit("respond",cmd)
+
+    def set_reported_city(self):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
+            return
+        city=simpledialog.askstring("Reported device location","City and region (not live GPS):",parent=self.root)
+        if city and city.strip():
+            self.command("/location "+city.strip())
+
+    def select_text_file(self):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
+            return
+        path=filedialog.askopenfilename(parent=self.root,title="Select a local text file",
+                                        filetypes=[("Text files","*.txt *.md *.csv *.json *.log")])
+        if not path:
+            return
+        question=simpledialog.askstring("Read selected file","What would you like to know about this file?",parent=self.root)
+        if not question or not question.strip():
+            return
+        if not messagebox.askyesno("Read only","Send this selected file to the local AI for one response? It will not be saved to MIA's memory.",parent=self.root):
+            return
+        self.replay_reply=None
+        self.reset_on_reply=False
+        self.append("You","Selected file: "+Path(path).name+" — "+question.strip())
+        self.submit("read_selected_file",path,question.strip())
 
     def replay_voice(self):
         if self.busy or self.pending or self.closing or not self.profile_selected or self.replay_reply is None:
