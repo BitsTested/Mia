@@ -10,7 +10,7 @@ The GIF shows the three poses from the front. The lossless APNG shows all five a
 
 The separate shower study has twenty frames at 90 ms per frame. The figure, tile, valve and water share one 112 × 176 pixel grid enlarged 2× for playback. MIA reaches toward the valve, raises both hands to wash her hair, returns to the valve, and lowers her arms again. Two frames reuse the actor position at the valve. The water state differentiates the complete frames. The full bathroom sequence still needs entry, private changing, and towel-drying transitions.
 
-The shower color pass adds cool tile bounce to warm skin shadows and steps the tile lighting down from the overhead key. The same skin grade applies to the logical and detail atlas exports. The alpha and pose data, fixture contact, and frame delays are preserved.
+The shower color pass uses the approved gym atlas colors for bounded warm skin clusters, brown hair, and plum ink. The tile and fixture artwork share the native pixel grid and muted palette. The same actor treatment applies to the logical and detail atlas exports. The alpha and pose data, fixture contact, and frame delays are preserved.
 
 ## Polygonal reference
 

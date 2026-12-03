@@ -8,23 +8,27 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from build_pose_qa import (
-    CELL, DETAIL_CELL, PREVIEW_CELL, SHOWER_HEADER, clean_alpha, composite, content_box,
-    make_pixel_frames, pixel_surface, save_animation, shade_shower_actor, shower_frame, write_atlas,
+    CELL, DETAIL_CELL, GEN3_HAIR, GEN3_INK, GEN3_SKIN, PREVIEW_CELL, SHOWER_HEADER,
+    clean_alpha, composite, content_box, make_pixel_frames, paint_gen3_actor, pixel_surface,
+    save_animation, shower_frame, write_atlas,
 )
 
 
 class PosePixelTests(unittest.TestCase):
-    def test_shower_grade_keeps_alpha_ink_and_highlights(self):
-        source = Image.new("RGBA", (5, 1))
-        colors = [(178, 106, 68, 255), (48, 29, 30, 255), (240, 203, 162, 255),
-                  (82, 104, 118, 255), (178, 106, 68, 0)]
-        source.putdata(colors)
-        graded = shade_shower_actor(source)
+    def test_gen3_actor_groups_skin_and_hair_without_changing_alpha(self):
+        source = Image.new("RGBA", (26, 8))
+        draw = ImageDraw.Draw(source)
+        colors = [(178, 106, 68), (72, 39, 31), (240, 203, 162), (82, 104, 118)]
+        for i, color in enumerate(colors):
+            draw.rectangle((1 + i * 6, 1, 6 + i * 6, 6), fill=color + (255,))
+        graded = paint_gen3_actor(source)
         self.assertEqual(graded.getchannel("A").tobytes(), source.getchannel("A").tobytes())
-        self.assertEqual([graded.getpixel((x, 0)) for x in range(1, 5)], colors[1:])
-        red, _, blue, _ = graded.getpixel((0, 0))
-        self.assertLess(red, colors[0][0])
-        self.assertGreater(blue, colors[0][2])
+        self.assertEqual(graded.getpixel((1, 4))[:3], GEN3_INK[1])
+        self.assertEqual(graded.getpixel((4, 4))[:3], GEN3_SKIN[4])
+        self.assertEqual(graded.getpixel((10, 4))[:3], GEN3_HAIR[2])
+        self.assertEqual(graded.getpixel((16, 4))[:3], GEN3_SKIN[-1])
+        self.assertEqual(graded.getpixel((22, 4)), colors[-1] + (255,))
+        self.assertEqual(graded.getpixel((25, 0)), (0, 0, 0, 0))
 
     def test_alpha_cleanup_removes_isolated_pairs_without_trimming_a_thin_tip(self):
         frame = Image.new("RGBA", (18, 18))

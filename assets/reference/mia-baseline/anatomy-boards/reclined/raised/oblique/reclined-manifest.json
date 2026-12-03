@@ -1,0 +1,96 @@
+{
+  "source": "mia-pose-qa.blend",
+  "source_sha256": "ff50a6996f7ec23040138d4035d1dad870aaffd4030389c7627f79762a60c0c2",
+  "samples": 20,
+  "bone_count": 163,
+  "mesh_vertices": 13380,
+  "pose": "Neutral straight-leg raise",
+  "camera_angle": "full-body lateral oblique",
+  "camera_world_direction": [
+    -0.6583890914916992,
+    -0.4289504289627075,
+    0.6184862852096558
+  ],
+  "camera_roll_degrees": 68.053,
+  "joint_checks": {
+    "nonadjacent_triangle_intersections": {
+      "underarm": 0,
+      "pelvis": 0
+    },
+    "bone_length_error_mm": 0.000215
+  },
+  "measured_joints": {
+    "L": {
+      "knee_flexion_degrees": 4.06,
+      "knee_height_m": 0.5045,
+      "ankle_height_m": 0.8992,
+      "ankle_above_head_m": 0.6343
+    },
+    "R": {
+      "knee_flexion_degrees": 4.06,
+      "knee_height_m": 0.5045,
+      "ankle_height_m": 0.8992,
+      "ankle_above_head_m": 0.6343
+    }
+  },
+  "renders": {
+    "bare": {
+      "bounds": [
+        256,
+        270,
+        490,
+        524
+      ],
+      "margin": 202,
+      "size": [
+        692,
+        726
+      ]
+    },
+    "supported": {
+      "bounds": [
+        152,
+        270,
+        540,
+        592
+      ],
+      "margin": 134,
+      "size": [
+        692,
+        726
+      ]
+    },
+    "detail": {
+      "bounds": [
+        20,
+        181,
+        427,
+        624
+      ],
+      "margin": 20,
+      "size": [
+        448,
+        704
+      ]
+    },
+    "logical": {
+      "bounds": [
+        5,
+        45,
+        107,
+        156
+      ],
+      "margin": 5,
+      "size": [
+        112,
+        176
+      ]
+    }
+  },
+  "visual_design": "Base-mesh head in both true-pose outputs. Same bare-skin material and palette treatment.",
+  "neutral_fill": {
+    "type": "area disk",
+    "watts": 35,
+    "diameter_m": 2.6
+  }
+}

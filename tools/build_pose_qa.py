@@ -18,6 +18,12 @@ SHOWER_HEADER = 32
 SHOWER_PIXEL_SCALE = 2
 # Warm stops sampled from the approved illustrated atlas review.
 LOGICAL_SKIN_RAMP = ((71, 33, 26), (137, 67, 51), (227, 135, 65), (252, 182, 104), (248, 206, 139))
+# Source ramps sampled from visible flesh and hair colors in the approved gym atlas.
+GEN3_SKIN = ((119, 55, 44), (168, 83, 54), (193, 102, 75), (219, 126, 82),
+             (240, 152, 80), (252, 182, 104), (248, 206, 139), (249, 235, 210))
+GEN3_HAIR = ((32, 18, 25), (52, 26, 34), (82, 38, 37), (117, 51, 45),
+             (137, 67, 51), (178, 95, 75), (219, 126, 82))
+GEN3_INK = ((36, 21, 30), (82, 38, 37), (119, 55, 44))
 LABELS = {"standing": "Standing / studio", "seated": "Seated / bench", "supine": "Supine / mat"}
 BACKGROUND = "#24222f"
 PREVIEWS = {
@@ -300,61 +306,81 @@ def overview_frames(cells, poses, count, all_views=False):
         yield board
 
 
-def shade_shower_actor(frame):
-    """Keep warm key light on skin and add cool tile bounce to the shadow tones."""
+def paint_gen3_actor(frame, *, outline_width=1):
+    """Map a warm figure render to the approved atlas's light and ink clusters."""
     pixels = np.array(frame)
     red, green, blue = pixels[:, :, :3].astype(np.float32).transpose(2, 0, 1)
-    warm = (pixels[:, :, 3] > 0) & (red > 69) & (red - blue > 25) & (green - blue > 4)
-    light = .25 * red[warm] + .60 * green[warm] + .15 * blue[warm]
-    # Skin hue fades in above the near-black ink and retreats at bright highlights.
-    fill = (np.clip((red[warm] - 69) / 30, 0, 1)
-            * np.clip((189 - light) / 110, 0, 1))
-    graded = pixels[warm, :3].astype(np.float32) + fill[:, None] * (-16, -1, 15)
-    pixels[warm, :3] = np.rint(np.clip(graded, 0, 255)).astype(np.uint8)
+    opaque = pixels[:, :, 3] > 0
+    light = .25 * red + .60 * green + .15 * blue
+    skin = opaque & (red > 104) & (red - blue > 26) & (green - blue > 11)
+    brown = opaque & ~skin & (red >= blue + 5) & (light < 141)
+    for material, steps, ramp in (
+        (skin, (72, 85, 99, 114, 129, 141, 156), GEN3_SKIN),
+        (brown, (22, 34, 47, 61, 80, 110), GEN3_HAIR),
+    ):
+        bands = np.searchsorted(steps, light).astype(np.uint8)
+        # Smooth isolated shade changes inside each material, never across its edges.
+        same_material = Image.fromarray(np.where(material, 255, 0).astype(np.uint8))
+        interior = np.asarray(same_material.filter(ImageFilter.MinFilter(3))) > 0
+        median = np.asarray(Image.fromarray(bands).filter(ImageFilter.MedianFilter(3)))
+        bands[interior] = median[interior]
+        pixels[material, :3] = np.asarray(ramp, dtype=np.uint8)[bands[material]]
+    inner = frame.getchannel("A").filter(ImageFilter.MinFilter(outline_width * 2 + 1))
+    edge = opaque & (np.asarray(inner) == 0) & (skin | brown)
+    ink = np.where(light < 70, 0, np.where(light < 131, 1, 2))
+    pixels[edge, :3] = np.asarray(GEN3_INK, dtype=np.uint8)[ink[edge]]
     return Image.fromarray(pixels)
 
 
 def shower_frame(frame, fixture, bottom, spout_x, index, count):
     width, height = frame.size
-    valve_x, valve_y = fixture
-    tile_top, tile_right, tile_bottom = 38, width - 8, min(height - 8, bottom + 15)
-    board = Image.new("RGBA", frame.size, BACKGROUND)
+    valve_x, valve_y = (point // SHOWER_PIXEL_SCALE for point in fixture)
+    spout_x //= SHOWER_PIXEL_SCALE
+    bottom //= SHOWER_PIXEL_SCALE
+    tile_left, tile_top, tile_right, tile_bottom = 4, 18, 107, min(CELL[1] - 3, bottom + 8)
+    board = Image.new("RGBA", CELL, "#28232f")
     draw = ImageDraw.Draw(board)
-    draw.rounded_rectangle((8, tile_top, tile_right, tile_bottom), radius=8, fill="#2d4951",
-                           outline="#789399", width=2)
-    # Three stepped tones share the character's overhead key light.
-    for right, depth, color in ((tile_right - 3, 58, "#36545b"),
-                                (tile_right - 33, 38, "#3d5d63"),
-                                (tile_right - 73, 21, "#46676b")):
-        draw.rectangle((12, tile_top + 4, right, min(tile_top + depth, tile_bottom - 8)), fill=color)
-    draw.rectangle((12, tile_bottom - 17, tile_right - 3, tile_bottom - 7), fill="#293d49")
-    for y in range(tile_top + 18, tile_bottom - 8, 28):
-        draw.line((10, y, tile_right - 2, y), fill="#243a40", width=2)
-        for x in range(10 + (16 if (y // 28) % 2 else 0), tile_right - 2, 32):
-            draw.line((x, y, x, min(tile_bottom - 4, y + 28)), fill="#243a40", width=2)
-    pipe_x = min(tile_right - 12, max(14, valve_x))
-    spout_y = tile_top + 13
-    draw.line((pipe_x, valve_y, pipe_x, spout_y, spout_x, spout_y), fill="#16282c", width=6)
-    draw.line((pipe_x - 1, valve_y, pipe_x - 1, spout_y - 1, spout_x, spout_y - 1),
-              fill="#87a5a8", width=2)
-    draw.rounded_rectangle((spout_x - 9, spout_y - 3, spout_x + 8, spout_y + 4), radius=3,
-                           fill="#93adb2", outline="#30474c", width=1)
-    draw.ellipse((valve_x - 5, valve_y - 5, valve_x + 5, valve_y + 5),
-                 fill="#a3bdc0", outline="#16282c", width=2)
-    draw.line((valve_x - 3, valve_y + 1, valve_x + 3, valve_y - 2), fill="#344b52", width=2)
-    draw.line((11, tile_bottom - 6, tile_right - 3, tile_bottom - 6), fill="#68858b", width=2)
-    board.alpha_composite(frame)
+    draw.rounded_rectangle((tile_left, tile_top, tile_right, tile_bottom), radius=4, fill="#484252",
+                           outline="#201723")
+    wall_end = tile_bottom - 14
+    tile_colors = ("#535565", "#595b6b", "#606477", "#686d7d")
+    for row, y in enumerate(range(tile_top + 4, wall_end, 13)):
+        for col, x in enumerate(range(tile_left + 3, tile_right - 2, 17)):
+            # One muted glaze per tile, with a small group of lit tiles below the lamp.
+            glaze = 1 + int((row * 11 + col * 7) % 5 > 2)
+            if row < 3 and 1 <= col <= 3:
+                glaze += 1
+            x_end, y_end = min(x + 15, tile_right - 3), min(y + 11, wall_end - 1)
+            draw.rectangle((x, y, x_end, y_end), fill=tile_colors[glaze])
+            draw.line((x + 1, y, x_end, y), fill=tile_colors[min(glaze + 1, 3)])
+            draw.line((x, y_end, x_end, y_end), fill="#4b4a5d")
+    draw.polygon(((tile_left + 3, wall_end), (tile_right - 3, wall_end),
+                  (tile_right - 2, tile_bottom - 3), (tile_left + 2, tile_bottom - 3)), fill="#494457")
+    draw.line((tile_left + 4, wall_end, tile_right - 4, wall_end), fill="#87818b")
+    draw.line((tile_left + 6, tile_bottom - 3, tile_right - 6, tile_bottom - 3), fill="#655767")
+    draw.line((tile_left + 2, tile_top + 3, tile_left + 2, tile_bottom - 4), fill="#76687b")
+    draw.line((tile_left + 4, tile_top + 2, tile_right - 4, tile_top + 2), fill="#a4979f")
+    pipe_x = min(tile_right - 6, max(tile_left + 7, valve_x))
+    spout_y = tile_top + 9
+    draw.line((pipe_x, valve_y, pipe_x, spout_y, spout_x, spout_y), fill="#241c2d", width=4)
+    draw.line((pipe_x - 1, valve_y, pipe_x - 1, spout_y - 1, spout_x, spout_y - 1), fill="#aca2b2")
+    draw.rounded_rectangle((spout_x - 6, spout_y - 3, spout_x + 6, spout_y + 2), radius=2,
+                           fill="#8b8195", outline="#2d2435")
+    draw.line((spout_x - 4, spout_y - 2, spout_x + 4, spout_y - 2), fill="#d3bcc6")
+    draw.ellipse((valve_x - 3, valve_y - 3, valve_x + 3, valve_y + 3),
+                 fill="#837789", outline="#302638")
+    draw.point(((valve_x, valve_y - 1), (valve_x - 1, valve_y)), fill="#e0c2bf")
+    board.alpha_composite(frame.resize(CELL, Image.Resampling.NEAREST))
     if .20 <= index / count < .85:
-        water = Image.new("RGBA", frame.size)
+        water = Image.new("RGBA", CELL)
         drops = ImageDraw.Draw(water)
-        for n in range(33):
-            y = spout_y + 7 + (n * 29 + index * 13) % max(1, tile_bottom - spout_y - 20)
-            x = spout_x + (n * 17 % 62 - 31) * (y - spout_y) // max(1, tile_bottom - spout_y)
-            drops.line((x, y, x - 2, y + 5 + n % 4), fill=(162, 207, 221, 70), width=1)
+        for n in range(24):
+            y = spout_y + 4 + (n * 19 + index * 7) % max(1, wall_end - spout_y - 9)
+            x = spout_x + (n * 11 % 38 - 19) * (y - spout_y) // max(1, wall_end - spout_y)
+            drops.line((x, y, x, y + 1 + n % 3), fill=(191, 191, 211, 64 + 12 * (n % 3)))
         board.alpha_composite(water)
     preview = Image.new("RGB", (width, height + SHOWER_HEADER), BACKGROUND)
-    scene = board.convert("RGB").resize(CELL, Image.Resampling.NEAREST)
-    preview.paste(scene.resize((width, height), Image.Resampling.NEAREST), (0, SHOWER_HEADER))
+    preview.paste(board.convert("RGB").resize((width, height), Image.Resampling.NEAREST), (0, SHOWER_HEADER))
     ImageDraw.Draw(preview).text((12, 8), "Shower / 3/4 front",
                                  font=ImageFont.load_default(size=16), fill="#e8dff0")
     return preview
@@ -365,10 +391,10 @@ def write_motion(source, output, study, heads):
     logical_fixtures = fixtures.copy()
     logical = make_pixel_frames(frames, scales, anchors=logical_fixtures)
     detail = make_pixel_frames(frames, scales, cell=DETAIL_CELL, colors=56, anchors=fixtures)
-    for groups in (logical, detail):
+    for groups, line_width in ((logical, 1), (detail, 3)):
         for key in groups:
             if key[0] == "shower":
-                groups[key] = [shade_shower_actor(frame) for frame in groups[key]]
+                groups[key] = [paint_gen3_actor(frame, outline_width=line_width) for frame in groups[key]]
     pixel_folder, atlas_folder = output / "pixel", output / "atlases"
     pixel_folder.mkdir(exist_ok=True)
     atlas_folder.mkdir(exist_ok=True)

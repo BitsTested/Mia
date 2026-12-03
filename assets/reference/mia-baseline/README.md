@@ -22,6 +22,16 @@ The character and portrait boards are layouts of existing registered illustratio
 
 Rebuild the character and portrait boards with `python tools/build_mia_anatomy_board.py` and `python tools/build_mia_portrait_reference.py`. Rebuild the technical plate and turntable by opening `pose-qa/mia-pose-qa.blend` in Blender background mode and passing `--python tools/build_polygonal_reference.py -- OUTPUT --turntable`.
 
+## Body atlas and raised-leg pose
+
+The [84-frame Gen 3-inspired reference sheet](anatomy-boards/body-atlas/review-84.png) and [motion preview](anatomy-boards/body-atlas/body-motion-review.gif) follow the approved source slot order. The [transparent body atlas](anatomy-boards/body-atlas/body-84.png) uses MIA’s existing rig for 41 pose-and-view renders. It registers the original pixel portraits and mouth variants against the nude figure and uses colors from the approved atlas. [Equipment](anatomy-boards/body-atlas/equipment-84.png) is a separate aligned layer. The [manifest](anatomy-boards/body-atlas/atlas-manifest.json) records the renderer source hash, pose assignments, bounds, and grip and pedal anchors. The body and gear are reconstructed review artwork. The approved runtime atlas and outfit routing are preserved. All 84 body cells have one connected silhouette and at least two pixels of edge clearance.
+
+The [supported raised-leg reference](anatomy-boards/reclined/raised/reclined-reference-board.png) uses the same pose for the original polygonal model and the Gen 3-inspired export. Both knees have approximately four degrees of flexion and both ankles are 0.634 m above the head. [Editable Blender scene](anatomy-boards/reclined/raised/mia-raised-leg.blend) · [448 × 704 pixels](anatomy-boards/reclined/raised/reclined-detail.png) · [112 × 176 pixels](anatomy-boards/reclined/raised/reclined-logical.png). The 3D head remains the base mesh. The registered illustrated portrait provides likeness in the pixel views. Lighting, viewing angle and body occlusion govern which anatomical features are visible.
+
+The [lateral oblique board](anatomy-boards/reclined/raised/oblique/reclined-reference-board.png) shows the same pose under a camera angle that reveals more of the anterior pelvic contour. Most posterior landmarks remain occluded. The oblique 3D and pixel studies both use the base-mesh head.
+
+Rebuild the 84-frame atlas by rendering the [pose-study rig](pose-qa/mia-pose-qa.blend) in Blender background mode with `--python tools/render_gba_body_review.py -- RAW_DIRECTORY`. Then run `python tools/build_gba_body_review.py RAW_DIRECTORY OUTPUT`. Rebuild the raised-leg reference from that same rig with `--python tools/build_mia_reclined_reference.py -- OUTPUT --pose raised --save-scene OUTPUT/mia-raised-leg.blend`. Use `--pose raised --raised-oblique` and the oblique directory for the alternate view.
+
 ## Original material recovered
 
 - [Original age-35 board](source/mia-baseline-age35.png) and [owner silhouette sheet](source/owner-silhouette-turnaround.jpg) preserve the bytes from the latest reference comment. The JPEG's checkerboard is part of the image.
