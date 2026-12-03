@@ -543,6 +543,23 @@ def main():
             capture(root,"08-wide-layout")
             check_display_transitions(app,root)
             # Simulate keyboard attachment independent of display/docking state.
+            assert app.keyboard_mode.get()=="Automatic"
+            for label,expected in (("Off (manual only)",False),("Always pop up",True)):
+                app.keyboard_mode.set(label)
+                app.save_settings()
+                wait(root,lambda:not app.busy)
+                with patch.object(ui.sys,"platform","win32"),patch.object(ui,"external_keyboard_present",return_value=True) as detect:
+                    app.touch_entry()
+                    root.update()
+                    assert (app.keyboard.window is not None)==expected
+                    detect.assert_not_called()
+                    if not expected:
+                        app.keyboard_button.invoke()
+                        assert app.keyboard.window is not None
+                    app.keyboard.hide()
+            app.keyboard_mode.set("Automatic")
+            app.save_settings()
+            wait(root,lambda:not app.busy)
             from types import SimpleNamespace
             with patch.object(ui.sys,"platform","win32"):
                 for connected in (False,True,False,True):
