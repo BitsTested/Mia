@@ -115,6 +115,10 @@ def safe_transcript_suggestion(original, candidate, uncertain):
                  "trece","catorce","quince","dieciseis","dieciséis","diecisiete","dieciocho","diecinueve",
                  "twenty","hundred","thousand","veinte","cien","mil","minus","menos"}
 
+    # Recognized slang is not a spelling error. Keep it in model suggestions.
+    # The operator can still explicitly edit the review text.
+    dialect = set("jawn jawns drawlin drawling boul youse yous tryna finna gonna wanna gotta epa pana chamo chama chévere chevere burda vaina ladilla arrecho arrecha parce parcero bacano bacán bacan cachái cachai po laburo pibe quilombo porfa janguear textear chequear".split())
+
     def sensitive(sequence):
         return any(word in protected or word.endswith("n't") or any(char.isdigit() for char in word)
                    for word in sequence)
@@ -124,7 +128,8 @@ def safe_transcript_suggestion(original, candidate, uncertain):
             continue
         before = source[begin:end]
         after = proposal[proposed_begin:proposed_end]
-        if action != "replace" or not set(before) <= uncertain_words or sensitive(before + after):
+        if (action != "replace" or not set(before) <= uncertain_words
+                or sensitive(before + after) or set(before) & dialect):
             return False
     return True
 
