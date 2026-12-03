@@ -36,16 +36,20 @@ class Worker:
     def loop(self,factory):
         session=None
         try:
-            if self.runtime is not None:
-                state=self.runtime.prepare(lambda value:self.events.put(("status",value)))
-                self.events.put(("runtime",state))
             session=factory()
-            if self.runtime is not None and hasattr(session.model,"recover_runtime"):
-                def recover():
-                    state=self.runtime.prepare(lambda value:self.events.put(("status",value)))
-                    self.events.put(("runtime",state))
-                    return state
-                session.model.recover_runtime=recover
+            runtime_state="unchecked"
+            def recover():
+                nonlocal runtime_state
+                if self.runtime is None:
+                    return "unavailable"
+                runtime_state=self.runtime.prepare(lambda value:self.events.put(("status",value)))
+                session.mind.awareness.model_status={"ready":"configured_unchecked","missing_model":"missing_model","unavailable":"last_call_failed"}.get(runtime_state,"configured_unchecked")
+                self.events.put(("runtime",runtime_state))
+                return runtime_state
+            if self.runtime is not None:
+                if hasattr(session.model,"recover_runtime"):
+                    session.model.recover_runtime=recover
+                recover()
             session.viseme_sink=lambda event:self.events.put(("viseme",event))
             self.events.put(("ready",session.profile_info()))
             while True:
@@ -59,7 +63,12 @@ class Worker:
                         text,render_state=args
                         session.mind.awareness.observe_render_state(render_state)
                         args=(text,)
-                    if job=="listen":
+                    if job=="retry_runtime":
+                        state=recover()
+                        detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
+                        self.events.put(("runtime_detail",detail))
+                        self.events.put(("idle",None))
+                    elif job=="listen":
                         self.events.put(("review",session.listen(progress,self.record_stop)))
                     elif job in ("respond","confirm","replay","audition"):
                         if job=="audition":
@@ -71,6 +80,10 @@ class Worker:
                             result=dict(args[0],speak=True,wardrobe=None)
                         else:
                             result=getattr(session,job)(*args,progress)
+                            if self.runtime is not None and result.get("model_status")=="responded" and session.voice_timings.get("neural_answer_calls",0):
+                                self.events.put(("runtime","ready"))
+                            elif self.runtime is not None and result.get("model_status")=="last_call_failed" and session.voice_timings.get("neural_answer_calls",0):
+                                self.events.put(("runtime",self.runtime.status if self.runtime.status=="missing_model" else "unavailable"))
                             result["replayable"]=not args[0].strip().startswith("/")
                         show_reply = job in ("respond","confirm")
                         published = False
@@ -322,6 +335,7 @@ class App:
         self.menu.add_command(label="Saved memories",command=lambda:self.command("/memory"))
         self.menu.add_command(label="Voice settings",command=self.toggle_settings)
         self.menu.add_command(label="Performance timings",command=lambda:self.command("/timings"))
+        self.menu.add_command(label="Retry local AI engine",command=self.retry_runtime)
         self.menu.add_command(label="Device information",command=lambda:self.command("/device"))
         self.menu.add_command(label="Set reported city",command=self.set_reported_city)
         self.menu.add_command(label="Clear reported city",command=lambda:self.command("/location clear"))
@@ -661,6 +675,10 @@ class App:
             self.status.set("Reading local state...")
             self.submit("respond",cmd)
 
+    def retry_runtime(self):
+        if not self.busy and not self.pending and not self.closing and self.profile_selected:
+            self.submit("retry_runtime")
+
     def set_reported_city(self):
         if self.busy or self.pending or self.closing or not self.profile_selected:
             return
@@ -802,6 +820,8 @@ class App:
                     self.runtime_state=value
                     descriptions={"ready":"Local AI model available","missing_model":"Local AI model missing · Basic features available","unavailable":"Local AI engine unavailable · Basic features available"}
                     self.footer.configure(text=descriptions.get(value,"Local conversation")+" · "+str(self.build_version))
+                elif kind=="runtime_detail":
+                    self.append("MIA",value)
                 elif kind=="ready":
                     self.avatar.stop()
                     self.apply_profile(value,False)
