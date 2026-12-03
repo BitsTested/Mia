@@ -43,6 +43,48 @@ class RuntimeTests(unittest.TestCase):
         with patch.dict("os.environ",{},clear=True):
             self.assertIsNone(boost_process())
 
+    def test_slow_owned_server_does_not_launch_duplicate(self):
+        process=Mock()
+        process.poll.return_value=None
+        runtime=LocalRuntime()
+        runtime.owned=process
+        with patch("mia_runtime.local_models",side_effect=[OSError("not ready"),{DEFAULT_MODEL}]),patch("mia_runtime.subprocess.Popen") as launch:
+            self.assertEqual(runtime.prepare(lambda _:None),"ready")
+            launch.assert_not_called()
+            self.assertIs(runtime.owned,process)
+
+    def test_login_race_recovers_after_owned_child_exits(self):
+        process=Mock()
+        process.poll.return_value=1
+        with patch("mia_runtime.local_models",side_effect=[OSError("offline"),OSError("starting"),{DEFAULT_MODEL}]),patch("mia_runtime.locate_ollama",return_value="ollama"),patch("mia_runtime.subprocess.Popen",return_value=process),patch("mia_runtime.time.sleep"):
+            runtime=LocalRuntime()
+            self.assertEqual(runtime.prepare(lambda _:None),"ready")
+            runtime.close()
+            process.terminate.assert_not_called()
+
+    def test_refused_connection_retries_once_but_timeout_does_not(self):
+        from urllib.error import URLError
+        from mia_mind import LocalModel
+        adapter=LocalModel(DEFAULT_MODEL)
+        adapter.recover_runtime=Mock(return_value="ready")
+        with patch("mia_mind.build_opener") as factory:
+            opener=factory.return_value
+            response=Mock()
+            response.__enter__=Mock(return_value=response)
+            response.__exit__=Mock(return_value=False)
+            response.read.return_value=b'{"message":{"content":"Recovered."}}'
+            opener.open.side_effect=[URLError(ConnectionRefusedError()),response]
+            self.assertEqual(adapter.answer("Hello",{}),"Recovered.")
+            adapter.recover_runtime.assert_called_once()
+            self.assertEqual(opener.open.call_count,2)
+            adapter.recover_runtime.reset_mock()
+            opener.open.reset_mock()
+            opener.open.side_effect=URLError(TimeoutError())
+            with self.assertRaises(URLError):
+                adapter.answer("Hello",{})
+            self.assertEqual(opener.open.call_count,1)
+            adapter.recover_runtime.assert_not_called()
+
     def test_existing_model_never_starts_new_server(self):
         with patch("mia_runtime.local_models",return_value={DEFAULT_MODEL}),patch("mia_runtime.subprocess.Popen") as launch:
             runtime=LocalRuntime()
