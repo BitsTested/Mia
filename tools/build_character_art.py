@@ -115,17 +115,35 @@ def action(clip, i):
         return replace(idle, arms=(((31, 42), (39 + lift // 2, 41 - lift)),
                                    ((78, 42), (70 - lift // 2, 41 - lift))))
     if clip in ("remove_outer", "shirt"):
-        k = i if clip == "shirt" else 5 - i
-        return Pose(y=(0, 2, 5, 4, 1, 0)[k],
-                    arms=(((31, 48 + k * 6), (45 - k, 45 + k * 10)),
-                          ((79, 49 + k * 6), (67 + k, 45 + k * 10))))
+        # Independent gestures: grasp the hem, lift, handle the garment, settle.
+        # A shirt is not put on by simply reversing a walking or removal pose.
+        removal = (
+            (((32, 82), (46, 96)), ((79, 82), (66, 96))),
+            (((30, 73), (44, 78)), ((81, 73), (68, 78))),
+            (((31, 49), (43, 38)), ((81, 49), (69, 38))),
+            (((30, 65), (38, 80)), ((77, 65), (58, 80))),
+            (((32, 82), (33, 101)), ((78, 82), (79, 101))),
+            idle.arms,
+        )
+        dressing = (
+            (((31, 82), (42, 98)), ((80, 82), (70, 98))),
+            (((31, 69), (43, 72)), ((80, 69), (69, 72))),
+            (((30, 44), (43, 33)), ((82, 44), (69, 33))),
+            (((31, 57), (44, 63)), ((81, 57), (68, 63))),
+            (((32, 81), (45, 93)), ((79, 81), (67, 93))),
+            idle.arms,
+        )
+        return replace(idle, y=0, arms=(removal if clip == "remove_outer" else dressing)[i])
     if clip in ("remove_lower", "put_on_lower"):
-        k = i if clip == "remove_lower" else 5 - i
-        lean = (0, 4, 8, 14, 9, 2)[k]
+        depth = (0, 6, 13, 11, 5, 0) if clip == "remove_lower" else (12, 14, 9, 5, 2, 0)
+        lean = depth[i]
+        if i == 5:
+            return replace(idle, y=0)
+        # Keep the soles planted as the torso bends; hands follow the waistband.
         return Pose(y=lean, tilt=lean,
-                    arms=(((41, 83), (44, 105 + lean)), ((71, 84), (66, 104 + lean))),
-                    legs=(((44, 127 - lean // 2), (42, 158 - lean)),
-                          ((67, 127 - lean // 2), (72, 158 - lean))))
+                    arms=(((38, 83), (44, 101 + lean)), ((74, 83), (68, 101 + lean))),
+                    legs=(((46 - lean // 3, 128 - lean // 2), (43, 158 - lean)),
+                          ((65 + lean // 3, 128 - lean // 2), (69, 158 - lean))))
     if clip == "adjust":
         return replace(idle, tilt=(0, 2, 4, -3, -1, 0)[i],
                        arms=(((33, 78), (47 - i * 2, 70 + i * 6)),
@@ -332,6 +350,15 @@ def props(draw, clip, i, body, limb, pose, outfit):
             if clip == "put_on_lower":
                 draw.polygon(((x,y),(x+w,y),(x+w-1,y+27),(x+w//2+2,y+26),
                               (x+w//2,y+10),(x+w//2-2,y+26),(x-1,y+25)), fill=color, outline=INK)
+            elif clip in ("shirt", "remove_outer"):
+                # Recognizable held garment with sleeves, neckline and hem.
+                # All intermediate character layers remain covered.
+                mid = x + w // 2
+                draw.polygon(((x-5,y+3),(x+3,y),(mid-4,y),(mid,y+4),
+                              (mid+4,y),(x+w-3,y),(x+w+5,y+3),
+                              (x+w+2,y+9),(x+w-2,y+7),(x+w-1,y+17),
+                              (x+1,y+17),(x+2,y+7),(x-2,y+9)),
+                             fill=color, outline=INK)
             else:
                 draw.polygon(((x-4,y+3),(x,y),(x+w,y),(x+w+4,y+3),(x+w,y+17),(x,y+18)), fill=color, outline=INK)
             draw.line((x+3,y+5,x+w-4,y+4), fill=highlight)
