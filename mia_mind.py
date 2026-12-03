@@ -10,9 +10,10 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
                          RECENT_TURNS, question_subject, memory_subject, model_memories, terms)
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
+from mia_release import installed_version
 from mia_awareness import Awareness, source_summary, report, learning_priority
 
-VERSION = "0.5.0"
+VERSION = installed_version(Path(__file__).resolve().parent)
 DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 IDENTITY = {
     "name": "Mia",
@@ -308,10 +309,13 @@ class Mind:
             return self._record("conversation", "limited", "No language model configured.",
                                 "My memory and reflection systems are available. "
                                 "For open-ended conversation, configure a local model. Try /help.")
+        context_started = perf_counter()
+        recalled = self.retrieve(message)
+        retrieval_ms = (perf_counter() - context_started) * 1000
         context = {
             "identity": IDENTITY,
             "self_model": self.awareness.context(),
-            "relevant_memories": self.retrieve(message),
+            "relevant_memories": recalled,
             "active_goals": self._rows("SELECT id,text FROM goals WHERE status='active' ORDER BY id DESC LIMIT 5"),
             "recent_feedback": self._rows("SELECT text FROM feedback ORDER BY id DESC LIMIT 5"),
             **session_context(message, self.session_turns),
@@ -325,6 +329,8 @@ class Mind:
         context = fit_context(context)
         self.context_stats = {key: len(context.get(key, [])) for key in ("recent_session_turns", "recalled_session_turns", "relevant_memories", "knowledge", "active_goals", "recent_feedback")}
         self.context_stats["bytes"] = len(json.dumps(context, ensure_ascii=False).encode("utf-8"))
+        self.context_stats["retrieval_ms"] = round(retrieval_ms, 3)
+        self.context_stats["context_ms"] = round((perf_counter() - context_started) * 1000, 3)
         try:
             answer = self.model.answer(message, context)
             if not isinstance(answer, str) or not answer.strip():

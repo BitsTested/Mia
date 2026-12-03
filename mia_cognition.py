@@ -573,6 +573,9 @@ class CognitiveMind(Mind):
         if cmd == "/chat":
             if not value or value.startswith("/"):
                 return self.say("Use /chat followed by a natural-language question.", "Usa /chat seguido de una pregunta.")
+            language = conversational_language(value, self.language)
+            if language != self.language:
+                self._language(language)
             return super().respond(value)
         if cmd == "/help":
             return super().respond(message) + "\n/en /es /learn TOPIC = FACT /correct TOPIC = FACT /ask TOPIC /knowledge /forgetknowledge TOPIC /calculate EXPRESSION /order TASKS /ordenar TAREAS /plan GOAL /curiosity /study /autostudy on|off /chat QUESTION"

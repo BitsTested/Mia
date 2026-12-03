@@ -49,7 +49,8 @@ def possessive_subject(text):
 
 def question_subject(text):
     """Resolve who a preference or factual question is asking about."""
-    fact = preference(text, is_query=True)
+    question = text.split("?", 1)[0]
+    fact = preference(question, is_query=True)
     if fact:
         return fact.subject
     query = "".join(c for c in unicodedata.normalize("NFKD", text.casefold())

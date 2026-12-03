@@ -1,11 +1,26 @@
 """Synthetic live context checks, separate from the original raw-model benchmark."""
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
 from mia_cognition import CognitiveMind
 from mia_mind import LocalModel, DEFAULT_MODEL, VERSION
 from evaluate_model import model_digest
+
+def labeled_preferences(answer, expected):
+    """Score the relation, its independent subject, and its value together."""
+    answer = answer.strip()
+    fenced = re.fullmatch(r"```(?:json)?\s*(.*)\s*```", answer, re.I | re.S)
+    if fenced:
+        answer = fenced[1]
+    try:
+        fields = json.loads(answer)
+    except ValueError:
+        return False
+    if not isinstance(fields, dict) or not all(isinstance(value, str) for value in fields.values()):
+        return False
+    return {key: value.strip().casefold() for key, value in fields.items()} == expected
 
 def main():
     digest = model_digest(DEFAULT_MODEL)
@@ -18,7 +33,8 @@ def main():
             def check(name, prompt, predicate):
                 answer = mind.respond("/chat " + prompt)
                 success = mind.state()["last_decision"]["outcome"] == "generated_unverified" and predicate(answer.casefold())
-                row = {"name":name, "pass":success, "answer":answer, "context":mind.state()["context_stats"]}
+                row = {"name":name, "pass":success, "answer":answer,
+                       "context":mind.state()["context_stats"], "metrics":dict(model.last_metrics)}
                 results.append(row)
                 print(json.dumps(row, ensure_ascii=False), flush=True)
             mind.respond("/remember My favorite color is blue")
@@ -49,11 +65,21 @@ def main():
             assert mind.state()["knowledge_count"] == 0
             mind.respond("Remember that my favorite beverage is hibiscus tea.")
             mind.respond("Remember that your favorite beverage is espresso.")
+            mind.respond("Remember that Jordan's favorite beverage is peppermint tea.")
             mind.close()
             mind = CognitiveMind(path, model)
             check("operator_beverage_after_restart", "Which drink do I like most?", lambda a: "hibiscus" in a and "espresso" not in a)
             mind.respond("new chat")
             check("mia_beverage_after_new_chat", "¿Cuál es tu bebida favorita?", lambda a: "espresso" in a and "hibiscus" not in a)
+            mind.respond("new chat")
+            check("labeled_operator_and_mia",
+                  "Compare the stored favorite drinks of the operator and MIA. "
+                  'Reply only with a JSON object whose keys are "operator" and "mia", with the exact drink for each.',
+                  lambda a: labeled_preferences(a, {"operator":"hibiscus tea","mia":"espresso"}))
+            mind.respond("new chat")
+            check("labeled_third_party", "What is Jordan's favorite drink? "
+                  'Reply only with a JSON object whose key is "jordan" and whose value is the exact drink.',
+                  lambda a: labeled_preferences(a, {"jordan":"peppermint tea"}))
             mind.respond('Replace the memory "my favorite beverage is hibiscus tea" with "my favorite beverage is lemonade".')
             check("natural_memory_correction", "Which beverage is my favorite?", lambda a: "lemonade" in a and "hibiscus" not in a)
             mind.respond("Forget that my favorite beverage is lemonade.")
