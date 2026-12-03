@@ -453,19 +453,41 @@ def frame_for(heads, outfit, clip, i):
     return image
 
 
-def main():
+# Keep unrelated artist-authored or legacy cells byte-for-byte at the pixel
+# level during a wardrobe-only build. The full builder remains available.
+WARDROBE_REBUILD_CLIPS = frozenset(("remove_outer", "remove_lower",
+                                    "put_on_lower", "shirt", "adjust", "dry"))
+
+def main(wardrobe_only=False):
     ART.mkdir(parents=True, exist_ok=True)
-    bathroom = Image.new("RGBA", (WIDTH, HEIGHT))
-    room(ImageDraw.Draw(bathroom), 0)
-    bathroom.save(BATHROOM_ASSET, optimize=True)
+    if not wardrobe_only:
+        bathroom = Image.new("RGBA", (WIDTH, HEIGHT))
+        room(ImageDraw.Draw(bathroom), 0)
+        bathroom.save(BATHROOM_ASSET, optimize=True)
     heads = load_faces()
     for outfit in OUTFITS:
-        sheet = Image.new("RGBA", (COLUMNS * WIDTH, ROWS * HEIGHT))
+        path = ART / (outfit + ".png")
+        if wardrobe_only:
+            with Image.open(path) as existing:
+                sheet = existing.convert("RGBA")
+            if sheet.size != (COLUMNS * WIDTH, ROWS * HEIGHT):
+                raise ValueError(f"Invalid source atlas: {path}")
+        else:
+            sheet = Image.new("RGBA", (COLUMNS * WIDTH, ROWS * HEIGHT))
         for clip, i in FRAMES:
+            if wardrobe_only and clip not in WARDROBE_REBUILD_CLIPS:
+                continue
             pos = FRAME_INDEX[clip, i]
-            sheet.alpha_composite(frame_for(heads, outfit, clip, i), ((pos % COLUMNS) * WIDTH, (pos // COLUMNS) * HEIGHT))
-        sheet.save(ART / (outfit + ".png"), optimize=True)
+            origin = ((pos % COLUMNS) * WIDTH, (pos // COLUMNS) * HEIGHT)
+            # Replace the entire cell, including transparent pixels. An
+            # alpha-composite would leave fragments of the old silhouette.
+            sheet.paste(frame_for(heads, outfit, clip, i), origin)
+        sheet.save(path, optimize=True)
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--wardrobe-only", action="store_true",
+                        help="Replace only covered dressing and towel cells in existing atlases.")
+    main(parser.parse_args().wardrobe_only)
