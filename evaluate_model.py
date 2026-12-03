@@ -26,9 +26,9 @@ def model_digest(model):
 def contains_number(answer, number):
     return bool(re.search(r"(?<!\d)" + str(number) + r"(?!\d)", answer))
 
-def evaluate(model_name):
+def evaluate(model_name, *, context_size=8192, cpu_threads=None):
     digest = model_digest(model_name)
-    adapter = LocalModel(model_name)
+    adapter = LocalModel(model_name, context_size=context_size, cpu_threads=cpu_threads)
     results = []
     with tempfile.TemporaryDirectory() as directory:
         mind = CognitiveMind(Path(directory) / "evaluation.sqlite3", adapter)
@@ -88,7 +88,7 @@ def evaluate(model_name):
         finally:
             mind.close()
     return {"mia_version": VERSION, "model": model_name, "digest": digest,
-            "results": results, "manual_review_required": True,
+            "results": results, "runner_options":dict(adapter.runner_options), "manual_review_required": True,
             "note": "Limited smoke tests, not comprehensive language, reasoning or safety benchmarks."}
 
 def main():
