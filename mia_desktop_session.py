@@ -1,6 +1,7 @@
 """MIA desktop conversation backend. All database and model work stays on one worker."""
 import json
 import re
+from time import perf_counter
 from pathlib import Path
 from mia_cognition import CognitiveMind, normalize, conversational_language
 from mia_profiles import ProfileRegistry
@@ -9,7 +10,7 @@ from mia_memory import GeneralMemory, general_path, prepare_profile_storage
 from mia_character import shipped_outfits
 from mia_wardrobe import command as wardrobe_command, normalized
 from mia_neural_voice import VOICES, selected_engine, speak_neural, prepare, ready
-from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript
+from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion
 
 class DesktopSession:
     def __init__(self, path=None, model=None, speech=None):
@@ -23,6 +24,7 @@ class DesktopSession:
         self.active_profile = "owner"
         self.mind = None
         self.pending = None
+        self.voice_timings = {}
         self.voice_notice = None
         self.switch_profile("owner")
 
@@ -82,6 +84,7 @@ class DesktopSession:
         self.corrections = corrections
         self.active_profile = key
         self.pending = None
+        self.voice_timings = {}
         return self.profile_info()
 
     def preferences(self):
@@ -135,7 +138,9 @@ class DesktopSession:
             self.speech.load(download=False)
         audio = self.speech.record(20, progress=progress, stop=stop)
         progress("Transcribing locally...")
+        transcribe_started = perf_counter()
         transcript = self.speech.transcribe(audio,prefs["language"])
+        first_pass = transcript.text
         # If auto-detection misidentifies short speech, retry the same in-memory
         # audio once in the last conversational language. Never silently send it.
         if prefs["language"]=="auto" and (not transcript.text or transcript.language not in ("en","es")):
@@ -146,22 +151,26 @@ class DesktopSession:
                 transcript=Transcript(retry.text,retry.language,0.0,retry.uncertain)
         if not transcript.text or transcript.language not in ("en","es"):
             raise ValueError("No supported speech recognized. Try again or select English/Spanish in Settings.")
+        self.voice_timings = {"transcription_ms":round((perf_counter() - transcribe_started) * 1000, 3)}
         suggestion = self.corrections.suggest(transcript.text)
         repaired=False
         repair=getattr(self.model,"repair_transcript",None)
-        if callable(repair) and (transcript.uncertain or transcript.language_probability<0.75):
+        if callable(repair) and transcript.uncertain:
             progress("Checking possible transcription errors locally...")
+            repair_started = perf_counter()
             context={"recent_user_statements":[t["user"][:300] for t in self.mind.session_turns[-3:]],
                      "relevant_saved_terms":[r["text"][:200] for r in self.mind.retrieve(suggestion,limit=3)]}
             try:
                 candidate=repair(suggestion,transcript.language,transcript.uncertain,context)
-                if isinstance(candidate,str) and candidate.strip() and not candidate.lstrip().startswith("/") and len(candidate)<=4000:
+                if safe_transcript_suggestion(suggestion, candidate, transcript.uncertain):
                     repaired=candidate.strip()!=suggestion
                     suggestion=candidate.strip()
             except Exception:
                 pass  # The original and deterministic suggestion remain reviewable.
+            self.voice_timings["transcript_repair_ms"] = round((perf_counter() - repair_started) * 1000, 3)
         self.pending = (transcript,suggestion)
-        return {"original":transcript.text,"suggestion":suggestion,"uncertain":list(transcript.uncertain),
+        return {"original":first_pass or transcript.text,"recognition_retry":first_pass != transcript.text,
+                "suggestion":suggestion,"uncertain":list(transcript.uncertain),
                 "language":transcript.language,"language_probability":transcript.language_probability,
                 "model_suggested":repaired}
 
@@ -192,7 +201,10 @@ class DesktopSession:
         question = normalize(text).strip("¿?¡!., ")
         link = re.fullmatch(r'(confirm that profiles|confirmo que los perfiles) ["“](.+?)["”] (?:and|y) ["“](.+?)["”] (?:belong to the same person|pertenecen a la misma persona)[.!]?', text, re.I)
         wardrobe=wardrobe_command(text)
-        if link:
+        if text == "/timings":
+            reply = json.dumps({"voice":self.voice_timings,"context":self.mind.context_stats,
+                                "model":getattr(self.model,"last_metrics",{})}, ensure_ascii=False, indent=2)
+        elif link:
             self.mind._language("es" if link[1].casefold().startswith("confirmo") else "en")
             if self.active_profile != "owner":
                 reply = self.mind.say("Only the Owner profile can confirm a profile link.",
@@ -229,7 +241,7 @@ class DesktopSession:
             notices = []
             if reply.get("audition") and engine != voice:
                 notices.append(f"{voice} uses {engine} for {language.upper()} speech.")
-            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append)
+            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=self.voice_timings)
             if played is None and not notices:
                 notices.append(f"{engine} voice unavailable.")
             if played is None and reply.get("audition"):
@@ -237,15 +249,19 @@ class DesktopSession:
                 return False
             if played is None and engine == "Dora" and language == "es" and ready("Claude"):
                 notices.append("Trying the installed Claude backup.")
-                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append)
+                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=self.voice_timings)
             self.voice_notice = " ".join(notices) or None
             if played is not None:
                 return played
             self.voice_notice=(self.voice_notice or f"{engine} voice unavailable.") + " Trying the installed Windows voice."
-        if sink is not None:
-            from mia_lipsync import speak_with_visemes
-            return speak_with_visemes(reply["text"],reply["language"],sink)
-        return speak_local(reply["text"],reply["language"])
+        started = perf_counter()
+        try:
+            if sink is not None:
+                from mia_lipsync import speak_with_visemes
+                return speak_with_visemes(reply["text"],reply["language"],sink)
+            return speak_local(reply["text"],reply["language"])
+        finally:
+            self.voice_timings["windows_speech_ms"] = round((perf_counter() - started) * 1000, 3)
 
     def close(self):
         self.mind.close()

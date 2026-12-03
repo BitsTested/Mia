@@ -83,3 +83,20 @@ class HardwareFeedbackTests(unittest.TestCase):
                 self.assertEqual(session.mind.session_turns,[])
             finally:
                 session.close()
+
+    def test_language_retry_preserves_first_pass_and_review(self):
+        with tempfile.TemporaryDirectory() as d:
+            session=DesktopSession(Path(d)/"mind.sqlite3",Model(),Speech())
+            try:
+                session.speech.transcribe=lambda audio, language: (
+                    Transcript("bonjour Ada","fr",.61) if language=="auto" else Transcript("Hello Ada","en",.8))
+                review=session.listen(lambda _:None)
+                self.assertEqual(review["original"],"bonjour Ada")
+                self.assertEqual(review["suggestion"],"Hello Ada")
+                self.assertTrue(review["recognition_retry"])
+                self.assertFalse(review["model_suggested"])
+                self.assertEqual(session.mind.state()["decisions_recorded"],0)
+                self.assertIn("transcription_ms",session.voice_timings)
+                session.discard()
+            finally:
+                session.close()

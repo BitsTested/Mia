@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from time import perf_counter
 import wave
 import mia_neural_voice as voice
 
@@ -34,7 +35,9 @@ def evaluate(folder,prepare=False,play=False):
     results=[]
     for name,lang,text in SAMPLES:
         out=folder/(name.lower()+"-"+lang+".wav")
+        started = perf_counter()
         rendered = voice.render_audio(text, name, lang)
+        synthesis_ms = (perf_counter() - started) * 1000
         rendered.check_returncode()
         out.write_bytes(rendered.stdout)
         assert any(viseme for _, viseme in voice.wave_visemes(rendered.stdout)), (name, lang, "No mouth cues")
@@ -51,11 +54,14 @@ def evaluate(folder,prepare=False,play=False):
             peak=max(abs(x) for x in samples)
             assert peak>=100, (name,lang,"Silent waveform")
         result={"voice":name,"language":lang,"seconds":round(duration,2),"peak":peak,
+                "synthesis_ms":round(synthesis_ms, 3),
                 "sha256":hashlib.sha256(out.read_bytes()).hexdigest()}
+        if play:
+            started = perf_counter()
+            voice.play_audio(rendered.stdout)
+            result["playback_ms"] = round((perf_counter() - started) * 1000, 3)
         results.append(result)
         print(json.dumps(result),flush=True)
-        if play:
-            voice.play_audio(out.read_bytes())
     (folder/"report.json").write_text(json.dumps(results,indent=2),encoding="utf-8")
     print("Three actual local synthesis checks passed. Speaker audibility requires human confirmation.")
 

@@ -8,6 +8,7 @@ from array import array
 from math import sqrt
 import os
 from pathlib import Path
+from time import perf_counter
 import subprocess
 import sys
 import tempfile
@@ -174,7 +175,7 @@ def render_audio(text, engine, language):
                input=json.dumps({"text":text},ensure_ascii=True).encode("ascii"),
                stdout=subprocess.PIPE,timeout=max(300,len(text)*2+120))
 
-def speak_neural(text,voice,language,emit=None,diagnostic=None):
+def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None):
     """True=played fully, None=not started/fallback safe, False=playback uncertain.
     Never repeat speech after an uncertain playback failure.
     """
@@ -183,6 +184,7 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None):
     if sys.platform!="win32" or not ready(engine):
         report(f"{engine} installation or Windows playback support is unavailable.")
         return None
+    started = perf_counter()
     try:
         result=render_audio(text,engine,language)
     except OSError:
@@ -191,6 +193,9 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None):
     except subprocess.TimeoutExpired:
         report(f"{engine} synthesis timed out before playback.")
         return None
+    finally:
+        if timings is not None:
+            timings[f"{engine}_synthesis_ms"] = round((perf_counter() - started) * 1000, 3)
     if result.returncode != 0:
         report(f"{engine} synthesis failed before playback.")
         return None
@@ -202,6 +207,7 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None):
     except (EOFError, ValueError, wave.Error):
         report(f"{engine} synthesis returned invalid audio.")
         return None
+    started = perf_counter()
     try:
         if emit is not None:
             emit({"wave_visemes": cues})
@@ -209,6 +215,9 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None):
     except (OSError, RuntimeError):
         report(f"{engine} waveform was synthesized. Windows audio playback failed.")
         return False
+    finally:
+        if timings is not None:
+            timings[f"{engine}_playback_ms"] = round((perf_counter() - started) * 1000, 3)
     return True
 
 def play_audio(audio):

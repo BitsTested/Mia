@@ -25,6 +25,21 @@ class FakeSpeech:
         return [(1, "Test microphone")]
 
 class FullSpeechTests(unittest.TestCase):
+    def test_transcript_repair_keeps_certain_names_negations_and_quantities(self):
+        from mia_voice import safe_transcript_suggestion
+
+        self.assertTrue(safe_transcript_suggestion("Please open ola ma.", "Please open Ollama.", ("ola", "ma")))
+        for original, candidate, uncertain in (
+            ("Call Ana at noon.", "Call Anna at noon.", ("noon",)),
+            ("No envíes 12.", "Envía 12.", ("no","envíes")),
+            ("Use -5 volts.", "Use 5 volts.", ("-5",)),
+            ("Give her doce.", "Give her trece.", ("doce",)),
+            ("Don't close the app.", "Close the app.", ("don't",)),
+            ("She is ready.", "She is definitely ready.", ("ready",)),
+        ):
+            with self.subTest(original=original, candidate=candidate):
+                self.assertFalse(safe_transcript_suggestion(original,candidate,uncertain))
+
     def test_long_reply_is_not_truncated(self):
         text = "A complete spoken response. " * 250
         with patch.object(mia_voice.sys,"platform","win32"), patch.object(mia_voice.subprocess,"run",return_value=NS(returncode=0)) as run:

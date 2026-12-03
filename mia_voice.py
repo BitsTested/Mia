@@ -7,6 +7,7 @@ import subprocess
 import sys
 import unicodedata
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from pathlib import Path
 
 MODEL_NAME = "base"  # multilingual Whisper, not base.en
@@ -91,6 +92,42 @@ def select_transcript(raw, suggestion, choice):
     if not value or value.startswith("/") or len(value) > 4000:
         return None
     return value
+
+def safe_transcript_suggestion(original, candidate, uncertain):
+    """Permit a model to change recognized uncertain spans only."""
+    if not isinstance(candidate, str) or not candidate.strip() or candidate.lstrip().startswith("/"):
+        return False
+    if len(candidate) > 4000 or "\n" in candidate or "\x00" in candidate:
+        return False
+    numeric = r"(?<!\w)[+\-−]?\s*\d+(?:[.,:/]\d+)*"
+    if [part.strip() for part in re.findall(numeric, original)] != [part.strip() for part in re.findall(numeric, candidate)]:
+        return False
+
+    def words(text):
+        text = text.replace("’", "'").casefold()
+        return re.findall(r"\w+(?:[.,]\d+|['-]\w+)*", text)
+
+    source, proposal = words(original), words(candidate)
+    uncertain_words = {word for span in uncertain for word in words(span)}
+    protected = {"no","not","never","none","without","cannot","nunca","jamás","jamas","sin","ni","ningún","ninguna",
+                 "zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve",
+                 "cero","uno","una","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce",
+                 "thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen",
+                 "trece","catorce","quince","dieciseis","dieciséis","diecisiete","dieciocho","diecinueve",
+                 "twenty","hundred","thousand","veinte","cien","mil","minus","menos"}
+
+    def sensitive(sequence):
+        return any(word in protected or word.endswith("n't") or any(char.isdigit() for char in word)
+                   for word in sequence)
+
+    for action, begin, end, proposed_begin, proposed_end in SequenceMatcher(None, source, proposal, autojunk=False).get_opcodes():
+        if action == "equal":
+            continue
+        before = source[begin:end]
+        after = proposal[proposed_begin:proposed_end]
+        if action != "replace" or not set(before) <= uncertain_words or sensitive(before + after):
+            return False
+    return True
 
 def summarize_segments(segments, info):
     chunks, uncertain = [], []

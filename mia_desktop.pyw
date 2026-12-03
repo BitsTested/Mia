@@ -273,6 +273,7 @@ class App:
         self.menu.add_command(label="New chat",command=lambda:self.command("/newchat"))
         self.menu.add_command(label="Saved memories",command=lambda:self.command("/memory"))
         self.menu.add_command(label="Voice settings",command=self.toggle_settings)
+        self.menu.add_command(label="Performance timings",command=lambda:self.command("/timings"))
         self.voice_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Speaking voice",menu=self.voice_menu)
         self.voice_choice=tk.StringVar(value="Dora")
@@ -678,6 +679,8 @@ class App:
                     self.entry.delete(0,"end")
                     self.entry.insert(0,value["suggestion"])
                     details="Review what MIA heard: "+value["original"]
+                    if value.get("recognition_retry"):
+                        details+=" | Local recognition used a second language pass"
                     if value["uncertain"]:
                         details+=" | Possibly misheard: "+", ".join(value["uncertain"])
                     if value["language_probability"]<0.75:
