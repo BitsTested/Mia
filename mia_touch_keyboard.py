@@ -1,9 +1,7 @@
 """Offline bilingual touch, gesture and XInput keyboard for the MIA composer."""
 import ctypes
 import sys
-import tkinter as tk
 import unicodedata
-from tkinter import ttk
 
 # Small bundled starter vocabulary; no network, model calls, or personal data.
 SWIPE_WORDS = (
@@ -156,6 +154,9 @@ class TouchKeyboard:
         self.previous_mask=None
 
     def show(self):
+        # Keep pure input algorithms testable without a graphical toolkit.
+        import tkinter as tk
+        from tkinter import ttk
         if not self.can_edit():
             return
         if self.window is not None:
