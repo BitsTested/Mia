@@ -480,7 +480,7 @@ class CognitiveMind(Mind):
         geographic=bool(re.search(r"\b(?:where (?:you|are you|do you)|physically|physical location|your location|current location|ubicacion|donde (?:estas|te encuentras|funcionas))\b",n))
         host_ref=bool(re.search(r"\b(?:you|your|this|my|the device|tu|tus|este|esta|estas|funcionas|tienes|te encuentras)\b",n))
         complex_query=bool(re.search(r"\b(?:translate|traduce|compare|compara|recommend|recomienda|buy|comprar|invent|imagine|hypothetical|fictional|should|upgrade|install|instala|repair|repara|calculate|calcula|replace|reemplaza|how to|como se)\b",n))
-        if n=="/device" or (host_question and host_ref and (battery or hardware or geographic) and not complex_query):
+        if n=="/device" or (self.awareness.host is not None and host_question and host_ref and (battery or hardware or geographic) and not complex_query and not re.search(r"\b(?:avatar|sprite|animation|animacion|fictional|story|game)\b",n)):
             self.awaiting_memory=False
             self._language(conversational_language(natural,self.language))
             device=self.awareness.live_device()
@@ -490,7 +490,9 @@ class CognitiveMind(Mind):
                 if device:
                     name=device.get("device") or self.say("an unidentified device","un dispositivo sin modelo identificado")
                     replies.append(self.say("I run on ","Funciono en ")+name+
-                                   " ("+device["operating_system"]+", "+device["architecture"]+").")
+                                   " ("+device["operating_system"]+" "+device.get("os_release","")+", "+device["architecture"]+").")
+                    if device.get("processor"):
+                        replies.append(self.say("Processor: ","Procesador: ")+device["processor"]+".")
                     if device.get("logical_cpus") is not None:
                         replies.append(self.say("Logical CPU threads: ","Hilos lógicos de CPU: ")+str(device["logical_cpus"])+".")
                     if device.get("ram_bytes") is not None:
