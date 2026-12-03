@@ -15,6 +15,9 @@ from mia_awareness import Awareness, source_summary, report, learning_priority
 
 VERSION = installed_version(Path(__file__).resolve().parent)
 DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
+# Match runner options for chat and repair to avoid context-size switching.
+LOCAL_CONTEXT = 8192
+LOCAL_KEEP_ALIVE = "5m"
 IDENTITY = {
     "name": "Mia",
     "kind": "digital companion",
@@ -134,8 +137,8 @@ class LocalModel:
         context["relevant_memories"] = model_memories(context.get("relevant_memories", []))
         context = fit_context(context)
         payload = {
-            "model": self.model, "stream": False,
-            "options": {"num_ctx": 8192, "num_predict": 512, "temperature": 0.2, "seed": 42},
+            "model": self.model, "stream": False, "keep_alive": LOCAL_KEEP_ALIVE,
+            "options": {"num_ctx": LOCAL_CONTEXT, "num_predict": 512, "temperature": 0.2, "seed": 42},
             "messages": [
                 {"role": "system", "content":
                  "You are Mia, an experimental digital companion. Do not claim "
@@ -178,17 +181,22 @@ class LocalModel:
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError("Empty or invalid model reply")
         self.last_metrics = {"wall_seconds": round(perf_counter() - started, 3)}
-        for key in ("eval_count", "eval_duration", "prompt_eval_count", "load_duration"):
+        for key in ("eval_count", "eval_duration", "prompt_eval_count", "prompt_eval_duration", "load_duration", "total_duration"):
             if type(data.get(key)) is int and data[key] >= 0:
                 self.last_metrics[key] = data[key]
+        for prefix in ("eval", "prompt_eval"):
+            count = self.last_metrics.get(prefix + "_count", 0)
+            duration = self.last_metrics.get(prefix + "_duration", 0)
+            if count and duration:
+                self.last_metrics[prefix + "_tokens_per_second"] = round(count * 1e9 / duration, 2)
         return answer.strip()[:8000]
 
 
     def repair_transcript(self, text, language, uncertain, context):
         """Bounded local second opinion, never an executed command or saved memory."""
         payload = {
-            "model": self.model, "stream": False, "format": "json",
-            "options": {"num_ctx": 4096, "num_predict": 300, "temperature": 0.0},
+            "model": self.model, "stream": False, "format": "json", "keep_alive": LOCAL_KEEP_ALIVE,
+            "options": {"num_ctx": LOCAL_CONTEXT, "num_predict": 300, "temperature": 0.0},
             "messages": [
                 {"role":"system","content":
                  "You correct speech recognition errors in English or Spanish. "
