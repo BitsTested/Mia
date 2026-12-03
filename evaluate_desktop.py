@@ -359,10 +359,12 @@ def main():
             assert not app.avatar.wardrobe.active
             app.avatar.wardrobe.choose=lambda options:options[0]
             render_frame = app.avatar.art.frame
-            def fail_private_frame(outfit, clip, index, divisor, bathroom=False):
-                if clip == "private" and divisor <= 2:
+            def fail_private_frame(outfit, clip, index, divisor, bathroom=False, detail=False):
+                # The full-size renderer now uses a fractional fit tuple.
+                # Target it explicitly; never confuse a small sprite with it.
+                if clip == "private" and isinstance(divisor, tuple):
                     raise tk.TclError("synthetic full-body decode failure")
-                return render_frame(outfit,clip,index,divisor,bathroom)
+                return render_frame(outfit,clip,index,divisor,bathroom,detail=detail)
             with patch.object(app.avatar.art,"frame",side_effect=fail_private_frame):
                 app.command("take a shower")
                 wait(root,lambda:"previous outfit is still saved" in app.status.get(),seconds=30)
