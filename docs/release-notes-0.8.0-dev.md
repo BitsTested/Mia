@@ -52,6 +52,12 @@ Development hardware candidate. The 0.8.0 stable decision requires current regre
 - The handheld benchmark accepts --gpu-layers and retains existing quality gates. Compare CPU-only, partial GPU and automatic placement on the same model, power mode and prompt profile. Check actual processor allocation using ollama ps. A GPU request is not proof of GPU usage; do not promote an unmeasured configuration.
 - Physical Ally acceptance: test above-normal scheduling during active work, idle restoration, speech and controller responsiveness, heat/battery behavior, actual GPU allocation and end-to-end latency. Steam Deck uses the same offload benchmark; Windows priority APIs are not used there.
 
+## Local engine recovery after reboot
+
+- The desktop can recover an unavailable local Ollama connection on demand when a model request is refused, before inference begins. Retry at most once after successful readiness; never replay a timed-out generation or duplicate memory writes.
+- Allow a longer bounded startup window, preserve a still-starting owned server, and handle concurrent Windows login startup without launching duplicate owned processes or terminating an external server. Missing model files still require explicit installation; no automatic downloads.
+- Hardware acceptance: fully reboot with Ollama stopped, launch MIA, verify local conversation and existing memory offline; repeat with Ollama already running and with delayed service startup. Confirm recovery after an unexpected engine exit, and confirm no duplicate generation on timeout.
+
 ## Additional performance acceptance on the Ally
 
 Use the same fixed short English and Spanish questions for a cold response and at least three consecutive warm turns. Enable Auto speak and compare time from Send to first audible word, model load/prompt/decode timings, neural synthesis and playback. Replay once and verify cache hit and audible output. Test both Dora languages, Claude Spanish, and Windows voice. Record the power mode, available RAM, model and voice settings. Do not treat CI timings as measurements of the handheld. Check detail-request truncation, profile isolation, manual keyboard override, physical Xbox controls, Bluetooth/USB keyboard hotplug, docking and undocking with unsent text. A failed or pending gate remains a blocker to stable publication.
