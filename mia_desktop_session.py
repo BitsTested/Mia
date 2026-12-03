@@ -1,5 +1,6 @@
 """MIA desktop conversation backend. All database and model work stays on one worker."""
 import json
+from mia_awareness import host_identity
 import re
 from time import perf_counter
 from pathlib import Path
@@ -28,6 +29,7 @@ class DesktopSession:
         self.voice_notice = None
         self.audio_cache = {}  # One successfully played WAV, RAM only.
         self.voice_renderer=WarmVoiceRenderer()
+        self.host=host_identity()
         self.switch_profile("owner")
 
     def profiles(self):
@@ -75,6 +77,7 @@ class DesktopSession:
         try:
             new_mind.operator_name = self.registry.name(key)
             new_mind.awareness.configure_desktop_avatar(shipped_outfits())
+            new_mind.awareness.configure_host(self.host)
             corrections = SpeechCorrections(new_mind.db)
             new_mind.db.execute("CREATE TABLE IF NOT EXISTS desktop_preferences(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
             new_mind.db.commit()
