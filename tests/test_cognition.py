@@ -29,6 +29,32 @@ class CognitionTests(unittest.TestCase):
         self.mind.close()
         self.mind = CognitiveMind(self.path)
 
+    def test_fast_feedback_route_saves_once_and_checks_real_memory(self):
+        from unittest.mock import patch
+        model=RecordingModel()
+        self.mind.model=model
+        feedback="I prefer that you have quicker response times to who you are and when it's corrected you memorize it. You need to understand inference patterns from transcript errors also."
+        with patch.object(model,"answer",side_effect=AssertionError("No neural inference needed")):
+            self.assertIn("Preference saved",self.mind.respond(feedback))
+            self.assertEqual(self.mind.state()["feedback_count"],1)
+            self.assertIn("Preference saved",self.mind.respond(feedback))
+            self.assertEqual(self.mind.state()["feedback_count"],1)
+            self.assertEqual(self.mind.state()["memory_count"],0)
+            self.assertIn("no saved memories",self.mind.respond("Did you actually save that?"))
+            self.assertIn("Metacognitive Intelligent Architecture",self.mind.respond("What does MIA stand for and how do you function?"))
+            self.mind.respond("Remember that my project is Cedar.")
+            self.assertIn("Cedar",self.mind.respond("Did you save that to memory?"))
+        self.restart()
+        self.assertEqual(self.mind.state()["feedback_count"],1)
+        self.assertIn("Cedar",self.mind.respond("Did you actually save that?"))
+
+    def test_learning_context_does_not_scan_full_state(self):
+        from unittest.mock import patch
+        with patch.object(self.mind,"state",side_effect=AssertionError("Do not gather unrelated runtime state")):
+            context=self.mind.learning_context("sample")
+            self.assertEqual(context["language"],"en")
+            self.assertIn("skills",context)
+
     def test_spoken_style_identity_correction_commit_to_memory(self):
         from unittest.mock import patch
         message="That's not what I named you I am Alex your creator, and your full name is Metacognitive Intelligent Architecture commit this to memory"
