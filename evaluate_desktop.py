@@ -138,6 +138,23 @@ def check_character_art(app):
     assert (large.width(),large.height())==(224,352), "Pixel-art enlargement failed"
     def pixels(image):
         return image.tk.call(str(image), "data", "-format", "png")
+    # Private frames use the same canonical head and opaque stall regardless
+    # of current outfit. Test the real Tk image rather than the old atlas cell.
+    for index in range(CLIPS["private"]):
+        private = art.frame("gym", "private", index, 1)
+        assert (private.width(), private.height()) == (112, 176)
+        assert all(not private.transparency_get(x,y)
+                   for x in range(25,106) for y in range(58,154)), "Privacy enclosure is not opaque"
+        assert pixels(private) == pixels(art.frame("business", "private", index, 1))
+        fallback = None
+        try:
+            art.gba_available = False
+            fallback = art.private_shower_frame(index, 1)
+        finally:
+            art.gba_available = True
+        assert all(not fallback.transparency_get(x,y)
+                   for x,y in ((25,58),(65,100),(105,153)))
+        assert pixels(private) != pixels(fallback), "Canonical head was not composited"
     for outfit in art.available:
         torso = pixels(art.frame(outfit, "idle", 0, 1))
         assert len(torso) > 100, outfit
