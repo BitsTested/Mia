@@ -161,6 +161,28 @@ class RuntimeTests(unittest.TestCase):
                     portfile.unlink(missing_ok=True)
                 self.assertEqual(len(children),3)
 
+    def test_managed_runtime_precedes_path_and_falls_back(self):
+        from mia_runtime import locate_ollama
+        with patch("mia_runtime.managed_ollama",return_value="managed/ollama"),patch("mia_runtime.shutil.which",return_value="system/ollama") as lookup:
+            self.assertEqual(locate_ollama(),"managed/ollama")
+            lookup.assert_not_called()
+        with patch("mia_runtime.managed_ollama",return_value=None),patch("mia_runtime.shutil.which",return_value="system/ollama"):
+            self.assertEqual(locate_ollama(),"system/ollama")
+
+    def test_unready_engine_is_rechecked_before_neural_request(self):
+        from mia_mind import LocalModel
+        adapter=LocalModel(DEFAULT_MODEL)
+        adapter.ensure_runtime=Mock(side_effect=["unavailable","ready"])
+        with patch("mia_mind.build_opener") as factory:
+            with self.assertRaises(ConnectionError):
+                adapter.answer("Hello",{})
+            factory.assert_not_called()
+            response=factory.return_value.open.return_value.__enter__.return_value
+            response.read.return_value=b'{"message":{"content":"Recovered."}}'
+            self.assertEqual(adapter.answer("Hello",{}),"Recovered.")
+            self.assertEqual(adapter.ensure_runtime.call_count,2)
+            factory.return_value.open.assert_called_once()
+
     def test_existing_model_never_starts_new_server(self):
         with patch("mia_runtime.local_models",return_value={DEFAULT_MODEL}),patch("mia_runtime.subprocess.Popen") as launch:
             runtime=LocalRuntime()
