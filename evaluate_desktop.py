@@ -48,41 +48,58 @@ def check_rollback_relaunch(folder):
     assert memory.read_bytes() == b"untouched synthetic data"
     print("Windowed rollback reopened the restored launcher with memory intact.", flush=True)
 
-def check_scaled_layouts():
-    # Tk scaling models larger native font metrics without changing host settings.
-    for scale in (125,150):
-        root = tk.Tk()
-        root.tk.call("tk","scaling", (96/72) * scale / 100)
-        app = ui.App(root,check_on_start=False)
+def check_scaled_layout(scale):
+    # A fresh interpreter owns one Tk root and one worker. Reusing a destroyed
+    # Tcl interpreter and the preceding fixture's database obscures Windows
+    # failures; this is an independent display test, not a persistence test.
+    with tempfile.TemporaryDirectory(prefix="mia-scale-") as folder:
+        original=ui.Worker
+        ui.Worker=lambda:original(lambda:DesktopSession(Path(folder)/"scale.sqlite3",Model(),Speech()))
+        root=tk.Tk()
+        root.tk.call("tk","scaling",(96/72)*scale/100)
+        app=ui.App(root,check_on_start=False)
         try:
             wait(root,lambda:not app.busy and "Owner" in app.profile_names)
             app.profile.set("Owner")
             app.choose_profile()
-            wait(root,lambda:not app.busy and app.profile_selected)
+            try:
+                wait(root,lambda:not app.busy and app.profile_selected)
+            except AssertionError:
+                print("Scaled profile diagnostics:",scale,app.status.get(),app.busy,
+                      app.active_id,app.current_job,app.worker.thread.is_alive(),app.devices,flush=True)
+                raise
             app.command("/chat Check scaled layout")
             wait(root,lambda:not app.busy)
-            for geometry in ("920x560", "1280x720"):
+            for geometry in ("920x560","1280x720"):
                 root.geometry(geometry)
                 check_layout(root,app)
                 check_full_body(app)
                 capture(root,f"layout-{geometry}-tk-{scale}")
-                original=(app.portrait.divisor,app.portrait.image.height(),app.stage.winfo_height())
+                original_size=(app.portrait.divisor,app.portrait.image.height(),app.stage.winfo_height())
                 app.keyboard_button.invoke()
                 root.update()
                 assert app.keyboard_visible and app.keyboard.window is not None
-                assert (app.portrait.divisor,app.portrait.image.height(),app.stage.winfo_height())==original
+                assert (app.portrait.divisor,app.portrait.image.height(),app.stage.winfo_height())==original_size
                 check_full_body(app)
                 app.keyboard.hide()
                 root.update()
                 assert not app.keyboard_visible
-                assert (app.portrait.divisor,app.portrait.image.height(),app.stage.winfo_height())==original
+                assert (app.portrait.divisor,app.portrait.image.height(),app.stage.winfo_height())==original_size
+            print(f"Native layout passed at {scale}% Tk scaling.",flush=True)
         finally:
+            app.keyboard.hide()
             app.worker.submit("close")
             app.worker.thread.join(timeout=10)
             assert not app.worker.thread.is_alive()
             root.destroy()
-            assert not root.tk.call("after","info"), "Destroyed window left Tk callbacks queued"
-    print("Native layout passed at 125% and 150% Tk scaling.", flush=True)
+            assert not root.tk.call("after","info"),"Destroyed window left Tk callbacks queued"
+            ui.Worker=original
+
+
+def check_scaled_layouts():
+    for scale in (125,150):
+        subprocess.run([sys.executable,str(Path(__file__).resolve()),"--scaled-layout",str(scale)],
+                       check=True,timeout=120)
 
 
 def check_display_transitions(app,root):
@@ -614,4 +631,7 @@ def main():
         check_scaled_layouts()
 
 if __name__=="__main__":
-    main()
+    if len(sys.argv)==3 and sys.argv[1]=="--scaled-layout" and sys.argv[2] in ("125","150"):
+        check_scaled_layout(int(sys.argv[2]))
+    else:
+        main()
