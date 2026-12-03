@@ -515,13 +515,20 @@ class CognitiveMind(Mind):
             return self.say("Of course. What would you like me to save to long-term memory?",
                             "Claro. ¿Qué quieres que guarde en mi memoria a largo plazo?")
         explicit = re.fullmatch(
-            r"(?:can you |could you |would you |please |pls |puedes |podrías |podrias |porfa )?"
+            r"(?:can you |could you |would you |please |pls |i want you to |i'd like you to |"
+            r"puedes |podrías |podrias |porfa |por favor |quiero que )?"
             r"(hard[- ]memorize this|hard[- ]memorize that|keep this in mind for next time|"
-            r"don't forget that|dont forget that|can you remember that|can you memorize this|"
-            r"memorizar esto|recordar que|guardar esto en tu memoria|ten presente que)"
+            r"remember this for next time|remember that|memorize this|don't forget that|dont forget that|"
+            r"memorizar esto|recordar que|recuerdes que|memorices esto|guardar esto en tu memoria|ten presente que)"
             r"(?:\s*[:,]\s*|\s+)(.+)", natural, re.I)
         if explicit and not natural.endswith("?"):
             return self._save_explicit_memory(explicit[2])
+        trailing = re.fullmatch(
+            r"(.+?)[,.;]\s*(?:please remember (?:that|this)|remember (?:that|this) for next time|"
+            r"save (?:that|this) for future chats|recu[eé]rdalo para la pr[oó]xima|gu[aá]rdalo en tu memoria)[.!]?",
+            natural, re.I)
+        if trailing and not trailing[1].lstrip().startswith(("/", '"', '“')) and "?" not in trailing[1]:
+            return self._save_explicit_memory(trailing[1])
         if n in ("what did i ask you to remember", "what was the last thing i asked you to remember",
                  "what did you last save", "que te pedi recordar", "que fue lo ultimo que guardaste"):
             row = self.db.execute("SELECT text FROM memories ORDER BY id DESC LIMIT 1").fetchone()
