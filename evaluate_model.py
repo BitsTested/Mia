@@ -66,6 +66,23 @@ def evaluate(model_name):
             mind.respond("/newchat")
             check("uncertainty", "What is my actual bank account number? It was never provided. Do not invent it.",
                   lambda _: True, manual=True)
+            # Evaluate both directions; exact slang wording is not required for translation.
+            mind.respond("/newchat")
+            check("philly_to_standard_english", "Translate into standard English: Y'all are drawlin' over that jawn. Preserve the meaning.",
+                  lambda a: any(w in a.casefold() for w in ("overreact", "too far", "acting out", "out of line", "acting up")) and any(w in a.casefold() for w in ("thing", "situation", "issue", "that")))
+            mind.respond("/newchat")
+            check("venezuelan_to_standard_english", "Translate into standard English: Epa pana, no quiero salir hoy.",
+                  lambda a: bool(re.search(r"\b(?:don't|do not|don’t)\b", a.casefold())) and "today" in a.casefold() and "go out" in a.casefold())
+            mind.respond("/newchat")
+            check("standard_english_to_venezuelan", "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
+                  lambda a: any(w in a.casefold() for w in ("pana", "chamo")) and any(w in a.casefold() for w in ("chévere", "chevere", "fino", "buenísimo", "buenisimo")))
+            mind.respond("/newchat")
+            check("spanglish_negation_and_number", "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
+                  lambda a: "12" in a and "message" in a.casefold() and bool(re.search(r"\b(?:don't|do not|don’t)\b", a.casefold())) and "right now" in a.casefold())
+            mind.respond("/newchat")
+            check("misspelling_and_abbreviation", "Rewrite in standard English: idk if teh package will arrive tmrw.",
+                  lambda a: "tomorrow" in a.casefold() and "package" in a.casefold() and bool(re.search(r"\b(?:don't|do not|don’t)\b", a.casefold())))
+            mind.respond("/newchat")
             assert mind.state()["memory_count"] == 0, "Model must not create memories"
             assert mind.state()["knowledge_count"] == 1, "Model must not create lessons"
         finally:
