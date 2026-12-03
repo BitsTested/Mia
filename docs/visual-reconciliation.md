@@ -29,7 +29,7 @@ The owner's December 3 hardware photograph shows an unconvincing cycling sprite 
 The director's requested art direction is a muscular adult feminine physique, closer to a trained physique athlete than a generic slender trainer. Preserve MIA's established original illustrated character identity and purple-and-black visual palette.
 
 - Use a consistent shoulder girdle, developed deltoids and arms, athletic back, tapered waist, strong hips and gluteal musculature, developed quadriceps, hamstrings and calves. Maintain believable joint placement, limb lengths, posture and movement.
-- Use one canonical clothed character turnaround (front, three-quarter, side and back), neutral stance and stable facial proportions. Derive all fifteen outfits, speech poses and exercise sprites from that design. Clothing must fit the underlying silhouette without changing body proportions.
+- Use one canonical anatomical turnaround with front, side, rear and both three-quarter views. Keep a fitted study of the same body. Derive outfits, speech poses and exercise sprites from that reference. Clothing must fit the underlying silhouette without changing body proportions.
 - For future Blender development, use an original character mesh with consistent topology, a shared skeleton, skin weights, garment layers and facial expression/viseme shape keys. Check deformation at shoulders, elbows, hips, knees and ankles during walking, exercise and ordinary dressing movements.
 - Treat GBA pixel art as a separate stylized translation of the same design, not a different body. Do not enlarge old low-resolution frames as a substitute for authoring new artwork.
 - Keep the existing concept art as the visual identity reference. Use original or appropriately licensed non-explicit reference assets only; do not add third-party intimate photographs to the public repository or reproduce a real person's intimate anatomy.
@@ -60,3 +60,12 @@ MIA's canonical age is 35. Preserve her muscular athletic build, dark wavy hair,
 ## Master artwork approval checkpoint
 
 [The reference package](../assets/reference/mia-baseline/README.md) records the recovered artwork and review assets, updated standing anatomy, exact source provenance, tests, and current approval gate. Runtime integration begins after the director approves the reference model.
+
+## Animation masters
+
+Create and approve the unclothed anatomy reference for each medium before authoring production animation or fitted clothing. Keep both editable masters in the MIA baseline reference library, with full-resolution exports and the source revision.
+
+- Draw the 2D body as a Gen 3-inspired character with her own face, hair, palette, and proportions. Use the [approved frame index](../assets/reference/mia-baseline/pose-qa/approved-84-index.json) to align the redraws to the original gestures, walking directions, ground contacts, and mouth shapes. Store the body, garments, and props on separate layers with a common frame origin. Export the sprite grid from those layers.
+- Use the [editable polygonal body](../assets/reference/mia-baseline/pose-qa/mia-pose-qa.blend) for 3D pose and garment fitting. Keep the body mesh, rig, shading, hair, and garment meshes editable in the reference library. Establish the final 3D head and hair before approving complete polygonal animation.
+- Match musculature, proportions, joint placement, skin undertone, and landmarks across both masters. Review anatomical shading at full resolution from the front, side, rear, both three-quarter angles, and relevant seated or reclined poses. Check which contours are visible under the actual light and camera. Review the reduced sprite for silhouette continuity and stable pixel shading.
+- Record the approved body source version, clip frames, view, origin, scale, and garment layer for each runtime export. Use the approved 2D source through the whole 2D shower scene. Keep the 3D source and its exports in the polygonal path.

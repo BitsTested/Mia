@@ -10,6 +10,8 @@ Keep near-black warm shadows and restrained highlights in the hair. Keep skin wa
 
 The [pixel-art pose review](pose-qa/README.md) uses the unclothed figure reference for the standing, seated, and supine studies at five angles. It includes a shower-motion study, the polygonal reference, and a manifest of the motion timings, atlas cells, and deformation checks.
 
+The [animation master specification](../../../docs/visual-reconciliation.md#animation-masters) defines the body-first workflow for both media. Approve the editable unclothed 2D drawings and the 3D body and rig here before using them for animation. Keep clothing and props on independent layers so each outfit follows the same body and frame registration.
+
 ## Original material recovered
 
 - [Original age-35 board](source/mia-baseline-age35.png) and [owner silhouette sheet](source/owner-silhouette-turnaround.jpg) preserve the bytes from the latest reference comment. The JPEG's checkerboard is part of the image.

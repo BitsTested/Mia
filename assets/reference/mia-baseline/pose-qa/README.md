@@ -26,6 +26,8 @@ The checked-in atlas is a flattened indexed PNG. Its hidden skin and garment lay
 
 All 200 detail cells and 200 logical cells passed transparency, clipping, and disconnected-pixel checks. The 15 polygonal stills are unclipped. The three pose checks and 56 motion-phase checks found zero regional underarm or pelvic intersections. Reopening the Blender scene verified the exact source topology, skin weights, 163 bones, prior keys, and earlier packed relief. Matched renders verified localized surface shading changes where the geometry is visible.
 
+A controlled comparison with the new contour and shading enabled and disabled used identical cameras, lighting and palettes. At 448 × 704, the projected landmark region changed by at least four levels in one RGB channel in 75 pixels for standing front, seven for standing rear, 74 for seated three-quarter front, and 17 for the reclined open pose from three-quarter rear. At the 112 × 176 scale, those same changes affected four, zero, one, and one pixels. Use the full-resolution source to review subtle anatomy and the logical cells to review motion.
+
 Linux Python 3.12 passed 164 runtime tests and 12 art-pipeline tests. JavaScript passed 11 checks. Native Tk passed the synthetic voice and model smoke suite, updater rollback, and layouts at 125% and 150% scaling. The runtime atlas audit covered 2,514 cells across 16 atlases. The review assets await visual approval before runtime integration. Windows hardware acceptance is pending.
 
 ## Reproduce
