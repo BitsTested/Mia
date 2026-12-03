@@ -105,6 +105,23 @@ DIALECT_WORDS = set("jawn jawns drawlin drawling boul youse yous tryna finna gon
 
 
 
+def interface_transcript_suggestion(text):
+    """Suggest a known sound-alike only when the utterance describes MIA's UI.
+
+    Even confident ASR can mishear a word. Never rewrite general ammunition
+    references, and never execute or persist a correction without review.
+    """
+    if not re.search(r"\bammunition\b",text,re.I):
+        return text
+    if re.search(r"\b(?:ammo|bullets?|guns?|firearms?|weapons?|cartridges?|rounds?|shooting|rifles?|pistols?|magazines?|reload|ammunition\s+(?:supply|stockpile|count|box|storage))\b",text,re.I):
+        return text
+    avatar=re.search(r"\b(?:avatar|sprite|animated character|on.screen character)\b",text,re.I)
+    activity=re.search(r"\b(?:loading|thinking|speaking|talk(?:ing|s)?|display(?:s|ed)?|screen|render(?:s|ing)?|moving|movement|walking|lip.sync)\b",text,re.I)
+    if not (avatar and activity):
+        return text
+    return re.sub(r"\bammunition\b",lambda m:"Animation" if m[0][0].isupper() else "animation",text,flags=re.I)
+
+
 def transcript_words(text):
     return re.findall(r"\w+(?:[.,]\d+|['-]\w+)*", text.replace("’", "'").casefold())
 
