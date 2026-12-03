@@ -200,6 +200,35 @@ class DesktopSessionTests(unittest.TestCase):
         self.session=DesktopSession(self.path,self.model,self.speech)
         self.assertIn("blue",self.session.respond("/memory",self.progress.append)["text"])
         self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek","voice":"Dora","keyboard_mode":"automatic"})
+    def test_reported_ammunition_animation_error_and_avatar_awareness(self):
+        raw="Actually, you do have an ammunition, you have an avatar that displays with your loading, and when you talk, did you not know that?"
+        with patch.object(self.speech,"transcribe",return_value=Transcript(raw,"en",.99,())):
+            review=self.session.listen(self.progress.append)
+        self.assertEqual(review["original"],raw)
+        self.assertEqual(review["suggestion"],raw.replace("ammunition","animation"))
+        self.assertTrue(review["interface_suggested"])
+        self.assertFalse(review["model_suggested"])
+        self.assertEqual(self.session.mind.state()["memory_count"],0)
+        with patch.object(self.model,"answer",side_effect=AssertionError("Avatar fact should not require inference")):
+            reply=self.session.confirm(review["suggestion"],self.progress.append)
+            self.assertIn("illustrated avatar",reply["text"])
+            self.assertIn("full-body",reply["text"])
+            self.assertIn("physical body",reply["text"])
+            self.assertIn("avatar",self.session.respond("Do you have an avatar?",self.progress.append)["text"])
+            self.assertIn("avatar",self.session.respond("¿Tienes un avatar?",self.progress.append)["text"])
+        self.assertEqual(self.session.mind.state()["memory_count"],0)
+        self.assertTrue(self.session.mind.awareness.context()["visual_interface"]["avatar_available"])
+        self.session.create_profile("Visual test")
+        self.assertTrue(self.session.mind.awareness.context()["visual_interface"]["avatar_available"])
+
+    def test_avatar_context_reaches_neural_adapter_without_persisting_as_memory(self):
+        self.session.respond("/chat Tell me about your interface",self.progress.append)
+        visual=self.model.context["self_model"]["visual_interface"]
+        self.assertEqual(visual["frontend"],"native desktop")
+        self.assertTrue(visual["avatar_available"])
+        self.assertIn("speaking",visual["animations"])
+        self.assertEqual(self.session.mind.state()["memory_count"],0)
+
     def test_transcript_confirmation_and_progress(self):
         self.session.configure("es",True,"5: Realtek")
         review=self.session.listen(self.progress.append)
