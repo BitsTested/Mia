@@ -454,6 +454,22 @@ class CognitiveMind(Mind):
         natural = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message, count=1, flags=re.I)
         natural = natural.lstrip("¿¡")
         n = normalize(natural).strip("¿?¡!., ")
+        # Direct questions about this interface use actual runtime metadata,
+        # not model guesses. Never intercept requests to store or edit memory.
+        visual=self.awareness.visual_interface
+        avatar_question = re.search(r"\b(?:avatar|sprite|animation|animations|animacion|animaciones|personaje animado)\b",n)
+        own_interface = re.search(r"\b(?:you|your|tu|tus|tienes|eres|te|puedes|sabes)\b",n)
+        query_or_correction = re.search(r"\b(?:do you|did you|are you|can you|what is|what does|what do|how|why|you have|you do have|you actually have|tienes|eres|sabes|como|por que|cual|que es)\b",n)
+        if (visual.get("avatar_available") and avatar_question and own_interface and query_or_correction
+                and not re.match(r"^(?:/|remember|memorize|forget|save|learn|recuerda|memoriza|olvida|guarda|aprende|translate|traduce|write|escribe)\b",n)
+                and not re.search(r"\b(?:ammunition|ammo|gun|weapon|bullets|municion|arma)\b",n)
+                and not re.search(r"\b(?:draw|create|design|change|wear|remove|disable|enable|dibuj|crea|disena|cambia|quita|desactiva|activa)\w*\b",n)):
+            self.awaiting_memory=False
+            self._language(conversational_language(natural,self.language))
+            self.awareness.observe_answer("verified_rule","verified",{"avatar_available":True})
+            return self._record("desktop_avatar","verified_rule","Read configured desktop visual interface.",
+                self.say("Yes. My desktop interface has an illustrated avatar, including a status sprite and a full-body character. It animates while I think, speak, and perform supported activities. It represents me on screen, but I don't have a physical body or the ability to see your screen.",
+                         "Sí. Mi interfaz de escritorio tiene un avatar ilustrado, con un personaje de estado y otro de cuerpo completo. Se anima mientras pienso, hablo y realizo actividades compatibles. Me representa en pantalla, pero no tengo un cuerpo físico ni puedo ver tu pantalla."))
         # Live clock queries always bypass Qwen and pending memory capture.
         clock = clock_question(natural)
         if clock:
