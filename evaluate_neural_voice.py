@@ -62,6 +62,27 @@ def evaluate(folder,prepare=False,play=False):
             result["playback_ms"] = round((perf_counter() - started) * 1000, 3)
         results.append(result)
         print(json.dumps(result),flush=True)
+    # Exercise the production persistent process with real installed models,
+    # keeping the original cold-start gates and recording warm latency separately.
+    warm_results=[]
+    renderer=voice.WarmVoiceRenderer()
+    try:
+        for name,lang,text in SAMPLES:
+            for attempt in ("first","repeat"):
+                started=perf_counter()
+                rendered=renderer.render(text,name,lang)
+                elapsed=round((perf_counter()-started)*1000,3)
+                rendered.check_returncode()
+                assert any(v for _,v in voice.wave_visemes(rendered.stdout)), (name,lang,"No warm mouth cues")
+                if attempt=="repeat":
+                    assert renderer.reused, (name,lang,"Voice process was not retained")
+                entry={"voice":name,"language":lang,"attempt":attempt,
+                       "engine_reused":renderer.reused,"synthesis_ms":elapsed}
+                warm_results.append(entry)
+                print(json.dumps(entry),flush=True)
+    finally:
+        renderer.close()
+    (folder/"warm-render-timings.json").write_text(json.dumps(warm_results,indent=2),encoding="utf-8")
     (folder/"report.json").write_text(json.dumps(results,indent=2),encoding="utf-8")
     print("Three actual local synthesis checks passed. Speaker audibility requires human confirmation.")
 
