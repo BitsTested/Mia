@@ -18,17 +18,25 @@ def local_models():
         raw=response.read(1024*1024+1)
     if len(raw)>1024*1024:
         raise ValueError("Local model list too large.")
-    models=json.loads(raw)["models"]
-    return {item.get("name") for item in models if isinstance(item,dict)}
+    payload=json.loads(raw)
+    if not isinstance(payload,dict) or not isinstance(payload.get("models"),list):
+        raise ValueError("Invalid local model inventory.")
+    return {item["name"] for item in payload["models"] if isinstance(item,dict) and isinstance(item.get("name"),str)}
 
 def locate_ollama():
     found=shutil.which("ollama")
     if found:
         return found
     if sys.platform=="win32":
+        candidates=[]
         local=os.environ.get("LOCALAPPDATA")
         if local:
-            candidate=Path(local)/"Programs"/"Ollama"/"ollama.exe"
+            candidates.append(Path(local)/"Programs"/"Ollama"/"ollama.exe")
+        for key in ("ProgramFiles","ProgramFiles(x86)"):
+            directory=os.environ.get(key)
+            if directory:
+                candidates.append(Path(directory)/"Ollama"/"ollama.exe")
+        for candidate in candidates:
             if candidate.is_file():
                 return str(candidate)
     return None
@@ -86,11 +94,23 @@ def restore_process(token):
 class LocalRuntime:
     def __init__(self):
         self.owned=None
+        self.status="unchecked"
+        self.detail="Not checked yet."
+
+    def _report(self,status,detail):
+        self.status=status
+        self.detail=detail
+        return status
+
+    def _inventory_result(self,models):
+        if DEFAULT_MODEL in models:
+            return self._report("ready","Local service reachable; required model installed. Inference not yet tested.")
+        return self._report("missing_model","Local service reachable; required Qwen model missing.")
 
     def prepare(self,progress):
         try:
             models=local_models()
-            return "ready" if DEFAULT_MODEL in models else "missing_model"
+            return self._inventory_result(models)
         except (OSError,ValueError,KeyError,TypeError):
             pass
         if self.owned is not None and self.owned.poll() is None:
@@ -98,7 +118,7 @@ class LocalRuntime:
         self.owned=None
         executable=locate_ollama()
         if not executable:
-            return "unavailable"
+            return self._report("unavailable","Ollama executable not found. Check its installation.")
         progress("Starting local AI engine...")
         try:
             env=dict(os.environ,OLLAMA_HOST="127.0.0.1:11434")
@@ -114,15 +134,20 @@ class LocalRuntime:
                 env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
                 creationflags=flags)
         except OSError:
-            return "unavailable"
+            # A login-started service might have become available meanwhile.
+            try:
+                return self._inventory_result(local_models())
+            except (OSError,ValueError,KeyError,TypeError):
+                return self._report("unavailable","Could not start the installed Ollama executable.")
         return self.wait_ready(progress)
 
     def wait_ready(self,progress):
+        progress("Checking local AI engine readiness...")
         deadline=time.monotonic()+30
         while time.monotonic()<deadline:
             try:
                 models=local_models()
-                return "ready" if DEFAULT_MODEL in models else "missing_model"
+                return self._inventory_result(models)
             except (OSError,ValueError,KeyError,TypeError):
                 # Windows login may start its own Ollama concurrently. A child
                 # exiting on a port conflict does not prove the service is down.
@@ -131,7 +156,7 @@ class LocalRuntime:
         # kill an external server or discard a live handle on a slow boot.
         if self.owned is not None and self.owned.poll() is not None:
             self.owned=None
-        return "unavailable"
+        return self._report("unavailable","Local service did not respond within the startup window. Retry is available.")
 
     def close(self):
         if self.owned is not None and self.owned.poll() is None:
