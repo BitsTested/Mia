@@ -518,6 +518,25 @@ class CognitiveMind(Mind):
                     replies.append(self.say("I do not have a verified city or live GPS location. You can set one with /location City, Region.",
                                             "No tengo una ciudad confirmada ni GPS en vivo. Puedes indicar una con /location Ciudad, Región."))
             return self._record("host_awareness","verified_rule","Read local device data and separately labeled operator location."," ".join(replies))
+        # Canonical system name is available even without an installed avatar.
+        acronym_en={"what does mia stand for","what does your name stand for","what does your acronym mean",
+                    "what is your full name","what's your full name","what is your name","what's your name",
+                    "what does mia mean","what is the meaning of mia","what is your designation"}
+        acronym_es={"que significa mia","que significa tu nombre","que significan tus siglas",
+                    "cual es tu nombre completo","cual es tu nombre","como te llamas"}
+        compound_en={"what does mia stand for and who created you","what is your full name and who created you",
+                     "what does mia stand for, and who created you"}
+        compound_es={"que significa mia y quien te creo","cual es tu nombre completo y quien te creo"}
+        if n in acronym_en | acronym_es | compound_en | compound_es:
+            self.awaiting_memory=False
+            self._language("es" if n in acronym_es | compound_es else "en")
+            reply=self.say("I'm MIA — Metacognitive Intelligent Architecture.",
+                           "Soy MIA — Metacognitive Intelligent Architecture.")
+            if n in compound_en | compound_es:
+                origin=self._origin_recall("quien te creo" if self.language=="es" else "who created you")
+                if origin:
+                    reply+=" "+origin
+            return self._record("canonical_name","verified_rule","Read fixed system identity.",reply)
         # Canonical fictional identity does not age with the operating system clock.
         identity_questions={
             "how old are you","what is your age","what's your age","are you 35",
@@ -640,11 +659,16 @@ class CognitiveMind(Mind):
         if explicit and not natural.endswith("?"):
             return self._save_explicit_memory(explicit[2])
         trailing = re.fullmatch(
-            r"(.+?)[,.;]\s*(?:please remember (?:that|this)|remember (?:that|this) for next time|"
-            r"save (?:that|this) for future chats|recu[eé]rdalo para la pr[oó]xima|gu[aá]rdalo en tu memoria)[.!]?",
+            r"(.+?)(?:[,.;]\s*|\s+)(?:please remember (?:that|this)|remember (?:that|this) for next time|"
+            r"save (?:that|this) for future chats|(?:please )?commit (?:this|that|it) to (?:your )?memory|"
+            r"recu[eé]rdalo para la pr[oó]xima|gu[aá]rdalo en tu memoria|guarda (?:esto|eso) en (?:tu )?memoria)[.!]?",
             natural, re.I)
         if trailing and not trailing[1].lstrip().startswith(("/", '"', '“')) and "?" not in trailing[1]:
-            return self._save_explicit_memory(trailing[1])
+            statement=trailing[1].strip().rstrip(" ,.;")
+            # Reject quoted, hypothetical or negated save requests, even if ASR omits punctuation.
+            if not re.search(r"\b(?:don't|dont|do not|never|not to|if i say|if you say|no (?:guardes|quiero)|nunca)\s*$",statement,re.I):
+                self._language(conversational_language(natural,self.language))
+                return self._save_explicit_memory(statement)
         if n in ("what did i ask you to remember", "what was the last thing i asked you to remember",
                  "what did you last save", "que te pedi recordar", "que fue lo ultimo que guardaste"):
             row = self.db.execute("SELECT text FROM memories ORDER BY id DESC LIMIT 1").fetchone()
