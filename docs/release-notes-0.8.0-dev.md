@@ -10,6 +10,19 @@ Development hardware candidate. The 0.8.0 stable decision requires current regre
 - The updater verifies installed versions, validates candidate archives against the approved Git tree, retains a verified source rollback and reopens the desktop after restore. The Project Mia shortcut targets the windowed Python executable. Older updater versions retain their original verification behavior until the new app is installed.
 - The private shower keeps both views in the bathroom during covered dressing. A failed frame clears the operation and retains the previous outfit. Existing artwork and exercise eligibility remain in use.
 
+## Handheld performance and input improvements
+
+- Automatic speech displays the finished reply when audio is ready and plays it without a separate replay request. Replay reuses the last successful in-memory neural waveform, including a Claude fallback, and does not save private audio to disk.
+- Keep one installed neural synthesis engine loaded between turns. Retain asset verification, offline synthesis, Windows voice fallback, and existing mouth-cue behavior. Close the process when changing profiles or voice engines and when quitting.
+- Qwen retains its 4B model and bounded memory context; ordinary conversational requests use a 256-token generation ceiling and detailed requests retain 512 tokens. The Performance timings command reports generation latency and engine reuse. No device-specific speedup is promised before measurement on the Ally.
+- Natural English/Spanish clock requests use the local OS clock. Explicit and contextual memory requests use the persistent profile store. Regional English and Spanish slang, transcription review and correction remain supported.
+- Floating bilingual touch keyboard supports swipe and XInput controller navigation, preserves avatar size on normal opening, and adapts to display changes. Automatic external-keyboard detection is default, with Always pop up and Off (manual only) overrides saved per profile.
+- Candidate distribution: use the immutable GitHub source ZIP for the exact tested commit. This development archive is not a published stable update; the automatic updater only accepts an approved stable release. Existing Python, Ollama, speech and voice installations are preserved. Do not package private databases, transcripts, user recordings, third-party voice binaries or credentials.
+
+## Additional performance acceptance on the Ally
+
+Use the same fixed short English and Spanish questions for a cold response and at least three consecutive warm turns. Enable Auto speak and compare time from Send to first audible word, model load/prompt/decode timings, neural synthesis and playback. Replay once and verify cache hit and audible output. Test both Dora languages, Claude Spanish, and Windows voice. Record the power mode, available RAM, model and voice settings. Do not treat CI timings as measurements of the handheld. Check detail-request truncation, profile isolation, manual keyboard override, physical Xbox controls, Bluetooth/USB keyboard hotplug, docking and undocking with unsent text. A failed or pending gate remains a blocker to stable publication.
+
 Read the [memory architecture and migration procedure](memory-architecture.md) before the first run on private data.
 
 ## Hardware acceptance on the base Ally
