@@ -30,6 +30,29 @@ class Speech:
     def transcribe(self,audio,language):
         return Transcript("Hola MIA","es",0.5,("MIA",))
 
+class TouchInputTests(unittest.TestCase):
+    def test_bilingual_gesture_candidates(self):
+        from mia_touch_keyboard import swipe_candidates
+        self.assertEqual(swipe_candidates("helo")[0], "hello")
+        self.assertEqual(swipe_candidates("pana")[0], "pana")
+        self.assertIn("chévere", swipe_candidates("chevere"))
+        self.assertIn("jawn", swipe_candidates("jawn"))
+        self.assertEqual(swipe_candidates(""), [])
+        self.assertEqual(swipe_candidates("zzz"), [])
+        self.assertEqual(swipe_candidates("helo", limit=1), ["hello"])
+
+    def test_controller_navigation_edges_and_stick_deadzone(self):
+        from mia_touch_keyboard import controller_actions
+        mask, actions = controller_actions(0x1008, 0)
+        self.assertEqual(actions, ["right", "select"])
+        self.assertEqual(controller_actions(0x1008, mask)[1], [])
+        self.assertEqual(controller_actions(0, 0, lx=-20000)[1], ["left"])
+        self.assertEqual(controller_actions(0, 0, ly=20000)[1], ["up"])
+        self.assertEqual(controller_actions(0, 0, lx=2000)[1], [])
+        self.assertEqual(controller_actions(0x2000, 0)[1], ["backspace"])
+        self.assertEqual(controller_actions(0x4000, 0)[1], ["space"])
+        self.assertEqual(controller_actions(0x8000, 0)[1], ["hide"])
+
 class DesktopSessionTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory()
