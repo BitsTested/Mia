@@ -60,6 +60,57 @@ class CognitionTests(unittest.TestCase):
         self.assertEqual(self.mind.state()["active_goals"], 0)
         self.assertEqual(self.mind.state()["memory_count"], 0)
 
+    def test_polite_hard_memory_request_persists_across_restart(self):
+        self.assertIn("What would you like", self.mind.respond("Can you hard memorize this?"))
+        self.assertEqual(self.mind.state()["memory_count"], 0)
+        self.assertIn("Saved", self.mind.respond("My favorite vehicle is a blue truck."))
+        self.restart()
+        self.assertIn("blue truck", self.mind.respond("What did I ask you to remember?"))
+        self.assertIn("blue truck", self.mind.respond("Do you remember what I told you about my vehicle?"))
+        self.assertEqual(self.mind.state()["memory_count"], 1)
+
+    def test_implied_future_memory_requires_clear_consent(self):
+        self.mind.respond("My favorite color is green.")
+        self.assertEqual(self.mind.state()["memory_count"], 0)
+        self.assertIn("Saved", self.mind.respond("Keep that in mind for next time."))
+        self.restart()
+        self.assertIn("green", self.mind.respond("What is my favorite color?"))
+
+    def test_spanish_polite_memory_request_and_recall(self):
+        self.assertIn("memoria", self.mind.respond("¿Puedes memorizar esto?"))
+        self.assertIn("Guardado", self.mind.respond("Mi color favorito es azul."))
+        self.restart()
+        self.assertIn("azul", self.mind.respond("¿Qué fue lo último que guardaste?"))
+
+    def test_pending_memory_does_not_store_clock_or_unrelated_question(self):
+        self.mind.respond("Can you hard memorize this?")
+        self.mind.respond("What time is it?")
+        self.assertEqual(self.mind.state()["memory_count"], 0)
+        self.assertFalse(self.mind.awaiting_memory)
+        self.mind.respond("Can you hard memorize this?")
+        self.mind.respond("What is your name")
+        self.assertEqual(self.mind.state()["memory_count"], 0)
+        self.mind.respond("Can you hard memorize this?")
+        self.mind.respond("Never mind")
+        self.assertEqual(self.mind.state()["memory_count"], 0)
+
+    def test_clock_queries_read_fresh_clock_without_language_model(self):
+        from datetime import datetime, timedelta, timezone
+        from unittest.mock import patch
+        local = timezone(timedelta(hours=-5), "EST")
+        with patch("mia_cognition.datetime") as clock:
+            clock.now.return_value = datetime(2026, 12, 3, 9, 34, tzinfo=local)
+            for question in ("What time is it?", "MIA, check your internal clock",
+                             "Can you check the date and time?"):
+                self.assertIn("9:34 AM", self.mind.respond(question))
+            self.assertIn("2026-12-03", self.mind.respond("What's today's date?"))
+            self.assertIn("2026-12-03", self.mind.respond("¿Qué día es hoy?"))
+            self.assertIn("9:34 AM", self.mind.respond("¿Qué hora es?"))
+            clock.now.return_value = datetime(2026, 12, 4, 10, 1, tzinfo=local)
+            self.assertIn("2026-12-04", self.mind.respond("Check the date and time"))
+            self.assertIn("10:01 AM", self.mind.respond("What time is it?"))
+        self.assertEqual(self.mind.state()["memory_count"], 0)
+
     def test_spanish_explicit_memory(self):
         self.assertIn("Guardado", self.mind.respond("MIA, memoriza esto: Mi color favorito es azul."))
         self.restart()
