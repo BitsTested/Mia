@@ -1,4 +1,4 @@
-"""Assemble the earlier MIA rig renders using the recovered illustrated portrait crops."""
+"""Assemble the standing MIA portraits and the earlier grooming study."""
 import argparse
 from pathlib import Path
 
@@ -8,11 +8,11 @@ from PIL import Image, ImageDraw
 from build_master_reference import ROOT
 
 VIEWS = {
-    "front": 1,
+    "front": 0,
     "three-quarter-front": 0,
-    "side": 2,
-    "three-quarter-rear": 3,
-    "rear": 3,
+    "side": 16,
+    "three-quarter-rear": 14,
+    "rear": 14,
 }
 POSES = (*VIEWS, *(f"reach_{n}" for n in range(4)), *(f"wash_{n}" for n in range(8)))
 # Portrait and neckline contours in the earlier 224 x 288 portrait coordinates.
@@ -26,6 +26,40 @@ MASKS = (
 ANCHOR = (115, 111, 114, 112, 90)
 WIDTH, HEIGHT = 448, 576
 Y, X = np.mgrid[:HEIGHT, :WIDTH]
+
+# Measured on the 990 x 660 preview of the source head sheet. The first
+# placement anchor follows the skull. The vertical span ends at the chin.
+# Destination anchors align each cutout with its posed Blender neck.
+STANDING_HEADS = {
+    "front": ((184, 10, 225), (223, 33, 97), 224, 98),
+    "three-quarter-front": ((498, 11, 224), (226, 33, 98), 229, 98),
+    "side": ((840, 11, 225), (234, 33, 98), 234, 101),
+    "three-quarter-rear": ((171, 333, 540), (226, 33, 98), 231, 99),
+    "rear": ((494, 336, 542), (224, 33, 98), 224, 98),
+}
+
+
+def standing_portraits():
+    source = Image.open(ROOT / "source/mia-head-turnaround.png").convert("RGBA")
+    if source.size != (1536, 1024):
+        raise ValueError("Expected the 1536 x 1024 MIA head sheet")
+    ratio = source.width / 990
+    portraits = {}
+    for index, view in enumerate(VIEWS):
+        (sx, top, chin), (dx, crown, jaw), _, _ = STANDING_HEADS[view]
+        row, col = divmod(index, 3)
+        left, upper = 512 * col, 512 * row
+        tile = source.crop((left, upper, left + 512, upper + 512))
+        tile.putalpha(tile.getchannel("A").point(lambda a: min(255, max(0, (a - 9) * 255 // 233))))
+        scale = (jaw - crown) / ((chin - top) * ratio)
+        extent = round(512 * scale)
+        layer = Image.new("RGBA", (WIDTH, HEIGHT))
+        layer.alpha_composite(
+            tile.resize((extent, extent), Image.Resampling.LANCZOS),
+            (round(dx - (sx * ratio - left) * scale), round(crown - (top * ratio - upper) * scale)),
+        )
+        portraits[view] = layer
+    return portraits
 
 
 def portrait_layers():
@@ -61,20 +95,46 @@ def portrait_layers():
     return portraits
 
 
-def combine(render, portrait, index, bounce):
+def body_pixels(render, bounce):
     frame = Image.open(render).convert("RGBA")
     if frame.size != (WIDTH,HEIGHT):
         raise ValueError(f"Incorrect source render size for {render}")
     data = np.array(frame)
-    alpha = data[:, :, 3]
-    skull = (abs(X-224)<38) & (Y>44) & (Y<84) & (alpha>128)
-    center = round(X[skull].mean()) if skull.any() else 224
-    alpha[(abs(X-center)<=32) & (Y<106)] = 0
     colors = data[:, :, :3].astype(float)
     colors = colors * np.array((.98,.96,.92)) + np.array((4,3,1))
     luma = colors @ np.array((.2126,.7152,.0722))
     colors += (bounce * np.clip((180-luma)/85,0,1))[:, :, None] * np.array((1.2,1,.78))
     data[:, :, :3] = np.clip(np.rint(colors/4)*4,0,255).astype(np.uint8)
+    return data
+
+
+def combine_standing(render, portrait, view, bounce):
+    data = body_pixels(render, bounce)
+    _, _, neck_center, cut = STANDING_HEADS[view]
+    head = np.array(portrait)
+    tint = head[:, :, :3].astype(float)
+    red, green, blue = tint.transpose(2, 0, 1)
+    skin = np.clip((red - 99) / 64, 0, 1) * np.clip((red - blue - 27) / 26, 0, 1)
+    neck = (abs(X - neck_center) <= 5) & (Y >= cut + 5) & (Y <= cut + 15)
+    head_sample = neck & (head[:, :, 3] > 126) & (skin > .38)
+    body_sample = neck & (data[:, :, 3] > 224)
+    if head_sample.any() and body_sample.any():
+        delta = np.median(data[body_sample, :3], axis=0) - np.median(tint[head_sample], axis=0)
+        depth = .52 + .48 * np.clip((Y - 82) / 31, 0, 1)
+        tint += (depth * skin)[:, :, None] * np.clip(delta, -42, 42)
+        head[:, :, :3] = np.clip(tint, 0, 255).astype(np.uint8)
+    data[:, :, 3] = (data[:, :, 3] * np.clip((Y - cut) / 8, 0, 1)).astype(np.uint8)
+    result = Image.fromarray(data)
+    result.alpha_composite(Image.fromarray(head))
+    return result
+
+
+def combine_grooming(render, portrait, index, bounce):
+    data = body_pixels(render, bounce)
+    alpha = data[:, :, 3]
+    skull = (abs(X-224)<38) & (Y>44) & (Y<84) & (alpha>128)
+    center = round(X[skull].mean()) if skull.any() else 224
+    alpha[(abs(X-center)<=32) & (Y<106)] = 0
     result = Image.fromarray(data)
     result.alpha_composite(portrait, (center-2*ANCHOR[index], -6))
     return result
@@ -91,17 +151,18 @@ def main():
     grooming = Image.new("RGB", (4 * 224, 3 * 312), "#2b2536")
     guide = ImageDraw.Draw(standing)
     guide.text((18,16),"MIA   /   UNCLOTHED FIGURE STUDY   /   REVIEW", fill="white")
-    portraits = portrait_layers()
+    standing_heads = standing_portraits()
+    grooming_heads = portrait_layers()
     for n, name in enumerate(POSES):
         if name in VIEWS:
-            index = VIEWS[name]
-            frame = combine(args.standing/(name+".png"), portraits[index], index, (0,0,16,14)[index])
+            frame = combine_standing(args.standing/(name+".png"), standing_heads[name], name, VIEWS[name])
             piece = frame.crop((67,0,382,HEIGHT))
             standing.paste(piece,(n*315,35),piece)
             guide.text((n*315+20,HEIGHT+38),name.replace("-"," "),fill="white")
         else:
             index = 0 if name.startswith("reach") else 4
-            frame = combine(args.gestures/(name+".png"), portraits[index],index,14 if index==4 else 0)
+            frame = combine_grooming(args.gestures/(name+".png"), grooming_heads[index],
+                                     index, 14 if index == 4 else 0)
             tile = frame.resize((224,288),Image.Resampling.LANCZOS)
             row,col = divmod(n-len(VIEWS),4)
             grooming.paste(tile,(224*col,312*row),tile)

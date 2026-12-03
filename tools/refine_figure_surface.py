@@ -12,6 +12,7 @@ SHAPE = "MIA surface contours"
 TINT = "MIA areola pigment"
 PROJECTION = "MIA labial projection"
 TEXTURE = "MIA labial relief and tint"
+CONTOUR_TONE = "MIA body contour tone"
 PELVIC_X = 0.038
 PELVIC_Y = (-0.093, -0.018)
 
@@ -21,17 +22,21 @@ def smoothstep(value, start, end):
     return amount * amount * (3 - 2 * amount)
 
 
+def areola_profile(coords, center, side):
+    dx = (coords[:, 0] - center[0]) / (.031 if side == 0 else .029)
+    dz = (coords[:, 2] - center[2]) / (.026 if side == 0 else .025)
+    angle = np.arctan2(dz, dx)
+    radius = np.hypot(dx, dz) / (1 + .045 * np.cos(3 * angle + side)
+                               + .026 * np.sin(5 * angle - side))
+    surface = 1 - smoothstep(np.abs(coords[:, 1] - center[1]), .012, .044)
+    return radius, surface
+
+
 def breast_detail(coords, baseline, anchors):
     colors = baseline.copy()
     relief = np.zeros(len(coords))
     for side, center in enumerate(anchors):
-        dx = (coords[:, 0] - center[0]) / (.031 if side == 0 else .029)
-        dz = (coords[:, 2] - center[2]) / (.026 if side == 0 else .025)
-        angle = np.arctan2(dz, dx)
-        radius = np.hypot(dx, dz) / (1 + .045 * np.cos(3 * angle + side)
-                                   + .026 * np.sin(5 * angle - side))
-        depth = np.abs(coords[:, 1] - center[1])
-        surface = 1 - smoothstep(depth, .012, .044)
+        radius, surface = areola_profile(coords, center, side)
         edge = (1 - smoothstep(radius, .78, 1.16)) * surface
         core = (1 - smoothstep(radius, .16, .41)) * surface
         # Replace the inherited broad blush locally with a graded pigment edge.
@@ -45,6 +50,76 @@ def breast_detail(coords, baseline, anchors):
         rgb += (core_pigment - rgb) * (.6 * core[:, None])
         relief -= .0009 * core
     return colors, relief
+
+
+def body_contour_gain(coords, normals):
+    x, _, z = coords.T
+    x = np.abs(x)
+    front = smoothstep(-normals[:, 1], .18, .76)
+    back = smoothstep(normals[:, 1], .22, .76)
+
+    def patch(horizontal, vertical, width, length):
+        radius = np.hypot((x - horizontal) / width, (z - vertical) / length)
+        return 1 - smoothstep(radius, .1, 1)
+
+    # Broad tonal patches follow the existing sculpt in rest space.
+    midline = patch(0, 1.073, .024, .107)
+    abdominal_wall = patch(.047, 1.062, .046, .103)
+    shoulder = patch(.178, 1.360, .044, .089)
+    thigh = patch(.115, .658, .049, .137)
+    outer_thigh = patch(.157, .678, .037, .121)
+    upper_back = patch(.088, 1.249, .087, .107)
+    back_midline = patch(0, 1.154, .026, .138)
+    return (1 + front * (.028 * abdominal_wall - .039 * midline + .028 * shoulder
+                         + .033 * thigh - .022 * outer_thigh)
+            + back * (.027 * upper_back - .027 * back_midline))
+
+
+def finish_contours(body):
+    mesh = body.data
+    if CONTOUR_TONE in mesh.color_attributes:
+        raise ValueError("This study already has the contour finish")
+    tree = body.active_material.node_tree
+    labial_tint = tree.nodes.get("Principled BSDF").inputs["Base Color"].links[0].from_node
+    if labial_tint.label != "Labial pigment blend":
+        raise ValueError("Expected the editable MIA labial material")
+    skin_input = labial_tint.inputs[1]
+    skin_output = skin_input.links[0].from_socket
+    vertex_count = len(mesh.vertices)
+    coords = np.empty(vertex_count * 3, dtype=np.float32)
+    normals = np.empty_like(coords)
+    mesh.vertices.foreach_get("co", coords)
+    mesh.vertices.foreach_get("normal", normals)
+    coords = coords.reshape((-1, 3))
+    normals = normals.reshape((-1, 3))
+
+    pigment = mesh.color_attributes[TINT]
+    colors = np.empty(vertex_count * 4, dtype=np.float32)
+    pigment.data.foreach_get("color", colors)
+    colors = colors.reshape((-1, 4))
+    for side, center in enumerate(coords[[1779, 8451]]):
+        radius, surface = areola_profile(coords, center, side)
+        core = (1 - smoothstep(radius, .16, .39)) * surface
+        colors[:, :3] -= core[:, None] * np.array((.0138, .0072, .0036))
+    pigment.data.foreach_set("color", colors.ravel())
+
+    gain = body_contour_gain(coords, normals).astype(np.float32)
+    tone = mesh.color_attributes.new(name=CONTOUR_TONE, type="FLOAT_COLOR", domain="POINT")
+    values = np.ones((vertex_count, 4), dtype=np.float32)
+    values[:, :3] = gain[:, None]
+    tone.data.foreach_set("color", values.ravel())
+    contour = tree.nodes.new("ShaderNodeVertexColor")
+    contour.layer_name = CONTOUR_TONE
+    contour.label = "Body contour tone"
+    contour.location = (-470, 580)
+    mix = tree.nodes.new("ShaderNodeMixRGB")
+    mix.blend_type = "MULTIPLY"
+    mix.label = "Body contour definition"
+    mix.inputs[0].default_value = 1
+    mix.location = (-235, 320)
+    tree.links.new(skin_output, mix.inputs[1])
+    tree.links.new(contour.outputs["Color"], mix.inputs[2])
+    tree.links.new(mix.outputs["Color"], skin_input)
 
 
 def labial_profile(x, y):
@@ -182,7 +257,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
-    refine(bpy.data.objects["MIA body"])
+    body = bpy.data.objects["MIA body"]
+    if body.data.shape_keys is None or SHAPE not in body.data.shape_keys.key_blocks:
+        refine(body)
+    finish_contours(body)
     bpy.ops.wm.save_as_mainfile(filepath=str(args.output.resolve()))
 
 
