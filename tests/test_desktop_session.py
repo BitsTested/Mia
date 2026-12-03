@@ -21,7 +21,7 @@ class Speech:
         if download:
             raise AssertionError("No download allowed")
         self.model=object()
-    def record(self,seconds,progress=None):
+    def record(self,seconds,progress=None,stop=None):
         if progress:
             for remaining in range(seconds,0,-1):
                 progress(f'Listening — speak now · {remaining}s')
@@ -120,7 +120,7 @@ class DesktopSessionTests(unittest.TestCase):
         self.assertEqual(reply["language"],"es")
         self.assertTrue(reply["speak"])
         self.assertIn("MIA is thinking...",self.progress)
-        self.assertEqual([p for p in self.progress if p.startswith("Listening")], [f"Listening — speak now · {i}s" for i in range(8,0,-1)])
+        self.assertEqual([p for p in self.progress if p.startswith("Listening")], [f"Listening — speak now · {i}s" for i in range(20,0,-1)])
 
     def test_bilingual_natural_memory_edits_and_recall_after_restart(self):
         def respond(text):

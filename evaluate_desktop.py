@@ -31,10 +31,14 @@ class Speech:
     def load(self,download=False):
         assert not download
         self.model=object()
-    def record(self,seconds,progress=None):
+    def record(self,seconds,progress=None,stop=None):
+        assert seconds==20 and stop is not None
         if progress:
-            for remaining in range(seconds,0,-1):
-                progress(f'Listening — speak now · {remaining}s')
+            progress("Get ready — recording starts after the tone.")
+            progress("Listening — speak now · 20s")
+        assert stop.wait(8), "Done did not reach the recording worker"
+        if progress:
+            progress("Recording complete.")
         return None
     def transcribe(self,audio,language):
         return Transcript("Hola","es",0.99)
@@ -53,7 +57,7 @@ def check_layout(root,app):
     root.update()
     assert app.composer.winfo_ismapped(), "Composer disappeared"
     assert app.footer.winfo_ismapped(), "Footer disappeared"
-    for widget in (app.entry,app.mic_button,app.send_button,app.replay_button):
+    for widget in (app.entry,app.keyboard_button,app.mic_button,app.send_button,app.replay_button):
         assert widget.winfo_ismapped(), "Composer control disappeared"
         assert widget.winfo_rooty()+widget.winfo_height() <= app.composer.winfo_rooty()+app.composer.winfo_height(), "Composer control clipped vertically"
         assert widget.winfo_rootx()+widget.winfo_width() <= app.composer.winfo_rootx()+app.composer.winfo_width(), "Composer control clipped horizontally"
@@ -182,8 +186,20 @@ def main():
             wait(root,lambda:not app.busy)
             app.avatar.cycle.choose = original_choice
             app.listen()
+            wait(root,lambda:app.recording and app.mic_button.cget("text")=="Done")
+            assert app.busy
+            app.mic_button.invoke()
             wait(root,lambda:app.pending and not app.busy)
             assert app.entry.get()=="Hola"
+            assert app.mic_button.cget("text")=="Mic"
+            app.keyboard_button.invoke()
+            assert app.keyboard.window is not None
+            app.entry.icursor("end")
+            app.keyboard.put("ñ")
+            assert app.entry.get()=="Holañ"
+            app.keyboard.backspace()
+            assert app.entry.get()=="Hola"
+            app.keyboard.hide()
             check_layout(root,app)
             capture(root,"04-voice-review")
             assert app.spoken.get(), "Owner auto speak should default on"

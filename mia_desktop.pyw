@@ -16,6 +16,7 @@ from mia_character import OUTFITS
 from mia_sprite import WalkingSprite, SpeakingPortrait
 from mia_neural_voice import ready as voice_ready
 from mia_maintenance import create_shortcuts
+from mia_touch_keyboard import TouchKeyboard
 
 BG="#101010"
 PANEL="#2c2c2c"
@@ -28,6 +29,7 @@ class Worker:
         self.runtime=LocalRuntime() if factory is DesktopSession and runtime is None else runtime
         self.jobs=queue.Queue()
         self.events=queue.Queue()
+        self.record_stop=threading.Event()
         self.thread=threading.Thread(target=self.loop,args=(factory,),daemon=False)
         self.thread.start()
 
@@ -47,7 +49,7 @@ class Worker:
                 try:
                     progress=lambda text:self.events.put(("status",text))
                     if job=="listen":
-                        self.events.put(("review",session.listen(progress)))
+                        self.events.put(("review",session.listen(progress,self.record_stop)))
                     elif job in ("respond","confirm","replay","audition"):
                         if job=="audition":
                             language, = args
@@ -107,6 +109,7 @@ class App:
         self.busy=True
         self.closing=False
         self.pending=False
+        self.recording=False
         self.devices={}
         self.saved_mic=None
         self.selected_voice="Dora"
@@ -227,10 +230,14 @@ class App:
         entryrow.pack(fill="x")
         self.entry=tk.Entry(entryrow,textvariable=self.entry_value,font=("Segoe UI",14),bg=PANEL,fg=TEXT,
                             insertbackground=TEXT,relief="flat",highlightthickness=0,disabledbackground=PANEL,disabledforeground=MUTED)
-        self.entry.pack(fill="x",ipady=5)
+        self.entry.pack(side="left",fill="x",expand=True,ipady=5)
+        self.keyboard=TouchKeyboard(root,self.entry,lambda:not self.busy and self.profile_selected and not self.closing,self.send)
+        self.keyboard_button=ttk.Button(entryrow,text="Keyboard",command=self.keyboard.toggle)
+        self.keyboard_button.pack(side="right",padx=(4,0))
         self.entry.bind("<Return>",lambda _:self.send())
         self.placeholder=tk.Label(entryrow,text="Ask MIA",bg=PANEL,fg=MUTED,font=("Segoe UI",14),cursor="xterm")
-        self.placeholder.bind("<Button-1>",lambda _:self.entry.focus_set())
+        self.placeholder.bind("<Button-1>",self.touch_entry)
+        self.entry.bind("<Button-1>",self.touch_entry,add="+")
         self.entry_value.trace_add("write",lambda *_:self.update_placeholder())
         self.entry.bind("<FocusIn>",lambda _:self.update_placeholder())
         self.entry.bind("<FocusOut>",lambda _:self.update_placeholder())
@@ -241,7 +248,7 @@ class App:
         self.replay_button.pack(side="left",padx=(4,0))
         self.send_button=ttk.Button(actions,text="Send ↑",style="Send.TButton",command=self.send)
         self.send_button.pack(side="right")
-        self.mic_button=ttk.Button(actions,text="Mic",command=self.listen)
+        self.mic_button=ttk.Button(actions,text="Mic",command=self.mic_action)
         self.mic_button.pack(side="right",padx=(0,6))
         self.cancel_button=ttk.Button(actions,text="Discard",command=self.discard)
         self.cancel_button.pack(side="right",padx=(0,6))
@@ -388,6 +395,12 @@ class App:
         self.composer.itemconfigure(self.composer_window,width=w-28,height=0)
         self.fit_composer()
 
+    def touch_entry(self,event=None):
+        if not self.busy and self.profile_selected and not self.closing:
+            self.entry.focus_set()
+            if sys.platform=="win32":
+                self.keyboard.show()
+
     def update_placeholder(self):
         if not self.entry_value.get() and self.root.focus_get()!=self.entry:
             self.placeholder.place(x=2,rely=.5,anchor="w")
@@ -464,6 +477,12 @@ class App:
         self.replay_button.configure(state="normal" if not locked and not self.pending and self.replay_reply else "disabled")
         self.send_button.configure(state="disabled" if locked else "normal")
         self.entry.configure(state="disabled" if locked else "normal")
+        self.keyboard_button.configure(state="disabled" if locked else "normal")
+        if locked:
+            self.keyboard.hide()
+        if not busy:
+            self.recording=False
+            self.mic_button.configure(text="Mic")
         self.cancel_button.configure(state="normal" if self.pending and not busy else "disabled")
         if self.pending:
             self.cancel_button.pack(side="right",before=self.mic_button,padx=(0,6))
@@ -519,8 +538,18 @@ class App:
             self.status.set("Preparing voice test...")
             self.submit("audition",language)
 
+    def mic_action(self):
+        if self.recording and self.busy and self.current_job=="listen":
+            self.recording=False
+            self.worker.record_stop.set()
+            self.mic_button.configure(text="Mic",state="disabled")
+            self.status.set("Finishing recording...")
+        else:
+            self.listen()
+
     def listen(self):
-        if not self.busy and not self.pending and self.profile_selected:
+        if not self.busy and not self.pending and self.profile_selected and not self.closing:
+            self.worker.record_stop.clear()
             self.status.set("Preparing microphone...")
             self.submit("listen")
 
@@ -622,6 +651,13 @@ class App:
                     self.set_busy(False)
                 elif kind=="status":
                     self.status.set(value)
+                    if self.current_job=="listen" and self.busy:
+                        if value.startswith("Listening") and not self.worker.record_stop.is_set():
+                            self.recording=True
+                            self.mic_button.configure(text="Done",state="normal")
+                        else:
+                            self.recording=False
+                            self.mic_button.configure(text="Mic",state="disabled")
                     if value=="MIA is speaking..." and self.chat_frame.winfo_manager():
                         self.portrait.start()
                 elif kind=="viseme":
@@ -731,6 +767,8 @@ class App:
         if self.busy and not messagebox.askyesno("Close MIA","Finish the current operation and close?"):
             return
         self.closing=True
+        self.worker.record_stop.set()
+        self.keyboard.hide()
         self.pending_wardrobe=None
         self.avatar.cancel_wardrobe()
         self.portrait.stop()

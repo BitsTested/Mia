@@ -117,7 +117,7 @@ class DesktopSession:
     def device_labels(self):
         return {f"{i}: {name}":i for i,name in self.microphones()}
 
-    def listen(self, progress):
+    def listen(self, progress, stop=None):
         self.pending = None
         prefs = self.preferences()
         if prefs["microphone"] is not None:
@@ -130,7 +130,7 @@ class DesktopSession:
         if getattr(self.speech,"model",None) is None:
             progress("Preparing local speech model...")
             self.speech.load(download=False)
-        audio = self.speech.record(8, progress=progress)
+        audio = self.speech.record(20, progress=progress, stop=stop)
         progress("Transcribing locally...")
         transcript = self.speech.transcribe(audio,prefs["language"])
         # If auto-detection misidentifies short speech, retry the same in-memory

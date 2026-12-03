@@ -11,7 +11,7 @@ from mia_voice import Transcript
 class Speech:
     model=True
     device=None
-    def record(self,seconds,progress=None):
+    def record(self,seconds,progress=None,stop=None):
         return "synthetic audio"
     def transcribe(self,audio,language):
         return Transcript("please open ola ma","en",.6,("ola","ma"))

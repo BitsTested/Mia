@@ -104,6 +104,71 @@ def summarize_segments(segments, info):
     return Transcript(" ".join(chunks).strip(), info.language,
                       float(info.language_probability), tuple(uncertain[:20]))
 
+def recording_tone():
+    """Short offline cue on the default Windows audio output; visual cue remains."""
+    if sys.platform != "win32":
+        return False
+    try:
+        import winsound
+        import math
+        import struct
+        import wave
+        from io import BytesIO
+        rate=16000
+        pcm=bytearray()
+        for i in range(int(rate*0.14)):
+            envelope=min(1,i/120,(int(rate*0.14)-i)/120)
+            pcm.extend(struct.pack("<h",int(5500*envelope*math.sin(2*math.pi*880*i/rate))))
+        output=BytesIO()
+        with wave.open(output,"wb") as file:
+            file.setnchannels(1)
+            file.setsampwidth(2)
+            file.setframerate(rate)
+            file.writeframes(pcm)
+        winsound.PlaySound(output.getvalue(),winsound.SND_MEMORY|winsound.SND_NODEFAULT)
+        return True
+    except (OSError,RuntimeError,ImportError):
+        return False
+
+def capture_input(stream, rate, seconds, report, stop=None, cue=recording_tone):
+    """The stream is opened but not started; cue is outside the captured audio."""
+    chunks=[]
+    captured=0
+    last_remaining=None
+    started=False
+    try:
+        if stop is not None and stop.is_set():
+            return chunks
+        report("Get ready — recording starts after the tone.")
+        cue()
+        stream.start()
+        started=True
+        # Read 200 ms at a time, so Done responds promptly without cutting
+        # off a speaker based on an unreliable silence heuristic.
+        while captured<rate*seconds:
+            if stop is not None and stop.is_set():
+                break
+            remaining=(rate*seconds-captured+rate-1)//rate
+            if remaining!=last_remaining:
+                report(f"Listening — speak now · {remaining}s")
+                last_remaining=remaining
+            size=min(max(1,rate//5),rate*seconds-captured)
+            chunk,overflow=stream.read(size)
+            if overflow:
+                raise ValueError("Microphone input overflow; try again.")
+            if len(chunk)!=size:
+                raise ValueError("Incomplete microphone input; try again.")
+            chunks.append(chunk)
+            captured+=size
+    finally:
+        try:
+            if started:
+                stream.stop()
+        finally:
+            stream.close()
+    report("Recording complete.")
+    return chunks
+
 class LocalSpeech:
     def __init__(self):
         self.model = None
@@ -121,7 +186,7 @@ class LocalSpeech:
         return [(i, d["name"]) for i, d in enumerate(sd.query_devices())
                 if d["max_input_channels"] > 0]
 
-    def record(self, seconds=8, progress=None):
+    def record(self, seconds=8, progress=None, stop=None):
         import sounddevice as sd
         import numpy as np
         if not 2 <= seconds <= MAX_SECONDS:
@@ -133,18 +198,11 @@ class LocalSpeech:
             raise ValueError("Unsupported microphone sampling rate.")
         report = progress or (lambda value: print(value, flush=True))
         report("Opening microphone...")
-        chunks = []
-        # Open the actual input stream first. Every countdown step follows the
-        # number of samples acquired, not a guessed UI timer.
-        with sd.InputStream(samplerate=rate, channels=1, dtype="float32", device=self.device) as stream:
-            for remaining in range(seconds,0,-1):
-                report(f"Listening — speak now · {remaining}s")
-                chunk, overflow = stream.read(rate)
-                if overflow:
-                    raise ValueError("Microphone input overflow; try again.")
-                chunks.append(chunk.reshape(-1))
-        audio = np.concatenate(chunks)
-        report("Recording complete.")
+        stream=sd.InputStream(samplerate=rate, channels=1, dtype="float32", device=self.device)
+        chunks=capture_input(stream,rate,seconds,report,stop=stop)
+        if not chunks:
+            raise ValueError("Recording ended before speech was captured. Try again.")
+        audio=np.concatenate([chunk.reshape(-1) for chunk in chunks])
         if not np.isfinite(audio).all() or float(np.sqrt(np.mean(audio ** 2))) < MIN_RMS:
             raise ValueError("No usable speech detected; check microphone volume.")
         # Modest peak-limited gain for quiet speech; never amplify rejected silence.
