@@ -9,7 +9,7 @@ from mia_mind import LocalModel, DEFAULT_MODEL
 from mia_memory import GeneralMemory, general_path, prepare_profile_storage
 from mia_character import shipped_outfits
 from mia_wardrobe import command as wardrobe_command, normalized
-from mia_neural_voice import VOICES, selected_engine, speak_neural, prepare, ready
+from mia_neural_voice import VOICES, selected_engine, speak_neural, prepare, ready, WarmVoiceRenderer
 from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion, repairable_uncertain_words
 
 class DesktopSession:
@@ -27,6 +27,7 @@ class DesktopSession:
         self.voice_timings = {}
         self.voice_notice = None
         self.audio_cache = {}  # One successfully played WAV, RAM only.
+        self.voice_renderer=WarmVoiceRenderer()
         self.switch_profile("owner")
 
     def profiles(self):
@@ -85,6 +86,7 @@ class DesktopSession:
         self.corrections = corrections
         self.active_profile = key
         self.audio_cache.clear()
+        self.voice_renderer.close()
         self.pending = None
         self.voice_timings = {}
         return self.profile_info()
@@ -120,6 +122,7 @@ class DesktopSession:
     def choose_voice(self,voice,install,progress):
         if voice not in VOICES:
             raise ValueError("Unknown speech voice.")
+        self.voice_renderer.close()
         if voice!="Windows" and install and not ready(voice):
             prepare(voice,progress)
         self.mind.db.execute("INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",("voice",json.dumps(voice)))
@@ -208,10 +211,12 @@ class DesktopSession:
         text = text.strip()
         if not text or len(text)>4000:
             raise ValueError("Enter 1–4,000 characters.")
-        self.audio_cache.clear()  # New turn replaces the previous replay.
+        if text != "/timings":
+            self.audio_cache.clear()  # New turn replaces the previous replay.
         self.mind.awareness.observe_input("confirmed_voice" if voice_language else "typed")
         if voice_language:
             self.mind._language(voice_language)
+        started=perf_counter()
         progress("MIA is thinking...")
         question = normalize(text).strip("¿?¡!., ")
         link = re.fullmatch(r'(confirm that profiles|confirmo que los perfiles) ["“](.+?)["”] (?:and|y) ["“](.+?)["”] (?:belong to the same person|pertenecen a la misma persona)[.!]?', text, re.I)
@@ -240,6 +245,8 @@ class DesktopSession:
             reply = self.mind.say(f"You're using the {name} profile.",f"Estás usando el perfil de {name}.")
         else:
             reply = self.mind.respond(text)
+        if text != "/timings":
+            self.voice_timings["reply_generation_ms"]=round((perf_counter()-started)*1000,3)
         return {"text":reply,"speak":self.preferences()["spoken"] and not text.startswith("/"),
                 "language":self.mind.language,
                 "model_status":self.mind.awareness.model_status,"wardrobe":wardrobe}
@@ -254,9 +261,12 @@ class DesktopSession:
         sink=getattr(self,"viseme_sink",None)
         if engine!="Windows":
             notices = []
+            cached=self.audio_cache.get("key")
+            if not reply.get("audition") and engine=="Dora" and cached==(reply["text"],"Claude",language):
+                engine="Claude"  # Reuse the actual fallback waveform on replay.
             if reply.get("audition") and engine != voice:
                 notices.append(f"{voice} uses {engine} for {language.upper()} speech.")
-            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache)
+            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache,renderer=self.voice_renderer)
             if played is None and not notices:
                 notices.append(f"{engine} voice unavailable.")
             if played is None and reply.get("audition"):
@@ -264,11 +274,12 @@ class DesktopSession:
                 return False
             if played is None and engine == "Dora" and language == "es" and ready("Claude"):
                 notices.append("Trying the installed Claude backup.")
-                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache)
+                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache,renderer=self.voice_renderer)
             self.voice_notice = " ".join(notices) or None
             if played is not None:
                 return played
             self.voice_notice=(self.voice_notice or f"{engine} voice unavailable.") + " Trying the installed Windows voice."
+        self.voice_renderer.close()
         # Windows voice exposes no pre-rendered WAV in this path. Signal just
         # before the existing synchronous speaker/viseme bridge starts.
         if on_ready is not None:
@@ -284,4 +295,7 @@ class DesktopSession:
 
     def close(self):
         self.audio_cache.clear()
-        self.mind.close()
+        try:
+            self.voice_renderer.close()
+        finally:
+            self.mind.close()
