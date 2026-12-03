@@ -224,13 +224,14 @@ class DesktopSession:
         if voice_language:
             self.mind._language(voice_language)
         started=perf_counter()
+        calls_before=getattr(self.model,"answer_calls",None)
         progress("MIA is thinking...")
         question = normalize(text).strip("¿?¡!., ")
         link = re.fullmatch(r'(confirm that profiles|confirmo que los perfiles) ["“](.+?)["”] (?:and|y) ["“](.+?)["”] (?:belong to the same person|pertenecen a la misma persona)[.!]?', text, re.I)
         wardrobe=wardrobe_command(text)
         if text == "/timings":
             reply = json.dumps({"voice":self.voice_timings,"context":self.mind.context_stats,
-                                "model":getattr(self.model,"last_metrics",{})}, ensure_ascii=False, indent=2)
+                                "model":getattr(self.model,"last_metrics",{}) if self.voice_timings.get("neural_answer_calls") != 0 else {}}, ensure_ascii=False, indent=2)
         elif link:
             self.mind._language("es" if link[1].casefold().startswith("confirmo") else "en")
             if self.active_profile != "owner":
@@ -254,6 +255,14 @@ class DesktopSession:
             reply = self.mind.respond(text)
         if text != "/timings":
             self.voice_timings["reply_generation_ms"]=round((perf_counter()-started)*1000,3)
+            calls_after=getattr(self.model,"answer_calls",None)
+            self.voice_timings["neural_answer_calls"]=(calls_after-calls_before if type(calls_before) is int and type(calls_after) is int else None)
+            if self.voice_timings["neural_answer_calls"]==0:
+                self.voice_timings["reply_route"]="local_runtime"
+            elif self.voice_timings["neural_answer_calls"] is not None:
+                self.voice_timings["reply_route"]="neural_attempt"
+            else:
+                self.voice_timings["reply_route"]="unmeasured"
         return {"text":reply,"speak":self.preferences()["spoken"] and not text.startswith("/"),
                 "language":self.mind.language,
                 "model_status":self.mind.awareness.model_status,"wardrobe":wardrobe}
