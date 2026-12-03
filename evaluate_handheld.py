@@ -41,15 +41,18 @@ def main():
     p.add_argument("--profile",choices=PROFILES,default="baseline")
     p.add_argument("--target",choices=("ally-z2a","steam-deck","other"),default="other",help="Declared hardware target, not hardware detection")
     p.add_argument("--prompt",choices=("full","compact"),default="compact")
+    p.add_argument("--gpu-layers",type=int,default=None,help="0 for CPU only; positive count requests GPU layer offload; omit for automatic")
     p.add_argument("--model",default=DEFAULT_MODEL,help="Already installed local model; never downloaded")
     p.add_argument("--power-mode",default="not recorded",help="User-observed power mode, e.g. 15W")
     p.add_argument("--output",type=Path,required=True,help="New local JSON report")
     args=p.parse_args()
     if args.output.exists():
         p.error("Choose a new output filename; preserve previous measurements.")
+    if args.gpu_layers is not None and not 0<=args.gpu_layers<=256:
+        p.error("GPU layers must be between 0 and 256.")
     ctx,threads=PROFILES[args.profile]
-    report=evaluate(args.model,context_size=ctx,cpu_threads=threads,compact_prompt=args.prompt=="compact")
-    report.update(profile=args.profile,target=args.target,power_mode=args.power_mode,
+    report=evaluate(args.model,context_size=ctx,cpu_threads=threads,compact_prompt=args.prompt=="compact",gpu_layers=args.gpu_layers)
+    report.update(profile=args.profile,target=args.target,power_mode=args.power_mode,requested_gpu_layers=args.gpu_layers,
                   platform=platform.system(),machine=platform.machine(),logical_cpus=os.cpu_count(),
                   summary=summarize(report),
                   caveat="First turn is not guaranteed cold; use consistent server and power state. "
