@@ -543,7 +543,7 @@ class CognitiveMind(Mind):
                 return result
             return self.say("Preference saved. I'll keep ordinary replies brief and use confirmed corrections. I can't change my own model weights.",
                             "Preferencia guardada. Daré respuestas breves y usaré correcciones confirmadas. No puedo cambiar los pesos de mi modelo.")
-        if n in ("did you save that","did you actually save that","did you save it to memory",
+        if n in ("did you save that","did you actually save that","did you save it to memory","did you save that to memory",
                  "did you really save that to memory","did you memorize that","did you commit that to memory",
                  "lo guardaste","lo guardaste en tu memoria","de verdad lo guardaste"):
             self.awaiting_memory=False
