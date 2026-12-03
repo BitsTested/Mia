@@ -83,9 +83,15 @@ def model_memories(records):
         fact = interpret_fact(text)
         if fact.actor == "speaker":
             text = "The active profile’s speaker identified themself as a creator of MIA."
+        elif fact.relation=="created_by" and fact.actor=="named":
+            text = "Operator-reported creator of MIA: "+fact.value
+        elif fact.relation=="birthday":
+            text = ("Operator's reported birthday: " if fact.subject=="operator" else "MIA's reported fictional birthday: ")+fact.value
+        elif fact.relation=="personal_name" and fact.subject=="operator":
+            text = "Operator's reported name: "+fact.value
         elif possessive_subject(text):
             text = re.sub(r"^\s*(?:my|mi|mis|your|tu|tus|mia['’]s)\s+", "", text, flags=re.I)
-        result.append({**record, "text":text, "subject":subject or "unspecified"})
+        result.append({**record, "text":text, "subject":subject or "unspecified", "source_speaker":"operator"})
     return result
 
 def rank_records(query, rows, primary, secondary=None, limit=5):
