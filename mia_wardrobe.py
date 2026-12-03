@@ -52,22 +52,42 @@ class Stage:
     label: str
 
 
+# Hold the reaching, garment placement and settled poses longer than the
+# intermediate movement. Weights change timing, not the authored frame order.
+GESTURE_WEIGHTS = {
+    "remove_outer": (2, 1, 1, 2, 1, 3),
+    "remove_lower": (2, 1, 2, 1, 1, 3),
+    "put_on_lower": (2, 1, 2, 1, 1, 3),
+    "shirt": (2, 1, 1, 2, 1, 3),
+    "adjust": (2, 1, 1, 1, 2, 3),
+    "dry": (2, 1, 1, 2, 1, 2),
+}
+
+def frame_deadline_ms(stage, index, count):
+    """Absolute end time of a frame, relative to the start of its stage."""
+    if count <= 0 or not 0 <= index < count:
+        raise ValueError("Invalid wardrobe frame.")
+    weights = GESTURE_WEIGHTS.get(stage.clip, ())
+    if len(weights) != count:
+        weights = (1,) * count
+    return round(stage.duration * sum(weights[:index + 1]) / sum(weights))
+
 def plan(current, target, shower=False):
     if current not in OUTFITS or target not in OUTFITS:
         raise ValueError("Invalid wardrobe outfit.")
     if current == target and not shower:
         return (Stage("idle", target, 350, "Already dressed"),)
-    remove = (Stage("remove_outer", current, 780, "Removing outer garment"),
-              Stage("remove_lower", current, 780, "Changing into covered attire"))
-    dress = (Stage("put_on_lower", target, 780, "Putting on fresh clothes"),
-             Stage("shirt", target, 780, "Putting on top layer"),
-             Stage("adjust", target, 780, "Adjusting clothes"))
+    remove = (Stage("remove_outer", current, 1000, "Removing outer garment"),
+              Stage("remove_lower", current, 1050, "Changing into covered attire"))
+    dress = (Stage("put_on_lower", target, 1150, "Putting on fresh clothes"),
+             Stage("shirt", target, 1100, "Putting on top layer"),
+             Stage("adjust", target, 900, "Adjusting clothes"))
     if not shower:
         return remove + dress
     return ((Stage("enter", current, 650, "Entering the bathroom"),) + remove
             + (Stage("shower_controls", current, 680, "Turning on the shower"),
                Stage("private", current, 2350, "Showering in private"),
-               Stage("dry", target, 900, "Drying with a towel")) + dress
+               Stage("dry", target, 1100, "Drying with a towel")) + dress
             + (Stage("exit", target, 650, "Leaving the bathroom"),))
 
 
@@ -85,6 +105,10 @@ class WardrobeCycle:
     def active(self):
         return self.target is not None
 
+    @property
+    def awaiting_commit(self):
+        return self.active and self.index == len(self.stages)
+
     def load(self, outfit):
         self.cancel()
         self.outfit = outfit if outfit in self.available else "gym"
@@ -101,6 +125,8 @@ class WardrobeCycle:
         return self.stages[0]
 
     def advance(self):
+        if not self.active or self.awaiting_commit:
+            return None
         self.index += 1
         return self.stages[self.index] if self.index < len(self.stages) else None
 
