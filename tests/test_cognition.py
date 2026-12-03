@@ -82,6 +82,19 @@ class CognitionTests(unittest.TestCase):
         self.restart()
         self.assertIn("azul", self.mind.respond("¿Qué fue lo último que guardaste?"))
 
+    def test_inline_and_trailing_memory_consent(self):
+        self.assertIn("Saved", self.mind.respond("Could you remember that I own a silver bicycle."))
+        self.assertIn("Saved", self.mind.respond("My workshop is upstairs; remember that for next time."))
+        self.assertIn("Saved", self.mind.respond("Please remember this for next time: My project is named Cedar."))
+        self.mind.respond("Do not remember that my address is unknown.")
+        self.restart()
+        rows = self.mind.respond("/memory")
+        self.assertIn("I own a silver bicycle.", rows)
+        self.assertIn("My workshop is upstairs", rows)
+        self.assertIn("My project is named Cedar.", rows)
+        self.assertNotIn("my address", rows)
+        self.assertEqual(self.mind.state()["memory_count"], 3)
+
     def test_pending_memory_does_not_store_clock_or_unrelated_question(self):
         self.mind.respond("Can you hard memorize this?")
         self.mind.respond("What time is it?")
