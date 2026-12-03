@@ -1,0 +1,81 @@
+name: MIA handheld cognitive tiers
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mia_context.py'
+      - 'mia_mind.py'
+      - 'mia_cognition.py'
+      - 'mia_awareness.py'
+      - 'evaluate_handheld.py'
+      - 'evaluate_model.py'
+      - 'tests/**'
+      - '.github/workflows/handheld.yml'
+permissions:
+  contents: read
+jobs:
+  shared-core:
+    name: ${{ matrix.target }} OS proxy / Python 3.12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: Ally Z2 A
+            os: windows-latest
+          - target: Steam Deck
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Full offline Python regression
+        run: python -m unittest discover -s tests
+      - name: Cognitive runtime self-test
+        run: python mia_cognition.py --self-test
+      - name: Browser cognitive core
+        run: node tests/core.test.js
+      - name: Benchmark interface
+        run: python evaluate_handheld.py --help
+  limited-cpu:
+    name: Four-core CPU proxy — real Qwen / full vs compact
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start pinned local Ollama with a four-CPU quota
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker logs mia-ollama
+          exit 1
+      - name: Pull exact baseline model
+        run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Original full prompt baseline
+        run: python3 evaluate_handheld.py --profile full-4 --prompt full --output full-prompt.json
+      - name: Compact prompt with same context and thread settings
+        if: success() || failure()
+        run: python3 evaluate_handheld.py --profile full-4 --prompt compact --output compact-prompt.json
+      - name: Smaller-context experimental candidate
+        if: success() || failure()
+        run: python3 evaluate_handheld.py --profile compact-4 --prompt compact --output compact-context.json
+      - name: Archive real benchmark reports even on quality failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: handheld-cpu-proxy-reports
+          path: |
+            full-prompt.json
+            compact-prompt.json
+            compact-context.json
+          if-no-files-found: warn
+      - name: Clean up model server
+        if: always()
+        run: docker rm -f mia-ollama || true
