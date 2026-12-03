@@ -66,6 +66,10 @@ def backup_profiles(source=DATABASE, directory=BACKUPS):
                 copy = backup_database(path,directory/"profiles"/path.stem)
                 if directory.name == "automatic" and copy:
                     prune_automatic(copy)
+    from mia_memory import general_path
+    shared = backup_database(general_path(source), directory / "general")
+    if directory.name == "automatic" and shared:
+        prune_automatic(shared)
     return owner
 
 def prune_automatic(backup):

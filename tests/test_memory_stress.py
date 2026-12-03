@@ -33,7 +33,8 @@ class MemoryStressTests(unittest.TestCase):
                     for _ in range(10):
                         self.assertIn("Example Alpha and Example Beta",mind.respond("Who are your creators?"))
                         mind.respond("/newchat")
-                        mind.respond("What is my favorite color?")
+                        self.assertIn("emerald",mind.respond("What is my favorite color?"))
+                        mind.respond("/chat What is my favorite color?")
                         self.assertEqual(model.context["relevant_memories"][0]["text"],"My favorite color is emerald.")
                         self.assertLessEqual(len(json.dumps(model.context,ensure_ascii=False).encode()),CONTEXT_BYTES)
                     self.assertEqual(mind.state()["memory_count"],1000)

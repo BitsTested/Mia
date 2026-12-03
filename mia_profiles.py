@@ -65,3 +65,20 @@ class ProfileRegistry:
                 db.commit()
             except sqlite3.IntegrityError:
                 raise ValueError("A profile with that name already exists.") from None
+
+    def link(self, first, second):
+        """Record an explicit operator assertion without sharing profile data."""
+        ids = {profile["name"].casefold():profile["id"] for profile in self.list()}
+        try:
+            left, right = sorted((ids[first.casefold()], ids[second.casefold()]))
+        except KeyError:
+            raise ValueError("Give the exact display names of two existing profiles.") from None
+        if left == right:
+            raise ValueError("Choose two different profiles.")
+        with closing(self.connect()) as db, db:
+            db.execute("""CREATE TABLE IF NOT EXISTS profile_links(
+                first_id TEXT NOT NULL, second_id TEXT NOT NULL,
+                provenance TEXT NOT NULL DEFAULT 'explicit_owner_confirmation',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY(first_id,second_id))""")
+            db.execute("INSERT OR IGNORE INTO profile_links(first_id,second_id) VALUES(?,?)", (left, right))

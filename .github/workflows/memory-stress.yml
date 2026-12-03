@@ -9,6 +9,8 @@ on:
       - 'mia_context.py'
       - 'mia_cognition.py'
       - 'mia_mind.py'
+      - 'mia_memory.py'
+      - 'tests/test_structured_memory.py'
       - 'mia_awareness.py'
       - '.github/workflows/memory-stress.yml'
 permissions:

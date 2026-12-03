@@ -7,6 +7,7 @@ import re
 import unicodedata
 
 from mia_mind import Mind, VERSION, main
+from mia_memory import interpret_fact, memory_key, preference
 from mia_context import rank_records, possessive_subject
 
 PERSONALITY = {
@@ -119,8 +120,8 @@ def conversational_language(text, fallback="en"):
 
 
 class CognitiveMind(Mind):
-    def __init__(self, path, model=None):
-        super().__init__(path, model)
+    def __init__(self, path, model=None, *, profile_id="owner", shared=None):
+        super().__init__(path, model, profile_id=profile_id, shared=shared)
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS cognition_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS knowledge(
@@ -135,10 +136,12 @@ class CognitiveMind(Mind):
         """)
         self.language = self._meta("language", "en")
         self.awaiting_memory = False
+        self.referent = None
 
     def clear_context(self):
         super().clear_context()
         self.awaiting_memory = False
+        self.referent = None
 
     def _save_explicit_memory(self, value):
         # Only an explicit operator message can enter this path, never model output.
@@ -149,6 +152,13 @@ class CognitiveMind(Mind):
         if value.startswith("/"):
             return self.say("I can save ordinary text, not a command in this request.",
                             "Puedo guardar texto normal, no un comando en esta solicitud.")
+        fact = preference(value)
+        if fact and fact.subject != "third_party":
+            current = self.memory_metadata.records(fact.relation)
+            if any(row["subject"] == fact.subject and memory_key(row["value"]) != memory_key(fact.value)
+                   for row in current):
+                return self.say("That conflicts with a saved preference. Ask me to replace the exact saved statement.",
+                                "Eso contradice una preferencia guardada. Pídeme reemplazar el texto exacto del recuerdo.")
         existing = self.db.execute("SELECT id FROM memories WHERE text=? ORDER BY id LIMIT 1", (value,)).fetchone()
         if existing:
             return self.say(f"I already have that saved in my long-term memory (#{existing[0]}).",
@@ -158,6 +168,8 @@ class CognitiveMind(Mind):
         match = re.fullmatch(r"Saved entry (\d+)\.", result)
         if not match:
             return result
+        if fact and fact.subject.startswith("person:"):
+            self.referent = fact.subject
         return self.say(f"I'll remember that. Saved to my long-term memory (#{match[1]}).",
                         f"Lo recordaré. Guardado en mi memoria a largo plazo (#{match[1]}).")
 
@@ -204,29 +216,82 @@ class CognitiveMind(Mind):
 
     def _origin_recall(self, query):
         """Answer explicit questions about my origin from current profile records."""
-        english = re.match(r"^(who (created|made|developed|programmed) you|who (programs|develops) you|who (is|are) your (creator|creators|developer|developers|programmer|programmers)|what is your origin|where did you come from)(?:[?!. ,]|$)", query)
-        spanish = re.match(r"^(quien te (creo|programo|desarrollo)|quienes son tus creadores|quien es tu creador|cual es tu origen)(?:[?!. ,]|$)", query)
+        english = re.match(r"^(who (created|made|developed|programmed) you|who (programs|develops) you|who (is|are) your (creator|creators|developer|developers|programmer|programmers)|what is your origin|where did you come from|tell me about (?:your origins|who created you))(?:[?!. ,]|$)", query)
+        spanish = re.match(r"^(quien te (creo|programo|desarrollo)|quienes son tus creadores|quien es tu creador|cual es tu origen|que sabes de tus creadores|quien colaboro en tu creacion)(?:[?!. ,]|$)", query)
         if not (english or spanish):
             return None
         self._language("es" if spanish else "en")
-        rows = self._rows("SELECT id,text FROM memories ORDER BY id DESC LIMIT 1000")
-        # Restrict to affirmative self-origin statements; preserve the exact
-        # operator wording rather than guessing names or changing perspective.
-        matched = []
-        for row in rows:
-            fact = normalize(row["text"]).strip(" .!")
-            if re.match(r"^(you (were created|were developed|were programmed) by|i am your creator|i created you|mia (was created|was developed|was programmed) by|fuiste cread[oa] por|yo soy tu creador[a]?|yo te cree)(?:\s|$)", fact):
-                matched.append(row)
+        matched = self.memory_metadata.records("created_by")
+        if self.shared is not None:
+            matched += self.shared.records("created_by")
         if not matched:
             return self._record("memory_recall", "not_found", "No explicit self-origin record in active profile.",
                 self.say("I don't have an explicit saved memory about my creators in this profile yet.",
                          "Todavía no tengo un recuerdo explícito sobre mis creadores en este perfil."))
-        reply = self.say("I remember what you told me about my origins: ",
-                         "Recuerdo lo que me dijiste sobre mi origen: ")
-        reply += " / ".join('“'+row["text"]+'”' for row in matched[:5])
+        evidence = []
+        for row in matched[:5]:
+            if row["actor"] == "speaker" and row["scope"] == "profile":
+                name = getattr(self, "operator_name", None)
+                who = name or self.say("The person who provided this memory", "La persona que guardó este recuerdo")
+                evidence.append(self.say(f"{who} identified themself as my creator.",
+                                         f"{who} se identificó como mi creador.") + " “" + row["original_statement"] + "”")
+            elif row["actor"] == "owner_and_chatgpt":
+                evidence.append(self.say("The project owner and ChatGPT collaborated in my creation.",
+                                         "El propietario del proyecto y ChatGPT colaboraron en mi creación."))
+            else:
+                evidence.append("“" + row["original_statement"] + "”")
+        reply = self.say("My saved information about my origins says: ",
+                         "Mis recuerdos sobre mi origen dicen: ") + " / ".join(dict.fromkeys(evidence))
         self.awareness.observe_answer("memory", "operator_testimony", {"memory_count":len(matched[:5])})
         self.remember_turn(query, reply, status="operator_testimony")
         return self._record("memory_recall", "ok", "Read explicit self-origin records from active profile.", reply)
+
+    def _recall_preference(self, fact):
+        subject = fact.subject
+        if subject == "third_party":
+            subject = self.referent
+            if subject is None:
+                return self.say("Whose preference do you mean? Please give me their name.",
+                                "¿De quién hablas? Dime su nombre.")
+        elif subject.startswith("person:"):
+            self.referent = subject
+        records = self.memory_metadata.records(fact.relation)
+        if self.shared is not None:
+            records += self.shared.records(fact.relation)
+        records = [row for row in records if row["subject"] == subject]
+        if not records:
+            for turn in reversed(self.session_turns):
+                earlier = preference(turn["user"])
+                if earlier and earlier.subject == subject and earlier.relation == fact.relation:
+                    return self.say("Earlier in this chat you said: ", "Antes en esta conversación dijiste: ") + earlier.value
+            return self._record("memory_recall", "not_found", "No saved preference for this subject.",
+                                self.say("I don't know that preference for this person.", "No conozco esa preferencia de esa persona."))
+        values = {memory_key(row["value"]) for row in records}
+        if len(values) > 1:
+            return self.say("I have conflicting saved preferences for this person. Which should I use?",
+                            "Tengo preferencias guardadas que se contradicen. ¿Cuál debería usar?")
+        return self._record("memory_recall", "ok", "Exact structured preference for the requested subject.",
+                            self.say("The saved preference is: ", "La preferencia guardada es: ") + records[0]["value"] + ".")
+
+    def _edit_shared(self, text, remove):
+        if self.shared is None or self.profile_id != "owner":
+            return self.say("Only the Owner profile can edit shared memory.",
+                            "Solo el perfil propietario puede editar la memoria compartida.")
+        if not 1 <= len(text) <= 1000 or text.startswith("/"):
+            return self.say("Give me 1–1,000 characters of ordinary text.",
+                            "Dame entre 1 y 1.000 caracteres de texto normal.")
+        fact = interpret_fact(text)
+        personal = re.match(r"^(?:i|my|yo|mi|mis|me|soy|we|our|nosotros|nuestro)\b", memory_key(text))
+        if not remove and (personal or fact.actor == "speaker" or fact.subject in {"operator","third_party"} or fact.subject.startswith("person:")):
+            return self.say("Keep personal or ambiguous statements in a private profile. For a shared creator fact, name the collaborators explicitly.",
+                            "Guarda los datos personales o ambiguos en un perfil privado. Para compartir un dato sobre mis creadores, nómbralos explícitamente.")
+        changed = self.shared.edit(text, self.profile_id, remove=remove)
+        if not changed:
+            return self.say("I couldn't find that exact shared memory.", "No encontré ese recuerdo compartido exacto.")
+        self.clear_context()
+        return self._record("shared_memory_edit", "ok", "Explicit Owner instruction for shared scope.",
+                            self.say("I deleted that shared memory.", "Eliminé ese recuerdo compartido.") if remove else
+                            self.say("I saved that for all profiles.", "Lo guardé para todos los perfiles."))
 
     def _teach(self, value, correct=False):
         topic, sep, fact = value.partition("=")
@@ -332,7 +397,8 @@ class CognitiveMind(Mind):
             self.awaiting_memory = False
             if n in ("cancel", "never mind", "nevermind", "cancel that", "no thanks", "cancela", "olvidalo"):
                 return self.say("Okay, I didn't save anything.", "De acuerdo, no guardé nada.")
-            if not natural.startswith("/") and n not in ("new chat", "start a new chat", "nueva conversacion"):
+            other_command = re.match(r"^(?:remember for everyone that|recuerda para todos que|forget|olvida|replace the memory|reemplaza el recuerdo)\b", n)
+            if not natural.startswith("/") and not natural.endswith("?") and not other_command and n not in ("new chat", "start a new chat", "nueva conversacion"):
                 return self._save_explicit_memory(message)
         if not natural.startswith("/"):
             requested = requested_language(natural)
@@ -359,6 +425,21 @@ class CognitiveMind(Mind):
             return super().respond("/memory")
         if n in ("new chat", "start a new chat", "nueva conversacion"):
             return super().respond("/newchat")
+        match = re.fullmatch(r"(remember for everyone that|recuerda para todos que|forget shared memory|olvida el recuerdo compartido)\s+(.+)", natural, re.I)
+        if match and not natural.endswith("?"):
+            action = memory_key(match[1])
+            self._language("es" if action.startswith(("recuerda", "olvida")) else "en")
+            value = match[2].strip().strip('"“”')
+            return self._edit_shared(value, action.startswith(("forget", "olvida")))
+        if n in ("show shared memories", "muestra los recuerdos compartidos"):
+            rows = self.shared.records(None) if self.shared else []
+            return "\n".join(row["original_statement"] for row in rows) or self.say(
+                "There are no shared memories yet.", "Todavía no hay recuerdos compartidos.")
+        match = re.fullmatch(r"(what do we know about|que sabemos de) (.+)", n)
+        if match:
+            rows = self.shared.search(match[2]) if self.shared else []
+            return "\n".join(row["text"] for row in rows) or self.say(
+                "I couldn't find shared information on that topic.", "No encontré información compartida sobre ese tema.")
         match = re.fullmatch(r'(replace the memory|reemplaza el recuerdo) ["“](.+?)["”] (with|por) ["“](.+?)["”][.!]?', natural, re.I)
         if match:
             self._language("es" if match[1].casefold().startswith("reemplaza") else "en")
@@ -412,6 +493,18 @@ class CognitiveMind(Mind):
         if match:
             self._language("es" if match[1].casefold() == "recuerda que" else "en")
             return self._save_explicit_memory(match[2])
+        fact = preference(natural, is_query=True)
+        if fact:
+            self._language("es" if n.startswith(("cual", "que sabes", "recuerdame")) else "en")
+            return self._recall_preference(fact)
+        fact = preference(natural)
+        if fact and not natural.endswith("?"):
+            if fact.subject.startswith("person:"):
+                self.referent = fact.subject
+            reply = self.say("I’ll keep that in mind for this conversation.",
+                             "Lo tendré presente en esta conversación.")
+            self.remember_turn(natural, reply, status="operator_statement")
+            return self._record("working_memory", "ok", "Temporary user statement.", reply)
         if cmd == "/ask":
             return self._ask(value)
         match = re.fullmatch(r"^[¿]?(what do you know about|qu[eé] sabes de)\s+(.+?)[?]?", natural, re.I)

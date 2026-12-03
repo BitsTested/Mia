@@ -4,6 +4,7 @@ import re
 import unicodedata
 from collections import Counter
 from math import log
+from mia_memory import interpret_fact, preference
 
 RECENT_TURNS = 3
 SESSION_LIMIT = 24
@@ -48,6 +49,9 @@ def possessive_subject(text):
 
 def question_subject(text):
     """Resolve who a preference or factual question is asking about."""
+    fact = preference(text, is_query=True)
+    if fact:
+        return fact.subject
     query = "".join(c for c in unicodedata.normalize("NFKD", text.casefold())
                     if not unicodedata.combining(c))
     if re.search(r"\b(?:do i (?:like|prefer|drink|own|have)|my favou?rite|mi \w+ favorit[oa]|mis preferencias)\b", query):
@@ -56,6 +60,9 @@ def question_subject(text):
         return "mia"
 
 def memory_subject(text):
+    fact = interpret_fact(text)
+    if fact.subject != "unspecified":
+        return fact.subject
     subject = possessive_subject(text)
     if subject:
         return subject
@@ -71,7 +78,10 @@ def model_memories(records):
     for record in records:
         text = record["text"]
         subject = memory_subject(text)
-        if possessive_subject(text):
+        fact = interpret_fact(text)
+        if fact.actor == "speaker":
+            text = "The active profile’s speaker identified themself as a creator of MIA."
+        elif possessive_subject(text):
             text = re.sub(r"^\s*(?:my|mi|mis|your|tu|tus|mia['’]s)\s+", "", text, flags=re.I)
         result.append({**record, "text":text, "subject":subject or "unspecified"})
     return result
@@ -97,7 +107,7 @@ def rank_records(query, rows, primary, secondary=None, limit=5):
 
 def fit_context(context, budget=CONTEXT_BYTES):
     """Keep trusted configuration and fit complete records, not cut JSON strings."""
-    lists = ("recent_session_turns", "relevant_memories", "knowledge",
+    lists = ("recent_session_turns", "relevant_memories", "shared_memories", "knowledge",
              "recalled_session_turns", "active_goals", "recent_feedback", "skills")
     out = {key: value for key, value in context.items() if key not in lists}
     for key in lists:

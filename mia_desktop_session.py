@@ -5,6 +5,7 @@ from pathlib import Path
 from mia_cognition import CognitiveMind, normalize, conversational_language
 from mia_profiles import ProfileRegistry
 from mia_mind import LocalModel, DEFAULT_MODEL
+from mia_memory import GeneralMemory, general_path, prepare_profile_storage
 from mia_character import shipped_outfits
 from mia_wardrobe import command as wardrobe_command, normalized
 from mia_neural_voice import VOICES, selected_engine, speak_neural, prepare, ready
@@ -14,6 +15,8 @@ class DesktopSession:
     def __init__(self, path=None, model=None, speech=None):
         path = Path(path or Path.home() / ".mia" / "mind.sqlite3")
         path.parent.mkdir(parents=True, exist_ok=True)
+        prepare_profile_storage(path)
+        self.shared = GeneralMemory(general_path(path))
         self.registry = ProfileRegistry(path)
         self.model = model if model is not None else LocalModel(DEFAULT_MODEL)
         self.speech = speech if speech is not None else LocalSpeech()
@@ -64,7 +67,7 @@ class DesktopSession:
     def switch_profile(self,key):
         path = self.registry.path(key)
         path.parent.mkdir(parents=True,exist_ok=True)
-        new_mind = CognitiveMind(path,self.model)
+        new_mind = CognitiveMind(path,self.model,profile_id=key,shared=self.shared)
         try:
             new_mind.operator_name = self.registry.name(key)
             corrections = SpeechCorrections(new_mind.db)
@@ -187,8 +190,18 @@ class DesktopSession:
             self.mind._language(voice_language)
         progress("MIA is thinking...")
         question = normalize(text).strip("¿?¡!., ")
+        link = re.fullmatch(r'(confirm that profiles|confirmo que los perfiles) ["“](.+?)["”] (?:and|y) ["“](.+?)["”] (?:belong to the same person|pertenecen a la misma persona)[.!]?', text, re.I)
         wardrobe=wardrobe_command(text)
-        if wardrobe:
+        if link:
+            self.mind._language("es" if link[1].casefold().startswith("confirmo") else "en")
+            if self.active_profile != "owner":
+                reply = self.mind.say("Only the Owner profile can confirm a profile link.",
+                                      "Solo el perfil propietario puede confirmar un vínculo entre perfiles.")
+            else:
+                self.registry.link(link[2], link[3])
+                reply = self.mind.say("I recorded the confirmation and kept both profiles separate.",
+                                      "Guardé la confirmación y mantuve ambos perfiles separados.")
+        elif wardrobe:
             spanish = re.search(r"\b(?:ponte|cambiate|date|ve a|duchate|elige|cambia)\b", normalized(text))
             self.mind._language(voice_language or ("es" if spanish else "en"))
             if wardrobe == "shower":

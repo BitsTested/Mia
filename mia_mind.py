@@ -9,6 +9,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
                          RECENT_TURNS, question_subject, memory_subject, model_memories, terms)
+from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_awareness import Awareness, source_summary, report, learning_priority
 
 VERSION = "0.5.0"
@@ -127,10 +128,12 @@ class LocalModel:
 
 
 class Mind:
-    def __init__(self, path, model=None):
+    def __init__(self, path, model=None, *, profile_id="owner", shared=None):
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
         self.model = model
+        self.profile_id = profile_id
+        self.shared = shared
         self.session_turns = []  # RAM only: never persisted as chat history.
         self.context_stats = {}
         self.db.executescript("""
@@ -146,6 +149,7 @@ class Mind:
                 outcome TEXT NOT NULL, reason TEXT NOT NULL,
                 created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
         """)
+        self.memory_metadata = MemoryMetadata(self.db, profile_id)
         self.awareness = Awareness(self.db, model is not None)
 
     def close(self):
@@ -260,6 +264,7 @@ class Mind:
                 return "Use /revise ID TEXT (1–1,000 characters)."
             changed = self.db.execute("UPDATE memories SET text=? WHERE id=?", (replacement, int(entry))).rowcount
             if changed:
+                self.memory_metadata.save(int(entry), replacement, "explicit_user_correction")
                 self.clear_context()
             return self._record("revise", "ok" if changed else "not_found", "Explicit memory correction.",
                                 "Updated." if changed else "No matching entry.")
@@ -270,6 +275,8 @@ class Mind:
             if self._count(table) >= 1000:
                 return "Storage limit reached; remove an entry first."
             cur = self.db.execute("INSERT INTO " + table + "(text) VALUES(?)", (value,))
+            if command == "/remember":
+                self.memory_metadata.save(cur.lastrowid, value)
             return self._record(command[1:], "ok", "Explicit operator request.",
                                 f"Saved entry {cur.lastrowid}.")
         if command in ("/memory", "/goals", "/feedbacks"):
@@ -290,6 +297,8 @@ class Mind:
                      "/forgetfeedback":"DELETE FROM feedback WHERE id=?"}[command]
             changed = self.db.execute(query, (int(value),)).rowcount
             if changed:
+                if command == "/forget":
+                    self.memory_metadata.remove(int(value))
                 self.clear_context()
             return self._record(command[1:], "ok" if changed else "not_found",
                                 "Explicit operator request.", "Updated." if changed else "No matching entry.")
@@ -307,6 +316,10 @@ class Mind:
             "recent_feedback": self._rows("SELECT text FROM feedback ORDER BY id DESC LIMIT 5"),
             **session_context(message, self.session_turns),
         }
+        if self.shared is not None:
+            shared_records = self.shared.search(message)
+            if shared_records:
+                context["shared_memories"] = shared_records
         if hasattr(self, "learning_context"):
             context.update(self.learning_context(message))
         context = fit_context(context)
@@ -330,7 +343,8 @@ class Mind:
 
 def main(mind_class=Mind):
     parser = argparse.ArgumentParser(description="Mia headless cognitive runtime")
-    parser.add_argument("--db", type=Path, default=Path.home() / ".mia" / "mind.sqlite3")
+    default_db = Path.home() / ".mia" / "mind.sqlite3"
+    parser.add_argument("--db", type=Path, default=default_db)
     parser.add_argument("--model", help="Optional locally installed Ollama model name")
     parser.add_argument("--intelligent", action="store_true", help="Use the recommended local model")
     parser.add_argument("--voice-ready", action="store_true", help="Voice environment checked by launcher")
@@ -342,7 +356,11 @@ def main(mind_class=Mind):
         raise SystemExit(0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1)
     args.db.parent.mkdir(parents=True, exist_ok=True)
     model_name = args.model or (DEFAULT_MODEL if args.intelligent else None)
-    mind = mind_class(args.db, LocalModel(model_name) if model_name else None)
+    shared = None
+    if args.db.resolve() == default_db.resolve():
+        prepare_profile_storage(default_db)
+        shared = GeneralMemory(general_path(default_db))
+    mind = mind_class(args.db, LocalModel(model_name) if model_name else None, shared=shared)
     try:
         from mia_voice import VoiceSession
         voice = VoiceSession(mind)
