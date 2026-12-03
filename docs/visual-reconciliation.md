@@ -34,3 +34,9 @@ The director's requested art direction is a muscular adult feminine physique, cl
 - Treat GBA pixel art as a separate stylized translation of the same design, not a different body. Do not enlarge old low-resolution frames as a substitute for authoring new artwork.
 - Keep the existing concept art as the visual identity reference. Use original or appropriately licensed non-explicit reference assets only; do not add third-party intimate photographs to the public repository or reproduce a real person's intimate anatomy.
 - This is a design requirement, not evidence that a new mesh, sprite pack or animation has been delivered. Require visual approval of the actual new assets before releasing them.
+
+## Private shower renderer revision
+
+The desktop private stage no longer displays the legacy independently drawn shower figure. Both views instead composite the existing verified gym GBA atlas head over the bathroom background, then draw an opaque stall and animated droplets. No body is copied into the private scene. If the verified atlas is unavailable, only the room and opaque stall are shown. The original atlas cells remain intact for historical structural audit.
+
+Native Tk regression checks cover all eight frames, screen opacity, outfit independence, and the missing-atlas fallback. This is a runtime scene replacement, not a new full-body model or a replacement for the still-pending covered dressing and towel-drying art. Hardware acceptance remains required.
