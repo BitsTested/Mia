@@ -88,6 +88,10 @@ def check_scaled_layouts():
 def check_display_transitions(app,root):
     """Simulate OS monitor changes in the live window; not physical dock evidence."""
     from unittest.mock import patch
+    # Profile selection intentionally opens the welcome page, not chat.
+    app.command("/chat Check display transitions")
+    wait(root,lambda:not app.busy and app.chat_frame.winfo_viewable())
+    check_full_body(app)
     root.geometry("640x420")
     root.update()
     app.entry.delete(0,"end")
@@ -538,6 +542,19 @@ def main():
             check_layout(root,app)
             capture(root,"08-wide-layout")
             check_display_transitions(app,root)
+            # Simulate keyboard attachment independent of display/docking state.
+            from types import SimpleNamespace
+            with patch.object(ui.sys,"platform","win32"):
+                for connected in (False,True,False,True):
+                    with patch.object(ui,"external_keyboard_present",return_value=connected) as detect:
+                        app.touch_entry(SimpleNamespace())
+                        root.update()
+                        assert (app.keyboard.window is not None)==(not connected)
+                        detect.assert_called_once()
+                        if connected:
+                            app.keyboard_button.invoke()
+                            assert app.keyboard.window is not None, "Manual keyboard unavailable"
+                        app.keyboard.hide()
             root.geometry("1280x720")
             root.update()
             assert app.app_icon is not None, "Project Mia icon failed to load"
