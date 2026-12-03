@@ -2,6 +2,11 @@
 
 Owner directive: regression testing is mandatory for every change. Fix one subsystem at a time and preserve previously working behavior. Never declare a release ready merely because code was committed or one narrow test passed.
 
+## One-click desktop operation (owner requirement)
+- Normal use must require only the Project Mia desktop shortcut, never manual PowerShell, Python or Ollama commands. Automatically check and start the available local engine, and recheck after delayed or failed startup before neural inference. Keep explicit recovery controls inside the UI.
+- Target a verified managed runtime package under the user data directory, with models and voice assets retained across source updates. Existing installed engines remain a compatibility path. Managed binary discovery alone is not a complete standalone installer; validate distribution, licensing, integrity, offline installation and actual inference on clean Windows before claiming standalone support.
+- Missing or damaged prerequisites must be reported accurately; no silent downloads, system changes, or deletion of user memory. Require cold boot and repeated shortcut launches in hardware acceptance.
+
 ## Baseline and release gates
 - Test Windows Python 3.12 (owner's actual runtime), not just the newest Python. Preserve offline use and existing voice/STT environments and model caches.
 - Run the complete cognitive suite, browser core tests, and real native desktop smoke tests. Retain existing tests; add a regression reproducing each discovered bug before declaring its fix verified.
