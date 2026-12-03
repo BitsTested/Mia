@@ -16,7 +16,7 @@ from mia_character import OUTFITS
 from mia_sprite import WalkingSprite, SpeakingPortrait
 from mia_neural_voice import ready as voice_ready
 from mia_maintenance import create_shortcuts
-from mia_touch_keyboard import TouchKeyboard, display_state
+from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
 
 BG="#101010"
 PANEL="#2c2c2c"
@@ -485,7 +485,7 @@ class App:
     def touch_entry(self,event=None):
         if not self.busy and self.profile_selected and not self.closing:
             self.entry.focus_set()
-            if sys.platform=="win32":
+            if sys.platform=="win32" and not external_keyboard_present():
                 self.keyboard.show()
 
     def update_placeholder(self):
