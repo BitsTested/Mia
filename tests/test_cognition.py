@@ -29,6 +29,29 @@ class CognitionTests(unittest.TestCase):
         self.mind.close()
         self.mind = CognitiveMind(self.path)
 
+    def test_spoken_style_identity_correction_commit_to_memory(self):
+        from unittest.mock import patch
+        message="That's not what I named you I am Alex your creator, and your full name is Metacognitive Intelligent Architecture commit this to memory"
+        model=RecordingModel()
+        self.mind.model=model
+        with patch.object(model,"answer",side_effect=AssertionError("Explicit memory and identity must not need inference")):
+            self.assertIn("Saved",self.mind.respond(message))
+            self.assertEqual(self.mind.state()["memory_count"],1)
+            self.assertIn("Metacognitive Intelligent Architecture",self.mind.respond("What does your acronym mean?"))
+            self.assertIn("Alex",self.mind.respond("What does MIA stand for, and who created you?"))
+            self.assertIn("already",self.mind.respond(message))
+        self.restart()
+        self.assertIn("Alex",self.mind.respond("Who created you?"))
+        self.assertIn("Metacognitive Intelligent Architecture",self.mind.respond("¿Qué significan tus siglas?"))
+        self.assertEqual(self.mind.state()["memory_count"],1)
+
+    def test_negated_commit_to_memory_does_not_save(self):
+        for message in ("My project is Cedar; do not commit this to memory.",
+                        "The code is violet, don't commit this to memory.",
+                        "The code is violet; never commit this to memory."):
+            self.mind.respond(message)
+        self.assertEqual(self.mind.state()["memory_count"],0)
+
     def test_natural_memory_request_persists_and_deduplicates(self):
         message = "MIA, memorize this: My favorite planet is Saturn."
         self.assertIn("long-term memory", self.mind.respond(message))
