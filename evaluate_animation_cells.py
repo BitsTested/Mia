@@ -9,7 +9,7 @@ import json
 import sys
 from PIL import Image, ImageDraw
 from mia_character import (OUTFITS, FRAMES, GBA_FRAMES, GBA_ASSET, GBA_INDEX,
-    COLUMNS, WIDTH, HEIGHT, sheet_path, automatic_activities)
+    COLUMNS, WIDTH, HEIGHT, sheet_path, automatic_activities, QUARANTINED_ACTIVITIES)
 from mia_atlas_cleanup import clean_atlas
 
 def audit_sheet(name, sheet, frames, directory, upgraded=False):
@@ -56,7 +56,7 @@ def main():
     report["removed_edge_pixels"]=removed
     report["total_frames"]=sum(map(len,report["sheets"].values()))
     report["edge_contact_count"]=sum(bool(frame["edge_contact"]) for cells in report["sheets"].values() for frame in cells)
-    report["quarantined_automatic_clips"]=["triceps","cycling"]
+    report["quarantined_automatic_clips"]=sorted(QUARANTINED_ACTIVITIES)
     (directory/"report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(f"Animation cell audit: {report['total_frames']} nonempty frames across {len(report['sheets'])} atlases; {report['edge_contact_count']} edge-contact flags (review, not verdict).")
     print("Cleaned edge pixels by frame:",removed)
