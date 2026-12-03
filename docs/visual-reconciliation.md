@@ -40,3 +40,13 @@ The director's requested art direction is a muscular adult feminine physique, cl
 The desktop private stage no longer displays the legacy independently drawn shower figure. Both views instead composite the existing verified gym GBA atlas head over the bathroom background, then draw an opaque stall and animated droplets. No body is copied into the private scene. If the verified atlas is unavailable, only the room and opaque stall are shown. The original atlas cells remain intact for historical structural audit.
 
 Native Tk regression checks cover all eight frames, screen opacity, outfit independence, and the missing-atlas fallback. This is a runtime scene replacement, not a new full-body model or a replacement for the still-pending covered dressing and towel-drying art. Hardware acceptance remains required.
+
+## Director's controlling visual acceptance decision — December 3, 2026
+
+Reject the downgraded procedural sprite work, retain the stronger illustrated MIA character, and finish and clean the animation frames from that base. The geometric body builder and its generated wardrobe previews are rejected as production artwork; keep them only for historical comparison and testing. Do not promote their candidate atlases.
+
+The director supplied photographic physique inspiration in two comments on commit 33561853345604c3509b5fcb31aa3a36b1b74e62 (12 attachment entries). The intended direction is a muscular adult female athlete with believable joint articulation, natural contours, strong shoulders and legs, and consistent proportions. Preserve MIA's original fictional identity from assets/reference/mia.jpg and the existing illustrated gym atlas. The attachment entries are not verified or licensed production assets; use appropriately licensed non-explicit references for the general athletic design rather than reproducing intimate likeness.
+
+Prioritize repairing the existing illustrated cells before authoring missing frames. Do not invent a new body for each outfit or replace good art with geometry. Review full-frame contact sheets, enlarged crops, and actual desktop screenshots. Record exact asset hashes, neighboring-cell contamination, clipping, and remaining missing clips. Structural tests are necessary but not a substitute for visual approval.
+
+The higher-detail Codex turnaround/pose artwork shown in the director's screenshots has not been located as a usable source file in the repository tree. Do not claim that it has been integrated or that the remaining illustrated wardrobe frames have been completed. Preserve the existing assets and do not publish a release without the required acceptance gates.
