@@ -85,6 +85,82 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(opener.open.call_count,1)
             adapter.recover_runtime.assert_not_called()
 
+    def test_bounded_startup_preserves_owned_process_for_later_retry(self):
+        process=Mock()
+        process.poll.return_value=None
+        runtime=LocalRuntime()
+        runtime.owned=process
+        with patch("mia_runtime.local_models",side_effect=OSError("not ready")),patch("mia_runtime.time.monotonic",side_effect=[0,31]),patch("mia_runtime.subprocess.Popen") as launch:
+            self.assertEqual(runtime.prepare(lambda _:None),"unavailable")
+            self.assertIn("startup window",runtime.detail)
+            self.assertIs(runtime.owned,process)
+            process.terminate.assert_not_called()
+            launch.assert_not_called()
+        with patch("mia_runtime.local_models",return_value={DEFAULT_MODEL}):
+            self.assertEqual(runtime.prepare(lambda _:None),"ready")
+            self.assertIn("Inference not yet tested",runtime.detail)
+
+    def test_model_inventory_rejects_invalid_payload_without_crashing(self):
+        from mia_runtime import local_models
+        with patch("mia_runtime.build_opener") as factory:
+            response=factory.return_value.open.return_value.__enter__.return_value
+            for invalid in (b'[]',b'{"models":null}',b'{"models":{}}'):
+                response.read.return_value=invalid
+                with self.assertRaises(ValueError):
+                    local_models()
+            response.read.return_value=b'{"models":[{"name":["invalid"]},{"name":"valid"},null]}'
+            self.assertEqual(local_models(),{"valid"})
+
+    def test_repeated_real_child_startup_and_cleanup(self):
+        # Real subprocess and HTTP transport, synthetic engine. Never bind
+        # Ollama's production port or touch the owner's model files.
+        import sys
+        import tempfile
+        from pathlib import Path
+        from urllib.request import Request
+        import subprocess
+        original_popen=subprocess.Popen
+        child_code=(
+            "import json,sys\n"
+            "from pathlib import Path\n"
+            "from http.server import BaseHTTPRequestHandler,HTTPServer\n"
+            "class Handler(BaseHTTPRequestHandler):\n"
+            " def do_GET(self):\n"
+            "  body=json.dumps({'models':[{'name':sys.argv[2]}]}).encode()\n"
+            "  self.send_response(200);self.end_headers();self.wfile.write(body)\n"
+            "server=HTTPServer(('127.0.0.1',0),Handler)\n"
+            "Path(sys.argv[1]).write_text(str(server.server_port),encoding='ascii')\n"
+            "server.serve_forever()\n"
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            portfile=Path(folder)/"port.txt"
+            children=[]
+            def request(url,*args,**kwargs):
+                if not portfile.exists():
+                    raise OSError("Synthetic engine not started")
+                port=portfile.read_text(encoding="ascii").strip()
+                if not port:
+                    raise OSError("Synthetic engine starting")
+                return Request("http://127.0.0.1:"+port+"/api/tags",*args,**kwargs)
+            def launch(command,**kwargs):
+                portfile.unlink(missing_ok=True)
+                process=original_popen([sys.executable,"-c",child_code,str(portfile),DEFAULT_MODEL],
+                                       stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                children.append(process)
+                return process
+            with patch("mia_runtime.Request",side_effect=request),patch("mia_runtime.locate_ollama",return_value=sys.executable),patch("mia_runtime.subprocess.Popen",side_effect=launch):
+                for _ in range(3):
+                    runtime=LocalRuntime()
+                    try:
+                        self.assertEqual(runtime.prepare(lambda _:None),"ready")
+                        self.assertEqual(runtime.prepare(lambda _:None),"ready")
+                        self.assertIsNone(runtime.owned.poll())
+                    finally:
+                        runtime.close()
+                    self.assertIsNotNone(children[-1].poll())
+                    portfile.unlink(missing_ok=True)
+                self.assertEqual(len(children),3)
+
     def test_existing_model_never_starts_new_server(self):
         with patch("mia_runtime.local_models",return_value={DEFAULT_MODEL}),patch("mia_runtime.subprocess.Popen") as launch:
             runtime=LocalRuntime()
