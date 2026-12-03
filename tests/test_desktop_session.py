@@ -200,6 +200,53 @@ class DesktopSessionTests(unittest.TestCase):
         self.session=DesktopSession(self.path,self.model,self.speech)
         self.assertIn("blue",self.session.respond("/memory",self.progress.append)["text"])
         self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek","voice":"Dora","keyboard_mode":"automatic"})
+    def test_local_device_and_reported_city_grounded_without_inference(self):
+        from mia_awareness import describe_host
+        host=describe_host("Windows","ASUSTeK COMPUTER INC.","ROG Xbox Ally RC73YA_RC73YA","fixture","AMD64",8)
+        self.assertEqual(host["device"],"ASUS ROG Xbox Ally (2025, Z2 A)")
+        self.assertEqual(describe_host("Linux","Valve","Jupiter","fixture","x86_64",8)["device"],"Valve Steam Deck LCD")
+        self.assertEqual(describe_host("Linux","Valve","Galileo","fixture","x86_64",8)["device"],"Valve Steam Deck OLED")
+        self.session.mind.awareness.configure_host(host)
+        power={"battery_percent":67,"external_power":False,"ram_bytes":16*2**30,"available_ram_bytes":9*2**30}
+        with patch("mia_awareness.device_status",return_value=power),patch.object(self.model,"answer",side_effect=AssertionError("Local device query should not need Qwen")):
+            answer=self.session.respond("MIA do you know where you physically are located and what device you run from?",self.progress.append)["text"]
+            self.assertIn("ROG Xbox Ally",answer)
+            self.assertIn("GPS",answer)
+            self.assertIn("67%",self.session.respond("What is your battery percentage?",self.progress.append)["text"])
+            power["battery_percent"]=63
+            self.assertIn("63%",self.session.respond("What is your battery percentage?",self.progress.append)["text"])
+            self.session.respond("/location Philadelphia, Pennsylvania",self.progress.append)
+            self.assertIn("Philadelphia",self.session.respond("Where are you physically?",self.progress.append)["text"])
+            self.session.respond("/location clear",self.progress.append)
+            self.assertIsNone(self.session.mind.awareness.location())
+            self.session.respond("/location Philadelphia, Pennsylvania",self.progress.append)
+        self.session.create_profile("Device test")
+        self.assertIsNone(self.session.mind.awareness.location())
+        self.session.switch_profile("owner")
+        self.assertEqual(self.session.mind.awareness.location()["city"],"Philadelphia, Pennsylvania")
+        self.session.close()
+        self.session=DesktopSession(self.path,self.model,self.speech)
+        self.assertEqual(self.session.mind.awareness.location()["city"],"Philadelphia, Pennsylvania")
+
+    def test_selected_text_file_is_read_only_and_not_memory(self):
+        # Portable synthetic input; no private file data or network access.
+        path=self.path.parent/"synthetic.txt"
+        path.write_text("ZELPANO-TEST-314",encoding="utf-8")
+        reply=self.session.read_selected_file(path,"What code is in this file?",self.progress.append)
+        self.assertFalse(reply["speak"])
+        self.assertFalse(reply["replayable"])
+        self.assertEqual(self.model.context["selected_file"]["text"],"ZELPANO-TEST-314")
+        self.assertEqual(self.session.mind.state()["memory_count"],0)
+        self.assertEqual(self.session.mind.state()["session_turn_count"],0)
+        self.assertEqual(path.read_text(encoding="utf-8"),"ZELPANO-TEST-314")
+        path.write_text("a"*6001,encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.session.read_selected_file(path,"Read this.",self.progress.append)
+        bad=path.with_suffix(".exe")
+        bad.write_bytes(b"fake")
+        with self.assertRaises(ValueError):
+            self.session.read_selected_file(bad,"Read this.",self.progress.append)
+
     def test_reported_ammunition_animation_error_and_avatar_awareness(self):
         raw="Actually, you do have an ammunition, you have an avatar that displays with your loading, and when you talk, did you not know that?"
         with patch.object(self.speech,"transcribe",return_value=Transcript(raw,"en",.99,())):
