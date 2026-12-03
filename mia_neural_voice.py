@@ -175,38 +175,47 @@ def render_audio(text, engine, language):
                input=json.dumps({"text":text},ensure_ascii=True).encode("ascii"),
                stdout=subprocess.PIPE,timeout=max(300,len(text)*2+120))
 
-def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_ready=None):
+def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_ready=None,cache=None):
     """True=played fully, None=not started/fallback safe, False=playback uncertain.
     Never repeat speech after an uncertain playback failure.
     """
     engine=selected_engine(voice,language)
     report = diagnostic or (lambda _message: None)
-    if sys.platform!="win32" or not ready(engine):
+    key = (text,engine,language)
+    cached = cache is not None and cache.get("key") == key
+    if timings is not None:
+        timings["neural_audio_cache_hit"] = bool(cached)
+    if sys.platform!="win32" or (not cached and not ready(engine)):
         report(f"{engine} installation or Windows playback support is unavailable.")
         return None
-    started = perf_counter()
-    try:
-        result=render_audio(text,engine,language)
-    except OSError:
-        report(f"{engine} could not start the installed synthesis engine.")
-        return None
-    except subprocess.TimeoutExpired:
-        report(f"{engine} synthesis timed out before playback.")
-        return None
-    finally:
+    if cached:
+        audio, cues = cache["audio"], cache["cues"]
         if timings is not None:
-            timings[f"{engine}_synthesis_ms"] = round((perf_counter() - started) * 1000, 3)
-    if result.returncode != 0:
-        report(f"{engine} synthesis failed before playback.")
-        return None
-    try:
-        audio = result.stdout
-        cues = wave_visemes(audio)
-        if not cues:
-            raise ValueError("Empty speech audio.")
-    except (EOFError, ValueError, wave.Error):
-        report(f"{engine} synthesis returned invalid audio.")
-        return None
+            timings[f"{engine}_synthesis_ms"] = 0.0
+    else:
+        started = perf_counter()
+        try:
+            result=render_audio(text,engine,language)
+        except OSError:
+            report(f"{engine} could not start the installed synthesis engine.")
+            return None
+        except subprocess.TimeoutExpired:
+            report(f"{engine} synthesis timed out before playback.")
+            return None
+        finally:
+            if timings is not None:
+                timings[f"{engine}_synthesis_ms"] = round((perf_counter() - started) * 1000, 3)
+        if result.returncode != 0:
+            report(f"{engine} synthesis failed before playback.")
+            return None
+        try:
+            audio = result.stdout
+            cues = wave_visemes(audio)
+            if not cues:
+                raise ValueError("Empty speech audio.")
+        except (EOFError, ValueError, wave.Error):
+            report(f"{engine} synthesis returned invalid audio.")
+            return None
     # Notify the UI only after the complete WAV and mouth cues are ready.
     if on_ready is not None:
         on_ready()
@@ -221,6 +230,9 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
     finally:
         if timings is not None:
             timings[f"{engine}_playback_ms"] = round((perf_counter() - started) * 1000, 3)
+    if cache is not None:
+        cache.clear()
+        cache.update(key=key,audio=audio,cues=cues)
     return True
 
 def play_audio(audio):
