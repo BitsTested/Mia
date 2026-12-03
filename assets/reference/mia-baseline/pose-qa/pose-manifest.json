@@ -1,0 +1,189 @@
+{
+  "status": "art review",
+  "pose_frames": {
+    "standing": 1,
+    "seated": 31,
+    "supine": 61
+  },
+  "views": {
+    "standing-front": [
+      62,
+      25,
+      514,
+      485
+    ],
+    "standing-three-quarter-front": [
+      109,
+      25,
+      485,
+      486
+    ],
+    "standing-side": [
+      238,
+      25,
+      341,
+      487
+    ],
+    "standing-three-quarter-rear": [
+      130,
+      25,
+      469,
+      486
+    ],
+    "standing-rear": [
+      62,
+      25,
+      514,
+      484
+    ],
+    "seated-front": [
+      34,
+      40,
+      542,
+      469
+    ],
+    "seated-three-quarter-front": [
+      63,
+      41,
+      485,
+      470
+    ],
+    "seated-side": [
+      186,
+      42,
+      391,
+      470
+    ],
+    "seated-three-quarter-rear": [
+      82,
+      42,
+      463,
+      468
+    ],
+    "seated-rear": [
+      34,
+      43,
+      542,
+      466
+    ],
+    "supine-front": [
+      27,
+      60,
+      487,
+      516
+    ],
+    "supine-three-quarter-front": [
+      26,
+      93,
+      487,
+      473
+    ],
+    "supine-side": [
+      25,
+      239,
+      487,
+      339
+    ],
+    "supine-three-quarter-rear": [
+      26,
+      111,
+      487,
+      454
+    ],
+    "supine-rear": [
+      28,
+      60,
+      487,
+      516
+    ]
+  },
+  "geometry": {
+    "maximum_rest_displacement_mm": 2.769,
+    "axillary_vertices": 128,
+    "posterior_vertices": 10,
+    "body_vertex_count": 13380
+  },
+  "mesh_qa": {
+    "standing": {
+      "nonadjacent_triangle_intersections": {
+        "underarm": 0,
+        "pelvis": 0
+      },
+      "bone_length_error_mm": 0.000215
+    },
+    "seated": {
+      "nonadjacent_triangle_intersections": {
+        "underarm": 0,
+        "pelvis": 0
+      },
+      "bone_length_error_mm": 0.000215
+    },
+    "supine": {
+      "nonadjacent_triangle_intersections": {
+        "underarm": 0,
+        "pelvis": 0
+      },
+      "bone_length_error_mm": 0.000215
+    }
+  },
+  "logical_size": [
+    112,
+    176
+  ],
+  "motion": {
+    "standing": {
+      "frames": [
+        "standing-00.png",
+        "standing-01.png",
+        "standing-02.png",
+        "standing-03.png",
+        "standing-04.png",
+        "standing-05.png"
+      ],
+      "duration_ms": [
+        120,
+        105,
+        105,
+        145,
+        105,
+        105
+      ]
+    },
+    "seated": {
+      "frames": [
+        "seated-00.png",
+        "seated-01.png",
+        "seated-02.png",
+        "seated-03.png",
+        "seated-04.png",
+        "seated-05.png"
+      ],
+      "duration_ms": [
+        120,
+        105,
+        105,
+        145,
+        105,
+        105
+      ]
+    },
+    "supine": {
+      "frames": [
+        "supine-00.png",
+        "supine-01.png",
+        "supine-02.png",
+        "supine-03.png",
+        "supine-04.png",
+        "supine-05.png"
+      ],
+      "duration_ms": [
+        120,
+        105,
+        105,
+        145,
+        105,
+        105
+      ]
+    }
+  }
+}
