@@ -214,8 +214,13 @@ class LocalModel:
         self.last_metrics = {}
         self.answer_calls=0
         self.recover_runtime=None
+        self.ensure_runtime=None
 
     def _read_chat(self, request, timeout, limit):
+        # Desktop startup may have failed while Windows was still logging in.
+        # Recheck only before actual neural work, not fast local memory queries.
+        if self.ensure_runtime is not None and self.ensure_runtime()!="ready":
+            raise ConnectionError("Local engine is not ready.")
         opener=build_opener(ProxyHandler({}),NoRedirect())
         try:
             response=opener.open(request,timeout=timeout)
