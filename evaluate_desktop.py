@@ -270,6 +270,17 @@ def main():
             if original_avatar_height is not None:
                 assert app.portrait.image.height()==original_avatar_height
             capture(root,"14-keyboard-avatar-preserved")
+            # Moving the floating keyboard must not move or resize MIA.
+            from types import SimpleNamespace
+            win=app.keyboard.window
+            app.keyboard.move_start(SimpleNamespace(x_root=win.winfo_rootx(),y_root=win.winfo_rooty()))
+            app.keyboard.move_window(SimpleNamespace(x_root=win.winfo_rootx()+20,y_root=win.winfo_rooty()+10))
+            root.update()
+            assert (root.winfo_width(),root.winfo_height())==original_size
+            assert app.portrait.divisor==original_scale
+            if original_avatar_height is not None:
+                assert app.portrait.image.height()==original_avatar_height
+            # Repositioning via touch must leave the input field editable.
             app.entry.icursor("end")
             app.keyboard.put("ñ")
             assert app.entry.get()=="Holañ"
