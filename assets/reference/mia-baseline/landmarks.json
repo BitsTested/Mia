@@ -1,0 +1,365 @@
+{
+  "state": "owner visual approval pending",
+  "coordinates": "origin top-left of each native pose PNG",
+  "source_sha256": "8410a20a24b4a11737a4c1e8f200434c24ffd709c56c7cf24c3aa6624f7aaccf",
+  "canvas_size": [
+    360,
+    895
+  ],
+  "ground_line_y": 873,
+  "landmark_method": "manual 2D estimates, omit occluded joints",
+  "views": {
+    "front": {
+      "crop_xyxy_in_source": [
+        83,
+        18,
+        388,
+        868
+      ],
+      "bounds_xyxy_in_pose": [
+        27,
+        23,
+        332,
+        873
+      ],
+      "landmarks_xy": {
+        "crown": [
+          179,
+          25
+        ],
+        "chin": [
+          179,
+          142
+        ],
+        "cervical": [
+          179,
+          171
+        ],
+        "shoulder_left": [
+          262,
+          206
+        ],
+        "shoulder_right": [
+          98,
+          206
+        ],
+        "elbow_left": [
+          285,
+          329
+        ],
+        "elbow_right": [
+          72,
+          328
+        ],
+        "wrist_left": [
+          302,
+          434
+        ],
+        "wrist_right": [
+          52,
+          436
+        ],
+        "hip_left": [
+          218,
+          417
+        ],
+        "hip_right": [
+          135,
+          417
+        ],
+        "knee_left": [
+          241,
+          610
+        ],
+        "knee_right": [
+          116,
+          610
+        ],
+        "ankle_left": [
+          263,
+          818
+        ],
+        "ankle_right": [
+          96,
+          818
+        ]
+      }
+    },
+    "three-quarter-front": {
+      "crop_xyxy_in_source": [
+        442,
+        18,
+        706,
+        871
+      ],
+      "bounds_xyxy_in_pose": [
+        48,
+        20,
+        312,
+        873
+      ],
+      "landmarks_xy": {
+        "crown": [
+          189,
+          24
+        ],
+        "chin": [
+          158,
+          149
+        ],
+        "cervical": [
+          196,
+          173
+        ],
+        "shoulder_left": [
+          258,
+          205
+        ],
+        "shoulder_right": [
+          121,
+          198
+        ],
+        "elbow_left": [
+          285,
+          326
+        ],
+        "elbow_right": [
+          103,
+          325
+        ],
+        "wrist_left": [
+          282,
+          431
+        ],
+        "wrist_right": [
+          72,
+          429
+        ],
+        "hip_left": [
+          209,
+          421
+        ],
+        "hip_right": [
+          142,
+          414
+        ],
+        "knee_left": [
+          226,
+          610
+        ],
+        "knee_right": [
+          143,
+          603
+        ],
+        "ankle_left": [
+          233,
+          816
+        ],
+        "ankle_right": [
+          111,
+          816
+        ]
+      }
+    },
+    "side": {
+      "crop_xyxy_in_source": [
+        799,
+        20,
+        993,
+        868
+      ],
+      "bounds_xyxy_in_pose": [
+        83,
+        25,
+        277,
+        873
+      ],
+      "landmarks_xy": {
+        "crown": [
+          168,
+          27
+        ],
+        "chin": [
+          139,
+          145
+        ],
+        "cervical": [
+          178,
+          174
+        ],
+        "shoulder_left": [
+          190,
+          208
+        ],
+        "elbow_left": [
+          178,
+          329
+        ],
+        "wrist_left": [
+          142,
+          438
+        ],
+        "hip_left": [
+          185,
+          424
+        ],
+        "knee_left": [
+          178,
+          601
+        ],
+        "ankle_left": [
+          188,
+          816
+        ]
+      }
+    },
+    "three-quarter-rear": {
+      "crop_xyxy_in_source": [
+        1046,
+        20,
+        1307,
+        866
+      ],
+      "bounds_xyxy_in_pose": [
+        49,
+        27,
+        310,
+        873
+      ],
+      "landmarks_xy": {
+        "crown": [
+          187,
+          29
+        ],
+        "chin": [
+          154,
+          149
+        ],
+        "cervical": [
+          194,
+          183
+        ],
+        "shoulder_left": [
+          147,
+          208
+        ],
+        "shoulder_right": [
+          270,
+          208
+        ],
+        "elbow_left": [
+          105,
+          331
+        ],
+        "elbow_right": [
+          289,
+          328
+        ],
+        "wrist_left": [
+          69,
+          440
+        ],
+        "wrist_right": [
+          297,
+          436
+        ],
+        "hip_left": [
+          154,
+          429
+        ],
+        "hip_right": [
+          245,
+          421
+        ],
+        "knee_left": [
+          148,
+          610
+        ],
+        "knee_right": [
+          258,
+          602
+        ],
+        "ankle_left": [
+          148,
+          816
+        ],
+        "ankle_right": [
+          255,
+          803
+        ]
+      }
+    },
+    "rear": {
+      "crop_xyxy_in_source": [
+        1374,
+        19,
+        1677,
+        868
+      ],
+      "bounds_xyxy_in_pose": [
+        28,
+        24,
+        331,
+        873
+      ],
+      "landmarks_xy": {
+        "crown": [
+          181,
+          27
+        ],
+        "cervical": [
+          178,
+          177
+        ],
+        "shoulder_left": [
+          93,
+          211
+        ],
+        "shoulder_right": [
+          266,
+          209
+        ],
+        "elbow_left": [
+          66,
+          328
+        ],
+        "elbow_right": [
+          295,
+          329
+        ],
+        "wrist_left": [
+          51,
+          432
+        ],
+        "wrist_right": [
+          308,
+          432
+        ],
+        "hip_left": [
+          129,
+          421
+        ],
+        "hip_right": [
+          229,
+          422
+        ],
+        "knee_left": [
+          122,
+          608
+        ],
+        "knee_right": [
+          247,
+          606
+        ],
+        "ankle_left": [
+          114,
+          814
+        ],
+        "ankle_right": [
+          259,
+          814
+        ]
+      }
+    }
+  }
+}

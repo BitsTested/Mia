@@ -41,3 +41,7 @@ Run with Pillow and the exact original `1000123026.png`:
 `python tools/extract_reference_poses.py 1000123026.png review-output`
 
 The local extraction preview was executed and all eight frame bounds were internal to the canvas; the GIF contains four frames. These are review candidates, not approved production clothing clips. The source image and generated binaries are not committed by this change. Static business/casual/towel poses are not complete animation loops. Obtain owner approval before integration and preserve the existing approved 84-frame atlas.
+
+## Recovered master approval package
+
+The two latest owner-provided sheets are now stored as original binaries in [the master approval package](mia-baseline/README.md), alongside the five-view fitted master, joint landmarks, editable OpenRaster and Blender sources, and the fictional unclothed figure study. The attachment table above records the original intake status. Read the approval package before producing any new animation frames.
