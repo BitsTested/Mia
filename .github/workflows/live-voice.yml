@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'MIA-VERSION.txt'
       - '.github/workflows/live-voice.yml'
       - 'evaluate_voice.py'
       - 'mia_voice.py'

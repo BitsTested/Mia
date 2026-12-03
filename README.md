@@ -1,5 +1,7 @@
 # Project MIA — Metacognitive Intelligent Architecture
 
+[0.8.0 development release notes and Ally acceptance](docs/release-notes-0.8.0-dev.md) · [Memory architecture and migration](docs/memory-architecture.md)
+
 **v0.5 — Stage 2: Functional Awareness**
 
 MIA is an experimental persistent digital companion. The project director defines the vision and tests on physical devices; ChatGPT and Codex develop, document and verify changes. Mind first, body later. Functional self-modeling does not establish subjective consciousness.
@@ -287,18 +289,18 @@ Operator feedback (2026-12-02): the existing feminine Windows synthesized voice 
 The desktop has a small overworld sprite and a larger head-to-feet character alongside the chat. Both use the same local outfit and animation state. During a response cycle the sprite selects one walk direction, jog, squat, stationary cycle, bicycle ride, curl, overhead triceps extension, or lateral raise. It holds that choice until processing ends and may select it again on the next response. The full-body avatar uses Windows speech visemes or the local Dora/Claude waveform during playback, including Replay. The Speaking voice menu can audition a fixed English or Spanish phrase without generating a new chat reply.
 
 
-### Trainer portrait — experimental speech-driven animation
+### Full-body speech animation
 
-During spoken desktop replies, the overworld walking sprite stops and an aligned trainer portrait appears beside the conversation. Its four initial mouth shapes (rest/closed, narrow, open, rounded) are selected by local System.Speech viseme events, not a repeating talking GIF. The speech bridge transmits only event ID, audio position and duration to the UI; the spoken text and audio are not saved by the bridge. The full utterance is spoken synchronously on the worker, keeping the input locked. When playback completes or reports failure, the portrait returns to rest and is hidden. If the event-enabled synthesizer fails before speaking begins, the original local voice path is used without fabricated animation. This is approximate viseme grouping, not verified lip sync: actual event availability, callback/audio latency, English and Spanish pronunciations and the Windows voice path need Ally validation. Natural gestures, blinking and more mouth poses remain future work. No new neural model or online speech service is required.
+The full-body character uses local Windows visemes or neural waveform cues during speech and replay. Outfit and action state are shared with the overworld sprite. Playback remains sequential. Verify timing and speaker audibility on the physical Ally.
 
 
 ### In-app release updates (development implementation)
 
 MIA Desktop checks once at startup for the latest published, non-draft, non-prerelease GitHub release. A network failure does not block local conversation. The update button also permits a manual retry. Newer releases must have a vMAJOR.MINOR.PATCH tag and a matching MIA-VERSION.txt in their source archive. The user approves the specific version before closing the app; no experimental branch commit is silently installed. The approved tag is resolved to a pinned commit SHA. Versions may be skipped (e.g. 0.7.0 directly to 0.9.0); a stale approval cannot downgrade the installation.
 
-Update controls are disabled during active conversation turns, recording review and spoken playback. After the cognitive worker closes its database connection and the desktop process releases the application lock, a separate window downloads the source archive, backs up profile databases and applies the recoverable same-folder updater. It keeps one source rollback, skips unchanged files and preserves local models, user files and live memory. A successful update reopens the same app; a failed update reports the error without automatically launching potentially incomplete source. Recovery is available via the maintenance utility. The existing manual development-branch updater remains separate.
+The updater pins the release commit and checks the downloaded files against its Git tree, then backs up private SQLite data and replaces changed source files. Open **Restore previous version** from the desktop menu to apply the last source rollback and reopen MIA. Models and private data remain in their existing local folders.
 
-The current source identifies itself as 0.6.0-dev; there is no published stable release yet. Stable release publication requires tested source and matching version metadata. HTTPS and pinned revisions are not a cryptographic release signature. Signed distribution, packaged installer, dependency migrations, cross-version database migration testing, and actual Windows restart/recovery testing remain outstanding. This does not promise that future versions with changed dependencies can always upgrade through source replacement alone.
+0.8.0-dev is a hardware candidate. A signed Windows installer and independent publisher verification remain future work.
 
 
 ### MIA voice identity — Dora (primary), Claude (backup)
@@ -307,11 +309,11 @@ Dora (Kokoro ef_dora) is the default selection. Open the desktop menu, Speaking 
 
 Neural speech runs in an isolated user-local environment under ~/.mia/neural-voice, not the existing recognition environment. Setup uses pinned top-level engine versions (kokoro-onnx 0.6.1 and piper-tts 1.3.0) and upstream model files; transitive packages are not locked. It is initiated only by the user's consent, and tests local synthesis before marking a voice prepared. Models are not bundled in the source ZIP. No network service is used for normal speech. The whole reply is synthesized in RAM and played synchronously; the existing worker keeps input locked until playback returns. If synthesis cannot start, Windows speech is used with a notice. Failed/uncertain playback is not replayed automatically.
 
-Dora is a Spanish voice; English with the same voice vector is experimental. Claude is Mexican Spanish; when Claude is selected, English routes through Dora (or the installed Windows voice if Dora is unavailable). These engines do not yet supply the SAPI viseme events used by the speaking portrait. The neural portrait stays at rest; precise lip-sync and full-body animation remain pending. Real audio, pronunciation, package installation, model integrity and performance must be validated on the Ally. No claim of an exact North Philadelphia accent or modified pitch is made.
+Dora is a Spanish voice; English with the same voice vector is experimental. Claude is Mexican Spanish; when Claude is selected, English routes through Dora (or the installed Windows voice if Dora is unavailable). The neural engines drive approximate mouth movement from their locally synthesized waveform. The test harness measures synthesis separately from the duration of the waveform. Physical Ally playback and timing require acceptance. No claim of an exact North Philadelphia accent or modified pitch is made.
 
 Upstream: https://github.com/thewh1teagle/kokoro-onnx (MIT wrapper; Kokoro model Apache-2.0), https://github.com/OHF-Voice/piper1-gpl (GPL-3.0-or-later, separately installed), https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_MX/claude/high (voice model card and dataset licensing). Review third-party license obligations before distributing a bundled installer.
 
 
-### Desktop wardrobe prototype
+### Desktop wardrobe
 
-Use the Wardrobe menu to pick an outfit, shuffle the whole wardrobe, or select a category. Try “wear Navy blazer,” “ponte blusa y falda,” “change into sleepwear,” or “take a shower.” MIA plays separate garment removal, dressing and adjustment frames. The shower takes place behind a privacy screen, followed by towel drying, fresh clothes and a return to chat. Controls stay locked during the sequence. Use Cancel change or Escape before it completes to restore the previous outfit. A completed outfit is saved in the active profile and appears in both views after a restart. The catalog ships three selections each for gym, business, casual, sleepwear and covered base layers. The pixel-animation assets run offline. Pillow is only required if rebuilding the sheets with `tools/build_character_art.py`.
+Use the Wardrobe menu or requests such as “wear Charcoal suit,” “ponte blusa y falda,” and “take a shower.” Covered changes and the private shower use the existing staged artwork. Both views follow the same profile’s completed outfit. Cancellation or an animation failure retains the last completed outfit. The outfit persists across restarts.

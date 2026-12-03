@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'MIA-VERSION.txt'
       - '.github/workflows/live-model.yml'
 permissions:
   contents: read

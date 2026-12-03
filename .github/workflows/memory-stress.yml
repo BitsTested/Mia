@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'MIA-VERSION.txt'
       - 'tests/test_memory_stress.py'
       - 'tests/test_origin_recall.py'
       - 'evaluate_context.py'

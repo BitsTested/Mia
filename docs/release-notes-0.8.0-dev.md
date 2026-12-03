@@ -1,0 +1,30 @@
+# Project Mia 0.8.0-dev
+
+Development hardware candidate. The 0.8.0 stable decision requires current regression results and acceptance on the physical ROG Xbox Ally.
+
+## Changes
+
+- Local memory now records source profile, subject, relationship, testimony and timestamps for supported facts. Private databases stay in their existing locations. A separate shared store accepts explicit Owner authorization. Startup backs up the existing collection before indexing it.
+- Creator statements, saved preferences, recent named references, contradictions and supported arithmetic use deterministic paths. Other conversations continue to use offline Qwen with bounded context.
+- Whisper review preserves the first transcript and labels a second language pass. Suggested repairs preserve uncertain evidence, numbers and negations. The Performance timings menu reports the last local retrieval, generation and speech measurements.
+- The updater verifies installed versions, validates candidate archives against the approved Git tree, retains a verified source rollback and reopens the desktop after restore. The Project Mia shortcut targets the windowed Python executable. Older updater versions retain their original verification behavior until the new app is installed.
+- The private shower keeps both views in the bathroom during covered dressing. A failed frame clears the operation and retains the previous outfit. Existing artwork and exercise eligibility remain in use.
+
+Read the [memory architecture and migration procedure](memory-architecture.md) before the first run on private data.
+
+## Hardware acceptance on the base Ally
+
+1. Use the immutable candidate source link from the QA handoff. Close the installed app and back up the existing private profile collection before opening the candidate. Extract the candidate into its own folder for hardware QA. Keep the existing Python 3.12 installation, Ollama and cached speech and neural voice models.
+2. Launch Project Mia and verify its displayed version and Gen 3-style icon. Try the existing shortcut first for the installed version. Use the candidate’s **Create desktop shortcut** command only when ready to refresh the link to the candidate. Confirm the existing profiles and their preferences appear. Compare the new migration snapshots to the expected profile count.
+3. Turn Wi-Fi off, close MIA through **Save and quit**, and reopen the candidate at 1280 × 720. Verify the chat, touchscreen keyboard and profile selector. Ask a typed English question and a Spanish question with the local Ollama model running, then inspect **Performance timings**.
+4. Use a temporary QA profile. Save a synthetic user preference and a different MIA preference. Ask about each in English and Spanish after a new chat and restart. Rename the profile and verify its preferences stay attached to the same profile. Switch profiles and confirm private QA facts are unavailable there.
+5. Select Dora. Test the English and Spanish audition entries, a long spoken reply, and **Speak aloud**. Confirm sound from the speakers for the whole reply and a visible full-body avatar. Repeat for Claude in Spanish and for Windows voice. Log the voice selected, observed sound, interruptions, mouth timing, and latency in **Performance timings**.
+6. Record quiet and normal speech with the Ally microphone. Check for the audible cue, the countdown, **Done**, and the 20-second limit. Try English, Spanish, an interrupted sentence and a mixed sentence with a name, quantity and negation. Review the raw transcript before Send. Check that negative or uncertain speech does not silently become an affirmative instruction.
+7. Ask for a shower at 1280 × 720, then at the Windows scaling setting you normally use. Confirm entry, covered changes in the bathroom, the private shower, drying, fresh clothing and a return to chat. Cancel a second run and verify the previous completed outfit survives a restart.
+8. Reconnect only for an approved update exercise. Check for updates, decline once, then approve a separately published test release if one exists. Confirm the same shortcut reopens the app and checks the exact version, profiles and caches. Use **Restore previous version** to verify the source rollback and relaunch. Until an approved release exists, the published update portion remains a hardware gate.
+
+## Distribution and contribution
+
+The public repository remains available for forks and pull requests. For owner-authored code, consider Apache-2.0 for a permissive license with an explicit patent grant. Apply a license only after the owner has agreed and confirmed contributor rights. Track the scope and origin of the character artwork separately. Review the Kokoro wrapper and model terms, Piper runtime GPL obligations, and the Claude voice model and dataset terms before distributing any combined package. Voice files and personal data are outside the candidate source archive.
+
+Git tree verification covers archive content and executable modes against GitHub’s approved commit. GitHub HTTPS and repository permissions provide the trust root. Signed or independently verifiable publisher metadata is a separate release-hardening option.

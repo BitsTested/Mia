@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'MIA-VERSION.txt'
       - 'mia_neural_voice.py'
       - 'evaluate_neural_voice.py'
       - 'build_voice_pack.py'
