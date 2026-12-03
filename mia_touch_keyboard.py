@@ -1,6 +1,112 @@
-"""Small local touchscreen editor for the MIA composer, independent of Windows OSK."""
+"""Offline bilingual touch, gesture and XInput keyboard for the MIA composer."""
+import ctypes
+import sys
 import tkinter as tk
+import unicodedata
 from tkinter import ttk
+
+# Small bundled starter vocabulary; no network, model calls, or personal data.
+SWIPE_WORDS = (
+    "hello hi hey good morning night please thanks thank you yes no okay alright "
+    "what where when why who how can could would should want need know think tell "
+    "remember memory memorize today tomorrow yesterday time date clock help work "
+    "home family friend friends happy great love like really just going going "
+    "going gonna wanna gotta tryna jawn jawns drawlin boul youse water ice shore "
+    "with without this that there here about have had has not never now later "
+    "the and for from your yours mine my me we they them our one two three "
+    "open close save send stop start play game talk speak english spanish "
+    "hola buenos buenas dias días noches tarde tardes gracias porfa favor "
+    "si sí no claro vale bueno bien mal genial chevere chévere epa pana chamo "
+    "chama vaina burda fino arrecho ladilla parce parcero bacano bacán laburo "
+    "pibe cachai cachái quiero puedes necesito tengo tienes tenemos vamos "
+    "hacer decir dime habla hablar español inglés ingles mañana hoy ayer "
+    "hora fecha reloj memoria recuerda recordar memoriza guardar guardado "
+    "casa trabajo familia amigo amiga amigos amor mucho poco ahora luego "
+    "que qué como cómo donde dónde cuando cuándo quien quién para pero "
+    "porque también tambien esto eso ese esa aquí aqui allí alli estoy "
+    "eres soy somos contigo conmigo nosotros ustedes ellos ellas nombre "
+    "perro gato comida agua café cafe ejercicio pregunta respuesta "
+    "mia ollama whisper qwen codex xbox"
+).split()
+
+
+def _path(value):
+    # Accent-insensitive paths can suggest the correctly accented spelling.
+    chars = "".join(c for c in unicodedata.normalize("NFD", value.casefold())
+                    if not unicodedata.combining(c) and c.isalpha())
+    return "".join(c for i, c in enumerate(chars) if i == 0 or chars[i-1] != c)
+
+
+def swipe_candidates(trace, vocabulary=SWIPE_WORDS, limit=3):
+    """Rank a bounded local word list; exact paths first, then small path errors."""
+    path = _path("".join(trace))
+    if len(path) < 2 or len(path) > 40:
+        return []
+    def distance(a, b):
+        prev = list(range(len(b)+1))
+        for i, x in enumerate(a, 1):
+            row = [i]
+            for j, y in enumerate(b, 1):
+                row.append(min(row[-1]+1, prev[j]+1, prev[j-1]+(x != y)))
+            prev = row
+        return prev[-1]
+    ranked = []
+    for index, word in enumerate(dict.fromkeys(vocabulary)):
+        candidate = _path(word)
+        if not candidate or candidate[0] != path[0] or candidate[-1] != path[-1]:
+            continue
+        cost = distance(path, candidate)
+        if cost <= min(3, max(1, len(path)//3)):
+            ranked.append((cost, abs(len(candidate)-len(path)), index, word))
+    return [item[-1] for item in sorted(ranked)[:limit]]
+
+
+class _Gamepad(ctypes.Structure):
+    _fields_ = [("buttons", ctypes.c_ushort), ("left_trigger", ctypes.c_ubyte),
+                ("right_trigger", ctypes.c_ubyte), ("lx", ctypes.c_short),
+                ("ly", ctypes.c_short), ("rx", ctypes.c_short), ("ry", ctypes.c_short)]
+
+
+class _State(ctypes.Structure):
+    _fields_ = [("packet", ctypes.c_uint32), ("gamepad", _Gamepad)]
+
+
+def xinput_reader():
+    """Windows XInput only; never capture global keyboard input."""
+    if sys.platform != "win32":
+        return None
+    for name in ("xinput1_4.dll", "xinput9_1_0.dll", "xinput1_3.dll"):
+        try:
+            dll = ctypes.WinDLL(name)
+            read = dll.XInputGetState
+            read.argtypes = [ctypes.c_uint32, ctypes.POINTER(_State)]
+            read.restype = ctypes.c_uint32
+            def state():
+                value = _State()
+                for index in range(4):
+                    if read(index, ctypes.byref(value)) == 0:
+                        return value.gamepad
+                return None
+            return state
+        except (OSError, AttributeError):
+            continue
+    return None
+
+
+def controller_actions(buttons, previous, lx=0, ly=0):
+    """Combine D-pad and stick into a common navigation bitmask."""
+    mask = buttons
+    if lx > 16000: mask |= 0x0008
+    if lx < -16000: mask |= 0x0004
+    if ly > 16000: mask |= 0x0001
+    if ly < -16000: mask |= 0x0002
+    edges = mask & ~previous
+    actions = [action for bit, action in (
+        (0x0001,"up"), (0x0002,"down"), (0x0004,"left"), (0x0008,"right"),
+        (0x1000,"select"), (0x2000,"backspace"), (0x4000,"space"),
+        (0x8000,"hide"), (0x0100,"shift")) if edges & bit]
+    return mask, actions
+
 
 class TouchKeyboard:
     def __init__(self,root,entry,can_edit,send):
@@ -11,6 +117,16 @@ class TouchKeyboard:
         self.window=None
         self.shift=False
         self.letters=[]
+        self.rows=[]
+        self.key_chars={}
+        self.selection=(0,0)
+        self.trace=[]
+        self.dragging=False
+        self.options=[]
+        self.suggestions=[]
+        self.controller=xinput_reader()
+        self.controller_timer=None
+        self.previous_mask=None
 
     def show(self):
         if not self.can_edit():
@@ -26,40 +142,192 @@ class TouchKeyboard:
         win.protocol("WM_DELETE_WINDOW",self.hide)
         style=ttk.Style(win)
         style.configure("TouchKey.TButton",font=("Segoe UI",12),padding=(2,6))
+        style.configure("SelectedTouchKey.TButton",font=("Segoe UI",12,"bold"),padding=(2,6))
+        style.map("SelectedTouchKey.TButton", foreground=[("!disabled","#1767b0")])
         panel=ttk.Frame(win,padding=6)
         panel.pack(fill="both",expand=True)
         self.shift=False
         self.letters=[]
+        self.rows=[]
+        self.key_chars={}
+        self.suggestions=[]
+        self.options=[]
+        self.selection=(0,0)
+        self.previous_mask=None
+        choices=ttk.Frame(panel)
+        choices.pack(fill="x",pady=1)
+        for i in range(3):
+            button=ttk.Button(choices,text="—",state="disabled",width=10,
+                              style="TouchKey.TButton",command=lambda i=i:self.choose_word(i))
+            button.pack(side="left",expand=True,fill="x",padx=1)
+            self.suggestions.append(button)
         for row,chars in enumerate(("1234567890","qwertyuiop","asdfghjklñ","zxcvbnm,.?","áéíóúü¿¡'/-")):
             line=ttk.Frame(panel)
             line.pack(fill="x",pady=1)
+            keys=[]
             for char in chars:
                 key=ttk.Button(line,text=char,width=3,style="TouchKey.TButton",
                                command=lambda c=char:self.put(c))
                 key.pack(side="left",expand=True,fill="x",padx=1)
+                keys.append(key)
+                self.key_chars[key]=char
                 if char.isalpha():
                     self.letters.append((key,char))
+                # Take over pointer press/release to avoid a tap plus a swipe.
+                key.bind("<ButtonPress-1>",self.pointer_down)
+                key.bind("<B1-Motion>",self.pointer_move)
+                key.bind("<ButtonRelease-1>",self.pointer_up)
+            self.rows.append(keys)
         line=ttk.Frame(panel)
         line.pack(fill="x",pady=(3,0))
+        keys=[]
         for label,action,wide in (("Shift",self.toggle_shift,False),("Space",lambda:self.put(" "),True),
                                   ("Backspace",self.backspace,False),("Hide",self.hide,False),
                                   ("Send",self.send,False)):
-            ttk.Button(line,text=label,style="TouchKey.TButton",command=action).pack(
-                side="left",fill="x",expand=wide,padx=1)
+            key=ttk.Button(line,text=label,style="TouchKey.TButton",command=action)
+            key.pack(side="left",fill="x",expand=wide,padx=1)
+            keys.append(key)
+        self.rows.append(keys)
+        ttk.Label(panel,text="Swipe letters • D-pad/stick + A • B erase • X space • Y hide").pack(pady=(3,0))
+        self.highlight()
         win.update_idletasks()
-        # Place above the composer when possible; clamp to the actual screen.
         x=max(0,min(self.entry.winfo_rootx(),win.winfo_screenwidth()-win.winfo_reqwidth()))
         y=max(0,min(self.entry.winfo_rooty()-win.winfo_reqheight()-8,
                     win.winfo_screenheight()-win.winfo_reqheight()))
         win.geometry(f"+{x}+{y}")
         win.deiconify()
         win.lift()
+        if self.controller:
+            self.poll_controller()
+
+    def pointer_down(self,event):
+        if self.can_edit():
+            self.trace=[self.key_chars[event.widget]]
+            self.dragging=True
+            self.select_key(event.widget)
+        return "break"
+
+    def pointer_move(self,event):
+        if self.dragging and self.window is not None:
+            target=self.root.winfo_containing(event.x_root,event.y_root)
+            char=self.key_chars.get(target)
+            if char and char.isalpha() and self.trace[-1].isalpha() and char != self.trace[-1]:
+                if len(self.trace)<40:
+                    self.trace.append(char)
+                self.select_key(target)
+        return "break"
+
+    def pointer_up(self,event):
+        if self.dragging:
+            self.pointer_move(event)
+            trace,self.trace=self.trace,[]
+            self.dragging=False
+            if self.can_edit():
+                if len(trace)==1:
+                    if self.root.winfo_containing(event.x_root,event.y_root) is event.widget:
+                        self.put(trace[0])
+                elif trace:
+                    self.options=swipe_candidates(trace)
+                    for i,button in enumerate(self.suggestions):
+                        button.configure(text=self.options[i] if i<len(self.options) else "—",
+                                         state="normal" if i<len(self.options) else "disabled")
+                    # Exact unique paths insert immediately; alternatives remain selectable.
+                    exact=[word for word in self.options if _path(word)==_path("".join(trace))]
+                    if len(exact)==1:
+                        self.choose_word(self.options.index(exact[0]))
+                    elif self.options:
+                        self.selection=(-1,0)
+                        self.highlight()
+        return "break"
+
+    def choose_word(self,index):
+        if not self.can_edit() or not 0<=index<len(self.options):
+            return
+        word=self.options[index]
+        pos=self.entry.index("insert")
+        previous=self.entry.get()[:pos]
+        prefix=" " if previous and previous[-1].isalnum() and not self.entry.selection_present() else ""
+        self.put(prefix+word+" ")
+        self.clear_options()
+
+    def clear_options(self):
+        self.options=[]
+        for button in self.suggestions:
+            button.configure(text="—",state="disabled")
+        if self.selection[0]<0:
+            self.selection=(0,0)
+        self.highlight()
+
+    def select_key(self,key):
+        for i,row in enumerate(self.rows):
+            if key in row:
+                self.selection=(i,row.index(key))
+                self.highlight()
+                break
+
+    def highlight(self):
+        for i,row in enumerate(self.rows):
+            for j,key in enumerate(row):
+                key.configure(style="SelectedTouchKey.TButton" if self.selection==(i,j) else "TouchKey.TButton")
+        for j,key in enumerate(self.suggestions):
+            key.configure(style="SelectedTouchKey.TButton" if self.selection==(-1,j) else "TouchKey.TButton")
+
+    def navigate(self,action):
+        if not self.can_edit() or self.window is None or self.dragging:
+            return
+        r,c=self.selection
+        if action=="hide": self.hide(); return
+        if action=="backspace": self.backspace(); return
+        if action=="space": self.put(" "); return
+        if action=="shift": self.toggle_shift(); return
+        row=self.suggestions[:len(self.options)] if r<0 else self.rows[r]
+        if action=="select":
+            if row: row[min(c,len(row)-1)].invoke()
+            return
+        if action in ("left","right"):
+            if row: c=(c+(-1 if action=="left" else 1))%len(row)
+        elif action in ("up","down"):
+            target=r+(-1 if action=="up" else 1)
+            r=max(-1 if self.options else 0,min(len(self.rows)-1,target))
+            row=self.suggestions[:len(self.options)] if r<0 else self.rows[r]
+            c=min(c,len(row)-1)
+        self.selection=(r,c)
+        self.highlight()
+
+    def poll_controller(self):
+        self.controller_timer=None
+        if self.window is None or not self.controller:
+            return
+        try:
+            state=self.controller()
+            if state is None or self.root.focus_get() is None or not self.can_edit():
+                self.previous_mask=None
+            else:
+                mask,actions=controller_actions(state.buttons,self.previous_mask or 0,state.lx,state.ly)
+                if self.previous_mask is not None:
+                    for action in actions:
+                        if self.window is None: break
+                        self.navigate(action)
+                self.previous_mask=mask
+        finally:
+            if self.window is not None:
+                self.controller_timer=self.root.after(65,self.poll_controller)
 
     def hide(self):
+        if self.controller_timer is not None:
+            self.root.after_cancel(self.controller_timer)
+            self.controller_timer=None
         if self.window is not None:
             win,self.window=self.window,None
             win.destroy()
         self.letters=[]
+        self.rows=[]
+        self.suggestions=[]
+        self.key_chars={}
+        self.options=[]
+        self.trace=[]
+        self.dragging=False
+        self.previous_mask=None
 
     def toggle(self):
         if self.window is None:
