@@ -102,6 +102,13 @@ def interpret_fact(text):
     if match:
         # Preserve the spelling of explicitly supplied names.
         return Fact("mia", "created_by", match[1], "named")
+    # An explicit named creator statement may accompany the canonical name.
+    # Preserve the operator's words and provenance; never treat testimony as verified.
+    match = re.fullmatch(
+        rf"(?:that['’]s not what i named you[.!,: ]+)?i am ({PERSON})\s*,?\s+your creator\s*,?\s*(?:and )?your full name is metacognitive intelligent architecture",
+        text.strip(" .!¡"), re.I)
+    if match:
+        return Fact("mia","created_by",match[1],"named")
     return preference(text) or Fact("unspecified", "statement", text)
 
 
