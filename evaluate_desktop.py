@@ -91,7 +91,40 @@ def check_scaled_layout(scale):
                     check_layout(root,app)
                     check_full_body(app)
                     capture(root,f"layout-{geometry}-tk-{scale}")
-                print(f"Native layout passed at {scale}% Tk scaling.", flush=True)
+                # Exercise the exact profile-open path repeatedly in the same
+                # native window, not just startup in fresh subprocesses.
+                phase = "create secondary profile"
+                app.submit("create_profile", "DPI test profile")
+                wait(root, lambda: not app.busy and app.profile_selected
+                     and app.active_name == "DPI test profile")
+                assert not app.spoken.get(), "Secondary profile inherited Owner preferences"
+                for attempt in range(1, 4):
+                    for name in ("Owner", "DPI test profile"):
+                        phase = f"profile reopen {attempt}: {name}"
+                        assert str(app.profile_box.cget("state")) == "readonly"
+                        app.profile.set(name)
+                        app.choose_profile()
+                        assert app.busy, "Profile switch was not submitted"
+                        wait(root, lambda: not app.busy and app.profile_selected
+                             and app.active_name == name
+                             and "5: Synthetic microphone" in app.devices)
+                        assert str(app.entry.cget("state")) == "normal"
+                        assert app.spoken.get() == (name == "Owner")
+                        assert not app.chat.get("1.0", "end").strip()
+                        assert app.home.winfo_viewable()
+                        check_layout(root, app)
+                phase = "final owner reopen"
+                app.profile.set("Owner")
+                app.choose_profile()
+                wait(root, lambda: not app.busy and app.profile_selected
+                     and app.active_name == "Owner")
+                app.command("/chat Verify final profile reopen")
+                wait(root, lambda: not app.busy)
+                assert "Synthetic desktop response" in app.chat.get("1.0", "end")
+                check_layout(root, app)
+                check_full_body(app)
+                print(f"Native layout passed at {scale}% Tk scaling; "
+                      "seven repeated profile switches and final conversation passed.", flush=True)
             except BaseException:
                 print(f"DPI {scale}% failed at {phase}: status={app.status.get()!r}, "
                       f"job={app.current_job!r}, busy={app.busy}, "
