@@ -5,6 +5,7 @@ import math
 import operator
 import re
 import unicodedata
+from datetime import datetime
 
 from mia_mind import Mind, VERSION, main
 from mia_memory import interpret_fact, memory_key, preference
@@ -134,6 +135,42 @@ def conversational_language(text, fallback="en"):
     if a>b and a>=1 and b==0:
         return "es"
     return fallback
+
+
+def clock_question(text):
+    """Recognize current local clock requests, not arbitrary date calculations."""
+    n = normalize(text).strip("¿?¡!., ")
+    n = re.sub(r"^(?:hey |please |por favor )", "", n)
+    n = re.sub(r"(?: please| por favor)$", "", n)
+    en = {
+        "what time is it": "time", "what time is it now": "time", "what's the time": "time",
+        "what is the time": "time", "what is the current time": "time", "current time": "time",
+        "can you tell me the time": "time", "tell me the time": "time", "check the time": "time",
+        "what's today's date": "date", "what is today's date": "date", "what is the date": "date",
+        "what's the date": "date", "what date is it": "date", "what day is it": "date",
+        "what day is it today": "date", "what day is today": "date", "today's date": "date",
+        "what is the current date": "date", "tell me today's date": "date",
+        "what is the date and time": "both", "what's the date and time": "both",
+        "what is the current date and time": "both", "date and time": "both",
+        "check the date and time": "both", "can you check the date and time": "both",
+        "tell me the date and time": "both", "what time and date is it": "both",
+        "check your internal clock": "both", "check your clock": "both",
+        "what does your internal clock say": "both",
+    }
+    es = {
+        "que hora es": "time", "que hora es ahora": "time", "dime la hora": "time",
+        "me dices la hora": "time", "puedes decirme la hora": "time", "hora actual": "time",
+        "que fecha es hoy": "date", "cual es la fecha de hoy": "date",
+        "que dia es hoy": "date", "que dia es": "date", "dime la fecha": "date",
+        "fecha y hora": "both", "que fecha y hora es": "both", "que dia y hora es": "both",
+        "dime la fecha y la hora": "both", "cual es la fecha y hora actual": "both",
+        "revisa tu reloj interno": "both", "revisa tu reloj": "both",
+    }
+    if n in en:
+        return "en", en[n]
+    if n in es:
+        return "es", es[n]
+    return None
 
 
 class CognitiveMind(Mind):
@@ -416,12 +453,25 @@ class CognitiveMind(Mind):
         # incidental mentions do not silently persist ordinary conversation.
         natural = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message, count=1, flags=re.I)
         n = normalize(natural).strip("¿?¡!., ")
+        # Live clock queries always bypass Qwen and pending memory capture.
+        clock = clock_question(natural)
+        if clock:
+            self.awaiting_memory = False
+            language, kind = clock
+            self._language(language)
+            now = datetime.now().astimezone()
+            date = now.date().isoformat()
+            time = now.strftime("%I:%M %p").lstrip("0") + " " + (now.tzname() or "local")
+            answer = {"date": date, "time": time, "both": date + " — " + time}[kind]
+            return self._record("local_clock", "verified_rule", "Read current operating system clock.",
+                                self.say("My device clock: ", "El reloj de mi dispositivo: ") + answer)
         if self.awaiting_memory:
             self.awaiting_memory = False
             if n in ("cancel", "never mind", "nevermind", "cancel that", "no thanks", "cancela", "olvidalo"):
                 return self.say("Okay, I didn't save anything.", "De acuerdo, no guardé nada.")
             other_command = re.match(r"^(?:remember for everyone that|recuerda para todos que|forget|olvida|replace the memory|reemplaza el recuerdo)\b", n)
-            if not natural.startswith("/") and not natural.endswith("?") and not other_command and n not in ("new chat", "start a new chat", "nueva conversacion"):
+            incidental = re.search(r"\b(?:memorize this|remember this|memoriza esto|recuerda esto|hard memorize)\b", n)
+            if not natural.startswith("/") and not natural.endswith("?") and not other_command and not incidental and not requested_language(natural) and n not in ("new chat", "start a new chat", "nueva conversacion"):
                 return self._save_explicit_memory(message)
         if not natural.startswith("/"):
             requested = requested_language(natural)
@@ -432,6 +482,35 @@ class CognitiveMind(Mind):
             detected=conversational_language(natural,self.language)
             if detected!=self.language:
                 self._language(detected)
+        # Polite requests are consent to save an identified statement, not consent
+        # to retain every conversation. A bare request asks for the content.
+        polite = re.fullmatch(
+            r"(?:can you|could you|would you|please|pls|puedes|podrias|podrías|por favor|porfa)\s+(?:please\s+)?"
+            r"(hard memorize|hard-memorize|memorize|remember|save to memory|memorizar|recordar|guardar en tu memoria)"
+            r"(?:\s+(?:this|esto))?(?:\s+(?:for next time|for future chats|para la proxima|para la próxima))?\s*[?!.]*",
+            natural, re.I)
+        implied = n in ("keep this in mind for next time", "keep this in mind for future chats",
+                        "don't forget this", "dont forget this", "hard memorize this",
+                        "hard-memorize this", "ten esto presente para la proxima",
+                        "no olvides esto", "guardalo para la proxima")
+        if polite or implied:
+            self.awaiting_memory = True
+            return self.say("Of course. What would you like me to save to long-term memory?",
+                            "Claro. ¿Qué quieres que guarde en mi memoria a largo plazo?")
+        explicit = re.fullmatch(
+            r"(?:can you |could you |would you |please |pls |puedes |podrías |podrias |porfa )?"
+            r"(hard[- ]memorize this|hard[- ]memorize that|keep this in mind for next time|"
+            r"don't forget that|dont forget that|can you remember that|can you memorize this|"
+            r"memorizar esto|recordar que|guardar esto en tu memoria|ten presente que)"
+            r"(?:\s*[:,]\s*|\s+)(.+)", natural, re.I)
+        if explicit and not natural.endswith("?"):
+            return self._save_explicit_memory(explicit[2])
+        if n in ("what did i ask you to remember", "what was the last thing i asked you to remember",
+                 "what did you last save", "que te pedi recordar", "que fue lo ultimo que guardaste"):
+            row = self.db.execute("SELECT text FROM memories ORDER BY id DESC LIMIT 1").fetchone()
+            return self._record("memory_recall", "ok" if row else "not_found", "Read latest saved private memory.",
+                                (self.say("Your latest saved memory is: ", "Tu último recuerdo guardado es: ") + row[0])
+                                if row else self.say("No saved memories in this profile yet.", "Todavía no hay recuerdos guardados en este perfil."))
         # Punctuation after "this" is optional; preserve the original text.
         match = re.fullmatch(
             r"(?:please\s+)?(memorize this|remember this|save this to memory|never forget this|memoriza esto|recuerda esto|guarda esto en tu memoria|no olvides esto)(?:[\s,:.!-]+([\s\S]*))?",
@@ -513,7 +592,7 @@ class CognitiveMind(Mind):
         if match:
             return self._teach(match[2])
         match = re.match(r"^(remember that|recuerda que)\s+(.+)$", natural, re.I)
-        if match:
+        if match and not natural.endswith("?"):
             self._language("es" if match[1].casefold() == "recuerda que" else "en")
             return self._save_explicit_memory(match[2])
         fact = preference(natural, is_query=True)
