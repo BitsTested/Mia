@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'mia_desktop.pyw'
+      - 'mia_app_icon.py'
       - 'mia_desktop_session.py'
       - 'mia_sprite.py'
       - 'mia_atlas_cleanup.py'

@@ -203,7 +203,10 @@ def create_shortcuts(*, desktop_only=False, refresh_mia=False):
         raise ValueError("Python windowed executable not found.")
     if not (root / "mia_desktop.pyw").is_file():
         raise ValueError("Desktop app source not found. Update MIA first.")
+    from mia_app_icon import ensure_icon
+    icon=ensure_icon(BASE / "icons")
     payload = {"root":str(root), "python":str(python), "gui_python":str(gui_python),
+               "icon":str(icon)+",0",
                "desktop_only":desktop_only,"refresh_mia":refresh_mia,
                "open_args":'"' + str(root / "mia_desktop.pyw") + '"',
                "update_args":'"' + str(root / "mia_maintenance.py") + '" update'}
@@ -213,7 +216,7 @@ $p = [Console]::In.ReadToEnd() | ConvertFrom-Json
 $desktop = [Environment]::GetFolderPath('DesktopDirectory')
 if (-not $desktop -or -not (Test-Path -LiteralPath $desktop -PathType Container)) { throw 'Desktop folder unavailable' }
 $shell = New-Object -ComObject WScript.Shell
-$items = @(@{name='MIA Desktop.lnk';args=$p.open_args;target=$p.gui_python;entry='mia_desktop.pyw'})
+$items = @(@{name='Project Mia.lnk';args=$p.open_args;target=$p.gui_python;entry='mia_desktop.pyw'})
 if (-not $p.desktop_only) {
     $items += @{name='Update MIA.lnk';args=$p.update_args;target=$p.python;entry='mia_maintenance.py'}
 }
@@ -234,9 +237,21 @@ foreach ($item in $items) {
     $link.Arguments = [string]$item.args
     $link.WorkingDirectory = [string]$p.root
     $link.Description = 'Project MIA'
+    $link.IconLocation = [string]$p.icon
     $link.Save()
     $verified = $shell.CreateShortcut($file)
-    if ($verified.TargetPath -ne [string]$item.target -or $verified.Arguments -ne [string]$item.args) { throw "Shortcut verification failed: $file" }
+    if ($verified.TargetPath -ne [string]$item.target -or $verified.Arguments -ne [string]$item.args -or $verified.IconLocation -ne [string]$p.icon) { throw "Shortcut verification failed: $file" }
+    # Only remove the old name after the new link is verified, and only
+    # when the old link is recognizably ours and refresh was approved.
+    if ($item.entry -eq 'mia_desktop.pyw' -and $p.refresh_mia) {
+        $legacy = Join-Path $desktop 'MIA Desktop.lnk'
+        if (Test-Path -LiteralPath $legacy -PathType Leaf) {
+            $oldLink = $shell.CreateShortcut($legacy)
+            if ($oldLink.Description -eq 'Project MIA' -and ([string]$oldLink.Arguments).EndsWith('mia_desktop.pyw' + [char]34,[StringComparison]::OrdinalIgnoreCase)) {
+                Remove-Item -LiteralPath $legacy
+            }
+        }
+    }
     Write-Output "Ready: $file"
 }
 """

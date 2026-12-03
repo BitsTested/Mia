@@ -336,6 +336,13 @@ def main():
             root.geometry("1280x720")
             check_layout(root,app)
             capture(root,"08-wide-layout")
+            assert app.app_icon is not None, "Project Mia icon failed to load"
+            assert "Project Mia" in root.title()
+            # Exercise the menu action rather than killing the GUI process.
+            app.menu.invoke("Save and quit")
+            assert app.closing
+            app.worker.thread.join(timeout=10)
+            assert not app.worker.thread.is_alive(), "Save and quit did not close the worker"
             print("Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.")
         finally:
             speech_release.set()

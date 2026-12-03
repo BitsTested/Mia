@@ -126,7 +126,12 @@ class App:
         self.restart_release=None
         self.install_dir=Path(__file__).resolve().parent
         self.build_version=installed_version(self.install_dir)
-        root.title("MIA Desktop · "+str(self.build_version))
+        root.title("Project Mia · "+str(self.build_version))
+        from mia_app_icon import apply_icon
+        try:
+            self.app_icon=apply_icon(root)
+        except (OSError,ValueError,tk.TclError):
+            self.app_icon=None  # An icon failure must not block the mind.
         root.geometry("920x560")
         root.minsize(560,420)
         root.configure(bg=BG)
@@ -291,6 +296,8 @@ class App:
         self.menu.add_command(label="Rename current profile",command=self.rename_profile)
         self.menu.add_separator()
         self.menu.add_command(label="Create desktop shortcut",command=self.create_desktop_shortcut)
+        self.menu.add_separator()
+        self.menu.add_command(label="Save and quit",command=self.close)
         self.set_busy(True)
         self.update_placeholder()
         root.bind("<Configure>",self.resize_labels,add="+")
@@ -581,8 +588,8 @@ class App:
                     self.update_button.configure(text="Check unavailable · Retry",state="disabled" if self.busy or self.pending else "normal")
                 elif kind=="shortcut_ready":
                     self.set_busy(False)
-                    self.status.set("MIA Desktop shortcut ready")
-                    messagebox.showinfo("MIA Desktop","Your desktop shortcut is ready. Double-click MIA Desktop on your Windows desktop.",parent=self.root)
+                    self.status.set("Project Mia shortcut ready")
+                    messagebox.showinfo("Project Mia","Your desktop shortcut is ready. Double-click Project Mia on your Windows desktop.",parent=self.root)
                 elif kind=="voice_selected":
                     self.selected_voice=value
                     self.voice_choice.set(value)
@@ -729,7 +736,7 @@ class App:
         self.portrait.stop()
         self.avatar.stop()
         self.set_busy(True)
-        self.status.set("Finishing current operation before closing...")
+        self.status.set("Finishing current operation and closing saved state...")
         self.worker.submit("close")
 
 def main():
@@ -741,7 +748,7 @@ def main():
                 finish(directory,control)
             root=tk.Tk()
             app=App(root)
-            root.title("MIA — "+installed_version(directory))
+            root.title("Project Mia — "+installed_version(directory))
             root.mainloop()
             release=app.restart_release
     except (OSError,ValueError,RuntimeError) as exc:
