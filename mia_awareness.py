@@ -15,6 +15,12 @@ CHARACTER_IDENTITY = {"name":"MIA","full_name":"Metacognitive Intelligent Archit
                       "appearance":"attractive, muscular, athletic illustrated woman",
                       "personality":"passionate about fitness and strength training",
                       "activity":"often exercises during prompt processing when supported artwork is available"}
+# Maintainer-authored project history, distinct from personal profile memory.
+PROJECT_ORIGIN = {"date":"2026-12-02","local_time":"03:30","time_zone":"not specified",
+                  "setting":"hospital parking lot","repository":"BitsTested/Mia",
+                  "creators":"project owner and ChatGPT",
+                  "source":"project owner account of project creation",
+                  "kind":"software project origin, not biological birth"}
 DRIVES = ("help the operator", "learn from explicit corrections", "recognize uncertainty")
 BOUNDARIES = ("No proven subjective consciousness", "No independent web access or arbitrary execution",
               "No autonomous weight training", "No sensing beyond explicitly supplied input")
@@ -261,6 +267,7 @@ class Awareness:
             "voice_setup_checked": self.voice_ready,
             "visual_interface": dict(self.visual_interface),
             "character_identity":dict(CHARACTER_IDENTITY),
+                "project_origin":dict(PROJECT_ORIGIN),
             "animation_snapshot":dict(self.render_state) if self.render_state else None,
             "host_device":self.live_device(),
             "last_reported_location":self.location(),
@@ -278,6 +285,7 @@ class Awareness:
                 "model_status":self.model_status, "input_mode":self.input_mode,
                 "voice_setup_checked":self.voice_ready, "visual_interface":dict(self.visual_interface),
                 "character_identity":dict(CHARACTER_IDENTITY),
+                "project_origin":dict(PROJECT_ORIGIN),
                 "animation_snapshot":dict(self.render_state) if self.render_state else None,
                 "host_device":self.live_device(), "last_reported_location":self.location(), "drives":list(DRIVES),
                 "boundaries":list(BOUNDARIES),
