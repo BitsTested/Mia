@@ -8,7 +8,7 @@ import unicodedata
 from datetime import datetime
 
 from mia_mind import Mind, VERSION, main
-from mia_awareness import CHARACTER_IDENTITY
+from mia_awareness import CHARACTER_IDENTITY, PROJECT_ORIGIN
 from mia_memory import interpret_fact, memory_key, preference, personal_identity_fact
 from mia_context import rank_records, possessive_subject
 
@@ -274,6 +274,16 @@ class CognitiveMind(Mind):
                 "active_operator_profile": getattr(self, "operator_name", None),
                 "knowledge": matched, "skills": self._rows("SELECT * FROM skills ORDER BY name")}
 
+    def _project_origin_reply(self):
+        origin=PROJECT_ORIGIN
+        day=datetime.fromisoformat(origin["date"]).date()
+        now=datetime.now().astimezone().date()
+        relation=self.say("in the past","en el pasado") if day<now else (
+            self.say("today","hoy") if day==now else self.say("in the future according to my device clock","en el futuro según el reloj de mi dispositivo"))
+        return self.say(
+            f"My project origin is {origin['date']} at 3:30 AM local time, in a hospital parking lot. The project owner and ChatGPT created me in the {origin['repository']} GitHub repository. That date is {relation} (device date: {now.isoformat()}). My fictional avatar is permanently 35 and of Venezuelan descent.",
+            f"Mi proyecto se originó el {origin['date']} a las 3:30 de la madrugada, en el estacionamiento de un hospital. El propietario del proyecto y ChatGPT me crearon en el repositorio {origin['repository']} de GitHub. Esa fecha está {relation} (fecha del dispositivo: {now.isoformat()}). Mi avatar ficticio tiene 35 años permanentes y es de ascendencia venezolana.")
+
     def _identity_recall(self, text):
         """Answer only fully recognized identity queries, including mixed-subject turns."""
         groups={
@@ -286,6 +296,7 @@ class CognitiveMind(Mind):
                 "what's your name","quien eres","como te llamas","cual es tu nombre","que significa mia"),
             "mia_birthday":("what is your birthday","what's your birthday","when is your birthday",
                 "when were you born","what is your date of birth","cuando es tu cumpleanos","cuando naciste","cual es tu fecha de nacimiento"),
+            "project_origin":("when were you created","when did you originate","where were you created","where were you born","what is your origin story","tell me your origin story","what is your project origin","is your creation date in the past","is december 2 2026 in the past","is december 2, 2026 in the past","cuando te crearon","donde te crearon","cual es tu historia de origen","cuando se creo mia"),
             "creator":("who created you","who made you","who is your creator","quien te creo","quien es tu creador"),
             "conversation_partner":("who am i talking to","who am i speaking to","who was i talking to",
                 "con quien estoy hablando","con quien estaba hablando"),
@@ -311,7 +322,7 @@ class CognitiveMind(Mind):
         self._language(conversational_language(text,self.language))
         # Read only this profile's explicitly saved operator statements. Parse
         # legacy rows on read; no migration, no hardcoded owner name or birthday.
-        rows=self._rows("SELECT id,text FROM memories ORDER BY id DESC LIMIT 1000") if any(k in ("operator_name","operator_birthday","mia_birthday") for k in kinds) else []
+        rows=self._rows("SELECT id,text FROM memories ORDER BY id DESC LIMIT 1000") if any(k in ("operator_name","operator_birthday") for k in kinds) else []
         facts=[fact for row in rows if (fact:=personal_identity_fact(row["text"]))]
         def values(subject,relation):
             return list(dict.fromkeys(f.value for f in facts if f.subject==subject and f.relation==relation))
@@ -328,18 +339,16 @@ class CognitiveMind(Mind):
                     profile=getattr(self,"operator_name",None)
                     replies.append(self.say(f"You're using the {profile} profile.",f"Estás usando el perfil de {profile}.") if profile else
                                    self.say("I don't have your name saved in this profile.","No tengo tu nombre guardado en este perfil."))
-            elif kind in ("operator_birthday","mia_birthday"):
-                dates=values("operator" if kind=="operator_birthday" else "mia","birthday")
+            elif kind=="operator_birthday":
+                dates=values("operator","birthday")
                 if len(dates)>1:
-                    replies.append(self.say("There are conflicting saved dates for this person; please confirm the correct one.",
-                                            "Hay fechas guardadas contradictorias para esta persona; confirma la correcta."))
-                elif kind=="operator_birthday":
+                    replies.append(self.say("There are conflicting saved dates for your birthday; please confirm the correct one.",
+                                            "Hay fechas guardadas contradictorias para tu cumpleaños; confirma la correcta."))
+                else:
                     replies.append(self.say("Your saved birthday is ","Tu cumpleaños guardado es ")+dates[0]+"." if dates else
                                    self.say("I don't have your birthday saved in this profile.","No tengo tu cumpleaños guardado en este perfil."))
-                else:
-                    replies.append(self.say("My recorded fictional birthday is ","Mi cumpleaños ficticio registrado es ")+dates[0]+"." if dates else
-                                   self.say("I have no assigned birthday; my fictional character is permanently 35.",
-                                            "No tengo un cumpleaños asignado; mi personaje ficticio tiene 35 años permanentes."))
+            elif kind in ("mia_birthday","project_origin"):
+                replies.append(self._project_origin_reply())
             elif kind=="mia_name":
                 replies.append(self.say("I'm ","Soy ")+CHARACTER_IDENTITY["name"]+" — "+CHARACTER_IDENTITY["full_name"]+".")
             elif kind=="creator":
@@ -362,9 +371,7 @@ class CognitiveMind(Mind):
         if self.shared is not None:
             matched += self.shared.records("created_by")
         if not matched:
-            return self._record("memory_recall", "not_found", "No explicit self-origin record in active profile.",
-                self.say("I don't have an explicit saved memory about my creators in this profile yet.",
-                         "Todavía no tengo un recuerdo explícito sobre mis creadores en este perfil."))
+            return self._record("project_origin","ok","Read maintainer-authored project history.",self._project_origin_reply())
         evidence = []
         for row in matched[:5]:
             if row["actor"] == "speaker" and row["scope"] == "profile":
@@ -379,8 +386,8 @@ class CognitiveMind(Mind):
                 evidence.append(self.say("My saved creator information identifies ","La información guardada sobre mi creador identifica ")+row["value"]+".")
             else:
                 evidence.append("“" + row["original_statement"] + "”")
-        reply = self.say("My saved information about my origins says: ",
-                         "Mis recuerdos sobre mi origen dicen: ") + " / ".join(dict.fromkeys(evidence))
+        reply = self.say("My project was created by the project owner and ChatGPT. Additional profile testimony: ",
+                         "Mi proyecto fue creado por su propietario y ChatGPT. Información adicional del perfil: ") + " / ".join(dict.fromkeys(evidence))
         self.awareness.observe_answer("memory", "operator_testimony", {"memory_count":len(matched[:5])})
         self.remember_turn(query, reply, status="operator_testimony")
         return self._record("memory_recall", "ok", "Read explicit self-origin records from active profile.", reply)
