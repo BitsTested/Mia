@@ -26,6 +26,7 @@ class DesktopSession:
         self.pending = None
         self.voice_timings = {}
         self.voice_notice = None
+        self.audio_cache = {}  # One successfully played WAV, RAM only.
         self.switch_profile("owner")
 
     def profiles(self):
@@ -83,6 +84,7 @@ class DesktopSession:
         self.mind = new_mind
         self.corrections = corrections
         self.active_profile = key
+        self.audio_cache.clear()
         self.pending = None
         self.voice_timings = {}
         return self.profile_info()
@@ -115,6 +117,7 @@ class DesktopSession:
             prepare(voice,progress)
         self.mind.db.execute("INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",("voice",json.dumps(voice)))
         self.mind.db.commit()
+        self.audio_cache.clear()
         return voice
 
     def microphones(self):
@@ -198,6 +201,7 @@ class DesktopSession:
         text = text.strip()
         if not text or len(text)>4000:
             raise ValueError("Enter 1–4,000 characters.")
+        self.audio_cache.clear()  # New turn replaces the previous replay.
         self.mind.awareness.observe_input("confirmed_voice" if voice_language else "typed")
         if voice_language:
             self.mind._language(voice_language)
@@ -245,7 +249,7 @@ class DesktopSession:
             notices = []
             if reply.get("audition") and engine != voice:
                 notices.append(f"{voice} uses {engine} for {language.upper()} speech.")
-            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready)
+            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache)
             if played is None and not notices:
                 notices.append(f"{engine} voice unavailable.")
             if played is None and reply.get("audition"):
@@ -253,7 +257,7 @@ class DesktopSession:
                 return False
             if played is None and engine == "Dora" and language == "es" and ready("Claude"):
                 notices.append("Trying the installed Claude backup.")
-                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready)
+                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache)
             self.voice_notice = " ".join(notices) or None
             if played is not None:
                 return played
@@ -272,4 +276,5 @@ class DesktopSession:
             self.voice_timings["windows_speech_ms"] = round((perf_counter() - started) * 1000, 3)
 
     def close(self):
+        self.audio_cache.clear()
         self.mind.close()
