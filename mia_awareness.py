@@ -14,12 +14,23 @@ class Awareness:
         self.model_status = "configured_unchecked" if configured else "not_configured"
         self.input_mode = "not_observed"
         self.voice_ready = False
+        self.visual_interface = {"frontend":"unspecified","avatar_available":False}
         self.last_answer = None
         self.db.execute("""CREATE TABLE IF NOT EXISTS answer_feedback(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             route TEXT NOT NULL, verdict TEXT NOT NULL,
             created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
         self.db.commit()
+
+    def configure_desktop_avatar(self, outfits):
+        # Runtime capability, not a memory or a claim of physical embodiment.
+        self.visual_interface={"frontend":"native desktop","avatar_available":bool(outfits),
+                               "representation":"illustrated on-screen character",
+                               "views":["status sprite","full-body conversation avatar"],
+                               "animations":["idle","thinking","speaking","wardrobe","exercise"],
+                               "speech_animation":"mouth cues synchronized to supported playback",
+                               "outfit_count":len(outfits),
+                               "limitations":"Graphical representation; no physical body or ability to see the screen."}
 
     def observe_input(self, mode):
         if mode not in ("typed", "confirmed_voice"):
@@ -53,6 +64,7 @@ class Awareness:
             "model_status": self.model_status,
             "input_mode": self.input_mode,
             "voice_setup_checked": self.voice_ready,
+            "visual_interface": dict(self.visual_interface),
             "session_seconds": int(monotonic() - self.started),
             "drives": list(DRIVES),
             "boundaries": list(BOUNDARIES),
@@ -65,7 +77,7 @@ class Awareness:
         return {"local_time":datetime.now().astimezone().isoformat(timespec="seconds"),
                 "clock_source":"Operating system local clock",
                 "model_status":self.model_status, "input_mode":self.input_mode,
-                "voice_setup_checked":self.voice_ready, "drives":list(DRIVES),
+                "voice_setup_checked":self.voice_ready, "visual_interface":dict(self.visual_interface), "drives":list(DRIVES),
                 "boundaries":list(BOUNDARIES),
                 "source_rules":["Saved memories are operator-provided testimony. They can describe the operator, MIA, or another subject; resolve pronouns from the original speaker's perspective.",
                     "Operator lessons are testimony, not independent verification.",
