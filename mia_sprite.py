@@ -12,7 +12,7 @@ from mia_detail_art import DETAIL_SCALE, detail_clip, portrait_divisor, scaling
 from mia_character import GBA_INDEX, automatic_activities
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS
 from mia_lipsync import mouth_frame
-from mia_wardrobe import WardrobeCycle
+from mia_wardrobe import WardrobeCycle, frame_deadline_ms
 
 FRAME_MS = 140
 ASSET = Path(__file__).resolve().parent / "assets" / "sprites" / "mia-walk.png.b64"
@@ -99,8 +99,9 @@ class CharacterArt:
         return self.sheets[outfit]
 
     def detail_path(self, outfit, clip, index):
-        # The private/covered routines retain their existing dedicated art.
-        if clip not in ("idle", "talk0", "talk1", "talk2", "talk3", *THINKING):
+        # Only covered garment actions are eligible for optional detailed art.
+        # Bathroom sequences retain the existing dedicated privacy artwork.
+        if clip not in ("idle", "talk0", "talk1", "talk2", "talk3", *THINKING, *COVERED_TRANSITIONS):
             return None
         key = outfit, clip
         if key not in self.detail_clips:
@@ -169,6 +170,7 @@ class WalkingSprite:
         self.stage = None
         self.dressing_frame = None
         self.dressing_phase = 0
+        self.detail_dressing = False
         self.stage_started = 0.0
         self.changed = lambda: None
         self.wardrobe_failed = lambda: None
@@ -182,6 +184,8 @@ class WalkingSprite:
     def state(self):
         if self.stage:
             return self.stage.outfit, self.stage.clip, self.dressing_phase
+        if self.wardrobe.awaiting_commit:
+            return self.wardrobe.target, "idle", 0
         if self.cycle.active:
             clip, index = self.cycle.current()
             return self.wardrobe.outfit, clip, index
@@ -239,8 +243,14 @@ class WalkingSprite:
         if not stage:
             return False
         try:
-            self.art.sheet(self.wardrobe.target)
-        except self.art.tk.TclError:
+            # Preflight both outfits; avoid starting a transaction with a broken atlas.
+            for outfit in {self.wardrobe.outfit, self.wardrobe.target}:
+                self.art.sheet(outfit)
+            self.detail_dressing = not self.wardrobe.shower and all(
+                self.art.detail_path(s.outfit, s.clip, 0) is not None
+                for s in self.wardrobe.stages
+            )
+        except (OSError, ValueError, KeyError, self.art.tk.TclError):
             self.cancel_wardrobe()
             return False
         self.begin_stage(stage, progress, done)
@@ -251,7 +261,8 @@ class WalkingSprite:
         self.stage = stage
         self.dressing_frame = stage.clip if stage else None
         if stage is None:
-            # Keep the previous outfit active until the worker commits the final one.
+            # Keep the finished target visible while the worker saves it.
+            # The previous outfit remains the committed value until success.
             done(self.wardrobe.target)
             return
         progress(stage.label)
@@ -280,11 +291,12 @@ class WalkingSprite:
             callback = lambda: self.animate_stage(index + 1, progress, done)
         # Rendering time counts toward the frame interval rather than adding
         # an additional full interval on slow Windows displays. Never skip a frame.
-        deadline = self.stage_started + self.stage.duration * (index + 1) / length / 1000
+        deadline = self.stage_started + frame_deadline_ms(self.stage, index, length) / 1000
         self.timer = self.root.after(max(32, round((deadline - monotonic()) * 1000)), callback)
 
     def commit_wardrobe(self, outfit):
         self.wardrobe.commit(outfit)
+        self.detail_dressing = False
         self.stage = None
         self.dressing_frame = None
         self.render()
@@ -293,6 +305,7 @@ class WalkingSprite:
         if self.wardrobe.active:
             self.clear_timer()
             self.wardrobe.cancel()
+        self.detail_dressing = False
         self.stage = None
         self.dressing_frame = None
         self.render()
@@ -330,7 +343,8 @@ class SpeakingPortrait:
         if not self.avatar.available:
             self.label.grid_remove()
             return
-        image = self.avatar.art.frame(outfit, clip, index, self.divisor, self.avatar.in_bathroom(), detail=True)
+        detail = not self.avatar.stage or self.avatar.detail_dressing
+        image = self.avatar.art.frame(outfit, clip, index, self.divisor, self.avatar.in_bathroom(), detail=detail)
         if image is not self.image:
             self.image = image
             self.label.configure(image=self.image)
