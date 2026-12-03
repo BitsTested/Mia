@@ -49,30 +49,63 @@ def check_rollback_relaunch(folder):
     print("Windowed rollback reopened the restored launcher with memory intact.", flush=True)
 
 def check_scaled_layouts():
-    # Tk scaling models larger native font metrics without changing host settings.
+    # Each DPI case is a real native window in a clean interpreter. Reusing
+    # destroyed Tk roots and a worker factory closed over the previous test's
+    # database can leave stale Tcl objects or shared fixture state on Windows.
     for scale in (125,150):
+        subprocess.run([sys.executable, str(ROOT / "evaluate_desktop.py"),
+                        "--scaled-layout", str(scale)], check=True, timeout=90)
+    print("Native layout passed at 125% and 150% Tk scaling.", flush=True)
+
+
+def check_scaled_layout(scale):
+    # Isolate the layout fixture from all saved voice/profile settings in the
+    # long desktop smoke test. Use the real worker with synthetic I/O as before.
+    with tempfile.TemporaryDirectory(prefix=f"mia-dpi-{scale}-") as folder:
+        def make_session():
+            session = DesktopSession(Path(folder) / "layout.sqlite3", Model(), Speech())
+            session.say = lambda reply: True
+            return session
+        original = ui.Worker
         root = tk.Tk()
-        root.tk.call("tk","scaling", (96/72) * scale / 100)
-        app = ui.App(root,check_on_start=False)
+        root.tk.call("tk", "scaling", (96/72) * scale / 100)
         try:
-            wait(root,lambda:not app.busy and "Owner" in app.profile_names)
-            app.profile.set("Owner")
-            app.choose_profile()
-            wait(root,lambda:not app.busy and app.profile_selected)
-            app.command("/chat Check scaled layout")
-            wait(root,lambda:not app.busy)
-            for geometry in ("920x560", "1280x720"):
-                root.geometry(geometry)
-                check_layout(root,app)
-                check_full_body(app)
-                capture(root,f"layout-{geometry}-tk-{scale}")
+            with patch.object(ui, "Worker", side_effect=lambda: original(make_session)):
+                app = ui.App(root, check_on_start=False)
+            phase = "startup"
+            try:
+                wait(root, lambda: not app.busy and "Owner" in app.profile_names)
+                phase = "owner profile and microphones"
+                app.profile.set("Owner")
+                app.choose_profile()
+                wait(root, lambda: not app.busy and app.profile_selected
+                     and "5: Synthetic microphone" in app.devices)
+                assert app.active_name == "Owner"
+                phase = "synthetic conversation"
+                app.command("/chat Check scaled layout")
+                wait(root, lambda: not app.busy)
+                assert "Synthetic desktop response" in app.chat.get("1.0", "end")
+                for geometry in ("920x560", "1280x720"):
+                    phase = geometry
+                    root.geometry(geometry)
+                    check_layout(root,app)
+                    check_full_body(app)
+                    capture(root,f"layout-{geometry}-tk-{scale}")
+                print(f"Native layout passed at {scale}% Tk scaling.", flush=True)
+            except BaseException:
+                print(f"DPI {scale}% failed at {phase}: status={app.status.get()!r}, "
+                      f"job={app.current_job!r}, busy={app.busy}, "
+                      f"profile_selected={app.profile_selected}, "
+                      f"worker_alive={app.worker.thread.is_alive()}", flush=True)
+                capture(root, f"failure-dpi-{scale}")
+                raise
+            finally:
+                app.worker.submit("close")
+                app.worker.thread.join(timeout=10)
+                assert not app.worker.thread.is_alive()
         finally:
-            app.worker.submit("close")
-            app.worker.thread.join(timeout=10)
-            assert not app.worker.thread.is_alive()
             root.destroy()
             assert not root.tk.call("after","info"), "Destroyed window left Tk callbacks queued"
-    print("Native layout passed at 125% and 150% Tk scaling.", flush=True)
 
 class Model:
     def answer(self,message,context):
@@ -482,4 +515,10 @@ def main():
         check_scaled_layouts()
 
 if __name__=="__main__":
-    main()
+    if len(sys.argv) == 3 and sys.argv[1] == "--scaled-layout":
+        scale = int(sys.argv[2])
+        if scale not in (125, 150):
+            raise SystemExit("Unsupported DPI fixture")
+        check_scaled_layout(scale)
+    else:
+        main()
