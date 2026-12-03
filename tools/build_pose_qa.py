@@ -300,6 +300,20 @@ def overview_frames(cells, poses, count, all_views=False):
         yield board
 
 
+def shade_shower_actor(frame):
+    """Keep warm key light on skin and add cool tile bounce to the shadow tones."""
+    pixels = np.array(frame)
+    red, green, blue = pixels[:, :, :3].astype(np.float32).transpose(2, 0, 1)
+    warm = (pixels[:, :, 3] > 0) & (red > 69) & (red - blue > 25) & (green - blue > 4)
+    light = .25 * red[warm] + .60 * green[warm] + .15 * blue[warm]
+    # Skin hue fades in above the near-black ink and retreats at bright highlights.
+    fill = (np.clip((red[warm] - 69) / 30, 0, 1)
+            * np.clip((189 - light) / 110, 0, 1))
+    graded = pixels[warm, :3].astype(np.float32) + fill[:, None] * (-16, -1, 15)
+    pixels[warm, :3] = np.rint(np.clip(graded, 0, 255)).astype(np.uint8)
+    return Image.fromarray(pixels)
+
+
 def shower_frame(frame, fixture, bottom, spout_x, index, count):
     width, height = frame.size
     valve_x, valve_y = fixture
@@ -308,6 +322,12 @@ def shower_frame(frame, fixture, bottom, spout_x, index, count):
     draw = ImageDraw.Draw(board)
     draw.rounded_rectangle((8, tile_top, tile_right, tile_bottom), radius=8, fill="#2d4951",
                            outline="#789399", width=2)
+    # Three stepped tones share the character's overhead key light.
+    for right, depth, color in ((tile_right - 3, 58, "#36545b"),
+                                (tile_right - 33, 38, "#3d5d63"),
+                                (tile_right - 73, 21, "#46676b")):
+        draw.rectangle((12, tile_top + 4, right, min(tile_top + depth, tile_bottom - 8)), fill=color)
+    draw.rectangle((12, tile_bottom - 17, tile_right - 3, tile_bottom - 7), fill="#293d49")
     for y in range(tile_top + 18, tile_bottom - 8, 28):
         draw.line((10, y, tile_right - 2, y), fill="#243a40", width=2)
         for x in range(10 + (16 if (y // 28) % 2 else 0), tile_right - 2, 32):
@@ -345,6 +365,10 @@ def write_motion(source, output, study, heads):
     logical_fixtures = fixtures.copy()
     logical = make_pixel_frames(frames, scales, anchors=logical_fixtures)
     detail = make_pixel_frames(frames, scales, cell=DETAIL_CELL, colors=56, anchors=fixtures)
+    for groups in (logical, detail):
+        for key in groups:
+            if key[0] == "shower":
+                groups[key] = [shade_shower_actor(frame) for frame in groups[key]]
     pixel_folder, atlas_folder = output / "pixel", output / "atlases"
     pixel_folder.mkdir(exist_ok=True)
     atlas_folder.mkdir(exist_ok=True)

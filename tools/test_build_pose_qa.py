@@ -9,11 +9,23 @@ from PIL import Image, ImageDraw
 
 from build_pose_qa import (
     CELL, DETAIL_CELL, PREVIEW_CELL, SHOWER_HEADER, clean_alpha, composite, content_box,
-    make_pixel_frames, pixel_surface, save_animation, shower_frame, write_atlas,
+    make_pixel_frames, pixel_surface, save_animation, shade_shower_actor, shower_frame, write_atlas,
 )
 
 
 class PosePixelTests(unittest.TestCase):
+    def test_shower_grade_keeps_alpha_ink_and_highlights(self):
+        source = Image.new("RGBA", (5, 1))
+        colors = [(178, 106, 68, 255), (48, 29, 30, 255), (240, 203, 162, 255),
+                  (82, 104, 118, 255), (178, 106, 68, 0)]
+        source.putdata(colors)
+        graded = shade_shower_actor(source)
+        self.assertEqual(graded.getchannel("A").tobytes(), source.getchannel("A").tobytes())
+        self.assertEqual([graded.getpixel((x, 0)) for x in range(1, 5)], colors[1:])
+        red, _, blue, _ = graded.getpixel((0, 0))
+        self.assertLess(red, colors[0][0])
+        self.assertGreater(blue, colors[0][2])
+
     def test_alpha_cleanup_removes_isolated_pairs_without_trimming_a_thin_tip(self):
         frame = Image.new("RGBA", (18, 18))
         draw = ImageDraw.Draw(frame)

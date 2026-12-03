@@ -12,6 +12,16 @@ The [pixel-art pose review](pose-qa/README.md) uses the unclothed figure referen
 
 The [animation master specification](../../../docs/visual-reconciliation.md#animation-masters) defines the body-first workflow for both media. Approve the editable unclothed 2D drawings and the 3D body and rig here before using them for animation. Keep clothing and props on independent layers so each outfit follows the same body and frame registration.
 
+## Unclothed reference boards
+
+- [Character anatomy and expressions](anatomy-boards/character/character-anatomy-board.png) brings together the five registered standing views and nine expressions from the owner’s illustrated board. The [editable OpenRaster](anatomy-boards/character/character-anatomy-board.ora) contains independent figure and expression layers.
+- [Three-quarter portrait](anatomy-boards/portrait/mia-three-quarter-portrait.png) pairs the full neutral figure with an upper-body crop and skin swatches sampled from the source. The enlarged crop retains the soft detail of its 144 × 214 source.
+- [Polygonal anatomy](anatomy-boards/technical/polygonal-reference-board.png) shows five neutral views of the existing mesh, front and rear mesh cages, and its posed armature. The [36-angle shading turntable](anatomy-boards/technical/shading-turntable.png) keeps pose, skin material, and studio lights fixed as the camera moves. The body retains its anatomical surface and pigment controls. The final polygonal head likeness and hair are pending.
+
+The character and portrait boards are layouts of existing registered illustrations and figure renders. The technical plate uses the later pose-study body with its localized contour refinement. Visibility of individual contours varies with angle and body occlusion.
+
+Rebuild the character and portrait boards with `python tools/build_mia_anatomy_board.py` and `python tools/build_mia_portrait_reference.py`. Rebuild the technical plate and turntable by opening `pose-qa/mia-pose-qa.blend` in Blender background mode and passing `--python tools/build_polygonal_reference.py -- OUTPUT --turntable`.
+
 ## Original material recovered
 
 - [Original age-35 board](source/mia-baseline-age35.png) and [owner silhouette sheet](source/owner-silhouette-turnaround.jpg) preserve the bytes from the latest reference comment. The JPEG's checkerboard is part of the image.

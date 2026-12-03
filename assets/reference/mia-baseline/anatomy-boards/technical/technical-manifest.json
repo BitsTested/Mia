@@ -1,0 +1,131 @@
+{
+  "body_source": "mia-pose-qa.blend",
+  "body_sha256": "ff50a6996f7ec23040138d4035d1dad870aaffd4030389c7627f79762a60c0c2",
+  "neutral_pose_sha256": "30fb2b781499cd8cf48b68ff57cc329fd1cb5e52975822e3c80ea9331939e524",
+  "render_size": [
+    384,
+    528
+  ],
+  "samples": 16,
+  "fixed_angles_degrees": {
+    "front": 0,
+    "three-quarter-front": -45,
+    "side": -90,
+    "three-quarter-rear": -135,
+    "rear": 180
+  },
+  "mesh_vertices": 13380,
+  "bones": 163,
+  "projected_bone_segments": 158,
+  "shape_keys": [
+    [
+      "Recovered base",
+      0.0
+    ],
+    [
+      "MIA illustrated athletic proportions",
+      1.0
+    ],
+    [
+      "MIA surface contours",
+      1.0
+    ],
+    [
+      "MIA axillary and posterior landmarks",
+      1.0
+    ],
+    [
+      "MIA pelvic review contours",
+      1.0
+    ]
+  ],
+  "body_materials": [
+    "Warm tan with natural variation"
+  ],
+  "render_bounds_xyxy": {
+    "front.png": [
+      118,
+      31,
+      266,
+      498
+    ],
+    "three-quarter-front.png": [
+      139,
+      31,
+      267,
+      498
+    ],
+    "side.png": [
+      158,
+      31,
+      246,
+      498
+    ],
+    "three-quarter-rear.png": [
+      139,
+      31,
+      267,
+      498
+    ],
+    "rear.png": [
+      118,
+      31,
+      266,
+      497
+    ],
+    "wire-front.png": [
+      117,
+      30,
+      267,
+      499
+    ],
+    "wire-rear.png": [
+      117,
+      30,
+      267,
+      498
+    ]
+  },
+  "turntable": {
+    "angles_degrees": [
+      0,
+      -10,
+      -20,
+      -30,
+      -40,
+      -50,
+      -60,
+      -70,
+      -80,
+      -90,
+      -100,
+      -110,
+      -120,
+      -130,
+      -140,
+      -150,
+      -160,
+      -170,
+      -180,
+      -190,
+      -200,
+      -210,
+      -220,
+      -230,
+      -240,
+      -250,
+      -260,
+      -270,
+      -280,
+      -290,
+      -300,
+      -310,
+      -320,
+      -330,
+      -340,
+      -350
+    ],
+    "frame_duration_ms": 100,
+    "samples": 8
+  }
+}
