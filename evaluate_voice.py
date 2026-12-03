@@ -1,42 +1,81 @@
-"""Synthetic speech smoke test; no real microphone or personal database used."""
+"""Real offline Whisper tests with synthetic audio and no personal data."""
 import json
-import re
 import subprocess
+import sys
 import wave
 import numpy as np
 from math import gcd
 from scipy.signal import resample_poly
 import tempfile
 from pathlib import Path
+from time import perf_counter
 from mia_voice import LocalSpeech
 from mia_context import terms
 
+
+def reject_network(event, _args):
+    if event in ("socket.connect", "socket.getaddrinfo", "socket.gethostbyname"):
+        raise RuntimeError("Network is disabled for offline transcription QA.")
+
+
+def sample(path, voice, sentence):
+    subprocess.run(["espeak-ng", "-v", voice, "-s", "140", "-w", str(path), sentence], check=True)
+    with wave.open(str(path), "rb") as wav:
+        assert wav.getnchannels() == 1 and wav.getsampwidth() == 2
+        rate = wav.getframerate()
+        samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2").astype(np.float32) / 32768
+    factor = gcd(rate, 16000)
+    return resample_poly(samples, 16000 // factor, rate // factor).astype(np.float32)
+
+
 def main():
+    sys.addaudithook(reject_network)
     speech = LocalSpeech()
+    started = perf_counter()
     speech.load(download=False)
-    cases = [
-        ("en", "en-us", "The blue garden has three flowers.", {"blue", "garden", "flower"}),
-        ("es", "es", "El jardín azul tiene tres flores.", {"blue", "garden", "flower"}),
-    ]
+    print(json.dumps({"whisper_load_ms": round((perf_counter() - started) * 1000, 3)}), flush=True)
+    expected = {"blue", "garden", "flower"}
+    english = "The blue garden has three flowers."
+    spanish = "El jardín azul tiene tres flores."
     results = []
-    with tempfile.TemporaryDirectory() as d:
-        for language, voice, sentence, expected in cases:
-            path = Path(d) / (language + ".wav")
-            subprocess.run(["espeak-ng", "-v", voice, "-s", "140", "-w", str(path), sentence], check=True)
-            with wave.open(str(path), "rb") as wav:
-                assert wav.getnchannels() == 1 and wav.getsampwidth() == 2
-                rate = wav.getframerate()
-                samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2").astype(np.float32) / 32768
-            factor = gcd(rate, 16000)
-            audio = resample_poly(samples, 16000 // factor, rate // factor).astype(np.float32)
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "synthetic.wav"
+        en = sample(path, "en-us", english)
+        es = sample(path, "es", spanish)
+        def check(name, audio, language, sentence, expected_language, keywords, minimum, *, exploratory=False, extra=None):
+            start = perf_counter()
             transcript = speech.transcribe(audio, language)
-            matched = expected & terms(transcript.text)
-            result = {"language":language, "expected":sentence, "transcript":transcript.text,
-                      "matched":sorted(matched), "uncertain":list(transcript.uncertain),
-                      "pass":transcript.language == language and len(matched) >= 2}
+            latency = (perf_counter() - start) * 1000
+            matched = keywords & terms(transcript.text)
+            passed = (expected_language in (None, transcript.language) and len(matched) >= minimum
+                      and (extra is None or extra(transcript.text.casefold())))
+            result = {"case":name,"language":transcript.language,"expected":sentence,
+                      "transcript":transcript.text,"matched":sorted(matched),"uncertain":list(transcript.uncertain),
+                      "latency_ms":round(latency,3),"audio_seconds":round(len(audio)/16000,3),
+                      "exploratory":exploratory,"pass":passed}
             results.append(result)
             print(json.dumps(result, ensure_ascii=False), flush=True)
-    return 0 if all(r["pass"] for r in results) else 1
+
+        check("clean_english",en,"en",english,"en",expected,2)
+        check("clean_spanish",es,"es",spanish,"es",expected,2)
+        check("quiet_english",en * .18,"auto",english,"en",expected,2)
+        noise = np.random.default_rng(42).normal(0,.013,len(es)).astype(np.float32)
+        check("spanish_background_noise",es+noise,"auto",spanish,"es",expected,2)
+        interrupted = np.concatenate((sample(path,"en-us","The blue garden"),
+                                      np.zeros(9000,dtype=np.float32),
+                                      sample(path,"en-us","has three flowers.")))
+        check("interrupted_english",interrupted,"auto",english,"en",expected,2)
+        check("short_spanish",sample(path,"es","Hola, buenos días."),"auto","Hola, buenos días.","es",{"hola","buenos","dias"},2)
+        longer = "Please do not send twelve messages. Save the summary for Thursday morning."
+        check("longer_british_english",sample(path,"en-gb",longer),"auto",longer,"en",{"send","messages","summary"},2,
+              extra=lambda text: "not" in text and ("12" in text or "twelve" in text))
+        mixed = np.concatenate((sample(path,"en-us","Please open the window."),
+                                np.zeros(4000,dtype=np.float32),
+                                sample(path,"es","Y después cierra la puerta.")))
+        check("mixed_language",mixed,"auto","Please open the window. Y después cierra la puerta.",
+              None,{"window","puerta","cierra"},3,exploratory=True)
+    return 0 if all(r["pass"] for r in results if not r["exploratory"]) else 1
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
