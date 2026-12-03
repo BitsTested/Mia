@@ -47,6 +47,36 @@ class SpriteTests(unittest.TestCase):
         for clip in ("cycling", "triceps", "private", "remove_outer"):
             self.assertEqual(frame_source("gym",clip,0)[0], "gym")
 
+    def test_verified_atlas_fragments_removed_without_other_pixel_changes(self):
+        from mia_atlas_cleanup import clean_atlas, decode_indexed
+        source = GBA_ASSET.read_bytes()
+        cleaned, removed = clean_atlas(source, WIDTH, HEIGHT, list(GBA_INDEX.values()))
+        expected = {
+            33: (90,158,92,168,19), 37: (90,158,92,168,19),
+            39: (20,152,24,166,44), 43: (20,152,24,166,44),
+            53: (106,97,109,105,20), 54: (99,57,105,79,64),
+            55: (99,57,105,79,64), 56: (106,97,109,105,20),
+            62: (105,62,109,72,26), 63: (105,62,109,72,26),
+        }
+        self.assertEqual(removed, {n: bounds[4] for n,bounds in expected.items()})
+        w,h,header,palette,alpha,before = decode_indexed(source)
+        w2,h2,header2,palette2,alpha2,after = decode_indexed(cleaned)
+        self.assertEqual((w,h,header,palette,alpha),(w2,h2,header2,palette2,alpha2))
+        changes = {}
+        for offset,(old,new) in enumerate(zip(before,after)):
+            if old == new:
+                continue
+            x,y = offset % w,offset // w
+            n = (y // HEIGHT)*COLUMNS + x // WIDTH
+            self.assertIn(n,expected)
+            l,t,r,b,_ = expected[n]
+            self.assertTrue(l <= x % WIDTH < r and t <= y % HEIGHT < b)
+            self.assertTrue(new < len(alpha) and alpha[new] == 0)
+            changes[n] = changes.get(n,0)+1
+        self.assertEqual(changes,removed)
+        self.assertEqual(clean_atlas(cleaned, WIDTH, HEIGHT, list(GBA_INDEX.values())),
+                         (cleaned, {}))
+
     def test_only_visually_eligible_thinking_clips_are_automatic(self):
         # The owner's rejection changes product eligibility, not the underlying
         # atlas contract: the previous integrity/routing tests remain intact.
