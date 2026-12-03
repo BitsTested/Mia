@@ -40,6 +40,12 @@ class Worker:
                 state=self.runtime.prepare(lambda value:self.events.put(("status",value)))
                 self.events.put(("runtime",state))
             session=factory()
+            if self.runtime is not None and hasattr(session.model,"recover_runtime"):
+                def recover():
+                    state=self.runtime.prepare(lambda value:self.events.put(("status",value)))
+                    self.events.put(("runtime",state))
+                    return state
+                session.model.recover_runtime=recover
             session.viseme_sink=lambda event:self.events.put(("viseme",event))
             self.events.put(("ready",session.profile_info()))
             while True:
