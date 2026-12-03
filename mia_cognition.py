@@ -471,7 +471,8 @@ class CognitiveMind(Mind):
                 return self.say("Okay, I didn't save anything.", "De acuerdo, no guardé nada.")
             other_command = re.match(r"^(?:remember for everyone that|recuerda para todos que|forget|olvida|replace the memory|reemplaza el recuerdo)\b", n)
             incidental = re.search(r"\b(?:memorize this|remember this|memoriza esto|recuerda esto|hard memorize)\b", n)
-            if not natural.startswith("/") and not natural.endswith("?") and not other_command and not incidental and not requested_language(natural) and n not in ("new chat", "start a new chat", "nueva conversacion"):
+            question_like = re.match(r"^(?:what|why|when|where|who|how|can you|could you|would you|do you|did you|is it|que|cual|cuando|donde|quien|como|puedes|podrias)\b", n)
+            if not natural.startswith("/") and not natural.endswith("?") and not other_command and not incidental and not question_like and not requested_language(natural) and n not in ("new chat", "start a new chat", "nueva conversacion", "hello", "hi", "hola", "thanks", "gracias"):
                 return self._save_explicit_memory(message)
         if not natural.startswith("/"):
             requested = requested_language(natural)
