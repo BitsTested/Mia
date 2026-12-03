@@ -7,6 +7,7 @@ from pathlib import Path
 from mia_cognition import CognitiveMind, normalize, conversational_language
 from mia_profiles import ProfileRegistry
 from mia_mind import LocalModel, DEFAULT_MODEL
+from mia_runtime import performance_model_options, performance_enabled
 from mia_memory import GeneralMemory, general_path, prepare_profile_storage
 from mia_character import shipped_outfits
 from mia_wardrobe import command as wardrobe_command, normalized
@@ -20,7 +21,7 @@ class DesktopSession:
         prepare_profile_storage(path)
         self.shared = GeneralMemory(general_path(path))
         self.registry = ProfileRegistry(path)
-        self.model = model if model is not None else LocalModel(DEFAULT_MODEL)
+        self.model = model if model is not None else LocalModel(DEFAULT_MODEL,**performance_model_options())
         self.speech = speech if speech is not None else LocalSpeech()
         self.active_profile = "owner"
         self.mind = None
@@ -231,6 +232,7 @@ class DesktopSession:
         wardrobe=wardrobe_command(text)
         if text == "/timings":
             reply = json.dumps({"voice":self.voice_timings,"context":self.mind.context_stats,
+                                "performance_mode":performance_enabled(),"runner_options":getattr(self.model,"runner_options",{}),
                                 "model":getattr(self.model,"last_metrics",{}) if self.voice_timings.get("neural_answer_calls") != 0 else {}}, ensure_ascii=False, indent=2)
         elif link:
             self.mind._language("es" if link[1].casefold().startswith("confirmo") else "en")
