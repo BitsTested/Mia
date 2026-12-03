@@ -10,12 +10,29 @@ from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRE
 from mia_atlas_cleanup import clean_atlas
 from mia_detail_art import DETAIL_SCALE, detail_clip, portrait_divisor, scaling
 from mia_character import GBA_INDEX, automatic_activities
+from mia_character import GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle, frame_deadline_ms
 
 FRAME_MS = 140
 ASSET = Path(__file__).resolve().parent / "assets" / "sprites" / "mia-walk.png.b64"
+
+
+def illustrated_atlas():
+    source = GBA_ASSET.read_bytes()
+    if (hashlib.sha256(source).hexdigest() != GBA_SHA256
+            or int.from_bytes(source[16:20], "big") != WIDTH * COLUMNS
+            or int.from_bytes(source[20:24], "big") != HEIGHT * GBA_ROWS):
+        return None
+    try:
+        runtime = GBA_RUNTIME_ASSET.read_bytes()
+    except OSError:
+        runtime = b""
+    if hashlib.sha256(runtime).hexdigest() == GBA_RUNTIME_SHA256:
+        return runtime
+    cleaned, _ = clean_atlas(source, WIDTH, HEIGHT, GBA_INDEX.values())
+    return cleaned
 
 
 class WalkCycle:
@@ -61,18 +78,12 @@ class CharacterArt:
         self.frames = OrderedDict()
         self.detail_root = GBA_ASSET.parent / "detail"
         self.detail_clips = {}
-        self.gba_available = False
         self.gba_data = None
         try:
-            data = GBA_ASSET.read_bytes()
-            self.gba_available = (hashlib.sha256(data).hexdigest() == GBA_SHA256
-                                  and int.from_bytes(data[16:20], 'big') == WIDTH * COLUMNS
-                                  and int.from_bytes(data[20:24], 'big') == HEIGHT * GBA_ROWS)
-            if self.gba_available:
-                self.gba_data, self.gba_removed = clean_atlas(data, WIDTH, HEIGHT,
-                    list(GBA_INDEX.values()))
+            self.gba_data = illustrated_atlas()
         except (OSError, ValueError):
-            self.gba_available = False
+            pass
+        self.gba_available = self.gba_data is not None
         # Read each PNG's IHDR before making an outfit available.
         self.available = []
         for outfit in shipped_outfits():

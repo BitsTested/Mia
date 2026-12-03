@@ -5,11 +5,13 @@ may intentionally meet the canvas boundary. Visual/anatomical approval is manual
 """
 from pathlib import Path
 from io import BytesIO
+import hashlib
 import json
 import sys
 from PIL import Image, ImageDraw
 from mia_character import (OUTFITS, FRAMES, GBA_FRAMES, GBA_ASSET, GBA_INDEX,
-    COLUMNS, WIDTH, HEIGHT, sheet_path, automatic_activities, QUARANTINED_ACTIVITIES)
+    GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, DIRECTIONS, COLUMNS, WIDTH, HEIGHT,
+    sheet_path, automatic_activities, QUARANTINED_ACTIVITIES)
 from mia_atlas_cleanup import clean_atlas
 
 def audit_sheet(name, sheet, frames, directory, upgraded=False):
@@ -53,6 +55,21 @@ def main():
     cleaned,removed=clean_atlas(GBA_ASSET.read_bytes(),WIDTH,HEIGHT,list(GBA_INDEX.values()))
     with Image.open(BytesIO(cleaned)) as sheet:
         report["sheets"]["gym-gba"]=audit_sheet("gym-gba",sheet,GBA_FRAMES,directory,True)
+    runtime = GBA_RUNTIME_ASSET.read_bytes()
+    assert hashlib.sha256(runtime).hexdigest() == GBA_RUNTIME_SHA256
+    with Image.open(BytesIO(runtime)) as sheet:
+        frames = audit_sheet("gym-runtime", sheet, GBA_FRAMES, directory, True)
+        unique = {}
+        for clip in (*DIRECTIONS, "jogging"):
+            slots = [record["frame"] for record in frames if record["clip"] == clip]
+            cells = set()
+            for slot in slots:
+                x, y = slot % COLUMNS * WIDTH, slot // COLUMNS * HEIGHT
+                cells.add(sheet.crop((x, y, x + WIDTH, y + HEIGHT)).tobytes())
+            unique[clip] = len(cells)
+            assert len(cells) == len(slots), (clip, "Repeated runtime motion beat")
+        report["reconciled_atlas"] = {"sha256": GBA_RUNTIME_SHA256, "frames": frames,
+                                      "unique_motion_frames": unique}
     report["removed_edge_pixels"]=removed
     report["total_frames"]=sum(map(len,report["sheets"].values()))
     report["edge_contact_count"]=sum(bool(frame["edge_contact"]) for cells in report["sheets"].values() for frame in cells)

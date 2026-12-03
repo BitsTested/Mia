@@ -14,7 +14,7 @@ from unittest.mock import patch
 from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
-from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, automatic_activities
+from mia_character import CLIPS, DIRECTIONS, THINKING, ROUTINES, OUTFITS, automatic_activities
 from mia_voice import Transcript
 
 ROOT=Path(__file__).resolve().parent
@@ -204,6 +204,17 @@ def check_character_art(app):
     assert (large.width(),large.height())==(224,352), "Pixel-art enlargement failed"
     def pixels(image):
         return image.tk.call(str(image), "data", "-format", "png")
+    for clip in (*DIRECTIONS, "jogging"):
+        for scale in (1, 3, (3, 2)):
+            frames = [art.frame("gym", clip, i, scale) for i in range(CLIPS[clip])]
+            assert len({pixels(frame) for frame in frames}) == CLIPS[clip], (clip, scale, "Repeated motion beat")
+            for frame in frames:
+                for x in range(frame.width()):
+                    assert frame.transparency_get(x, 0)
+                    assert frame.transparency_get(x, frame.height() - 1)
+                for y in range(frame.height()):
+                    assert frame.transparency_get(0, y)
+                    assert frame.transparency_get(frame.width() - 1, y)
     # Private frames use the same canonical head and opaque stall regardless
     # of current outfit. Test the real Tk image rather than the old atlas cell.
     for index in range(CLIPS["private"]):
