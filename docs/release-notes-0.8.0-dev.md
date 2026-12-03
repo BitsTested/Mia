@@ -54,6 +54,9 @@ Development hardware candidate. The 0.8.0 stable decision requires current regre
 
 ## Local engine recovery after reboot
 
+- Every desktop launch checks local service reachability and required model inventory, regardless of previous launch state. The menu includes Retry local AI engine for a fresh check and an actionable diagnostic. An installed model is not proof that generation has succeeded; the first successful neural response updates the runtime indicator.
+- Automated QA includes three real child-process start/stop cycles against a synthetic HTTP model inventory, slow-start recovery, malformed inventory rejection, missing model, an existing server, and refused connection versus timeout. The synthetic engine is not Ollama, and physical reboot and actual local inference remain acceptance gates.
+
 - The desktop can recover an unavailable local Ollama connection on demand when a model request is refused, before inference begins. Retry at most once after successful readiness; never replay a timed-out generation or duplicate memory writes.
 - Allow a longer bounded startup window, preserve a still-starting owned server, and handle concurrent Windows login startup without launching duplicate owned processes or terminating an external server. Missing model files still require explicit installation; no automatic downloads.
 - Hardware acceptance: fully reboot with Ollama stopped, launch MIA, verify local conversation and existing memory offline; repeat with Ollama already running and with delayed service startup. Confirm recovery after an unexpected engine exit, and confirm no duplicate generation on timeout.
