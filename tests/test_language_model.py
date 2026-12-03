@@ -27,6 +27,7 @@ class LanguageIntegrationTests(unittest.TestCase):
             self.assertEqual(request.full_url, "http://127.0.0.1:11434/api/chat")
             self.assertEqual(payload["model"], DEFAULT_MODEL)
             self.assertEqual(payload["options"]["num_ctx"], 8192)
+            self.assertEqual(payload["options"]["num_predict"],256)
             self.assertFalse(payload["stream"])
             self.assertNotIn("tools", payload)
             self.assertIn("¿Podemos aprender?", payload["messages"][1]["content"])
@@ -35,6 +36,13 @@ class LanguageIntegrationTests(unittest.TestCase):
             self.assertEqual(adapter.last_metrics["eval_tokens_per_second"], 7.0)
             self.assertEqual(adapter.last_metrics["prompt_eval_tokens_per_second"], 10.0)
             self.assertEqual(payload["keep_alive"], "5m")
+
+    def test_handheld_reply_budget_preserves_detailed_requests(self):
+        from mia_mind import reply_token_budget
+        for message in ("How are you?","Epa pana, cómo estás?","That jawn is cool."):
+            self.assertEqual(reply_token_budget(message),256)
+        for message in ("Explain in detail","Explícame paso a paso","Translate to Spanish","Escribe un cuento","Compare both models","x"*221):
+            self.assertEqual(reply_token_budget(message),512)
 
     def test_regional_glosses_are_bounded_and_ambiguous(self):
         hints = language_hints("Epa pana, that jawn is chévere, idk xq.")
