@@ -61,13 +61,30 @@ class Worker:
                         else:
                             result=getattr(session,job)(*args,progress)
                             result["replayable"]=not args[0].strip().startswith("/")
-                            self.events.put(("reply",result))
-                        if result["speak"]:
+                        show_reply = job in ("respond","confirm")
+                        published = False
+                        def publish():
+                            nonlocal published
+                            if not published:
+                                published = True
+                                if show_reply:
+                                    self.events.put(("reply",result))
+                        def playback_ready():
+                            publish()
                             progress("MIA is speaking...")
-                            if not session.say(result):
+                        if result["speak"]:
+                            progress("MIA is preparing her reply...")
+                            try:
+                                played = session.say(result,on_ready=playback_ready)
+                            finally:
+                                # Text remains available even if voice preparation fails.
+                                publish()
+                            if not played:
                                 self.events.put(("speech_failed","Speech playback failed."))
                             if session.voice_notice:
                                 self.events.put(("notice",session.voice_notice))
+                        else:
+                            publish()
                         self.events.put(("idle",None))
                     elif job in ("switch_profile","create_profile","rename_profile"):
                         self.events.put(("profile",getattr(session,job)(*args)))
