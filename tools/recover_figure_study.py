@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from build_master_reference import ROOT
 
@@ -31,12 +31,41 @@ Y, X = np.mgrid[:HEIGHT, :WIDTH]
 # placement anchor follows the skull. The vertical span ends at the chin.
 # Destination anchors align each cutout with its posed Blender neck.
 STANDING_HEADS = {
-    "front": ((184, 10, 225), (223, 33, 97), 224, 98),
-    "three-quarter-front": ((498, 11, 224), (226, 33, 98), 229, 98),
-    "side": ((840, 11, 225), (234, 33, 98), 234, 101),
-    "three-quarter-rear": ((171, 333, 540), (226, 33, 98), 231, 99),
-    "rear": ((494, 336, 542), (224, 33, 98), 224, 98),
+    "front": ((184, 10, 225), (223, 33, 97), 98),
+    "three-quarter-front": ((498, 11, 224), (226, 33, 98), 98),
+    "side": ((840, 11, 225), (234, 33, 98), 101),
+    "three-quarter-rear": ((171, 333, 540), (226, 33, 98), 99),
+    "rear": ((494, 336, 542), (224, 33, 98), 98),
 }
+# Exposed skin on the registered 448 x 576 cutouts. The rear view is hair.
+STANDING_SKIN = {
+    "front": ((213,53),(220,47),(229,47),(234,54),(239,65),(242,73),(241,81),
+              (237,89),(231,95),(233,103),(236,109),(242,112),(243,124),
+              (205,124),(207,112),(212,106),(214,95),(209,89),(205,80),
+              (206,71),(209,62)),
+    "three-quarter-front": ((227,53),(234,47),(241,49),(246,57),(249,65),
+                            (251,73),(250,83),(246,90),(240,96),(239,102),
+                            (242,109),(247,116),(247,124),(206,124),(209,114),
+                            (215,106),(216,94),(211,89),(216,81),(213,77),
+                            (216,73),(222,68),(224,62)),
+    "side": ((251,50),(255,51),(257,60),(256,66),(259,72),(263,76),(262,80),
+             (258,81),(260,84),(258,88),(258,94),(254,97),(241,99),(240,106),
+             (242,116),(243,124),(222,124),(223,110),(225,102),(225,94),
+             (222,87),(223,82),(228,81),(231,76),(240,70),(247,65),(250,58)),
+    "three-quarter-rear": ((256,68),(259,71),(259,80),(258,87),(256,94),
+                           (252,101),(250,99),(249,94),(246,86),(247,81),
+                           (250,76),(254,74)),
+}
+
+# Oklab conversion keeps the exposure correction independent of complexion.
+LINEAR_TO_LMS = np.array(((.4122214708, .5363325363, .0514459929),
+                         (.2119034982, .6806995451, .1073969566),
+                         (.0883024619, .2817188376, .6299787005)))
+LMS_TO_LAB = np.array(((.2104542553, .7936177850, -.0040720468),
+                       (1.9779984951, -2.4285922050, .4505937099),
+                       (.0259040371, .7827717662, -.8086757660)))
+LAB_TO_LMS = np.linalg.inv(LMS_TO_LAB)
+LMS_TO_LINEAR = np.linalg.inv(LINEAR_TO_LMS)
 
 
 def standing_portraits():
@@ -46,7 +75,7 @@ def standing_portraits():
     ratio = source.width / 990
     portraits = {}
     for index, view in enumerate(VIEWS):
-        (sx, top, chin), (dx, crown, jaw), _, _ = STANDING_HEADS[view]
+        (sx, top, chin), (dx, crown, jaw), _ = STANDING_HEADS[view]
         row, col = divmod(index, 3)
         left, upper = 512 * col, 512 * row
         tile = source.crop((left, upper, left + 512, upper + 512))
@@ -108,21 +137,55 @@ def body_pixels(render, bounce):
     return data
 
 
+def srgb_to_oklab(rgb):
+    srgb = rgb.astype(float) / 255
+    linear = np.where(srgb <= .04045, srgb / 12.92, ((srgb + .055) / 1.055)**2.4)
+    return np.cbrt(linear @ LINEAR_TO_LMS.T) @ LMS_TO_LAB.T
+
+
+def oklab_to_srgb(lab):
+    linear = np.clip((lab @ LAB_TO_LMS.T)**3 @ LMS_TO_LINEAR.T, 0, 1)
+    srgb = np.where(linear <= .0031308, 12.92 * linear, 1.055 * linear**(1 / 2.4) - .055)
+    return np.rint(255 * srgb).astype(np.uint8)
+
+
+def match_standing_skin(head, body, view, cut):
+    if view not in STANDING_SKIN:
+        return head
+    shape = Image.new("L", (WIDTH, HEIGHT))
+    ImageDraw.Draw(shape).polygon(STANDING_SKIN[view], fill=255)
+    band = np.asarray(shape.filter(ImageFilter.GaussianBlur(.85))) / 255
+    rgb = head[:, :, :3]
+    red, green, blue = rgb.astype(float).transpose(2, 0, 1)
+    skin = (band * (np.asarray(shape) != 0) * np.clip((red - 78) / 25, 0, 1)
+            * np.clip((red - blue - 26) / 22, 0, 1) * np.clip((green - blue - 4) / 10, 0, 1))
+    ink = skin > 0
+    head_lab = srgb_to_oklab(rgb[ink])
+    body_lab = srgb_to_oklab(body[ink, :3])
+
+    # Each camera gets a complexion grade from corresponding lit face pixels.
+    face = ((Y[ink] >= 51) & (Y[ink] <= 92) & (skin[ink] > .7)
+            & (head[ink, 3] > 220) & (body[ink, 3] > 240)
+            & (head_lab[:, 0] > .40) & (body_lab[:, 0] > .40))
+    tone = head_lab.copy()
+    if face.any():
+        limit = np.array((.095, .022, .028))
+        delta = np.median(body_lab[face], axis=0) - np.median(head_lab[face], axis=0)
+        tone += np.clip(delta, -limit, limit)
+
+    # The neck needs its own lighting transition. Fade into the actual
+    # rendered skin wherever both layers cover the shoulder and neckline.
+    seam = np.clip((Y[ink] - (cut - 3)) / 20, 0, 1)
+    seam = seam**2 * (3 - 2 * seam) * np.clip((body[ink, 3].astype(float) - 128) / 110, 0, 1)
+    tone += (body_lab - tone) * seam[:, None]
+    rgb[ink] = oklab_to_srgb(head_lab + (tone - head_lab) * skin[ink, None])
+    return head
+
+
 def combine_standing(render, portrait, view, bounce):
     data = body_pixels(render, bounce)
-    _, _, neck_center, cut = STANDING_HEADS[view]
-    head = np.array(portrait)
-    tint = head[:, :, :3].astype(float)
-    red, green, blue = tint.transpose(2, 0, 1)
-    skin = np.clip((red - 99) / 64, 0, 1) * np.clip((red - blue - 27) / 26, 0, 1)
-    neck = (abs(X - neck_center) <= 5) & (Y >= cut + 5) & (Y <= cut + 15)
-    head_sample = neck & (head[:, :, 3] > 126) & (skin > .38)
-    body_sample = neck & (data[:, :, 3] > 224)
-    if head_sample.any() and body_sample.any():
-        delta = np.median(data[body_sample, :3], axis=0) - np.median(tint[head_sample], axis=0)
-        depth = .52 + .48 * np.clip((Y - 82) / 31, 0, 1)
-        tint += (depth * skin)[:, :, None] * np.clip(delta, -42, 42)
-        head[:, :, :3] = np.clip(tint, 0, 255).astype(np.uint8)
+    _, _, cut = STANDING_HEADS[view]
+    head = match_standing_skin(np.array(portrait), data, view, cut)
     data[:, :, 3] = (data[:, :, 3] * np.clip((Y - cut) / 8, 0, 1)).astype(np.uint8)
     result = Image.fromarray(data)
     result.alpha_composite(Image.fromarray(head))
