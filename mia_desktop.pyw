@@ -3,7 +3,7 @@ import queue
 import subprocess
 from pathlib import Path
 from mia_release import check_release, installed_version
-from mia_runtime import LocalRuntime
+from mia_runtime import LocalRuntime, boost_process, restore_process
 from mia_update import update_lock, finish, rollback_available
 import re
 import sys
@@ -46,6 +46,7 @@ class Worker:
                 job,args=self.jobs.get()
                 if job=="close":
                     break
+                priority=boost_process() if job in ("listen","respond","confirm","replay","audition","read_selected_file") else None
                 try:
                     progress=lambda text:self.events.put(("status",text))
                     if job in ("respond","confirm") and len(args)==2:
@@ -112,6 +113,8 @@ class Worker:
                         self.events.put(("idle",None))
                 except Exception as exc:
                     self.events.put(("error",str(exc)[:350] or type(exc).__name__))
+                finally:
+                    restore_process(priority)
         except Exception as exc:
             self.events.put(("fatal",str(exc)[:350]))
         finally:
