@@ -23,3 +23,14 @@ The owner's December 3 hardware photograph shows an unconvincing cycling sprite 
 - Replace every rejected clip with original, consistently proportioned artwork, not geometric approximations or enlarged legacy cells. Review all four mouth shapes, directional walking, garment handling, exercise equipment contact, and every wardrobe category at native display scale. Do not re-enable automatic clips based on structural tests alone.
 - Record the exact reviewed asset hashes and owner hardware acceptance before re-enabling an activity. A rejected or missing asset must not be silently substituted with a different outfit.
 - The earlier dressing changes improve timing and the artwork builder. The generated preview is not a shipped replacement asset. Existing low-resolution idle, speaking and dressing frames are still fallbacks until replacement artwork is approved and committed.
+
+## Canonical fictional athletic character — 2D and future 3D
+
+The director's requested art direction is a muscular adult feminine physique, closer to a trained physique athlete than a generic slender trainer. Preserve MIA's established original illustrated character identity and purple-and-black visual palette.
+
+- Use a consistent shoulder girdle, developed deltoids and arms, athletic back, tapered waist, strong hips and gluteal musculature, developed quadriceps, hamstrings and calves. Maintain believable joint placement, limb lengths, posture and movement.
+- Use one canonical clothed character turnaround (front, three-quarter, side and back), neutral stance and stable facial proportions. Derive all fifteen outfits, speech poses and exercise sprites from that design. Clothing must fit the underlying silhouette without changing body proportions.
+- For future Blender development, use an original character mesh with consistent topology, a shared skeleton, skin weights, garment layers and facial expression/viseme shape keys. Check deformation at shoulders, elbows, hips, knees and ankles during walking, exercise and ordinary dressing movements.
+- Treat GBA pixel art as a separate stylized translation of the same design, not a different body. Do not enlarge old low-resolution frames as a substitute for authoring new artwork.
+- Keep the existing concept art as the visual identity reference. Use original or appropriately licensed non-explicit reference assets only; do not add third-party intimate photographs to the public repository or reproduce a real person's intimate anatomy.
+- This is a design requirement, not evidence that a new mesh, sprite pack or animation has been delivered. Require visual approval of the actual new assets before releasing them.
