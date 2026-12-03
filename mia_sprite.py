@@ -117,9 +117,53 @@ class CharacterArt:
         paths = self.detail_clips[key]
         return paths[index] if paths else None
 
+    def private_shower_frame(self, index, divisor):
+        """Compose a private scene from the established character artwork.
+
+        The stall is opaque, and only a cropped head is ever copied. No
+        separate body model or unverified anatomy is introduced.
+        """
+        if self.bathroom is None:
+            self.bathroom = self.tk.PhotoImage(master=self.root, file=BATHROOM_ASSET)
+        scene = self.tk.PhotoImage(master=self.root, width=WIDTH, height=HEIGHT)
+        scene.tk.call(str(scene), "copy", str(self.bathroom))
+        if self.gba_available:
+            sheet = self.sheet("gym-gba")
+            position = GBA_INDEX["idle", 0]
+            x, y = position % COLUMNS * WIDTH, position // COLUMNS * HEIGHT
+            # Copy only the head region of the canonical illustrated sprite.
+            # The screen overlaps the bottom of this crop in every frame.
+            bob = (0, 0, 1, 1, 0, 0, -1, -1)[index]
+            scene.tk.call(str(scene), "copy", str(sheet),
+                          "-from", x+14, y, x+98, y+56,
+                          "-to", 19, 5+bob,
+                          "-compositingrule", "overlay")
+        # Fully opaque enclosure with restrained highlights and moving droplets.
+        scene.put("#283842", to=(25, 58, 106, 154))
+        scene.put("#54717c", to=(28, 61, 103, 151))
+        scene.put("#5d7c85", to=(30, 64, 100, 148))
+        scene.put("#a1b4b7", to=(25, 58, 106, 61))
+        scene.put("#354c57", to=(65, 61, 68, 151))
+        scene.put("#a1b4b7", to=(71, 100, 73, 116))
+        for k in range(9):
+            x = 33 + (k*13) % 59
+            y = 67 + (k*17 + index*5) % 73
+            scene.put("#71939e", to=(x, y, x+1, y+5))
+        image = self.tk.PhotoImage(master=self.root)
+        factor, reduction = scaling(divisor)
+        image.tk.call(str(image), "copy", str(scene),
+                      "-zoom", factor, factor, "-subsample", reduction, reduction)
+        return image
+
     def frame(self, outfit, clip, index, divisor, bathroom=False, detail=False):
         key = outfit, clip, index, divisor, bathroom, detail
         if key not in self.frames:
+            if clip == "private":
+                image = self.private_shower_frame(index, divisor)
+                self.frames[key] = image
+                if len(self.frames) > 110:
+                    self.frames.popitem(last=False)
+                return image
             source, position = frame_source(outfit, clip, index, self.gba_available)
             x = position % COLUMNS * WIDTH
             y = position // COLUMNS * HEIGHT
