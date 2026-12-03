@@ -256,8 +256,20 @@ def main():
             wait(root,lambda:app.pending and not app.busy)
             assert app.entry.get()=="Hola"
             assert app.mic_button.cget("text")=="Mic"
+            root.update()
+            original_size=(root.winfo_width(),root.winfo_height())
+            original_stage=(app.stage.winfo_width(),app.stage.winfo_height())
+            original_scale=app.portrait.divisor
+            original_avatar_height=app.portrait.image.height() if app.portrait.image else None
             app.keyboard_button.invoke()
-            assert app.keyboard.window is not None
+            root.update()
+            assert app.keyboard.window is not None and app.keyboard_visible
+            assert (root.winfo_width(),root.winfo_height())==original_size
+            assert (app.stage.winfo_width(),app.stage.winfo_height())==original_stage
+            assert app.portrait.divisor==original_scale
+            if original_avatar_height is not None:
+                assert app.portrait.image.height()==original_avatar_height
+            capture(root,"14-keyboard-avatar-preserved")
             app.entry.icursor("end")
             app.keyboard.put("ñ")
             assert app.entry.get()=="Holañ"
@@ -288,6 +300,8 @@ def main():
             app.entry.insert(0,"Hola")
             app.keyboard.hide()
             assert app.keyboard.controller_timer is None
+            assert not app.keyboard_visible
+            assert app.portrait.divisor==original_scale
             check_layout(root,app)
             capture(root,"04-voice-review")
             assert app.spoken.get(), "Owner auto speak should default on"
