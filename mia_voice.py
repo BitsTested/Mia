@@ -92,6 +92,33 @@ def select_transcript(raw, suggestion, choice):
         return None
     return value
 
+PROTECTED_WORDS = {"no","not","never","none","without","cannot","nunca","jamás","jamas","sin","ni","ningún","ninguna",
+             "zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve",
+             "cero","uno","una","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce",
+             "thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen",
+             "trece","catorce","quince","dieciseis","dieciséis","diecisiete","dieciocho","diecinueve",
+             "twenty","hundred","thousand","veinte","cien","mil","minus","menos"}
+
+# Recognized slang is not a spelling error. Keep it in model suggestions.
+# The operator can still explicitly edit the review text.
+DIALECT_WORDS = set("jawn jawns drawlin drawling boul youse yous tryna finna gonna wanna gotta epa pana chamo chama chévere chevere burda vaina ladilla arrecho arrecha parce parcero bacano bacán bacan cachái cachai po laburo pibe quilombo porfa janguear textear chequear".split())
+
+
+
+def transcript_words(text):
+    return re.findall(r"\w+(?:[.,]\d+|['-]\w+)*", text.replace("’", "'").casefold())
+
+def sensitive_words(sequence):
+    return any(word in PROTECTED_WORDS or word.endswith("n't") or any(char.isdigit() for char in word)
+               for word in sequence)
+
+def repairable_uncertain_words(text, uncertain):
+    """Skip neural repair if no uncertain word is eligible to change."""
+    present = set(transcript_words(text))
+    return tuple(dict.fromkeys(word for span in uncertain for word in transcript_words(span)
+                 if word in present and word not in DIALECT_WORDS and not sensitive_words([word])))
+
+
 def safe_transcript_suggestion(original, candidate, uncertain):
     """Permit a model to change recognized uncertain spans only."""
     if not isinstance(candidate, str) or not candidate.strip() or candidate.lstrip().startswith("/"):
@@ -102,26 +129,8 @@ def safe_transcript_suggestion(original, candidate, uncertain):
     if [part.strip() for part in re.findall(numeric, original)] != [part.strip() for part in re.findall(numeric, candidate)]:
         return False
 
-    def words(text):
-        text = text.replace("’", "'").casefold()
-        return re.findall(r"\w+(?:[.,]\d+|['-]\w+)*", text)
-
-    source, proposal = words(original), words(candidate)
-    uncertain_words = {word for span in uncertain for word in words(span)}
-    protected = {"no","not","never","none","without","cannot","nunca","jamás","jamas","sin","ni","ningún","ninguna",
-                 "zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve",
-                 "cero","uno","una","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce",
-                 "thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen",
-                 "trece","catorce","quince","dieciseis","dieciséis","diecisiete","dieciocho","diecinueve",
-                 "twenty","hundred","thousand","veinte","cien","mil","minus","menos"}
-
-    # Recognized slang is not a spelling error. Keep it in model suggestions.
-    # The operator can still explicitly edit the review text.
-    dialect = set("jawn jawns drawlin drawling boul youse yous tryna finna gonna wanna gotta epa pana chamo chama chévere chevere burda vaina ladilla arrecho arrecha parce parcero bacano bacán bacan cachái cachai po laburo pibe quilombo porfa janguear textear chequear".split())
-
-    def sensitive(sequence):
-        return any(word in protected or word.endswith("n't") or any(char.isdigit() for char in word)
-                   for word in sequence)
+    source, proposal = transcript_words(original), transcript_words(candidate)
+    uncertain_words = {word for span in uncertain for word in transcript_words(span)}
 
     for action, begin, end, proposed_begin, proposed_end in SequenceMatcher(None, source, proposal, autojunk=False).get_opcodes():
         if action == "equal":
@@ -129,7 +138,7 @@ def safe_transcript_suggestion(original, candidate, uncertain):
         before = source[begin:end]
         after = proposal[proposed_begin:proposed_end]
         if (action != "replace" or not set(before) <= uncertain_words
-                or sensitive(before + after) or set(before) & dialect):
+                or sensitive_words(before + after) or set(before) & DIALECT_WORDS):
             return False
     return True
 
