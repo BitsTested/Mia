@@ -65,6 +65,32 @@ class TouchInputTests(unittest.TestCase):
         x,y=keyboard_position((1350,950),(480,280),work)
         self.assertTrue(1280<=x and x+480<=3200 and 0<=y and y+280<=1000)
 
+    def test_external_keyboard_transport_classification(self):
+        from mia_touch_keyboard import keyboard_is_external
+        for ids,labels in [
+            ([r"HID\VID_1234&PID_5678",r"USB\VID_1234&PID_5678"],["HID Keyboard Device"]),
+            ([r"HID\VID_1234",r"BTHENUM\DEV_1234"],["Bluetooth Keyboard"]),
+            ([r"HID\VID_1234",r"BTHLEDEVICE\DEV_1234"],["Wireless Keyboard"]),
+        ]:
+            self.assertTrue(keyboard_is_external(ids,labels))
+        for ids,labels in [
+            ([],[]),
+            ([r"ACPI\PNP0303"],["Internal Keyboard"]),
+            ([r"ROOT\RDP_KBD"],["Remote Desktop Keyboard"]),
+            ([r"HID\VID_1234",r"USB\VID_1234"],["ROG Ally Gamepad"]),
+            ([r"HID\VID_1234",r"USB\VID_1234"],["Virtual Keyboard"]),
+        ]:
+            self.assertFalse(keyboard_is_external(ids,labels))
+
+    def test_external_keyboard_probe_refreshes_after_hotplug(self):
+        from mia_touch_keyboard import external_keyboard_present
+        with patch("mia_touch_keyboard.sys.platform","win32"),patch("mia_touch_keyboard._raw_keyboard_paths",side_effect=[(),("device",),()]),patch("mia_touch_keyboard._keyboard_ancestry",return_value=([r"USB\VID_1234"],["USB Keyboard"])):
+            self.assertFalse(external_keyboard_present())
+            self.assertTrue(external_keyboard_present())
+            self.assertFalse(external_keyboard_present())
+        with patch("mia_touch_keyboard.sys.platform","win32"),patch("mia_touch_keyboard._raw_keyboard_paths",side_effect=OSError("unavailable")):
+            self.assertFalse(external_keyboard_present())
+
     def test_controller_navigation_edges_and_stick_deadzone(self):
         from mia_touch_keyboard import controller_actions
         mask, actions = controller_actions(0x1008, 0)
