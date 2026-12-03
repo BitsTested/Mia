@@ -40,10 +40,10 @@ class NeurocontextTests(unittest.TestCase):
         self.mind.respond("Remember that your favorite beverage is espresso.")
         self.mind.respond("/chat Which drink do I like most?")
         self.assertEqual(model_memories(self.model.context["relevant_memories"]),
-                         [{"id":2,"text":"favorite beverage is hibiscus tea.","subject":"operator"}])
+                         [{"id":2,"text":"favorite beverage is hibiscus tea.","subject":"operator","source_speaker":"operator"}])
         self.mind.respond("/chat ¿Cuál es tu bebida favorita?")
         self.assertEqual(model_memories(self.model.context["relevant_memories"]),
-                         [{"id":3,"text":"favorite beverage is espresso.","subject":"mia"}])
+                         [{"id":3,"text":"favorite beverage is espresso.","subject":"mia","source_speaker":"operator"}])
         self.mind.respond("Forget that my favorite beverage is hibiscus tea.")
         self.mind.respond("/chat Do you know my favorite beverage? If it is unknown, say you don't know.")
         self.assertEqual(self.model.context["relevant_memories"], [])
