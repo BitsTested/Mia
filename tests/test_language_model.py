@@ -37,6 +37,37 @@ class LanguageIntegrationTests(unittest.TestCase):
             self.assertEqual(adapter.last_metrics["prompt_eval_tokens_per_second"], 10.0)
             self.assertEqual(payload["keep_alive"], "5m")
 
+    def test_experimental_runner_options_match_chat_and_repair(self):
+        adapter=LocalModel(DEFAULT_MODEL,context_size=4096,cpu_threads=4)
+        with patch("mia_mind.build_opener") as factory:
+            opener=factory.return_value
+            response=opener.open.return_value.__enter__.return_value
+            response.read.return_value=json.dumps({"message":{"content":"Hello"}}).encode()
+            adapter.answer("Hello",{})
+            chat=json.loads(opener.open.call_args.args[0].data)["options"]
+            response.read.return_value=json.dumps({"message":{"content":json.dumps({"corrected":"Hello"})}}).encode()
+            adapter.repair_transcript("Hello","en",["Hello"],{})
+            repair=json.loads(opener.open.call_args.args[0].data)["options"]
+            self.assertEqual((chat["num_ctx"],chat["num_thread"]),(4096,4))
+            self.assertEqual((repair["num_ctx"],repair["num_thread"]),(4096,4))
+        self.assertEqual(LocalModel(DEFAULT_MODEL).runner_options,{"num_ctx":8192})
+        for options in ({"context_size":1},{"cpu_threads":0},{"cpu_threads":True}):
+            with self.assertRaises(ValueError):
+                LocalModel(DEFAULT_MODEL,**options)
+
+    def test_handheld_benchmark_summary_keeps_quality_and_latency_separate(self):
+        from evaluate_handheld import summarize
+        summary=summarize({"results":[
+            {"status":"review","metrics":{"wall_seconds":9}},
+            {"status":"pass","metrics":{"wall_seconds":2,"eval_tokens_per_second":12}},
+            {"status":"fail","metrics":{"wall_seconds":4,"eval_tokens_per_second":8,"done_reason":"length"}},
+        ]})
+        self.assertEqual(summary["counts"],{"pass":1,"fail":1,"error":0,"review":1})
+        self.assertEqual(summary["first_turn_seconds"],9)
+        self.assertEqual(summary["subsequent_turn_median_seconds"],3)
+        self.assertEqual(summary["decode_tokens_per_second_median"],10)
+        self.assertEqual(summary["length_limited"],1)
+
     def test_handheld_reply_budget_preserves_detailed_requests(self):
         from mia_mind import reply_token_budget
         for message in ("How are you?","Epa pana, cómo estás?","That jawn is cool."):
