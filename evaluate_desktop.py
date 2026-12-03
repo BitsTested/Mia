@@ -84,6 +84,45 @@ def check_scaled_layouts():
             assert not root.tk.call("after","info"), "Destroyed window left Tk callbacks queued"
     print("Native layout passed at 125% and 150% Tk scaling.", flush=True)
 
+
+def check_display_transitions(app,root):
+    """Simulate OS monitor changes in the live window; not physical dock evidence."""
+    from unittest.mock import patch
+    root.geometry("640x420")
+    root.update()
+    app.entry.delete(0,"end")
+    app.entry.insert(0,"Unsent bilingual draft: hola pana")
+    app.keyboard_button.invoke()
+    root.update()
+    keyboard=app.keyboard.window
+    assert keyboard is not None and app.keyboard_visible
+    original_profile=app.active_name
+    original_chat=app.chat.get("1.0","end")
+    original_display=app.last_display
+    for geometry,display in (
+        ("1280x720",((0,0,1920,1080),144)),
+        ("640x420",((0,0,1280,720),96)),
+    ):
+        root.geometry(geometry)
+        root.update()
+        with patch.object(ui,"display_state",return_value=display),patch.object(app.keyboard,"reposition",wraps=app.keyboard.reposition) as reposition:
+            if app.display_after is not None:
+                root.after_cancel(app.display_after)
+            app.check_display()
+            reposition.assert_called_once_with(display[0])
+        root.update()
+        assert app.last_display==display
+        assert app.keyboard.window is keyboard and app.keyboard_visible
+        assert app.active_name==original_profile
+        assert app.entry.get()=="Unsent bilingual draft: hola pana"
+        assert app.chat.get("1.0","end")==original_chat
+        check_full_body(app)
+        check_layout(root,app)
+    app.keyboard.hide()
+    app.entry.delete(0,"end")
+    app.last_display=original_display
+    print("Simulated monitor transitions preserved keyboard, conversation and draft.",flush=True)
+
 class Model:
     def answer(self,message,context):
         time.sleep(0.15)
@@ -498,6 +537,9 @@ def main():
             root.geometry("1280x720")
             check_layout(root,app)
             capture(root,"08-wide-layout")
+            check_display_transitions(app,root)
+            root.geometry("1280x720")
+            root.update()
             assert app.app_icon is not None, "Project Mia icon failed to load"
             assert "Project Mia" in root.title()
             # Exercise the real update button with a simulated public release.
