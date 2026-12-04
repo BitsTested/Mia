@@ -25,17 +25,22 @@ GBA_INDEX = {key: index for index, key in enumerate(GBA_FRAMES)}
 GBA_ROWS = (len(GBA_FRAMES) + COLUMNS - 1) // COLUMNS
 GBA_ASSET = ART / "gym-gba.png"
 GBA_SHA256 = "586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c"
+GBA_RUNTIME_ASSET = ART / "gym-runtime.png"
+GBA_RUNTIME_SHA256 = "2b2a315224191ee0c37edba699abed95f6a1232b7a6003347466bdadf8aa8342"
+EXERCISE_ASSET = ART / "gym-exercises.png"
+EXERCISE_SHA256 = "05c727218e73a33ac6f245dd13093ec05b9be9fc34eb912973b42a0c5973494b"
+EXERCISE_CLIPS = ("triceps", "curls", "lateral_raises", "squats", "stationary_cycling", "cycling")
+EXERCISE_FRAMES = tuple((clip, i) for clip in EXERCISE_CLIPS for i in range(CLIPS[clip]))
+EXERCISE_INDEX = {key: index for index, key in enumerate(EXERCISE_FRAMES)}
 
-# Only upgraded gym exercise clips are eligible for autonomous thinking.
-# Other outfits retain their own walking art instead of changing clothes or
-# displaying unfinished procedural exercise art without an explicit request.
 def automatic_activities(outfit, upgraded=True):
-    if outfit == "gym" and upgraded:
-        return tuple(clip for clip in THINKING if clip in GBA_CLIPS)
+    # Use the approved exercise clips through the preview until handheld QA.
     return DIRECTIONS
 
 
-def frame_source(outfit, clip, index, upgraded=True):
+def frame_source(outfit, clip, index, upgraded=True, exercises=False):
+    if exercises and outfit == "gym" and (clip, index) in EXERCISE_INDEX:
+        return "gym-exercises", EXERCISE_INDEX[clip, index]
     if upgraded and outfit == "gym" and (clip, index) in GBA_INDEX:
         return "gym-gba", GBA_INDEX[clip, index]
     return outfit, FRAME_INDEX[clip, index]

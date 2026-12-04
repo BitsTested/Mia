@@ -85,6 +85,12 @@ Use the same fixed short English and Spanish questions for a cold response and a
 
 Read the [memory architecture and migration procedure](memory-architecture.md) before the first run on private data.
 
+## Reviewed runtime animations
+
+The development update includes the reconciled gym walks and jog and the six reviewed exercise loops. Bicycle pedaling puts the frame between MIA’s legs, with contact shadows and forward wheel and pedal motion. After selecting a profile, open **☰ → Preview gym animations** to see the exercise loops in the app. Automatic exercise playback remains gated pending the Ally review. [Artwork approval and evidence](https://github.com/BitsTested/Mia/pull/3) · [Exercise gallery](https://github.com/BitsTested/Mia/blob/a1dd2232f5490102ac715830bf4e397e4a91ca39/docs/runtime-exercise-review.md)
+
+The packaged `gym-runtime.png` and `gym-exercises.png` match the reviewed atlases byte for byte. Their SHA-256 values are `2b2a315224191ee0c37edba699abed95f6a1232b7a6003347466bdadf8aa8342` and `05c727218e73a33ac6f245dd13093ec05b9be9fc34eb912973b42a0c5973494b`, respectively. The anatomy and wardrobe reference project has a separate review. [Reviewed runtime assets](https://github.com/BitsTested/Mia/tree/a1dd2232f5490102ac715830bf4e397e4a91ca39/assets/sprites/character)
+
 ## Hardware acceptance on the base Ally
 
 1. Use the immutable candidate source link from the QA handoff. Close the installed app and back up the existing private profile collection before opening the candidate. Extract the candidate into its own folder for hardware QA. Keep the existing Python 3.12 installation, Ollama and cached speech and neural voice models.

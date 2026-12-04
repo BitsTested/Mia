@@ -6,15 +6,24 @@ from collections import OrderedDict
 from pathlib import Path
 from time import monotonic
 
-from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, GBA_ASSET, GBA_SHA256, GBA_ROWS, frame_source, sheet_path, shipped_outfits
+from mia_character import CLIPS, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, GBA_ASSET, GBA_SHA256, frame_source, sheet_path, shipped_outfits
 from mia_atlas_cleanup import clean_atlas
-from mia_character import GBA_INDEX, automatic_activities
+from mia_character import EXERCISE_ASSET, EXERCISE_SHA256, GBA_INDEX, automatic_activities
+from mia_character import GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
 
 FRAME_MS = 140
 ASSET = Path(__file__).resolve().parent / "assets" / "sprites" / "mia-walk.png.b64"
+
+
+def verified_illustration(path, expected_sha):
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None
+    return data if hashlib.sha256(data).hexdigest() == expected_sha else None
 
 
 class WalkCycle:
@@ -58,18 +67,17 @@ class CharacterArt:
         self.bathroom = None
         self.sheets = OrderedDict()
         self.frames = OrderedDict()
-        self.gba_available = False
-        self.gba_data = None
-        try:
-            data = GBA_ASSET.read_bytes()
-            self.gba_available = (hashlib.sha256(data).hexdigest() == GBA_SHA256
-                                  and int.from_bytes(data[16:20], 'big') == WIDTH * COLUMNS
-                                  and int.from_bytes(data[20:24], 'big') == HEIGHT * GBA_ROWS)
-            if self.gba_available:
-                self.gba_data, self.gba_removed = clean_atlas(data, WIDTH, HEIGHT,
-                    list(GBA_INDEX.values()))
-        except (OSError, ValueError):
-            self.gba_available = False
+        self.gba_data = verified_illustration(GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256)
+        self.gba_runtime_available = self.gba_data is not None
+        self.exercise_data = verified_illustration(EXERCISE_ASSET, EXERCISE_SHA256)
+        if self.gba_data is None:
+            source = verified_illustration(GBA_ASSET, GBA_SHA256)
+            if source is not None:
+                try:
+                    self.gba_data, self.gba_removed = clean_atlas(source, WIDTH, HEIGHT, GBA_INDEX.values())
+                except ValueError:
+                    pass
+        self.gba_available = self.gba_data is not None
         # Read each PNG's IHDR before making an outfit available.
         self.available = []
         for outfit in shipped_outfits():
@@ -85,8 +93,9 @@ class CharacterArt:
 
     def sheet(self, outfit):
         if outfit not in self.sheets:
-            if outfit == "gym-gba" and self.gba_data is not None:
-                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(self.gba_data))
+            data = {"gym-gba": self.gba_data, "gym-exercises": self.exercise_data}.get(outfit)
+            if data is not None:
+                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(data))
             else:
                 self.sheets[outfit] = self.tk.PhotoImage(master=self.root, file=sheet_path(outfit))
             if len(self.sheets) > 2:
@@ -95,10 +104,13 @@ class CharacterArt:
             self.sheets.move_to_end(outfit)
         return self.sheets[outfit]
 
+    def source_for_frame(self, outfit, clip, index):
+        return frame_source(outfit, clip, index, self.gba_available, exercises=self.exercise_data is not None)
+
     def frame(self, outfit, clip, index, divisor, bathroom=False):
         key = outfit, clip, index, divisor, bathroom
         if key not in self.frames:
-            source, position = frame_source(outfit, clip, index, self.gba_available)
+            source, position = self.source_for_frame(outfit, clip, index)
             x = position % COLUMNS * WIDTH
             y = position // COLUMNS * HEIGHT
             sheet = self.sheet(source)
