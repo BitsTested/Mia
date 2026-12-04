@@ -45,7 +45,8 @@ CONFIG_DETAILS = {
     "dora-original": "Kokoro ef_dora. eSpeak es for Spanish and mixed text, en-us for English. Speed 1.0.",
     "claude-original": "Piper Mexican Spanish with eSpeak es-419. English routes to original Dora in MIA.",
     "dora-regional-preview": "Kokoro ef_dora. eSpeak es-419 for Spanish segments and en-us for English segments. Speed 1.0.",
-    "claude-phoneme-preview": "Piper Mexican Spanish speaker. eSpeak es-419 and en-us by annotated segment. Length scale 1.08.",
+    "claude-phoneme-preview": "Piper Mexican Spanish speaker. eSpeak es-419 and en-us by annotated segment. "
+                             "Length scale 1.08. Direct nonempty phoneme groups with 180 ms pauses and 5 ms fades.",
 }
 
 
@@ -73,18 +74,44 @@ def dora_preview(sample, engines):
 
 def claude_phonemes(sample, engine):
     original_voice = engine.config.espeak_voice
-    phoneme_parts = []
+    groups = []
     try:
         for language, text in sample.phrases:
             engine.config.espeak_voice = "en-us" if language == "en" else original_voice
-            phoneme_parts.extend("".join(phonemes) for phonemes in engine.phonemize(text))
+            groups.extend(phonemes for phonemes in engine.phonemize(text) if phonemes)
     finally:
         engine.config.espeak_voice = original_voice
-    source = " ".join(phoneme_parts)
-    unknown = set(source) - engine.config.phoneme_id_map.keys()
+    unknown = {phoneme for group in groups for phoneme in group} - engine.config.phoneme_id_map.keys()
     if unknown:
         raise ValueError(f"Unmapped Piper phonemes in {sample.name}: {sorted(unknown)}")
-    return source
+    if not groups:
+        raise ValueError(f"No Piper phonemes in {sample.name}")
+    return groups
+
+
+def claude_preview_wave(chunks, rate):
+    import numpy as np
+
+    silence = np.zeros(round(rate * 0.18), dtype=np.float32)
+    parts = []
+    for audio in chunks:
+        if not audio.size:
+            raise ValueError("Empty Piper speech chunk")
+        peak = np.max(np.abs(audio))
+        if not np.isfinite(peak):
+            raise ValueError("Non-finite Piper speech waveform")
+        # Match Piper's per-sentence normalization. Fade briefly at each edge
+        # before joining sentences or language segments with quiet PCM.
+        audio = audio / peak if peak >= 1e-8 else np.zeros_like(audio)
+        fade_frames = min(len(audio) // 2, round(rate * 0.005))
+        if fade_frames:
+            ramp = np.linspace(0.0, 1.0, fade_frames, dtype=np.float32)
+            audio[:fade_frames] *= ramp
+            audio[-fade_frames:] *= ramp[::-1]
+        if parts:
+            parts.append(silence)
+        parts.append(audio)
+    return pcm_wave(np.concatenate(parts), rate)
 
 
 def claude_preview(sample, engines):
@@ -92,11 +119,12 @@ def claude_preview(sample, engines):
     if "Claude" not in engines:
         engines["Claude"] = PiperVoice.load(str(voice.BASE / "es_MX-claude-high.onnx"))
     engine = engines["Claude"]
-    source = claude_phonemes(sample, engine)
-    audio = io.BytesIO()
-    with wave.open(audio, "wb") as out:
-        engine.synthesize_wav(f"[[{source}]]", out, SynthesisConfig(length_scale=1.08))
-    return audio.getvalue(), source
+    groups = claude_phonemes(sample, engine)
+    settings = SynthesisConfig(length_scale=1.08)
+    # Piper 1.3.0's [[IPA]] input can append an empty sentence. Send each
+    # original phoneme group to the model once and skip blank synthesis.
+    chunks = (engine.phoneme_ids_to_audio(engine.phonemes_to_ids(group), settings) for group in groups)
+    return claude_preview_wave(chunks, engine.config.sample_rate), " ".join("".join(group) for group in groups)
 
 
 def render(config, sample, engines):
