@@ -1,4 +1,5 @@
 """Synthetic live context checks, separate from the original raw-model benchmark."""
+import argparse
 import json
 import re
 import sys
@@ -31,12 +32,15 @@ def restrict_network(event, args):
         raise RuntimeError("Cognitive QA does not resolve external hosts.")
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--prompt',choices=('compact','lean'),default='compact')
+    args=parser.parse_args()
     sys.addaudithook(restrict_network)
     digest = model_digest(DEFAULT_MODEL)
     results = []
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "context.sqlite3"
-        model = LocalModel(DEFAULT_MODEL)
+        model = LocalModel(DEFAULT_MODEL,lean_prompt=args.prompt=='lean')
         mind = CognitiveMind(path, model)
         try:
             def check(name, prompt, predicate):
