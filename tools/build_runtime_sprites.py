@@ -87,22 +87,44 @@ def passing_step(body, stance, offset, swing):
     return frame
 
 
+def reaching_step(contact, seam):
+    """Retain the illustrated thigh join and lift the forward shoe clear of the supporting leg."""
+    hem = seam[0][0]
+    shoe = 145
+    lift = 8
+    stance = leg_layer(contact, seam, right=False)
+    swing = leg_layer(contact, seam, right=True)
+    frame = contact.copy()
+    frame.paste((0, 0, 0, 0), (0, hem, WIDTH, HEIGHT))
+    for y in range(hem, HEIGHT):
+        rise = min(1, (y - hem) / (shoe - lift - hem))
+        source_y = y + round(lift * rise)
+        if source_y < HEIGHT:
+            # Lift by foreshortening above the ankle. Translate the shoe
+            # intact and keep its outline clear of the grounded foot.
+            row = swing.crop((0, source_y, WIDTH, source_y + 1))
+            shift = round(2 * min(1, (y - hem) / (shoe - hem)))
+            frame.paste(row, (shift, y), row)
+        row = stance.crop((0, y, WIDTH, y + 1))
+        shift = round(17 * min(1, (y - hem) / (shoe - hem)))
+        frame.paste(row, (shift, y), row)
+    return frame
+
+
 # Source slot numbers and seams, measured with each profile facing right.
 # Left and right retain their individually illustrated heads and torsos.
 PROFILE = {
     "left": {
         "slots": (32, 34, 33, 35),
-        "contact_seam": ((105, 60), (122, 60), (128, 58)),
         "trail_seam": ((105, 59), (124, 62), (135, 55)),
         "stance_seam": ((105, 65), (122, 66), (128, 64), (134, 63), (140, 60), (155, 53)),
-        "swing_hip": (65, 111),
+        "reach_seam": ((113, 60), (121, 60), (128, 61), (142, 58)),
     },
     "right": {
         "slots": (38, 40, 39, 41),
-        "contact_seam": ((105, 63), (118, 61), (130, 60)),
         "trail_seam": ((105, 61), (126, 61), (135, 56)),
         "stance_seam": ((105, 67), (122, 66), (128, 64), (134, 62), (140, 59), (154, 54)),
-        "swing_hip": (72, 111),
+        "reach_seam": ((113, 52), (120, 53), (128, 54), (144, 55)),
     },
 }
 
@@ -111,13 +133,11 @@ def profile_walk(cells, direction):
     recipe = PROFILE[direction]
     frames = [cells[slot] for slot in recipe["slots"]]
     flip = Image.Transpose.FLIP_LEFT_RIGHT
-    contact, trail, body = (im.transpose(flip) for im in frames[:3]) if direction == "left" else frames[:3]
+    trail, body, contact = (im.transpose(flip) for im in frames[1:]) if direction == "left" else frames[1:]
     stance = leg_layer(body, recipe["stance_seam"], right=True)
     trailing = leg_layer(trail, recipe["trail_seam"], right=False)
-    advancing = leg_layer(contact, recipe["contact_seam"], right=True)
     lift = rotate_leg(trailing, (53, 110), (63, 111), 8, .92)
-    reach = rotate_leg(advancing, recipe["swing_hip"], (59, 110), 12, .87)
-    opposite = (passing_step(body, stance, -4, lift), passing_step(body, stance, -11, reach))
+    opposite = (passing_step(body, stance, -4, lift), reaching_step(contact, recipe["reach_seam"]))
     if direction == "left":
         opposite = tuple(im.transpose(flip) for im in opposite)
     frames.extend(opposite)

@@ -41,6 +41,16 @@ class RuntimeSprites(TestCase):
                 if clip not in (*DIRECTIONS, "jogging"):
                     self.assertEqual(cell.tobytes(), source.crop(rectangle(index)).tobytes())
 
+    def test_profile_reach_separates_the_raised_shoe_from_the_supporting_leg(self):
+        with Image.open(GBA_RUNTIME_ASSET) as runtime:
+            for direction in ("left", "right"):
+                alpha = runtime.crop(rectangle(GBA_INDEX[direction, 5])).getchannel("A")
+                for y in (151, 155):
+                    with self.subTest(direction=direction, row=y):
+                        ink = [x for x in range(WIDTH) if alpha.getpixel((x, y))]
+                        gap = max((right - left - 1 for left, right in zip(ink, ink[1:])), default=0)
+                        self.assertGreaterEqual(gap, 8)
+
     def test_jog_flight_and_alternating_support(self):
         with Image.open(GBA_RUNTIME_ASSET) as runtime:
             frames = [runtime.crop(rectangle(GBA_INDEX["jogging", i])).getchannel("A")

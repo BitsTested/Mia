@@ -26,7 +26,7 @@ GBA_ROWS = (len(GBA_FRAMES) + COLUMNS - 1) // COLUMNS
 GBA_ASSET = ART / "gym-gba.png"
 GBA_SHA256 = "586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c"
 GBA_RUNTIME_ASSET = ART / "gym-runtime.png"
-GBA_RUNTIME_SHA256 = "477cfd79ebb72d0d9656826b2e2f8cc677da5508244c112098425f0f806d9bba"
+GBA_RUNTIME_SHA256 = "2b2a315224191ee0c37edba699abed95f6a1232b7a6003347466bdadf8aa8342"
 
 # Owner's visual reconciliation: hardware feedback rejected the cycling art,
 # and the remaining exercises have not passed a new visual acceptance review.
