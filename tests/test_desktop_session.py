@@ -102,6 +102,18 @@ class TouchInputTests(unittest.TestCase):
         self.assertEqual(controller_actions(0x2000, 0)[1], ["backspace"])
         self.assertEqual(controller_actions(0x4000, 0)[1], ["space"])
         self.assertEqual(controller_actions(0x8000, 0)[1], ["hide"])
+        self.assertEqual(controller_actions(0x0100, 0)[1], ["cursor_left"])
+        self.assertEqual(controller_actions(0x0200, 0)[1], ["cursor_right"])
+        self.assertEqual(controller_actions(0x0100, 0x0100)[1], [])
+
+    def test_prefix_predictions_and_tolerant_swipe(self):
+        from mia_touch_keyboard import prefix_candidates, swipe_candidates
+        self.assertIn("hello",prefix_candidates("hel"))
+        self.assertIn("memoria",prefix_candidates("memo",limit=10))
+        self.assertIn("chévere",prefix_candidates("chev"))
+        self.assertEqual(prefix_candidates("/"),[])
+        self.assertIn("hello",swipe_candidates("xelo"))
+
 
 class DesktopSessionTests(unittest.TestCase):
     def setUp(self):
