@@ -550,7 +550,7 @@ class CognitiveMind(Mind):
                        r"(?:my |your )?(?:hard|long[- ]term|permanent) memory|"
                        r"(?:long[- ]term|hard)[- ]memorize (?:this|that)|"
                        r"(?:memorize|remember) (?:this|that) (?:long[- ]term|permanently)|"
-                       r"recuerda esto|recordar esto|memoriza esto|memorizar esto|"
+                       r"recuerda esto|recordar esto|memoriza esto|memorizar esto|reconocer esto|reconcer esto|"
                        r"guarda (?:esto|eso) en (?:tu )?memoria (?:a largo plazo|permanente)")
         hard_prefix = r"(?:(?:hey[,!]?\s+|oye[,!]?\s+)?(?:can you |could you |would you |please |puedes |podrias |podrías |por favor )?)"
         hard = re.fullmatch(hard_prefix + r"(?:" + hard_phrase + r")(?:\s*[:,]\s*([^?]+))?[?!.]*", natural, re.I)
