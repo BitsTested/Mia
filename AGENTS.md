@@ -11,6 +11,10 @@ Owner directive: regression testing is mandatory for every change. Fix one subsy
 - Do not play jogging, squats, stationary cycling, cycling, curls, triceps or lateral raises during normal desktop operation. Preserve the shared source atlas only for offline review and rollback. Use the illustrated gym directional walks when available, and otherwise the current outfit's idle pose.
 - Re-enable individual exercise animations only after original replacement artwork passes visual review and owner approval. Structural atlas checks alone are insufficient.
 
+## 0.8.1 owner wardrobe quarantine
+- Only the original illustrated gym outfit is approved for live display. The other fourteen outfits, wardrobe changes and dependent shower sequence are disabled pending visual replacement and owner approval.
+- Keep source art, offline audits and transactional unit tests for review; existing saved outfit preferences remain intact but resolve to gym while quarantined. Block menu, typed/spoken commands and direct desktop transition dispatch. Do not advertise unavailable animations as capabilities.
+
 ## Baseline and release gates
 - Test Windows Python 3.12 (owner's actual runtime), not just the newest Python. Preserve offline use and existing voice/STT environments and model caches.
 - Run the complete cognitive suite, browser core tests, and real native desktop smoke tests. Retain existing tests; add a regression reproducing each discovered bug before declaring its fix verified.

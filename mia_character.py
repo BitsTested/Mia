@@ -78,3 +78,10 @@ def sheet_path(outfit):
 
 def shipped_outfits():
     return tuple(outfit for outfit in OUTFITS if sheet_path(outfit).is_file())
+
+# 0.8.1 visual acceptance: only the original illustrated gym outfit.
+APPROVED_OUTFITS = frozenset(("gym",))
+WARDROBE_TRANSITIONS_ENABLED = False
+
+def enabled_outfits():
+    return tuple(outfit for outfit in shipped_outfits() if outfit in APPROVED_OUTFITS)

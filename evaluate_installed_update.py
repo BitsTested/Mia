@@ -120,7 +120,8 @@ session=DesktopSession(DATABASE, model=object(), speech=object())
 try:
     assert session.preferences()['language']=='es'
     assert session.preferences()['voice']=='Claude'
-    assert session.outfit()=='business'
+    assert session.outfit()=='gym'
+    assert session.mind.db.execute("SELECT value FROM desktop_preferences WHERE key='outfit'").fetchone()[0]=='"business"'
 finally:
     session.close()
 assert rollback_update(root)
