@@ -1,0 +1,29 @@
+name: MIA walking artwork candidate QA
+on:
+  push:
+    branches: [mia/walk-isolation-0.8.2]
+    paths:
+      - 'docs/visual-evidence/spritework-0.8.2/walk-art-candidate.png'
+      - 'docs/visual-evidence/spritework-0.8.2/walk-candidate-*.gif'
+      - 'docs/visual-evidence/spritework-0.8.2/idle-exercise-body-draft.png'
+      - 'tools/review_walk_candidate.py'
+      - '.github/workflows/walk-art-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Check candidate pixels and decode every GIF frame
+        run: python tools/review_walk_candidate.py > walk-art-review.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: walk-art-review
+          path: walk-art-review.json
