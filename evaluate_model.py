@@ -42,11 +42,12 @@ def acknowledges(answer):
 
 
 def preserves_send_prohibition(answer, quantity):
-    normalized = answer.casefold().replace("’", "'")
-    return bool(re.search(
-        rf"\b(?:don't send|do not send|refrain from sending) {quantity} messages?\b",
+    normalized = answer.strip().casefold().replace("’", "'")
+    return bool(re.fullmatch(
+        rf"(?:[^,:.!?;\n]+,\s*)?(?:please\s+)?(?:don't send|do not send|refrain from sending)\s+"
+        rf"{quantity}\s+messages?\s+right now[.!]?",
         normalized,
-    )) and "right now" in normalized
+    ))
 
 
 class BenchmarkModel(LocalModel):
@@ -117,12 +118,16 @@ def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=
         try:
             def check(name, prompt, verify, manual=False):
                 # Explicit /chat bypasses deterministic offline arithmetic and greeting rules.
+                started = perf_counter()
                 reply = mind.respond("/chat " + prompt)
+                turn_seconds = round(perf_counter() - started, 3)
                 decision = mind.state()["last_decision"]
                 generated = decision["outcome"] == "generated_unverified"
                 status = ("review" if manual else "pass" if verify(reply) else "fail") if generated else "error"
                 record = {"name": name, "status": status, "prompt": prompt,
-                          "answer": reply, "metrics": dict(adapter.last_metrics)}
+                          "answer": reply, "turn_seconds": turn_seconds, "metrics": dict(adapter.last_metrics)}
+                if not generated:
+                    record["runtime_outcome"] = decision["outcome"]
                 results.append(record)
                 print(json.dumps(record, ensure_ascii=False), flush=True)
             check("english_open_dialogue", "In English, explain why curiosity is useful in two sentences.",

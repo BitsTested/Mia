@@ -19,7 +19,9 @@ class ModelBenchmarkTests(unittest.TestCase):
 
     def test_translation_gate_rejects_an_optional_action_or_changed_quantity(self):
         self.assertTrue(preserves_send_prohibition("Please don’t send 8 messages right now.", 8))
+        self.assertTrue(preserves_send_prohibition("Hey buddy, don't send 8 messages right now!", 8))
         self.assertFalse(preserves_send_prohibition("You don't need to send 8 messages right now.", 8))
+        self.assertFalse(preserves_send_prohibition("I don't send 8 messages right now.", 8))
         self.assertFalse(preserves_send_prohibition("Don't send 18 messages right now.", 8))
         self.assertFalse(preserves_send_prohibition("Please send 8 messages right now.", 8))
 
