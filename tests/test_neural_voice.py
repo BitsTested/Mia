@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest.mock import patch, Mock
 import mia_neural_voice as neural_voice
 from mia_neural_voice import selected_engine, speak_neural, wave_visemes
+from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_desktop_session import DesktopSession
 
 class NeuralVoiceTests(unittest.TestCase):
@@ -37,6 +38,62 @@ class NeuralVoiceTests(unittest.TestCase):
         self.assertEqual(selected_engine("Claude","es"),"Claude")
         self.assertEqual(selected_engine("Claude","en"),"Dora")
         self.assertEqual(selected_engine("Windows","en"),"Windows")
+
+    def test_named_claude_preview_bypasses_dora_only_for_the_fixed_audition(self):
+        audio = self.speech_wave()
+        renderer = Mock()
+        renderer.render.return_value = Mock(returncode=0, stdout=audio)
+        saved = {"key": (CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "en"), "audio": b"existing replay"}
+        cache = dict(saved)
+        with patch("mia_neural_voice.sys.platform", "win32"), \
+                patch("mia_neural_voice.ready", return_value=True) as ready, \
+                patch("mia_neural_voice.play_audio") as play:
+            self.assertTrue(speak_neural(CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "en", renderer=renderer,
+                                         preview=CLAUDE_ENGLISH_PREVIEW, cache=cache))
+            self.assertEqual(cache, saved)
+            ready.assert_called_once_with("Claude")
+            renderer.render.assert_called_once_with(CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "en",
+                                                      preview=CLAUDE_ENGLISH_PREVIEW)
+            play.assert_called_once_with(audio)
+            self.assertTrue(speak_neural(CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "en", renderer=renderer))
+            renderer.render.assert_called_with(CLAUDE_ENGLISH_PREVIEW_TEXT, "Dora", "en")
+
+    def test_named_preview_rejects_other_text_routes_and_preview_names_before_startup(self):
+        for text, voice, lang, name in (
+            ("Read my chat history.", "Claude", "en", CLAUDE_ENGLISH_PREVIEW),
+            (CLAUDE_ENGLISH_PREVIEW_TEXT, "Dora", "en", CLAUDE_ENGLISH_PREVIEW),
+            (CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "es", CLAUDE_ENGLISH_PREVIEW),
+            (CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "en", "other"),
+        ):
+            with self.subTest(voice=voice, lang=lang, name=name), patch("mia_neural_voice.ready") as ready, \
+                    patch("mia_neural_voice.subprocess.Popen") as launch:
+                with self.assertRaises(ValueError):
+                    speak_neural(text, voice, lang, preview=name)
+                with self.assertRaises(ValueError):
+                    neural_voice.WarmVoiceRenderer().render(text, voice, lang, preview=name)
+                with self.assertRaises(ValueError):
+                    neural_voice.synthesize(text, voice, lang, preview=name)
+                ready.assert_not_called()
+                launch.assert_not_called()
+
+    def test_named_preview_projects_approved_phoneme_groups_and_restores_spanish(self):
+        original = ["ɡˈʊd mˈɔːɹnɪŋ.", "hˌaʊ ɑːɹ juː fˈiːlɪŋ tədˈeɪ?", "aɪm ɹˈɛdi wɛnˌɛvɚ juː ɑːɹ."]
+        expected = ["ɡˈʊd mˈɔːɾnɪŋ.", "hˌaʊ ɑːɾ juː fˈiːlɪŋ tədˈeɪ?", "aɪm ɾˈedi wenˌeβeɾ juː ɑːɾ."]
+        config = SimpleNamespace(espeak_voice="es-419", phoneme_id_map=dict.fromkeys("".join(expected)))
+        engine = SimpleNamespace(config=config)
+
+        def phonemize(text):
+            self.assertEqual(config.espeak_voice, "en-us")
+            self.assertEqual(text, CLAUDE_ENGLISH_PREVIEW_TEXT)
+            return [list(group) for group in original] + [[]]
+
+        engine.phonemize = phonemize
+        self.assertEqual(neural_voice.claude_preview_phonemes(engine, CLAUDE_ENGLISH_PREVIEW_TEXT), expected)
+        self.assertEqual(config.espeak_voice, "es-419")
+        del config.phoneme_id_map["β"]
+        with self.assertRaisesRegex(ValueError, "Unsupported phonemes"):
+            neural_voice.claude_preview_phonemes(engine, CLAUDE_ENGLISH_PREVIEW_TEXT)
+        self.assertEqual(config.espeak_voice, "es-419")
 
     def test_no_download_during_normal_speech(self):
         with patch("mia_neural_voice.ready",return_value=False),patch("mia_neural_voice.sys.platform","win32"),patch("mia_neural_voice.run") as run:
@@ -96,7 +153,21 @@ class NeuralVoiceTests(unittest.TestCase):
             path=Path(folder)/"mia_neural_voice.py"
             # Real subprocess transport, synthetic PCM. Actual neural synthesis
             # is validated separately using installed models.
-            path.write_text("import sys, json, struct\nfor line in sys.stdin.buffer:\n p=json.loads(line); data="+repr(self.speech_wave())+"; sys.stdout.buffer.write(struct.pack('<I',len(data))+data); sys.stdout.buffer.flush()\n",encoding="utf-8")
+            expected = {"text":CLAUDE_ENGLISH_PREVIEW_TEXT, "language":"en", "preview":CLAUDE_ENGLISH_PREVIEW}
+            path.write_text(
+                "import sys, json, struct\n"
+                f"expected = {expected!r}\n"
+                "for line in sys.stdin.buffer:\n"
+                "    request = json.loads(line)\n"
+                "    if request['text'] == expected['text']:\n"
+                "        assert request == expected and sys.argv[2] == 'Claude'\n"
+                "    else:\n"
+                "        assert set(request) == {'text', 'language'}\n"
+                f"    data = {self.speech_wave()!r}\n"
+                "    sys.stdout.buffer.write(struct.pack('<I', len(data)) + data)\n"
+                "    sys.stdout.buffer.flush()\n",
+                encoding="utf-8",
+            )
             renderer=neural_voice.WarmVoiceRenderer()
             try:
                 with patch.object(neural_voice,"ROOT",Path(folder)),patch.object(neural_voice,"env_python",return_value=Path(sys.executable)):
@@ -113,6 +184,10 @@ class NeuralVoiceTests(unittest.TestCase):
                     self.assertIsNot(renderer.process,child)
                     self.assertIsNotNone(child.poll())
                     child=renderer.process
+                    audition=renderer.render(CLAUDE_ENGLISH_PREVIEW_TEXT,"Claude","en",preview=CLAUDE_ENGLISH_PREVIEW)
+                    self.assertTrue(renderer.reused)
+                    self.assertIs(renderer.process,child)
+                    self.assertEqual(audition.stdout,self.speech_wave())
             finally:
                 renderer.close()
             self.assertIsNone(renderer.process)
