@@ -304,6 +304,20 @@ class CognitionTests(unittest.TestCase):
             self.assertIn(heritage, answer)
             self.assertEqual(self.mind.state()["last_decision"]["outcome"], "verified_rule")
 
+    def test_session_only_definitions_follow_acknowledgment_and_scope(self):
+        self.mind.respond("Remember this.")
+        setup = "For this chat only, the word 'tevora' means a pocket compass. Reply Understood."
+        self.assertEqual(self.mind.respond(setup), "Understood")
+        self.assertEqual(self.mind.respond("What did I say tevora means? Answer briefly."), "a pocket compass.")
+        correction = "Solo para esta conversación, la palabra «tevora» significa una llave dorada. Responde Listo."
+        self.assertEqual(self.mind.respond(correction), "Listo")
+        self.assertEqual(self.mind.respond("¿Qué significa tevora?"), "una llave dorada.")
+        self.assertEqual(self.mind.state()["memory_count"], 0)
+        self.assertEqual(self.mind.state()["knowledge_count"], 0)
+        self.assertNotIn(b"tevora", self.path.read_bytes())
+        self.mind.respond("/newchat")
+        self.assertNotIn("llave dorada", self.mind.respond("¿Qué significa tevora?"))
+
     def test_teach_recall_restart(self):
         self.mind.respond("Learn that sample = a blue cube")
         self.assertIn("blue cube", self.mind.respond("What do you know about sample?"))

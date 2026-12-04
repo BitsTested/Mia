@@ -83,6 +83,23 @@ NUMBER_ONLY = re.compile(
     r"(?:the )?(?:final )?(?:number|result) only|(?:responde )?s[oó]lo (?:con )?el (?:n[uú]mero|resultado)(?: final)?)[.!]?$",
     re.I,
 )
+SESSION_TERM = r"['\"“«]?(?P<term>[^\W\d_][\w-]{0,39})['\"”»]?"
+SESSION_DEFINITION = re.compile(
+    rf"(?:for this (?:chat|conversation|session) only|just for this (?:chat|conversation|session)|"
+    rf"(?P<spanish>s[oó]lo (?:para|en) esta (?:conversaci[oó]n|sesi[oó]n)))[,:]?\s+"
+    rf"(?:(?:the (?:invented )?word|la palabra(?: inventada)?)\s+)?{SESSION_TERM}\s+"
+    r"(?:means|significa)\s+(?P<definition>[^.?!\n]{1,240}?)"
+    r"(?:[.]\s+(?:reply|respond|answer|responde|contesta)(?: with| con)?\s+"
+    r"['\"“«]?(?P<acknowledgment>[^\W\d_][\w-]{0,23})['\"”»]?)?[.!]?",
+    re.I,
+)
+SESSION_DEFINITION_QUERY = re.compile(
+    rf"(?:what does {SESSION_TERM} mean|(?P<spanish>qu[eé] significa)\s+"
+    rf"['\"“«]?(?P<spanish_term>[^\W\d_][\w-]{{0,39}})['\"”»]?|"
+    r"what did i say ['\"“«]?(?P<recalled_term>[^\W\d_][\w-]{0,39})['\"”»]? means)"
+    r"[?]?(?:\s*(?:answer briefly|responde brevemente)[.!]?)?",
+    re.I,
+)
 
 def grouped_subtraction(message):
     """Recognize the supported equal-group templates, including small spoken counts."""
@@ -533,6 +550,29 @@ class CognitiveMind(Mind):
         self.turn_outcome = outcome
         return super()._record(intent, outcome, reason, reply)
 
+    def _session_definition(self, message):
+        definition = SESSION_DEFINITION.fullmatch(message)
+        if definition:
+            self.awaiting_memory = False
+            self._language("es" if definition["spanish"] else "en")
+            reply = definition["acknowledgment"] or self.say("Got it for this chat.", "Entendido para esta conversación.")
+            self.remember_turn(message, reply, status="session_definition")
+            self.awareness.observe_answer("working_memory", "operator_testimony", {"session_turns": 1})
+            return self._record("session_definition", "ok", "Recorded an explicit definition in working memory.", reply)
+        query = SESSION_DEFINITION_QUERY.fullmatch(message)
+        if query:
+            key = (query["term"] or query["spanish_term"] or query["recalled_term"]).casefold()
+            for turn in reversed(self.session_turns):
+                if turn["status"] != "session_definition":
+                    continue
+                earlier = SESSION_DEFINITION.fullmatch(turn["user"])
+                if earlier and earlier["term"].casefold() == key:
+                    self.awaiting_memory = False
+                    self._language("es" if query["spanish"] else "en")
+                    self.awareness.observe_answer("working_memory", "operator_testimony", {"session_turns": 1})
+                    return self._record("session_recall", "ok", "Read the latest definition from the current session.",
+                                        earlier["definition"].strip() + ".")
+
     def respond(self, message):
         self.turn_number += 1
         self.turn_outcome = None
@@ -556,6 +596,9 @@ class CognitiveMind(Mind):
             self.awaiting_memory = False
             if self.model is not None:
                 return super().respond(message)
+        session_reply = self._session_definition(natural)
+        if session_reply is not None:
+            return session_reply
         identity_reply=self._identity_recall(natural)
         if identity_reply is not None:
             return identity_reply
