@@ -44,7 +44,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--profile",choices=PROFILES,default="baseline")
     p.add_argument("--target",choices=("ally-z2a","steam-deck","other"),default="other",help="Declared hardware target, not hardware detection")
-    p.add_argument("--prompt",choices=("full","compact"),default="compact")
+    p.add_argument("--prompt",choices=("full","compact","lean"),default="compact")
     p.add_argument("--gpu-layers",type=int,default=None,help="0 for CPU only; positive count requests GPU layer offload; omit for automatic")
     p.add_argument("--model",default=DEFAULT_MODEL,help="Already installed local model; never downloaded")
     p.add_argument("--power-mode",default="not recorded",help="User-observed power mode, e.g. 15W")
@@ -55,7 +55,7 @@ def main():
     if args.gpu_layers is not None and not 0<=args.gpu_layers<=256:
         p.error("GPU layers must be between 0 and 256.")
     ctx,threads=PROFILES[args.profile]
-    report=evaluate(args.model,context_size=ctx,cpu_threads=threads,compact_prompt=args.prompt=="compact",gpu_layers=args.gpu_layers,measure_allocation=True)
+    report=evaluate(args.model,context_size=ctx,cpu_threads=threads,compact_prompt=args.prompt!="full",gpu_layers=args.gpu_layers,measure_allocation=True,lean_prompt=args.prompt=="lean")
     report.update(profile=args.profile,target=args.target,power_mode=args.power_mode,requested_gpu_layers=args.gpu_layers,
                   platform=platform.system(),machine=platform.machine(),logical_cpus=os.cpu_count(),
                   summary=summarize(report),
