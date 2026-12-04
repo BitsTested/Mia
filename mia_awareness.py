@@ -198,17 +198,20 @@ class Awareness:
 
     def observe_render_state(self, state):
         # Immutable metadata captured on the UI thread; never inspect Tk from a worker.
-        from mia_character import CLIPS, OUTFITS, QUARANTINED_ACTIVITIES
+        from mia_character import APPROVED_EXERCISES, CLIPS, OUTFITS, QUARANTINED_ACTIVITIES, REGISTERED_CLIPS
         if not isinstance(state,dict):
             self.render_state=None
             return
         outfit,clip,index=state.get("outfit"),state.get("clip"),state.get("frame")
-        if (outfit not in OUTFITS or clip not in CLIPS or clip in QUARANTINED_ACTIVITIES
-                or type(index) is not int or not 0<=index<CLIPS[clip]):
+        artwork = state.get("artwork")
+        lengths = REGISTERED_CLIPS if outfit == "gym" and artwork == "gym-gba" else CLIPS
+        if (outfit not in OUTFITS or clip not in lengths or clip in QUARANTINED_ACTIVITIES
+                or (clip in APPROVED_EXERCISES and (outfit, artwork) != ("gym", "gym-exercises"))
+                or type(index) is not int or not 0<=index<lengths[clip]):
             self.render_state=None
             return
         self.render_state={"outfit":outfit,"clip":clip,"frame":index,
-                           "artwork":state.get("artwork") if state.get("artwork") in (outfit,"gym-gba") else outfit,
+                           "artwork":artwork if artwork in (outfit,"gym-gba","gym-exercises") else outfit,
                            "source":"desktop renderer snapshot at prompt submission, not pixel vision"}
 
     def configure_host(self, host):

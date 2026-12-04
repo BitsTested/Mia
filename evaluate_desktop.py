@@ -15,7 +15,10 @@ from unittest.mock import Mock, patch
 from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
-from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, ACTIVITIES, automatic_activities
+from mia_character import (ACTIVITIES, APPROVED_EXERCISES, CLIPS, DIRECTIONS, EXERCISE_INDEX,
+                           EXERCISE_REVIEW_ASSET, GBA_INDEX, GBA_REGISTERED_ASSET, GBA_REGISTERED_INDEX,
+                           OUTFITS, QUARANTINED_ACTIVITIES, REGISTERED_CLIPS, ROUTINES, THINKING)
+from mia_sprite import CharacterArt
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import Transcript
 
@@ -248,7 +251,7 @@ def capture(root,name):
         subprocess.run(['import','-window',hex(root.winfo_id()),str(target/(name+'.png'))],check=True,timeout=15)
 
 def check_character_art(app):
-    art = app.avatar.art
+    art = CharacterArt(app.root, review_exercises=True)
     assert set(art.available) == set(OUTFITS), "Shipped outfit sheet missing"
     assert art.gba_available, "New gym artwork failed integrity validation"
     assert art.frame("gym","idle",0,1).transparency_get(0,0), "Gym sprite background is opaque"
@@ -280,31 +283,59 @@ def check_animation_quarantine(app):
     labels = {app.menu.entrycget(i, "label") for i in range(end + 1)
               if app.menu.type(i) in {"command", "cascade"}}
     assert "Preview gym animations" not in labels
-    assert app.avatar.art.exercise_data is None
-    # Inspect the archived exercise cells without routing them to the live avatar.
-    from mia_sprite import CharacterArt
+    live = app.avatar.art
+    assert live.exercise_data == EXERCISE_REVIEW_ASSET.read_bytes()
+    assert live.gba_data == GBA_REGISTERED_ASSET.read_bytes()
+    assert live.activities("gym") == DIRECTIONS + APPROVED_EXERCISES
     archive = CharacterArt(app.root, review_exercises=True)
-    assert archive.exercise_data is not None
+    assert archive.exercise_data == EXERCISE_REVIEW_ASSET.read_bytes()
     assert archive.gba_runtime_available
     for clip in ACTIVITIES:
         frames = [archive.frame("gym", clip, index, -2) for index in range(CLIPS[clip])]
         pixels = {frame.tk.call(str(frame), "data", "-format", "png") for frame in frames}
-        assert len(pixels) >= 3, (clip, "Insufficient archived motion frames")
+        assert len(pixels) == CLIPS[clip], (clip, "Repeated archived motion frame")
         assert (frames[0].width(), frames[0].height()) == (224, 352)
-    print("Seven exercise clips inspected offline and excluded from the desktop menu.", flush=True)
+        for index in range(CLIPS[clip]):
+            expected = ("gym-exercises", EXERCISE_INDEX[clip, index]) if clip in APPROVED_EXERCISES else (
+                "gym-gba", GBA_REGISTERED_INDEX["idle", 0])
+            assert live.source_for_frame("gym", clip, index) == expected
+    print("Approved squats and road cycling selected from the verified atlas. Five exercise clips remain review-only.", flush=True)
+
+    with patch("mia_sprite.EXERCISE_REVIEW_SHA256", "invalid"):
+        missing_exercises = CharacterArt(app.root)
+    assert missing_exercises.activities("gym") == DIRECTIONS
+    for clip in APPROVED_EXERCISES:
+        assert missing_exercises.source_for_frame("gym", clip, 0) == ("gym-gba", GBA_REGISTERED_INDEX["idle", 0])
+
+    with patch("mia_sprite.GBA_REGISTERED_SHA256", "invalid"):
+        fallback = CharacterArt(app.root)
+    assert fallback.gba_available and not fallback.gba_runtime_available
+    assert fallback.activities("gym") == ("idle",)
+    for clip in ("idle", "talk0", "talk1", "talk2", "talk3"):
+        for index in range(CLIPS[clip]):
+            assert fallback.source_for_frame("gym", clip, index) == ("gym-gba", GBA_INDEX[clip, 0])
 
 
 def main():
     check_managed_runtime_import()
     with tempfile.TemporaryDirectory() as folder:
         original=ui.Worker
+        answer_gate = threading.Event()
+        answer_gate.set()
+
+        class TimedModel(Model):
+            def answer(self, message, context):
+                if not answer_gate.wait(10):
+                    raise RuntimeError("Native walk test did not release the response")
+                return super().answer(message, context)
+
         speech_started=threading.Event()
         speech_release=threading.Event()
         speech_mode={"pcm":False,"hold_prepare":False}
         preparation_started=threading.Event()
         preparation_release=threading.Event()
         def make_session():
-            session=DesktopSession(Path(folder)/"test.sqlite3",Model(),Speech())
+            session=DesktopSession(Path(folder)/"test.sqlite3",TimedModel(),Speech())
             def say(reply,on_ready=None):
                 if reply.get("audition"):
                     speech_mode["preview"] = (reply["audition_voice"],reply["language"])
@@ -371,27 +402,48 @@ def main():
             check_layout(root,app)
             capture(root,"03-conversation")
             original_choice = app.avatar.cycle.choose
-            for activity in automatic_activities("gym",app.avatar.art.gba_available):
+            compact_geometry = root.geometry()
+            root.geometry("1280x720")
+            check_layout(root, app)
+            capture(root, "registered-idle-1280x720")
+            for activity in app.avatar.art.activities("gym"):
                 app.avatar.cycle.choose = lambda _, selected=activity: selected
                 app.entry.insert(0,"/chat Verify the activity frames")
-                app.send()
-                assert app.avatar.cycle.current() == (activity,0)
-                first = app.avatar.image
-                # Display the next frame using the same renderer as its scheduled callback.
-                app.avatar.clear_timer()
-                app.avatar.tick()
-                assert app.avatar.image is not first and app.avatar.cycle.current() == (activity,1)
-                capture(root,"activity-"+activity)
+                answer_gate.clear()
+                try:
+                    app.send()
+                    clip, first = app.avatar.cycle.current()
+                    length = REGISTERED_CLIPS[activity]
+                    assert clip == activity and first in (0, length // 2)
+                    seen = []
+
+                    def observed_full_loop():
+                        clip, phase = app.avatar.cycle.current()
+                        assert app.busy and clip == activity
+                        assert app.avatar.image is app.avatar.art.frame("gym", clip, phase, app.avatar.divisor)
+                        assert app.portrait.image is app.avatar.art.frame("gym", clip, phase, app.portrait.divisor)
+                        if not seen or seen[-1] != phase:
+                            seen.append(phase)
+                        return len(seen) == length + 1
+
+                    wait(root, observed_full_loop, seconds=4)
+                    assert seen == [(first + offset) % length for offset in range(length + 1)]
+                    capture(root,"activity-"+activity)
+                    print(f"Native timer played and wrapped {length} frames for {activity} in both views.", flush=True)
+                finally:
+                    answer_gate.set()
                 wait(root,lambda:not app.busy)
                 assert app.avatar.cycle.current()==("down",0)
+            root.geometry(compact_geometry)
+            check_layout(root, app)
             # Every rejected exercise must stay out of the live renderer.
             # All raw legacy cells still undergo check_character_art above.
-            for rejected in ACTIVITIES:
+            for rejected in sorted(QUARANTINED_ACTIVITIES):
                 app.avatar.cycle.choose = lambda _, selected=rejected: selected
                 app.entry.insert(0,"/chat Check quarantined animation")
                 app.send()
-                assert app.avatar.cycle.current()[0] in automatic_activities("gym",app.avatar.art.gba_available)
-                assert app.avatar.cycle.current()[0] not in ACTIVITIES
+                assert app.avatar.cycle.current()[0] in app.avatar.art.activities("gym")
+                assert app.avatar.cycle.current()[0] not in QUARANTINED_ACTIVITIES
                 wait(root,lambda:not app.busy)
             app.avatar.cycle.choose = original_choice
             app.listen()

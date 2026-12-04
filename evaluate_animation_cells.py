@@ -9,11 +9,11 @@ import json
 import sys
 from PIL import Image, ImageDraw
 from mia_character import (OUTFITS, FRAMES, GBA_FRAMES, GBA_ASSET, GBA_INDEX,
-    EXERCISE_ASSET, EXERCISE_FRAMES, GBA_RUNTIME_ASSET,
-    COLUMNS, WIDTH, HEIGHT, sheet_path, automatic_activities, QUARANTINED_ACTIVITIES)
+    EXERCISE_ASSET, EXERCISE_FRAMES, GBA_RUNTIME_ASSET, GBA_REGISTERED_ASSET, GBA_REGISTERED_FRAMES, EXERCISE_REVIEW_ASSET,
+    APPROVED_EXERCISES, DIRECTIONS, COLUMNS, WIDTH, HEIGHT, sheet_path, QUARANTINED_ACTIVITIES)
 from mia_atlas_cleanup import clean_atlas
 
-def audit_sheet(name, sheet, frames, directory, upgraded=False):
+def audit_sheet(name, sheet, frames, directory, live=()):
     rows=(len(frames)+COLUMNS-1)//COLUMNS
     assert sheet.size==(COLUMNS*WIDTH,rows*HEIGHT), (name,sheet.size)
     sheet=sheet.convert("RGBA")
@@ -32,8 +32,7 @@ def audit_sheet(name, sheet, frames, directory, upgraded=False):
         px,py=n%COLUMNS*cell_w,n//COLUMNS*cell_h
         draw.rectangle((px+2,py+2,px+cell_w-3,py+HEIGHT+4),fill="#30343a")
         board.paste(cell,(px+8,py+4),cell)
-        eligible=clip in automatic_activities("gym",True) if upgraded else (
-            clip in automatic_activities(name,False))
+        eligible = clip in live
         color="#e7cc85" if touches else "#b9c2d2"
         draw.text((px+5,py+HEIGHT+9),f"{n:03d} {clip[:14]}:{index}",fill=color)
         report.append({"frame":n,"clip":clip,"index":index,"bbox":bounds,
@@ -53,11 +52,17 @@ def main():
             report["sheets"][outfit]=audit_sheet(outfit,sheet,FRAMES,directory)
     cleaned,removed=clean_atlas(GBA_ASSET.read_bytes(),WIDTH,HEIGHT,list(GBA_INDEX.values()))
     with Image.open(BytesIO(cleaned)) as sheet:
-        report["sheets"]["gym-gba"]=audit_sheet("gym-gba",sheet,GBA_FRAMES,directory,True)
+        report["sheets"]["gym-gba"]=audit_sheet("gym-gba",sheet,GBA_FRAMES,directory)
     with Image.open(GBA_RUNTIME_ASSET) as sheet:
-        report["sheets"]["gym-runtime"]=audit_sheet("gym-runtime",sheet,GBA_FRAMES,directory,True)
+        report["sheets"]["gym-runtime"]=audit_sheet("gym-runtime",sheet,GBA_FRAMES,directory)
     with Image.open(EXERCISE_ASSET) as sheet:
         report["sheets"]["gym-exercises"]=audit_sheet("gym-exercises",sheet,EXERCISE_FRAMES,directory)
+    with Image.open(GBA_REGISTERED_ASSET) as sheet:
+        name = GBA_REGISTERED_ASSET.stem
+        report["sheets"][name] = audit_sheet(name, sheet, GBA_REGISTERED_FRAMES, directory, DIRECTIONS)
+    with Image.open(EXERCISE_REVIEW_ASSET) as sheet:
+        name = EXERCISE_REVIEW_ASSET.stem
+        report["sheets"][name] = audit_sheet(name, sheet, EXERCISE_FRAMES, directory, APPROVED_EXERCISES)
     report["removed_edge_pixels"]=removed
     report["total_frames"]=sum(map(len,report["sheets"].values()))
     report["edge_contact_count"]=sum(bool(frame["edge_contact"]) for cells in report["sheets"].values() for frame in cells)
