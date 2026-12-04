@@ -128,6 +128,10 @@ class CharacterArt:
                 return "gym-exercises", EXERCISE_INDEX[key]
             if clip in ACTIVITIES and not self.review_exercises:
                 clip, index = "idle", 0
+            if clip in DIRECTIONS and (not self.gba_runtime_available or
+                                       (clip, index) not in GBA_REGISTERED_INDEX):
+                # Never expose an old or out-of-range walk cell as a fallback.
+                clip, index = "idle", 0
             if self.gba_runtime_available and (clip, index) in GBA_REGISTERED_INDEX:
                 return "gym-gba", GBA_REGISTERED_INDEX[clip, index]
         # If the registered sheet is unavailable, use the first illustrated
@@ -151,6 +155,16 @@ class CharacterArt:
                     self.bathroom = self.tk.PhotoImage(master=self.root, file=BATHROOM_ASSET)
                 image.tk.call(str(image), "copy", str(self.bathroom),
                               "-zoom", factor, factor, "-subsample", reduction, reduction)
+            if outfit == "gym" and clip in DIRECTIONS:
+                # Isolate the complete cell at native resolution before scaling.
+                # The scaler must never have access to pixels in adjacent cells.
+                if not (0 <= x and 0 <= y and x + WIDTH <= sheet.width()
+                        and y + HEIGHT <= sheet.height()):
+                    raise ValueError("Walk cell outside verified atlas")
+                cell = self.tk.PhotoImage(master=self.root, width=WIDTH, height=HEIGHT)
+                cell.tk.call(str(cell), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
+                             "-compositingrule", "set")
+                sheet, x, y = cell, 0, 0
             image.tk.call(str(image), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
                           "-zoom", factor, factor, "-subsample", reduction, reduction,
                           "-compositingrule", "overlay")
