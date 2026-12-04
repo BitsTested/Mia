@@ -445,10 +445,67 @@ class App:
             self.status.set("Opening selected profile...")
             self.submit("switch_profile",key)
 
+    def profile_name_dialog(self,title,initial=""):
+        """Use MIA's own keyboard in a modal name dialog, including first run."""
+        self.keyboard.hide()
+        dialog=tk.Toplevel(self.root,name="profile_name_dialog")
+        dialog.title(title)
+        dialog.transient(self.root)
+        dialog.resizable(False,False)
+        panel=ttk.Frame(dialog,padding=12)
+        panel.pack(fill="both",expand=True)
+        ttk.Label(panel,text="Enter a display name:").pack(anchor="w")
+        entry=ttk.Entry(panel,name="display_name",width=30)
+        entry.pack(fill="x",pady=8)
+        entry.insert(0,initial or "")
+        result=[None]
+        def finish():
+            value=entry.get().strip()
+            if value:
+                result[0]=value
+                dialog.destroy()
+        keyboard=TouchKeyboard(dialog,entry,lambda:bool(dialog.winfo_exists()),finish,
+                               avoid=self.avatar_bounds,submit_label="Confirm")
+        # Destroy the overlay before its modal parent and cancel controller polls.
+        def close(accept=False):
+            if accept and not entry.get().strip():
+                entry.focus_set()
+                return
+            keyboard.hide()
+            if accept:
+                finish()
+            else:
+                dialog.destroy()
+        keyboard.send=lambda:close(True)
+        buttons=ttk.Frame(panel)
+        buttons.pack(fill="x")
+        ttk.Button(buttons,text="Keyboard",command=keyboard.toggle).pack(side="left")
+        ttk.Button(buttons,text="Cancel",command=close).pack(side="right")
+        ttk.Button(buttons,text="Confirm",command=lambda:close(True)).pack(side="right",padx=6)
+        dialog.protocol("WM_DELETE_WINDOW",close)
+        dialog.bind("<Escape>",lambda _:close())
+        entry.bind("<Return>",lambda _:close(True))
+        def touch(_=None):
+            mode=self.keyboard_modes[self.keyboard_mode.get()]
+            if mode=="always" or (mode=="automatic" and sys.platform=="win32" and not external_keyboard_present()):
+                keyboard.show()
+        entry.bind("<Button-1>",touch,add="+")
+        dialog.update_idletasks()
+        dialog.geometry("+%d+%d"%(self.root.winfo_rootx()+max(0,(self.root.winfo_width()-dialog.winfo_reqwidth())//2),
+                                  self.root.winfo_rooty()+max(0,(self.root.winfo_height()-dialog.winfo_reqheight())//2)))
+        dialog.wait_visibility()
+        dialog.grab_set()
+        entry.focus_set()
+        if initial:
+            entry.selection_range(0,"end")
+        touch()
+        self.root.wait_window(dialog)
+        return result[0]
+
     def add_profile(self):
         if self.busy or self.pending:
             return
-        name=simpledialog.askstring("New profile","Enter a display name:",parent=self.root)
+        name=self.profile_name_dialog("New profile")
         if name:
             self.status.set("Creating local profile...")
             self.submit("create_profile",name)
@@ -458,7 +515,7 @@ class App:
     def rename_profile(self):
         if self.busy or self.pending or not self.profile_selected:
             return
-        name=simpledialog.askstring("Rename profile","Enter a display name:",initialvalue=self.active_name,parent=self.root)
+        name=self.profile_name_dialog("Rename profile",self.active_name)
         if name:
             self.submit("rename_profile",name)
 
