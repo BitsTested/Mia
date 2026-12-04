@@ -9,7 +9,7 @@ from mia_profiles import ProfileRegistry
 from mia_mind import LocalModel, DEFAULT_MODEL
 from mia_runtime import performance_model_options, performance_enabled
 from mia_memory import GeneralMemory, general_path, prepare_profile_storage
-from mia_character import shipped_outfits
+from mia_character import enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_wardrobe import command as wardrobe_command, normalized
 from mia_neural_voice import VOICES, selected_engine, speak_neural, prepare, ready, WarmVoiceRenderer
 from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion, repairable_uncertain_words, interface_transcript_suggestion
@@ -46,14 +46,14 @@ class DesktopSession:
         if row:
             try:
                 saved = json.loads(row[0])
-                if saved in shipped_outfits():
+                if saved in enabled_outfits():
                     return saved
             except ValueError:
                 pass
         return "gym"
 
     def set_outfit(self, outfit):
-        if outfit not in shipped_outfits():
+        if outfit not in enabled_outfits():
             raise ValueError("Outfit artwork unavailable.")
         with self.mind.db:
             self.mind.db.execute(
@@ -77,7 +77,7 @@ class DesktopSession:
         new_mind = CognitiveMind(path,self.model,profile_id=key,shared=self.shared)
         try:
             new_mind.operator_name = self.registry.name(key)
-            new_mind.awareness.configure_desktop_avatar(shipped_outfits())
+            new_mind.awareness.configure_desktop_avatar(enabled_outfits())
             new_mind.awareness.configure_host(self.host)
             corrections = SpeechCorrections(new_mind.db)
             new_mind.db.execute("CREATE TABLE IF NOT EXISTS desktop_preferences(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
@@ -246,7 +246,10 @@ class DesktopSession:
         elif wardrobe:
             spanish = re.search(r"\b(?:ponte|cambiate|date|ve a|duchate|elige|cambia)\b", normalized(text))
             self.mind._language(voice_language or ("es" if spanish else "en"))
-            if wardrobe == "shower":
+            if not WARDROBE_TRANSITIONS_ENABLED:
+                reply = self.mind.say("Wardrobe and shower animations are temporarily disabled while the artwork is redesigned. I’ll keep my original gym outfit.", "Los cambios de ropa y la ducha están desactivados temporalmente mientras se rediseña el arte. Mantendré mi atuendo original de gimnasio.")
+                wardrobe = None
+            elif wardrobe == "shower":
                 reply = self.mind.say("I’ll shower and put on fresh clothes.", "Voy a ducharme y ponerme ropa limpia.")
             else:
                 reply = self.mind.say("I’ll change outfits.", "Me voy a cambiar de ropa.")
