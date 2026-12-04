@@ -210,6 +210,8 @@ class LocalRuntime:
         self.owned=None
         self.status="unchecked"
         self.detail="Not checked yet."
+        self.vulkan_override=None
+        self.launched_vulkan=None
 
     def _report(self,status,detail):
         self.status=status
@@ -246,6 +248,10 @@ class LocalRuntime:
                     env["OLLAMA_VULKAN"]="1"
                 if sys.platform=="win32":
                     flags |= getattr(subprocess,"ABOVE_NORMAL_PRIORITY_CLASS",0x8000)
+            if self.vulkan_override is not None:
+                env["OLLAMA_VULKAN"]="1" if self.vulkan_override else "0"
+                env.update(OLLAMA_NUM_PARALLEL="1",OLLAMA_MAX_LOADED_MODELS="1")
+            self.launched_vulkan=env.get("OLLAMA_VULKAN")
             self.owned=subprocess.Popen([executable,"serve"],
                 env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
                 creationflags=flags)
@@ -273,6 +279,30 @@ class LocalRuntime:
         if self.owned is not None and self.owned.poll() is not None:
             self.owned=None
         return self._report("unavailable","Local service did not respond within the startup window. Retry is available.")
+
+    def request_vulkan(self,enabled,progress):
+        """Restart only an engine launched by this instance; never stop external Ollama."""
+        if type(enabled) is not bool:
+            raise ValueError("Invalid Vulkan preference")
+        if self.owned is None or self.owned.poll() is not None:
+            try:
+                models=local_models()
+                self._inventory_result(models)
+                return "Existing Ollama service is external to MIA; no restart or backend change performed. Its Vulkan support depends on its installed version and startup configuration."
+            except (OSError,ValueError,KeyError,TypeError):
+                pass
+        previous=self.vulkan_override
+        self.close()
+        self.vulkan_override=enabled
+        state=self.prepare(progress)
+        if state!="ready":
+            self.close()
+            self.vulkan_override=previous
+            state=self.prepare(progress)
+            return "Experimental Vulkan request did not become ready. Previous launch configuration restored; runtime: "+state+". No external service was stopped."
+        if self.owned is None or self.owned.poll() is not None:
+            return "An external Ollama service became available; Vulkan request was not applied to it."
+        return "MIA-owned Ollama restarted with Vulkan "+("requested" if enabled else "disabled")+". Actual model allocation and performance must be measured; backend is not yet verified."
 
     def close(self):
         if self.owned is not None and self.owned.poll() is None:
