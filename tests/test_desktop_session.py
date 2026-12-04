@@ -131,7 +131,7 @@ class DesktopSessionTests(unittest.TestCase):
         from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
 
         greeting = {"text": CLAUDE_ENGLISH_PREVIEW_TEXT, "speak": True, "language": "en"}
-        self.session.choose_voice("Claude", False, self.progress.append)
+        self.session.choose_voice("Claude", False, self.progress.append, regional=False)
         previous_wave = {"key": ("Earlier reply", "Dora", "en"), "audio": b"previous"}
         self.session.audio_cache.update(previous_wave)
         with patch("mia_desktop_session.speak_neural", side_effect=[None, True]) as neural, \
@@ -149,15 +149,19 @@ class DesktopSessionTests(unittest.TestCase):
 
     def test_regional_claude_english_is_profile_scoped_and_uses_claude(self):
         self.session.choose_voice("Claude",False,self.progress.append)
-        self.assertFalse(self.session.preferences()["regional_voice"])
+        with self.session.mind.db:
+            self.session.mind.db.execute("INSERT INTO desktop_preferences VALUES ('regional_voice','false')")
+        self.session.close()
+        self.session=DesktopSession(self.path,self.model,self.speech)
+        self.assertTrue(self.session.preferences()["regional_voice"])
         reply = {"text":"Let's order the tickets by date.","language":"en","speak":True}
-        self.session.set_regional_voice(True)
         with patch("mia_desktop_session.speak_neural",return_value=True) as neural:
             self.assertTrue(self.session.say(reply))
             self.assertEqual(neural.call_args.args,(reply["text"],"Claude","en"))
             self.assertIs(neural.call_args.kwargs["regional"],True)
         self.session.create_profile("Voice trial guest")
-        self.assertFalse(self.session.preferences()["regional_voice"])
+        self.assertTrue(self.session.preferences()["regional_voice"])
+        self.session.set_regional_voice(False)
         self.session.switch_profile("owner")
         self.assertTrue(self.session.preferences()["regional_voice"])
         self.assertEqual(self.session.preferences()["voice"],"Claude")
@@ -166,6 +170,9 @@ class DesktopSessionTests(unittest.TestCase):
             self.assertTrue(self.session.say(reply))
             self.assertEqual(neural.call_args.args,(reply["text"],"Dora","en"))
         self.assertEqual(self.session.preferences()["voice"], "Claude")
+        self.session.close()
+        self.session=DesktopSession(self.path,self.model,self.speech)
+        self.assertFalse(self.session.preferences()["regional_voice"])
 
     def test_profiles_isolate_memory_context_and_settings(self):
         self.session.rename_profile("Alex")
@@ -296,7 +303,7 @@ class DesktopSessionTests(unittest.TestCase):
         self.session=DesktopSession(self.path,self.model,self.speech)
         self.assertIn("blue",self.session.respond("/memory",self.progress.append)["text"])
         self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek",
-                                                     "voice":"Dora","keyboard_mode":"automatic","regional_voice":False})
+                                                     "voice":"Dora","keyboard_mode":"automatic","regional_voice":True})
     def test_compound_identity_questions_stay_in_active_profile(self):
         self.session.respond("Remember that my name is Alex.",self.progress.append)
         self.session.respond("Remember that my birthday is June 12, 1994.",self.progress.append)

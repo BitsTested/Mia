@@ -41,9 +41,10 @@ The evaluator accepts repeated `--configuration` options. Use `dora-original`, `
 
 The Claude Spanglish audition uses an explicit primary stress and preserves the English R in “I'm ready.” Whisper Small recovered the complete sentence in three of three trial renders with this pronunciation, compared with two of three for the original short-switch projection and one of three for a stronger R. This change applies to the fixed audition. The approved English greeting and the ordinary English trial use their established phoneme projection.
 
-## 0.8.2-dev independent accent trials
+## 0.8.2-dev default accent profiles
 
-In the desktop, open **Speaking voice → Preview Venezuelan accent trials** to audition the two speakers on the same English, Spanish and Spanglish lines. Select **Speaking voice → Use accent trial in replies → Dora** or **Claude** to set that voice and enable its accent trial for the active profile. Switching uses the selected speaker's own local engine for English and Spanish. It keeps one renderer active at a time. The regional checkbox turns the trial off. Standard Claude uses Dora for English, and the desktop now identifies that route when selected.
+Select **Dora** or **Claude** under **Speaking voice**. The Venezuelan-influenced profiles now apply to everyday English and Spanish replies for new and existing profiles. Claude’s English uses the Claude Piper model. Dora’s English uses the Dora Kokoro model. An older saved trial setting does not prevent adoption of this default. If you turn off **Use Venezuelan-influenced pronunciation** in this build, that choice is saved for the active profile. **Preview Venezuelan-influenced voices** provides the side-by-side auditions. **Preview legacy voices** includes the fixed original Claude greeting.
+
 
 Dora keeps the Kokoro `ef_dora` speaker, uses Latin American Spanish pronunciation, and uses tapped R, more open vowels and a slightly brisker pace in the trial. Claude keeps the Mexican Spanish Piper speaker, keeps the English R at word onsets, and projects other selected R and dental sounds. The trial varies sentence pacing and uses less acoustic noise in English. The approved fixed Claude greeting retains its original recipe. The models still supply each voice's learned timbre and prosody. The installed eSpeak backend does not provide `es-ve`. These trials target Venezuelan-influenced speech and require a Venezuelan listener to judge authenticity. The bundled Spanglish comparison uses annotated switches.
 
@@ -62,8 +63,10 @@ The Done cue plays after the input stream stops and closes. It plays once for a 
 
 Whisper Small recovered the complete English greeting and explanation from both trials, ignoring punctuation. It recovered all three monolingual Spanish scripts from both. Claude's fixed Spanglish audition recovered the complete line. Dora's clip kept the English and Spanish switch but the recognizer heard “Y pa'” for “Epa.”
 
-Both held-out English renders preserved “do not” and “14 messages.” Dora's passed the full sample. Claude's was transcribed with the wrong ending on “Gabriela.” Across repeated Claude renders, “before Friday” was sometimes transcribed as “for Friday.” An exploratory fuller vowel substitution did not improve the two held-out directives, so the packaged Claude profile keeps the more conservative rules. These clips are for listening and feedback. Keep the trial optional while the names and deadline pronunciation need review.
+Both held-out English renders preserved “do not” and “14 messages.” Dora's passed the full sample. Claude's was transcribed with the wrong ending on “Gabriela.” Across repeated Claude renders, “before Friday” was sometimes transcribed as “for Friday.” An exploratory fuller vowel substitution did not improve the two held-out directives, so the packaged Claude profile keeps the more conservative rules. These clips are for listening and feedback. The names and deadline pronunciation still need review on the development default.
 
 [Speech recognition transcripts](voice-evidence/0.8.2/transcription-checks.jsonl) · [Claude alternate vowel probe](voice-evidence/0.8.2/claude-pronunciation-probe.jsonl) · [Synthesis report](voice-evidence/0.8.2/synthesis-report.json)
 
 The local regression ran 279 Python tests with one Windows-specific test skipped on Linux. The native Tk desktop smoke verified that both accent selections persist through the worker, and the microphone stream test verified that the boop follows stream closure. Audible sign-off on the Ally and native Venezuelan review remain outstanding.
+
+The default-routing check reopened a profile with the older trial setting saved as off, then sent ordinary English and Spanish replies through both named voices. All four renders completed with their own verified model assets. The probe captured the WAVs at the playback boundary. It did not measure audible output on an Ally.

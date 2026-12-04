@@ -753,15 +753,15 @@ def main():
             assert speech_mode["preview"] == ("Claude","mixed") and speech_mode["regional"]
             speech_release.set()
             wait(root, lambda: not app.busy)
-            assert not app.regional_voice.get() and app.voice_choice.get() == saved_voice
+            assert app.regional_voice.get() and app.voice_choice.get() == saved_voice
             assert app.chat.get("1.0", "end") == previous_chat
-            toggle="Use regional pronunciation in replies (trial)"
+            toggle="Use Venezuelan-influenced pronunciation"
             app.submit("choose_voice","Claude",False,True)
             wait(root,lambda:not app.busy and app.regional_voice.get() and app.voice_choice.get()=="Claude")
-            assert app.status.get()=="Claude accent trial selected"
+            assert app.status.get()=="Claude accent selected"
             app.submit("choose_voice","Dora",False,True)
             wait(root,lambda:not app.busy and app.regional_voice.get() and app.voice_choice.get()=="Dora")
-            assert app.status.get()=="Dora accent trial selected"
+            assert app.status.get()=="Dora accent selected"
             app.voice_menu.invoke(toggle)
             wait(root,lambda:not app.busy and not app.regional_voice.get())
             app.voice_menu.invoke(toggle)

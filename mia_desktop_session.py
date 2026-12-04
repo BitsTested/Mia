@@ -100,8 +100,14 @@ class DesktopSession:
 
     def preferences(self):
         values = {"language":"auto", "spoken":self.active_profile=="owner", "microphone":None,
-                  "voice":"Dora","keyboard_mode":"automatic","regional_voice":False}
+                  "voice":"Dora","keyboard_mode":"automatic","regional_voice":True}
         for key,value in self.mind.db.execute("SELECT key,value FROM desktop_preferences"):
+            # The former key was an opt-in trial. Use the new default when
+            # opening old profiles, while honoring choices saved in this build.
+            if key == "regional_voice":
+                continue
+            if key == "accented_replies":
+                key = "regional_voice"
             if key in values:
                 try:
                     values[key] = json.loads(value)
@@ -112,7 +118,7 @@ class DesktopSession:
         if values["keyboard_mode"] not in ("automatic","always","manual"):
             values["keyboard_mode"]="automatic"
         if type(values["regional_voice"]) is not bool:
-            values["regional_voice"]=False
+            values["regional_voice"]=True
         return values
 
     def configure(self, language, spoken, microphone, keyboard_mode=None):
@@ -139,7 +145,7 @@ class DesktopSession:
             prepare(voice,progress)
         choices={"voice":voice}
         if regional is not None:
-            choices["regional_voice"]=regional
+            choices["accented_replies"]=regional
         with self.mind.db:
             self.mind.db.executemany(
                 "INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
@@ -152,7 +158,7 @@ class DesktopSession:
             raise ValueError("Invalid regional speech mode.")
         with self.mind.db:
             self.mind.db.execute("INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-                                 ("regional_voice", json.dumps(enabled)))
+                                 ("accented_replies", json.dumps(enabled)))
         self.audio_cache.clear()
         return enabled
 
@@ -378,8 +384,9 @@ class DesktopSession:
         if engine!="Windows":
             notices = []
             cached=self.audio_cache.get("key")
-            if not audition and not regional and engine=="Dora" and cached==(reply["text"],"Claude",language):
-                engine="Claude"  # Reuse the actual fallback waveform on replay.
+            backup_key=(reply["text"],"Claude","es") + (("regional",) if regional else ())
+            if not audition and engine=="Dora" and language=="es" and cached==backup_key:
+                engine="Claude"  # Reuse the actual Spanish fallback waveform on replay.
             if audition and engine != voice:
                 notices.append(f"{voice} uses {engine} for {language.upper()} speech.")
             preview_options = {"preview": preview} if preview else {"regional":True} if regional else {}
@@ -393,10 +400,10 @@ class DesktopSession:
             if played is None and audition:
                 self.voice_notice = " ".join(notices)
                 return False
-            if played is None and not regional and engine == "Dora" and language == "es" and ready("Claude"):
+            if played is None and engine == "Dora" and language == "es" and ready("Claude"):
                 notices.append("Trying the installed Claude backup.")
                 played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=self.audio_cache,renderer=self.voice_renderer,
-                                    **({"stop":stop} if stop is not None else {}))
+                                    **preview_options)
             if stop is not None and stop.is_set():
                 return True
             self.voice_notice = " ".join(notices) or None

@@ -551,7 +551,7 @@ class App:
             self.voice_menu.add_radiobutton(label=voice,value=voice,variable=self.voice_choice,command=lambda v=voice:self.select_voice(v))
         self.voice_menu.add_separator()
         self.voice_previews=tk.Menu(self.voice_menu,tearoff=False,bg=PANEL,fg=TEXT)
-        self.voice_menu.add_cascade(label="Preview installed voices",menu=self.voice_previews)
+        self.voice_menu.add_cascade(label="Preview legacy voices",menu=self.voice_previews)
         for voice,language,label in (
             ("Dora","en","Dora · English (experimental)"),
             ("Dora","es","Dora · Español"),
@@ -562,18 +562,18 @@ class App:
         ):
             self.voice_previews.add_command(label=label,command=lambda v=voice,lang=language:self.audition(lang,v))
         self.regional_previews=tk.Menu(self.voice_menu,tearoff=False,bg=PANEL,fg=TEXT)
-        self.voice_menu.add_cascade(label="Preview Venezuelan accent trials",menu=self.regional_previews)
+        self.voice_menu.add_cascade(label="Preview Venezuelan-influenced voices",menu=self.regional_previews)
         for voice in ("Dora","Claude"):
             for language,label in (("en","English"),("es","Español"),("mixed","Spanglish")):
                 self.regional_previews.add_command(label=f"{voice} · {label}",
                     command=lambda v=voice,lang=language:self.audition(lang,v,regional=True))
         use_accent=tk.Menu(self.voice_menu,tearoff=False,bg=PANEL,fg=TEXT)
-        self.voice_menu.add_cascade(label="Use accent trial in replies",menu=use_accent)
+        self.voice_menu.add_cascade(label="Use accented voice in replies",menu=use_accent)
         for voice in ("Dora","Claude"):
             use_accent.add_command(label=voice,command=lambda v=voice:self.select_voice(v,regional=True))
         self.regional_voice=tk.BooleanVar(value=False)
         self.regional_voice_enabled=False
-        self.voice_menu.add_checkbutton(label="Use regional pronunciation in replies (trial)",
+        self.voice_menu.add_checkbutton(label="Use Venezuelan-influenced pronunciation",
                                         variable=self.regional_voice,command=self.toggle_regional_voice)
         if WARDROBE_TRANSITIONS_ENABLED:
             wardrobe_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
@@ -751,7 +751,7 @@ class App:
         self.keyboard_mode.set(next((label for label,mode in self.keyboard_modes.items() if mode==prefs.get("keyboard_mode","automatic")),"Automatic"))
         self.selected_voice=prefs.get("voice","Dora")
         self.voice_choice.set(self.selected_voice)
-        self.regional_voice_enabled=prefs.get("regional_voice",False)
+        self.regional_voice_enabled=prefs.get("regional_voice",True)
         self.regional_voice.set(self.regional_voice_enabled)
         self.saved_mic=prefs["microphone"]
         self.greeting.set(("Hola, " if prefs["language"]=="es" else "Hi, ")+self.active_name+"." if selected else "Who is speaking?")
@@ -1171,7 +1171,7 @@ class App:
                     self.regional_voice.set(regional)
                     self.set_busy(False)
                     if regional and voice!="Windows":
-                        self.status.set(voice+" accent trial selected")
+                        self.status.set(voice+" accent selected")
                     elif voice=="Claude":
                         self.status.set("Claude selected. Standard English uses Dora.")
                     else:
@@ -1181,7 +1181,7 @@ class App:
                     self.regional_voice.set(value)
                     self.set_busy(False)
                     if value:
-                        self.status.set("Regional speech trial enabled")
+                        self.status.set("Venezuelan-influenced pronunciation enabled")
                     elif self.selected_voice=="Claude":
                         self.status.set("Claude selected. Standard English uses Dora.")
                     else:

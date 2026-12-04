@@ -270,7 +270,7 @@ class NeuralVoiceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             session=DesktopSession(Path(folder)/"mind.sqlite3",object(),object())
             try:
-                session.audio_cache["key"]=("Hola","Claude","es")
+                session.audio_cache["key"]=("Hola","Claude","es","regional")
                 with patch("mia_desktop_session.speak_neural",return_value=True) as neural:
                     self.assertTrue(session.say({"text":"Hola","speak":True,"language":"es"}))
                     self.assertEqual(neural.call_args.args[1],"Claude")
@@ -331,6 +331,7 @@ class NeuralVoiceTests(unittest.TestCase):
                 with patch("mia_desktop_session.ready",return_value=True),patch("mia_desktop_session.speak_neural",side_effect=[None,True,None]) as neural,patch("mia_desktop_session.speak_local") as fallback:
                     self.assertTrue(session.say(reply))
                     self.assertEqual([call.args[1] for call in neural.call_args_list],["Dora","Claude"])
+                    self.assertTrue(all(call.kwargs["regional"] for call in neural.call_args_list))
                     self.assertFalse(session.say(dict(reply,audition=True)))
                     self.assertEqual(neural.call_count,3)
                     fallback.assert_not_called()
