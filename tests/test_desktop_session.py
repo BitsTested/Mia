@@ -176,6 +176,7 @@ class DesktopSessionTests(unittest.TestCase):
         self.session.switch_profile(key)
         self.assertEqual(self.session.preferences()["keyboard_mode"],"always")
 
+    @patch("mia_desktop_session.enabled_outfits", return_value=("gym","business-navy","sleep-set"))
     def test_completed_outfit_persists_in_each_profile(self):
         self.assertEqual(self.session.outfit(), "gym")
         self.session.set_outfit("business-navy")
@@ -193,6 +194,22 @@ class DesktopSessionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.session.set_outfit("incomplete")
         self.assertEqual(self.session.outfit(), "sleep-set")
+    def test_rejected_wardrobe_cannot_be_selected_and_old_preference_survives(self):
+        from mia_character import enabled_outfits, OUTFITS
+        self.assertEqual(enabled_outfits(), ("gym",))
+        with self.session.mind.db:
+            self.session.mind.db.execute("INSERT INTO desktop_preferences VALUES('outfit',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", ('"business-navy"',))
+        self.assertEqual(self.session.outfit(), "gym")
+        for outfit in OUTFITS:
+            if outfit != "gym":
+                with self.assertRaises(ValueError):
+                    self.session.set_outfit(outfit)
+        for request in ("Wear Charcoal suit", "Ponte blusa y falda", "take a shower", "shuffle your wardrobe", "change into gym attire"):
+            result=self.session.respond(request,self.progress.append)
+            self.assertIsNone(result["wardrobe"])
+            self.assertEqual(self.session.outfit(),"gym")
+        self.assertEqual(self.session.mind.db.execute("SELECT value FROM desktop_preferences WHERE key='outfit'").fetchone()[0], '"business-navy"')
+
     def test_shared_database_and_settings_persist(self):
         self.session.respond("Remember that the test color is blue",self.progress.append)
         self.session.configure("es",True,"5: Realtek")
