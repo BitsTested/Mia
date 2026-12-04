@@ -204,6 +204,29 @@ class CognitionTests(unittest.TestCase):
         self.assertNotIn("my address", rows)
         self.assertEqual(self.mind.state()["memory_count"], 3)
 
+    def test_owner_hard_memory_phrases_write_verified_private_storage(self):
+        from unittest.mock import patch
+        for request, fact in (
+            ("Hey, can you place that to hard memory?", "My favorite color is indigo."),
+            ("Can you long-term memorize this?", "My favorite vehicle is a red truck."),
+            ("Recuerda esto:", "Mi taller está arriba."),
+            ("Memorize this", "My project is named Cedar."),
+        ):
+            self.mind.respond("/newchat")
+            self.mind.respond(request)
+            response=self.mind.respond(fact)
+            self.assertTrue("Saved" in response or "Guardado" in response,response)
+        self.mind.respond("/newchat")
+        self.mind.respond("My favorite animal is an otter.")
+        self.assertIn("Saved",self.mind.respond("Hey, can you place that to hard memory?"))
+        self.assertEqual(self.mind.state()["memory_count"],5)
+        self.restart()
+        memories=self.mind.respond("/memory")
+        for fact in ("indigo","red truck","taller","Cedar","otter"):
+            self.assertIn(fact,memories)
+        self.mind.respond("Do not long-term memorize this: private example.")
+        self.assertEqual(self.mind.state()["memory_count"],5)
+
     def test_pending_memory_does_not_store_clock_or_unrelated_question(self):
         self.mind.respond("Can you hard memorize this?")
         self.mind.respond("What time is it?")
