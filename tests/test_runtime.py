@@ -28,6 +28,50 @@ class RuntimeTests(unittest.TestCase):
         with patch.dict("os.environ",{"MIA_GPU_LAYERS":"999","MIA_CPU_THREADS":"bad"},clear=True):
             self.assertEqual(performance_model_options(),{})
 
+    def test_reported_allocation_is_not_requested_offload(self):
+        from mia_runtime import model_allocation, observed_allocation
+        for gpu,placement in ((0,"cpu"),(30,"hybrid"),(100,"gpu")):
+            result=model_allocation(DEFAULT_MODEL,{"models":[{"name":"other","size":999,"size_vram":999},{"name":DEFAULT_MODEL,"size":100,"size_vram":gpu,"context_length":8192}]})
+            self.assertEqual(result["placement"],placement)
+            self.assertEqual(result["gpu_memory_percent"],gpu)
+        self.assertEqual(model_allocation(DEFAULT_MODEL,{"models":[]}),{"placement":"not_loaded"})
+        self.assertEqual(model_allocation(DEFAULT_MODEL,{"models":[{"name":DEFAULT_MODEL,"size":100,"size_vram":101}]}),{"placement":"unknown"})
+        with patch("mia_runtime._local_json",side_effect=OSError):
+            self.assertEqual(observed_allocation(),{"placement":"unknown"})
+
+    def test_vulkan_cannot_restart_external_engine(self):
+        with patch("mia_runtime.local_models",return_value={DEFAULT_MODEL}),patch("mia_runtime.subprocess.Popen") as launch:
+            runtime=LocalRuntime()
+            result=runtime.request_vulkan(True,lambda _:None)
+            self.assertIn("external",result)
+            self.assertIsNone(runtime.vulkan_override)
+            launch.assert_not_called()
+
+    def test_owned_vulkan_failure_restores_previous_launch_setting(self):
+        runtime=LocalRuntime()
+        owned=Mock()
+        owned.poll.return_value=None
+        runtime.owned=owned
+        with patch.object(runtime,"prepare",side_effect=["unavailable","ready"]) as prepare:
+            result=runtime.request_vulkan(True,lambda _:None)
+        self.assertIn("Previous launch configuration restored",result)
+        self.assertIsNone(runtime.vulkan_override)
+        self.assertEqual(prepare.call_count,2)
+        owned.terminate.assert_called_once()
+
+    def test_quick_benchmark_is_synthetic_and_does_not_promote_preset(self):
+        from mia_runtime import quick_performance_benchmark,BENCHMARK_PRESETS
+        with patch("mia_mind.LocalModel") as model,patch("mia_runtime.performance_snapshot",return_value={"allocation":{"placement":"cpu"}}):
+            adapter=model.return_value
+            adapter.answer.side_effect=lambda message,context:message.split(": ")[-1].rstrip(".")
+            adapter.last_metrics={"wall_seconds":3}
+            report=quick_performance_benchmark(lambda _:None)
+        self.assertEqual(len(report["results"]),len(BENCHMARK_PRESETS))
+        self.assertTrue(all(r["all_quality_pass"] for r in report["results"]))
+        self.assertTrue(all(r["subsequent_median_seconds"]==3 for r in report["results"]))
+        self.assertEqual(adapter.answer.call_count,3*len(BENCHMARK_PRESETS))
+        self.assertTrue(all(set(call.args[1])=={"language"} for call in adapter.answer.call_args_list))
+
     def test_windows_boost_restores_exact_priority(self):
         import ctypes
         from mia_runtime import boost_process, restore_process
