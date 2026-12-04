@@ -126,7 +126,7 @@ class WalkingSprite:
         self.root = root
         self.label = label
         self.art = CharacterArt(root)
-        self.cycle = WalkCycle(choose, THINKING)
+        self.cycle = WalkCycle(choose, automatic_activities("gym", self.art.gba_available))
         self.wardrobe = WardrobeCycle(self.art.available)
         self.available = "gym" in self.art.available
         self.timer = None
