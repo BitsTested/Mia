@@ -1,0 +1,408 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from mia_desktop_session import DesktopSession
+from mia_voice import Transcript
+
+class Model:
+    def answer(self,message,context):
+        self.context=context
+        return "Test neural answer"
+
+class Speech:
+    def __init__(self):
+        self.model=None
+        self.device=None
+        self.records=0
+    def microphones(self):
+        return [(5,"Realtek"),(6,"Realtek")]
+    def load(self,download=False):
+        if download:
+            raise AssertionError("No download allowed")
+        self.model=object()
+    def record(self,seconds,progress=None,stop=None):
+        if progress:
+            for remaining in range(seconds,0,-1):
+                progress(f'Listening — speak now · {remaining}s')
+        self.records+=1
+        return None
+    def transcribe(self,audio,language):
+        return Transcript("Hola MIA","es",0.5,("MIA",))
+
+class TouchInputTests(unittest.TestCase):
+    def test_bilingual_gesture_candidates(self):
+        from mia_touch_keyboard import swipe_candidates
+        self.assertEqual(swipe_candidates("helo")[0], "hello")
+        self.assertEqual(swipe_candidates("pana")[0], "pana")
+        self.assertIn("chévere", swipe_candidates("chevere"))
+        self.assertIn("jawn", swipe_candidates("jawn"))
+        self.assertEqual(swipe_candidates(""), [])
+        self.assertEqual(swipe_candidates("zzz"), [])
+        self.assertEqual(swipe_candidates("helo", limit=1), ["hello"])
+
+    def test_keyboard_overlay_avoids_avatar_when_room_exists(self):
+        from mia_touch_keyboard import keyboard_position
+        self.assertEqual(keyboard_position((10,600),(480,240),(1280,720)),(10,352))
+        # Original anchor would overlap the avatar; move to its left.
+        avatar=(700,260,900,620)
+        x,y=keyboard_position((580,620),(480,240),(1280,720),avatar)
+        self.assertTrue(x+480<=avatar[0] or x>=avatar[2] or y+240<=avatar[1] or y>=avatar[3])
+        x,y=keyboard_position((700,600),(600,350),(640,420),(100,0,600,420))
+        self.assertTrue(0<=x<=40 and 0<=y<=70)
+
+    def test_keyboard_uses_secondary_monitor_coordinates_and_work_area(self):
+        from mia_touch_keyboard import keyboard_position
+        # A secondary monitor can sit left of the Ally at negative coordinates.
+        work=(-1920,0,0,1040)
+        avatar=(-500,250,-200,900)
+        entry=(-1800,960,-600,1000)
+        x,y=keyboard_position((-1800,960),(480,280),work,avatar,entry)
+        self.assertTrue(-1920<=x and x+480<=0 and 0<=y and y+280<=1040)
+        self.assertTrue(x+480<=avatar[0] or x>=avatar[2] or y+280<=avatar[1] or y>=avatar[3])
+        # Taskbar work area on the monitor to the right of the built-in panel.
+        work=(1280,0,3200,1000)
+        x,y=keyboard_position((1350,950),(480,280),work)
+        self.assertTrue(1280<=x and x+480<=3200 and 0<=y and y+280<=1000)
+
+    def test_external_keyboard_transport_classification(self):
+        from mia_touch_keyboard import keyboard_is_external
+        for ids,labels in [
+            ([r"HID\VID_1234&PID_5678",r"USB\VID_1234&PID_5678"],["HID Keyboard Device"]),
+            ([r"HID\VID_1234",r"BTHENUM\DEV_1234"],["Bluetooth Keyboard"]),
+            ([r"HID\VID_1234",r"BTHLEDEVICE\DEV_1234"],["Wireless Keyboard"]),
+        ]:
+            self.assertTrue(keyboard_is_external(ids,labels))
+        for ids,labels in [
+            ([],[]),
+            ([r"ACPI\PNP0303"],["Internal Keyboard"]),
+            ([r"ROOT\RDP_KBD"],["Remote Desktop Keyboard"]),
+            ([r"HID\VID_1234",r"USB\VID_1234"],["ROG Ally Gamepad"]),
+            ([r"HID\VID_1234",r"USB\VID_1234"],["Virtual Keyboard"]),
+        ]:
+            self.assertFalse(keyboard_is_external(ids,labels))
+
+    def test_external_keyboard_probe_refreshes_after_hotplug(self):
+        from mia_touch_keyboard import external_keyboard_present
+        with patch("mia_touch_keyboard.sys.platform","win32"),patch("mia_touch_keyboard._raw_keyboard_paths",side_effect=[(),("device",),()]),patch("mia_touch_keyboard._keyboard_ancestry",return_value=([r"USB\VID_1234"],["USB Keyboard"])):
+            self.assertFalse(external_keyboard_present())
+            self.assertTrue(external_keyboard_present())
+            self.assertFalse(external_keyboard_present())
+        with patch("mia_touch_keyboard.sys.platform","win32"),patch("mia_touch_keyboard._raw_keyboard_paths",side_effect=OSError("unavailable")):
+            self.assertFalse(external_keyboard_present())
+
+    def test_controller_navigation_edges_and_stick_deadzone(self):
+        from mia_touch_keyboard import controller_actions
+        mask, actions = controller_actions(0x1008, 0)
+        self.assertEqual(actions, ["right", "select"])
+        self.assertEqual(controller_actions(0x1008, mask)[1], [])
+        self.assertEqual(controller_actions(0, 0, lx=-20000)[1], ["left"])
+        self.assertEqual(controller_actions(0, 0, ly=20000)[1], ["up"])
+        self.assertEqual(controller_actions(0, 0, lx=2000)[1], [])
+        self.assertEqual(controller_actions(0x2000, 0)[1], ["backspace"])
+        self.assertEqual(controller_actions(0x4000, 0)[1], ["space"])
+        self.assertEqual(controller_actions(0x8000, 0)[1], ["hide"])
+        self.assertEqual(controller_actions(0x0100, 0)[1], ["cursor_left"])
+        self.assertEqual(controller_actions(0x0200, 0)[1], ["cursor_right"])
+        self.assertEqual(controller_actions(0x0100, 0x0100)[1], [])
+
+    def test_prefix_predictions_and_tolerant_swipe(self):
+        from mia_touch_keyboard import prefix_candidates, swipe_candidates
+        self.assertIn("hello",prefix_candidates("hel"))
+        self.assertIn("memoria",prefix_candidates("memo",limit=10))
+        self.assertIn("chévere",prefix_candidates("chev"))
+        self.assertEqual(prefix_candidates("/"),[])
+        self.assertIn("hello",swipe_candidates("xelo"))
+
+
+class DesktopSessionTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.path=Path(self.tmp.name)/"mind.sqlite3"
+        self.speech=Speech()
+        self.model=Model()
+        self.session=DesktopSession(self.path,self.model,self.speech)
+        self.progress=[]
+    def tearDown(self):
+        self.session.close()
+        self.tmp.cleanup()
+    def test_profiles_isolate_memory_context_and_settings(self):
+        self.session.rename_profile("Alex")
+        self.session.respond("MIA, memorize this: I prefer blue.",self.progress.append)
+        self.session.configure("en",True,"5: Realtek")
+        self.session.respond("/chat Explain blue",self.progress.append)
+        self.assertEqual(self.model.context["active_operator_profile"],"Alex")
+        self.session.create_profile("Taylor")
+        self.assertEqual(self.session.mind.state()["memory_count"],0)
+        self.assertFalse(self.session.preferences()["spoken"])
+        self.assertIn("Taylor",self.session.respond("Who am I?",self.progress.append)["text"])
+        self.session.respond("MIA, memorize this: I prefer red.",self.progress.append)
+        self.session.respond("/chat Explain red",self.progress.append)
+        self.assertEqual(self.model.context["active_operator_profile"],"Taylor")
+        self.assertNotIn("I prefer blue.",str(self.model.context))
+        self.session.switch_profile("owner")
+        self.assertIn("blue",self.session.respond("/memory",self.progress.append)["text"])
+        self.assertNotIn("red",self.session.respond("/memory",self.progress.append)["text"])
+        self.assertTrue(self.session.preferences()["spoken"])
+        self.assertEqual(self.session.mind.session_turns,[])
+        self.session.close()
+        self.session=DesktopSession(self.path,self.model,self.speech)
+        key=next(p["id"] for p in self.session.profiles() if p["name"]=="Taylor")
+        self.session.switch_profile(key)
+        self.assertIn("red",self.session.respond("/memory",self.progress.append)["text"])
+
+    def test_switch_discards_pending_speech_and_memory_request(self):
+        self.session.respond("MIA memorize this",self.progress.append)
+        self.session.listen(self.progress.append)
+        self.session.create_profile("Taylor")
+        with self.assertRaises(ValueError):
+            self.session.confirm("Hola",self.progress.append)
+        self.session.respond("An ordinary statement",self.progress.append)
+        self.assertEqual(self.session.mind.state()["memory_count"],0)
+        self.session.switch_profile("owner")
+        self.assertFalse(self.session.mind.awaiting_memory)
+
+    def test_no_recording_or_download_at_launch(self):
+        self.assertEqual(self.speech.records,0)
+        self.assertIsNone(self.speech.model)
+        self.assertTrue(self.session.preferences()["spoken"])
+        self.session.configure("auto",False,None)
+        self.assertFalse(self.session.respond("Hello",self.progress.append)["speak"])
+
+    def test_keyboard_mode_defaults_persists_and_is_profile_specific(self):
+        self.assertEqual(self.session.preferences()["keyboard_mode"],"automatic")
+        self.session.configure("auto",True,None,"manual")
+        self.session.configure("es",True,None)
+        self.assertEqual(self.session.preferences()["keyboard_mode"],"manual")
+        with self.assertRaises(ValueError):
+            self.session.configure("auto",True,None,"unknown")
+        self.session.create_profile("Keyboard tester")
+        self.assertEqual(self.session.preferences()["keyboard_mode"],"automatic")
+        self.session.configure("auto",False,None,"always")
+        self.session.switch_profile("owner")
+        self.assertEqual(self.session.preferences()["keyboard_mode"],"manual")
+        self.session.close()
+        self.session=DesktopSession(self.path,self.model,self.speech)
+        self.assertEqual(self.session.preferences()["keyboard_mode"],"manual")
+        key=next(p["id"] for p in self.session.profiles() if p["name"]=="Keyboard tester")
+        self.session.switch_profile(key)
+        self.assertEqual(self.session.preferences()["keyboard_mode"],"always")
+
+    @patch("mia_desktop_session.enabled_outfits", return_value=("gym","business-navy","sleep-set"))
+    def test_completed_outfit_persists_in_each_profile(self, _enabled_outfits):
+        self.assertEqual(self.session.outfit(), "gym")
+        self.session.set_outfit("business-navy")
+        self.session.respond("new chat", self.progress.append)
+        self.assertEqual(self.session.outfit(), "business-navy")
+        self.session.create_profile("Taylor")
+        self.assertEqual(self.session.outfit(), "gym")
+        self.session.set_outfit("sleep-set")
+        key = self.session.active_profile
+        self.session.close()
+        self.session = DesktopSession(self.path, self.model, self.speech)
+        self.assertEqual(self.session.outfit(), "business-navy")
+        self.session.switch_profile(key)
+        self.assertEqual(self.session.outfit(), "sleep-set")
+        with self.assertRaises(ValueError):
+            self.session.set_outfit("incomplete")
+        self.assertEqual(self.session.outfit(), "sleep-set")
+    def test_rejected_wardrobe_cannot_be_selected_and_old_preference_survives(self):
+        from mia_character import enabled_outfits, OUTFITS
+        self.assertEqual(enabled_outfits(), ("gym",))
+        with self.session.mind.db:
+            self.session.mind.db.execute("INSERT INTO desktop_preferences VALUES('outfit',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", ('"business-navy"',))
+        self.assertEqual(self.session.outfit(), "gym")
+        for outfit in OUTFITS:
+            if outfit != "gym":
+                with self.assertRaises(ValueError):
+                    self.session.set_outfit(outfit)
+        for request in ("Wear Charcoal suit", "Ponte blusa y falda", "take a shower", "shuffle your wardrobe", "change into gym attire"):
+            result=self.session.respond(request,self.progress.append)
+            self.assertIsNone(result["wardrobe"])
+            self.assertEqual(self.session.outfit(),"gym")
+        self.assertEqual(self.session.mind.db.execute("SELECT value FROM desktop_preferences WHERE key='outfit'").fetchone()[0], '"business-navy"')
+
+    def test_shared_database_and_settings_persist(self):
+        self.session.respond("Remember that the test color is blue",self.progress.append)
+        self.session.configure("es",True,"5: Realtek")
+        self.session.close()
+        self.session=DesktopSession(self.path,self.model,self.speech)
+        self.assertIn("blue",self.session.respond("/memory",self.progress.append)["text"])
+        self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek","voice":"Dora","keyboard_mode":"automatic"})
+    def test_compound_identity_questions_stay_in_active_profile(self):
+        self.session.respond("Remember that my name is Alex.",self.progress.append)
+        self.session.respond("Remember that my birthday is June 12, 1994.",self.progress.append)
+        question="What is my birthday? Who am I? Who are you?"
+        with patch.object(self.model,"answer",side_effect=AssertionError("Identity must not call Qwen")):
+            reply=self.session.respond(question,self.progress.append)["text"]
+            self.assertIn("Your saved birthday is June 12, 1994",reply)
+            self.assertIn("your name is Alex",reply)
+            self.assertIn("I'm MIA",reply)
+            self.session.create_profile("Taylor")
+            reply=self.session.respond(question,self.progress.append)["text"]
+            self.assertNotIn("June 12, 1994",reply)
+            self.assertNotIn("Alex",reply)
+            self.assertIn("Taylor profile",reply)
+            self.assertIn("I'm MIA",reply)
+            self.session.switch_profile("owner")
+            self.assertIn("June 12, 1994",self.session.respond(question,self.progress.append)["text"])
+
+    def test_canonical_character_and_animation_snapshot(self):
+        from mia_awareness import CHARACTER_IDENTITY
+        self.assertEqual(CHARACTER_IDENTITY["age"],35)
+        self.assertTrue(CHARACTER_IDENTITY["age_fixed"])
+        self.session.mind.awareness.observe_render_state(
+            {"outfit":"gym","clip":"curls","frame":2,"artwork":"gym-gba"})
+        with patch.object(self.model,"answer",side_effect=AssertionError("Character facts should not require Qwen")):
+            identity=self.session.respond("How old are you?",self.progress.append)["text"]
+            self.assertIn("35",identity)
+            self.assertIn("Venezuelan",identity)
+            self.assertIn("never increases",identity)
+            self.assertIn("35",self.session.respond("¿Cuántos años tienes?",self.progress.append)["text"])
+            animation=self.session.respond("What frame are you displaying?",self.progress.append)["text"]
+            self.assertIn("curls",animation)
+            self.assertIn("3",animation)
+            self.assertIn("not visually interpret",animation)
+        context=self.session.mind.awareness.context()
+        self.assertEqual(context["animation_snapshot"]["frame"],2)
+        self.session.mind.awareness.observe_render_state({"outfit":"gym","clip":"curls","frame":999})
+        self.assertIsNone(self.session.mind.awareness.context()["animation_snapshot"])
+        self.session.create_profile("Character test")
+        self.assertEqual(self.session.mind.awareness.context()["character_identity"]["age"],35)
+        self.assertIsNone(self.session.mind.awareness.context()["animation_snapshot"])
+
+    def test_local_device_and_reported_city_grounded_without_inference(self):
+        from mia_awareness import describe_host
+        host=describe_host("Windows","ASUSTeK COMPUTER INC.","ROG Xbox Ally RC73YA_RC73YA","fixture","AMD64",8)
+        self.assertEqual(host["device"],"ASUS ROG Xbox Ally (2025, Z2 A)")
+        self.assertEqual(describe_host("Linux","Valve","Jupiter","fixture","x86_64",8)["device"],"Valve Steam Deck LCD")
+        self.assertEqual(describe_host("Linux","Valve","Galileo","fixture","x86_64",8)["device"],"Valve Steam Deck OLED")
+        self.session.mind.awareness.configure_host(host)
+        power={"battery_percent":67,"external_power":False,"ram_bytes":16*2**30,"available_ram_bytes":9*2**30}
+        with patch("mia_awareness.device_status",return_value=power),patch.object(self.model,"answer",side_effect=AssertionError("Local device query should not need Qwen")):
+            answer=self.session.respond("MIA do you know where you physically are located and what device you run from?",self.progress.append)["text"]
+            self.assertIn("ROG Xbox Ally",answer)
+            self.assertIn("GPS",answer)
+            self.assertIn("67%",self.session.respond("What is your battery percentage?",self.progress.append)["text"])
+            power["battery_percent"]=63
+            self.assertIn("63%",self.session.respond("What is your battery percentage?",self.progress.append)["text"])
+            self.session.respond("/location Philadelphia, Pennsylvania",self.progress.append)
+            self.assertIn("Philadelphia",self.session.respond("Where are you physically?",self.progress.append)["text"])
+            self.session.respond("/location clear",self.progress.append)
+            self.assertIsNone(self.session.mind.awareness.location())
+            self.session.respond("/location Philadelphia, Pennsylvania",self.progress.append)
+        self.session.create_profile("Device test")
+        self.assertIsNone(self.session.mind.awareness.location())
+        self.session.switch_profile("owner")
+        self.assertEqual(self.session.mind.awareness.location()["city"],"Philadelphia, Pennsylvania")
+        self.session.close()
+        self.session=DesktopSession(self.path,self.model,self.speech)
+        self.assertEqual(self.session.mind.awareness.location()["city"],"Philadelphia, Pennsylvania")
+
+    def test_selected_text_file_is_read_only_and_not_memory(self):
+        # Portable synthetic input; no private file data or network access.
+        path=self.path.parent/"synthetic.txt"
+        path.write_text("ZELPANO-TEST-314",encoding="utf-8")
+        reply=self.session.read_selected_file(path,"What code is in this file?",self.progress.append)
+        self.assertFalse(reply["speak"])
+        self.assertFalse(reply["replayable"])
+        self.assertEqual(self.model.context["selected_file"]["text"],"ZELPANO-TEST-314")
+        self.assertEqual(self.session.mind.state()["memory_count"],0)
+        self.assertEqual(self.session.mind.state()["session_turn_count"],0)
+        self.assertEqual(path.read_text(encoding="utf-8"),"ZELPANO-TEST-314")
+        path.write_text("a"*6001,encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.session.read_selected_file(path,"Read this.",self.progress.append)
+        bad=path.with_suffix(".exe")
+        bad.write_bytes(b"fake")
+        with self.assertRaises(ValueError):
+            self.session.read_selected_file(bad,"Read this.",self.progress.append)
+
+    def test_reported_ammunition_animation_error_and_avatar_awareness(self):
+        raw="Actually, you do have an ammunition, you have an avatar that displays with your loading, and when you talk, did you not know that?"
+        with patch.object(self.speech,"transcribe",return_value=Transcript(raw,"en",.99,())):
+            review=self.session.listen(self.progress.append)
+        self.assertEqual(review["original"],raw)
+        self.assertEqual(review["suggestion"],raw.replace("ammunition","animation"))
+        self.assertTrue(review["interface_suggested"])
+        self.assertFalse(review["model_suggested"])
+        self.assertEqual(self.session.mind.state()["memory_count"],0)
+        with patch.object(self.model,"answer",side_effect=AssertionError("Avatar fact should not require inference")):
+            reply=self.session.confirm(review["suggestion"],self.progress.append)
+            self.assertIn("illustrated avatar",reply["text"])
+            self.assertIn("full-body",reply["text"])
+            self.assertIn("physical body",reply["text"])
+            self.assertIn("avatar",self.session.respond("Do you have an avatar?",self.progress.append)["text"])
+            self.assertIn("avatar",self.session.respond("¿Tienes un avatar?",self.progress.append)["text"])
+        self.assertEqual(self.session.mind.state()["memory_count"],0)
+        self.assertTrue(self.session.mind.awareness.context()["visual_interface"]["avatar_available"])
+        self.session.create_profile("Visual test")
+        self.assertTrue(self.session.mind.awareness.context()["visual_interface"]["avatar_available"])
+
+    def test_avatar_context_reaches_neural_adapter_without_persisting_as_memory(self):
+        self.session.respond("/chat Tell me about your interface",self.progress.append)
+        visual=self.model.context["self_model"]["visual_interface"]
+        self.assertEqual(visual["frontend"],"native desktop")
+        self.assertTrue(visual["avatar_available"])
+        self.assertIn("speaking",visual["animations"])
+        self.assertEqual(self.session.mind.state()["memory_count"],0)
+
+    def test_transcript_confirmation_and_progress(self):
+        self.session.configure("es",True,"5: Realtek")
+        review=self.session.listen(self.progress.append)
+        self.assertEqual(review["original"],"Hola MIA")
+        self.assertEqual(review["uncertain"],["MIA"])
+        self.assertEqual(self.speech.device,5)
+        self.assertEqual(self.session.mind.state()["decisions_recorded"],0)
+        reply=self.session.confirm("Hola",self.progress.append)
+        self.assertIn("Hola",reply["text"])
+        self.assertEqual(reply["language"],"es")
+        self.assertTrue(reply["speak"])
+        self.assertIn("MIA is thinking...",self.progress)
+        self.assertEqual([p for p in self.progress if p.startswith("Listening")], [f"Listening — speak now · {i}s" for i in range(20,0,-1)])
+
+    def test_bilingual_natural_memory_edits_and_recall_after_restart(self):
+        def respond(text):
+            return self.session.respond(text, self.progress.append)["text"]
+
+        respond("Remember that my favorite beverage is hibiscus tea.")
+        respond("Remember that your favorite beverage is coffee.")
+        respond("new chat")
+        self.session.close()
+        self.session = DesktopSession(self.path, self.model, self.speech)
+        answer = respond("¿Qué sabes de mi bebida favorita?")
+        self.assertIn("hibiscus tea", answer)
+        self.assertNotIn("coffee", answer)
+        self.assertIn("coffee", respond("What do you know about your favourite drink?"))
+        self.assertIn("Corregí", respond('Reemplaza el recuerdo "my favorite beverage is hibiscus tea" por "my favorite beverage is lemonade".'))
+        self.assertIn("lemonade", respond("¿Qué sabes de mi bebida favorita?"))
+        self.assertNotIn("hibiscus", respond("¿Qué sabes de mi bebida favorita?"))
+        self.assertIn("exact wording", respond("Forget that my favorite beverage"))
+        self.assertIn("lemonade", respond("What do you know about my favourite drink?"))
+        self.assertIn("Eliminé", respond("Olvida que my favorite beverage is lemonade."))
+        self.assertNotIn("lemonade", respond("What do you know about my favourite drink?"))
+        self.assertIn("coffee", respond("What do you know about your favourite drink?"))
+        self.session.create_profile("Taylor")
+        self.assertNotIn("coffee", respond("What do you know about your favourite drink?"))
+    def test_discard_and_command_protection(self):
+        self.session.listen(self.progress.append)
+        self.session.discard()
+        with self.assertRaises(ValueError):
+            self.session.confirm("Hola",self.progress.append)
+        self.session.listen(self.progress.append)
+        with self.assertRaises(ValueError):
+            self.session.confirm("/remember forbidden",self.progress.append)
+        self.assertEqual(self.session.mind.state()["memory_count"],0)
+    def test_missing_saved_microphone_does_not_record(self):
+        self.session.configure("auto",False,"5: Realtek")
+        self.speech.microphones=lambda:[(6,"Realtek")]
+        with self.assertRaises(ValueError):
+            self.session.listen(self.progress.append)
+        self.assertEqual(self.speech.records,0)
+    def test_spoken_reply_uses_selected_language(self):
+        self.session.configure("auto",True,None)
+        self.session.listen(self.progress.append)
+        reply=self.session.confirm("Hola",self.progress.append)
+        with patch("mia_desktop_session.speak_local",return_value=True) as speak:
+            self.assertTrue(self.session.say(reply))
+            speak.assert_called_once_with(reply["text"],"es")

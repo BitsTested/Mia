@@ -1,0 +1,71 @@
+"""Opt-in, offline handheld quality/latency comparison; no personal data or tuning writes."""
+import argparse
+import json
+import os
+import platform
+from pathlib import Path
+from statistics import median
+from evaluate_model import evaluate
+from mia_mind import DEFAULT_MODEL
+
+PROFILES={
+    "baseline":(8192,None),
+    "compact-auto":(4096,None),
+    "compact-4":(4096,4),
+    "compact-8":(4096,8),
+    "full-4":(8192,4),
+    "full-8":(8192,8),
+}
+
+def summarize(report):
+    rows=report["results"]
+    counts={s:sum(r["status"]==s for r in rows) for s in ("pass","fail","error","review")}
+    def med(key, warm=False):
+        # First turn may include a model load. Report it separately.
+        values=[r["metrics"][key] for r in (rows[1:] if warm else rows)
+                if type(r["metrics"].get(key)) in (int,float)]
+        return round(median(values),3) if values else None
+    first=rows[0]["metrics"] if rows else {}
+    placements=[r.get("hardware_after",{}).get("allocation",{}).get("placement","unknown") for r in rows]
+    ram=[r.get("hardware_after",{}).get("available_ram_bytes") for r in rows]
+    return {"counts":counts,
+            "observed_placements":{p:placements.count(p) for p in sorted(set(placements))},
+            "minimum_sampled_available_ram_bytes":min((v for v in ram if type(v) is int),default=None),
+            "first_turn_seconds":first.get("wall_seconds"),
+            "subsequent_turn_median_seconds":med("wall_seconds",True),
+            "prompt_tokens_per_second_median":med("prompt_eval_tokens_per_second",True),
+            "decode_tokens_per_second_median":med("eval_tokens_per_second",True),
+            "length_limited":sum(r["metrics"].get("done_reason")=="length" for r in rows),
+            "request_bytes_median":med("request_bytes"),
+            "prompt_token_count_median":med("prompt_eval_count"),
+            "model_load_ms_median":(round(med("load_duration")/1e6,3) if med("load_duration") is not None else None)}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--profile",choices=PROFILES,default="baseline")
+    p.add_argument("--target",choices=("ally-z2a","steam-deck","other"),default="other",help="Declared hardware target, not hardware detection")
+    p.add_argument("--prompt",choices=("full","compact","lean"),default="compact")
+    p.add_argument("--gpu-layers",type=int,default=None,help="0 for CPU only; positive count requests GPU layer offload; omit for automatic")
+    p.add_argument("--model",default=DEFAULT_MODEL,help="Already installed local model; never downloaded")
+    p.add_argument("--power-mode",default="not recorded",help="User-observed power mode, e.g. 15W")
+    p.add_argument("--output",type=Path,required=True,help="New local JSON report")
+    args=p.parse_args()
+    if args.output.exists():
+        p.error("Choose a new output filename; preserve previous measurements.")
+    if args.gpu_layers is not None and not 0<=args.gpu_layers<=256:
+        p.error("GPU layers must be between 0 and 256.")
+    ctx,threads=PROFILES[args.profile]
+    report=evaluate(args.model,context_size=ctx,cpu_threads=threads,compact_prompt=args.prompt!="full",gpu_layers=args.gpu_layers,measure_allocation=True,lean_prompt=args.prompt=="lean")
+    report.update(profile=args.profile,target=args.target,power_mode=args.power_mode,requested_gpu_layers=args.gpu_layers,
+                  platform=platform.system(),machine=platform.machine(),logical_cpus=os.cpu_count(),
+                  summary=summarize(report),
+                  caveat="First turn is not guaranteed cold; use consistent server and power state. "
+                         "Subsequent turns may include reloads. Synthetic prompts only. "
+                         "Observed GPU allocation is not a GPU utilization measurement or proof of Vulkan. No configuration selected automatically; manual quality review required.")
+    with args.output.open("x",encoding="utf-8") as out:
+        json.dump(report,out,ensure_ascii=False,indent=2)
+    print(json.dumps(report["summary"],indent=2))
+    return int(bool(report["summary"]["counts"]["fail"] or report["summary"]["counts"]["error"]))
+
+if __name__=="__main__":
+    raise SystemExit(main())

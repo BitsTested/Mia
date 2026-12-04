@@ -1,0 +1,41 @@
+name: MIA live language baseline
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MIA-VERSION.txt'
+      - '.github/workflows/live-model.yml'
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start Ollama locally
+        run: |
+          docker run -d --name mia-ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker logs mia-ollama
+          exit 1
+      - name: Download selected open-weight model
+        run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Run actual neural conversation benchmark
+        run: python3 evaluate_model.py --output mia-baseline.json
+      - name: Run extended neurocontext benchmark
+        if: success() || failure()
+        run: python3 evaluate_context.py
+      - name: Preserve synthetic evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mia-stage2-baseline
+          path: mia-baseline.json
+          if-no-files-found: warn
+      - name: Stop model server
+        if: always()
+        run: docker rm -f mia-ollama || true

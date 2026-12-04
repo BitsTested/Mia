@@ -1,0 +1,1171 @@
+"""Native MIA desktop window. Tk UI stays responsive during local inference."""
+import queue
+import subprocess
+from pathlib import Path
+from mia_release import check_release, installed_version
+from mia_runtime import (LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS,
+                         performance_snapshot, quick_performance_benchmark)
+from mia_mind import LocalModel, LEAN_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT, FULL_SYSTEM_PROMPT
+import json
+from mia_update import update_lock, finish, rollback_available
+import re
+import sys
+import threading
+import tkinter as tk
+from tkinter import ttk, messagebox, simpledialog, filedialog
+from mia_desktop_session import DesktopSession
+from mia_cognition import normalize
+from mia_character import OUTFITS, frame_source, WARDROBE_TRANSITIONS_ENABLED
+from mia_sprite import WalkingSprite, SpeakingPortrait
+from mia_neural_voice import ready as voice_ready
+from mia_maintenance import create_shortcuts
+from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
+
+BG="#101010"
+PANEL="#2c2c2c"
+TEXT="#f2f2f2"
+MUTED="#a6a6a6"
+ACCENT="#b9a4ed"
+
+class Worker:
+    def __init__(self, factory=DesktopSession, runtime=None):
+        self.runtime=LocalRuntime() if factory is DesktopSession and runtime is None else runtime
+        self.jobs=queue.Queue()
+        self.events=queue.Queue()
+        self.record_stop=threading.Event()
+        self.speech_stop=threading.Event()
+        self.thread=threading.Thread(target=self.loop,args=(factory,),daemon=False)
+        self.thread.start()
+
+    def loop(self,factory):
+        session=None
+        try:
+            session=factory()
+            runtime_state="unchecked"
+            initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
+            initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt) if initial_runner_options is not None else None
+            def recover():
+                nonlocal runtime_state
+                if self.runtime is None:
+                    return "unavailable"
+                runtime_state=self.runtime.prepare(lambda value:self.events.put(("status",value)))
+                session.mind.awareness.model_status={"ready":"configured_unchecked","missing_model":"missing_model","unavailable":"last_call_failed"}.get(runtime_state,"configured_unchecked")
+                self.events.put(("runtime",runtime_state))
+                return runtime_state
+            if self.runtime is not None:
+                if hasattr(session.model,"recover_runtime"):
+                    session.model.recover_runtime=recover
+                    session.model.ensure_runtime=lambda: "ready" if runtime_state=="ready" else recover()
+                recover()
+            session.speech_stop=self.speech_stop
+            session.viseme_sink=lambda event:self.events.put(("viseme",event)) if not self.speech_stop.is_set() else None
+            self.events.put(("ready",session.profile_info()))
+            while True:
+                job,args=self.jobs.get()
+                if job=="close":
+                    break
+                priority=boost_process() if job in ("listen","respond","confirm","replay","audition","read_selected_file","performance_benchmark") else None
+                try:
+                    progress=lambda text:self.events.put(("status",text))
+                    if job in ("respond","confirm") and len(args)==2:
+                        text,render_state=args
+                        session.mind.awareness.observe_render_state(render_state)
+                        args=(text,)
+                    if job=="retry_runtime":
+                        state=recover()
+                        detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
+                        self.events.put(("runtime_detail",detail))
+                        self.events.put(("idle",None))
+                    elif job in ("performance_report","performance_preset","performance_benchmark","performance_vulkan","performance_prompt"):
+                        if self.runtime is None or initial_runner_options is None:
+                            self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
+                        elif job=="performance_report":
+                            report=performance_snapshot(session.model.model)
+                            report["requested_runner_options"]=dict(session.model.runner_options)
+                            report["prompt_mode"]="lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
+                            report["runtime_owned"]=self.runtime.owned is not None and self.runtime.owned.poll() is None
+                            report["owned_launch_vulkan_setting"]=self.runtime.launched_vulkan if report["runtime_owned"] else None
+                            self.events.put(("runtime_detail",json.dumps(report,indent=2)))
+                        elif job=="performance_preset":
+                            name,=args
+                            options=initial_runner_options if name=="restore" else PERFORMANCE_PRESETS[name]
+                            session.model.runner_options=dict(options)
+                            self.events.put(("runtime_detail","Experimental session preset: "+name+". Applies to next neural request; not a measured speedup. "+json.dumps(options)))
+                        elif job=="performance_prompt":
+                            mode,=args
+                            if mode=="restore":
+                                session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt=initial_prompt
+                            elif mode in ("lean","compact","full"):
+                                session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT}[mode]
+                                session.model.lean_prompt=mode=="lean"
+                                session.model.compact_prompt=mode!="full"
+                            else:
+                                raise ValueError("Unknown prompt mode")
+                            self.events.put(("runtime_detail","Session prompt mode: "+mode+". Saved memories and model weights unchanged."))
+                        elif job=="performance_vulkan":
+                            detail=self.runtime.request_vulkan(args[0],progress)
+                            runtime_state=self.runtime.status
+                            self.events.put(("runtime",runtime_state))
+                            self.events.put(("runtime_detail",detail))
+                        elif runtime_state!="ready" and recover()!="ready":
+                            self.events.put(("runtime_detail","Local model unavailable; benchmark not started."))
+                        else:
+                            report=quick_performance_benchmark(progress,session.model.model)
+                            # Synthetic results contain no profile data. Keep the detailed
+                            # report in RAM and present the comparison without changing defaults.
+                            session.performance_report=report
+                            summary=[]
+                            for row in report["results"]:
+                                placements=[t["after"]["allocation"]["placement"] for t in row["trials"]]
+                                summary.append({"preset":row["preset"],"quality_pass":row["all_quality_pass"],
+                                                "median_seconds":row["subsequent_median_seconds"],"placement":placements})
+                            self.events.put(("runtime_detail",json.dumps(summary,indent=2)+"\n"+report["note"]))
+                        self.events.put(("idle",None))
+                    elif job=="listen":
+                        self.events.put(("review",session.listen(progress,self.record_stop)))
+                    elif job in ("respond","confirm","replay","audition"):
+                        if job=="audition":
+                            language, = args
+                            text = ("Hola, soy MIA. Esta es mi voz de prueba." if language == "es"
+                                    else "Hello, I'm MIA. This is my voice test.")
+                            result = {"text":text,"language":language,"speak":True,"audition":True}
+                        elif job=="replay":
+                            result=dict(args[0],speak=True,wardrobe=None)
+                        else:
+                            result=getattr(session,job)(*args,progress)
+                            if self.runtime is not None and result.get("model_status")=="responded" and session.voice_timings.get("neural_answer_calls",0):
+                                runtime_state="ready"
+                                self.events.put(("runtime","ready"))
+                            elif self.runtime is not None and result.get("model_status")=="last_call_failed" and session.voice_timings.get("neural_answer_calls",0):
+                                runtime_state=self.runtime.status if self.runtime.status=="missing_model" else "unavailable"
+                                self.events.put(("runtime",runtime_state))
+                            result["replayable"]=not args[0].strip().startswith("/")
+                        show_reply = job in ("respond","confirm")
+                        published = False
+                        def publish():
+                            nonlocal published
+                            if not published:
+                                published = True
+                                if show_reply:
+                                    self.events.put(("reply",result))
+                        def playback_ready():
+                            publish()
+                            if not self.speech_stop.is_set():
+                                progress("MIA is speaking...")
+                        if result["speak"]:
+                            progress("MIA is preparing her reply...")
+                            try:
+                                played = session.say(result,on_ready=playback_ready)
+                            finally:
+                                # Text remains available even if voice preparation fails.
+                                publish()
+                            if self.speech_stop.is_set():
+                                self.events.put(("speech_stopped",None))
+                            elif not played:
+                                self.events.put(("speech_failed","Speech playback failed."))
+                            if session.voice_notice:
+                                self.events.put(("notice",session.voice_notice))
+                        else:
+                            publish()
+                        self.events.put(("idle",None))
+                    elif job=="read_selected_file":
+                        self.events.put(("reply",session.read_selected_file(*args,progress)))
+                        self.events.put(("idle",None))
+                    elif job in ("switch_profile","create_profile","rename_profile"):
+                        self.events.put(("profile",getattr(session,job)(*args)))
+                    elif job=="microphones":
+                        self.events.put(("devices",session.microphones()))
+                    elif job=="choose_voice":
+                        self.events.put(("voice_selected",session.choose_voice(*args,progress)))
+                    elif job=="set_outfit":
+                        self.events.put(("outfit_saved",session.set_outfit(*args)))
+                    elif job=="desktop_shortcut":
+                        result=create_shortcuts(desktop_only=True,refresh_mia=True)
+                        self.events.put(("shortcut_ready",result))
+                    elif job=="configure":
+                        session.configure(*args)
+                        self.events.put(("idle",None))
+                    elif job=="discard":
+                        session.discard()
+                        self.events.put(("idle",None))
+                except Exception as exc:
+                    self.events.put(("error",str(exc)[:350] or type(exc).__name__))
+                finally:
+                    restore_process(priority)
+        except Exception as exc:
+            self.events.put(("fatal",str(exc)[:350]))
+        finally:
+            try:
+                if session:
+                    session.close()
+            finally:
+                if self.runtime is not None:
+                    self.runtime.close()
+                self.events.put(("closed",None))
+
+    def submit(self,job,*args):
+        if job in ("respond","confirm","replay","audition"):
+            self.speech_stop.clear()
+        self.jobs.put((job,args))
+
+class App:
+    def __init__(self,root,check_on_start=True):
+        self.root=root
+        self.worker=Worker()
+        self.busy=True
+        self.closing=False
+        self.pending=False
+        self.recording=False
+        self.devices={}
+        self.saved_mic=None
+        self.selected_voice="Dora"
+        self.pending_wardrobe=None
+        self.audition_on_home=False
+        self.replay_reply=None
+        self.reset_on_reply=False
+        self.settings_open=False
+        self.profile_selected=False
+        self.profile_names={}
+        self.active_name=None
+        self.active_id=None
+        self.current_job=None
+        self.update_target=None
+        self.runtime_state="unchecked"
+        self.update_checking=False
+        self.restart_release=None
+        self.rollback_requested=False
+        self.install_dir=Path(__file__).resolve().parent
+        self.build_version=installed_version(self.install_dir)
+        root.title("Project Mia · "+str(self.build_version))
+        from mia_app_icon import apply_icon
+        try:
+            self.app_icon=apply_icon(root)
+        except (OSError,ValueError,tk.TclError):
+            self.app_icon=None  # An icon failure must not block the mind.
+        root.geometry("920x560")
+        root.minsize(560,420)
+        root.configure(bg=BG)
+        root.protocol("WM_DELETE_WINDOW",self.close)
+        style=ttk.Style()
+        style.theme_use("clam")
+        style.configure("TFrame",background=BG)
+        style.configure("TLabel",background=BG,foreground=TEXT,font=("Segoe UI",11))
+        style.configure("TButton",font=("Segoe UI",11),padding=(12,9),background=PANEL,foreground=TEXT,borderwidth=0)
+        style.map("TButton",background=[("active","#414141"),("disabled","#242424")],foreground=[("disabled","#777777")])
+        style.configure("TCheckbutton",background=BG,foreground=TEXT,font=("Segoe UI",11))
+        style.configure("TCombobox",padding=7,fieldbackground=PANEL,background=PANEL,foreground=TEXT,arrowcolor=TEXT,bordercolor="#404040",lightcolor=PANEL,darkcolor=PANEL)
+        style.map("TCombobox",fieldbackground=[("readonly",PANEL),("disabled","#202020")],foreground=[("disabled",MUTED),("readonly",TEXT)],selectbackground=[("readonly",PANEL)],selectforeground=[("readonly",TEXT)])
+        root.option_add("*TCombobox*Listbox.background",PANEL)
+        root.option_add("*TCombobox*Listbox.foreground",TEXT)
+        root.option_add("*TCombobox*Listbox.selectBackground","#505050")
+        style.configure("Send.TButton",background="#e6e6e6",foreground="#151515",padding=(14,9))
+        style.map("Send.TButton",background=[("disabled","#343434"),("active","#ffffff")],foreground=[("disabled","#808080")])
+        style.configure("Vertical.TScrollbar",background="#393939",troughcolor=BG,bordercolor=BG,arrowcolor=MUTED,lightcolor=BG,darkcolor=BG)
+        style.map("TCheckbutton",background=[("active",BG)],foreground=[("disabled",MUTED)])
+        outer=ttk.Frame(root,padding=16)
+        outer.pack(fill="both",expand=True)
+        outer.columnconfigure(0,weight=1)
+        outer.rowconfigure(2,weight=1,minsize=88)
+        header=ttk.Frame(outer)
+        header.grid(row=0,column=0,sticky="ew")
+        self.menu_button=ttk.Button(header,text="☰",width=3,command=self.open_menu)
+        self.menu_button.pack(side="left")
+        ttk.Label(header,text="MIA",font=("Segoe UI",18,"bold")).pack(side="left",padx=12)
+        ttk.Button(header,text="Settings",command=self.toggle_settings).pack(side="right")
+        self.top_voice=ttk.Button(header,text="Voice",command=self.listen)
+        self.top_voice.pack(side="right",padx=6)
+        self.profile=tk.StringVar(value="Choose profile")
+        self.profile_box=ttk.Combobox(header,textvariable=self.profile,state="disabled",width=15)
+        self.profile_box.pack(side="right",padx=5)
+        self.profile_box.bind("<<ComboboxSelected>>",lambda _:self.choose_profile())
+        self.status=tk.StringVar(value="Opening MIA...")
+        activity=ttk.Frame(outer)
+        activity.grid(row=1,column=0,sticky="ew",pady=(8,4))
+        self.avatar_label=ttk.Label(activity)
+        self.avatar_label.pack(side="left",padx=(0,10))
+        self.status_label=ttk.Label(activity,textvariable=self.status,foreground=MUTED,wraplength=800)
+        self.update_button=ttk.Button(activity,text="Check updates",command=self.update_action)
+        self.update_button.pack(side="right",padx=(8,0))
+        self.status_label.pack(side="left",fill="x",expand=True)
+        self.avatar=WalkingSprite(root,self.avatar_label)
+        if not self.avatar.available:
+            self.avatar_label.pack_forget()
+        # Only one of the welcome screen and conversation view is visible.
+        self.stage=ttk.Frame(outer,height=88,width=1)
+        self.stage.grid(row=2,column=0,sticky="nsew")
+        self.stage.columnconfigure(0,weight=1)
+        self.stage.rowconfigure(0,weight=1,minsize=88)
+        self.stage.grid_propagate(False)
+        self.home=ttk.Frame(self.stage,width=1,height=88)
+        greeting=ttk.Frame(self.home)
+        greeting.place(relx=.5,rely=.46,anchor="center",relwidth=.95)
+        self.greeting=tk.StringVar(value="Who is speaking?")
+        ttk.Label(greeting,textvariable=self.greeting,font=("Segoe UI",26,"normal"),anchor="center").pack(fill="x")
+        self.profile_hint=tk.StringVar(value="Choose your profile above.")
+        ttk.Label(greeting,textvariable=self.profile_hint,font=("Segoe UI",17),foreground=MUTED,anchor="center").pack(fill="x",pady=(8,0))
+        self.home.place(x=0,y=0,relwidth=1,relheight=1)
+        self.chat_frame=ttk.Frame(self.stage)
+        self.chat_frame.columnconfigure(0,weight=1)
+        self.chat_frame.rowconfigure(0,weight=1)
+        self.chat=tk.Text(self.chat_frame,wrap="word",bg=BG,fg=TEXT,insertbackground=TEXT,
+                          relief="flat",padx=12,pady=12,font=("Segoe UI",12),state="disabled",highlightthickness=0,width=1,height=1,selectbackground="#49415b")
+        self.chat.grid(row=0,column=0,sticky="nsew")
+        scrollbar=ttk.Scrollbar(self.chat_frame,orient="vertical",command=self.chat.yview)
+        scrollbar.grid(row=0,column=1,sticky="ns",padx=(4,0))
+        self.chat.configure(yscrollcommand=scrollbar.set)
+        self.portrait_label=ttk.Label(self.chat_frame)
+        self.portrait=SpeakingPortrait(root,self.portrait_label,self.avatar)
+        self.avatar.changed=self.portrait.render
+        self.avatar.wardrobe_failed=self.wardrobe_failed
+        self.keyboard_visible=False
+        self.stage.bind("<Configure>",self.resize_portrait)
+        self.chat.tag_config("speaker",foreground=ACCENT,font=("Segoe UI",10,"bold"),spacing1=8)
+        self.chat.tag_config("user_label",foreground=MUTED,font=("Segoe UI",10,"bold"),justify="right",rmargin=6,spacing1=8)
+        self.chat.tag_config("user",background=PANEL,justify="right",lmargin1=120,lmargin2=120,rmargin=6,spacing1=7,spacing3=7)
+        self.chat.tag_config("assistant",lmargin1=4,lmargin2=4,rmargin=45,spacing1=3,spacing3=5)
+        self.chat.tag_config("notice",foreground=MUTED)
+        self.review=tk.StringVar(value="")
+        self.review_label=ttk.Label(outer,textvariable=self.review,foreground=ACCENT,wraplength=800)
+        self.review_label.grid(row=3,column=0,sticky="ew",pady=(4,0))
+        # Rounded outer composer; native input and controls sit inside the inset.
+        self.composer=tk.Canvas(outer,bg=BG,height=118,highlightthickness=0)
+        self.composer.grid(row=4,column=0,sticky="ew",pady=(4,0))
+        self.composer_body=tk.Frame(self.composer,bg=PANEL)
+        self.composer_window=self.composer.create_window(14,10,anchor="nw",window=self.composer_body)
+        self.composer.bind("<Configure>",self.resize_composer)
+        self.composer_body.bind("<Configure>",self.fit_composer)
+        self.entry_value=tk.StringVar()
+        entryrow=tk.Frame(self.composer_body,bg=PANEL)
+        entryrow.pack(fill="x")
+        self.entry=tk.Entry(entryrow,textvariable=self.entry_value,font=("Segoe UI",14),bg=PANEL,fg=TEXT,
+                            insertbackground=TEXT,relief="flat",highlightthickness=0,disabledbackground=PANEL,disabledforeground=MUTED)
+        self.entry.pack(side="left",fill="x",expand=True,ipady=5)
+        self.keyboard=TouchKeyboard(root,self.entry,lambda:not self.busy and self.profile_selected and not self.closing,self.send,
+                                    avoid=self.avatar_bounds,on_visibility=self.keyboard_visibility)
+        self.keyboard_button=ttk.Button(entryrow,text="Keyboard",command=self.keyboard.toggle)
+        self.keyboard_button.pack(side="right",padx=(4,0))
+        self.entry.bind("<Return>",lambda _:self.send())
+        self.placeholder=tk.Label(entryrow,text="Ask MIA",bg=PANEL,fg=MUTED,font=("Segoe UI",14),cursor="xterm")
+        self.placeholder.bind("<Button-1>",self.touch_entry)
+        self.entry.bind("<Button-1>",self.touch_entry,add="+")
+        self.entry_value.trace_add("write",lambda *_:self.update_placeholder())
+        self.entry.bind("<FocusIn>",lambda _:self.update_placeholder())
+        self.entry.bind("<FocusOut>",lambda _:self.update_placeholder())
+        actions=tk.Frame(self.composer_body,bg=PANEL)
+        actions.pack(fill="x",pady=(5,0))
+        ttk.Label(actions,text="MIA Local",background=PANEL,foreground=MUTED,font=("Segoe UI",10,"bold")).pack(side="left",padx=4)
+        self.replay_button=ttk.Button(actions,text="Speak aloud",command=self.replay_voice)
+        self.replay_button.pack(side="left",padx=(4,0))
+        self.send_button=ttk.Button(actions,text="Send ↑",style="Send.TButton",command=self.send)
+        self.send_button.pack(side="right")
+        self.mic_button=ttk.Button(actions,text="Mic",command=self.mic_action)
+        self.mic_button.pack(side="right",padx=(0,6))
+        self.cancel_button=ttk.Button(actions,text="Discard",command=self.discard)
+        self.cancel_button.pack(side="right",padx=(0,6))
+        self.cancel_outfit_button=ttk.Button(actions,text="Cancel change",command=self.cancel_outfit)
+        self.language=tk.StringVar(value="auto")
+        self.spoken=tk.BooleanVar(value=False)
+        self.mic=tk.StringVar(value="System default")
+        self.options=ttk.Frame(outer)
+        voice_row=ttk.Frame(self.options)
+        voice_row.pack(fill="x")
+        self.language_box=ttk.Combobox(voice_row,textvariable=self.language,values=("auto","en","es"),state="readonly",width=6)
+        self.language_box.pack(side="left",padx=(0,8))
+        self.language_box.bind("<<ComboboxSelected>>",lambda _:self.save_settings())
+        self.spoken_box=ttk.Checkbutton(actions,text="Auto speak",variable=self.spoken,command=self.save_settings)
+        self.spoken_box.pack(side="left",padx=(6,0))
+        self.mic_box=ttk.Combobox(voice_row,textvariable=self.mic,values=("System default",),state="readonly",width=18)
+        self.mic_box.pack(side="left",fill="x",expand=True)
+        self.mic_box.bind("<<ComboboxSelected>>",lambda _:self.select_mic())
+        self.refresh_button=ttk.Button(voice_row,text="Mics",command=self.refresh_mics)
+        self.refresh_button.pack(side="left",padx=6)
+        keyboard_row=ttk.Frame(self.options)
+        keyboard_row.pack(fill="x",pady=(4,0))
+        self.keyboard_modes={"Automatic":"automatic","Always pop up":"always","Off (manual only)":"manual"}
+        self.keyboard_mode=tk.StringVar(value="Automatic")
+        ttk.Label(keyboard_row,text="Keyboard pop-up").pack(side="left",padx=(0,8))
+        self.keyboard_mode_box=ttk.Combobox(keyboard_row,textvariable=self.keyboard_mode,
+                                           values=tuple(self.keyboard_modes),state="readonly",width=19)
+        self.keyboard_mode_box.pack(side="left")
+        self.keyboard_mode_box.bind("<<ComboboxSelected>>",lambda _:self.save_settings())
+        self.footer=ttk.Label(outer,text="Local conversation · "+self.build_version,foreground=MUTED,font=("Segoe UI",9),anchor="center")
+        self.footer.grid(row=6,column=0,sticky="ew",pady=(6,0))
+        self.menu=tk.Menu(root,tearoff=False,bg=PANEL,fg=TEXT,activebackground="#414141",activeforeground=TEXT)
+        self.menu.add_command(label="New chat",command=lambda:self.command("/newchat"))
+        self.menu.add_command(label="Saved memories",command=lambda:self.command("/memory"))
+        self.menu.add_command(label="Voice settings",command=self.toggle_settings)
+        self.menu.add_command(label="Performance timings",command=lambda:self.command("/timings"))
+        perf_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
+        self.menu.add_cascade(label="Inference performance",menu=perf_menu)
+        perf_menu.add_command(label="GPU and RAM diagnostics",command=lambda:self.performance_action("performance_report"))
+        perf_menu.add_command(label="Run local comparison (experimental)",command=lambda:self.performance_action("performance_benchmark"))
+        perf_menu.add_separator()
+        for label,name in (("Automatic offload","automatic"),("CPU only · 4 threads","cpu-4"),
+                           ("CPU only · 8 threads","cpu-8"),("Hybrid request · 16 layers","hybrid-16"),
+                           ("Restore startup settings","restore")):
+            perf_menu.add_command(label=label,command=lambda name=name:self.performance_action("performance_preset",name))
+        perf_menu.add_separator()
+        perf_menu.add_command(label="Lean instructions (experimental)",command=lambda:self.performance_action("performance_prompt","lean"))
+        perf_menu.add_command(label="Restore startup instructions",command=lambda:self.performance_action("performance_prompt","restore"))
+        perf_menu.add_separator()
+        perf_menu.add_command(label="Request Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",True))
+        perf_menu.add_command(label="Disable Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",False))
+        self.menu.add_command(label="Retry local AI engine",command=self.retry_runtime)
+        self.menu.add_command(label="Device information",command=lambda:self.command("/device"))
+        self.menu.add_command(label="Set reported city",command=self.set_reported_city)
+        self.menu.add_command(label="Clear reported city",command=lambda:self.command("/location clear"))
+        self.menu.add_command(label="Read selected text file",command=self.select_text_file)
+        self.voice_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
+        self.menu.add_cascade(label="Speaking voice",menu=self.voice_menu)
+        self.voice_choice=tk.StringVar(value="Dora")
+        for voice in ("Dora","Claude","Windows"):
+            self.voice_menu.add_radiobutton(label=voice+(" (backup)" if voice=="Claude" else ""),value=voice,variable=self.voice_choice,command=lambda v=voice:self.select_voice(v))
+        self.voice_menu.add_separator()
+        self.voice_menu.add_command(label="Test voice in English",command=lambda:self.audition("en"))
+        self.voice_menu.add_command(label="Probar voz en español",command=lambda:self.audition("es"))
+        if WARDROBE_TRANSITIONS_ENABLED:
+            wardrobe_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
+            self.menu.add_cascade(label="Wardrobe",menu=wardrobe_menu)
+            wardrobe_menu.add_command(label="Shuffle outfits",command=lambda:self.command("shuffle your wardrobe"))
+            for category, title, request in (("gym","Gym","change into gym attire"),
+                                              ("business","Business","change into business attire"),
+                                              ("casual","Casual","change into casual clothes"),
+                                              ("sleep","Sleepwear","change into sleepwear"),
+                                              ("layers","Base layers","change into base layers")):
+                group = tk.Menu(wardrobe_menu,tearoff=False,bg=PANEL,fg=TEXT)
+                wardrobe_menu.add_cascade(label=title,menu=group)
+                group.add_command(label="Surprise me",command=lambda q=request:self.command(q))
+                group.add_separator()
+                for outfit in self.avatar.wardrobe.available:
+                    kind, name, _ = OUTFITS[outfit]
+                    if kind == category:
+                        group.add_command(label=name,command=lambda q="wear "+name:self.command(q))
+            wardrobe_menu.add_command(label="Shower",command=lambda:self.command("take a shower"))
+        self.menu.add_separator()
+        self.menu.add_command(label="Add profile",command=self.add_profile)
+        self.menu.add_command(label="Rename current profile",command=self.rename_profile)
+        self.menu.add_separator()
+        self.menu.add_command(label="Create desktop shortcut",command=self.create_desktop_shortcut)
+        self.menu.add_command(label="Restore previous version",command=self.restore_previous)
+        self.rollback_item=self.menu.index("end")
+        self.menu.add_separator()
+        self.menu.add_command(label="Save and quit",command=self.close)
+        self.set_busy(True)
+        self.update_placeholder()
+        root.bind("<Configure>",self.resize_labels,add="+")
+        root.bind("<Escape>",lambda _event:self.cancel_outfit(),add="+")
+        self.poll_after = root.after(20,self.poll)
+        self.update_after = root.after(400,self.startup_update) if check_on_start else None
+        self.last_display=display_state(root)
+        self.display_after=root.after(750,self.check_display)
+        root.bind("<Destroy>",self.cancel_window_timers,add="+")
+
+    def startup_update(self):
+        self.update_after = None
+        self.check_updates()
+
+    def cancel_window_timers(self, event):
+        if event.widget is self.root:
+            # Cancel the keyboard controller callback as well on forced window destruction.
+            if self.keyboard.controller_timer is not None:
+                self.root.after_cancel(self.keyboard.controller_timer)
+                self.keyboard.controller_timer=None
+            for timer in (self.poll_after,self.update_after,self.display_after):
+                if timer is not None:
+                    self.root.after_cancel(timer)
+            self.avatar.clear_timer()
+            self.portrait.cancel_timers()
+
+    def check_display(self):
+        self.display_after=None
+        if self.closing:
+            return
+        try:
+            current=display_state(self.root)
+            if current!=self.last_display:
+                self.last_display=current
+                # A genuine display transition overrides the keyboard-only scale
+                # lock. Never restart inference, discard a draft or change OS settings.
+                self.root.update_idletasks()
+                self.reflow_display()
+        finally:
+            if not self.closing:
+                self.display_after=self.root.after(750,self.check_display)
+
+    def reflow_display(self):
+        self.portrait.resize(self.stage.winfo_height(),self.stage.winfo_width())
+        self.avatar.resize(self.root.winfo_height())
+        self.root.update_idletasks()
+        if self.keyboard.window is not None:
+            self.keyboard.reposition(self.last_display[0])
+
+    def choose_profile(self):
+        if self.busy or self.pending or self.closing:
+            return
+        key=self.profile_names.get(self.profile.get())
+        if key=="__new__":
+            self.add_profile()
+        elif key:
+            self.profile_selected=False
+            self.status.set("Opening selected profile...")
+            self.submit("switch_profile",key)
+
+    def profile_name_dialog(self,title,initial=""):
+        """Use MIA's own keyboard in a modal name dialog, including first run."""
+        self.keyboard.hide()
+        dialog=tk.Toplevel(self.root,name="profile_name_dialog")
+        dialog.title(title)
+        dialog.transient(self.root)
+        dialog.resizable(False,False)
+        panel=ttk.Frame(dialog,padding=12)
+        panel.pack(fill="both",expand=True)
+        ttk.Label(panel,text="Enter a display name:").pack(anchor="w")
+        entry=ttk.Entry(panel,name="display_name",width=30)
+        entry.pack(fill="x",pady=8)
+        entry.insert(0,initial or "")
+        result=[None]
+        def finish():
+            value=entry.get().strip()
+            if value:
+                result[0]=value
+                dialog.destroy()
+        keyboard=TouchKeyboard(dialog,entry,lambda:bool(dialog.winfo_exists()),finish,
+                               avoid=self.avatar_bounds,submit_label="Confirm")
+        # Destroy the overlay before its modal parent and cancel controller polls.
+        def close(accept=False):
+            if accept and not entry.get().strip():
+                entry.focus_set()
+                return
+            keyboard.hide()
+            if accept:
+                finish()
+            else:
+                dialog.destroy()
+        keyboard.send=lambda:close(True)
+        buttons=ttk.Frame(panel)
+        buttons.pack(fill="x")
+        ttk.Button(buttons,text="Keyboard",command=keyboard.toggle).pack(side="left")
+        ttk.Button(buttons,text="Cancel",command=close).pack(side="right")
+        ttk.Button(buttons,text="Confirm",command=lambda:close(True)).pack(side="right",padx=6)
+        dialog.protocol("WM_DELETE_WINDOW",close)
+        dialog.bind("<Escape>",lambda _:close())
+        entry.bind("<Return>",lambda _:close(True))
+        def touch(_=None):
+            mode=self.keyboard_modes[self.keyboard_mode.get()]
+            if mode=="always" or (mode=="automatic" and sys.platform=="win32" and not external_keyboard_present()):
+                keyboard.show()
+        entry.bind("<Button-1>",touch,add="+")
+        dialog.update_idletasks()
+        dialog.geometry("+%d+%d"%(self.root.winfo_rootx()+max(0,(self.root.winfo_width()-dialog.winfo_reqwidth())//2),
+                                  self.root.winfo_rooty()+max(0,(self.root.winfo_height()-dialog.winfo_reqheight())//2)))
+        dialog.wait_visibility()
+        dialog.grab_set()
+        entry.focus_set()
+        if initial:
+            entry.selection_range(0,"end")
+        touch()
+        self.root.wait_window(dialog)
+        return result[0]
+
+    def add_profile(self):
+        if self.busy or self.pending:
+            return
+        name=self.profile_name_dialog("New profile")
+        if name:
+            self.status.set("Creating local profile...")
+            self.submit("create_profile",name)
+        else:
+            self.profile.set(self.active_name or "Choose profile")
+
+    def rename_profile(self):
+        if self.busy or self.pending or not self.profile_selected:
+            return
+        name=self.profile_name_dialog("Rename profile",self.active_name)
+        if name:
+            self.submit("rename_profile",name)
+
+    def apply_profile(self,info,selected):
+        self.profile_names={p["name"]:p["id"] for p in info["profiles"]}
+        self.profile_names["＋ Create profile"]="__new__"
+        self.profile_box.configure(values=list(self.profile_names))
+        self.profile_selected=selected
+        self.active_name=info["name"] if selected else None
+        self.active_id=info["active"] if selected else None
+        self.profile.set(self.active_name or "Choose profile")
+        prefs=info["preferences"]
+        self.avatar.load_outfit(info["outfit"] if selected else "gym")
+        self.language.set(prefs["language"])
+        self.spoken.set(prefs["spoken"])
+        self.keyboard_mode.set(next((label for label,mode in self.keyboard_modes.items() if mode==prefs.get("keyboard_mode","automatic")),"Automatic"))
+        self.selected_voice=prefs.get("voice","Dora")
+        self.voice_choice.set(self.selected_voice)
+        self.saved_mic=prefs["microphone"]
+        self.greeting.set(("Hola, " if prefs["language"]=="es" else "Hi, ")+self.active_name+"." if selected else "Who is speaking?")
+        self.profile_hint.set(("¿Qué te gustaría explorar?" if prefs["language"]=="es" else "What are you curious about?") if selected else "Choose your profile above.")
+        self.pending=False
+        self.reset_on_reply=False
+        self.clear_chat()
+        self.entry_value.set("")
+        self.review.set("")
+        self.set_busy(False)
+        if selected:
+            self.status.set("Ready — "+self.active_name+" · local profile")
+            self.refresh_mics()
+        else:
+            self.status.set("Select a profile to start a conversation.")
+
+    def fit_composer(self,event=None):
+        # Measure native widgets rather than assuming a fixed pixel height at every DPI.
+        needed=self.composer_body.winfo_reqheight()+24
+        if int(self.composer.cget("height"))!=needed:
+            self.composer.configure(height=needed)
+
+    def avatar_bounds(self):
+        label = self.portrait_label
+        if not label.winfo_viewable():
+            label = self.avatar_label
+        if not label.winfo_viewable():
+            return None
+        x,y=label.winfo_rootx(),label.winfo_rooty()
+        return x,y,x+label.winfo_width(),y+label.winfo_height()
+
+    def keyboard_visibility(self,visible):
+        # The keyboard is a separate floating window, not a composer row.
+        # Keep both existing avatar scales while typing; reflow on dismissal.
+        self.keyboard_visible=visible
+        if not visible and self.root.winfo_exists():
+            self.portrait.resize(self.stage.winfo_height(),self.stage.winfo_width())
+            self.avatar.resize(self.root.winfo_height())
+
+    def resize_portrait(self,event):
+        if not self.keyboard_visible:
+            self.portrait.resize(event.height,event.width)
+        elif self.portrait.image and self.portrait.image.height()>event.height:
+            # If the actual application is resized, fit the full body rather
+            # than clipping it. Opening the overlay alone changes no geometry.
+            self.portrait.resize(event.height,event.width)
+
+    def resize_labels(self,event):
+        if event.widget is self.root:
+            width=max(300,event.width-45)
+            self.review_label.configure(wraplength=width)
+            self.status_label.configure(wraplength=max(220,width-90))
+            if not self.keyboard_visible:
+                self.avatar.resize(event.height)
+
+    def resize_composer(self,event):
+        w,h=event.width,event.height
+        r=23
+        if w<2*r or h<2*r:
+            return
+        self.composer.delete("shell")
+        self.composer.create_polygon(r,1,w-r,1,w-1,1,w-1,r,w-1,h-r,w-1,h-1,w-r,h-1,r,h-1,1,h-1,1,h-r,1,r,1,1,r,1,
+                                     smooth=True,splinesteps=24,fill=PANEL,outline="#3e3e3e",tags="shell")
+        self.composer.tag_lower("shell")
+        self.composer.itemconfigure(self.composer_window,width=w-28,height=0)
+        self.fit_composer()
+
+    def touch_entry(self,event=None):
+        if not self.busy and self.profile_selected and not self.closing:
+            self.entry.focus_set()
+            mode=self.keyboard_modes[self.keyboard_mode.get()]
+            if mode=="always" or (mode=="automatic" and sys.platform=="win32" and not external_keyboard_present()):
+                self.keyboard.show()
+
+    def update_placeholder(self):
+        if not self.entry_value.get() and self.root.focus_get()!=self.entry:
+            self.placeholder.place(x=2,rely=.5,anchor="w")
+        else:
+            self.placeholder.place_forget()
+
+    def open_menu(self):
+        if self.busy or self.pending or self.closing:
+            return
+        try:
+            self.menu.entryconfigure(self.rollback_item,
+                                     state="normal" if rollback_available(self.install_dir) else "disabled")
+            self.menu.tk_popup(self.menu_button.winfo_rootx(),self.menu_button.winfo_rooty()+self.menu_button.winfo_height())
+        finally:
+            self.menu.grab_release()
+
+    def create_desktop_shortcut(self):
+        if self.busy or self.pending or self.closing:
+            return
+        if messagebox.askyesno("MIA Desktop shortcut","Create a Windows desktop shortcut to this installation? An existing recognized MIA shortcut will be refreshed.",parent=self.root):
+            self.status.set("Creating desktop shortcut...")
+            self.submit("desktop_shortcut")
+
+    def select_voice(self,voice):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
+            self.voice_choice.set(self.selected_voice)
+            return
+        install=voice!="Windows" and not voice_ready(voice)
+        if install and not messagebox.askyesno("Prepare "+voice,"Download the optional local neural voice and its dependencies? Internet is needed for setup only. Existing memories and speech recognition are preserved."):
+            self.voice_choice.set(self.selected_voice)
+            return
+        self.submit("choose_voice",voice,install)
+
+    def toggle_settings(self):
+        self.settings_open=not self.settings_open
+        if self.settings_open:
+            self.options.grid(row=5,column=0,sticky="ew",pady=(8,0))
+        else:
+            self.options.grid_remove()
+
+    def show_chat(self):
+        self.home.place_forget()
+        self.chat_frame.place(x=0,y=0,relwidth=1,relheight=1)
+        self.chat_frame.tkraise()
+        self.portrait.show_idle(True)
+
+    def clear_chat(self):
+        self.replay_reply=None
+        self.replay_button.configure(state="disabled")
+        self.chat.configure(state="normal")
+        self.chat.delete("1.0","end")
+        self.chat.configure(state="disabled")
+        self.chat_frame.place_forget()
+        self.portrait.show_idle(False)
+        self.home.place(x=0,y=0,relwidth=1,relheight=1)
+        self.home.tkraise()
+
+    def append(self,speaker,text):
+        self.show_chat()
+        self.chat.configure(state="normal")
+        self.chat.insert("end",speaker+"\n","user_label" if speaker=="You" else "speaker")
+        self.chat.insert("end",str(text)+"\n","user" if speaker=="You" else ("notice" if speaker=="System" else "assistant"))
+        self.chat.insert("end","\n")
+        self.chat.configure(state="disabled")
+        self.chat.see("end")
+
+    def set_busy(self,busy):
+        self.busy=busy
+        self.update_button.configure(state="disabled" if busy or self.pending or self.update_checking else "normal")
+        locked=busy or not self.profile_selected
+        self.profile_box.configure(state="disabled" if busy or self.pending else "readonly")
+        for widget in (self.mic_button,self.top_voice,self.refresh_button,self.spoken_box,self.menu_button):
+            widget.configure(state="disabled" if locked or self.pending else "normal")
+        for widget in (self.language_box,self.mic_box,self.keyboard_mode_box):
+            widget.configure(state="disabled" if locked or self.pending else "readonly")
+        self.replay_button.configure(text="Speak aloud",command=self.replay_voice,state="normal" if not locked and not self.pending and self.replay_reply else "disabled")
+        self.send_button.configure(state="disabled" if locked else "normal")
+        self.entry.configure(state="disabled" if locked else "normal")
+        self.keyboard_button.configure(state="disabled" if locked else "normal")
+        if locked:
+            self.keyboard.hide()
+        if not busy:
+            self.recording=False
+            self.mic_button.configure(text="Mic")
+        self.cancel_button.configure(state="normal" if self.pending and not busy else "disabled")
+        if self.pending:
+            self.cancel_button.pack(side="right",before=self.mic_button,padx=(0,6))
+        else:
+            self.cancel_button.pack_forget()
+
+    def submit(self,job,*args):
+        self.set_busy(True)
+        self.current_job=job
+        if job in ("respond","confirm"):
+            self.avatar.start()
+            self.worker.submit(job,*args,self.avatar_snapshot())
+        else:
+            self.worker.submit(job,*args)
+
+    def avatar_snapshot(self):
+        # Read current renderer metadata, not screenshot pixels. No frame streaming.
+        if not self.avatar.available or self.avatar.image is None:
+            return None
+        outfit,clip,index=self.avatar.state()
+        source,_=frame_source(outfit,clip,index,self.avatar.art.gba_available,self.avatar.art.arm_available)
+        return {"outfit":outfit,"clip":clip,"frame":index,"artwork":source}
+
+    def send(self):
+        if self.busy or self.closing or not self.profile_selected:
+            return
+        text=self.entry.get().strip()
+        if not text or len(text)>4000:
+            return
+        if self.pending and text.startswith("/"):
+            self.status.set("Edit the spoken sentence, or discard it. Commands must be typed separately.")
+            return
+        if text.casefold()=="/quit" and not self.pending:
+            self.close()
+            return
+        self.entry.delete(0,"end")
+        request = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", text, count=1, flags=re.I)
+        self.reset_on_reply = normalize(request).strip("¿?¡!., ") in ("/newchat", "new chat", "start a new chat", "nueva conversacion")
+        if not self.reset_on_reply:
+            self.append("You",text)
+        self.review.set("")
+        job="confirm" if self.pending else "respond"
+        self.pending=False
+        self.status.set("MIA is thinking...")
+        self.submit(job,text)
+
+    def command(self,cmd):
+        if not self.busy and not self.pending and self.profile_selected:
+            self.reset_on_reply=(cmd=="/newchat")
+            self.status.set("Reading local state...")
+            self.submit("respond",cmd)
+
+    def performance_action(self,job,*args):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
+            return
+        if job=="performance_benchmark" and not messagebox.askyesno("Local performance comparison",
+                "Run 15 short synthetic model trials? This can take several minutes or longer, reload the model, and use CPU/GPU resources. No private memories are used and no defaults are changed.",parent=self.root):
+            return
+        if job=="performance_vulkan" and not messagebox.askyesno("Experimental Vulkan",
+                "Restart only a local Ollama process started by MIA? An externally started engine will not be stopped or changed. No model or memory will be deleted.",parent=self.root):
+            return
+        self.status.set("Checking local performance...")
+        self.submit(job,*args)
+
+    def retry_runtime(self):
+        if not self.busy and not self.pending and not self.closing and self.profile_selected:
+            self.submit("retry_runtime")
+
+    def set_reported_city(self):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
+            return
+        city=simpledialog.askstring("Reported device location","City and region (not live GPS):",parent=self.root)
+        if city and city.strip():
+            self.command("/location "+city.strip())
+
+    def select_text_file(self):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
+            return
+        path=filedialog.askopenfilename(parent=self.root,title="Select a local text file",
+                                        filetypes=[("Text files","*.txt *.md *.csv *.json *.log")])
+        if not path:
+            return
+        question=simpledialog.askstring("Read selected file","What would you like to know about this file?",parent=self.root)
+        if not question or not question.strip():
+            return
+        if not messagebox.askyesno("Read only","Send this selected file to the local AI for one response? It will not be saved to MIA's memory.",parent=self.root):
+            return
+        self.replay_reply=None
+        self.reset_on_reply=False
+        self.append("You","Selected file: "+Path(path).name+" — "+question.strip())
+        self.submit("read_selected_file",path,question.strip())
+
+    def stop_talking(self):
+        if self.busy and self.current_job in ("respond","confirm","replay","audition"):
+            self.worker.speech_stop.set()
+            self.replay_button.configure(state="disabled")
+            self.portrait.stop()
+            self.status.set("Stopping speech...")
+
+    def replay_voice(self):
+        if self.busy or self.pending or self.closing or not self.profile_selected or self.replay_reply is None:
+            return
+        self.status.set("Preparing voice replay...")
+        self.submit("replay",dict(self.replay_reply))
+
+    def audition(self, language):
+        if not self.busy and not self.pending and not self.closing and self.profile_selected:
+            self.audition_on_home = not self.chat_frame.winfo_manager()
+            self.show_chat()
+            self.status.set("Preparing voice test...")
+            self.submit("audition",language)
+
+    def mic_action(self):
+        if self.recording and self.busy and self.current_job=="listen":
+            self.recording=False
+            self.worker.record_stop.set()
+            self.mic_button.configure(text="Mic",state="disabled")
+            self.status.set("Finishing recording...")
+        else:
+            self.listen()
+
+    def listen(self):
+        if not self.busy and not self.pending and self.profile_selected and not self.closing:
+            self.worker.record_stop.clear()
+            self.status.set("Preparing microphone...")
+            self.submit("listen")
+
+    def discard(self):
+        self.pending=False
+        self.entry.delete(0,"end")
+        self.review.set("")
+        self.submit("discard")
+
+    def save_settings(self):
+        if not self.busy and self.profile_selected:
+            self.submit("configure",self.language.get(),self.spoken.get(),self.saved_mic,self.keyboard_modes[self.keyboard_mode.get()])
+
+    def select_mic(self):
+        self.saved_mic=self.devices.get(self.mic.get())
+        self.save_settings()
+
+    def refresh_mics(self):
+        if not self.busy and self.profile_selected:
+            self.submit("microphones")
+
+    def check_updates(self):
+        if self.closing or self.update_checking:
+            return
+        self.update_checking=True
+        self.update_button.configure(text="Checking…",state="disabled")
+        def work():
+            try:
+                self.worker.events.put(("update_result",check_release(self.install_dir)))
+            except Exception:
+                self.worker.events.put(("update_unavailable",None))
+        threading.Thread(target=work,daemon=True).start()
+
+    def update_action(self):
+        if self.busy or self.pending or self.closing:
+            messagebox.showinfo("MIA updates","Finish the current conversation turn before updating.")
+            return
+        if self.update_target is None:
+            self.check_updates()
+            return
+        release=self.update_target
+        if not messagebox.askyesno("Update MIA",
+            f"Install MIA v{release.version}?\n\nSaved memories and profiles will be backed up. This chat will close, the application files will be updated, and MIA will reopen."):
+            return
+        self.restart_release=release
+        self.close()
+
+    def restore_previous(self):
+        if self.busy or self.pending or self.closing or not rollback_available(self.install_dir):
+            return
+        if messagebox.askyesno("Restore previous Project Mia version",
+                "Restore the previous application files and reopen Project Mia? Your saved memories, profiles and local models will be kept.",
+                parent=self.root):
+            self.rollback_requested=True
+            self.close()
+
+    def poll(self):
+        self.poll_after = None
+        try:
+            while True:
+                kind,value=self.worker.events.get_nowait()
+                if kind=="closed":
+                    self.avatar.stop()
+                    self.portrait.stop()
+                    self.root.destroy()
+                    return
+                if self.closing:
+                    continue
+                if kind=="update_result":
+                    self.update_checking=False
+                    self.update_target=value
+                    self.update_button.configure(text=f"Update to v{value.version}" if value else "No newer release · Check again",state="disabled" if self.busy or self.pending else "normal")
+                elif kind=="update_unavailable":
+                    self.update_checking=False
+                    self.update_button.configure(text="Update check unavailable · Retry",state="disabled" if self.busy or self.pending else "normal")
+                elif kind=="shortcut_ready":
+                    self.set_busy(False)
+                    self.status.set("Project Mia shortcut ready")
+                    messagebox.showinfo("Project Mia","Your desktop shortcut is ready. Double-click Project Mia on your Windows desktop.",parent=self.root)
+                elif kind=="voice_selected":
+                    self.selected_voice=value
+                    self.voice_choice.set(value)
+                    self.set_busy(False)
+                    self.status.set("Speaking voice: "+value)
+                elif kind=="outfit_saved":
+                    self.avatar.commit_wardrobe(value)
+                    self.set_busy(False)
+                    self.status.set("Ready · "+OUTFITS[value][1])
+                elif kind=="runtime":
+                    self.runtime_state=value
+                    descriptions={"ready":"Local AI model available","missing_model":"Local AI model missing · Basic features available","unavailable":"Local AI engine unavailable · Basic features available"}
+                    self.footer.configure(text=descriptions.get(value,"Local conversation")+" · "+str(self.build_version))
+                elif kind=="runtime_detail":
+                    self.append("MIA",value)
+                elif kind=="ready":
+                    self.avatar.stop()
+                    self.apply_profile(value,False)
+                elif kind=="profile":
+                    self.avatar.stop()
+                    self.apply_profile(value,True)
+                elif kind=="devices":
+                    self.devices={"System default":None}
+                    self.devices.update({f"{i}: {name}":f"{i}: {name}" for i,name in value})
+                    if self.saved_mic and self.saved_mic not in self.devices:
+                        self.status.set("Saved microphone unavailable. Choose another input.")
+                        self.mic.set("Select microphone")
+                    else:
+                        self.mic.set(self.saved_mic or "System default")
+                        self.status.set("Ready — microphone list loaded")
+                    self.mic_box.configure(values=list(self.devices))
+                    self.set_busy(False)
+                elif kind=="status":
+                    self.status.set(value)
+                    if self.current_job=="listen" and self.busy:
+                        if value.startswith("Listening") and not self.worker.record_stop.is_set():
+                            self.recording=True
+                            self.mic_button.configure(text="Done",state="normal")
+                        else:
+                            self.recording=False
+                            self.mic_button.configure(text="Mic",state="disabled")
+                    if value in ("MIA is preparing her reply...","MIA is speaking...") and not self.worker.speech_stop.is_set():
+                        self.replay_button.configure(text="Stop talking",command=self.stop_talking,state="normal")
+                    if value=="MIA is speaking..." and self.chat_frame.winfo_manager() and not self.worker.speech_stop.is_set():
+                        self.portrait.start()
+                elif kind=="viseme":
+                    if not self.worker.speech_stop.is_set():
+                        self.portrait.event(value)
+                elif kind=="reply":
+                    self.pending_wardrobe=value.get("wardrobe")
+                    self.avatar.stop()
+                    if self.reset_on_reply:
+                        self.clear_chat()
+                        self.reset_on_reply=False
+                    else:
+                        self.append("MIA",value["text"])
+                        if value.get("replayable"):
+                            self.replay_reply={key:value[key] for key in ("text","language")}
+                elif kind=="review":
+                    self.pending=True
+                    self.set_busy(False)
+                    self.entry.delete(0,"end")
+                    self.entry.insert(0,value["suggestion"])
+                    details="Review what MIA heard: "+value["original"]
+                    if value.get("recognition_retry"):
+                        details+=" | Local recognition used a second language pass"
+                    if value["uncertain"]:
+                        details+=" | Possibly misheard: "+", ".join(value["uncertain"])
+                    if value["language_probability"]<0.75:
+                        details+=" | Language uncertain"
+                    if value.get("interface_suggested"):
+                        details+=" | Contextual word correction suggested — review before sending"
+                    if value.get("model_suggested"):
+                        details+=" | Suggested correction — review before sending"
+                    self.review.set(details)
+                    self.status.set("Review or edit, then Send. Discard to cancel.")
+                    self.entry.focus_set()
+                elif kind=="idle":
+                    self.portrait.stop()
+                    self.avatar.stop()
+                    target,self.pending_wardrobe=self.pending_wardrobe,None
+                    if target:
+                        if self.avatar.change_outfit(target,self.status.set,self.finish_wardrobe):
+                            if self.avatar.wardrobe.active:
+                                self.cancel_outfit_button.pack(side="right",before=self.mic_button,padx=(0,6))
+                        else:
+                            self.set_busy(False)
+                            self.status.set("Wardrobe artwork unavailable.")
+                    else:
+                        if self.audition_on_home and not self.chat.get("1.0","end").strip():
+                            self.clear_chat()
+                        self.audition_on_home=False
+                        self.set_busy(False)
+                        self.status.set("Ready")
+                elif kind == "speech_stopped":
+                    self.portrait.stop()
+                    self.pending_wardrobe=None
+                    self.status.set("Speech stopped.")
+                elif kind == "speech_failed":
+                    self.pending_wardrobe = None
+                    self.append("System",value)
+                elif kind in ("notice","error","fatal"):
+                    self.portrait.stop()
+                    self.avatar.stop()
+                    if kind=="error" and self.current_job in ("switch_profile","create_profile","rename_profile"):
+                        self.profile_selected=False
+                        self.active_name=None
+                        self.active_id=None
+                        self.clear_chat()
+                        self.entry_value.set("")
+                        self.review.set("")
+                        self.greeting.set("Who is speaking?")
+                        self.profile_hint.set("Choose your profile above.")
+                        self.profile.set("Choose profile")
+                        self.set_busy(False)
+                        self.status.set("Profile not opened: "+value)
+                        continue
+                    if kind=="error" and self.current_job=="choose_voice":
+                        self.voice_choice.set(self.selected_voice)
+                        self.set_busy(False)
+                        self.status.set("Voice setup failed: "+value)
+                        continue
+                    if kind=="error" and self.current_job=="microphones":
+                        self.set_busy(False)
+                        self.status.set("Microphone unavailable. You can still type.")
+                        continue
+                    self.append("System",value)
+                    if kind=="error":
+                        self.cancel_outfit_button.pack_forget()
+                        self.avatar.cancel_wardrobe()
+                        self.pending_wardrobe=None
+                        self.pending=False
+                        self.reset_on_reply=False
+                        self.profile.set(self.active_name or "Choose profile")
+                        self.set_busy(False)
+                        self.status.set("Check message above.")
+                    elif kind=="fatal":
+                        self.status.set("Could not start MIA.")
+                        messagebox.showerror("MIA",value)
+        except queue.Empty:
+            pass
+        self.poll_after = self.root.after(20,self.poll)
+
+    def finish_wardrobe(self, outfit):
+        if not self.closing:
+            self.cancel_outfit_button.pack_forget()
+            self.status.set("Saving outfit…")
+            self.submit("set_outfit",outfit)
+
+    def cancel_outfit(self):
+        if self.avatar.stage is not None and not self.closing:
+            self.avatar.cancel_wardrobe()
+            self.cancel_outfit_button.pack_forget()
+            self.set_busy(False)
+            self.status.set("Outfit change canceled.")
+
+    def wardrobe_failed(self):
+        self.cancel_outfit_button.pack_forget()
+        self.set_busy(False)
+        self.status.set("Could not finish the animation. The previous outfit is still saved.")
+
+    def close(self):
+        if self.closing:
+            return
+        if self.busy and not messagebox.askyesno("Close MIA","Finish the current operation and close?"):
+            return
+        self.closing=True
+        self.worker.record_stop.set()
+        self.worker.speech_stop.set()
+        self.keyboard.hide()
+        self.pending_wardrobe=None
+        self.avatar.cancel_wardrobe()
+        self.portrait.stop()
+        self.avatar.stop()
+        self.set_busy(True)
+        self.status.set("Finishing current operation and closing saved state...")
+        self.worker.submit("close")
+
+def main():
+    directory=Path(__file__).resolve().parent
+    release=None
+    restore=False
+    try:
+        with update_lock(directory,"application.lock"):
+            with update_lock(directory) as control:
+                finish(directory,control)
+            root=tk.Tk()
+            app=App(root)
+            root.title("Project Mia — "+installed_version(directory))
+            root.mainloop()
+            release=app.restart_release
+            restore=app.rollback_requested
+    except (OSError,ValueError,RuntimeError) as exc:
+        root=tk.Tk()
+        root.withdraw()
+        messagebox.showerror("MIA","MIA is already running or needs update recovery.\n"+str(exc),parent=root)
+        root.destroy()
+        return
+    if restore or release is not None:
+        try:
+            arguments = ("rollback",) if restore else (release.version, release.sha, release.tree)
+            subprocess.Popen([sys.executable,str(directory/"mia_update_window.py"),*arguments],cwd=str(directory))
+        except OSError as exc:
+            root=tk.Tk()
+            root.withdraw()
+            messagebox.showerror("MIA","Could not start the updater. Open MIA and try again.\n"+str(exc),parent=root)
+            root.destroy()
+
+if __name__=="__main__":
+    main()
