@@ -7,6 +7,10 @@ Owner directive: regression testing is mandatory for every change. Fix one subsy
 - Target a verified managed runtime package under the user data directory, with models and voice assets retained across source updates. Existing installed engines remain a compatibility path. Managed binary discovery alone is not a complete standalone installer; validate distribution, licensing, integrity, offline installation and actual inference on clean Windows before claiming standalone support.
 - Missing or damaged prerequisites must be reported accurately; no silent downloads, system changes, or deletion of user memory. Require cold boot and repeated shortcut launches in hardware acceptance.
 
+## Owner-rejected animation quarantine
+- Do not play jogging, squats, stationary cycling, cycling, curls, triceps or lateral raises during normal desktop operation. Preserve the shared source atlas only for offline review and rollback. Use the illustrated gym directional walks when available, and otherwise the current outfit's idle pose.
+- Re-enable individual exercise animations only after original replacement artwork passes visual review and owner approval. Structural atlas checks alone are insufficient.
+
 ## Baseline and release gates
 - Test Windows Python 3.12 (owner's actual runtime), not just the newest Python. Preserve offline use and existing voice/STT environments and model caches.
 - Run the complete cognitive suite, browser core tests, and real native desktop smoke tests. Retain existing tests; add a regression reproducing each discovered bug before declaring its fix verified.
