@@ -23,6 +23,107 @@ def local_models():
         raise ValueError("Invalid local model inventory.")
     return {item["name"] for item in payload["models"] if isinstance(item,dict) and isinstance(item.get("name"),str)}
 
+# Experimental presets retain the full context for ordinary conversation.
+# The compact candidate is benchmark-only until recall quality is validated.
+PERFORMANCE_PRESETS = {
+    "automatic": {"num_ctx":8192},
+    "cpu-4": {"num_ctx":8192,"num_gpu":0,"num_thread":4},
+    "cpu-8": {"num_ctx":8192,"num_gpu":0,"num_thread":8},
+    "hybrid-16": {"num_ctx":8192,"num_gpu":16,"num_thread":4},
+}
+BENCHMARK_PRESETS = {**PERFORMANCE_PRESETS, "compact-auto":{"num_ctx":4096}}
+
+def _local_json(endpoint):
+    if endpoint not in ("ps","version"):
+        raise ValueError("Unsupported diagnostic endpoint")
+    opener=build_opener(ProxyHandler({}),NoRedirect())
+    with opener.open(Request("http://127.0.0.1:11434/api/"+endpoint),timeout=2) as response:
+        raw=response.read(1024*1024+1)
+    if len(raw)>1024*1024:
+        raise ValueError("Local diagnostic response too large")
+    payload=json.loads(raw)
+    if not isinstance(payload,dict):
+        raise ValueError("Invalid local diagnostic response")
+    return payload
+
+def model_allocation(model, payload):
+    """Ollama's reported memory placement, not a measured GPU utilization rate."""
+    rows=payload.get("models")
+    if not isinstance(rows,list):
+        return {"placement":"unknown"}
+    for row in rows:
+        if not isinstance(row,dict) or model not in (row.get("name"),row.get("model")):
+            continue
+        size,gpu=row.get("size"),row.get("size_vram")
+        result={"placement":"unknown"}
+        if type(size) is int and type(gpu) is int and 0<=gpu<=size and size>0:
+            result.update(model_bytes=size,gpu_bytes=gpu,
+                          gpu_memory_percent=round(100*gpu/size,1),
+                          placement="cpu" if gpu==0 else "gpu" if gpu==size else "hybrid")
+        for key in ("digest","context_length"):
+            value=row.get(key)
+            if (key=="digest" and isinstance(value,str) and len(value)<=128) or (key=="context_length" and type(value) is int and value>0):
+                result[key]=value
+        return result
+    return {"placement":"not_loaded"}
+
+def observed_allocation(model=DEFAULT_MODEL):
+    try:
+        return model_allocation(model,_local_json("ps"))
+    except (OSError,ValueError,TypeError,KeyError):
+        return {"placement":"unknown"}
+
+def performance_snapshot(model=DEFAULT_MODEL):
+    from mia_awareness import device_status
+    status=device_status()
+    try:
+        version=_local_json("version").get("version")
+        if not isinstance(version,str):
+            version=None
+    except (OSError,ValueError,TypeError):
+        version=None
+    return {"ollama_version":version,"allocation":observed_allocation(model),
+            "available_ram_bytes":status.get("available_ram_bytes"),
+            "os_visible_ram_bytes":status.get("ram_bytes"),
+            "external_power":status.get("external_power"),
+            "logical_cpus":os.cpu_count(),
+            "backend":"unknown; allocation alone cannot identify Vulkan versus ROCm"}
+
+def quick_performance_benchmark(progress,model=DEFAULT_MODEL):
+    """Explicit local synthetic A/B probe. No user memories, no model downloads.
+    Requests may reload the existing model; never change its stored settings.
+    """
+    from mia_mind import LocalModel
+    from statistics import median
+    probes=(("en","Reply with the exact code ONLY: violet-731.","violet-731"),
+            ("es","Responde solo con el código exacto: azul-482.","azul-482"),
+            ("en","Reply with the exact code ONLY: orange-629.","orange-629"))
+    results=[]
+    for name,options in BENCHMARK_PRESETS.items():
+        adapter=LocalModel(model,context_size=options["num_ctx"],
+                           cpu_threads=options.get("num_thread"),
+                           gpu_layers=options.get("num_gpu"))
+        rows=[]
+        for index,(language,prompt,expected) in enumerate(probes):
+            progress(f"Benchmark: {name} ({index+1}/{len(probes)})")
+            before=performance_snapshot(model)
+            try:
+                answer=adapter.answer(prompt,{"language":language})
+                metrics=dict(adapter.last_metrics)
+                quality=answer.strip().casefold().rstrip(".")==expected
+                row={"quality_pass":quality,"metrics":metrics}
+            except (OSError,ValueError,KeyError,TypeError):
+                row={"quality_pass":False,"error":"Local inference failed; remaining trials skipped."}
+            row.update(before=before,after=performance_snapshot(model))
+            rows.append(row)
+            if "error" in row:
+                break
+        warm=[r["metrics"]["wall_seconds"] for r in rows[1:] if r.get("quality_pass") and "wall_seconds" in r.get("metrics",{})]
+        results.append({"preset":name,"requested":dict(options),"trials":rows,
+                        "all_quality_pass":len(rows)==len(probes) and all(r["quality_pass"] for r in rows),
+                        "subsequent_median_seconds":round(median(warm),3) if warm else None})
+    return {"model":model,"results":results,"note":"Synthetic short replies only. First trial may load model; subsequent trials may reload. Review full recall, language and desktop gates before adopting a preset. GPU allocation is not proof of Vulkan. No default changed."}
+
 def managed_ollama():
     """Stable per-user location reserved for a verified runtime package.
     Source updates must not contain or overwrite these binary assets.
