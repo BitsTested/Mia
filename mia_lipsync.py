@@ -72,10 +72,12 @@ Add-Type -TypeDefinition $source -ReferencedAssemblies @($assembly)
 [MiaSpeechEvents]::Speak([string]$payload.text,[string]$payload.language)
 """
 
-def speak_with_visemes(text,language,emit):
+def speak_with_visemes(text,language,emit,stop=None):
     from mia_voice import speak_local
     if sys.platform!="win32" or language not in ("en","es"):
         return False
+    if stop is not None and stop.is_set():
+        return True
     exe=Path(os.environ.get("SystemRoot",r"C:\Windows"))/"System32/WindowsPowerShell/v1.0/powershell.exe"
     encoded=base64.b64encode(SCRIPT.encode("utf-16le")).decode("ascii")
     started=threading.Event()
@@ -106,11 +108,24 @@ def speak_with_visemes(text,language,emit):
         try:
             proc.stdin.write(json.dumps({"text":text,"language":language},ensure_ascii=True))
             proc.stdin.close()
-            proc.wait(timeout=max(180,len(text)//5+60))
+            if stop is None:
+                proc.wait(timeout=max(180,len(text)//5+60))
+            else:
+                from time import monotonic
+                deadline=monotonic()+max(180,len(text)//5+60)
+                while proc.poll() is None:
+                    if stop.wait(0.05):
+                        proc.kill()
+                        proc.wait()
+                        break
+                    if monotonic()>=deadline:
+                        raise subprocess.TimeoutExpired(proc.args, max(180,len(text)//5+60))
         except (OSError,subprocess.TimeoutExpired):
             proc.kill()
             proc.wait()
         reader.join(timeout=5)
+        if stop is not None and stop.is_set():
+            return True
         if reader.is_alive():
             return False
         if proc.returncode==0 and ended.is_set():
@@ -127,4 +142,7 @@ def speak_with_visemes(text,language,emit):
                     stream.close()
     # If no speech began, use the known CLI speech path. Never repeat partially
     # spoken responses after a failure; the UI will report that speech failed.
-    return False if started.is_set() else speak_local(text,language)
+    if stop is not None and stop.is_set():
+        return True
+    # For interruptible desktop requests do not fall back to blocking CLI TTS.
+    return False if started.is_set() or stop is not None else speak_local(text,language)
