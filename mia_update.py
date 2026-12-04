@@ -125,6 +125,7 @@ LEGACY_SOURCE_HASHES = {
         "63e43faa8da8d5ca51b5f0f6301cbf1dbde1239318ea816460422b53f29850ec",
         "5b12091c81bb2cbe687fd599870d88cdfafbadbcc2535b6425119b939d695a78",
     ),
+    "assets/sprites/character/gym-cycling.png": ("d76514d739ff942b161f7af93223a24139e83292ff2103d12d1ef63856012fdc",),
     "docs/handheld-cognitive-optimization.md": (
         "baafedd424b0870039d435e3aa405d2d6184f09fdb77b54523836d0749f65b98",
         "1b2933da41f5ed59bdb2e8e524d53212e60a34cd8674cfc470bb53af643cbe70",

@@ -85,6 +85,12 @@ Use the same fixed short English and Spanish questions for a cold response and a
 
 Read the [memory architecture and migration procedure](memory-architecture.md) before the first run on private data.
 
+## Bicycle animation review
+
+The development update includes the eight owner-approved bicycle frames. The frame passes between MIA’s legs, with contact shadows at the overlaps and forward wheel and pedal motion. After selecting a profile, open **☰ → Preview bicycle animation** to see the loop. Automatic bicycle playback remains gated pending the Ally review. [Artwork approval and evidence](https://github.com/BitsTested/Mia/pull/3) · [Approved preview](https://raw.githubusercontent.com/BitsTested/Mia/a1dd2232f5490102ac715830bf4e397e4a91ca39/docs/visual-evidence/runtime-exercises/cycling/loop.gif)
+
+The eight runtime cells match slots 40–47 of the reviewed atlas `05c727218e73a33ac6f245dd13093ec05b9be9fc34eb912973b42a0c5973494b` at [art commit e6fdc1f](https://github.com/BitsTested/Mia/commit/e6fdc1fafb8bb77a200154e397ffed3921bfff62). The packaged `gym-cycling.png` has SHA-256 `d76514d739ff942b161f7af93223a24139e83292ff2103d12d1ef63856012fdc`.
+
 ## Hardware acceptance on the base Ally
 
 1. Use the immutable candidate source link from the QA handoff. Close the installed app and back up the existing private profile collection before opening the candidate. Extract the candidate into its own folder for hardware QA. Keep the existing Python 3.12 installation, Ollama and cached speech and neural voice models.

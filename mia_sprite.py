@@ -8,13 +8,21 @@ from time import monotonic
 
 from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, GBA_ASSET, GBA_SHA256, GBA_ROWS, frame_source, sheet_path, shipped_outfits
 from mia_atlas_cleanup import clean_atlas
-from mia_character import GBA_INDEX, automatic_activities
+from mia_character import CYCLING_ASSET, CYCLING_SHA256, GBA_INDEX, automatic_activities
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
 
 FRAME_MS = 140
 ASSET = Path(__file__).resolve().parent / "assets" / "sprites" / "mia-walk.png.b64"
+
+
+def illustrated_cycling():
+    try:
+        data = CYCLING_ASSET.read_bytes()
+    except OSError:
+        return None
+    return data if hashlib.sha256(data).hexdigest() == CYCLING_SHA256 else None
 
 
 class WalkCycle:
@@ -60,6 +68,7 @@ class CharacterArt:
         self.frames = OrderedDict()
         self.gba_available = False
         self.gba_data = None
+        self.cycling_data = illustrated_cycling()
         try:
             data = GBA_ASSET.read_bytes()
             self.gba_available = (hashlib.sha256(data).hexdigest() == GBA_SHA256
@@ -85,8 +94,9 @@ class CharacterArt:
 
     def sheet(self, outfit):
         if outfit not in self.sheets:
-            if outfit == "gym-gba" and self.gba_data is not None:
-                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(self.gba_data))
+            data = {"gym-gba": self.gba_data, "gym-cycling": self.cycling_data}.get(outfit)
+            if data is not None:
+                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(data))
             else:
                 self.sheets[outfit] = self.tk.PhotoImage(master=self.root, file=sheet_path(outfit))
             if len(self.sheets) > 2:
@@ -95,10 +105,13 @@ class CharacterArt:
             self.sheets.move_to_end(outfit)
         return self.sheets[outfit]
 
+    def source_for_frame(self, outfit, clip, index):
+        return frame_source(outfit, clip, index, self.gba_available, cycling=self.cycling_data is not None)
+
     def frame(self, outfit, clip, index, divisor, bathroom=False):
         key = outfit, clip, index, divisor, bathroom
         if key not in self.frames:
-            source, position = frame_source(outfit, clip, index, self.gba_available)
+            source, position = self.source_for_frame(outfit, clip, index)
             x = position % COLUMNS * WIDTH
             y = position // COLUMNS * HEIGHT
             sheet = self.sheet(source)

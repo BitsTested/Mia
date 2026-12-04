@@ -25,6 +25,8 @@ GBA_INDEX = {key: index for index, key in enumerate(GBA_FRAMES)}
 GBA_ROWS = (len(GBA_FRAMES) + COLUMNS - 1) // COLUMNS
 GBA_ASSET = ART / "gym-gba.png"
 GBA_SHA256 = "586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c"
+CYCLING_ASSET = ART / "gym-cycling.png"
+CYCLING_SHA256 = "d76514d739ff942b161f7af93223a24139e83292ff2103d12d1ef63856012fdc"
 
 # Only upgraded gym exercise clips are eligible for autonomous thinking.
 # Other outfits retain their own walking art instead of changing clothes or
@@ -35,7 +37,9 @@ def automatic_activities(outfit, upgraded=True):
     return DIRECTIONS
 
 
-def frame_source(outfit, clip, index, upgraded=True):
+def frame_source(outfit, clip, index, upgraded=True, cycling=False):
+    if cycling and outfit == "gym" and clip == "cycling":
+        return "gym-cycling", index
     if upgraded and outfit == "gym" and (clip, index) in GBA_INDEX:
         return "gym-gba", GBA_INDEX[clip, index]
     return outfit, FRAME_INDEX[clip, index]
