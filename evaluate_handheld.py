@@ -26,7 +26,11 @@ def summarize(report):
                 if type(r["metrics"].get(key)) in (int,float)]
         return round(median(values),3) if values else None
     first=rows[0]["metrics"] if rows else {}
+    placements=[r.get("hardware_after",{}).get("allocation",{}).get("placement","unknown") for r in rows]
+    ram=[r.get("hardware_after",{}).get("available_ram_bytes") for r in rows]
     return {"counts":counts,
+            "observed_placements":{p:placements.count(p) for p in sorted(set(placements))},
+            "minimum_sampled_available_ram_bytes":min((v for v in ram if type(v) is int),default=None),
             "first_turn_seconds":first.get("wall_seconds"),
             "subsequent_turn_median_seconds":med("wall_seconds",True),
             "prompt_tokens_per_second_median":med("prompt_eval_tokens_per_second",True),
@@ -51,13 +55,13 @@ def main():
     if args.gpu_layers is not None and not 0<=args.gpu_layers<=256:
         p.error("GPU layers must be between 0 and 256.")
     ctx,threads=PROFILES[args.profile]
-    report=evaluate(args.model,context_size=ctx,cpu_threads=threads,compact_prompt=args.prompt=="compact",gpu_layers=args.gpu_layers)
+    report=evaluate(args.model,context_size=ctx,cpu_threads=threads,compact_prompt=args.prompt=="compact",gpu_layers=args.gpu_layers,measure_allocation=True)
     report.update(profile=args.profile,target=args.target,power_mode=args.power_mode,requested_gpu_layers=args.gpu_layers,
                   platform=platform.system(),machine=platform.machine(),logical_cpus=os.cpu_count(),
                   summary=summarize(report),
                   caveat="First turn is not guaranteed cold; use consistent server and power state. "
                          "Subsequent turns may include reloads. Synthetic prompts only. "
-                         "No configuration selected automatically; manual quality review required.")
+                         "Observed GPU allocation is not a GPU utilization measurement or proof of Vulkan. No configuration selected automatically; manual quality review required.")
     with args.output.open("x",encoding="utf-8") as out:
         json.dump(report,out,ensure_ascii=False,indent=2)
     print(json.dumps(report["summary"],indent=2))
