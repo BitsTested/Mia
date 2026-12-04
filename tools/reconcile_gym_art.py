@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from mia_character import (ART, CLIPS, COLUMNS, EXERCISE_FRAMES,
                            EXERCISE_INDEX, GBA_REGISTERED_FRAMES, GBA_INDEX, HEIGHT, WIDTH)
 from tools.mia_walk_gait import FLOOR, walk_frames
+from tools.side_walk_qa import side_walk_frames
 from tools.mia_weight_grips import reconcile_grips
 
 SOURCE = {
@@ -114,6 +115,8 @@ def reconcile():
     for direction in ("down", "up", "left", "right"):
         for phase, (frame, _) in enumerate(walk_frames(source, direction, pose_arms)):
             active[direction, phase] = frame
+    # Preserve the reviewed painted side-walk replacement as independent cells.
+    active.update(side_walk_frames())
     # Bring the leading shoulder forward with the opposing knee. The original
     # eight poses provide the contacts and both flight phases.
     for phase, swing in enumerate((2, 3, 1, 0, -2, -3, -1, 0)):

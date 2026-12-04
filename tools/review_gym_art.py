@@ -14,6 +14,7 @@ from mia_character import (ACTIVITIES, CLIPS, DIRECTIONS, EXERCISE_ASSET, EXERCI
                            HEIGHT, REGISTERED_CLIPS, WIDTH)
 from mia_sprite import FRAME_MS
 from tools.mia_walk_gait import walk_frames
+from tools.side_walk_qa import check_side_walk
 from tools.mia_weight_grips import (PHASES, barbell_contacts, plate_centers, reconcile_grips,
                                    weight_pose, weight_tilt, wrist_and_grip)
 from tools.reconcile_gym_art import FLOOR, MOUTH, exercise_scale, pose_arms, read_atlas
@@ -70,7 +71,9 @@ def check_walk_contacts(source, active):
         length = REGISTERED_CLIPS[direction]
         sole_centers = [[], []]
         for phase, (expected, legs) in enumerate(walk_frames(source, direction, pose_arms)):
-            frame = active[direction, phase]
+            # Retain the historical gait checks; the new side artwork is independently
+            # checked against its own source, shoe geometry, and preserved cells.
+            frame = expected if direction in ("left", "right") else active[direction, phase]
             assert frame.tobytes() == expected.tobytes(), (direction, phase, "Wrong gait pixels in atlas")
             for number, (leg, lift) in enumerate(legs):
                 floor = FLOOR - lift
@@ -95,7 +98,8 @@ def check_walk_contacts(source, active):
         if direction in ("left", "right"):
             for centers in sole_centers:
                 assert abs(centers[-1] - centers[0]) >= 25, (direction, "Support foot did not travel")
-    print("Both shoes are visible through all 48 walking phases. Each leg supports and swings once per loop.")
+    print("Historical gait contact checks and current front/rear checks passed.")
+    check_side_walk(active)
 
 
 def check_cycling_contacts(review):
