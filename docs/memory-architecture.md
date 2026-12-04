@@ -14,6 +14,7 @@ The selected profile gives an operator context. It does not authenticate the per
 - “Remember that my favorite color is blue.” / “Recuerda que mi color favorito es azul.”
 - “Which color do I prefer?” / “¿Cuál es mi color favorito?”
 - “Replace the memory ‘my favorite color is blue’ with ‘my favorite color is green’.” Use straight or curly double quotes in the application. Spanish uses “Reemplaza el recuerdo … por …”.
+- “Correct this saved fact: My favorite color is green.” / “Corrige este dato guardado: mi color favorito es verde.” Include the colon or a pause transcribed as a comma. The subject and type identify the fact in the active profile, so the old wording is optional. This resolves conflicting private values for that field. It supports saved preferences for a specified subject and the operator's saved name or birthday. Use the quoted replacement for other private statements. A correction counts as operator testimony and is available after restarting.
 - “Forget that my favorite color is green.” / “Olvida que mi color favorito es verde.”
 - Owner only. “Remember for everyone that the project owner and ChatGPT collaborated in your creation.” / “Recuerda para todos que el propietario del proyecto y ChatGPT colaboraron en tu creación.” Later ask “Who created you?” or “¿Quién colaboró en tu creación?”
 - “Show shared memories”, “What do we know about the project?” and “Forget shared memory …” access the shared scope. Supply the exact shared statement for deletion.

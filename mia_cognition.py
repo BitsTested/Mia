@@ -83,6 +83,11 @@ NUMBER_ONLY = re.compile(
     r"(?:the )?(?:final )?(?:number|result) only|(?:responde )?s[oó]lo (?:con )?el (?:n[uú]mero|resultado)(?: final)?)[.!]?$",
     re.I,
 )
+SAVED_FACT_CORRECTION = re.compile(
+    r"(?:(?:please[, ]+)?correct (?:this|my) saved fact|"
+    r"(?:por favor[, ]+)?(?P<spanish>corrige este dato guardado))\s*[:,]\s*(?P<statement>.+)",
+    re.I,
+)
 SESSION_TERM = r"['\"“«]?(?P<term>[^\W\d_][\w-]{0,39})['\"”»]?"
 SESSION_DEFINITION = re.compile(
     rf"(?:for this (?:chat|conversation|session) only|just for this (?:chat|conversation|session)|"
@@ -238,8 +243,8 @@ class CognitiveMind(Mind):
             current = self.memory_metadata.records(fact.relation)
             if any(row["subject"] == fact.subject and memory_key(row["value"]) != memory_key(fact.value)
                    for row in current):
-                return self.say("That conflicts with a saved preference. Ask me to replace the exact saved statement.",
-                                "Eso contradice una preferencia guardada. Pídeme reemplazar el texto exacto del recuerdo.")
+                return self.say('That conflicts with a saved preference. To replace it, say "Correct this saved fact" and give the updated preference.',
+                                'Eso contradice una preferencia guardada. Para reemplazarla, di "Corrige este dato guardado" y da la preferencia actualizada.')
         existing = self.db.execute("SELECT id FROM memories WHERE text=? ORDER BY id LIMIT 1", (value,)).fetchone()
         if existing:
             return self.say(f"I already have that saved in my long-term memory (#{existing[0]}).",
@@ -420,6 +425,7 @@ class CognitiveMind(Mind):
         subject = fact.subject
         if subject == "third_party":
             if self.referent is None or self.turn_number - self.referent[1] > 3:
+                self.awareness.observe_answer("memory", "unknown")
                 return self.say("Whose preference do you mean? Please give me their name.",
                                 "¿De quién hablas? Dime su nombre.")
             subject = self.referent[0]
@@ -433,13 +439,18 @@ class CognitiveMind(Mind):
             for turn in reversed(self.session_turns):
                 earlier = preference(turn["user"])
                 if earlier and earlier.subject == subject and earlier.relation == fact.relation:
+                    self.awareness.observe_answer("working_memory", "operator_testimony")
                     return self.say("Earlier in this chat you said: ", "Antes en esta conversación dijiste: ") + earlier.value
+            self.awareness.observe_answer("memory", "unknown")
             return self._record("memory_recall", "not_found", "No saved preference for this subject.",
                                 self.say("I don't know that preference for this person.", "No conozco esa preferencia de esa persona."))
         values = {memory_key(row["value"]) for row in records}
         if len(values) > 1:
-            return self.say("I have conflicting saved preferences for this person. Which should I use?",
-                            "Tengo preferencias guardadas que se contradicen. ¿Cuál debería usar?")
+            self.awareness.observe_answer("memory", "conflict", {"memory_count":len(records)})
+            return self._record("memory_recall", "conflict", "Stored testimony conflicts for this subject.",
+                                self.say("I have conflicting saved preferences for this person. Which should I use?",
+                                         "Tengo preferencias guardadas que se contradicen. ¿Cuál debería usar?"))
+        self.awareness.observe_answer("memory", "operator_testimony", {"memory_count":len(records)})
         return self._record("memory_recall", "ok", "Exact structured preference for the requested subject.",
                             self.say("The saved preference is: ", "La preferencia guardada es: ") + records[0]["value"] + ".")
 
@@ -518,6 +529,30 @@ class CognitiveMind(Mind):
             return self.say("I deleted that saved memory.", "Eliminé ese recuerdo guardado.")
         return self.say("I corrected that saved memory.", "Corregí ese recuerdo guardado.")
 
+    def _correct_saved_fact(self, statement):
+        statement = statement.strip()
+        fact = interpret_fact(statement)
+        preference_slot = fact.relation.startswith("favorite_") and fact.subject != "third_party"
+        operator_identity = fact.subject == "operator" and fact.relation in {"personal_name", "birthday"}
+        if (not (preference_slot or operator_identity) or not 1 <= len(statement) <= 1000
+                or not fact.value or re.search(r"[?¿;\r\n]", statement)
+                or re.match(r"^(?:not|never|no|nunca)\b", fact.value, re.I)):
+            self.awareness.observe_answer("memory_edit", "needs_clarification")
+            return self._record("memory_correction", "invalid_scope", "Correction needs one supported, explicit fact.",
+                                self.say("Give me one complete saved preference, your saved name, or your saved birthday.",
+                                         "Indica una preferencia guardada completa, tu nombre o tu cumpleaños guardado."))
+        count = self.memory_metadata.correct_private_fact(fact, statement)
+        if count == 0:
+            self.awareness.observe_answer("memory_edit", "unknown")
+            return self._record("memory_correction", "not_found", "No matching fact exists in this profile.",
+                                self.say("I couldn't find that saved fact in this profile.",
+                                         "No encontré ese dato guardado en este perfil."))
+        self.clear_context()
+        self.awareness.observe_answer("memory_edit", "operator_testimony", {"memory_count":1})
+        return self._record("memory_correction", "ok", "Operator corrected an identified private fact.",
+                            self.say("Corrected this profile's saved fact: ",
+                                     "Corregí el dato guardado en este perfil: ") + statement)
+
     def _math(self, expression, *, only_number=False):
         try:
             result = calculate(expression)
@@ -590,6 +625,11 @@ class CognitiveMind(Mind):
         # An anchored, affirmative intent is required. Questions, quotations and
         # incidental mentions do not silently persist ordinary conversation.
         natural = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message, count=1, flags=re.I)
+        correction = SAVED_FACT_CORRECTION.fullmatch(natural.lstrip("¡"))
+        if correction:
+            self.awaiting_memory = False
+            self._language("es" if correction["spanish"] else "en")
+            return self._correct_saved_fact(correction["statement"])
         natural = natural.lstrip("¿¡")
         n = normalize(natural).strip("¿?¡!., ")
         if inline_language_task(message):

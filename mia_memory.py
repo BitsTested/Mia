@@ -190,6 +190,31 @@ class MemoryMetadata:
     def remove(self, key):
         self.db.execute("DELETE FROM memory_metadata WHERE memory_id=?", (key,))
 
+    def correct_private_fact(self, fact, statement):
+        """Replace conflicting values for one explicitly identified private fact."""
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            rows = self.db.execute("""
+                SELECT m.id, m.text FROM memories m
+                JOIN memory_metadata d ON d.memory_id=m.id AND d.original_statement=m.text
+                WHERE d.scope='profile' AND d.source_profile=? AND d.subject=? AND d.relationship=?
+                ORDER BY m.id
+            """, (self.profile_id, fact.subject, fact.relation)).fetchall()
+            if not rows:
+                return 0
+            # Preserve an exact existing row if possible to honor the text uniqueness constraint.
+            retained = next((row for row in rows if row["text"] == statement), rows[0])
+            entry = retained["id"]
+            if retained["text"] != statement:
+                self.db.execute("UPDATE memories SET text=? WHERE id=?", (statement, entry))
+            if len(rows) > 1 or retained["text"] != statement:
+                self.save(entry, statement, "explicit_user_correction")
+            for row in rows:
+                if row["id"] != entry:
+                    self.db.execute("DELETE FROM memories WHERE id=?", (row["id"],))
+                    self.remove(row["id"])
+            return len(rows)
+
     def records(self, relationship):
         return [dict(row) for row in self.db.execute(
             "SELECT * FROM memory_metadata WHERE relationship=? ORDER BY memory_id DESC", (relationship,))]

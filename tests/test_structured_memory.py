@@ -132,3 +132,79 @@ class StructuredMemoryTests(unittest.TestCase):
             self.assertIn("project owner and ChatGPT",self.speak(session, "Who created you?"))
         finally:
             session.close()
+
+    def test_correction_replaces_conflicting_values_only_in_selected_profile(self):
+        session = self.open()
+        try:
+            for text in ("/remember My favorite beverage is guava juice",
+                         "/remember My favorite drink is black tea",
+                         "/remember Your favorite drink is coffee",
+                         "/remember Jimena's favorite drink is lemonade"):
+                self.speak(session, text)
+            self.assertIn("conflicting", self.speak(session, "Which drink do I prefer?"))
+            self.assertEqual(session.mind.awareness.last_answer["status"], "conflict")
+            guest = session.create_profile("Guest")["active"]
+            self.speak(session, "Remember that my favorite drink is water.")
+            session.switch_profile("owner")
+            correction = "Corrige este dato guardado: mi bebida favorita es chicha."
+            self.assertIn("chicha", self.speak(session, correction))
+            self.assertIn("chicha", self.speak(session, correction))
+            self.assertIn("chicha", self.speak(session, "Which drink do I prefer?"))
+            self.assertEqual(session.mind.awareness.last_answer["status"], "operator_testimony")
+            rows = session.mind.memory_metadata.records("favorite_drink")
+            values = {row["subject"]: row["value"] for row in rows}
+            self.assertEqual(values, {"operator":"chicha", "mia":"coffee", "person:jimena":"lemonade"})
+            self.assertEqual(len(rows), 3)
+            operator = next(row for row in rows if row["subject"] == "operator")
+            self.assertEqual(operator["provenance"], "explicit_user_correction")
+            self.assertEqual(operator["verification"], "unverified")
+        finally:
+            session.close()
+        session = self.open()
+        try:
+            self.assertIn("chicha", self.speak(session, "Which drink do I prefer?"))
+            session.switch_profile(guest)
+            self.assertIn("water", self.speak(session, "Which drink do I prefer?"))
+        finally:
+            session.close()
+
+    def test_correction_requires_existing_unambiguous_field_and_preserves_canonical_origin(self):
+        from mia_cognition import CognitiveMind
+
+        mind = CognitiveMind(self.path)
+        try:
+            mind.respond("Remember that my birthday is July 14.")
+            mind.respond("Remember that your favorite book is Dune.")
+            for text in ("Correct my saved fact: my favorite book is Dune.",
+                         "Correct my saved fact: her favorite book is Beloved.",
+                         "Correct my saved fact: my birthday is July 11?",
+                         "Correct my saved fact: my birthday is not July 14.",
+                         "Don't correct my saved fact: my birthday is July 11.",
+                         "Correct this saved fact: you were created by Someone Else."):
+                mind.respond(text)
+                self.assertIn("July 14", mind.respond("What is my birthday?"))
+                self.assertEqual(mind.state()["memory_count"], 2)
+            mind.respond("Correct my saved fact: my birthday is July 12.")
+            self.assertIn("July 12", mind.respond("What is my birthday?"))
+            self.assertIn("2026-12-02", mind.respond("When were you created?"))
+        finally:
+            mind.close()
+
+    def test_correction_rolls_back_if_superseded_rows_cannot_be_removed(self):
+        from mia_cognition import CognitiveMind
+
+        mind = CognitiveMind(self.path)
+        try:
+            mind.respond("/remember My favorite drink is grape juice")
+            mind.respond("/remember My favorite beverage is coffee")
+            mind.db.executescript("""
+                CREATE TEMP TRIGGER block_delete BEFORE DELETE ON memories
+                BEGIN SELECT RAISE(ABORT, 'synthetic write failure'); END;
+            """)
+            with self.assertRaisesRegex(sqlite3.IntegrityError, "synthetic write failure"):
+                mind.respond("Correct my saved fact: my favorite beverage is water.")
+            self.assertIn("conflicting", mind.respond("Which drink do I prefer?"))
+            self.assertEqual({row["value"] for row in mind.memory_metadata.records("favorite_drink")},
+                             {"grape juice", "coffee"})
+        finally:
+            mind.close()
