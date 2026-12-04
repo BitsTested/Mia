@@ -13,7 +13,7 @@ from urllib.error import URLError
 
 import mia_maintenance as maintenance
 import mia_update
-from mia_character import CYCLING_ASSET, CYCLING_SHA256
+from mia_character import EXERCISE_ASSET, EXERCISE_SHA256, GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256
 from mia_cognition import CognitiveMind
 
 SHA = "a" * 40
@@ -242,14 +242,17 @@ class MaintenanceTests(unittest.TestCase):
                 self.assertTrue(mia_update.rollback(app, control))
                 self.assertEqual(existing.read_bytes(), shipped)
 
-    def test_extracted_bicycle_asset_is_adopted_only_with_the_shipped_hash(self):
-        name = "assets/sprites/character/gym-cycling.png"
+    def test_extracted_animation_atlases_are_adopted_only_with_the_shipped_hashes(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            existing = root / name
-            existing.parent.mkdir(parents=True)
-            installed = {"commit": SHA, "files": {name: CYCLING_SHA256}}
-            existing.write_bytes(CYCLING_ASSET.read_bytes())
+            files = {}
+            for asset, digest in ((EXERCISE_ASSET, EXERCISE_SHA256), (GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256)):
+                name = f"assets/sprites/character/{asset.name}"
+                existing = root / name
+                existing.parent.mkdir(parents=True, exist_ok=True)
+                existing.write_bytes(asset.read_bytes())
+                files[name] = digest
+            installed = {"commit": SHA, "files": files}
             self.assertEqual(mia_update.plan(root, installed), [])
             existing.write_bytes(b"unmanaged artwork")
             with self.assertRaisesRegex(ValueError, "unmanaged local file"):
