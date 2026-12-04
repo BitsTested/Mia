@@ -42,9 +42,17 @@ jobs:
       - name: Benchmark interface
         run: python evaluate_handheld.py --help
   limited-cpu:
-    name: Four-core CPU proxy — real Qwen / full vs compact
+    name: Four-core CPU proxy — ${{ matrix.configuration.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration:
+          - {name: legacy-full, profile: full-4, prompt: full, layout: legacy}
+          - {name: legacy-compact, profile: full-4, prompt: compact, layout: legacy}
+          - {name: legacy-smaller-context, profile: compact-4, prompt: compact, layout: legacy}
+          - {name: native-compact, profile: full-4, prompt: compact, layout: native}
     steps:
       - uses: actions/checkout@v4
       - name: Start pinned local Ollama with a four-CPU quota
@@ -58,23 +66,20 @@ jobs:
           exit 1
       - name: Pull exact baseline model
         run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
-      - name: Original full prompt baseline
-        run: python3 evaluate_handheld.py --profile full-4 --prompt full --output full-prompt.json
-      - name: Compact prompt with same context and thread settings
-        if: success() || failure()
-        run: python3 evaluate_handheld.py --profile full-4 --prompt compact --output compact-prompt.json
-      - name: Smaller-context experimental candidate
-        if: success() || failure()
-        run: python3 evaluate_handheld.py --profile compact-4 --prompt compact --output compact-context.json
-      - name: Archive real benchmark reports even on quality failures
+      - name: Measure real model quality and latency
+        env:
+          MIA_EVAL_PROFILE: ${{ matrix.configuration.profile }}
+          MIA_EVAL_PROMPT: ${{ matrix.configuration.prompt }}
+          MIA_EVAL_LAYOUT: ${{ matrix.configuration.layout }}
+        run: |
+          python3 evaluate_handheld.py --profile "$MIA_EVAL_PROFILE" --prompt "$MIA_EVAL_PROMPT" \
+            --layout "$MIA_EVAL_LAYOUT" --gpu-layers 0 --stream-timings --output model-report.json
+      - name: Archive real benchmark report even on quality failures
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: handheld-cpu-proxy-reports
-          path: |
-            full-prompt.json
-            compact-prompt.json
-            compact-context.json
+          name: handheld-cpu-proxy-${{ matrix.configuration.name }}
+          path: model-report.json
           if-no-files-found: warn
       - name: Clean up model server
         if: always()
