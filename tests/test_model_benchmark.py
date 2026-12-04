@@ -1,0 +1,63 @@
+import io
+import json
+import unittest
+from unittest.mock import patch
+
+from evaluate_handheld import summarize
+from evaluate_model import BenchmarkModel, acknowledges, exact_reply, preserves_send_prohibition
+from mia_mind import DEFAULT_MODEL
+
+
+class ModelBenchmarkTests(unittest.TestCase):
+    def test_exact_format_does_not_credit_the_answer_inside_explanatory_prose(self):
+        self.assertTrue(exact_reply(" 42\n", "42"))
+        self.assertFalse(exact_reply("42.", "42"))
+        self.assertFalse(exact_reply("The answer is 42.", "42"))
+        self.assertFalse(exact_reply("Your stored code is sample-731.", "sample-731"))
+        self.assertTrue(acknowledges("OK!"))
+        self.assertFalse(acknowledges("Okay, I'll remember it."))
+
+    def test_translation_gate_rejects_an_optional_action_or_changed_quantity(self):
+        self.assertTrue(preserves_send_prohibition("Please don’t send 8 messages right now.", 8))
+        self.assertFalse(preserves_send_prohibition("You don't need to send 8 messages right now.", 8))
+        self.assertFalse(preserves_send_prohibition("Don't send 18 messages right now.", 8))
+        self.assertFalse(preserves_send_prohibition("Please send 8 messages right now.", 8))
+
+    def test_stream_reports_first_visible_text_and_final_metrics(self):
+        adapter = BenchmarkModel(DEFAULT_MODEL, stream_timings=True, cold_turns=True)
+        events = [
+            {"message": {"thinking": "internal reasoning"}, "done": False},
+            {"message": {"content": " "}, "done": False},
+            {"message": {"content": "Hello"}, "done": False},
+            {"message": {"content": " there."}, "done": False},
+            {"message": {"content": ""}, "done": True, "eval_count": 5, "done_reason": "stop"},
+        ]
+        body = "".join(json.dumps(event) + "\n" for event in events).encode()
+        with patch("evaluate_model.build_opener") as factory, patch("evaluate_model.perf_counter", side_effect=(10, 10.75)):
+            opener = factory.return_value
+            opener.open.return_value = io.BytesIO(body)
+            self.assertEqual(adapter.answer("Hola", {}), "Hello there.")
+            payload = json.loads(opener.open.call_args.args[0].data)
+        self.assertTrue(payload["stream"])
+        self.assertEqual(payload["keep_alive"], 0)
+        self.assertEqual(adapter.last_metrics["http_first_text_seconds"], 0.75)
+        self.assertEqual(adapter.last_metrics["eval_count"], 5)
+
+    def test_unfinished_stream_cannot_count_as_a_generation(self):
+        adapter = BenchmarkModel(DEFAULT_MODEL, stream_timings=True)
+        with patch("evaluate_model.build_opener") as factory:
+            factory.return_value.open.return_value = io.BytesIO(b'{"message":{"content":"Hello"},"done":false}\n')
+            with self.assertRaisesRegex(ValueError, "without a completed response"):
+                adapter.answer("Hola", {})
+        self.assertEqual(adapter.last_metrics, {})
+
+    def test_phase_summary_excludes_first_turn_from_subsequent_medians(self):
+        summary = summarize({"results": [
+            {"status": "review", "metrics": {"http_first_text_seconds": 4, "load_duration": 2_000_000_000}},
+            {"status": "pass", "metrics": {"http_first_text_seconds": 1, "prompt_eval_duration": 500_000_000}},
+            {"status": "fail", "metrics": {"http_first_text_seconds": 2, "prompt_eval_duration": 1_000_000_000}},
+        ]})
+        self.assertEqual(summary["first_turn_http_first_text_seconds"], 4)
+        self.assertEqual(summary["first_turn_model_load_ms"], 2000)
+        self.assertEqual(summary["subsequent_turn_median_http_first_text_seconds"], 1.5)
+        self.assertEqual(summary["subsequent_turn_median_prompt_ms"], 750)
