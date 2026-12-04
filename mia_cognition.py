@@ -80,12 +80,16 @@ ES_COUNTS = {word:index for index,word in enumerate(
     "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte".split())}
 NUMBER_ONLY = re.compile(
     r"(?:\s+|[.,;]\s*)(?:answer with (?:the )?(?:final )?(?:number|result) only|"
-    r"(?:the )?(?:final )?(?:number|result) only|(?:responde )?solo (?:con )?el (?:numero|resultado)(?: final)?)[.!]?$"
+    r"(?:the )?(?:final )?(?:number|result) only|(?:responde )?s[oó]lo (?:con )?el (?:n[uú]mero|resultado)(?: final)?)[.!]?$",
+    re.I,
 )
 
 def grouped_subtraction(message):
     """Recognize the supported equal-group templates, including small spoken counts."""
-    text = normalize(message.strip())
+    # Canonical accents are interchangeable, but compatibility characters
+    # such as superscript digits must never become ordinary operands.
+    text = " ".join("".join(c for c in unicodedata.normalize("NFD", message.casefold())
+                            if not unicodedata.combining(c)).split())
     text, only_number = NUMBER_ONLY.subn("", text)
     count = r"([0-9]{1,6}|[a-z]+)"
     english = re.fullmatch(
@@ -749,6 +753,25 @@ class CognitiveMind(Mind):
             answer = {"date": date, "time": time, "both": date + " — " + time}[kind]
             return self._record("local_clock", "verified_rule", "Read current operating system clock.",
                                 self.say("My device clock: ", "El reloj de mi dispositivo: ") + answer)
+        problem = grouped_subtraction(natural)
+        if problem is not None:
+            self.awaiting_memory = False
+            language, groups, per_group, removed, remaining, only_number = problem
+            self._language(language)
+            self._skill("word_problem", remaining >= 0)
+            if remaining < 0:
+                return self._record("word_problem", "inconsistent", "Removed quantity exceeds starting quantity.",
+                    self.say("The quantities are inconsistent.", "Las cantidades son inconsistentes."))
+            return self._record("word_problem", "verified_rule", "Computed equal groups minus removed quantity.",
+                str(remaining) if only_number else
+                self.say("The result is ", "El resultado es ") + f"{remaining}. ({groups} × {per_group} − {removed})")
+        expression, only_number = NUMBER_ONLY.subn("", natural)
+        match = re.fullmatch(r"(?:what is|calculate|(?P<spanish>cu[aá]nto es|calcula))\s+"
+                             r"(?P<expression>[0-9+\-*/(). ×÷−]+)\??", expression, re.I)
+        if match:
+            self.awaiting_memory = False
+            self._language("es" if match["spanish"] else "en")
+            return self._math(match["expression"], only_number=bool(only_number))
         if self.awaiting_memory:
             self.awaiting_memory = False
             if n in ("cancel", "never mind", "nevermind", "cancel that", "no thanks", "cancela", "olvidalo"):
@@ -990,22 +1013,6 @@ class CognitiveMind(Mind):
                 self.say("A valid order is: ", "Un orden válido es: ") + " → ".join(steps))
         if cmd == "/calculate":
             return self._math(value)
-        problem = grouped_subtraction(message)
-        if problem is not None:
-            language, groups, per_group, removed, remaining, only_number = problem
-            self._language(language)
-            self._skill("word_problem", remaining >= 0)
-            if remaining < 0:
-                return self._record("word_problem", "inconsistent", "Removed quantity exceeds starting quantity.",
-                    self.say("The quantities are inconsistent.", "Las cantidades son inconsistentes."))
-            return self._record("word_problem", "verified_rule", "Computed equal groups minus removed quantity.",
-                str(remaining) if only_number else
-                self.say("The result is ", "El resultado es ") + f"{remaining}. ({groups} × {per_group} − {removed})")
-        expression, only_number = NUMBER_ONLY.subn("", normalize(natural))
-        match = re.fullmatch(r"(what is|calculate|cuanto es|calcula)\s+([0-9+\-*/(). ×÷−]+)\??", expression)
-        if match:
-            self._language("es" if match[1] in ("cuanto es", "calcula") else "en")
-            return self._math(match[2], only_number=bool(only_number))
         match = re.match(r"^(?:/plan\s+|help me plan\s+|ay[uú]dame a planificar\s+)(.+)$", message, re.I)
         if match:
             goal = match[1]

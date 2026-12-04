@@ -275,6 +275,8 @@ class CognitionTests(unittest.TestCase):
         self.assertEqual(self.mind.state()["skills"][0]["successes"], 0)
 
     def test_expression_arithmetic_respects_number_only_in_both_languages(self):
+        self.mind.respond("Remember this.")
+        self.assertTrue(self.mind.awaiting_memory)
         for prompt, expected in (
             ("MIA, calculate 35 / 4. Answer with the number only.", "8.75"),
             ("¿Cuánto es 72 ÷ (3 − 9)? Responde solo con el resultado.", "-12"),
@@ -283,7 +285,16 @@ class CognitionTests(unittest.TestCase):
             with self.subTest(prompt=prompt):
                 self.assertEqual(self.mind.respond(prompt), expected)
                 self.assertEqual(self.mind.state()["last_decision"]["outcome"], "verified_rule")
+        self.assertEqual(self.mind.state()["memory_count"], 0)
         self.assertIn("No pude calcular", self.mind.respond("Calcula 14 / 0. Solo el número."))
+
+    def test_math_never_interprets_superscript_as_decimal_digit(self):
+        prompts = ("Calculate 3²", "Calculate 2⁴. Answer with the number only.",
+                   "A box has 2² packs, each with 7 pencils. Five pencils are lost. How many remain?")
+        for prompt in prompts:
+            with self.subTest(prompt=prompt):
+                self.mind.respond(prompt)
+                self.assertNotEqual(self.mind.state()["last_decision"]["outcome"], "verified_rule")
 
     def test_headless_character_identity_comes_from_canonical_state(self):
         for question, heritage in (("Are you Venezuelan?", "Venezuelan descent"),

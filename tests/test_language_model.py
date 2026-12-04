@@ -30,8 +30,10 @@ class LanguageIntegrationTests(unittest.TestCase):
             self.assertEqual(payload["options"]["num_predict"],256)
             self.assertFalse(payload["stream"])
             self.assertNotIn("tools", payload)
-            self.assertEqual(payload["messages"][1], {"role": "user", "content": "¿Podemos aprender?"})
-            reference = json.loads(payload["messages"][0]["content"].split("\n")[-1])
+            self.assertEqual(payload["messages"][1]["role"], "user")
+            utterance, _, reference = payload["messages"][1]["content"].partition("\n\nLocal reference data (JSON):\n")
+            self.assertEqual(utterance, "¿Podemos aprender?")
+            reference = json.loads(reference)
             self.assertEqual(reference["context"]["language"], "es")
             self.assertIn("Hola", answer)
             self.assertEqual(adapter.last_metrics["eval_count"], 7)
@@ -113,7 +115,7 @@ class LanguageIntegrationTests(unittest.TestCase):
             self.assertEqual(adapter.answer_calls,1)
             self.assertEqual(adapter.last_metrics["reply_token_budget"],96)
             payload=json.loads(factory.return_value.open.call_args.args[0].data)
-            reference = json.loads(payload["messages"][0]["content"].split("\n")[-1])
+            reference = json.loads(payload["messages"][1]["content"].rsplit("\n", 1)[1])
             self.assertEqual(reference["context"]["language"], "en")
 
     def test_handheld_reply_budget_preserves_detailed_requests(self):
@@ -164,11 +166,31 @@ class LanguageIntegrationTests(unittest.TestCase):
                 with self.subTest(message=message):
                     adapter.answer(message, context)
                     system, user = json.loads(opener.open.call_args.args[0].data)["messages"]
-                    self.assertEqual(user["content"], message)
-                    reference = json.loads(system["content"].split("\n")[-1])
+                    utterance, _, data = user["content"].partition("\n\nLocal reference data (JSON):\n")
+                    self.assertEqual(utterance, message)
+                    reference = json.loads(data)
                     for key, value in context.items():
                         self.assertEqual(reference["context"][key], value)
+                        self.assertNotIn(json.dumps(value, ensure_ascii=False), system["content"])
                     self.assertFalse(adapter.last_metrics["language_task"])
+
+    def test_inline_translation_passes_no_private_context_or_misleading_evidence_counts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            model = LocalModel(DEFAULT_MODEL)
+            mind = CognitiveMind(Path(directory) / "memory.sqlite3", model)
+            try:
+                mind.respond("/remember My test code is green.")
+                with patch.object(mind, "retrieve", side_effect=AssertionError("Private memory is unrelated")), \
+                        patch("mia_mind.build_opener") as factory:
+                    response = factory.return_value.open.return_value.__enter__.return_value
+                    response.read.return_value = b'{"message":{"content":"The test code is blue."}}'
+                    self.assertEqual(mind.respond("Please translate to English: El código de prueba es azul."),
+                                     "The test code is blue.")
+                evidence = json.loads(mind.respond("/why"))["evidence"]
+                self.assertEqual(evidence["operator_memories"], 0)
+                self.assertEqual(mind.context_stats["retrieval_ms"], 0)
+            finally:
+                mind.close()
 
     def test_legacy_model_payload_remains_available_for_comparison(self):
         adapter = LocalModel(DEFAULT_MODEL, native_chat=False)

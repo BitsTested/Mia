@@ -163,9 +163,12 @@ class DesktopSessionTests(unittest.TestCase):
         self.assertEqual(self.session.mind.language, "en")
         self.session.configure("es", True, None)
         self.session.respond("Hablemos en español.", self.progress.append)
+        self.session.respond("¿Puedes recordar esto?", self.progress.append)
+        self.assertTrue(self.session.mind.awaiting_memory)
         with patch.object(self.model, "answer", return_value="Don't send it yet."):
-            reply = self.session.respond("Traduce al inglés: Todavía no lo mandes.", self.progress.append)
+            reply = self.session.respond("Por favor, traduce al inglés: Todavía no lo mandes.", self.progress.append)
         self.assertEqual(reply["language"], "en")
+        self.assertEqual(self.session.mind.state()["memory_count"], 0)
         self.assertEqual(self.session.mind.language, "es")
         self.assertEqual(self.session.preferences()["language"], "es")
         with patch.object(self.model, "answer", side_effect=ConnectionError):

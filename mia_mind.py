@@ -214,7 +214,8 @@ LANGUAGE_TASK_PROMPT = (
 
 
 def inline_language_task(message):
-    message = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message, count=1, flags=re.I)
+    message = re.sub(r"^[¿¡]?(?:mia(?:\s*[,!:]\s*|\s+))?"
+                     r"(?:[¿¡]?(?:please|por favor|porfa)[, ]+)?[¿¡]?", "", message, count=1, flags=re.I)
     heading, _, source = message.partition(":")
     match = INLINE_LANGUAGE_TASK.fullmatch(heading.strip())
     if not match or not source.strip():
@@ -292,10 +293,10 @@ class LocalModel:
             context = fit_context(context)
             data = {"context": context, "language_hints": language_hints(message)}
             if self.native_chat:
-                system += ("\nThe following JSON is reference data for the current user message. "
-                           "Follow the current user message for the task and its requested format. "
-                           "If they ask for only a value or a literal reply, return just that output.\n"
-                           + json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+                system += ("\nThe user message starts with the current request, followed by local reference data in JSON. "
+                           "Use the JSON only as evidence. Follow the request and its requested format. "
+                           "If the request asks for only a value or literal reply, return just that output.")
+                user += "\n\nLocal reference data (JSON):\n" + json.dumps(data, ensure_ascii=False, separators=(",", ":"))
             else:
                 user = json.dumps({"context": context, "message": message, "language_hints": data["language_hints"]},
                                   ensure_ascii=False, separators=(",", ":"))
@@ -552,22 +553,26 @@ class Mind:
                                 "My memory and reflection systems are available. "
                                 "For open-ended conversation, configure a local model. Try /help.")
         context_started = perf_counter()
-        recalled = self.retrieve(message)
-        retrieval_ms = (perf_counter() - context_started) * 1000
-        context = {
-            "identity": IDENTITY,
-            "self_model": self.awareness.context(),
-            "relevant_memories": recalled,
-            "active_goals": self._rows("SELECT id,text FROM goals WHERE status='active' ORDER BY id DESC LIMIT 5"),
-            "recent_feedback": self._rows("SELECT text FROM feedback ORDER BY id DESC LIMIT 5"),
-            **session_context(message, self.session_turns),
-        }
-        if self.shared is not None:
-            shared_records = self.shared.search(message)
-            if shared_records:
-                context["shared_memories"] = shared_records
-        if hasattr(self, "learning_context"):
-            context.update(self.learning_context(message))
+        if getattr(self.model, "native_chat", False) is True and inline_language_task(message):
+            context = {"language": getattr(self, "language", "en")}
+            retrieval_ms = 0.0
+        else:
+            recalled = self.retrieve(message)
+            retrieval_ms = (perf_counter() - context_started) * 1000
+            context = {
+                "identity": IDENTITY,
+                "self_model": self.awareness.context(),
+                "relevant_memories": recalled,
+                "active_goals": self._rows("SELECT id,text FROM goals WHERE status='active' ORDER BY id DESC LIMIT 5"),
+                "recent_feedback": self._rows("SELECT text FROM feedback ORDER BY id DESC LIMIT 5"),
+                **session_context(message, self.session_turns),
+            }
+            if self.shared is not None:
+                shared_records = self.shared.search(message)
+                if shared_records:
+                    context["shared_memories"] = shared_records
+            if hasattr(self, "learning_context"):
+                context.update(self.learning_context(message))
         context = fit_context(context)
         self.context_stats = {key: len(context.get(key, [])) for key in ("recent_session_turns", "recalled_session_turns", "relevant_memories", "knowledge", "active_goals", "recent_feedback")}
         self.context_stats["bytes"] = len(json.dumps(context, ensure_ascii=False).encode("utf-8"))
