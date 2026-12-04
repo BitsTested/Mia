@@ -178,6 +178,7 @@ class Awareness:
         self.visual_interface = {"frontend":"unspecified","avatar_available":False}
         self.host = None
         self.render_state = None
+        self.last_completed_activity = None
         self.db.execute("CREATE TABLE IF NOT EXISTS host_location (id INTEGER PRIMARY KEY CHECK(id=1), city TEXT NOT NULL, reported_at TEXT NOT NULL)")
         self.last_answer = None
         self.db.execute("""CREATE TABLE IF NOT EXISTS answer_feedback(
@@ -194,14 +195,18 @@ class Awareness:
                                "animations":["idle","thinking","speaking"],
                                "speech_animation":"mouth cues synchronized to supported playback",
                                "outfit_count":len(outfits),
-                               "limitations":"Graphical representation; no physical body or ability to see the screen."}
+                               "limitations":"Digital avatar; renderer metadata, not screen vision."}
 
     def observe_render_state(self, state):
         # Immutable metadata captured on the UI thread; never inspect Tk from a worker.
         from mia_character import APPROVED_ARM_CLIPS, APPROVED_EXERCISES, CLIPS, OUTFITS, QUARANTINED_ACTIVITIES, REGISTERED_CLIPS
+        from mia_avatar_context import completed_activity
         if not isinstance(state,dict):
             self.render_state=None
+            self.last_completed_activity=None
             return
+        if "last_completed_activity" in state:
+            self.last_completed_activity=completed_activity(state["last_completed_activity"])
         outfit,clip,index=state.get("outfit"),state.get("clip"),state.get("frame")
         artwork = state.get("artwork")
         lengths = REGISTERED_CLIPS if outfit == "gym" and artwork == "gym-gba" else CLIPS
@@ -274,6 +279,7 @@ class Awareness:
             "character_identity":dict(CHARACTER_IDENTITY),
                 "project_origin":dict(PROJECT_ORIGIN),
             "animation_snapshot":dict(self.render_state) if self.render_state else None,
+                "last_completed_activity":dict(self.last_completed_activity) if self.last_completed_activity else None,
             "host_device":self.live_device(),
             "last_reported_location":self.location(),
             "session_seconds": int(monotonic() - self.started),
@@ -285,13 +291,16 @@ class Awareness:
         }
 
     def context(self):
+        from mia_avatar_context import calendar_context
         return {"local_time":datetime.now().astimezone().isoformat(timespec="seconds"),
                 "clock_source":"Operating system local clock",
+                "calendar":calendar_context(datetime.now().astimezone().date()),
                 "model_status":self.model_status, "input_mode":self.input_mode,
                 "voice_setup_checked":self.voice_ready, "visual_interface":dict(self.visual_interface),
                 "character_identity":dict(CHARACTER_IDENTITY),
                 "project_origin":dict(PROJECT_ORIGIN),
                 "animation_snapshot":dict(self.render_state) if self.render_state else None,
+                "last_completed_activity":dict(self.last_completed_activity) if self.last_completed_activity else None,
                 "host_device":self.live_device(), "last_reported_location":self.location(), "drives":list(DRIVES),
                 "boundaries":list(BOUNDARIES),
                 "source_rules":["Saved memories are operator-provided testimony. They can describe the operator, MIA, or another subject; resolve pronouns from the original speaker's perspective.",

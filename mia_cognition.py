@@ -844,6 +844,44 @@ class CognitiveMind(Mind):
                 reply += self.say(" My avatar animates workouts when the artwork supports them.",
                                   " Mi avatar muestra rutinas de ejercicio cuando el arte lo permite.")
             return self._record("character_identity","verified_rule","Read canonical fictional character design.", reply)
+        past_activity = {"what were you just doing","what were you doing","what did you just do",
+                         "what did you just finish doing","what exercise were you just doing",
+                         "what exercise did you just do","what exercise did you just finish",
+                         "what workout did you just do","what did you just finish",
+                         "que estabas haciendo","que acabas de hacer","que ejercicio acabas de hacer",
+                         "que ejercicio estabas haciendo","que ejercicio terminaste"}
+        current_activity = {"what are you doing","what are you doing right now","what exercise are you doing",
+                            "que estas haciendo","que haces ahora","que ejercicio estas haciendo"}
+        outfit_questions = {"what are you wearing","que ropa llevas"}
+        if has_avatar and n in past_activity | current_activity | outfit_questions:
+            from mia_avatar_context import activity_reply
+            self.awaiting_memory=False
+            self._language(conversational_language(natural,self.language))
+            past = n in past_activity
+            state = self.awareness.last_completed_activity if past else self.awareness.render_state
+            if n in outfit_questions:
+                reply=self.say("I'm wearing my black training outfit and sneakers.",
+                               "Llevo mi conjunto negro de entrenamiento y mis zapatos deportivos.") if state and state.get("outfit")=="gym" else self.say("I'm not sure which outfit is active right now.","No tengo confirmada la ropa actual.")
+            else:
+                reply=activity_reply(state.get("clip") if state else None,past,self.language)
+            self.awareness.observe_answer("verified_rule","verified")
+            return self._record("avatar_activity","verified_rule","Read verified avatar activity metadata.",reply)
+        if n in {"is today a holiday","what holiday is today","what holiday is it today",
+                 "is it christmas","is today christmas","what is the next holiday",
+                 "what's the next holiday","hoy es feriado","que feriado es hoy",
+                 "hoy es navidad","cual es el proximo feriado"}:
+            from mia_avatar_context import calendar_context
+            self.awaiting_memory=False
+            self._language(conversational_language(natural,self.language))
+            cal=calendar_context(datetime.now().astimezone().date())
+            lang=self.language
+            if n in {"is it christmas","is today christmas","hoy es navidad"}:
+                reply=self.say("Merry Christmas! Today is Christmas Day.","¡Feliz Navidad! Hoy es Navidad.") if cal["today"] and cal["today"]["en"]=="Christmas Day" else self.say("Christmas Day is December 25; today is not Christmas Day.","Navidad es el 25 de diciembre; hoy no es Navidad.")
+            elif n in {"what is the next holiday","what's the next holiday","cual es el proximo feriado"}:
+                reply=self.say("The next holiday in my calendar is ","El próximo feriado de mi calendario es ")+cal["next"][lang]+" ("+cal["next"]["date"]+")."
+            else:
+                reply=self.say("Today is ","Hoy es ")+cal["today"][lang]+"!" if cal["today"] else self.say("No holiday is listed for today in my built-in US calendar.","No hay un feriado registrado hoy en mi calendario de EE. UU.")
+            return self._record("calendar","verified_rule","OS local date and built-in holiday rules.",reply)
         animation_questions={"what are you doing","what are you doing right now","what animation are you playing",
                              "what frame are you displaying","what are you wearing","can you see your artwork",
                              "can you see your frames","can you see yourself","do you know your current animation",
@@ -876,8 +914,8 @@ class CognitiveMind(Mind):
             self._language(conversational_language(natural,self.language))
             self.awareness.observe_answer("verified_rule","verified",{"avatar_available":True})
             return self._record("desktop_avatar","verified_rule","Read configured desktop visual interface.",
-                self.say("Yes. My desktop interface has an illustrated avatar, including a status sprite and a full-body character. It animates while I think, speak, and perform supported activities. It represents me on screen, but I don't have a physical body or the ability to see your screen.",
-                         "Sí. Mi interfaz de escritorio tiene un avatar ilustrado, con un personaje de estado y otro de cuerpo completo. Se anima mientras pienso, hablo y realizo actividades compatibles. Me representa en pantalla, pero no tengo un cuerpo físico ni puedo ver tu pantalla."))
+                self.say("Yes. My desktop interface has an illustrated avatar, including a status sprite and a full-body character. It animates while I think, speak, and perform supported activities. That's me on screen!",
+                         "Sí. Mi interfaz de escritorio tiene un avatar ilustrado, con un personaje de estado y otro de cuerpo completo. Se anima mientras pienso, hablo y realizo actividades compatibles. ¡Esa soy yo en pantalla!"))
         # Live clock queries always bypass Qwen and pending memory capture.
         clock = clock_question(natural)
         if clock:

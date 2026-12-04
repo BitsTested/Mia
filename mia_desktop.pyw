@@ -745,6 +745,7 @@ class App:
         self.active_id=info["active"] if selected else None
         self.profile.set(self.active_name or "Choose profile")
         prefs=info["preferences"]
+        self.avatar.last_completed_activity = None
         self.avatar.load_outfit(info["outfit"] if selected else "gym")
         self.language.set(prefs["language"])
         self.spoken.set(prefs["spoken"])
@@ -960,7 +961,9 @@ class App:
             return None
         outfit,clip,index=self.avatar.state()
         source,_=self.avatar.art.source_for_frame(outfit,clip,index)
-        return {"outfit":outfit,"clip":clip,"frame":index,"artwork":source}
+        return {"outfit":outfit,"clip":clip,"frame":index,"artwork":source,
+                "last_completed_activity": (dict(self.avatar.last_completed_activity)
+                                            if self.avatar.last_completed_activity else None)}
 
     def send(self):
         if self.busy or self.closing or not self.profile_selected:

@@ -537,6 +537,8 @@ def main():
                     answer_gate.set()
                 wait(root,lambda:not app.busy)
                 assert app.avatar.cycle.current()==("down",0)
+                assert app.avatar.last_completed_activity["clip"] == activity
+                assert app.avatar.last_completed_activity["cycles"] >= 1
             root.geometry(compact_geometry)
             check_layout(root, app)
             # Every rejected exercise must stay out of the live renderer.

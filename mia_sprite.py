@@ -186,6 +186,8 @@ class WalkingSprite:
         self.changed = lambda: None
         self.wardrobe_failed = lambda: None
         self.image = None
+        self.activity_ticks = 0
+        self.last_completed_activity = None
         if self.available:
             try:
                 self.render()
@@ -225,6 +227,7 @@ class WalkingSprite:
             return
         self.cycle.activities = self.art.activities(self.wardrobe.outfit)
         self.cycle.start()
+        self.activity_ticks = 0
         self.render()
         self.schedule_frame()
 
@@ -235,11 +238,21 @@ class WalkingSprite:
     def tick(self):
         self.cycle.advance()
         self.render()
+        self.activity_ticks += 1
         self.schedule_frame()
 
     def stop(self):
         if self.cycle.active:
             self.clear_timer()
+            outfit, clip, index = self.state()
+            source, _ = self.art.source_for_frame(outfit, clip, index)
+            from mia_avatar_context import completed_activity
+            completed = completed_activity({
+                "clip": clip, "outfit": outfit, "artwork": source,
+                "cycles": self.activity_ticks // self.cycle.lengths[clip],
+            })
+            if completed is not None and self.available:
+                self.last_completed_activity = completed
             self.cycle.stop()
             self.render()
 

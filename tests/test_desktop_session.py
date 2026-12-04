@@ -348,6 +348,29 @@ class DesktopSessionTests(unittest.TestCase):
         self.assertEqual(self.session.mind.awareness.context()["character_identity"]["age"],35)
         self.assertIsNone(self.session.mind.awareness.context()["animation_snapshot"])
 
+    def test_completed_avatar_activity_and_holiday(self):
+        from mia_avatar_context import calendar_context, completed_activity
+        from datetime import date
+        a=self.session.mind.awareness
+        for clip,source,word in (("lateral_raises","gym-arm-approved","shoulder"),
+                                 ("squats","gym-exercises","glutes and quads"),
+                                 ("cycling","gym-exercises","bike"),
+                                 ("left","gym-gba","walk")):
+            event={"clip":clip,"artwork":source,"outfit":"gym","cycles":1}
+            a.observe_render_state({"outfit":"gym","clip":"idle","frame":0,
+                                    "artwork":"gym-gba","last_completed_activity":event})
+            with patch.object(self.model,"answer",side_effect=AssertionError("Activity needs no inference")):
+                text=self.session.respond("What did you just finish doing?",self.progress.append)["text"]
+                self.assertIn(word,text)
+            self.assertEqual(a.context()["last_completed_activity"]["clip"],clip)
+            self.assertIsNone(completed_activity(dict(event,cycles=0)))
+        self.assertIsNone(completed_activity({"clip":"jogging","artwork":"gym-gba","outfit":"gym","cycles":1}))
+        self.assertEqual(calendar_context(date(2026,12,25))["today"]["en"],"Christmas Day")
+        self.assertEqual(calendar_context(date(2026,11,26))["today"]["en"],"Thanksgiving")
+        self.assertIsNone(calendar_context(date(2026,12,4))["today"])
+        self.session.create_profile("Activity isolation")
+        self.assertIsNone(self.session.mind.awareness.context()["last_completed_activity"])
+
     def test_local_device_and_reported_city_grounded_without_inference(self):
         from mia_awareness import describe_host
         host=describe_host("Windows","ASUSTeK COMPUTER INC.","ROG Xbox Ally RC73YA_RC73YA","fixture","AMD64",8)
@@ -408,7 +431,7 @@ class DesktopSessionTests(unittest.TestCase):
             reply=self.session.confirm(review["suggestion"],self.progress.append)
             self.assertIn("illustrated avatar",reply["text"])
             self.assertIn("full-body",reply["text"])
-            self.assertIn("physical body",reply["text"])
+            self.assertNotIn("physical body",reply["text"])
             self.assertIn("avatar",self.session.respond("Do you have an avatar?",self.progress.append)["text"])
             self.assertIn("avatar",self.session.respond("¿Tienes un avatar?",self.progress.append)["text"])
         self.assertEqual(self.session.mind.state()["memory_count"],0)
