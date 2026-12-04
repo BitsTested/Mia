@@ -218,6 +218,8 @@ class Worker:
                                 model.on_text=stream_update
                             try:
                                 result=getattr(session,job)(*args,progress)
+                                if args[0].strip() != "/timings":
+                                    self.events.put(("reply_duration",session.voice_timings["reply_generation_ms"]))
                             except Exception:
                                 if early is not None and early.thread is not None:
                                     self.speech_stop.set()
@@ -400,6 +402,11 @@ class App:
         self.status_label=ttk.Label(activity,textvariable=self.status,foreground=MUTED,wraplength=800)
         self.update_button=ttk.Button(activity,text="Check updates",command=self.update_action)
         self.update_button.pack(side="right",padx=(8,0))
+        self.elapsed_label=tk.StringVar()
+        self.elapsed_times={}
+        self.elapsed_phase=None
+        ttk.Label(activity,textvariable=self.elapsed_label,width=22,foreground=MUTED,
+                  font=("Segoe UI",9)).pack(side="right",padx=(8,0))
         self.status_label.pack(side="left",fill="x",expand=True)
         self.avatar=WalkingSprite(root,self.avatar_label)
         if not self.avatar.available:
@@ -1116,6 +1123,16 @@ class App:
             self.rollback_requested=True
             self.close()
 
+    def show_elapsed(self):
+        readings=dict(self.elapsed_times)
+        if self.elapsed_phase is not None:
+            label, started=self.elapsed_phase
+            readings[label]=perf_counter()-started
+        display="\n".join(f"{label}  {readings[label]:.1f} s"
+                           for label in ("Transcription","Reply") if label in readings)
+        if self.elapsed_label.get()!=display:
+            self.elapsed_label.set(display)
+
     def poll(self):
         self.poll_after = None
         try:
@@ -1178,6 +1195,11 @@ class App:
                     self.set_busy(False)
                 elif kind=="status":
                     self.status.set(value)
+                    if self.current_job=="listen" and value=="Transcribing locally...":
+                        self.elapsed_phase=("Transcription",perf_counter())
+                    elif (self.current_job in ("respond","confirm") and not self.requested_timings
+                          and value=="MIA is thinking..."):
+                        self.elapsed_phase=("Reply",perf_counter())
                     if self.current_job=="listen" and self.busy:
                         if value.startswith("Listening") and not self.worker.record_stop.is_set():
                             self.recording=True
@@ -1227,7 +1249,12 @@ class App:
                             self.append("MIA",value["text"])
                         if value.get("replayable"):
                             self.replay_reply={key:value[key] for key in ("text","language")}
+                elif kind=="reply_duration":
+                    self.elapsed_times["Reply"]=value/1000
+                    self.elapsed_phase=None
                 elif kind=="review":
+                    self.elapsed_times["Transcription"]=value["transcription_ready_ms"]/1000
+                    self.elapsed_phase=None
                     self.pending=True
                     self.set_busy(False)
                     self.entry.delete(0,"end")
@@ -1247,6 +1274,7 @@ class App:
                     self.status.set("Review or edit, then Send. Discard to cancel.")
                     self.entry.focus_set()
                 elif kind=="idle":
+                    self.elapsed_phase=None
                     self.portrait.stop()
                     self.avatar.stop()
                     target,self.pending_wardrobe=self.pending_wardrobe,None
@@ -1275,6 +1303,7 @@ class App:
                         messagebox.showwarning("Voice preview",value,parent=self.root)
                 elif kind in ("notice","error","fatal"):
                     if kind!="notice":
+                        self.elapsed_phase=None
                         self.drop_stream_reply()
                     self.portrait.stop()
                     self.avatar.stop()
@@ -1320,6 +1349,7 @@ class App:
                         messagebox.showerror("MIA",value)
         except queue.Empty:
             pass
+        self.show_elapsed()
         self.poll_after = self.root.after(20,self.poll)
 
     def finish_wardrobe(self, outfit):

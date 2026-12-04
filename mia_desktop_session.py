@@ -211,7 +211,8 @@ class DesktopSession:
         return {"original":first_pass or transcript.text,"recognition_retry":first_pass != transcript.text,
                 "suggestion":suggestion,"uncertain":list(transcript.uncertain),
                 "language":transcript.language,"language_probability":transcript.language_probability,
-                "model_suggested":repaired,"interface_suggested":interface_corrected}
+                "model_suggested":repaired,"interface_suggested":interface_corrected,
+                "transcription_ready_ms":(perf_counter()-transcribe_started)*1000}
 
     def discard(self):
         self.pending = None

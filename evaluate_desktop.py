@@ -644,6 +644,7 @@ def main():
             assert not app.keyboard_visible
             assert app.portrait.divisor==original_scale
             check_layout(root,app)
+            assert "Transcription" in app.elapsed_label.get() and app.elapsed_phase is None
             capture(root,"04-voice-review")
             assert app.spoken.get(), "Owner auto speak should default on"
             app.send()
@@ -653,6 +654,8 @@ def main():
             speech_started.clear()
             speech_release.clear()
             assert "¡Hola! Soy Mia" in app.chat.get("1.0","end")
+            assert {"Transcription", "Reply"} == set(app.elapsed_times)
+            assert "Reply" in app.elapsed_label.get() and app.elapsed_phase is None
             app.spoken.set(True)
             app.save_settings()
             wait(root,lambda:not app.busy)
