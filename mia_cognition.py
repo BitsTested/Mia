@@ -228,7 +228,7 @@ class CognitiveMind(Mind):
         if fact and fact.subject.startswith("person:"):
             self.referent = fact.subject, self.turn_number
         return self.say(f"I'll remember that. Saved to my long-term memory (#{match[1]}).",
-                        f"Lo recordaré. Guardado en mi memoria a largo plazo (#{match[1]}).")
+                        f"Guardado en mi memoria a largo plazo (#{match[1]}).")
 
     def _meta(self, key, default):
         row = self.db.execute("SELECT value FROM cognition_meta WHERE key=?", (key,)).fetchone()
@@ -544,6 +544,33 @@ class CognitiveMind(Mind):
         natural = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message, count=1, flags=re.I)
         natural = natural.lstrip("¿¡")
         n = normalize(natural).strip("¿?¡!., ")
+        # Explicit bilingual long-term memory commands: a bounded fast path.
+        # Match the complete command, not incidental mentions or negated requests.
+        hard_phrase = (r"(?:place|put|save|commit) (?:this|that|it) (?:to|in|into) "
+                       r"(?:my |your )?(?:hard|long[- ]term|permanent) memory|"
+                       r"(?:long[- ]term|hard[- ]?) memorize (?:this|that)|"
+                       r"(?:memorize|remember) (?:this|that) (?:long[- ]term|permanently)|"
+                       r"recuerda esto|recordar esto|memoriza esto|memorizar esto|"
+                       r"guarda (?:esto|eso) en (?:tu )?memoria (?:a largo plazo|permanente)")
+        hard_prefix = r"(?:(?:hey[,!]? |oye[,!]? )?(?:can you |could you |would you |please |puedes |podrias |podrías |por favor )?)"
+        hard = re.fullmatch(hard_prefix + r"(?:" + hard_phrase + r")(?:\\s*[:,]\\s*([^?]+))?[?!.]*", natural, re.I)
+        hard_tail = re.fullmatch(r"([^?]+?)[,.;]\\s*" + hard_prefix + r"(?:" + hard_phrase + r")[?!.]*", natural, re.I)
+        if hard or hard_tail:
+            phrase = natural if hard else natural[len(hard_tail[1]):]
+            self._language(conversational_language(phrase,self.language))
+            value = (hard[1] or "").strip() if hard else hard_tail[1].strip()
+            if not hard and (value.startswith(("/", '"', '“')) or re.search(r"\\b(?:do not|don't|never|if i say|if you say|no guardes|nunca)\\s*$",value,re.I)):
+                value = ""
+                return self.say("Nothing saved.","No guardé nada.")
+            if value:
+                self.awaiting_memory=False
+                return self._save_explicit_memory(value)
+            prior=self.session_turns[-1] if self.session_turns else None
+            if prior and prior.get("status")=="operator_statement":
+                self.awaiting_memory=False
+                return self._save_explicit_memory(prior["user"])
+            self.awaiting_memory=True
+            return self.say("What would you like me to save to long-term memory?","¿Qué quieres guardar en mi memoria?")
         identity_reply=self._identity_recall(natural)
         if identity_reply is not None:
             return identity_reply
