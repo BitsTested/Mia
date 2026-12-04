@@ -480,58 +480,22 @@ def main():
             app.spoken.set(False)
             app.save_settings()
             wait(root,lambda:not app.busy)
-            app.command("Wear Charcoal suit")
-            wait(root,lambda:app.avatar.wardrobe.active)
-            assert app.busy and str(app.entry.cget("state"))=="disabled"
+            # The old transitions are retained in the source for offline review,
+            # but live playback must reject every wardrobe and shower request.
+            assert app.avatar.wardrobe.available==("gym",)
             assert app.avatar.wardrobe.outfit=="gym"
-            check_full_body(app)
-            capture(root,"09-changing-outfit")
-            wait(root,lambda:not app.busy)
-            assert app.avatar.wardrobe.outfit=="business"
-            capture(root,"10-business-attire")
-            app.command("Ponte blusa y falda")
-            wait(root,lambda:app.avatar.wardrobe.active)
-            app.cancel_outfit()
-            assert not app.busy and app.avatar.wardrobe.outfit=="business"
-            assert not app.avatar.wardrobe.active
-            app.avatar.wardrobe.choose=lambda options:options[0]
-            render_frame = app.avatar.art.frame
-            def fail_private_frame(outfit, clip, index, divisor, bathroom=False):
-                if clip == "private" and divisor <= 2:
-                    raise tk.TclError("synthetic full-body decode failure")
-                return render_frame(outfit,clip,index,divisor,bathroom)
-            with patch.object(app.avatar.art,"frame",side_effect=fail_private_frame):
-                app.command("take a shower")
-                wait(root,lambda:"previous outfit is still saved" in app.status.get(),seconds=30)
-                assert not app.busy and not app.avatar.wardrobe.active
-                assert app.avatar.wardrobe.outfit=="business"
-                assert str(app.entry.cget("state"))=="normal"
-            stages = []
-            original_stage = app.avatar.begin_stage
-            def trace_stage(stage,progress,done):
-                stages.append(stage.clip if stage else "complete")
-                print("Wardrobe stage:",stages[-1],flush=True)
-                return original_stage(stage,progress,done)
-            app.avatar.begin_stage=trace_stage
-            app.command("take a shower")
-            try:
-                wait(root,lambda:app.avatar.dressing_frame=="remove_outer",seconds=30)
-                assert app.avatar.in_bathroom()
-                assert not app.portrait.image.transparency_get(4,8), "Bathroom disappeared during a covered change"
-                capture(root,"14-bathroom-covered-change")
-                wait(root,lambda:app.avatar.dressing_frame=="private",seconds=30)
-            except AssertionError:
-                print("Shower diagnostics:",stages,app.status.get(),app.busy,app.avatar.state(),flush=True)
-                raise
-            assert app.busy and str(app.update_button.cget("state"))=="disabled"
-            check_full_body(app)
-            capture(root,"11-private-shower")
-            wait(root,lambda:app.avatar.dressing_frame=="dry",seconds=30)
-            capture(root,"12-towel-drying")
-            wait(root,lambda:not app.busy,seconds=30)
-            assert stages==["enter","remove_outer","remove_lower","shower_controls","private","dry","put_on_lower","shirt","adjust","exit","complete"], stages
-            app.avatar.begin_stage=original_stage
-            assert app.avatar.wardrobe.outfit=="casual"
+            assert not app.avatar.change_outfit("shower",lambda _:None,lambda _:None)
+            assert not app.avatar.change_outfit("outfit:business",lambda _:None,lambda _:None)
+            stages=[]
+            with patch.object(app.avatar,"begin_stage",side_effect=AssertionError("Rejected animation started")):
+                for request in ("Wear Charcoal suit","Ponte blusa y falda","take a shower","shuffle your wardrobe","change into gym attire"):
+                    app.command(request)
+                    wait(root,lambda:not app.busy)
+                    assert app.avatar.wardrobe.outfit=="gym"
+                    assert not app.avatar.wardrobe.active
+                    assert app.avatar.stage is None
+                    assert str(app.entry.cget("state"))=="normal"
+            capture(root,"09-approved-gym-only")
             app.spoken.set(True)
             app.save_settings()
             wait(root,lambda:not app.busy)
@@ -552,7 +516,7 @@ def main():
             app.choose_profile()
             wait(root,lambda:not app.busy and app.active_name=="Owner")
             assert app.spoken.get()
-            assert app.avatar.wardrobe.outfit=="casual"
+            assert app.avatar.wardrobe.outfit=="gym"
             app.toggle_settings()
             check_layout(root,app)
             capture(root,"07-settings")
