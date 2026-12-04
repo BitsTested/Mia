@@ -14,7 +14,7 @@ from unittest.mock import patch
 from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
-from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, automatic_activities
+from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, ACTIVITIES, automatic_activities
 from mia_voice import Transcript
 
 ROOT=Path(__file__).resolve().parent
@@ -311,13 +311,15 @@ def main():
                 capture(root,"activity-"+activity)
                 wait(root,lambda:not app.busy)
                 assert app.avatar.cycle.current()==("down",0)
-            # Reject the unfinished triceps clip even if a chooser returns it.
-            # All raw legacy clips still undergo check_character_art above.
-            app.avatar.cycle.choose = lambda _: "triceps"
-            app.entry.insert(0,"/chat Check quarantined animation")
-            app.send()
-            assert app.avatar.cycle.current()[0] != "triceps"
-            wait(root,lambda:not app.busy)
+            # Every rejected exercise must stay out of the live renderer.
+            # All raw legacy cells still undergo check_character_art above.
+            for rejected in ACTIVITIES:
+                app.avatar.cycle.choose = lambda _, selected=rejected: selected
+                app.entry.insert(0,"/chat Check quarantined animation")
+                app.send()
+                assert app.avatar.cycle.current()[0] in automatic_activities("gym",app.avatar.art.gba_available)
+                assert app.avatar.cycle.current()[0] not in ACTIVITIES
+                wait(root,lambda:not app.busy)
             app.avatar.cycle.choose = original_choice
             app.listen()
             wait(root,lambda:app.recording and app.mic_button.cget("text")=="Done")
