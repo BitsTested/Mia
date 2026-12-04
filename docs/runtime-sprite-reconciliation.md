@@ -9,15 +9,16 @@ This is a `0.8.0-dev` review from `mia/visual-reconciliation` at `e1c16dcc898bb9
 | [Four walking loops](visual-evidence/runtime-sprites/walk-loops.gif) | Original and repaired Tk frames in all four directions at 140 ms per beat |
 | [Jogging loop](visual-evidence/runtime-sprites/jog-loop.gif) | Original and repaired Tk frames at 100 ms per beat for review |
 | [Motion contact sheet](visual-evidence/runtime-sprites/motion-contact-sheet.png) | All 32 runtime motion cells at 112 × 176 |
+| [Side-step comparison](visual-evidence/runtime-sprites/walk-profile-comparison.png) | The reported right-facing frame before and after repair, rendered at 3× |
 | [Alpha cleanup comparison](visual-evidence/runtime-sprites/atlas-bleed.png) | Enlarged crops from the illustrated source and cleanup |
 | [1280 × 720 desktop walk](visual-evidence/runtime-sprites/desktop-walk-1280x720.png) | The small avatar and full-body view during a synthetic thinking turn |
 | [1280 × 720 desktop speech](visual-evidence/runtime-sprites/desktop-speaking-1280x720.png) | A speaking pose during a synthetic viseme event |
 
-The four walks now have six distinct beats each, including the opposite support and passing phases. The eight-beat jog alternates support feet and raises both feet during flight. Profile passing poses reuse the illustrated legs and shoes. The source upper-body gestures carry through the motion review. The new atlas is a development repair from the illustrated art.
+The four walks have six distinct beats each, including the opposite support and passing phases. The eight-beat jog alternates support feet and raises both feet during flight. Review caught the advancing shoe overlapping the supporting leg in the last profile frame. Both profile poses now keep the illustrated thigh join and separate the advancing shoe from the standing leg. The source upper-body gestures carry through the motion review.
 
 Both desktop views use the hash-verified runtime atlas for the default gym outfit. The optional atlas falls back to the cleaned source if its file is missing or its hash differs. The seven exercise clips remain quarantined for automatic use. The review GIF exercises the same Tk frame renderer directly.
 
-The source atlas has SHA-256 `586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c`. The runtime atlas has SHA-256 `477cfd79ebb72d0d9656826b2e2f8cc677da5508244c112098425f0f806d9bba`. The rebuild applies the ten confirmed neighbor-fragment removals, totaling 346 pixels across cells 33, 37, 39, 43, 53–56, 62 and 63, before constructing the motion loops. The 52 cells outside walking and jogging match the cleaned illustrated source pixel for pixel. [Sprite repair commit](https://github.com/BitsTested/Mia/commit/a61c3fe09178917004ec1ee43fc945c6d14a6d29)
+The source atlas has SHA-256 `586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c`. The revised runtime atlas has SHA-256 `2b2a315224191ee0c37edba699abed95f6a1232b7a6003347466bdadf8aa8342`. The rebuild applies the ten confirmed neighbor-fragment removals, totaling 346 pixels across cells 33, 37, 39, 43, 53–56, 62 and 63, before constructing the motion loops. The 52 cells outside walking and jogging match the cleaned illustrated source pixel for pixel. The follow-up changes cells 37 and 43 from the earlier runtime candidate. [Original sprite repair](https://github.com/BitsTested/Mia/commit/a61c3fe09178917004ec1ee43fc945c6d14a6d29)
 
 ### Reference checked
 
@@ -68,7 +69,7 @@ After visual approval, place the reviewed archives in `assets/sprites/replacemen
 
 ## Regression record
 
-- Linux Python 3.12.14 passed 166 unit checks, 20 art tooling checks and 11 JavaScript core checks. The artwork suite verified the rebuild pixel for pixel, silhouette isolation, alternating jog support, hash activation, and incomplete-pack rejection.
+- Linux Python 3.12.14 passed 166 unit checks, 21 art tooling checks and 11 JavaScript core checks. The artwork suite verified the rebuild pixel for pixel, silhouette isolation, shoe separation in both profile reach poses, alternating jog support, hash activation, and incomplete-pack rejection.
 - The structural audit checked 2,514 nonempty source cells across 16 atlases and separately checked the 84-cell runtime derivation. All derived cells have internal bounds and one eight-connected silhouette. The inventory records the 15 inherited exit-frame edge contacts.
 - The Linux native Tk run verified all four walk timelines, both renderer scales, all visemes, private-stage opacity, wardrobe transitions, conversation locking, profile switches, rollback relaunch, and the 125% and 150% layouts. Pair validation used synthetic sprite strips. Desktop speech and model I/O used fixtures.
 - The installed-updater check is blocked by the pre-existing 40 MiB source-download cap. The unmodified branch base already produces a 59,236,918-byte ZIP. The Windows Python 3.12 native desktop step passed on the sprite commit before the updater check stopped the job. Owner Ally acceptance and approval of the replacement model are pending. [Windows and Linux Actions](https://github.com/BitsTested/Mia/actions/runs/47232202263) · [Initial failure log](https://github.com/BitsTested/Mia/actions/runs/47231320336)
