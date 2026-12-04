@@ -311,7 +311,8 @@ class DesktopSession:
         return {"text":reply,"speak":False,"language":language,"wardrobe":None,"replayable":False}
 
     def say(self, reply, on_ready=None):
-        if not reply["speak"]:
+        stop=getattr(self,"speech_stop",None)
+        if not reply["speak"] or (stop is not None and stop.is_set()):
             return True
         self.voice_notice=None
         voice=self.preferences()["voice"]
@@ -325,7 +326,9 @@ class DesktopSession:
                 engine="Claude"  # Reuse the actual fallback waveform on replay.
             if reply.get("audition") and engine != voice:
                 notices.append(f"{voice} uses {engine} for {language.upper()} speech.")
-            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache,renderer=self.voice_renderer)
+            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache,renderer=self.voice_renderer,**({"stop":stop} if stop is not None else {}))
+            if stop is not None and stop.is_set():
+                return True
             if played is None and not notices:
                 notices.append(f"{engine} voice unavailable.")
             if played is None and reply.get("audition"):
@@ -333,11 +336,15 @@ class DesktopSession:
                 return False
             if played is None and engine == "Dora" and language == "es" and ready("Claude"):
                 notices.append("Trying the installed Claude backup.")
-                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache,renderer=self.voice_renderer)
+                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache,renderer=self.voice_renderer,**({"stop":stop} if stop is not None else {}))
+            if stop is not None and stop.is_set():
+                return True
             self.voice_notice = " ".join(notices) or None
             if played is not None:
                 return played
             self.voice_notice=(self.voice_notice or f"{engine} voice unavailable.") + " Trying the installed Windows voice."
+        if stop is not None and stop.is_set():
+            return True
         self.voice_renderer.close()
         # Windows voice exposes no pre-rendered WAV in this path. Signal just
         # before the existing synchronous speaker/viseme bridge starts.
@@ -345,9 +352,9 @@ class DesktopSession:
             on_ready()
         started = perf_counter()
         try:
-            if sink is not None:
+            if sink is not None or stop is not None:
                 from mia_lipsync import speak_with_visemes
-                return speak_with_visemes(reply["text"],reply["language"],sink)
+                return speak_with_visemes(reply["text"],reply["language"],sink or (lambda _:None),**({"stop":stop} if stop is not None else {}))
             return speak_local(reply["text"],reply["language"])
         finally:
             self.voice_timings["windows_speech_ms"] = round((perf_counter() - started) * 1000, 3)
