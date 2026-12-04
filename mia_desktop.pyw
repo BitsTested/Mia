@@ -3,7 +3,10 @@ import queue
 import subprocess
 from pathlib import Path
 from mia_release import check_release, installed_version
-from mia_runtime import LocalRuntime, boost_process, restore_process
+from mia_runtime import (LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS,
+                         performance_snapshot, quick_performance_benchmark)
+from mia_mind import LocalModel
+import json
 from mia_update import update_lock, finish, rollback_available
 import re
 import sys
@@ -39,6 +42,7 @@ class Worker:
         try:
             session=factory()
             runtime_state="unchecked"
+            initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
             def recover():
                 nonlocal runtime_state
                 if self.runtime is None:
@@ -59,7 +63,7 @@ class Worker:
                 job,args=self.jobs.get()
                 if job=="close":
                     break
-                priority=boost_process() if job in ("listen","respond","confirm","replay","audition","read_selected_file") else None
+                priority=boost_process() if job in ("listen","respond","confirm","replay","audition","read_selected_file","performance_benchmark") else None
                 try:
                     progress=lambda text:self.events.put(("status",text))
                     if job in ("respond","confirm") and len(args)==2:
@@ -70,6 +74,39 @@ class Worker:
                         state=recover()
                         detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
                         self.events.put(("runtime_detail",detail))
+                        self.events.put(("idle",None))
+                    elif job in ("performance_report","performance_preset","performance_benchmark","performance_vulkan"):
+                        if self.runtime is None or initial_runner_options is None:
+                            self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
+                        elif job=="performance_report":
+                            report=performance_snapshot(session.model.model)
+                            report["requested_runner_options"]=dict(session.model.runner_options)
+                            report["runtime_owned"]=self.runtime.owned is not None and self.runtime.owned.poll() is None
+                            report["owned_launch_vulkan_setting"]=self.runtime.launched_vulkan if report["runtime_owned"] else None
+                            self.events.put(("runtime_detail",json.dumps(report,indent=2)))
+                        elif job=="performance_preset":
+                            name,=args
+                            options=initial_runner_options if name=="restore" else PERFORMANCE_PRESETS[name]
+                            session.model.runner_options=dict(options)
+                            self.events.put(("runtime_detail","Experimental session preset: "+name+". Applies to next neural request; not a measured speedup. "+json.dumps(options)))
+                        elif job=="performance_vulkan":
+                            detail=self.runtime.request_vulkan(args[0],progress)
+                            runtime_state=self.runtime.status
+                            self.events.put(("runtime",runtime_state))
+                            self.events.put(("runtime_detail",detail))
+                        elif runtime_state!="ready" and recover()!="ready":
+                            self.events.put(("runtime_detail","Local model unavailable; benchmark not started."))
+                        else:
+                            report=quick_performance_benchmark(progress,session.model.model)
+                            # Synthetic results contain no profile data. Keep the detailed
+                            # report in RAM and present the comparison without changing defaults.
+                            session.performance_report=report
+                            summary=[]
+                            for row in report["results"]:
+                                placements=[t["after"]["allocation"]["placement"] for t in row["trials"]]
+                                summary.append({"preset":row["preset"],"quality_pass":row["all_quality_pass"],
+                                                "median_seconds":row["subsequent_median_seconds"],"placement":placements})
+                            self.events.put(("runtime_detail",json.dumps(summary,indent=2)+"\n"+report["note"]))
                         self.events.put(("idle",None))
                     elif job=="listen":
                         self.events.put(("review",session.listen(progress,self.record_stop)))
@@ -345,6 +382,18 @@ class App:
         self.menu.add_command(label="Saved memories",command=lambda:self.command("/memory"))
         self.menu.add_command(label="Voice settings",command=self.toggle_settings)
         self.menu.add_command(label="Performance timings",command=lambda:self.command("/timings"))
+        perf_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
+        self.menu.add_cascade(label="Inference performance",menu=perf_menu)
+        perf_menu.add_command(label="GPU and RAM diagnostics",command=lambda:self.performance_action("performance_report"))
+        perf_menu.add_command(label="Run local comparison (experimental)",command=lambda:self.performance_action("performance_benchmark"))
+        perf_menu.add_separator()
+        for label,name in (("Automatic offload","automatic"),("CPU only · 4 threads","cpu-4"),
+                           ("CPU only · 8 threads","cpu-8"),("Hybrid request · 16 layers","hybrid-16"),
+                           ("Restore startup settings","restore")):
+            perf_menu.add_command(label=label,command=lambda name=name:self.performance_action("performance_preset",name))
+        perf_menu.add_separator()
+        perf_menu.add_command(label="Request Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",True))
+        perf_menu.add_command(label="Disable Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",False))
         self.menu.add_command(label="Retry local AI engine",command=self.retry_runtime)
         self.menu.add_command(label="Device information",command=lambda:self.command("/device"))
         self.menu.add_command(label="Set reported city",command=self.set_reported_city)
@@ -742,6 +791,18 @@ class App:
             self.reset_on_reply=(cmd=="/newchat")
             self.status.set("Reading local state...")
             self.submit("respond",cmd)
+
+    def performance_action(self,job,*args):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
+            return
+        if job=="performance_benchmark" and not messagebox.askyesno("Local performance comparison",
+                "Run 15 short synthetic model trials? This can take several minutes or longer, reload the model, and use CPU/GPU resources. No private memories are used and no defaults are changed.",parent=self.root):
+            return
+        if job=="performance_vulkan" and not messagebox.askyesno("Experimental Vulkan",
+                "Restart only a local Ollama process started by MIA? An externally started engine will not be stopped or changed. No model or memory will be deleted.",parent=self.root):
+            return
+        self.status.set("Checking local performance...")
+        self.submit(job,*args)
 
     def retry_runtime(self):
         if not self.busy and not self.pending and not self.closing and self.profile_selected:
