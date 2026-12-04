@@ -329,6 +329,26 @@ class DesktopSession:
             raise ValueError("No usable local model answer.")
         return {"text":reply,"speak":False,"language":language,"wardrobe":None,"replayable":False}
 
+    def streaming_voice(self, message):
+        """Snapshot this profile's neural voice for both parts of one reply."""
+        prefs=self.preferences()
+        if not prefs["spoken"] or prefs["voice"]=="Windows":
+            return None, None
+        task=inline_language_task(message)
+        voice=prefs["voice"]
+        regional=prefs["regional_voice"]
+
+        def language():
+            return task[0] if task else self.mind.language
+
+        def speak(text, spoken_language, on_ready):
+            engine=selected_engine(voice,spoken_language,regional=regional)
+            return speak_neural(text,engine,spoken_language,emit=self.viseme_sink,
+                                on_ready=on_ready,renderer=self.voice_renderer,
+                                stop=self.speech_stop,**({"regional":True} if regional else {}))
+
+        return speak, language
+
     def say(self, reply, on_ready=None):
         stop=getattr(self,"speech_stop",None)
         if not reply["speak"] or (stop is not None and stop.is_set()):

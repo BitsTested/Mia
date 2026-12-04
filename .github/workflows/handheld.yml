@@ -5,6 +5,10 @@ on:
     paths:
       - 'mia_context.py'
       - 'mia_mind.py'
+      - 'mia_runtime.py'
+      - 'mia_gpu.py'
+      - 'evaluate_gpu.py'
+      - 'tools/benchmark_ally.ps1'
       - 'mia_cognition.py'
       - 'mia_awareness.py'
       - 'evaluate_handheld.py'
@@ -40,7 +44,9 @@ jobs:
       - name: Browser cognitive core
         run: node tests/core.test.js
       - name: Benchmark interface
-        run: python evaluate_handheld.py --help
+        run: |
+          python evaluate_handheld.py --help
+          python evaluate_gpu.py --help
   limited-cpu:
     name: Four-core CPU proxy — ${{ matrix.label }}
     runs-on: ubuntu-latest
@@ -75,7 +81,7 @@ jobs:
       - name: Pull exact baseline model
         run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
       - name: Live quality and latency
-        run: python3 evaluate_handheld.py --profile ${{ matrix.profile }} --prompt ${{ matrix.prompt }} --output benchmark.json
+        run: python3 evaluate_handheld.py --profile ${{ matrix.profile }} --prompt ${{ matrix.prompt }} --layout legacy --gpu-layers 0 --stream-timings --output benchmark.json
       - name: Archive real benchmark report even on quality failures
         if: always()
         uses: actions/upload-artifact@v4

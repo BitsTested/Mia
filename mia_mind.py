@@ -1,5 +1,6 @@
 """Mia v0.5: headless, persistent cognitive runtime (Python 3.10+)."""
 import argparse
+from contextlib import contextmanager
 import errno
 from urllib.error import URLError
 import json
@@ -7,6 +8,7 @@ import re
 import sqlite3
 from time import perf_counter
 from pathlib import Path
+from threading import Lock
 from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
 
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
@@ -268,10 +270,41 @@ def inline_language_task(message):
     return language, target, source
 
 
+def read_chat_stream(stream, limit, on_text):
+    """Bound Ollama NDJSON and publish only answer text from committed frames."""
+    chunks = []
+    remaining = limit
+    visible = ""
+    while remaining:
+        line = stream.readline(remaining)
+        if not line:
+            break
+        remaining -= len(line)
+        if not remaining:
+            raise ValueError("Streamed model response too large")
+        event = json.loads(line)
+        if not isinstance(event, dict) or event.get("error"):
+            raise ValueError("Local inference stream returned an error")
+        message = event.get("message", {})
+        content = message.get("content", "") if isinstance(message, dict) else None
+        if not isinstance(content, str):
+            raise ValueError("Invalid streamed model reply")
+        if content:
+            chunks.append(content)
+            updated = (visible + content).lstrip()[:8000]
+            if updated != visible:
+                visible = updated
+                on_text(visible)
+        if event.get("done") is True:
+            return {**event, "message": {"content": "".join(chunks)}}
+    raise ValueError("Model stream ended without a completed response")
+
+
 class LocalModel:
     """Optional Ollama adapter; no tools, no redirects, no external endpoint."""
     def __init__(self, model, *, context_size=LOCAL_CONTEXT, cpu_threads=None, compact_prompt=True,
-                 gpu_layers=None, native_chat=None, lean_prompt=False):
+                 gpu_layers=None, native_chat=None, lean_prompt=False, num_batch=None,
+                 keep_alive=LOCAL_KEEP_ALIVE, stream=False, api_port=11434):
         if type(context_size) is not int or context_size not in (4096,8192):
             raise ValueError("Unsupported experimental context size")
         if cpu_threads is not None and (type(cpu_threads) is not int or not 1<=cpu_threads<=64):
@@ -286,18 +319,36 @@ class LocalModel:
         self.compact_prompt=compact_prompt
         self.lean_prompt=lean_prompt
         self.native_chat=not lean_prompt if native_chat is None else native_chat
+        if num_batch is not None and (type(num_batch) is not int or not 1<=num_batch<=context_size):
+            raise ValueError("Invalid prompt batch size")
+        if type(api_port) is not int or not 1<=api_port<=65535:
+            raise ValueError("Invalid loopback API port")
+        if keep_alive not in (0, "1m", LOCAL_KEEP_ALIVE, "20m", "30m") or isinstance(keep_alive, bool):
+            raise ValueError("Unsupported model retention")
+        self.keep_alive=keep_alive
+        self.stream=stream
+        self.on_text=None
+        self.engine_gate=Lock()
+        self.api_port=api_port
         self.model = model
         self.runner_options={"num_ctx":context_size}
         if cpu_threads is not None:
             self.runner_options["num_thread"]=cpu_threads
         if gpu_layers is not None:
             self.runner_options["num_gpu"]=gpu_layers
+        if num_batch is not None:
+            self.runner_options["num_batch"]=num_batch
         self.last_metrics = {}
         self.answer_calls=0
         self.recover_runtime=None
         self.ensure_runtime=None
 
-    def _read_chat(self, request, timeout, limit):
+    @contextmanager
+    def _open_chat(self, request, timeout):
+        with self.engine_gate, self._connect(request, timeout) as stream:
+            yield stream
+
+    def _connect(self, request, timeout):
         # Desktop startup may have failed while Windows was still logging in.
         # Recheck only before actual neural work, not fast local memory queries.
         if self.ensure_runtime is not None and self.ensure_runtime()!="ready":
@@ -314,8 +365,22 @@ class LocalModel:
             if not refused or self.recover_runtime is None or self.recover_runtime()!="ready":
                 raise
             response=opener.open(request,timeout=timeout)
-        with response as stream:
+        return response
+
+    def _read_chat(self, request, timeout, limit):
+        with self._open_chat(request, timeout) as stream:
             return stream.read(limit)
+
+    def preload(self, *, options=None):
+        """Load the already installed model without requesting a generation."""
+        data = json.dumps({"model": self.model, "prompt": "", "stream": False,
+                           "options": self.runner_options if options is None else options, "keep_alive": self.keep_alive}).encode()
+        request = Request(f"http://127.0.0.1:{self.api_port}/api/generate", data=data,
+                          headers={"Content-Type": "application/json"})
+        loaded = json.loads(self._read_chat(request, 180, 65536))
+        if not isinstance(loaded, dict) or loaded.get("done") is not True or loaded.get("error"):
+            raise ValueError("Model preload did not complete")
+        return loaded.get("load_duration")
 
     def answer(self, message, context):
         self.last_metrics = {}
@@ -351,20 +416,31 @@ class LocalModel:
                     user_data["language_hints"] = data["language_hints"]
                 user = json.dumps(user_data, ensure_ascii=False, separators=(",", ":"))
         payload = {
-            "model": self.model, "stream": False, "keep_alive": LOCAL_KEEP_ALIVE,
+            "model": self.model, "stream": self.stream, "keep_alive": self.keep_alive,
             "options": {**self.runner_options, "num_predict": reply_token_budget(message), "temperature": 0.2, "seed": 42},
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
         }
-        request = Request("http://127.0.0.1:11434/api/chat",
+        request = Request(f"http://127.0.0.1:{self.api_port}/api/chat",
                           data=json.dumps(payload).encode(),
                           headers={"Content-Type": "application/json"})
-        raw=self._read_chat(request,180,1024*1024+1)
-        if len(raw) > 1024 * 1024:
-            raise ValueError("Model response too large")
-        data = json.loads(raw)
+        first_text = None
+        if self.stream:
+            def accept_text(text):
+                nonlocal first_text
+                if first_text is None:
+                    first_text = round(perf_counter() - started, 3)
+                if self.on_text is not None:
+                    self.on_text(text)
+            with self._open_chat(request, 180) as response:
+                data = read_chat_stream(response, 1024*1024+1, accept_text)
+        else:
+            raw=self._read_chat(request,180,1024*1024+1)
+            if len(raw) > 1024 * 1024:
+                raise ValueError("Model response too large")
+            data = json.loads(raw)
         answer = data["message"]["content"]
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError("Empty or invalid model reply")
@@ -373,10 +449,12 @@ class LocalModel:
                              "done_reason":data.get("done_reason","unreported"),
                              "prompt_mode":"lean" if self.lean_prompt else "compact" if self.compact_prompt else "full",
                              "context_bytes":len(json.dumps(context,ensure_ascii=False,separators=(",",":")).encode("utf-8")),
-                             "system_prompt_bytes":len(self.system_prompt.encode("utf-8")),
+                             "system_prompt_bytes":len(system.encode("utf-8")),
                              "prompt_layout":"native" if self.native_chat else "legacy",
                              "language_task":task is not None,
                              "request_bytes":len(request.data)}
+        if first_text is not None:
+            self.last_metrics["http_first_text_seconds"] = first_text
         for key in ("eval_count", "eval_duration", "prompt_eval_count", "prompt_eval_duration", "load_duration", "total_duration"):
             if type(data.get(key)) is int and data[key] >= 0:
                 self.last_metrics[key] = data[key]
@@ -391,7 +469,7 @@ class LocalModel:
     def repair_transcript(self, text, language, uncertain, context):
         """Bounded local second opinion, never an executed command or saved memory."""
         payload = {
-            "model": self.model, "stream": False, "format": "json", "keep_alive": LOCAL_KEEP_ALIVE,
+            "model": self.model, "stream": False, "format": "json", "keep_alive": self.keep_alive,
             "options": {**self.runner_options, "num_predict": 300, "temperature": 0.0},
             "messages": [
                 {"role":"system","content":
@@ -408,7 +486,7 @@ class LocalModel:
                     "language_hints":language_hints(text)
                 },ensure_ascii=False)}
             ]}
-        request = Request("http://127.0.0.1:11434/api/chat",
+        request = Request(f"http://127.0.0.1:{self.api_port}/api/chat",
                           data=json.dumps(payload).encode(),
                           headers={"Content-Type":"application/json"})
         raw=self._read_chat(request,35,65537)

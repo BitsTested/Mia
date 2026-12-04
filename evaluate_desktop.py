@@ -319,6 +319,24 @@ def check_animation_quarantine(app):
             assert fallback.source_for_frame("gym", clip, index) == ("gym-gba", GBA_INDEX[clip, 0])
 
 
+
+def check_progressive_reply(root, app):
+    initial=app.chat.get("1.0","end")
+    app.worker.events.put(("reply_partial",("Temporarily displayed",time.perf_counter())))
+    wait(root,lambda:"Temporarily displayed" in app.chat.get("1.0","end"))
+    assert app.last_visible_text_seconds is not None
+    app.worker.events.put(("reply_partial",("Completed text",time.perf_counter())))
+    app.worker.events.put(("reply",{"text":"Completed text.","language":"en"}))
+    wait(root,lambda:"Completed text." in app.chat.get("1.0","end"))
+    content=app.chat.get("1.0","end")
+    assert content.count("Completed text.")==1 and "Temporarily displayed" not in content
+    app.replace_stream_reply("unfinished response")
+    app.drop_stream_reply()
+    assert app.chat.get("1.0","end")==content
+    app.clear_chat()
+    assert initial=="\n"
+    print("Progressive text updated one native chat reply and discarded abandoned text.",flush=True)
+
 def main():
     check_managed_runtime_import()
     with tempfile.TemporaryDirectory() as folder:
@@ -392,6 +410,7 @@ def main():
             assert app.replay_button.cget("text")=="Speak aloud"
             capture(root,"02-home")
             check_animation_quarantine(app)
+            check_progressive_reply(root,app)
             app.toggle_settings()
             root.update()
             assert app.options.winfo_ismapped()

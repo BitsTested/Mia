@@ -1,10 +1,12 @@
 """Native MIA desktop window. Tk UI stays responsive during local inference."""
+import os
 import queue
+from time import perf_counter
 import subprocess
 from pathlib import Path
 from mia_release import check_release, installed_version
 from mia_runtime import (LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS,
-                         performance_snapshot, quick_performance_benchmark)
+                         quick_performance_benchmark)
 from mia_mind import LocalModel, LEAN_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT, FULL_SYSTEM_PROMPT
 import json
 from mia_update import desktop_lock, update_lock, finish, rollback_available
@@ -21,6 +23,7 @@ from mia_neural_voice import ready as voice_ready, selected_engine
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT, REGIONAL_PREVIEW_TEXT
 from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
+from mia_stream_speech import EarlySpeech
 from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION
 
 BG="#101010"
@@ -56,8 +59,9 @@ class Worker:
         try:
             session=factory()
             runtime_state="unchecked"
+            early_voice=os.environ.get("MIA_STREAM_SPEECH")=="1"
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
-            initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt) if initial_runner_options is not None else None
+            initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat) if initial_runner_options is not None else None
             def recover():
                 nonlocal runtime_state
                 if self.runtime is None:
@@ -71,6 +75,8 @@ class Worker:
                     session.model.recover_runtime=recover
                     session.model.ensure_runtime=lambda: "ready" if runtime_state=="ready" else recover()
                 recover()
+                if isinstance(session.model,LocalModel):
+                    self.runtime.warm_owned_async(session.model)
             session.speech_stop=self.speech_stop
             session.viseme_sink=lambda event:self.events.put(("viseme",event)) if not self.speech_stop.is_set() else None
             self.events.put(("ready",session.profile_info()))
@@ -90,15 +96,16 @@ class Worker:
                         detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
                         self.events.put(("runtime_detail",detail))
                         self.events.put(("idle",None))
-                    elif job in ("performance_report","performance_preset","performance_benchmark","performance_vulkan","performance_prompt"):
+                    elif job in ("performance_report","performance_preset","performance_benchmark","performance_vulkan","performance_prompt","performance_stream","performance_early_voice"):
                         if self.runtime is None or initial_runner_options is None:
                             self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
                         elif job=="performance_report":
-                            report=performance_snapshot(session.model.model)
+                            report=self.runtime.performance_snapshot(session.model.model)
                             report["requested_runner_options"]=dict(session.model.runner_options)
+                            report["keep_alive"]=session.model.keep_alive
+                            report["progressive_text"]=session.model.stream
+                            report["early_neural_speech"]=early_voice
                             report["prompt_mode"]="lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
-                            report["runtime_owned"]=self.runtime.owned is not None and self.runtime.owned.poll() is None
-                            report["owned_launch_vulkan_setting"]=self.runtime.launched_vulkan if report["runtime_owned"] else None
                             self.events.put(("runtime_detail",json.dumps(report,indent=2)))
                         elif job=="performance_preset":
                             name,=args
@@ -108,14 +115,28 @@ class Worker:
                         elif job=="performance_prompt":
                             mode,=args
                             if mode=="restore":
-                                session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt=initial_prompt
+                                (session.model.system_prompt, session.model.lean_prompt, session.model.compact_prompt,
+                                 session.model.native_chat)=initial_prompt
                             elif mode in ("lean","compact","full"):
                                 session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT}[mode]
                                 session.model.lean_prompt=mode=="lean"
                                 session.model.compact_prompt=mode!="full"
+                                session.model.native_chat=initial_prompt[3] if mode!="lean" else False
                             else:
                                 raise ValueError("Unknown prompt mode")
                             self.events.put(("runtime_detail","Session prompt mode: "+mode+". Saved memories and model weights unchanged."))
+                        elif job=="performance_stream":
+                            session.model.stream=not session.model.stream
+                            if not session.model.stream:
+                                early_voice=False
+                            setting="enabled" if session.model.stream else "disabled"
+                            self.events.put(("runtime_detail",f"Progressive text {setting} for this session."))
+                        elif job=="performance_early_voice":
+                            early_voice=not early_voice
+                            if early_voice:
+                                session.model.stream=True
+                            setting="enabled" if early_voice else "disabled"
+                            self.events.put(("runtime_detail",f"Early neural speech {setting} for this session."))
                         elif job=="performance_vulkan":
                             detail=self.runtime.request_vulkan(args[0],progress)
                             runtime_state=self.runtime.status
@@ -152,6 +173,9 @@ class Worker:
                     elif job=="listen":
                         self.events.put(("review",session.listen(progress,self.record_stop)))
                     elif job in ("respond","confirm","replay","audition"):
+                        early=None
+                        requested_at=None
+                        voice_ready_time=[]
                         if job=="audition":
                             language,voice,regional=args
                             text = ("Hola, soy Mia. Estoy lista para conversar contigo. Podemos ir paso a paso." if language == "es"
@@ -165,7 +189,37 @@ class Worker:
                         elif job=="replay":
                             result=dict(args[0],speak=True,wardrobe=None)
                         else:
-                            result=getattr(session,job)(*args,progress)
+                            model=session.model
+                            if isinstance(model,LocalModel) and model.stream and not args[0].strip().startswith("/"):
+                                requested_at=perf_counter()
+                                last_emit=0.0
+                                speak_prefix, reply_language=session.streaming_voice(args[0]) if early_voice else (None,None)
+                                if speak_prefix is not None:
+                                    def early_playback_ready():
+                                        voice_ready_time.append(perf_counter())
+                                        self.events.put(("playback_ready",None))
+                                    early=EarlySpeech(self.speech_stop,speak_prefix,
+                                        early_playback_ready,
+                                        lambda:self.events.put(("early_audio_finished",None)))
+                                def stream_update(text):
+                                    nonlocal last_emit
+                                    now=perf_counter()
+                                    if not last_emit or now-last_emit>=.08:
+                                        last_emit=now
+                                        self.events.put(("reply_partial",(text,requested_at)))
+                                    if early is not None:
+                                        early.offer(text,reply_language())
+                                model.on_text=stream_update
+                            try:
+                                result=getattr(session,job)(*args,progress)
+                            except Exception:
+                                if early is not None and early.thread is not None:
+                                    self.speech_stop.set()
+                                    early.join()
+                                raise
+                            finally:
+                                if isinstance(model,LocalModel):
+                                    model.on_text=None
                             if self.runtime is not None and result.get("model_status")=="responded" and session.voice_timings.get("neural_answer_calls",0):
                                 runtime_state="ready"
                                 self.events.put(("runtime","ready"))
@@ -182,16 +236,30 @@ class Worker:
                                 if show_reply:
                                     self.events.put(("reply",result))
                         def playback_ready():
+                            if not voice_ready_time:
+                                voice_ready_time.append(perf_counter())
                             publish()
                             if not self.speech_stop.is_set():
                                 self.events.put(("playback_ready",result.get("audition_voice")))
                         if result["speak"]:
+                            if early is not None and early.thread is not None:
+                                publish()
+                                mode, speech_text=early.remainder(result["text"],result["language"])
+                            else:
+                                mode, speech_text="whole",result["text"]
                             progress("MIA is preparing her reply...")
                             try:
-                                played = session.say(result,on_ready=playback_ready)
+                                if mode=="rest" and speech_text:
+                                    played=speak_prefix(speech_text,result["language"],playback_ready)
+                                elif mode=="whole":
+                                    played=session.say(result,on_ready=playback_ready)
+                                else:
+                                    played=mode!="uncertain"
                             finally:
                                 # Text remains available even if voice preparation fails.
                                 publish()
+                            if voice_ready_time and requested_at is not None:
+                                session.voice_timings["first_playback_ready_ms"]=round((voice_ready_time[0]-requested_at)*1000,3)
                             if self.speech_stop.is_set():
                                 self.events.put(("speech_stopped",None))
                             elif not played:
@@ -254,6 +322,8 @@ class App:
         self.closing=False
         self.pending=False
         self.recording=False
+        self.last_visible_text_seconds=None
+        self.requested_timings=False
         self.devices={}
         self.saved_mic=None
         self.selected_voice="Dora"
@@ -436,6 +506,8 @@ class App:
         perf_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Inference performance",menu=perf_menu)
         perf_menu.add_command(label="GPU and RAM diagnostics",command=lambda:self.performance_action("performance_report"))
+        perf_menu.add_command(label="Toggle progressive text (experimental)",command=lambda:self.performance_action("performance_stream"))
+        perf_menu.add_command(label="Toggle early neural speech (experimental)",command=lambda:self.performance_action("performance_early_voice"))
         perf_menu.add_command(label="Run local comparison (experimental)",command=lambda:self.performance_action("performance_benchmark"))
         perf_menu.add_separator()
         for label,name in (("Automatic offload","automatic"),("CPU only · 4 threads","cpu-4"),
@@ -789,6 +861,7 @@ class App:
         self.replay_reply=None
         self.replay_button.configure(state="disabled")
         self.chat.configure(state="normal")
+        self.chat.mark_unset("mia_partial")
         self.chat.delete("1.0","end")
         self.chat.configure(state="disabled")
         self.chat_frame.place_forget()
@@ -804,6 +877,28 @@ class App:
         self.chat.insert("end","\n")
         self.chat.configure(state="disabled")
         self.chat.see("end")
+
+    def replace_stream_reply(self, text, *, final=False):
+        self.show_chat()
+        self.chat.configure(state="normal")
+        if "mia_partial" not in self.chat.mark_names():
+            self.chat.mark_set("mia_partial", "end-1c")
+            self.chat.mark_gravity("mia_partial", "left")
+        self.chat.delete("mia_partial", "end-1c")
+        self.chat.insert("end", "MIA\n", "speaker")
+        self.chat.insert("end", text, "assistant")
+        if final:
+            self.chat.insert("end", "\n\n")
+            self.chat.mark_unset("mia_partial")
+        self.chat.configure(state="disabled")
+        self.chat.see("end")
+
+    def drop_stream_reply(self):
+        if "mia_partial" in self.chat.mark_names():
+            self.chat.configure(state="normal")
+            self.chat.delete("mia_partial","end-1c")
+            self.chat.mark_unset("mia_partial")
+            self.chat.configure(state="disabled")
 
     def set_busy(self,busy):
         self.busy=busy
@@ -859,6 +954,7 @@ class App:
             self.close()
             return
         self.entry.delete(0,"end")
+        self.requested_timings=text=="/timings"
         request = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", text, count=1, flags=re.I)
         self.reset_on_reply = normalize(request).strip("¿?¡!., ") in ("/newchat", "new chat", "start a new chat", "nueva conversacion")
         if not self.reset_on_reply:
@@ -872,6 +968,7 @@ class App:
     def command(self,cmd):
         if not self.busy and not self.pending and self.profile_selected:
             self.reset_on_reply=(cmd=="/newchat")
+            self.requested_timings=cmd=="/timings"
             self.status.set("Reading local state...")
             self.submit("respond",cmd)
 
@@ -1087,19 +1184,40 @@ class App:
                     if self.worker.speech_stop.is_set():
                         continue
                     self.status.set(f"Playing {value} preview..." if value else "MIA is speaking...")
+                    self.replay_button.configure(text="Stop talking",command=self.stop_talking,state="normal")
                     if self.chat_frame.winfo_manager():
                         self.portrait.start()
+                elif kind=="early_audio_finished":
+                    self.portrait.stop()
                 elif kind=="viseme":
                     if not self.worker.speech_stop.is_set():
                         self.portrait.event(value)
+                elif kind=="reply_partial":
+                    text,requested_at=value
+                    first="mia_partial" not in self.chat.mark_names()
+                    self.replace_stream_reply(text)
+                    if first:
+                        self.root.update_idletasks()
+                        self.last_visible_text_seconds=round(perf_counter()-requested_at,3)
                 elif kind=="reply":
                     self.pending_wardrobe=value.get("wardrobe")
                     self.avatar.stop()
+                    if self.requested_timings:
+                        self.requested_timings=False
+                        try:
+                            timing_report=json.loads(value["text"])
+                            timing_report["last_streamed_reply_tk_render_seconds"]=self.last_visible_text_seconds
+                            value["text"]=json.dumps(timing_report,ensure_ascii=False,indent=2)
+                        except (ValueError,TypeError):
+                            pass
                     if self.reset_on_reply:
                         self.clear_chat()
                         self.reset_on_reply=False
                     else:
-                        self.append("MIA",value["text"])
+                        if "mia_partial" in self.chat.mark_names():
+                            self.replace_stream_reply(value["text"],final=True)
+                        else:
+                            self.append("MIA",value["text"])
                         if value.get("replayable"):
                             self.replay_reply={key:value[key] for key in ("text","language")}
                 elif kind=="review":
@@ -1149,6 +1267,8 @@ class App:
                     if not self.closing:
                         messagebox.showwarning("Voice preview",value,parent=self.root)
                 elif kind in ("notice","error","fatal"):
+                    if kind!="notice":
+                        self.drop_stream_reply()
                     self.portrait.stop()
                     self.avatar.stop()
                     if kind=="error" and self.current_job in ("switch_profile","create_profile","rename_profile"):

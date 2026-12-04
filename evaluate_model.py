@@ -9,19 +9,21 @@ from time import perf_counter
 from urllib.request import Request, build_opener, ProxyHandler
 
 from mia_cognition import CognitiveMind
-from mia_mind import LocalModel, DEFAULT_MODEL, NoRedirect, VERSION
+from mia_mind import LocalModel, DEFAULT_MODEL, NoRedirect, VERSION, read_chat_stream
 
-def local_runtime_json(path):
+def local_runtime_json(path, *, port=11434, data=None):
     opener = build_opener(ProxyHandler({}), NoRedirect())
-    with opener.open(Request("http://127.0.0.1:11434" + path), timeout=15) as response:
+    with opener.open(Request(f"http://127.0.0.1:{port}" + path,
+                                  data=None if data is None else json.dumps(data).encode(),
+                                  headers={"Content-Type": "application/json"}), timeout=15) as response:
         raw = response.read(1024 * 1024 + 1)
     if len(raw) > 1024 * 1024:
         raise ValueError("Local model information too large")
     return json.loads(raw)
 
 
-def model_inventory_entry(model):
-    for entry in local_runtime_json("/api/tags")["models"]:
+def model_inventory_entry(model, *, port=11434):
+    for entry in local_runtime_json("/api/tags", port=port)["models"]:
         if entry.get("name") == model or entry.get("model") == model:
             digest = entry.get("digest")
             if isinstance(digest, str) and digest:
@@ -94,43 +96,32 @@ class BenchmarkModel(LocalModel):
             return super()._read_chat(request, timeout, limit)
 
         opener = build_opener(ProxyHandler({}), NoRedirect())
-        chunks = []
         started = perf_counter()
+        def first_text(_):
+            if self.first_text_seconds is None:
+                self.first_text_seconds = round(perf_counter() - started, 3)
         with opener.open(request, timeout=timeout) as response:
-            remaining = limit
-            while remaining:
-                line = response.readline(remaining)
-                if not line:
-                    break
-                remaining -= len(line)
-                if not remaining:
-                    raise ValueError("Streamed benchmark response too large")
-                event = json.loads(line)
-                content = event.get("message", {}).get("content", "")
-                chunks.append(content)
-                if self.first_text_seconds is None and content.strip():
-                    self.first_text_seconds = round(perf_counter() - started, 3)
-                if event.get("done"):
-                    event["message"] = {"content": "".join(chunks)}
-                    return json.dumps(event).encode()
-        raise ValueError("Benchmark stream ended without a completed response")
+            return json.dumps(read_chat_stream(response, limit, first_text)).encode()
 
 
 def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=True, gpu_layers=None,
-             native_chat=None, stream_timings=False, cold_turns=False, measure_allocation=False, lean_prompt=False):
-    inventory = model_inventory_entry(model_name)
+             native_chat=None, stream_timings=False, cold_turns=False, measure_allocation=False, lean_prompt=False, api_port=11434,
+             num_batch=None, keep_alive="5m", snapshot=None, record_result=None):
+    inventory = model_inventory_entry(model_name, port=api_port)
     layout = {} if native_chat is None else {"native_chat": native_chat}
     adapter = BenchmarkModel(model_name, context_size=context_size, cpu_threads=cpu_threads,
                              compact_prompt=compact_prompt, gpu_layers=gpu_layers,
-                             stream_timings=stream_timings, cold_turns=cold_turns, lean_prompt=lean_prompt, **layout)
+                             stream_timings=stream_timings, cold_turns=cold_turns, lean_prompt=lean_prompt, api_port=api_port, num_batch=num_batch, keep_alive=keep_alive, **layout)
+    if measure_allocation and snapshot is None:
+        from mia_runtime import performance_snapshot
+        snapshot = lambda: performance_snapshot(model_name, port=api_port)
     results = []
     with tempfile.TemporaryDirectory() as directory:
         mind = CognitiveMind(Path(directory) / "evaluation.sqlite3", adapter)
         try:
             def check(name, prompt, verify, manual=False):
-                if measure_allocation:
-                    from mia_runtime import performance_snapshot
-                    before=performance_snapshot(model_name)
+                if snapshot is not None:
+                    before=snapshot()
                 # Explicit /chat bypasses deterministic offline arithmetic and greeting rules.
                 started = perf_counter()
                 reply = mind.respond("/chat " + prompt)
@@ -142,11 +133,14 @@ def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=
                           "answer": reply, "turn_seconds": turn_seconds, "metrics": dict(adapter.last_metrics)}
                 if not generated:
                     record["runtime_outcome"] = decision["outcome"]
-                if measure_allocation:
+                if snapshot is not None:
                     record["hardware_before"]=before
-                    record["hardware_after"]=performance_snapshot(model_name)
+                    record["hardware_after"]=snapshot()
                 results.append(record)
-                print(json.dumps(record, ensure_ascii=False), flush=True)
+                if record_result is not None:
+                    record_result(record)
+                else:
+                    print(json.dumps(record, ensure_ascii=False), flush=True)
             check("english_open_dialogue", "In English, explain why curiosity is useful in two sentences.",
                   lambda _: True, manual=True)
             mind.respond("/newchat")

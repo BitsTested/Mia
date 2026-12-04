@@ -10,9 +10,11 @@ import shutil
 import subprocess
 import sys
 import time
+from threading import Thread
 from urllib.error import URLError
 from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
+from mia_gpu import EngineEvidence, acceleration_environment
 
 def local_models():
     opener=build_opener(ProxyHandler({}),NoRedirect())
@@ -36,11 +38,11 @@ PERFORMANCE_PRESETS = {
 }
 BENCHMARK_PRESETS = {**PERFORMANCE_PRESETS, "compact-auto":{"num_ctx":4096}}
 
-def _local_json(endpoint):
+def _local_json(endpoint, port=11434):
     if endpoint not in ("ps","version"):
         raise ValueError("Unsupported diagnostic endpoint")
     opener=build_opener(ProxyHandler({}),NoRedirect())
-    with opener.open(Request("http://127.0.0.1:11434/api/"+endpoint),timeout=2) as response:
+    with opener.open(Request(f"http://127.0.0.1:{port}/api/"+endpoint),timeout=2) as response:
         raw=response.read(1024*1024+1)
     if len(raw)>1024*1024:
         raise ValueError("Local diagnostic response too large")
@@ -61,6 +63,7 @@ def model_allocation(model, payload):
         result={"placement":"unknown"}
         if type(size) is int and type(gpu) is int and 0<=gpu<=size and size>0:
             result.update(model_bytes=size,gpu_bytes=gpu,
+                          cpu_bytes=size-gpu,
                           gpu_memory_percent=round(100*gpu/size,1),
                           placement="cpu" if gpu==0 else "gpu" if gpu==size else "hybrid")
         for key in ("digest","context_length"):
@@ -76,21 +79,30 @@ def observed_allocation(model=DEFAULT_MODEL):
     except (OSError,ValueError,TypeError,KeyError):
         return {"placement":"unknown"}
 
-def performance_snapshot(model=DEFAULT_MODEL):
+def performance_snapshot(model=DEFAULT_MODEL, *, port=11434, evidence=None, requested_vulkan=None):
     from mia_awareness import device_status
     status=device_status()
     try:
-        version=_local_json("version").get("version")
+        version=(_local_json("version") if port == 11434 else _local_json("version", port)).get("version")
         if not isinstance(version,str):
             version=None
-    except (OSError,ValueError,TypeError):
+    except (OSError,HTTPException,ValueError,TypeError):
         version=None
-    return {"ollama_version":version,"allocation":observed_allocation(model),
+    try:
+        payload=_local_json("ps") if port == 11434 else _local_json("ps", port)
+        allocation=model_allocation(model,payload)
+        single_resident=isinstance(payload.get("models"),list) and len(payload["models"])==1
+    except (OSError,HTTPException,ValueError,TypeError,KeyError):
+        allocation={"placement":"unknown"}
+        single_resident=False
+    observed=(evidence or EngineEvidence()).diagnostics(
+        allocation, requested_vulkan=requested_vulkan, single_resident=single_resident)
+    return {"ollama_version":version,"allocation":allocation,
             "available_ram_bytes":status.get("available_ram_bytes"),
             "os_visible_ram_bytes":status.get("ram_bytes"),
             "external_power":status.get("external_power"),
             "logical_cpus":os.cpu_count(),
-            "backend":"unknown; allocation alone cannot identify Vulkan versus ROCm"}
+            **observed}
 
 def quick_performance_benchmark(progress,model=DEFAULT_MODEL):
     """Explicit local synthetic A/B probe. No user memories, no model downloads.
@@ -166,7 +178,8 @@ def performance_model_options():
     """Opt-in launch settings, not a promise of GPU availability."""
     options={}
     for key,name,lower,upper in (("MIA_GPU_LAYERS","gpu_layers",0,256),
-                                  ("MIA_CPU_THREADS","cpu_threads",1,64)):
+                                  ("MIA_CPU_THREADS","cpu_threads",1,64),
+                                  ("MIA_NUM_BATCH","num_batch",1,8192)):
         value=os.environ.get(key,"").strip()
         if value:
             try:
@@ -175,6 +188,11 @@ def performance_model_options():
                 continue
             if lower<=number<=upper:
                 options[name]=number
+    if os.environ.get("MIA_STREAM_TEXT") == "1" or os.environ.get("MIA_STREAM_SPEECH") == "1":
+        options["stream"]=True
+    retention=os.environ.get("MIA_KEEP_ALIVE")
+    if retention in ("1m","5m","20m","30m"):
+        options["keep_alive"]=retention
     return options
 
 
@@ -215,6 +233,8 @@ class LocalRuntime:
         self.detail="Not checked yet."
         self.vulkan_override=None
         self.launched_vulkan=None
+        self.evidence=None
+        self._preload_attempted=False
 
     def _report(self,status,detail):
         self.status=status
@@ -234,6 +254,7 @@ class LocalRuntime:
             if self.owned is not None and self.owned.poll() is None:
                 return self.wait_ready(progress)
             self.owned=None
+            self.evidence=None
             cause=exc.reason if isinstance(exc,URLError) else exc
             if isinstance(cause,TimeoutError):
                 return self._report("unavailable","Timed out checking the local AI engine. Retry when it is ready.")
@@ -259,12 +280,14 @@ class LocalRuntime:
                 if sys.platform=="win32":
                     flags |= getattr(subprocess,"ABOVE_NORMAL_PRIORITY_CLASS",0x8000)
             if self.vulkan_override is not None:
-                env["OLLAMA_VULKAN"]="1" if self.vulkan_override else "0"
+                acceleration_environment(env, vulkan=self.vulkan_override)
                 env.update(OLLAMA_NUM_PARALLEL="1",OLLAMA_MAX_LOADED_MODELS="1")
             self.launched_vulkan=env.get("OLLAMA_VULKAN")
+            self.evidence=EngineEvidence()
             self.owned=subprocess.Popen([executable,"serve"],
-                env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,
                 creationflags=flags)
+            self.evidence.attach(self.owned.stderr)
         except OSError:
             # A login-started service might have become available meanwhile.
             try:
@@ -299,8 +322,11 @@ class LocalRuntime:
                 models=local_models()
                 self._inventory_result(models)
                 return "Existing Ollama service is external to MIA; no restart or backend change performed. Its Vulkan support depends on its installed version and startup configuration."
-            except (OSError,ValueError,KeyError,TypeError):
-                pass
+            except (OSError,HTTPException,ValueError,KeyError,TypeError) as exc:
+                cause=exc.reason if isinstance(exc,URLError) else exc
+                if not isinstance(cause,ConnectionRefusedError) and not (
+                        isinstance(cause,OSError) and (cause.errno==errno.ECONNREFUSED or getattr(cause,"winerror",None)==10061)):
+                    return "Local port did not confirm an unavailable service. Retry after checking the local engine."
         previous=self.vulkan_override
         self.close()
         self.vulkan_override=enabled
@@ -314,6 +340,45 @@ class LocalRuntime:
             return "An external Ollama service became available; Vulkan request was not applied to it."
         return "MIA-owned Ollama restarted with Vulkan "+("requested" if enabled else "disabled")+". Actual model allocation and performance must be measured; backend is not yet verified."
 
+    def warm_owned_async(self, model):
+        """Preload once on explicit opt-in, leaving deterministic requests free."""
+        if self._preload_attempted or not (
+                performance_enabled() and os.environ.get("MIA_PRELOAD") == "1"
+                and self.status == "ready" and self.owned is not None and self.owned.poll() is None
+                and self.evidence is not None and self.evidence.listening(11434)):
+            return False
+        from mia_awareness import device_status
+        if (device_status().get("available_ram_bytes") or 0) < 6*1024**3:
+            return False
+        from mia_mind import LocalModel
+        options=dict(model.runner_options)
+        # The warmup adapter has no readiness or recovery callbacks. It cannot
+        # restart another server or update a profile from the background.
+        loader=LocalModel(model.model, keep_alive=model.keep_alive)
+        loader.engine_gate=model.engine_gate
+        process=self.owned
+        self._preload_attempted=True
+
+        def warm():
+            if process.poll() is not None:
+                return
+            try:
+                loader.preload(options=options)
+            except (OSError,HTTPException,ValueError,TypeError):
+                pass  # The next explicit model request owns recovery and error reporting.
+
+        Thread(target=warm, daemon=True, name="mia-model-preload").start()
+        return True
+
+    def performance_snapshot(self, model):
+        owned = self.owned is not None and self.owned.poll() is None
+        evidence = self.evidence if owned and self.evidence is not None and self.evidence.listening(11434) else None
+        requested = None
+        if evidence is not None and self.launched_vulkan is not None:
+            requested = self.launched_vulkan.strip().lower() in ("1","true")
+        return {**performance_snapshot(model, evidence=evidence, requested_vulkan=requested),
+                "runtime_owned": owned, "owned_launch_vulkan_setting": self.launched_vulkan if owned else None}
+
     def close(self):
         if self.owned is not None and self.owned.poll() is None:
             self.owned.terminate()
@@ -323,3 +388,4 @@ class LocalRuntime:
                 self.owned.kill()
                 self.owned.wait()
         self.owned=None
+        self.evidence=None
