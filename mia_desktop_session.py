@@ -1,17 +1,19 @@
 """MIA desktop conversation backend. All database and model work stays on one worker."""
 import json
+import sys
 from mia_awareness import host_identity
 import re
 from time import perf_counter
 from pathlib import Path
 from mia_cognition import CognitiveMind, normalize, conversational_language
 from mia_profiles import ProfileRegistry
-from mia_mind import LocalModel, DEFAULT_MODEL
+from mia_mind import LocalModel, DEFAULT_MODEL, inline_language_task
 from mia_runtime import performance_model_options, performance_enabled
 from mia_memory import GeneralMemory, general_path, prepare_profile_storage
 from mia_character import enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_wardrobe import command as wardrobe_command, normalized
 from mia_neural_voice import VOICES, selected_engine, speak_neural, prepare, ready, WarmVoiceRenderer
+from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion, repairable_uncertain_words, interface_transcript_suggestion
 
 class DesktopSession:
@@ -97,7 +99,8 @@ class DesktopSession:
         return self.profile_info()
 
     def preferences(self):
-        values = {"language":"auto", "spoken":self.active_profile=="owner", "microphone":None,"voice":"Dora","keyboard_mode":"automatic"}
+        values = {"language":"auto", "spoken":self.active_profile=="owner", "microphone":None,
+                  "voice":"Dora","keyboard_mode":"automatic","regional_voice":False}
         for key,value in self.mind.db.execute("SELECT key,value FROM desktop_preferences"):
             if key in values:
                 try:
@@ -108,6 +111,8 @@ class DesktopSession:
             values["voice"]="Dora"
         if values["keyboard_mode"] not in ("automatic","always","manual"):
             values["keyboard_mode"]="automatic"
+        if type(values["regional_voice"]) is not bool:
+            values["regional_voice"]=False
         return values
 
     def configure(self, language, spoken, microphone, keyboard_mode=None):
@@ -134,6 +139,15 @@ class DesktopSession:
         self.mind.db.commit()
         self.audio_cache.clear()
         return voice
+
+    def set_regional_voice(self, enabled):
+        if type(enabled) is not bool:
+            raise ValueError("Invalid regional speech mode.")
+        with self.mind.db:
+            self.mind.db.execute("INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                                 ("regional_voice", json.dumps(enabled)))
+        self.audio_cache.clear()
+        return enabled
 
     def microphones(self):
         return self.speech.microphones()
@@ -265,8 +279,13 @@ class DesktopSession:
                 self.voice_timings["reply_route"]="neural_attempt"
             else:
                 self.voice_timings["reply_route"]="unmeasured"
+        language = self.mind.language
+        if self.mind.turn_outcome == "generated_unverified":
+            task = inline_language_task(text)
+            if task is not None:
+                language = task[0]
         return {"text":reply,"speak":self.preferences()["spoken"] and not text.startswith("/"),
-                "language":self.mind.language,
+                "language":language,
                 "model_status":self.mind.awareness.model_status,"wardrobe":wardrobe}
 
     def read_selected_file(self, path, question, progress):
@@ -315,34 +334,48 @@ class DesktopSession:
         if not reply["speak"] or (stop is not None and stop.is_set()):
             return True
         self.voice_notice=None
-        voice=self.preferences()["voice"]
+        audition=reply.get("audition",False)
+        audition_voice=reply.get("audition_voice") if audition else None
+        prefs=self.preferences()
+        voice=audition_voice if audition_voice is not None else prefs["voice"]
+        regional=voice!="Windows" and (reply.get("regional_audition",False) if audition else prefs["regional_voice"])
         language=reply["language"]
-        engine=selected_engine(voice,language)
+        preview = (CLAUDE_ENGLISH_PREVIEW if not regional and (audition_voice, language) == ("Claude", "en")
+                   and reply["text"] == CLAUDE_ENGLISH_PREVIEW_TEXT else None)
+        engine="Claude" if preview else selected_engine(voice,language,regional=regional)
+        if audition_voice is not None and (engine!=voice or (language=="mixed" and not regional)):
+            raise ValueError("Choose a language supported by the voice preview.")
+        timings = None if audition else self.voice_timings
         sink=getattr(self,"viseme_sink",None)
         if engine!="Windows":
             notices = []
             cached=self.audio_cache.get("key")
-            if not reply.get("audition") and engine=="Dora" and cached==(reply["text"],"Claude",language):
+            if not audition and not regional and engine=="Dora" and cached==(reply["text"],"Claude",language):
                 engine="Claude"  # Reuse the actual fallback waveform on replay.
-            if reply.get("audition") and engine != voice:
+            if audition and engine != voice:
                 notices.append(f"{voice} uses {engine} for {language.upper()} speech.")
-            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache,renderer=self.voice_renderer,**({"stop":stop} if stop is not None else {}))
+            preview_options = {"preview": preview} if preview else {"regional":True} if regional else {}
+            if stop is not None:
+                preview_options["stop"]=stop
+            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=None if audition else self.audio_cache,renderer=self.voice_renderer,**preview_options)
             if stop is not None and stop.is_set():
                 return True
             if played is None and not notices:
                 notices.append(f"{engine} voice unavailable.")
-            if played is None and reply.get("audition"):
+            if played is None and audition:
                 self.voice_notice = " ".join(notices)
                 return False
-            if played is None and engine == "Dora" and language == "es" and ready("Claude"):
+            if played is None and not regional and engine == "Dora" and language == "es" and ready("Claude"):
                 notices.append("Trying the installed Claude backup.")
-                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache,renderer=self.voice_renderer,**({"stop":stop} if stop is not None else {}))
+                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=self.audio_cache,renderer=self.voice_renderer,
+                                    **({"stop":stop} if stop is not None else {}))
             if stop is not None and stop.is_set():
                 return True
             self.voice_notice = " ".join(notices) or None
             if played is not None:
                 return played
-            self.voice_notice=(self.voice_notice or f"{engine} voice unavailable.") + " Trying the installed Windows voice."
+            if sys.platform=="win32":
+                self.voice_notice=(self.voice_notice or f"{engine} voice unavailable.") + " Trying the installed Windows voice."
         if stop is not None and stop.is_set():
             return True
         self.voice_renderer.close()
@@ -357,7 +390,8 @@ class DesktopSession:
                 return speak_with_visemes(reply["text"],reply["language"],sink or (lambda _:None),**({"stop":stop} if stop is not None else {}))
             return speak_local(reply["text"],reply["language"])
         finally:
-            self.voice_timings["windows_speech_ms"] = round((perf_counter() - started) * 1000, 3)
+            if timings is not None:
+                timings["windows_speech_ms"] = round((perf_counter() - started) * 1000, 3)
 
     def close(self):
         self.audio_cache.clear()

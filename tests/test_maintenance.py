@@ -1,4 +1,5 @@
 import io
+import hashlib
 import json
 import sqlite3
 import stat
@@ -12,6 +13,7 @@ from urllib.error import URLError
 
 import mia_maintenance as maintenance
 import mia_update
+from mia_character import EXERCISE_ASSET, EXERCISE_SHA256, GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256
 from mia_cognition import CognitiveMind
 
 SHA = "a" * 40
@@ -214,6 +216,47 @@ class MaintenanceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     mia_update.apply(app,ctl,stage,SHA)
             self.assertEqual((app / "personal.txt").read_text(),"private")
+
+    def test_unpackaged_runtime_tool_adoption_preserves_private_collisions(self):
+        name = "tools/install_managed_ollama.py"
+        shipped = b"versioned tool fixture"
+        known_hashes = (hashlib.sha256(b"earlier shipped version").hexdigest(), hashlib.sha256(shipped).hexdigest())
+        with tempfile.TemporaryDirectory() as d, patch.dict(mia_update.LEGACY_SOURCE_HASHES, {name: known_hashes}):
+            root = Path(d)
+            app, stage = root / "app", root / "stage"
+            (app / "tools").mkdir(parents=True)
+            (stage / "tools").mkdir(parents=True)
+            existing, candidate = app / name, stage / name
+            candidate.write_bytes(shipped)
+            with mia_update.update_lock(app) as control:
+                existing.write_bytes(b"a private file with the same name")
+                with self.assertRaisesRegex(ValueError, "unmanaged local file"):
+                    mia_update.apply(app, control, stage, SHA)
+                self.assertEqual(existing.read_bytes(), b"a private file with the same name")
+                existing.write_bytes(shipped)
+                original_mtime = existing.stat().st_mtime_ns
+                self.assertEqual(mia_update.apply(app, control, stage, SHA), (True, 0))
+                self.assertEqual(existing.stat().st_mtime_ns, original_mtime)
+                candidate.write_bytes(b"new managed version")
+                self.assertEqual(mia_update.apply(app, control, stage, "b" * 40), (True, 1))
+                self.assertTrue(mia_update.rollback(app, control))
+                self.assertEqual(existing.read_bytes(), shipped)
+
+    def test_extracted_animation_atlases_are_adopted_only_with_the_shipped_hashes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            files = {}
+            for asset, digest in ((EXERCISE_ASSET, EXERCISE_SHA256), (GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256)):
+                name = f"assets/sprites/character/{asset.name}"
+                existing = root / name
+                existing.parent.mkdir(parents=True, exist_ok=True)
+                existing.write_bytes(asset.read_bytes())
+                files[name] = digest
+            installed = {"commit": SHA, "files": files}
+            self.assertEqual(mia_update.plan(root, installed), [])
+            existing.write_bytes(b"unmanaged artwork")
+            with self.assertRaisesRegex(ValueError, "unmanaged local file"):
+                mia_update.plan(root, installed)
 
     def test_archive_traversal_and_private_data_rejected(self):
         for path in ("../escape.py", "C:/unsafe.py", "folder\\bad.py", "NUL.txt",

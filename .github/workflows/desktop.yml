@@ -1,6 +1,11 @@
 name: MIA desktop smoke test
 on:
   workflow_dispatch:
+    inputs:
+      validate_managed_runtime:
+        description: Also verify the pinned Windows Ollama package with the real executable
+        type: boolean
+        default: false
   push:
     paths:
       - 'mia_desktop.pyw'
@@ -27,6 +32,13 @@ on:
       - 'MIA-VERSION.txt'
       - 'assets/sprites/**'
       - 'tools/build_character_art.py'
+      - 'tools/reconcile_gym_art.py'
+      - 'tools/mia_walk_gait.py'
+      - 'tools/mia_weight_grips.py'
+      - 'tools/mia_exercise_limb.py'
+      - 'tools/mia_exercise_pixels.py'
+      - 'tools/review_gym_art.py'
+      - 'tools/art/stationary-cycling.png'
       - 'evaluate_desktop.py'
       - 'evaluate_animation_cells.py'
       - 'evaluate_legacy_update.py'
@@ -35,9 +47,13 @@ on:
 permissions:
   contents: read
 jobs:
+  managed-runtime:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.validate_managed_runtime }}
+    uses: ./.github/workflows/managed-runtime.yml
+
   desktop:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Install virtual display and Tk
@@ -45,7 +61,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y python3-tk python3-pil xvfb xauth imagemagick
       - name: Audit every animation cell and export review sheets
-        run: /usr/bin/python3 evaluate_animation_cells.py animation-audit
+        run: |
+          /usr/bin/python3 evaluate_animation_cells.py animation-audit
+          /usr/bin/python3 tools/review_gym_art.py animation-audit/registered-review
       - name: Save all animation review sheets
         if: always()
         uses: actions/upload-artifact@v4

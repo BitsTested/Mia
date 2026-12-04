@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest.mock import patch, Mock
 import mia_neural_voice as neural_voice
 from mia_neural_voice import selected_engine, speak_neural, wave_visemes
+from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_desktop_session import DesktopSession
 
 class NeuralVoiceTests(unittest.TestCase):
@@ -27,7 +28,7 @@ class NeuralVoiceTests(unittest.TestCase):
         # Python 3.12 does not expose SND_SYNC. Synchronous is the default.
         player=Mock()
         module=SimpleNamespace(SND_MEMORY=4,SND_NODEFAULT=2,PlaySound=player)
-        with patch.dict(sys.modules,{"winsound":module}):
+        with patch.dict(sys.modules,{"winsound":module}), patch("mia_neural_voice.sys.platform","win32"):
             play_audio(b"test-wave")
         player.assert_called_once_with(b"test-wave",6)
 
@@ -36,7 +37,112 @@ class NeuralVoiceTests(unittest.TestCase):
         self.assertEqual(selected_engine("Dora","en"),"Dora")
         self.assertEqual(selected_engine("Claude","es"),"Claude")
         self.assertEqual(selected_engine("Claude","en"),"Dora")
+        self.assertEqual(selected_engine("Claude","en",regional=True),"Claude")
+        self.assertEqual(selected_engine("Claude","mixed",regional=True),"Claude")
         self.assertEqual(selected_engine("Windows","en"),"Windows")
+
+    def test_linux_playback_feeds_raw_pcm_to_pipewire_and_wav_to_alsa(self):
+        audio = self.speech_wave()
+        with patch("mia_neural_voice.sys.platform","linux"), patch("mia_neural_voice.linux_player") as player, \
+                patch("mia_neural_voice.subprocess.run") as run:
+            player.return_value = "/usr/bin/pw-play"
+            play_audio(audio)
+            self.assertEqual(run.call_args.args[0],
+                ["/usr/bin/pw-play","--raw","--rate","8000","--channels","1","--format","s16","-"])
+            with wave.open(io.BytesIO(audio),"rb") as wav:
+                self.assertEqual(run.call_args.kwargs["input"],wav.readframes(wav.getnframes()))
+            player.return_value = "/usr/bin/aplay"
+            play_audio(audio)
+            self.assertEqual(run.call_args.args[0],["/usr/bin/aplay","-q","-t","wav"])
+            self.assertEqual(run.call_args.kwargs["input"],audio)
+            run.side_effect = subprocess.CalledProcessError(1,["aplay"])
+            with self.assertRaises(OSError):
+                play_audio(audio)
+
+    def test_regional_cache_never_replays_the_installed_pronunciation(self):
+        audio = self.speech_wave()
+        renderer = Mock()
+        renderer.render.return_value = Mock(returncode=0,stdout=audio)
+        cache = {"key": ("Hola","Dora","es"), "audio":b"old", "cues":[]}
+        with patch("mia_neural_voice.sys.platform","win32"), patch("mia_neural_voice.ready",return_value=True), \
+                patch("mia_neural_voice.play_audio"):
+            self.assertTrue(speak_neural("Hola","Dora","es",regional=True,cache=cache,renderer=renderer))
+            renderer.render.assert_called_once_with("Hola","Dora","es",regional=True)
+            self.assertEqual(cache["key"],("Hola","Dora","es","regional"))
+            self.assertTrue(speak_neural("Hola","Dora","es",regional=True,cache=cache,renderer=renderer))
+            renderer.render.assert_called_once()
+
+    def test_mixed_phonemization_uses_same_voice_for_each_annotated_phrase(self):
+        mock = Mock(side_effect=["epa,", "aɪm ɹɛdi.", "bamos a empesaɾ."])
+        engine = SimpleNamespace(tokenizer=SimpleNamespace(phonemize=mock))
+        groups = neural_voice.regional_phonemes(engine,"Dora",neural_voice.REGIONAL_MIXED_TEXT,"mixed")
+        self.assertEqual([params.kwargs["lang"] for params in mock.call_args_list],["es-419","en-us","es-419"])
+        self.assertEqual(groups,["epa,","aɪm ɾɛdi.","bamos a empesaɾ."])
+        with self.assertRaisesRegex(ValueError,"annotated audition"):
+            speak_neural("Arbitrary mixed text","Claude","mixed",regional=True)
+
+    def test_claude_mixed_previews_keep_curated_stress_on_the_short_switch(self):
+        phonemize = Mock(side_effect=[[list("ˈepa,")],[list("bˈamos a empesˈaɾ.")]])
+        engine = SimpleNamespace(phonemize=phonemize)
+        groups = neural_voice.regional_phonemes(engine,"Claude",neural_voice.REGIONAL_MIXED_TEXT,"mixed")
+        self.assertEqual(groups,["ˈepa,","ˈaɪm ɹˈɛdi.","bˈamos a empesˈaɾ."])
+        self.assertEqual([call.args[0] for call in phonemize.call_args_list],["Epa,","Vamos a empezar."])
+
+    def test_named_claude_preview_bypasses_dora_only_for_the_fixed_audition(self):
+        audio = self.speech_wave()
+        renderer = Mock()
+        renderer.render.return_value = Mock(returncode=0, stdout=audio)
+        saved = {"key": (CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "en"), "audio": b"existing replay"}
+        cache = dict(saved)
+        with patch("mia_neural_voice.sys.platform", "win32"), \
+                patch("mia_neural_voice.ready", return_value=True) as ready, \
+                patch("mia_neural_voice.play_audio") as play:
+            self.assertTrue(speak_neural(CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "en", renderer=renderer,
+                                         preview=CLAUDE_ENGLISH_PREVIEW, cache=cache))
+            self.assertEqual(cache, saved)
+            ready.assert_called_once_with("Claude")
+            renderer.render.assert_called_once_with(CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "en",
+                                                      preview=CLAUDE_ENGLISH_PREVIEW)
+            play.assert_called_once_with(audio)
+            self.assertTrue(speak_neural(CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "en", renderer=renderer))
+            renderer.render.assert_called_with(CLAUDE_ENGLISH_PREVIEW_TEXT, "Dora", "en")
+
+    def test_named_preview_rejects_other_text_routes_and_preview_names_before_startup(self):
+        for text, voice, lang, name in (
+            ("Read my chat history.", "Claude", "en", CLAUDE_ENGLISH_PREVIEW),
+            (CLAUDE_ENGLISH_PREVIEW_TEXT, "Dora", "en", CLAUDE_ENGLISH_PREVIEW),
+            (CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "es", CLAUDE_ENGLISH_PREVIEW),
+            (CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "en", "other"),
+        ):
+            with self.subTest(voice=voice, lang=lang, name=name), patch("mia_neural_voice.ready") as ready, \
+                    patch("mia_neural_voice.subprocess.Popen") as launch:
+                with self.assertRaises(ValueError):
+                    speak_neural(text, voice, lang, preview=name)
+                with self.assertRaises(ValueError):
+                    neural_voice.WarmVoiceRenderer().render(text, voice, lang, preview=name)
+                with self.assertRaises(ValueError):
+                    neural_voice.synthesize(text, voice, lang, preview=name)
+                ready.assert_not_called()
+                launch.assert_not_called()
+
+    def test_named_preview_projects_approved_phoneme_groups_and_restores_spanish(self):
+        original = ["ɡˈʊd mˈɔːɹnɪŋ.", "hˌaʊ ɑːɹ juː fˈiːlɪŋ tədˈeɪ?", "aɪm ɹˈɛdi wɛnˌɛvɚ juː ɑːɹ."]
+        expected = ["ɡˈʊd mˈɔːɾnɪŋ.", "hˌaʊ ɑːɾ juː fˈiːlɪŋ tədˈeɪ?", "aɪm ɾˈedi wenˌeβeɾ juː ɑːɾ."]
+        config = SimpleNamespace(espeak_voice="es-419", phoneme_id_map=dict.fromkeys("".join(expected)))
+        engine = SimpleNamespace(config=config)
+
+        def phonemize(text):
+            self.assertEqual(config.espeak_voice, "en-us")
+            self.assertEqual(text, CLAUDE_ENGLISH_PREVIEW_TEXT)
+            return [list(group) for group in original] + [[]]
+
+        engine.phonemize = phonemize
+        self.assertEqual(neural_voice.claude_preview_phonemes(engine, CLAUDE_ENGLISH_PREVIEW_TEXT), expected)
+        self.assertEqual(config.espeak_voice, "es-419")
+        del config.phoneme_id_map["β"]
+        with self.assertRaisesRegex(ValueError, "Unsupported phonemes"):
+            neural_voice.claude_preview_phonemes(engine, CLAUDE_ENGLISH_PREVIEW_TEXT)
+        self.assertEqual(config.espeak_voice, "es-419")
 
     def test_no_download_during_normal_speech(self):
         with patch("mia_neural_voice.ready",return_value=False),patch("mia_neural_voice.sys.platform","win32"),patch("mia_neural_voice.run") as run:
@@ -115,7 +221,21 @@ class NeuralVoiceTests(unittest.TestCase):
             path=Path(folder)/"mia_neural_voice.py"
             # Real subprocess transport, synthetic PCM. Actual neural synthesis
             # is validated separately using installed models.
-            path.write_text("import sys, json, struct\nfor line in sys.stdin.buffer:\n p=json.loads(line); data="+repr(self.speech_wave())+"; sys.stdout.buffer.write(struct.pack('<I',len(data))+data); sys.stdout.buffer.flush()\n",encoding="utf-8")
+            expected = {"text":CLAUDE_ENGLISH_PREVIEW_TEXT, "language":"en", "preview":CLAUDE_ENGLISH_PREVIEW}
+            path.write_text(
+                "import sys, json, struct\n"
+                f"expected = {expected!r}\n"
+                "for line in sys.stdin.buffer:\n"
+                "    request = json.loads(line)\n"
+                "    if request['text'] == expected['text']:\n"
+                "        assert request == expected and sys.argv[2] == 'Claude'\n"
+                "    else:\n"
+                "        assert set(request) == {'text', 'language'}\n"
+                f"    data = {self.speech_wave()!r}\n"
+                "    sys.stdout.buffer.write(struct.pack('<I', len(data)) + data)\n"
+                "    sys.stdout.buffer.flush()\n",
+                encoding="utf-8",
+            )
             renderer=neural_voice.WarmVoiceRenderer()
             try:
                 with patch.object(neural_voice,"ROOT",Path(folder)),patch.object(neural_voice,"env_python",return_value=Path(sys.executable)):
@@ -132,6 +252,10 @@ class NeuralVoiceTests(unittest.TestCase):
                     self.assertIsNot(renderer.process,child)
                     self.assertIsNotNone(child.poll())
                     child=renderer.process
+                    audition=renderer.render(CLAUDE_ENGLISH_PREVIEW_TEXT,"Claude","en",preview=CLAUDE_ENGLISH_PREVIEW)
+                    self.assertTrue(renderer.reused)
+                    self.assertIs(renderer.process,child)
+                    self.assertEqual(audition.stdout,self.speech_wave())
             finally:
                 renderer.close()
             self.assertIsNone(renderer.process)
@@ -227,6 +351,39 @@ class NeuralVoiceTests(unittest.TestCase):
                 self.assertEqual(session.preferences()["voice"],"Claude")
                 session.create_profile("Test user")
                 self.assertEqual(session.preferences()["voice"],"Dora")
+            finally:
+                session.close()
+
+    def test_named_voice_previews_use_the_requested_engine_without_changing_conversation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            session = DesktopSession(Path(folder) / "mind.sqlite3", object(), object())
+            reply = {"text": "Hola", "speak": True, "language": "es", "audition": True}
+            cache = {"key": ("Earlier reply", "Dora", "en")}
+            session.audio_cache.update(cache)
+            timings = {"Dora_synthesis_ms": 123.0}
+            session.voice_timings.update(timings)
+            try:
+                with patch("mia_desktop_session.speak_neural", return_value=True) as neural, \
+                        patch("mia_desktop_session.speak_local", return_value=True) as windows, \
+                        patch("mia_desktop_session.prepare") as prepare:
+                    self.assertTrue(session.say(dict(reply, audition_voice="Claude")))
+                    self.assertEqual(neural.call_args.args, ("Hola", "Claude", "es"))
+                    self.assertIsNone(neural.call_args.kwargs["cache"])
+                    self.assertIsNone(neural.call_args.kwargs["timings"])
+                    neural.return_value = None
+                    self.assertFalse(session.say(dict(reply, audition_voice="Claude")))
+                    self.assertIn("Claude", session.voice_notice)
+                    windows.assert_not_called()
+
+                    with self.assertRaisesRegex(ValueError, "supported by the voice preview"):
+                        session.say(dict(reply, audition_voice="Claude", language="en"))
+                    self.assertEqual(neural.call_count, 2)
+                    self.assertTrue(session.say(dict(reply, audition_voice="Windows")))
+                    windows.assert_called_once_with("Hola", "es")
+                    prepare.assert_not_called()
+                self.assertEqual(session.preferences()["voice"], "Dora")
+                self.assertEqual(session.audio_cache, cache)
+                self.assertEqual(session.voice_timings, timings)
             finally:
                 session.close()
 

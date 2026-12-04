@@ -6,7 +6,11 @@ on:
       - 'MIA-VERSION.txt'
       - '.github/workflows/live-voice.yml'
       - 'evaluate_voice.py'
+      - 'mia_context.py'
+      - 'mia_desktop_session.py'
       - 'mia_voice.py'
+      - 'requirements-voice.txt'
+      - 'tests/test_voice.py'
 permissions:
   contents: read
 jobs:

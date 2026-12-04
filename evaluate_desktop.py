@@ -10,11 +10,16 @@ import sys
 import shutil
 import tkinter as tk
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
-from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, ACTIVITIES, automatic_activities, QUARANTINED_ACTIVITIES
+from mia_character import (ACTIVITIES, APPROVED_EXERCISES, CLIPS, DIRECTIONS, EXERCISE_INDEX,
+                           EXERCISE_REVIEW_ASSET, GBA_INDEX, GBA_REGISTERED_ASSET, GBA_REGISTERED_INDEX,
+                           OUTFITS, QUARANTINED_ACTIVITIES, REGISTERED_CLIPS, ROUTINES, THINKING)
+from mia_sprite import CharacterArt
+from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import Transcript
 
 ROOT=Path(__file__).resolve().parent
@@ -22,6 +27,52 @@ loader=importlib.machinery.SourceFileLoader("mia_desktop",str(ROOT/"mia_desktop.
 spec=importlib.util.spec_from_loader(loader.name,loader)
 ui=importlib.util.module_from_spec(spec)
 loader.exec_module(ui)
+
+def check_managed_runtime_import():
+    with tempfile.TemporaryDirectory(prefix="mia-runtime-import-") as folder:
+        archive=Path(folder)/"ollama-windows-amd64.zip"
+        if sys.platform=="win32":
+            archive.touch()
+            with patch("tools.install_managed_ollama.install") as installer:
+                ui.install_runtime_zip(str(archive))
+                installer.assert_called_once_with(archive,home=Path.home())
+        runtime=Mock(detail="Required Qwen model missing.")
+        runtime.prepare.side_effect=["unavailable","missing_model"]
+        worker=ui.Worker(lambda:DesktopSession(Path(folder)/"test.sqlite3",Model(),Speech()),runtime)
+        app=SimpleNamespace(busy=False,pending=False,closing=False,profile_selected=True,
+                            root=None,submit=Mock(wraps=worker.submit))
+        try:
+            assert worker.events.get(timeout=5)==("runtime","unavailable")
+            assert worker.events.get(timeout=5)[0]=="ready"
+            with patch.object(ui,"sys",SimpleNamespace(platform="win32")), \
+                    patch.object(ui.filedialog,"askopenfilename",side_effect=["",str(archive)]) as picker, \
+                    patch.object(ui,"install_runtime_zip") as installer:
+                ui.App.select_runtime_zip(app)
+                app.submit.assert_not_called()
+                app.pending=True
+                ui.App.select_runtime_zip(app)
+                assert picker.call_count==1
+                app.pending=False
+                ui.App.select_runtime_zip(app)
+                assert worker.events.get(timeout=5)[0]=="status"
+                assert worker.events.get(timeout=5)==("runtime","missing_model")
+                kind,detail=worker.events.get(timeout=5)
+                assert kind=="runtime_detail" and "installed" in detail and "Restore the local Qwen model cache" in detail
+                assert worker.events.get(timeout=5)==("idle",None)
+                installer.assert_called_once_with(str(archive))
+                assert runtime.prepare.call_count==2
+
+                installer.side_effect=FileExistsError("A managed Ollama path already exists.")
+                worker.submit("import_runtime",str(archive))
+                assert worker.events.get(timeout=5)[0]=="status"
+                kind,detail=worker.events.get(timeout=5)
+                assert kind=="error" and "Retry local AI engine" in detail
+                assert runtime.prepare.call_count==2
+        finally:
+            worker.submit("close")
+            worker.thread.join(timeout=5)
+            assert not worker.thread.is_alive()
+    print("Offline engine import menu and worker passed with a synthetic importer.")
 
 def check_rollback_relaunch(folder):
     app_dir = folder / "installed"
@@ -200,7 +251,7 @@ def capture(root,name):
         subprocess.run(['import','-window',hex(root.winfo_id()),str(target/(name+'.png'))],check=True,timeout=15)
 
 def check_character_art(app):
-    art = app.avatar.art
+    art = CharacterArt(app.root, review_exercises=True)
     assert set(art.available) == set(OUTFITS), "Shipped outfit sheet missing"
     assert art.gba_available, "New gym artwork failed integrity validation"
     assert art.arm_available, "Approved arm artwork failed integrity validation"
@@ -228,17 +279,69 @@ def check_full_body(app):
     assert label.winfo_rooty() + label.winfo_height() <= app.stage.winfo_rooty() + app.stage.winfo_height()
     assert app.portrait.image.height() <= label.winfo_height()
 
+def check_animation_quarantine(app):
+    end = app.menu.index("end")
+    labels = {app.menu.entrycget(i, "label") for i in range(end + 1)
+              if app.menu.type(i) in {"command", "cascade"}}
+    assert "Preview gym animations" not in labels
+    live = app.avatar.art
+    assert live.exercise_data == EXERCISE_REVIEW_ASSET.read_bytes()
+    assert live.gba_data == GBA_REGISTERED_ASSET.read_bytes()
+    assert live.activities("gym") == DIRECTIONS + APPROVED_EXERCISES
+    archive = CharacterArt(app.root, review_exercises=True)
+    assert archive.exercise_data == EXERCISE_REVIEW_ASSET.read_bytes()
+    assert archive.gba_runtime_available
+    for clip in ACTIVITIES:
+        frames = [archive.frame("gym", clip, index, -2) for index in range(CLIPS[clip])]
+        pixels = {frame.tk.call(str(frame), "data", "-format", "png") for frame in frames}
+        assert len(pixels) == CLIPS[clip], (clip, "Repeated archived motion frame")
+        assert (frames[0].width(), frames[0].height()) == (224, 352)
+        for index in range(CLIPS[clip]):
+            expected = ("gym-exercises", EXERCISE_INDEX[clip, index]) if clip in APPROVED_EXERCISES else (
+                "gym-gba", GBA_REGISTERED_INDEX["idle", 0])
+            assert live.source_for_frame("gym", clip, index) == expected
+    print("Approved squats and road cycling selected from the verified atlas. Five exercise clips remain review-only.", flush=True)
+
+    with patch("mia_sprite.EXERCISE_REVIEW_SHA256", "invalid"):
+        missing_exercises = CharacterArt(app.root)
+    assert missing_exercises.activities("gym") == DIRECTIONS
+    for clip in APPROVED_EXERCISES:
+        assert missing_exercises.source_for_frame("gym", clip, 0) == ("gym-gba", GBA_REGISTERED_INDEX["idle", 0])
+
+    with patch("mia_sprite.GBA_REGISTERED_SHA256", "invalid"):
+        fallback = CharacterArt(app.root)
+    assert fallback.gba_available and not fallback.gba_runtime_available
+    assert fallback.activities("gym") == ("idle",)
+    for clip in ("idle", "talk0", "talk1", "talk2", "talk3"):
+        for index in range(CLIPS[clip]):
+            assert fallback.source_for_frame("gym", clip, index) == ("gym-gba", GBA_INDEX[clip, 0])
+
+
 def main():
+    check_managed_runtime_import()
     with tempfile.TemporaryDirectory() as folder:
         original=ui.Worker
+        answer_gate = threading.Event()
+        answer_gate.set()
+
+        class TimedModel(Model):
+            def answer(self, message, context):
+                if not answer_gate.wait(10):
+                    raise RuntimeError("Native walk test did not release the response")
+                return super().answer(message, context)
+
         speech_started=threading.Event()
         speech_release=threading.Event()
         speech_mode={"pcm":False,"hold_prepare":False}
         preparation_started=threading.Event()
         preparation_release=threading.Event()
         def make_session():
-            session=DesktopSession(Path(folder)/"test.sqlite3",Model(),Speech())
+            session=DesktopSession(Path(folder)/"test.sqlite3",TimedModel(),Speech())
             def say(reply,on_ready=None):
+                if reply.get("audition"):
+                    speech_mode["preview"] = (reply["audition_voice"],reply["language"])
+                    speech_mode["preview_text"] = reply["text"]
+                    speech_mode["regional"] = reply.get("regional_audition",False)
                 if speech_mode["hold_prepare"]:
                     preparation_started.set()
                     deadline=time.monotonic()+8
@@ -286,6 +389,7 @@ def main():
             assert app.spoken_box.winfo_ismapped()
             assert app.replay_button.cget("text")=="Speak aloud"
             capture(root,"02-home")
+            check_animation_quarantine(app)
             app.toggle_settings()
             root.update()
             assert app.options.winfo_ismapped()
@@ -309,26 +413,47 @@ def main():
             check_layout(root,app)
             capture(root,"03-conversation")
             original_choice = app.avatar.cycle.choose
-            for activity in automatic_activities("gym",app.avatar.art.gba_available,app.avatar.art.arm_available):
+            compact_geometry = root.geometry()
+            root.geometry("1280x720")
+            check_layout(root, app)
+            capture(root, "registered-idle-1280x720")
+            for activity in app.avatar.art.activities("gym"):
                 app.avatar.cycle.choose = lambda _, selected=activity: selected
                 app.entry.insert(0,"/chat Verify the activity frames")
-                app.send()
-                assert app.avatar.cycle.current() == (activity,0)
-                first = app.avatar.image
-                # Display the next frame using the same renderer as its scheduled callback.
-                app.avatar.clear_timer()
-                app.avatar.tick()
-                assert app.avatar.image is not first and app.avatar.cycle.current() == (activity,1)
-                capture(root,"activity-"+activity)
+                answer_gate.clear()
+                try:
+                    app.send()
+                    clip, first = app.avatar.cycle.current()
+                    length = REGISTERED_CLIPS[activity]
+                    assert clip == activity and first in (0, length // 2)
+                    seen = []
+
+                    def observed_full_loop():
+                        clip, phase = app.avatar.cycle.current()
+                        assert app.busy and clip == activity
+                        assert app.avatar.image is app.avatar.art.frame("gym", clip, phase, app.avatar.divisor)
+                        assert app.portrait.image is app.avatar.art.frame("gym", clip, phase, app.portrait.divisor)
+                        if not seen or seen[-1] != phase:
+                            seen.append(phase)
+                        return len(seen) == length + 1
+
+                    wait(root, observed_full_loop, seconds=4)
+                    assert seen == [(first + offset) % length for offset in range(length + 1)]
+                    capture(root,"activity-"+activity)
+                    print(f"Native timer played and wrapped {length} frames for {activity} in both views.", flush=True)
+                finally:
+                    answer_gate.set()
                 wait(root,lambda:not app.busy)
                 assert app.avatar.cycle.current()==("down",0)
+            root.geometry(compact_geometry)
+            check_layout(root, app)
             # Every rejected exercise must stay out of the live renderer.
             # All raw legacy cells still undergo check_character_art above.
             for rejected in sorted(QUARANTINED_ACTIVITIES):
                 app.avatar.cycle.choose = lambda _, selected=rejected: selected
                 app.entry.insert(0,"/chat Check quarantined animation")
                 app.send()
-                assert app.avatar.cycle.current()[0] in automatic_activities("gym",app.avatar.art.gba_available,app.avatar.art.arm_available)
+                assert app.avatar.cycle.current()[0] in app.avatar.art.activities("gym")
                 assert app.avatar.cycle.current()[0] not in QUARANTINED_ACTIVITIES
                 wait(root,lambda:not app.busy)
             app.avatar.cycle.choose = original_choice
@@ -505,12 +630,41 @@ def main():
             assert not app.portrait.active
             speech_started.clear()
             speech_release.clear()
-            app.audition("es")
-            wait(root,lambda:speech_started.is_set() and app.portrait.active)
+            saved_voice=app.voice_choice.get()
+            app.voice_previews.invoke("Claude · Español (México)")
+            wait(root,lambda:speech_started.is_set() and app.portrait.active and app.portrait.index==2)
+            assert app.status.get()=="Playing Claude preview..."
             check_full_body(app)
             speech_release.set()
             wait(root,lambda:not app.busy)
+            assert speech_mode["preview"]==("Claude","es"), "Audition used a different voice or language"
+            assert app.voice_choice.get()==saved_voice, "Audition modified the voice preference"
             assert app.chat.get("1.0","end")==previous_chat, "Audition modified the chat"
+            speech_started.clear()
+            speech_release.clear()
+            app.voice_previews.invoke("Claude · English greeting")
+            wait(root, lambda: speech_started.is_set() and app.portrait.active and app.portrait.index == 2)
+            assert speech_mode["preview"] == ("Claude", "en")
+            assert speech_mode["preview_text"] == CLAUDE_ENGLISH_PREVIEW_TEXT
+            assert app.busy and app.status.get() == "Playing Claude preview..."
+            speech_release.set()
+            wait(root, lambda: not app.busy)
+            assert app.voice_choice.get() == saved_voice
+            assert app.chat.get("1.0", "end") == previous_chat
+            speech_started.clear()
+            speech_release.clear()
+            app.regional_previews.invoke("Claude · Spanglish")
+            wait(root, lambda: speech_started.is_set() and app.portrait.active)
+            assert speech_mode["preview"] == ("Claude","mixed") and speech_mode["regional"]
+            speech_release.set()
+            wait(root, lambda: not app.busy)
+            assert not app.regional_voice.get() and app.voice_choice.get() == saved_voice
+            assert app.chat.get("1.0", "end") == previous_chat
+            toggle="Use regional pronunciation in replies (trial)"
+            app.voice_menu.invoke(toggle)
+            wait(root,lambda:not app.busy and app.regional_voice.get())
+            app.voice_menu.invoke(toggle)
+            wait(root,lambda:not app.busy and not app.regional_voice.get())
             assert not app.worker.speech_stop.is_set(), "New utterance inherited cancellation"
             # Cancel while preparing a normal reply: the final text must still
             # appear exactly once, without speech, fallback or a stale viseme.
@@ -705,5 +859,7 @@ def main():
 if __name__=="__main__":
     if len(sys.argv)==3 and sys.argv[1]=="--scaled-layout" and sys.argv[2] in ("125","150"):
         check_scaled_layout(int(sys.argv[2]))
+    elif sys.argv[1:]==["--runtime-import"]:
+        check_managed_runtime_import()
     else:
         main()

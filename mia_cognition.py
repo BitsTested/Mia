@@ -7,7 +7,7 @@ import re
 import unicodedata
 from datetime import datetime
 
-from mia_mind import Mind, VERSION, main
+from mia_mind import Mind, VERSION, inline_language_task, main
 from mia_awareness import CHARACTER_IDENTITY, PROJECT_ORIGIN
 from mia_memory import interpret_fact, memory_key, preference, personal_identity_fact
 from mia_context import rank_records, possessive_subject
@@ -78,12 +78,41 @@ EN_COUNTS = {word:index for index,word in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
 ES_COUNTS = {word:index for index,word in enumerate(
     "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte".split())}
+NUMBER_ONLY = re.compile(
+    r"(?:\s+|[.,;]\s*)(?:answer with (?:the )?(?:final )?(?:number|result) only|"
+    r"(?:the )?(?:final )?(?:number|result) only|(?:responde )?s[oó]lo (?:con )?el (?:n[uú]mero|resultado)(?: final)?)[.!]?$",
+    re.I,
+)
+SAVED_FACT_CORRECTION = re.compile(
+    r"(?:(?:please[, ]+)?correct (?:this|my) saved fact|"
+    r"(?:por favor[, ]+)?(?P<spanish>corrige este dato guardado))\s*[:,]\s*(?P<statement>.+)",
+    re.I,
+)
+SESSION_TERM = r"['\"“«]?(?P<term>[^\W\d_][\w-]{0,39})['\"”»]?"
+SESSION_DEFINITION = re.compile(
+    rf"(?:for this (?:chat|conversation|session) only|just for this (?:chat|conversation|session)|"
+    rf"(?P<spanish>s[oó]lo (?:para|en) esta (?:conversaci[oó]n|sesi[oó]n)))[,:]?\s+"
+    rf"(?:(?:the (?:invented )?word|la palabra(?: inventada)?)\s+)?{SESSION_TERM}\s+"
+    r"(?:means|significa)\s+(?P<definition>[^.?!\n]{1,240}?)"
+    r"(?:[.]\s+(?:reply|respond|answer|responde|contesta)(?: with| con)?\s+"
+    r"['\"“«]?(?P<acknowledgment>[^\W\d_][\w-]{0,23})['\"”»]?)?[.!]?",
+    re.I,
+)
+SESSION_DEFINITION_QUERY = re.compile(
+    rf"(?:what does {SESSION_TERM} mean|(?P<spanish>qu[eé] significa)\s+"
+    rf"['\"“«]?(?P<spanish_term>[^\W\d_][\w-]{{0,39}})['\"”»]?|"
+    r"what did i say ['\"“«]?(?P<recalled_term>[^\W\d_][\w-]{0,39})['\"”»]? means)"
+    r"[?]?(?:\s*(?:answer briefly|responde brevemente)[.!]?)?",
+    re.I,
+)
 
 def grouped_subtraction(message):
     """Recognize the supported equal-group templates, including small spoken counts."""
-    suffix = r"\s+(?:answer with the final number only|responde solo con el numero final)[.!]?$"
-    text = normalize(message.strip())
-    text, only_number = re.subn(suffix, "", text)
+    # Canonical accents are interchangeable, but compatibility characters
+    # such as superscript digits must never become ordinary operands.
+    text = " ".join("".join(c for c in unicodedata.normalize("NFD", message.casefold())
+                            if not unicodedata.combining(c)).split())
+    text, only_number = NUMBER_ONLY.subn("", text)
     count = r"([0-9]{1,6}|[a-z]+)"
     english = re.fullmatch(
         rf"a box has {count} packs, each with {count} pencils\. {count} pencils are lost\. how many remain\??", text)
@@ -215,8 +244,8 @@ class CognitiveMind(Mind):
             current = self.memory_metadata.records(fact.relation)
             if any(row["subject"] == fact.subject and memory_key(row["value"]) != memory_key(fact.value)
                    for row in current):
-                return self.say("That conflicts with a saved preference. Ask me to replace the exact saved statement.",
-                                "Eso contradice una preferencia guardada. Pídeme reemplazar el texto exacto del recuerdo.")
+                return self.say('That conflicts with a saved preference. To replace it, say "Correct this saved fact" and give the updated preference.',
+                                'Eso contradice una preferencia guardada. Para reemplazarla, di "Corrige este dato guardado" y da la preferencia actualizada.')
         existing = self.db.execute("SELECT id FROM memories WHERE text=? ORDER BY id LIMIT 1", (value,)).fetchone()
         if existing:
             return self.say(f"I already have that saved in my long-term memory (#{existing[0]}).",
@@ -397,6 +426,7 @@ class CognitiveMind(Mind):
         subject = fact.subject
         if subject == "third_party":
             if self.referent is None or self.turn_number - self.referent[1] > 3:
+                self.awareness.observe_answer("memory", "unknown")
                 return self.say("Whose preference do you mean? Please give me their name.",
                                 "¿De quién hablas? Dime su nombre.")
             subject = self.referent[0]
@@ -410,13 +440,18 @@ class CognitiveMind(Mind):
             for turn in reversed(self.session_turns):
                 earlier = preference(turn["user"])
                 if earlier and earlier.subject == subject and earlier.relation == fact.relation:
+                    self.awareness.observe_answer("working_memory", "operator_testimony")
                     return self.say("Earlier in this chat you said: ", "Antes en esta conversación dijiste: ") + earlier.value
+            self.awareness.observe_answer("memory", "unknown")
             return self._record("memory_recall", "not_found", "No saved preference for this subject.",
                                 self.say("I don't know that preference for this person.", "No conozco esa preferencia de esa persona."))
         values = {memory_key(row["value"]) for row in records}
         if len(values) > 1:
-            return self.say("I have conflicting saved preferences for this person. Which should I use?",
-                            "Tengo preferencias guardadas que se contradicen. ¿Cuál debería usar?")
+            self.awareness.observe_answer("memory", "conflict", {"memory_count":len(records)})
+            return self._record("memory_recall", "conflict", "Stored testimony conflicts for this subject.",
+                                self.say("I have conflicting saved preferences for this person. Which should I use?",
+                                         "Tengo preferencias guardadas que se contradicen. ¿Cuál debería usar?"))
+        self.awareness.observe_answer("memory", "operator_testimony", {"memory_count":len(records)})
         return self._record("memory_recall", "ok", "Exact structured preference for the requested subject.",
                             self.say("The saved preference is: ", "La preferencia guardada es: ") + records[0]["value"] + ".")
 
@@ -495,7 +530,31 @@ class CognitiveMind(Mind):
             return self.say("I deleted that saved memory.", "Eliminé ese recuerdo guardado.")
         return self.say("I corrected that saved memory.", "Corregí ese recuerdo guardado.")
 
-    def _math(self, expression):
+    def _correct_saved_fact(self, statement):
+        statement = statement.strip()
+        fact = interpret_fact(statement)
+        preference_slot = fact.relation.startswith("favorite_") and fact.subject != "third_party"
+        operator_identity = fact.subject == "operator" and fact.relation in {"personal_name", "birthday"}
+        if (not (preference_slot or operator_identity) or not 1 <= len(statement) <= 1000
+                or not fact.value or re.search(r"[?¿;\r\n]", statement)
+                or re.match(r"^(?:not|never|no|nunca)\b", fact.value, re.I)):
+            self.awareness.observe_answer("memory_edit", "needs_clarification")
+            return self._record("memory_correction", "invalid_scope", "Correction needs one supported, explicit fact.",
+                                self.say("Give me one complete saved preference, your saved name, or your saved birthday.",
+                                         "Indica una preferencia guardada completa, tu nombre o tu cumpleaños guardado."))
+        count = self.memory_metadata.correct_private_fact(fact, statement)
+        if count == 0:
+            self.awareness.observe_answer("memory_edit", "unknown")
+            return self._record("memory_correction", "not_found", "No matching fact exists in this profile.",
+                                self.say("I couldn't find that saved fact in this profile.",
+                                         "No encontré ese dato guardado en este perfil."))
+        self.clear_context()
+        self.awareness.observe_answer("memory_edit", "operator_testimony", {"memory_count":1})
+        return self._record("memory_correction", "ok", "Operator corrected an identified private fact.",
+                            self.say("Corrected this profile's saved fact: ",
+                                     "Corregí el dato guardado en este perfil: ") + statement)
+
+    def _math(self, expression, *, only_number=False):
         try:
             result = calculate(expression)
         except (ValueError, SyntaxError, ArithmeticError):
@@ -503,8 +562,9 @@ class CognitiveMind(Mind):
             return self._record("arithmetic", "unsupported", "Invalid or unsupported arithmetic.",
                 self.say("I couldn't safely calculate that expression.", "No pude calcular esa expresión de forma segura."))
         self._skill("arithmetic", True)
+        number = format(result, ".12g")
         return self._record("arithmetic", "verified_rule", "Evaluated bounded arithmetic expression.",
-            self.say("The result is ", "El resultado es ") + format(result, ".12g") + ".")
+            number if only_number else self.say("The result is ", "El resultado es ") + number + ".")
 
     def _practice(self):
         # Each study cycle runs one bounded task from a small built-in curriculum.
@@ -526,6 +586,29 @@ class CognitiveMind(Mind):
         self.turn_outcome = outcome
         return super()._record(intent, outcome, reason, reply)
 
+    def _session_definition(self, message):
+        definition = SESSION_DEFINITION.fullmatch(message)
+        if definition:
+            self.awaiting_memory = False
+            self._language("es" if definition["spanish"] else "en")
+            reply = definition["acknowledgment"] or self.say("Got it for this chat.", "Entendido para esta conversación.")
+            self.remember_turn(message, reply, status="session_definition")
+            self.awareness.observe_answer("working_memory", "operator_testimony", {"session_turns": 1})
+            return self._record("session_definition", "ok", "Recorded an explicit definition in working memory.", reply)
+        query = SESSION_DEFINITION_QUERY.fullmatch(message)
+        if query:
+            key = (query["term"] or query["spanish_term"] or query["recalled_term"]).casefold()
+            for turn in reversed(self.session_turns):
+                if turn["status"] != "session_definition":
+                    continue
+                earlier = SESSION_DEFINITION.fullmatch(turn["user"])
+                if earlier and earlier["term"].casefold() == key:
+                    self.awaiting_memory = False
+                    self._language("es" if query["spanish"] else "en")
+                    self.awareness.observe_answer("working_memory", "operator_testimony", {"session_turns": 1})
+                    return self._record("session_recall", "ok", "Read the latest definition from the current session.",
+                                        earlier["definition"].strip() + ".")
+
     def respond(self, message):
         self.turn_number += 1
         self.turn_outcome = None
@@ -544,8 +627,20 @@ class CognitiveMind(Mind):
         # An anchored, affirmative intent is required. Questions, quotations and
         # incidental mentions do not silently persist ordinary conversation.
         natural = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message, count=1, flags=re.I)
+        correction = SAVED_FACT_CORRECTION.fullmatch(natural.lstrip("¡"))
+        if correction:
+            self.awaiting_memory = False
+            self._language("es" if correction["spanish"] else "en")
+            return self._correct_saved_fact(correction["statement"])
         natural = natural.lstrip("¿¡")
         n = normalize(natural).strip("¿?¡!., ")
+        if inline_language_task(message):
+            self.awaiting_memory = False
+            if self.model is not None:
+                return super().respond(message)
+        session_reply = self._session_definition(natural)
+        if session_reply is not None:
+            return session_reply
         # Recognize intent from whole phrases, not a single memory keyword.
         # Exact semantic variants can save; uncertain near-matches only ask.
         hard_phrase = (r"(?:place|put|save|store|commit|add|record|keep|log) (?:this|that|it|this information|that information) "
@@ -726,23 +821,29 @@ class CognitiveMind(Mind):
                     reply+=" "+origin
             return self._record("canonical_name","verified_rule","Read fixed system identity.",reply)
         # Canonical fictional identity does not age with the operating system clock.
-        identity_questions={
+        character_en={
             "how old are you","what is your age","what's your age","are you 35",
             "what is your heritage","what is your ethnicity","what is your descent",
             "are you latina","are you venezuelan","what is your nationality",
             "what do you look like","describe your appearance","describe yourself",
-            "who are you","what is your name","what does mia stand for",
             "do you like fitness","do you work out","do you exercise","what are your hobbies",
-            "cuantos anos tienes","cual es tu edad","eres latina","eres venezolana",
-            "cual es tu origen","como te ves","describe tu apariencia","quien eres",
-            "te gusta el ejercicio","haces ejercicio","que significa mia"
         }
-        if n in identity_questions and self.awareness.visual_interface.get("avatar_available"):
+        character_es={
+            "cuantos anos tienes","cual es tu edad","eres latina","eres venezolana",
+            "como te ves","describe tu apariencia","te gusta el ejercicio","haces ejercicio",
+        }
+        has_avatar = self.awareness.visual_interface.get("avatar_available")
+        if n in character_en | character_es or (has_avatar and n in {"who are you", "quien eres", "cual es tu origen"}):
             self.awaiting_memory=False
-            self._language(conversational_language(natural,self.language))
-            return self._record("character_identity","verified_rule","Read canonical fictional character design.",
-                self.say("I'm MIA, Metacognitive Intelligent Architecture. My illustrated character is a permanently 35-year-old woman of Venezuelan descent, a muscular, attractive Latina passionate about fitness. I often animate workouts while processing prompts when the artwork supports them. My character age never increases.",
-                         "Soy MIA, Metacognitive Intelligent Architecture. Mi personaje ilustrado es una mujer de ascendencia venezolana, latina, atractiva y musculosa, de 35 años permanentes y apasionada por el ejercicio. A menudo entreno en mis animaciones mientras proceso tus mensajes, cuando el arte lo permite. Mi edad no aumenta."))
+            self._language("es" if n in character_es or n in {"quien eres", "cual es tu origen"} else "en")
+            age = CHARACTER_IDENTITY["age"]
+            reply = self.say(
+                f"I'm MIA, Metacognitive Intelligent Architecture. My fictional character is a muscular, athletic Latina of Venezuelan descent, passionate about fitness and permanently {age} years old. My character age never increases.",
+                f"Soy MIA, Metacognitive Intelligent Architecture. Mi personaje ficticio es una latina atlética y musculosa de ascendencia venezolana, apasionada por el ejercicio y de {age} años permanentes. Mi edad no aumenta.")
+            if has_avatar:
+                reply += self.say(" My avatar animates workouts when the artwork supports them.",
+                                  " Mi avatar muestra rutinas de ejercicio cuando el arte lo permite.")
+            return self._record("character_identity","verified_rule","Read canonical fictional character design.", reply)
         animation_questions={"what are you doing","what are you doing right now","what animation are you playing",
                              "what frame are you displaying","what are you wearing","can you see your artwork",
                              "can you see your frames","can you see yourself","do you know your current animation",
@@ -790,6 +891,25 @@ class CognitiveMind(Mind):
             answer = {"date": date, "time": time, "both": date + " — " + time}[kind]
             return self._record("local_clock", "verified_rule", "Read current operating system clock.",
                                 self.say("My device clock: ", "El reloj de mi dispositivo: ") + answer)
+        problem = grouped_subtraction(natural)
+        if problem is not None:
+            self.awaiting_memory = False
+            language, groups, per_group, removed, remaining, only_number = problem
+            self._language(language)
+            self._skill("word_problem", remaining >= 0)
+            if remaining < 0:
+                return self._record("word_problem", "inconsistent", "Removed quantity exceeds starting quantity.",
+                    self.say("The quantities are inconsistent.", "Las cantidades son inconsistentes."))
+            return self._record("word_problem", "verified_rule", "Computed equal groups minus removed quantity.",
+                str(remaining) if only_number else
+                self.say("The result is ", "El resultado es ") + f"{remaining}. ({groups} × {per_group} − {removed})")
+        expression, only_number = NUMBER_ONLY.subn("", natural)
+        match = re.fullmatch(r"(?:what is|calculate|(?P<spanish>cu[aá]nto es|calcula))\s+"
+                             r"(?P<expression>[0-9+\-*/(). ×÷−]+)\??", expression, re.I)
+        if match:
+            self.awaiting_memory = False
+            self._language("es" if match["spanish"] else "en")
+            return self._math(match["expression"], only_number=bool(only_number))
         if self.awaiting_memory:
             self.awaiting_memory = False
             if n in ("cancel", "never mind", "nevermind", "cancel that", "no thanks", "cancela", "olvidalo"):
@@ -1031,20 +1151,6 @@ class CognitiveMind(Mind):
                 self.say("A valid order is: ", "Un orden válido es: ") + " → ".join(steps))
         if cmd == "/calculate":
             return self._math(value)
-        problem = grouped_subtraction(message)
-        if problem is not None:
-            language, groups, per_group, removed, remaining, only_number = problem
-            self._language(language)
-            self._skill("word_problem", remaining >= 0)
-            if remaining < 0:
-                return self._record("word_problem", "inconsistent", "Removed quantity exceeds starting quantity.",
-                    self.say("The quantities are inconsistent.", "Las cantidades son inconsistentes."))
-            return self._record("word_problem", "verified_rule", "Computed equal groups minus removed quantity.",
-                str(remaining) if only_number else
-                self.say("The result is ", "El resultado es ") + f"{remaining}. ({groups} × {per_group} − {removed})")
-        match = re.match(r"^[¿]?(what is|calculate|cu[aá]nto es|calcula)\s+([0-9+\-*/(). ×÷−]+)[?]?$", message, re.I)
-        if match:
-            return self._math(match[2])
         match = re.match(r"^(?:/plan\s+|help me plan\s+|ay[uú]dame a planificar\s+)(.+)$", message, re.I)
         if match:
             goal = match[1]

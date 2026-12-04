@@ -43,6 +43,14 @@ Development hardware candidate. The 0.8.0 stable decision requires current regre
 - Performance timings identify actual neural answer call counts per turn, distinguish local runtime responses from neural attempts, and suppress stale model timings on zero-call turns. Hardware targets remain the base Xbox Ally Z2 A and Steam Deck. No measured hardware speedup is asserted.
 - Validate the new fast paths with inference disabled, actual persistence across restart, bilingual identity and memory questions, no unwanted memory creation, and the existing desktop and live Qwen gates.
 
+## Cognitive and voice integration candidate
+
+- Ordinary neural requests present the operator's utterance before the local reference data. Explicit translations and rewrites with an inline source use a smaller language prompt. Those requests skip unrelated memory retrieval and send the translated reply to the requested speech language. Follow-up questions and selected-file requests still receive their relevant context.
+- Explicit chat-only definitions remain in working memory and support direct recall and redefinition in English and Spanish. Arithmetic can honor standalone number-only directions, and canonical character questions work independently of the desktop renderer.
+- The model evaluator grades exact reply formats and preservation of prohibitions. It reports time to first text, prompt processing, decoding and model loading. The handheld workflow compares the prior layouts and the current layout on separate four-core CPU proxies.
+- **Speaking voice → Preview installed voices** compares the available local voices without switching profiles or changing the saved voice. English Claude conversation uses the existing Dora route. The matched offline [voice auditions](voice-identity-evaluation.md) evaluate separate pronunciation previews before any default can change.
+- **Install local AI engine from ZIP** stages a verified Windows x64 Ollama package from a local disk or USB drive, then checks readiness in MIA. The menu needs the official vendor ZIP and a local model cache. See the [offline engine package](managed-runtime-packaging.md) for the exact archive and scope.
+
 ## Canonical project origin and handheld acceleration
 
 - Maintainer-defined project origin: December 2, 2026, 03:30 local time (time zone unspecified), in a hospital parking lot, created by the project owner in collaboration with ChatGPT in BitsTested/Mia. This is software project history, not the operator's birthday, and not the fictional avatar's permanently fixed age of 35. Her Venezuelan descent remains unchanged.
@@ -58,14 +66,30 @@ Development hardware candidate. The 0.8.0 stable decision requires current regre
 - Automated QA includes three real child-process start/stop cycles against a synthetic HTTP model inventory, slow-start recovery, malformed inventory rejection, missing model, an existing server, and refused connection versus timeout. The synthetic engine is not Ollama, and physical reboot and actual local inference remain acceptance gates.
 
 - The desktop can recover an unavailable local Ollama connection on demand when a model request is refused, before inference begins. Retry at most once after successful readiness; never replay a timed-out generation or duplicate memory writes.
+- Desktop copies of this build coordinate through a per-user lock, including when launched from different installed folders. Quit the open desktop before launching another copy that uses the same profiles and inference port. The OS releases the lock when the owning application exits.
+- Startup attempts to launch Ollama after a refused connection. A timed-out readiness check or an unexpected service response on the Ollama port leaves the service alone. **Retry local AI engine** reports those conditions alongside missing executable and model diagnostics.
 - Allow a longer bounded startup window, preserve a still-starting owned server, and handle concurrent Windows login startup without launching duplicate owned processes or terminating an external server. Missing model files still require explicit installation; no automatic downloads.
 - Hardware acceptance: fully reboot with Ollama stopped, launch MIA, verify local conversation and existing memory offline; repeat with Ollama already running and with delayed service startup. Confirm recovery after an unexpected engine exit, and confirm no duplicate generation on timeout.
 
 ## Additional performance acceptance on the Ally
 
+The unchanged synthetic Whisper gate passed 5 of 7 required cases with multilingual Base and 7 of 7 with multilingual Small on a Linux CPU proxy. Small recognized all keywords in the noisy and short Spanish clips. Both models missed all four exploratory mixed-language and regional cases. Median required-case decoding was 2.26 seconds with Base and 5.27 seconds with Small. Their local model caches used about 142 and 464 MiB. Desktop recognition retains Base pending handheld latency and bilingual acceptance. [GitHub Actions speech failure log](https://github.com/BitsTested/Mia/actions/runs/47238489168/job/144723660407)
+
+For developer comparison, prepare the optional evaluation model with `python mia_voice.py --prepare --model small`, then run `python evaluate_voice.py --model small` offline. The evaluator uses the same audio generation, recognition options and expectations for both models.
+
+Open **Speaking voice → Preview installed voices → Claude · English greeting** to hear the owner-approved greeting with the installed Claude model. MIA synthesizes the fixed greeting locally, skips empty phoneme groups, and adds short silent gaps to remove the audible burst found in the original preview. The other preview options cover Dora in Spanish and experimental English, Claude in Mexican Spanish, and the installed Windows voice in either language. Each preview leaves the profile's selected voice, conversation and replay audio intact. Prepare a missing neural voice through its normal explicit setup before previewing it.
+
+Claude's Piper model uses an `es-419` phonemizer and a single Mexican Spanish voice. Selecting Claude for English conversation uses Dora with American English phonemization, with the installed Windows voice available as fallback. Dora's Spanish vector uses the Kokoro `es` phonemizer. Venezuelan pronunciation remains pending audition and validation.
+
 Use the same fixed short English and Spanish questions for a cold response and at least three consecutive warm turns. Enable Auto speak and compare time from Send to first audible word, model load/prompt/decode timings, neural synthesis and playback. Replay once and verify cache hit and audible output. Test both Dora languages, Claude Spanish, and Windows voice. Record the power mode, available RAM, model and voice settings. Do not treat CI timings as measurements of the handheld. Check detail-request truncation, profile isolation, manual keyboard override, physical Xbox controls, Bluetooth/USB keyboard hotplug, docking and undocking with unsent text. A failed or pending gate remains a blocker to stable publication.
 
 Read the [memory architecture and migration procedure](memory-architecture.md) before the first run on private data.
+
+## Reviewed runtime animations
+
+The development update includes the reconciled gym walks and jog and the six reviewed exercise loops. Bicycle pedaling puts the frame between MIA’s legs, with contact shadows and forward wheel and pedal motion. After selecting a profile, open **☰ → Preview gym animations** to see the exercise loops in the app. Automatic exercise playback remains gated pending the Ally review. [Artwork approval and evidence](https://github.com/BitsTested/Mia/pull/3) · [Exercise gallery](https://github.com/BitsTested/Mia/blob/a1dd2232f5490102ac715830bf4e397e4a91ca39/docs/runtime-exercise-review.md)
+
+The packaged `gym-runtime.png` and `gym-exercises.png` match the reviewed atlases byte for byte. Their SHA-256 values are `2b2a315224191ee0c37edba699abed95f6a1232b7a6003347466bdadf8aa8342` and `05c727218e73a33ac6f245dd13093ec05b9be9fc34eb912973b42a0c5973494b`, respectively. The anatomy and wardrobe reference project has a separate review. [Reviewed runtime assets](https://github.com/BitsTested/Mia/tree/a1dd2232f5490102ac715830bf4e397e4a91ca39/assets/sprites/character)
 
 ## Hardware acceptance on the base Ally
 

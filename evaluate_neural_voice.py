@@ -1,8 +1,9 @@
-"""Live model validation: install explicitly, then generate three local audition WAVs.
+"""Live model validation: install explicitly, then generate local audition WAVs.
 Fixed test phrases only; never includes private conversation data.
 """
 import argparse
 import hashlib
+from itertools import groupby
 import json
 from pathlib import Path
 import subprocess
@@ -13,7 +14,13 @@ import mia_neural_voice as voice
 
 SAMPLES=(("Dora","es","Hola, soy Mia. Estoy lista para conversar contigo."),
          ("Dora","en","Hello, I'm Mia. I'm ready to talk whenever you are."),
-         ("Claude","es","Hola, soy Mia. Estoy lista para conversar contigo."))
+         ("Claude","es","Hola, soy Mia. Estoy lista para conversar contigo."),
+         ("Claude","en",voice.CLAUDE_ENGLISH_PREVIEW_TEXT))
+REGIONAL_SAMPLES = tuple((name,lang,text) for name in ("Dora","Claude")
+                         for lang,text in voice.REGIONAL_PREVIEW_TEXT.items())
+
+def preview_options(name, lang):
+    return {"preview": voice.CLAUDE_ENGLISH_PREVIEW} if (name, lang) == ("Claude", "en") else {}
 
 def prohibit_network(event,args):
     if event in ("socket.connect","socket.getaddrinfo","socket.gethostbyname","socket.gethostbyname_ex"):
@@ -22,7 +29,7 @@ def prohibit_network(event,args):
 def generate(voice_name,lang,out):
     sample=next(text for name,language,text in SAMPLES if name==voice_name and language==lang)
     sys.addaudithook(prohibit_network)
-    audio=voice.synthesize(sample,voice_name,lang)
+    audio=voice.synthesize(sample,voice_name,lang,**preview_options(voice_name,lang))
     out.write_bytes(audio)
 
 def evaluate(folder,prepare=False,play=False):
@@ -36,7 +43,7 @@ def evaluate(folder,prepare=False,play=False):
     for name,lang,text in SAMPLES:
         out=folder/(name.lower()+"-"+lang+".wav")
         started = perf_counter()
-        rendered = voice.render_audio(text, name, lang)
+        rendered = voice.render_audio(text, name, lang, **preview_options(name,lang))
         synthesis_ms = (perf_counter() - started) * 1000
         rendered.check_returncode()
         out.write_bytes(rendered.stdout)
@@ -53,6 +60,10 @@ def evaluate(folder,prepare=False,play=False):
                 samples.byteswap()
             peak=max(abs(x) for x in samples)
             assert peak>=100, (name,lang,"Silent waveform")
+            if preview_options(name, lang):
+                assert wav.getframerate() == 22050 and peak <= 26214, (name, lang, "Unexpected greeting PCM")
+                gaps = [sum(1 for _ in group) for silent, group in groupby(samples, key=lambda x: x == 0) if silent]
+                assert sum(gap >= round(wav.getframerate() * 0.16) for gap in gaps) >= 2, "Missing silent greeting pauses"
         result={"voice":name,"language":lang,"seconds":round(duration,2),"peak":peak,
                 "synthesis_ms":round(synthesis_ms, 3),
                 "sha256":hashlib.sha256(out.read_bytes()).hexdigest()}
@@ -70,7 +81,7 @@ def evaluate(folder,prepare=False,play=False):
         for name,lang,text in SAMPLES:
             for attempt in ("first","repeat"):
                 started=perf_counter()
-                rendered=renderer.render(text,name,lang)
+                rendered=renderer.render(text,name,lang,**preview_options(name,lang))
                 elapsed=round((perf_counter()-started)*1000,3)
                 rendered.check_returncode()
                 assert any(v for _,v in voice.wave_visemes(rendered.stdout)), (name,lang,"No warm mouth cues")
@@ -80,11 +91,23 @@ def evaluate(folder,prepare=False,play=False):
                        "engine_reused":renderer.reused,"synthesis_ms":elapsed}
                 warm_results.append(entry)
                 print(json.dumps(entry),flush=True)
+        for name,lang,text in REGIONAL_SAMPLES:
+            started = perf_counter()
+            rendered = renderer.render(text,name,lang,regional=True)
+            elapsed = round((perf_counter() - started) * 1000, 3)
+            rendered.check_returncode()
+            assert any(v for _,v in voice.wave_visemes(rendered.stdout)), (name,lang,"No regional mouth cues")
+            path=folder/f"{name.lower()}-regional-{lang}.wav"
+            path.write_bytes(rendered.stdout)
+            entry={"voice":name,"language":lang,"regional":True,"engine_reused":renderer.reused,
+                   "synthesis_ms":elapsed,"sha256":hashlib.sha256(rendered.stdout).hexdigest()}
+            warm_results.append(entry)
+            print(json.dumps(entry),flush=True)
     finally:
         renderer.close()
     (folder/"warm-render-timings.json").write_text(json.dumps(warm_results,indent=2),encoding="utf-8")
     (folder/"report.json").write_text(json.dumps(results,indent=2),encoding="utf-8")
-    print("Three actual local synthesis checks passed. Speaker audibility requires human confirmation.")
+    print("Four installed voice checks and six regional audition checks passed. Speaker audibility requires human confirmation.")
 
 if __name__=="__main__":
     if len(sys.argv)==5 and sys.argv[1]=="--generate":

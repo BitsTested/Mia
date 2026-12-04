@@ -126,6 +126,47 @@ class DesktopSessionTests(unittest.TestCase):
     def tearDown(self):
         self.session.close()
         self.tmp.cleanup()
+
+    def test_claude_english_greeting_uses_preview_only_without_fallback(self):
+        from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
+
+        greeting = {"text": CLAUDE_ENGLISH_PREVIEW_TEXT, "speak": True, "language": "en"}
+        self.session.choose_voice("Claude", False, self.progress.append)
+        previous_wave = {"key": ("Earlier reply", "Dora", "en"), "audio": b"previous"}
+        self.session.audio_cache.update(previous_wave)
+        with patch("mia_desktop_session.speak_neural", side_effect=[None, True]) as neural, \
+                patch("mia_desktop_session.speak_local") as fallback:
+            self.assertFalse(self.session.say(dict(greeting, audition=True, audition_voice="Claude")))
+            preview = neural.call_args
+            self.assertEqual(preview.args, (CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "en"))
+            self.assertEqual(preview.kwargs["preview"], CLAUDE_ENGLISH_PREVIEW)
+            self.assertIsNone(preview.kwargs["cache"])
+            self.assertEqual(self.session.audio_cache, previous_wave)
+            fallback.assert_not_called()
+            self.assertTrue(self.session.say(greeting))
+            self.assertEqual(neural.call_args.args, (CLAUDE_ENGLISH_PREVIEW_TEXT, "Dora", "en"))
+            self.assertNotIn("preview", neural.call_args.kwargs)
+
+    def test_regional_claude_english_is_profile_scoped_and_uses_claude(self):
+        self.session.choose_voice("Claude",False,self.progress.append)
+        self.assertFalse(self.session.preferences()["regional_voice"])
+        reply = {"text":"Let's order the tickets by date.","language":"en","speak":True}
+        self.session.set_regional_voice(True)
+        with patch("mia_desktop_session.speak_neural",return_value=True) as neural:
+            self.assertTrue(self.session.say(reply))
+            self.assertEqual(neural.call_args.args,(reply["text"],"Claude","en"))
+            self.assertIs(neural.call_args.kwargs["regional"],True)
+        self.session.create_profile("Voice trial guest")
+        self.assertFalse(self.session.preferences()["regional_voice"])
+        self.session.switch_profile("owner")
+        self.assertTrue(self.session.preferences()["regional_voice"])
+        self.assertEqual(self.session.preferences()["voice"],"Claude")
+        self.session.set_regional_voice(False)
+        with patch("mia_desktop_session.speak_neural",return_value=True) as neural:
+            self.assertTrue(self.session.say(reply))
+            self.assertEqual(neural.call_args.args,(reply["text"],"Dora","en"))
+        self.assertEqual(self.session.preferences()["voice"], "Claude")
+
     def test_profiles_isolate_memory_context_and_settings(self):
         self.session.rename_profile("Alex")
         self.session.respond("MIA, memorize this: I prefer blue.",self.progress.append)
@@ -161,6 +202,32 @@ class DesktopSessionTests(unittest.TestCase):
         self.assertEqual(self.session.mind.state()["memory_count"],0)
         self.session.switch_profile("owner")
         self.assertFalse(self.session.mind.awaiting_memory)
+
+    def test_translation_uses_target_language_for_audio_without_changing_preferences(self):
+        self.session.configure("en", True, None)
+        self.session.respond("Can you remember this?", self.progress.append)
+        self.assertTrue(self.session.mind.awaiting_memory)
+        with patch.object(self.model, "answer", return_value="¡Buenísimo, pana!"):
+            reply = self.session.respond("MIA: Say in casual Venezuelan Spanish: That's great, pal!", self.progress.append)
+        self.assertEqual(reply["language"], "es")
+        self.assertTrue(reply["speak"])
+        self.assertFalse(self.session.mind.awaiting_memory)
+        self.assertEqual(self.session.mind.state()["memory_count"], 0)
+        self.assertEqual(self.session.mind.language, "en")
+        self.session.configure("es", True, None)
+        self.session.respond("Hablemos en español.", self.progress.append)
+        self.session.respond("¿Puedes recordar esto?", self.progress.append)
+        self.assertTrue(self.session.mind.awaiting_memory)
+        with patch.object(self.model, "answer", return_value="Don't send it yet."):
+            reply = self.session.respond("Por favor, traduce al inglés: Todavía no lo mandes.", self.progress.append)
+        self.assertEqual(reply["language"], "en")
+        self.assertEqual(self.session.mind.state()["memory_count"], 0)
+        self.assertEqual(self.session.mind.language, "es")
+        self.assertEqual(self.session.preferences()["language"], "es")
+        with patch.object(self.model, "answer", side_effect=ConnectionError):
+            reply = self.session.respond("Traduce al inglés: Aún no llegó.", self.progress.append)
+        self.assertEqual(reply["language"], "es")
+        self.assertIn("modelo de lenguaje local", reply["text"])
 
     def test_no_recording_or_download_at_launch(self):
         self.assertEqual(self.speech.records,0)
@@ -228,7 +295,8 @@ class DesktopSessionTests(unittest.TestCase):
         self.session.close()
         self.session=DesktopSession(self.path,self.model,self.speech)
         self.assertIn("blue",self.session.respond("/memory",self.progress.append)["text"])
-        self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek","voice":"Dora","keyboard_mode":"automatic"})
+        self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek",
+                                                     "voice":"Dora","keyboard_mode":"automatic","regional_voice":False})
     def test_compound_identity_questions_stay_in_active_profile(self):
         self.session.respond("Remember that my name is Alex.",self.progress.append)
         self.session.respond("Remember that my birthday is June 12, 1994.",self.progress.append)
@@ -252,7 +320,7 @@ class DesktopSessionTests(unittest.TestCase):
         self.assertEqual(CHARACTER_IDENTITY["age"],35)
         self.assertTrue(CHARACTER_IDENTITY["age_fixed"])
         self.session.mind.awareness.observe_render_state(
-            {"outfit":"gym","clip":"curls","frame":2,"artwork":"gym-gba"})
+            {"outfit":"gym","clip":"right","frame":2,"artwork":"gym-gba"})
         with patch.object(self.model,"answer",side_effect=AssertionError("Character facts should not require Qwen")):
             identity=self.session.respond("How old are you?",self.progress.append)["text"]
             self.assertIn("35",identity)
@@ -260,12 +328,14 @@ class DesktopSessionTests(unittest.TestCase):
             self.assertIn("never increases",identity)
             self.assertIn("35",self.session.respond("¿Cuántos años tienes?",self.progress.append)["text"])
             animation=self.session.respond("What frame are you displaying?",self.progress.append)["text"]
-            self.assertIn("curls",animation)
+            self.assertIn("right",animation)
             self.assertIn("3",animation)
             self.assertIn("not visually interpret",animation)
         context=self.session.mind.awareness.context()
         self.assertEqual(context["animation_snapshot"]["frame"],2)
-        self.session.mind.awareness.observe_render_state({"outfit":"gym","clip":"curls","frame":999})
+        self.session.mind.awareness.observe_render_state({"outfit":"gym","clip":"right","frame":999})
+        self.assertIsNone(self.session.mind.awareness.context()["animation_snapshot"])
+        self.session.mind.awareness.observe_render_state({"outfit":"gym","clip":"curls","frame":2})
         self.assertIsNone(self.session.mind.awareness.context()["animation_snapshot"])
         self.session.create_profile("Character test")
         self.assertEqual(self.session.mind.awareness.context()["character_identity"]["age"],35)
@@ -345,6 +415,7 @@ class DesktopSessionTests(unittest.TestCase):
         self.assertEqual(visual["frontend"],"native desktop")
         self.assertTrue(visual["avatar_available"])
         self.assertIn("speaking",visual["animations"])
+        self.assertNotIn("exercise",visual["animations"])
         self.assertEqual(self.session.mind.state()["memory_count"],0)
 
     def test_transcript_confirmation_and_progress(self):

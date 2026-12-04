@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 from time import perf_counter
 import subprocess
+import shutil
 import struct
 import queue
 import threading
@@ -22,6 +23,20 @@ from urllib.request import urlopen
 BASE=Path.home()/".mia"/"neural-voice"
 ROOT=Path(__file__).resolve().parent
 VOICES=("Dora","Claude","Windows")
+CLAUDE_ENGLISH_PREVIEW = "claude-english-preview"
+CLAUDE_ENGLISH_PREVIEW_TEXT = "Good morning. How are you feeling today? I'm ready whenever you are."
+CLAUDE_PREVIEW_PHONES = str.maketrans({"ɹ":"ɾ", "ɚ":"eɾ", "ɝ":"eɾ", "θ":"t", "ð":"d", "ɛ":"e", "v":"β"})
+DORA_REGIONAL_ENGLISH_PHONES = str.maketrans({"ɹ":"ɾ", "ɚ":"eɾ", "ɝ":"eɾ", "θ":"t", "ð":"d"})
+REGIONAL_MIXED_PHRASES = (("es", "Epa,"), ("en", "I'm ready."), ("es", "Vamos a empezar."))
+REGIONAL_MIXED_TEXT = " ".join(text for _, text in REGIONAL_MIXED_PHRASES)
+# Keep primary stress and the English R in the fixed short switch, where the
+# regular English projection sometimes obscured "I'm ready" in QA.
+CLAUDE_MIXED_ENGLISH_IPA = "ˈaɪm ɹˈɛdi."
+REGIONAL_PREVIEW_TEXT = {
+    "en": CLAUDE_ENGLISH_PREVIEW_TEXT,
+    "es": "Epa, ¿cómo estás? ¡Qué chévere, pana! Estoy lista para entrenar. Vamos a empezar.",
+    "mixed": REGIONAL_MIXED_TEXT,
+}
 KOKORO="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/"
 PIPER="https://huggingface.co/rhasspy/piper-voices/resolve/0c9c5d340496a47205a799eb046aab69334a88e9/es/es_MX/claude/high/"
 ASSETS={"Dora":(("kokoro-v1.0.onnx",KOKORO+"kokoro-v1.0.onnx"),("voices-v1.0.bin",KOKORO+"voices-v1.0.bin")),
@@ -39,11 +54,28 @@ ASSET_INTEGRITY = {
 def env_python():
     return BASE/"venv"/("Scripts/python.exe" if os.name=="nt" else "bin/python")
 
-def selected_engine(voice,language):
+def selected_engine(voice,language,*,regional=False):
+    if regional and voice in ASSETS and language in ("en","es","mixed"):
+        return voice
     if voice not in VOICES or language not in ("en","es"):
         return "Windows"
     # Claude is Spanish-only. Dora's English synthesis is experimental.
     return "Dora" if voice=="Claude" and language=="en" else voice
+
+def validate_preview(text, voice, language, preview):
+    if preview is not None and (preview, voice, language, text) != (
+        CLAUDE_ENGLISH_PREVIEW, "Claude", "en", CLAUDE_ENGLISH_PREVIEW_TEXT
+    ):
+        raise ValueError("Claude English preview supports only the fixed audition phrase.")
+
+def validate_voice_request(text, voice, language, preview, regional):
+    validate_preview(text, voice, language, preview)
+    if language not in ("en","es","mixed") or type(regional) is not bool:
+        raise ValueError("Invalid voice language or speech mode.")
+    if regional and (voice not in ASSETS or preview is not None):
+        raise ValueError("Invalid regional speech request.")
+    if language == "mixed" and (not regional or text != REGIONAL_MIXED_TEXT):
+        raise ValueError("Mixed-language synthesis requires the annotated audition text.")
 
 def run(args,stdout=subprocess.DEVNULL,**kwargs):
     return subprocess.run([str(a) for a in args],creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0),
@@ -124,8 +156,76 @@ def ready(voice):
     return (voice in ASSETS and env_python().is_file() and (BASE/(voice+".ready")).is_file()
             and all(asset_matches(BASE/name, name) for name,_ in ASSETS[voice]))
 
-def synthesize(text,voice,language,engines=None):
+def claude_preview_phonemes(engine, text):
+    original = engine.config.espeak_voice
+    try:
+        engine.config.espeak_voice = "en-us"
+        groups = ["".join(group).translate(CLAUDE_PREVIEW_PHONES) for group in engine.phonemize(text) if group]
+    finally:
+        engine.config.espeak_voice = original
+    if not groups or any(phone not in engine.config.phoneme_id_map for group in groups for phone in group):
+        raise ValueError("Unsupported phonemes in Claude English preview.")
+    return groups
+
+def write_claude_english_preview(engine, text, out):
+    if engine.config.sample_rate != 22050 or engine.config.espeak_voice != "es-419":
+        raise ValueError("Claude English preview requires the prepared Mexican Spanish voice.")
+    write_claude_wave(engine, claude_preview_phonemes(engine, text), out, accented_english=True)
+
+def write_claude_wave(engine, groups, out, *, accented_english):
+    import numpy as np
+    from piper import SynthesisConfig
+
+    rate = engine.config.sample_rate
+    settings = (SynthesisConfig(length_scale=1.08, noise_scale=0.10, noise_w_scale=0.10) if accented_english else
+                SynthesisConfig(length_scale=1.0, noise_scale=0.28, noise_w_scale=0.34))
+    silence = np.zeros(round(rate * 0.16), dtype=np.float32)
+    parts = []
+    for group in groups:
+        if any(phone not in engine.config.phoneme_id_map for phone in group):
+            raise ValueError("Claude has no model mapping for a phoneme in this sentence.")
+        phoneme_ids = engine.phonemes_to_ids(list(group))
+        audio = engine.phoneme_ids_to_audio(phoneme_ids, settings)
+        if not audio.size or not np.isfinite(audio).all():
+            raise ValueError("Invalid Claude preview sentence waveform.")
+        fade_frames = min(round(rate * 0.01), len(audio) // 2)
+        if fade_frames:
+            ramp = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, fade_frames))
+            audio[:fade_frames] *= ramp
+            audio[-fade_frames:] *= ramp[::-1]
+        if parts:
+            parts.append(silence)
+        parts.append(audio)
+    audio = np.concatenate(parts)
+    peak = np.max(np.abs(audio))
+    if peak < 0.001:
+        raise ValueError("Silent Claude preview waveform.")
+    pcm = np.rint(0.8 * 32767 * audio / peak).astype("<i2")
+    out.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+    out.writeframes(pcm.tobytes())
+
+def regional_phonemes(engine, voice, text, language):
+    # Only the controlled mixed-language sample has trusted phrase boundaries.
+    # Never guess the pronunciation language of an arbitrary name or word.
+    phrases = REGIONAL_MIXED_PHRASES if language == "mixed" else ((language, text),)
+    groups = []
+    for locale, phrase in phrases:
+        if voice == "Dora":
+            phones = engine.tokenizer.phonemize(phrase, lang="es-419" if locale == "es" else "en-us")
+            groups.append(phones.translate(DORA_REGIONAL_ENGLISH_PHONES) if locale == "en" else phones)
+        elif locale == "en" and language == "mixed":
+            groups.append(CLAUDE_MIXED_ENGLISH_IPA)
+        elif locale == "en":
+            groups.extend(claude_preview_phonemes(engine, phrase))
+        else:
+            groups.extend("".join(group) for group in engine.phonemize(phrase) if group)
+    if not groups or not any(group.strip() for group in groups):
+        raise ValueError("No speech phonemes found.")
+    return groups
+
+def synthesize(text,voice,language,engines=None,*,preview=None,regional=False):
     """Generate a complete WAV in RAM; no user transcript or audio file saved."""
+    validate_voice_request(text, voice, language, preview, regional)
     buffer=io.BytesIO()
     engines={} if engines is None else engines
     if voice=="Dora":
@@ -135,22 +235,31 @@ def synthesize(text,voice,language,engines=None):
             engines.clear()
             engines[voice]=Kokoro(str(BASE/"kokoro-v1.0.onnx"),str(BASE/"voices-v1.0.bin"))
         engine=engines[voice]
-        # Use the same voice vector for English; pronunciation/accent needs audition.
-        samples,rate=engine.create(text,voice="ef_dora",speed=1.0,lang="es" if language=="es" else "en-us")
+        if regional:
+            phones = " ".join(regional_phonemes(engine, voice, text, language))
+            samples,rate=engine.create(phones,voice="ef_dora",speed=1.0,is_phonemes=True)
+        else:
+            samples,rate=engine.create(text,voice="ef_dora",speed=1.0,lang="es" if language=="es" else "en-us")
         samples=np.asarray(samples)
         if not samples.size or not np.isfinite(samples).all() or float(np.max(np.abs(samples)))<.0001:
             raise ValueError("Silent or invalid synthesis.")
         with wave.open(buffer,"wb") as out:
             out.setnchannels(1); out.setsampwidth(2); out.setframerate(int(rate))
             out.writeframes((np.clip(samples,-1,1)*32767).astype("<i2").tobytes())
-    elif voice=="Claude" and language=="es":
+    elif voice=="Claude" and (language=="es" or preview is not None or regional):
         from piper import PiperVoice
         if voice not in engines:
             engines.clear()
             engines[voice]=PiperVoice.load(str(BASE/"es_MX-claude-high.onnx"))
         engine=engines[voice]
         with wave.open(buffer,"wb") as out:
-            engine.synthesize_wav(text,out)
+            if preview is not None:
+                write_claude_english_preview(engine, text, out)
+            elif regional:
+                groups = regional_phonemes(engine, voice, text, language)
+                write_claude_wave(engine, groups, out, accented_english=language!="es")
+            else:
+                engine.synthesize_wav(text,out)
     else:
         raise ValueError("Unsupported voice/language.")
     data=buffer.getvalue()
@@ -181,9 +290,15 @@ def wave_visemes(audio):
                 positions.append((start, viseme))
         return positions
 
-def render_audio(text, engine, language):
+def render_audio(text, engine, language, *, preview=None, regional=False):
+    validate_voice_request(text, engine, language, preview, regional)
+    payload = {"text":text}
+    if preview is not None:
+        payload["preview"] = preview
+    if regional:
+        payload["regional"] = True
     return run([env_python(),ROOT/"mia_neural_voice.py","render",engine,language],
-               input=json.dumps({"text":text},ensure_ascii=True).encode("ascii"),
+               input=json.dumps(payload,ensure_ascii=True).encode("ascii"),
                stdout=subprocess.PIPE,timeout=max(300,len(text)*2+120))
 
 MAX_WAVE_BYTES=64*1024*1024
@@ -222,7 +337,8 @@ class WarmVoiceRenderer:
             if pipe is not None:
                 pipe.close()
 
-    def render(self,text,engine,language):
+    def render(self,text,engine,language,*,preview=None,regional=False):
+        validate_voice_request(text, engine, language, preview, regional)
         self.reused=bool(self.process is not None and self.process.poll() is None and self.engine==engine)
         if not self.reused:
             self.close()
@@ -235,7 +351,12 @@ class WarmVoiceRenderer:
         outcome=queue.Queue(maxsize=1)
         def exchange():
             try:
-                request=json.dumps({"text":text,"language":language},ensure_ascii=True).encode("ascii")+b"\n"
+                payload = {"text":text,"language":language}
+                if preview is not None:
+                    payload["preview"] = preview
+                if regional:
+                    payload["regional"] = True
+                request=json.dumps(payload,ensure_ascii=True).encode("ascii")+b"\n"
                 child.stdin.write(request)
                 child.stdin.flush()
                 size=struct.unpack("<I",read_exact(child.stdout,4))[0]
@@ -275,10 +396,11 @@ def serve_voice(voice):
                 raise ValueError("Oversized voice request.")
             payload=json.loads(line)
             text,language=payload["text"],payload["language"]
-            if not isinstance(text,str) or not 1<=len(text)<=8000 or language not in ("en","es"):
+            if not isinstance(text,str) or not 1<=len(text)<=8000 or language not in ("en","es","mixed"):
                 raise ValueError("Invalid voice request.")
             with redirect_stdout(sys.stderr):
-                audio=synthesize(text,voice,language,engines)
+                audio=synthesize(text,voice,language,engines,preview=payload.get("preview"),
+                                 regional=payload.get("regional",False))
             if len(audio)>MAX_WAVE_BYTES:
                 raise ValueError("Oversized waveform.")
         except Exception:
@@ -291,20 +413,24 @@ def serve_voice(voice):
     return 0
 
 
-def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_ready=None,cache=None,renderer=None,stop=None):
+def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_ready=None,cache=None,renderer=None,stop=None,*,preview=None,regional=False):
     """True=played fully, None=not started/fallback safe, False=playback uncertain.
     Never repeat speech after an uncertain playback failure.
     """
     if stop is not None and stop.is_set():
-        return True  # Intentional interruption, never trigger fallback.
-    engine=selected_engine(voice,language)
+        return True
+    validate_voice_request(text, voice, language, preview, regional)
+    engine=selected_engine(voice,language,regional=regional) if preview is None else voice
+    if preview is not None:
+        cache = None
     report = diagnostic or (lambda _message: None)
-    key = (text,engine,language)
+    key = (text,engine,language,"regional") if regional else (text,engine,language)
     cached = cache is not None and cache.get("key") == key
     if timings is not None:
         timings["neural_audio_cache_hit"] = bool(cached)
-    if sys.platform!="win32" or (not cached and not ready(engine)):
-        report(f"{engine} installation or Windows playback support is unavailable.")
+    available_player = sys.platform == "win32" or (sys.platform == "linux" and linux_player() is not None)
+    if not available_player or (not cached and not ready(engine)):
+        report(f"{engine} installation or local audio playback is unavailable.")
         return None
     if cached:
         audio, cues = cache["audio"], cache["cues"]
@@ -313,7 +439,9 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
     else:
         started = perf_counter()
         try:
-            result=renderer.render(text,engine,language) if renderer is not None else render_audio(text,engine,language)
+            render=renderer.render if renderer is not None else render_audio
+            options = {"preview":preview} if preview is not None else {"regional":True} if regional else {}
+            result=render(text,engine,language,**options)
             if timings is not None:
                 timings["voice_engine_reused"]=bool(renderer is not None and renderer.reused)
         except OSError:
@@ -350,7 +478,7 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
         elif not play_audio(audio,stop):
             return True  # User stopped playback; do not replay or cache partial audio.
     except (OSError, RuntimeError):
-        report(f"{engine} waveform was synthesized. Windows audio playback failed.")
+        report(f"{engine} waveform was synthesized. Local audio playback failed.")
         return False
     finally:
         if timings is not None:
@@ -360,39 +488,63 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
         cache.update(key=key,audio=audio,cues=cues)
     return True
 
-def play_audio(audio,stop=None):
-    """Synchronous in-memory WAV playback, compatible with Python 3.10–3.13."""
-    if stop is not None:
-        # In-memory winsound playback blocks and cannot reliably be interrupted
-        # in-process. Isolate it in a private child, never write audio to disk.
-        if stop.is_set():
-            return False
-        script="import sys,winsound; winsound.PlaySound(sys.stdin.buffer.read(),winsound.SND_MEMORY|winsound.SND_NODEFAULT)"
-        with subprocess.Popen([sys.executable,"-c",script],stdin=subprocess.PIPE,
-                stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
-                creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)) as child:
-            data=audio
+def linux_player():
+    return shutil.which("pw-play") or shutil.which("aplay")
+
+
+def play_audio(audio, stop=None):
+    """Play locally, isolating cancellable playback in a private child."""
+    if stop is not None and stop.is_set():
+        return False
+    payload = audio
+    if sys.platform == "linux":
+        player = linux_player()
+        if player is None:
+            raise OSError("No local Linux audio player.")
+        with wave.open(io.BytesIO(audio), "rb") as source:
+            timeout = source.getnframes() / source.getframerate() + 10
+            if Path(player).name == "pw-play":
+                command = [player, "--raw", "--rate", str(source.getframerate()),
+                           "--channels", str(source.getnchannels()), "--format", "s16", "-"]
+                payload = source.readframes(source.getnframes())
+            else:
+                command = [player, "-q", "-t", "wav"]
+    elif stop is not None:
+        script = "import sys,winsound; winsound.PlaySound(sys.stdin.buffer.read(),winsound.SND_MEMORY|winsound.SND_NODEFAULT)"
+        command = [sys.executable, "-c", script]
+        with wave.open(io.BytesIO(audio), "rb") as source:
+            timeout = source.getnframes() / source.getframerate() + 10
+    else:
+        import winsound
+        winsound.PlaySound(audio, winsound.SND_MEMORY | winsound.SND_NODEFAULT)
+        return True
+    try:
+        if stop is None:
+            subprocess.run(command, input=payload, check=True, timeout=timeout,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+        with subprocess.Popen(command,stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)) as child:
+            deadline = perf_counter() + timeout
             try:
-                while True:
-                    if stop.is_set():
-                        child.kill()
-                        child.communicate()
-                        return False
+                while not stop.is_set():
+                    if perf_counter() >= deadline:
+                        raise RuntimeError("Local playback timed out.")
                     try:
-                        child.communicate(input=data,timeout=0.05)
+                        child.communicate(input=payload, timeout=0.05)
                     except subprocess.TimeoutExpired:
-                        data=None
+                        payload = None
                         continue
                     if child.returncode:
-                        raise RuntimeError("Windows speech playback failed.")
+                        raise RuntimeError("Local playback failed.")
                     return not stop.is_set()
+                return False
             finally:
                 if child.poll() is None:
                     child.kill()
                     child.communicate()
-    import winsound
-    # SND_SYNC is zero/default; the named constant only exists in Python 3.14+.
-    winsound.PlaySound(audio,winsound.SND_MEMORY|winsound.SND_NODEFAULT)
+    except subprocess.SubprocessError as exc:
+        raise OSError("Local playback failed.") from exc
 
 def prohibit_network(event, args):
     if event in ("socket.connect", "socket.getaddrinfo", "socket.gethostbyname", "socket.gethostbyname_ex"):
@@ -416,7 +568,8 @@ def main():
         if not isinstance(text,str) or not 1<=len(text)<=8000:
             return 3
         sys.addaudithook(prohibit_network)
-        audio=synthesize(text,voice,language)
+        audio=synthesize(text,voice,language,preview=payload.get("preview"),
+                         regional=payload.get("regional",False))
     except Exception as exc:
         print("Speech synthesis failed: "+type(exc).__name__,file=sys.stderr)
         return 3

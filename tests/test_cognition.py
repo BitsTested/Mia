@@ -318,6 +318,50 @@ class CognitionTests(unittest.TestCase):
         self.assertIn("couldn't safely", self.mind.respond("/calculate 1/0"))
         self.assertEqual(self.mind.state()["skills"][0]["successes"], 0)
 
+    def test_expression_arithmetic_respects_number_only_in_both_languages(self):
+        self.mind.respond("Remember this.")
+        self.assertTrue(self.mind.awaiting_memory)
+        for prompt, expected in (
+            ("MIA, calculate 35 / 4. Answer with the number only.", "8.75"),
+            ("¿Cuánto es 72 ÷ (3 − 9)? Responde solo con el resultado.", "-12"),
+            ("What is 45 × 3? Final number only.", "135"),
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.mind.respond(prompt), expected)
+                self.assertEqual(self.mind.state()["last_decision"]["outcome"], "verified_rule")
+        self.assertEqual(self.mind.state()["memory_count"], 0)
+        self.assertIn("No pude calcular", self.mind.respond("Calcula 14 / 0. Solo el número."))
+
+    def test_math_never_interprets_superscript_as_decimal_digit(self):
+        prompts = ("Calculate 3²", "Calculate 2⁴. Answer with the number only.",
+                   "A box has 2² packs, each with 7 pencils. Five pencils are lost. How many remain?")
+        for prompt in prompts:
+            with self.subTest(prompt=prompt):
+                self.mind.respond(prompt)
+                self.assertNotEqual(self.mind.state()["last_decision"]["outcome"], "verified_rule")
+
+    def test_headless_character_identity_comes_from_canonical_state(self):
+        for question, heritage in (("Are you Venezuelan?", "Venezuelan descent"),
+                                   ("¿Cuántos años tienes?", "ascendencia venezolana")):
+            answer = self.mind.respond(question)
+            self.assertIn("35", answer)
+            self.assertIn(heritage, answer)
+            self.assertEqual(self.mind.state()["last_decision"]["outcome"], "verified_rule")
+
+    def test_session_only_definitions_follow_acknowledgment_and_scope(self):
+        self.mind.respond("Remember this.")
+        setup = "For this chat only, the word 'tevora' means a pocket compass. Reply Understood."
+        self.assertEqual(self.mind.respond(setup), "Understood")
+        self.assertEqual(self.mind.respond("What did I say tevora means? Answer briefly."), "a pocket compass.")
+        correction = "Solo para esta conversación, la palabra «tevora» significa una llave dorada. Responde Listo."
+        self.assertEqual(self.mind.respond(correction), "Listo")
+        self.assertEqual(self.mind.respond("¿Qué significa tevora?"), "una llave dorada.")
+        self.assertEqual(self.mind.state()["memory_count"], 0)
+        self.assertEqual(self.mind.state()["knowledge_count"], 0)
+        self.assertNotIn(b"tevora", self.path.read_bytes())
+        self.mind.respond("/newchat")
+        self.assertNotIn("llave dorada", self.mind.respond("¿Qué significa tevora?"))
+
     def test_teach_recall_restart(self):
         self.mind.respond("Learn that sample = a blue cube")
         self.assertIn("blue cube", self.mind.respond("What do you know about sample?"))

@@ -1,6 +1,8 @@
 """Cold-start readiness for the already installed local Ollama model.
 Never pulls a model, uses an external endpoint, or terminates a pre-existing server.
 """
+import errno
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -8,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import time
+from urllib.error import URLError
 from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
 
@@ -227,11 +230,18 @@ class LocalRuntime:
         try:
             models=local_models()
             return self._inventory_result(models)
-        except (OSError,ValueError,KeyError,TypeError):
-            pass
-        if self.owned is not None and self.owned.poll() is None:
-            return self.wait_ready(progress)
-        self.owned=None
+        except (OSError,HTTPException,ValueError,KeyError,TypeError) as exc:
+            if self.owned is not None and self.owned.poll() is None:
+                return self.wait_ready(progress)
+            self.owned=None
+            cause=exc.reason if isinstance(exc,URLError) else exc
+            if isinstance(cause,TimeoutError):
+                return self._report("unavailable","Timed out checking the local AI engine. Retry when it is ready.")
+            refused=isinstance(cause,ConnectionRefusedError) or (
+                isinstance(cause,OSError) and (cause.errno==errno.ECONNREFUSED or getattr(cause,"winerror",None)==10061)
+            )
+            if not refused:
+                return self._report("unavailable","Could not read an Ollama model list on local port 11434. Check the local AI service, then retry.")
         executable=locate_ollama()
         if not executable:
             return self._report("unavailable","Ollama executable not found. Check its installation.")
@@ -259,7 +269,7 @@ class LocalRuntime:
             # A login-started service might have become available meanwhile.
             try:
                 return self._inventory_result(local_models())
-            except (OSError,ValueError,KeyError,TypeError):
+            except (OSError,HTTPException,ValueError,KeyError,TypeError):
                 return self._report("unavailable","Could not start the installed Ollama executable.")
         return self.wait_ready(progress)
 
@@ -270,7 +280,7 @@ class LocalRuntime:
             try:
                 models=local_models()
                 return self._inventory_result(models)
-            except (OSError,ValueError,KeyError,TypeError):
+            except (OSError,HTTPException,ValueError,KeyError,TypeError):
                 # Windows login may start its own Ollama concurrently. A child
                 # exiting on a port conflict does not prove the service is down.
                 time.sleep(.3)

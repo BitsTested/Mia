@@ -7,7 +7,7 @@ from mia_runtime import (LocalRuntime, boost_process, restore_process, PERFORMAN
                          performance_snapshot, quick_performance_benchmark)
 from mia_mind import LocalModel, LEAN_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT, FULL_SYSTEM_PROMPT
 import json
-from mia_update import update_lock, finish, rollback_available
+from mia_update import desktop_lock, update_lock, finish, rollback_available
 import re
 import sys
 import threading
@@ -15,17 +15,31 @@ import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog, filedialog
 from mia_desktop_session import DesktopSession
 from mia_cognition import normalize
-from mia_character import OUTFITS, frame_source, WARDROBE_TRANSITIONS_ENABLED
+from mia_character import OUTFITS, WARDROBE_TRANSITIONS_ENABLED
 from mia_sprite import WalkingSprite, SpeakingPortrait
-from mia_neural_voice import ready as voice_ready
+from mia_neural_voice import ready as voice_ready, selected_engine
+from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT, REGIONAL_PREVIEW_TEXT
 from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
+from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION
 
 BG="#101010"
 PANEL="#2c2c2c"
 TEXT="#f2f2f2"
 MUTED="#a6a6a6"
 ACCENT="#b9a4ed"
+
+def install_runtime_zip(path):
+    if sys.platform!="win32":
+        raise ValueError("This offline engine package is for Windows x64.")
+    from ctypes import windll
+    from tools.install_managed_ollama import install
+    source=Path(path)
+    drive_type=windll.kernel32.GetDriveTypeW
+    if (source.suffix.casefold()!=".zip" or not source.is_absolute() or source.drive.startswith("\\\\")
+            or drive_type(source.anchor) not in (2,3) or drive_type(source.resolve().anchor) not in (2,3)):
+        raise ValueError("Choose the Ollama ZIP on a local disk or USB drive.")
+    return install(source,home=Path.home())
 
 class Worker:
     def __init__(self, factory=DesktopSession, runtime=None):
@@ -72,7 +86,7 @@ class Worker:
                         session.mind.awareness.observe_render_state(render_state)
                         args=(text,)
                     if job=="retry_runtime":
-                        state=recover()
+                        recover()
                         detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
                         self.events.put(("runtime_detail",detail))
                         self.events.put(("idle",None))
@@ -121,14 +135,33 @@ class Worker:
                                                 "median_seconds":row["subsequent_median_seconds"],"placement":placements})
                             self.events.put(("runtime_detail",json.dumps(summary,indent=2)+"\n"+report["note"]))
                         self.events.put(("idle",None))
+                    elif job=="import_runtime":
+                        if self.runtime is None:
+                            raise RuntimeError("The local AI engine manager is unavailable.")
+                        progress(f"Verifying the Ollama {OLLAMA_IMPORT_VERSION} ZIP and installing the engine...")
+                        try:
+                            install_runtime_zip(*args)
+                        except FileExistsError as exc:
+                            raise RuntimeError(f"{exc} Choose Retry local AI engine to check it.") from exc
+                        state=recover()
+                        detail=f"Ollama {OLLAMA_IMPORT_VERSION} installed. {self.runtime.detail}"
+                        if state=="missing_model":
+                            detail+=" Restore the local Qwen model cache and choose Retry local AI engine."
+                        self.events.put(("runtime_detail",detail))
+                        self.events.put(("idle",None))
                     elif job=="listen":
                         self.events.put(("review",session.listen(progress,self.record_stop)))
                     elif job in ("respond","confirm","replay","audition"):
                         if job=="audition":
-                            language, = args
-                            text = ("Hola, soy MIA. Esta es mi voz de prueba." if language == "es"
-                                    else "Hello, I'm MIA. This is my voice test.")
-                            result = {"text":text,"language":language,"speak":True,"audition":True}
+                            language,voice,regional=args
+                            text = ("Hola, soy Mia. Estoy lista para conversar contigo. Podemos ir paso a paso." if language == "es"
+                                    else "Hello, I'm Mia. I'm ready to talk whenever you are. We can take it one step at a time.")
+                            if regional:
+                                text = REGIONAL_PREVIEW_TEXT[language]
+                            elif (voice, language) == ("Claude", "en"):
+                                text = CLAUDE_ENGLISH_PREVIEW_TEXT
+                            result = {"text":text,"language":language,"speak":True,"audition":True,
+                                      "audition_voice":voice,"regional_audition":regional}
                         elif job=="replay":
                             result=dict(args[0],speak=True,wardrobe=None)
                         else:
@@ -151,7 +184,7 @@ class Worker:
                         def playback_ready():
                             publish()
                             if not self.speech_stop.is_set():
-                                progress("MIA is speaking...")
+                                self.events.put(("playback_ready",result.get("audition_voice")))
                         if result["speak"]:
                             progress("MIA is preparing her reply...")
                             try:
@@ -162,8 +195,11 @@ class Worker:
                             if self.speech_stop.is_set():
                                 self.events.put(("speech_stopped",None))
                             elif not played:
-                                self.events.put(("speech_failed","Speech playback failed."))
-                            if session.voice_notice:
+                                if job=="audition":
+                                    self.events.put(("audition_failed",session.voice_notice or "Could not play this voice preview. Check the installed voice and audio output."))
+                                else:
+                                    self.events.put(("speech_failed","Speech playback failed."))
+                            if session.voice_notice and job!="audition":
                                 self.events.put(("notice",session.voice_notice))
                         else:
                             publish()
@@ -177,6 +213,8 @@ class Worker:
                         self.events.put(("devices",session.microphones()))
                     elif job=="choose_voice":
                         self.events.put(("voice_selected",session.choose_voice(*args,progress)))
+                    elif job=="set_regional_voice":
+                        self.events.put(("regional_voice",session.set_regional_voice(*args)))
                     elif job=="set_outfit":
                         self.events.put(("outfit_saved",session.set_outfit(*args)))
                     elif job=="desktop_shortcut":
@@ -411,6 +449,8 @@ class App:
         perf_menu.add_command(label="Request Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",True))
         perf_menu.add_command(label="Disable Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",False))
         self.menu.add_command(label="Retry local AI engine",command=self.retry_runtime)
+        if sys.platform=="win32":
+            self.menu.add_command(label="Install local AI engine from ZIP",command=self.select_runtime_zip)
         self.menu.add_command(label="Device information",command=lambda:self.command("/device"))
         self.menu.add_command(label="Set reported city",command=self.set_reported_city)
         self.menu.add_command(label="Clear reported city",command=lambda:self.command("/location clear"))
@@ -419,10 +459,29 @@ class App:
         self.menu.add_cascade(label="Speaking voice",menu=self.voice_menu)
         self.voice_choice=tk.StringVar(value="Dora")
         for voice in ("Dora","Claude","Windows"):
-            self.voice_menu.add_radiobutton(label=voice+(" (backup)" if voice=="Claude" else ""),value=voice,variable=self.voice_choice,command=lambda v=voice:self.select_voice(v))
+            self.voice_menu.add_radiobutton(label=voice,value=voice,variable=self.voice_choice,command=lambda v=voice:self.select_voice(v))
         self.voice_menu.add_separator()
-        self.voice_menu.add_command(label="Test voice in English",command=lambda:self.audition("en"))
-        self.voice_menu.add_command(label="Probar voz en español",command=lambda:self.audition("es"))
+        self.voice_previews=tk.Menu(self.voice_menu,tearoff=False,bg=PANEL,fg=TEXT)
+        self.voice_menu.add_cascade(label="Preview installed voices",menu=self.voice_previews)
+        for voice,language,label in (
+            ("Dora","en","Dora · English (experimental)"),
+            ("Dora","es","Dora · Español"),
+            ("Claude","en","Claude · English greeting"),
+            ("Claude","es","Claude · Español (México)"),
+            ("Windows","en","Windows · English"),
+            ("Windows","es","Windows · Español"),
+        ):
+            self.voice_previews.add_command(label=label,command=lambda v=voice,lang=language:self.audition(lang,v))
+        self.regional_previews=tk.Menu(self.voice_menu,tearoff=False,bg=PANEL,fg=TEXT)
+        self.voice_menu.add_cascade(label="Preview regional pronunciation",menu=self.regional_previews)
+        for voice in ("Dora","Claude"):
+            for language,label in (("en","English"),("es","Español"),("mixed","Spanglish")):
+                self.regional_previews.add_command(label=f"{voice} · {label}",
+                    command=lambda v=voice,lang=language:self.audition(lang,v,regional=True))
+        self.regional_voice=tk.BooleanVar(value=False)
+        self.regional_voice_enabled=False
+        self.voice_menu.add_checkbutton(label="Use regional pronunciation in replies (trial)",
+                                        variable=self.regional_voice,command=self.toggle_regional_voice)
         if WARDROBE_TRANSITIONS_ENABLED:
             wardrobe_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
             self.menu.add_cascade(label="Wardrobe",menu=wardrobe_menu)
@@ -599,6 +658,8 @@ class App:
         self.keyboard_mode.set(next((label for label,mode in self.keyboard_modes.items() if mode==prefs.get("keyboard_mode","automatic")),"Automatic"))
         self.selected_voice=prefs.get("voice","Dora")
         self.voice_choice.set(self.selected_voice)
+        self.regional_voice_enabled=prefs.get("regional_voice",False)
+        self.regional_voice.set(self.regional_voice_enabled)
         self.saved_mic=prefs["microphone"]
         self.greeting.set(("Hola, " if prefs["language"]=="es" else "Hi, ")+self.active_name+"." if selected else "Who is speaking?")
         self.profile_hint.set(("¿Qué te gustaría explorar?" if prefs["language"]=="es" else "What are you curious about?") if selected else "Choose your profile above.")
@@ -705,6 +766,12 @@ class App:
             return
         self.submit("choose_voice",voice,install)
 
+    def toggle_regional_voice(self):
+        enabled=self.regional_voice.get()
+        self.regional_voice.set(self.regional_voice_enabled)
+        if not self.busy and not self.pending and not self.closing and self.profile_selected:
+            self.submit("set_regional_voice",enabled)
+
     def toggle_settings(self):
         self.settings_open=not self.settings_open
         if self.settings_open:
@@ -776,7 +843,7 @@ class App:
         if not self.avatar.available or self.avatar.image is None:
             return None
         outfit,clip,index=self.avatar.state()
-        source,_=frame_source(outfit,clip,index,self.avatar.art.gba_available,self.avatar.art.arm_available)
+        source,_=self.avatar.art.source_for_frame(outfit,clip,index)
         return {"outfit":outfit,"clip":clip,"frame":index,"artwork":source}
 
     def send(self):
@@ -824,6 +891,15 @@ class App:
         if not self.busy and not self.pending and not self.closing and self.profile_selected:
             self.submit("retry_runtime")
 
+    def select_runtime_zip(self):
+        if sys.platform!="win32" or self.busy or self.pending or self.closing or not self.profile_selected:
+            return
+        path=filedialog.askopenfilename(parent=self.root,
+            title=f"Choose the Ollama {OLLAMA_IMPORT_VERSION} Windows x64 ZIP to install",
+            filetypes=[("Ollama ZIP","*.zip")])
+        if path and not self.busy and not self.pending and not self.closing and self.profile_selected:
+            self.submit("import_runtime",path)
+
     def set_reported_city(self):
         if self.busy or self.pending or self.closing or not self.profile_selected:
             return
@@ -861,12 +937,12 @@ class App:
         self.status.set("Preparing voice replay...")
         self.submit("replay",dict(self.replay_reply))
 
-    def audition(self, language):
+    def audition(self, language, voice=None, *, regional=False):
         if not self.busy and not self.pending and not self.closing and self.profile_selected:
             self.audition_on_home = not self.chat_frame.winfo_manager()
             self.show_chat()
             self.status.set("Preparing voice test...")
-            self.submit("audition",language)
+            self.submit("audition",language,voice or selected_engine(self.selected_voice,language),regional)
 
     def mic_action(self):
         if self.recording and self.busy and self.current_job=="listen":
@@ -964,6 +1040,11 @@ class App:
                     self.voice_choice.set(value)
                     self.set_busy(False)
                     self.status.set("Speaking voice: "+value)
+                elif kind=="regional_voice":
+                    self.regional_voice_enabled=value
+                    self.regional_voice.set(value)
+                    self.set_busy(False)
+                    self.status.set("Regional speech trial enabled" if value else "Using installed voice pronunciation")
                 elif kind=="outfit_saved":
                     self.avatar.commit_wardrobe(value)
                     self.set_busy(False)
@@ -1002,7 +1083,11 @@ class App:
                             self.mic_button.configure(text="Mic",state="disabled")
                     if value in ("MIA is preparing her reply...","MIA is speaking...") and not self.worker.speech_stop.is_set():
                         self.replay_button.configure(text="Stop talking",command=self.stop_talking,state="normal")
-                    if value=="MIA is speaking..." and self.chat_frame.winfo_manager() and not self.worker.speech_stop.is_set():
+                elif kind=="playback_ready":
+                    if self.worker.speech_stop.is_set():
+                        continue
+                    self.status.set(f"Playing {value} preview..." if value else "MIA is speaking...")
+                    if self.chat_frame.winfo_manager():
                         self.portrait.start()
                 elif kind=="viseme":
                     if not self.worker.speech_stop.is_set():
@@ -1060,6 +1145,9 @@ class App:
                 elif kind == "speech_failed":
                     self.pending_wardrobe = None
                     self.append("System",value)
+                elif kind == "audition_failed":
+                    if not self.closing:
+                        messagebox.showwarning("Voice preview",value,parent=self.root)
                 elif kind in ("notice","error","fatal"):
                     self.portrait.stop()
                     self.avatar.stop()
@@ -1084,6 +1172,11 @@ class App:
                     if kind=="error" and self.current_job=="microphones":
                         self.set_busy(False)
                         self.status.set("Microphone unavailable. You can still type.")
+                        continue
+                    if kind=="error" and self.current_job=="import_runtime":
+                        self.append("System",value)
+                        self.set_busy(False)
+                        self.status.set("Local AI engine import failed · See message above")
                         continue
                     self.append("System",value)
                     if kind=="error":
@@ -1142,7 +1235,7 @@ def main():
     release=None
     restore=False
     try:
-        with update_lock(directory,"application.lock"):
+        with desktop_lock(), update_lock(directory,"application.lock"):
             with update_lock(directory) as control:
                 finish(directory,control)
             root=tk.Tk()

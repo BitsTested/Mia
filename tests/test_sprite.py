@@ -3,13 +3,34 @@ import base64
 import struct
 import hashlib
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from mia_character import ACTIVITIES, CLIPS, COLUMNS, HEIGHT, ROWS, THINKING, WIDTH, sheet_path, shipped_outfits
-from mia_sprite import ASSET, DIRECTIONS, WalkCycle
+from mia_sprite import ASSET, DIRECTIONS, WalkCycle, verified_illustration
 from mia_character import GBA_ASSET, GBA_SHA256, GBA_ROWS, GBA_INDEX, GBA_CLIPS, frame_source, automatic_activities, OUTFITS
+from mia_character import EXERCISE_ASSET, EXERCISE_SHA256, EXERCISE_CLIPS, EXERCISE_INDEX, GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256
+from mia_character import (APPROVED_EXERCISES, GBA_REGISTERED_ASSET, GBA_REGISTERED_ROWS,
+                           GBA_REGISTERED_SHA256, EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256,
+                           QUARANTINED_ACTIVITIES, REGISTERED_CLIPS)
 
 
 class SpriteTests(unittest.TestCase):
+    def test_registered_walks_wrap_and_alternate_after_interruption(self):
+        for clip in DIRECTIONS:
+            cycle = WalkCycle(lambda _: clip, registered=True)
+            length = REGISTERED_CLIPS[clip]
+            self.assertEqual(length, 12)
+            self.assertEqual(cycle.start(), (clip, 0))
+            self.assertEqual(cycle.advance(), (clip, 1))
+            cycle.stop()
+            start = length // 2
+            self.assertEqual(cycle.start(), (clip, start))
+            self.assertEqual([cycle.advance() for _ in range(length)],
+                             [(clip, (start + step) % length) for step in range(1, length + 1)])
+            cycle.stop()
+            self.assertEqual(cycle.start(), (clip, 0))
+
     def test_activity_committed_until_reply(self):
         selected = ("left", "left", "left", "up", "right", "down", *ACTIVITIES, "cycling", "cycling")
         choices = iter(selected)
@@ -48,15 +69,18 @@ class SpriteTests(unittest.TestCase):
             self.assertEqual(frame_source("gym",clip,0)[0], "gym")
 
     def test_all_rejected_exercises_are_quarantined(self):
-        from mia_character import QUARANTINED_ACTIVITIES
-        self.assertEqual(QUARANTINED_ACTIVITIES,frozenset(("jogging","squats","stationary_cycling","cycling")))
+        self.assertEqual(APPROVED_EXERCISES, ("squats", "cycling"))
+        self.assertEqual(QUARANTINED_ACTIVITIES, frozenset(("jogging","stationary_cycling")))
         for outfit in OUTFITS:
             for upgraded in (True,False):
-                approved=automatic_activities(outfit,upgraded)
                 expected=DIRECTIONS if outfit=="gym" and upgraded else ("idle",)
-                self.assertEqual(approved,expected)
+                self.assertEqual(automatic_activities(outfit, upgraded), expected)
+                if outfit == "gym" and upgraded:
+                    expected += APPROVED_EXERCISES
+                approved = automatic_activities(outfit, upgraded, verified_exercises=True)
+                self.assertEqual(approved, expected)
                 self.assertFalse(set(approved)&QUARANTINED_ACTIVITIES)
-                for rejected in ACTIVITIES:
+                for rejected in QUARANTINED_ACTIVITIES:
                     cycle=WalkCycle(lambda _, clip=rejected: clip,approved)
                     self.assertEqual(cycle.start(),(approved[0],0))
                     for _ in range(20):
@@ -87,6 +111,27 @@ class SpriteTests(unittest.TestCase):
             self.assertIsNone(approved_arm_data())
         self.assertEqual(automatic_activities("gym",True,False),DIRECTIONS)
         self.assertEqual(automatic_activities("business",True,True),("idle",))
+
+    def test_reviewed_atlas_integrity_and_gym_exercise_routing(self):
+        for path, digest, rows in ((EXERCISE_ASSET, EXERCISE_SHA256, 6),
+                                    (EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256, 6),
+                                    (GBA_REGISTERED_ASSET, GBA_REGISTERED_SHA256, GBA_REGISTERED_ROWS),
+                                    (GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, GBA_ROWS)):
+            data = path.read_bytes()
+            self.assertEqual(verified_illustration(path, digest), data)
+            self.assertEqual(struct.unpack(">II", data[16:24]), (WIDTH * COLUMNS, HEIGHT * rows))
+        for clip in EXERCISE_CLIPS:
+            for index in range(CLIPS[clip]):
+                self.assertEqual(frame_source("gym", clip, index, exercises=True),
+                                 ("gym-exercises", EXERCISE_INDEX[clip, index]))
+                self.assertEqual(frame_source("gym-teal", clip, index, exercises=True)[0], "gym-teal")
+        self.assertEqual(frame_source("gym", "cycling", 0)[0], "gym")
+        self.assertEqual(frame_source("gym", "jogging", 0, exercises=True)[0], "gym-gba")
+        with TemporaryDirectory() as folder:
+            art = Path(folder) / EXERCISE_ASSET.name
+            self.assertIsNone(verified_illustration(art, EXERCISE_SHA256))
+            art.write_bytes(EXERCISE_ASSET.read_bytes()[:-1])
+            self.assertIsNone(verified_illustration(art, EXERCISE_SHA256))
 
     def test_sprite_sheet_dimensions(self):
         data = base64.b64decode(ASSET.read_text().strip(), validate=True)

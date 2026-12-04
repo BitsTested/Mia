@@ -1,4 +1,5 @@
 """Real offline Whisper tests with synthetic audio and no personal data."""
+import argparse
 import json
 import re
 import subprocess
@@ -10,7 +11,7 @@ from scipy.signal import resample_poly
 import tempfile
 from pathlib import Path
 from time import perf_counter
-from mia_voice import LocalSpeech
+from mia_voice import LocalSpeech, MODEL_NAME, QA_MODEL_NAMES
 from mia_context import terms
 
 
@@ -29,12 +30,12 @@ def sample(path, voice, sentence):
     return resample_poly(samples, 16000 // factor, rate // factor).astype(np.float32)
 
 
-def main():
+def main(model_name=MODEL_NAME):
     sys.addaudithook(reject_network)
-    speech = LocalSpeech()
+    speech = LocalSpeech(model_name)
     started = perf_counter()
     speech.load(download=False)
-    print(json.dumps({"whisper_load_ms": round((perf_counter() - started) * 1000, 3)}), flush=True)
+    print(json.dumps({"whisper_model":model_name,"whisper_load_ms":round((perf_counter() - started) * 1000,3)}),flush=True)
     expected = {"blue", "garden", "flower"}
     english = "The blue garden has three flowers."
     spanish = "El jardín azul tiene tres flores."
@@ -94,4 +95,7 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", choices=QA_MODEL_NAMES, default=MODEL_NAME)
+    args = parser.parse_args()
+    raise SystemExit(main(args.model))

@@ -14,3 +14,11 @@ jobs:
         run: python3 -m unittest discover -s tests
       - name: Browser core regression tests
         run: node tests/core.test.js
+      - name: Run the deterministic Cognitive Refresh battery
+        run: python3 evaluate_cognitive_refresh.py --output cognition-assessment.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-cognitive-refresh-assessment
+          path: cognition-assessment.json
+          if-no-files-found: warn

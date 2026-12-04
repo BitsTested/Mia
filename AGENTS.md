@@ -7,9 +7,9 @@ Owner directive: regression testing is mandatory for every change. Fix one subsy
 - Target a verified managed runtime package under the user data directory, with models and voice assets retained across source updates. Existing installed engines remain a compatibility path. Managed binary discovery alone is not a complete standalone installer; validate distribution, licensing, integrity, offline installation and actual inference on clean Windows before claiming standalone support.
 - Missing or damaged prerequisites must be reported accurately; no silent downloads, system changes, or deletion of user memory. Require cold boot and repeated shortcut launches in hardware acceptance.
 
-## Owner-rejected animation quarantine
-- Owner approved the new 24-frame arm-training sheet on December 4, 2026. Use only the checksum-verified replacement atlas for curls, overhead triceps extensions and lateral raises in the approved gym outfit. Keep jogging, squats, stationary cycling and cycling quarantined. If the new atlas is missing or invalid, use the existing gym walks/idle, not the rejected lifting artwork. Preserve all old source artwork for audit and rollback.
-- Re-enable other individual exercise animations only after replacement artwork passes visual review and owner approval. Structural atlas checks alone are insufficient. Actual playback, body scale and loop quality require owner hardware verification.
+## Owner-approved exercise animation
+- Use the owner-approved, checksum-verified arm atlas for curls, overhead triceps extensions and lateral raises. Use the separate registered atlas for the owner-approved squats and road-bicycle loop. Preserve the reviewed pixels and all offline evidence. Missing or invalid approved artwork falls back to the illustrated gym walks or idle.
+- Keep jogging and stationary cycling in offline review. Re-enable an individual exercise only after replacement artwork passes visual review and owner approval. Hardware playback, body scale and loop quality still require owner verification.
 
 ## 0.8.1 owner wardrobe quarantine
 - Only the original illustrated gym outfit is approved for live display. The other fourteen outfits, wardrobe changes and dependent shower sequence are disabled pending visual replacement and owner approval.

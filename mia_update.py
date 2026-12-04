@@ -114,6 +114,54 @@ tests/test_voice.py
 tests/test_wardrobe.py
 tools/build_character_art.py
 """.split())
+# Extracted ZIPs from the checkpoint and development candidates lack an
+# ownership manifest. Recognize exact shipped files at their distinct paths.
+LEGACY_SOURCE_HASHES = {
+    ".github/workflows/handheld.yml": (
+        "9dc2383a665550768d15859b05914d5f7bc089ac6797795a3c1536eb9ef3dd3a",
+        "bebd7c0be36db53cdd0555ad1f1147c2e716d230c0e06941f5dffe99e35430b9",
+    ),
+    ".github/workflows/managed-runtime.yml": (
+        "63e43faa8da8d5ca51b5f0f6301cbf1dbde1239318ea816460422b53f29850ec",
+        "5b12091c81bb2cbe687fd599870d88cdfafbadbcc2535b6425119b939d695a78",
+    ),
+    "assets/sprites/character/gym-cycling.png": ("d76514d739ff942b161f7af93223a24139e83292ff2103d12d1ef63856012fdc",),
+    "assets/sprites/character/gym-exercises.png": ("05c727218e73a33ac6f245dd13093ec05b9be9fc34eb912973b42a0c5973494b",),
+    "assets/sprites/character/gym-runtime.png": ("2b2a315224191ee0c37edba699abed95f6a1232b7a6003347466bdadf8aa8342",),
+    "evaluate_cognitive_refresh.py": ("fb25c2d7c6224eb9c94016ce9c482d3590bfff9c4ddffb96aba446d8c64cb824",),
+    "docs/release-notes-0.8.1-dev.md": ("9051897a67cfbca3e59d60883e3be36a45f463127aba90a93698da20cb7cf0fa",),
+    "docs/handheld-cognitive-optimization.md": (
+        "baafedd424b0870039d435e3aa405d2d6184f09fdb77b54523836d0749f65b98",
+        "1b2933da41f5ed59bdb2e8e524d53212e60a34cd8674cfc470bb53af643cbe70",
+        "f10b1733c51cf847e11c3a669513a4834c3f3ab715f77bcc8575c875fb966d34",
+    ),
+    "docs/managed-runtime-packaging.md": (
+        "9cd513a8a5bacd66806f10a363cfe5c0d283a3503d7d2c9b53524f3fe913c0de",
+        "851e97183fdcb8bd4f358f4d934d209d235b21dea9fdde10a7c94b5d71e7b571",
+    ),
+    "docs/voice-identity-evaluation.md": (
+        "aede2ffd39cb2103fde784506b4ce510da5635bc6db9750cb4c8139d6f6ff304",
+        "2a9873d4f9c6f67937de0919076a0e7063f231fe852d51cda96595de752a76af",
+        "974deb4c0462f850129cf2ad28997ddd1ba0d6c3865b717898db5c32094a7e3a",
+    ),
+    "evaluate_handheld.py": (
+        "20f440f141a1a7d062986e0d4ec0aad9be0bcfece233a39fc15c050b9c10bcc3",
+        "d54f3ce062a447038ac961a3adc081908b72d415630f9eb01e2ce446926fa2d1",
+    ),
+    "evaluate_voice_identity.py": (
+        "381969fab3c0c45d2896ff6612765db57d8fd7d0a7d108cef1ef3f337f2549fd",
+        "ea2ba1a7208c1e3fccbbe212ffa5f683e2049d633b029509016cc130cea1c9f8",
+        "3381050336bce9bfbd53c8c28c3444406d42b38fd7c018dd14a84da7f6091df0",
+    ),
+    "tests/test_managed_ollama_package.py": ("09cff823b058a4ee59493ab4d8e89d2df2c2806ef9cea71344b0a52af83eb6f5",),
+    "tests/test_model_benchmark.py": (
+        "4c320b3fc9167b6ef01d576e8b23791c6998606c62e5cc09b28654e9228e137c",
+        "15fe8f3d3ab98e13e364bd36660b76395bff0f5bf8e36455ff846c0b63899e2f",
+        "6c6655cd476eb69ab1d2dd826e944908040995ec19b65cc1e475f1b4d9c9f436",
+    ),
+    "tests/test_voice_identity.py": ("795923f7b3c287e6edef251d2e9f6cc9f7f1a26b42d7086228018456011c1555",),
+    "tools/install_managed_ollama.py": ("93bba7095d4a99c9bba3fbea83cf431846d2f9cbaa257ce61f8a598cba325e8d",),
+}
 PRIVATE = {".git", ".mia", ".env", CONTROL, MANIFEST.casefold(), COMMIT_MARKER.casefold(),
            "__pycache__", ".venv", "venv", "voice-venv", "speech-models", "neural-voice", "backups"}
 RESERVED = {"CON","PRN","AUX","NUL"} | {f"{p}{n}" for p in ("COM","LPT") for n in range(1,10)}
@@ -221,9 +269,22 @@ def update_lock(root, name="lock"):
             else:
                 fcntl.flock(f.fileno(), fcntl.LOCK_UN)
 
+@contextmanager
+def desktop_lock():
+    """Coordinate desktop copies that share the same private profile store."""
+    data = Path.home() / ".mia"
+    data.mkdir(parents=True, exist_ok=True)
+    with update_lock(data, "application.lock"):
+        yield
+
 def plan(root, new):
     old = load_manifest(root)
     owned = set(old["files"]) if old else {n for n in LEGACY if path_for(root,n).is_file()}
+    if not old:
+        for name, shipped_hashes in LEGACY_SOURCE_HASHES.items():
+            existing = path_for(root, name)
+            if existing.is_file() and digest(existing) in shipped_hashes:
+                owned.add(name)
     # Do not accept case-only renames or overwrite unrelated user files.
     validate_names(owned | set(new["files"]))
     changes = []

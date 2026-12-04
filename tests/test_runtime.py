@@ -1,9 +1,62 @@
+import os
+from http.client import BadStatusLine
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch,Mock
+from urllib.error import HTTPError, URLError
 from mia_mind import DEFAULT_MODEL
 from mia_runtime import LocalRuntime
 
 class RuntimeTests(unittest.TestCase):
+    def test_desktop_lock_coordinates_installations_and_survives_owner_exit(self):
+        from mia_update import desktop_lock, update_lock
+
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder)
+            installs = [home / "installed", home / "candidate"]
+            for install in installs:
+                install.mkdir()
+            child_env = dict(os.environ, HOME=folder, USERPROFILE=folder,
+                             PYTHONPATH=str(Path(__file__).resolve().parents[1]))
+            try_lock = (
+                "import sys\n"
+                "from mia_update import desktop_lock\n"
+                "try:\n"
+                "    with desktop_lock():\n"
+                "        print('acquired', flush=True)\n"
+                "        if len(sys.argv) > 1: input()\n"
+                "except OSError:\n"
+                "    sys.exit(17)\n"
+            )
+            with patch("mia_update.Path.home", return_value=home):
+                with desktop_lock(), update_lock(installs[0], "application.lock"):
+                    with update_lock(installs[1], "application.lock"):
+                        # A different source directory can own its local update
+                        # lock, but its desktop must wait for the private store.
+                        contender = subprocess.run([sys.executable, "-c", try_lock],
+                                                   cwd=installs[1], env=child_env,
+                                                   capture_output=True, text=True, timeout=10)
+                        self.assertEqual(contender.returncode, 17, contender.stderr)
+                        self.assertNotIn("acquired", contender.stdout)
+
+                with subprocess.Popen([sys.executable, "-c", try_lock, "hold"],
+                                      cwd=installs[0], env=child_env,
+                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                      text=True) as owner:
+                    try:
+                        self.assertEqual(owner.stdout.readline(), "acquired\n")
+                        with self.assertRaises(OSError):
+                            with desktop_lock():
+                                self.fail("The other desktop still owns the private store")
+                    finally:
+                        owner.kill()
+                        owner.wait(timeout=10)
+                with desktop_lock():
+                    self.assertTrue((home / ".mia").is_dir())
+
     def test_opt_in_performance_options_and_owned_server_only(self):
         from mia_runtime import performance_model_options
         from mia_mind import LocalModel
@@ -12,7 +65,7 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(adapter.runner_options,{"num_ctx":8192,"num_gpu":16,"num_thread":4})
             process=Mock()
             process.poll.return_value=None
-            with patch("mia_runtime.local_models",side_effect=[OSError("offline"),{DEFAULT_MODEL}]),patch("mia_runtime.locate_ollama",return_value="ollama"),patch("mia_runtime.subprocess.Popen",return_value=process) as launch:
+            with patch("mia_runtime.local_models",side_effect=[ConnectionRefusedError(),{DEFAULT_MODEL}]),patch("mia_runtime.locate_ollama",return_value="ollama"),patch("mia_runtime.subprocess.Popen",return_value=process) as launch:
                 runtime=LocalRuntime()
                 self.assertEqual(runtime.prepare(lambda _:None),"ready")
                 env=launch.call_args.kwargs["env"]
@@ -100,14 +153,13 @@ class RuntimeTests(unittest.TestCase):
     def test_login_race_recovers_after_owned_child_exits(self):
         process=Mock()
         process.poll.return_value=1
-        with patch("mia_runtime.local_models",side_effect=[OSError("offline"),OSError("starting"),{DEFAULT_MODEL}]),patch("mia_runtime.locate_ollama",return_value="ollama"),patch("mia_runtime.subprocess.Popen",return_value=process),patch("mia_runtime.time.sleep"):
+        with patch("mia_runtime.local_models",side_effect=[ConnectionRefusedError(),OSError("starting"),{DEFAULT_MODEL}]),patch("mia_runtime.locate_ollama",return_value="ollama"),patch("mia_runtime.subprocess.Popen",return_value=process),patch("mia_runtime.time.sleep"):
             runtime=LocalRuntime()
             self.assertEqual(runtime.prepare(lambda _:None),"ready")
             runtime.close()
             process.terminate.assert_not_called()
 
     def test_refused_connection_retries_once_but_timeout_does_not(self):
-        from urllib.error import URLError
         from mia_mind import LocalModel
         adapter=LocalModel(DEFAULT_MODEL)
         adapter.recover_runtime=Mock(return_value="ready")
@@ -155,14 +207,26 @@ class RuntimeTests(unittest.TestCase):
             response.read.return_value=b'{"models":[{"name":["invalid"]},{"name":"valid"},null]}'
             self.assertEqual(local_models(),{"valid"})
 
+    def test_unhealthy_endpoint_never_triggers_competing_ollama_launch(self):
+        endpoint = "http://127.0.0.1:11434/api/tags"
+        for failure, detail in (
+            (URLError(TimeoutError()), "Timed out"),
+            (HTTPError(endpoint, 503, "Unavailable", None, None), "model list"),
+            (BadStatusLine("unexpected protocol"), "model list"),
+            (ValueError("invalid Ollama inventory"), "model list"),
+        ):
+            with self.subTest(failure=failure), patch("mia_runtime.local_models", side_effect=failure), \
+                    patch("mia_runtime.locate_ollama") as locate, patch("mia_runtime.subprocess.Popen") as launch:
+                runtime = LocalRuntime()
+                self.assertEqual(runtime.prepare(lambda _: None), "unavailable")
+                self.assertIn(detail, runtime.detail)
+                locate.assert_not_called()
+                launch.assert_not_called()
+
     def test_repeated_real_child_startup_and_cleanup(self):
         # Real subprocess and HTTP transport, synthetic engine. Never bind
         # Ollama's production port or touch the owner's model files.
-        import sys
-        import tempfile
-        from pathlib import Path
         from urllib.request import Request
-        import subprocess
         original_popen=subprocess.Popen
         child_code=(
             "import json,sys\n"
@@ -181,10 +245,10 @@ class RuntimeTests(unittest.TestCase):
             children=[]
             def request(url,*args,**kwargs):
                 if not portfile.exists():
-                    raise OSError("Synthetic engine not started")
+                    raise ConnectionRefusedError("Synthetic engine not started")
                 port=portfile.read_text(encoding="ascii").strip()
                 if not port:
-                    raise OSError("Synthetic engine starting")
+                    raise ConnectionRefusedError("Synthetic engine starting")
                 return Request("http://127.0.0.1:"+port+"/api/tags",*args,**kwargs)
             def launch(command,**kwargs):
                 portfile.unlink(missing_ok=True)
@@ -240,7 +304,7 @@ class RuntimeTests(unittest.TestCase):
     def test_starts_and_closes_only_owned_server(self):
         process=Mock()
         process.poll.return_value=None
-        with patch("mia_runtime.local_models",side_effect=[OSError("offline"),{DEFAULT_MODEL}]),patch("mia_runtime.locate_ollama",return_value="ollama"),patch("mia_runtime.subprocess.Popen",return_value=process) as launch:
+        with patch("mia_runtime.local_models",side_effect=[URLError(ConnectionRefusedError()),{DEFAULT_MODEL}]),patch("mia_runtime.locate_ollama",return_value="ollama"),patch("mia_runtime.subprocess.Popen",return_value=process) as launch:
             runtime=LocalRuntime()
             self.assertEqual(runtime.prepare(lambda _:None),"ready")
             self.assertEqual(launch.call_args.args[0],["ollama","serve"])
@@ -248,5 +312,7 @@ class RuntimeTests(unittest.TestCase):
             runtime.close()
             process.terminate.assert_called_once()
     def test_no_installed_runtime(self):
-        with patch("mia_runtime.local_models",side_effect=OSError("offline")),patch("mia_runtime.locate_ollama",return_value=None):
-            self.assertEqual(LocalRuntime().prepare(lambda _:None),"unavailable")
+        with patch("mia_runtime.local_models",side_effect=ConnectionRefusedError()),patch("mia_runtime.locate_ollama",return_value=None):
+            runtime=LocalRuntime()
+            self.assertEqual(runtime.prepare(lambda _:None),"unavailable")
+            self.assertIn("executable not found",runtime.detail)
