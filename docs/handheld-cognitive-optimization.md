@@ -2,6 +2,18 @@
 
 Target: base ROG Xbox Ally (Z2 A, 16 GB shared RAM), and other memory- and power-constrained gaming PCs. Do not assume a discrete GPU or a supported NPU. Keep the original quantized Qwen3-4B-Instruct-2507 model available.
 
+## 0.8.2 native performance laboratory (experimental)
+
+Open **Menu → Inference performance → GPU and RAM diagnostics** after a neural reply. Read the actual local Ollama version, OS-visible and available RAM, reported loaded-model allocation from `/api/ps`, requested runner options, and whether MIA owns the server. A positive reported GPU allocation is evidence of placement, not a GPU utilization percentage or proof of Vulkan. Missing fields are unknown, not CPU-only. See [Ollama hardware support](https://docs.ollama.com/gpu) and [running models API](https://docs.ollama.com/api/ps).
+
+**Run local comparison (experimental)** runs three identical short synthetic prompt checks per preset: automatic 8192, CPU-only 4 and 8 threads at 8192, requested hybrid 16 GPU layers with 4 CPU threads at 8192, and automatic 4096 (benchmark-only). The detailed report remains in RAM; the chat displays subsequent-turn medians, quality flags and observed placements. No private profile memory is sent, no model is downloaded, no preset is automatically promoted. The probes are short instruction-following checks, not a full bilingual cognition or recall benchmark. Full CLI evaluation now samples reported allocation and available RAM before and after each live turn. The samples are not peak memory or power measurements.
+
+The session-only controls permit switching automatic/CPU/hybrid requests and restoring startup inference options without touching profiles or replacing model weights. A new request may reload the model. Do not infer that a requested hybrid configuration was achieved. Keep normal context at 8192 until the 4096 candidate passes recall/context tests.
+
+**Request Vulkan / Disable Vulkan** restart only an Ollama process that this MIA instance started, after confirmation. If an external service is already running, MIA refuses to stop or reconfigure it. A failed startup attempts to restore the previous owned launch configuration. A successful inventory response is not proof of successful inference. Vulkan availability and actual backend must be verified from the installed engine's diagnostic logs and actual inference; newer Ollama versions may enable Vulkan by default when installed. Do not change system drivers, firmware, power limits or external Ollama settings automatically.
+
+Record the physical Ally's power mode, OS-visible/available RAM, installed Ollama version, actual allocation and backend evidence, exact model digest, first and later turn latencies and speech timings. Run at a consistent power mode with other heavy apps closed. Compare Vulkan enabled/disabled only where the engine can be safely restarted, and run full quality checks before changing the default. No physical GPU results are claimed by the Windows/Linux CI proxies.
+
 ## Measure before changing defaults
 
 Close the desktop application and other heavy workloads. Use the installed Ollama server and model; no automatic downloads or changes to the installed model, server, power limits, or private databases.
