@@ -30,8 +30,13 @@ jobs:
       - name: Full Python regression
         run: python -m unittest discover -s tests -v
   live-recall:
+    name: Live recall — ${{ matrix.prompt }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        prompt: [compact, lean]
     steps:
       - uses: actions/checkout@v4
       - name: Start local model server and load selected model
@@ -43,7 +48,7 @@ jobs:
           done
           docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
       - name: Real model memory regression
-        run: python3 evaluate_context.py
+        run: python3 evaluate_context.py --prompt ${{ matrix.prompt }}
       - name: Stop local model
         if: always()
         run: docker rm -f mia-ollama || true
