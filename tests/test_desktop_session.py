@@ -114,6 +114,28 @@ class DesktopSessionTests(unittest.TestCase):
     def tearDown(self):
         self.session.close()
         self.tmp.cleanup()
+
+    def test_claude_english_greeting_uses_preview_only_without_fallback(self):
+        from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
+
+        greeting = {"text": CLAUDE_ENGLISH_PREVIEW_TEXT, "speak": True, "language": "en"}
+        self.session.choose_voice("Claude", False, self.progress.append)
+        previous_wave = {"key": ("Earlier reply", "Dora", "en"), "audio": b"previous"}
+        self.session.audio_cache.update(previous_wave)
+        with patch("mia_desktop_session.speak_neural", side_effect=[None, True]) as neural, \
+                patch("mia_desktop_session.speak_local") as fallback:
+            self.assertFalse(self.session.say(dict(greeting, audition=True, audition_voice="Claude")))
+            preview = neural.call_args
+            self.assertEqual(preview.args, (CLAUDE_ENGLISH_PREVIEW_TEXT, "Claude", "en"))
+            self.assertEqual(preview.kwargs["preview"], CLAUDE_ENGLISH_PREVIEW)
+            self.assertIsNone(preview.kwargs["cache"])
+            self.assertEqual(self.session.audio_cache, previous_wave)
+            fallback.assert_not_called()
+            self.assertTrue(self.session.say(greeting))
+            self.assertEqual(neural.call_args.args, (CLAUDE_ENGLISH_PREVIEW_TEXT, "Dora", "en"))
+            self.assertNotIn("preview", neural.call_args.kwargs)
+        self.assertEqual(self.session.preferences()["voice"], "Claude")
+
     def test_profiles_isolate_memory_context_and_settings(self):
         self.session.rename_profile("Alex")
         self.session.respond("MIA, memorize this: I prefer blue.",self.progress.append)

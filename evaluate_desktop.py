@@ -16,6 +16,7 @@ from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
 from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, automatic_activities
+from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import Transcript
 
 ROOT=Path(__file__).resolve().parent
@@ -319,6 +320,7 @@ def main():
             def say(reply,on_ready=None):
                 if reply.get("audition"):
                     speech_mode["preview"] = (reply["audition_voice"],reply["language"])
+                    speech_mode["preview_text"] = reply["text"]
                 if speech_mode["hold_prepare"]:
                     preparation_started.set()
                     if not preparation_release.wait(8):
@@ -544,6 +546,17 @@ def main():
             assert speech_mode["preview"]==("Claude","es"), "Audition used a different voice or language"
             assert app.voice_choice.get()==saved_voice, "Audition modified the voice preference"
             assert app.chat.get("1.0","end")==previous_chat, "Audition modified the chat"
+            speech_started.clear()
+            speech_release.clear()
+            app.voice_previews.invoke("Claude · English greeting")
+            wait(root, lambda: speech_started.is_set() and app.portrait.active and app.portrait.index == 2)
+            assert speech_mode["preview"] == ("Claude", "en")
+            assert speech_mode["preview_text"] == CLAUDE_ENGLISH_PREVIEW_TEXT
+            assert app.busy and app.status.get() == "Playing Claude preview..."
+            speech_release.set()
+            wait(root, lambda: not app.busy)
+            assert app.voice_choice.get() == saved_voice
+            assert app.chat.get("1.0", "end") == previous_chat
             root.geometry("640x420")
             app.command("/memory")
             wait(root,lambda:not app.busy)

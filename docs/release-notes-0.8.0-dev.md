@@ -77,7 +77,7 @@ The unchanged synthetic Whisper gate passed 5 of 7 required cases with multiling
 
 For developer comparison, prepare the optional evaluation model with `python mia_voice.py --prepare --model small`, then run `python evaluate_voice.py --model small` offline. The evaluator uses the same audio generation, recognition options and expectations for both models.
 
-Open **Speaking voice → Preview installed voices** to compare Dora in Spanish and experimental English, Claude in Mexican Spanish, and the installed Windows voice in either language. Each preview uses fixed text and the named voice. Previewing leaves the profile's selected voice, conversation and replay audio intact. Prepare a missing neural voice through its normal explicit setup before previewing it.
+Open **Speaking voice → Preview installed voices → Claude · English greeting** to hear the owner-approved greeting with the installed Claude model. MIA synthesizes the fixed greeting locally, skips empty phoneme groups, and adds short silent gaps to remove the audible burst found in the original preview. The other preview options cover Dora in Spanish and experimental English, Claude in Mexican Spanish, and the installed Windows voice in either language. Each preview leaves the profile's selected voice, conversation and replay audio intact. Prepare a missing neural voice through its normal explicit setup before previewing it.
 
 Claude's Piper model uses an `es-419` phonemizer and a single Mexican Spanish voice. Selecting Claude for English conversation uses Dora with American English phonemization, with the installed Windows voice available as fallback. Dora's Spanish vector uses the Kokoro `es` phonemizer. Venezuelan pronunciation remains pending audition and validation.
 

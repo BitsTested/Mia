@@ -12,6 +12,7 @@ from mia_memory import GeneralMemory, general_path, prepare_profile_storage
 from mia_character import shipped_outfits
 from mia_wardrobe import command as wardrobe_command, normalized
 from mia_neural_voice import VOICES, selected_engine, speak_neural, prepare, ready, WarmVoiceRenderer
+from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion, repairable_uncertain_words, interface_transcript_suggestion
 
 class DesktopSession:
@@ -320,7 +321,9 @@ class DesktopSession:
         audition_voice=reply.get("audition_voice") if audition else None
         voice=audition_voice if audition_voice is not None else self.preferences()["voice"]
         language=reply["language"]
-        engine=selected_engine(voice,language)
+        preview = (CLAUDE_ENGLISH_PREVIEW if (audition_voice, language) == ("Claude", "en")
+                   and reply["text"] == CLAUDE_ENGLISH_PREVIEW_TEXT else None)
+        engine="Claude" if preview else selected_engine(voice,language)
         if audition_voice is not None and (language not in ("en","es") or engine!=voice):
             raise ValueError("Choose a language supported by the voice preview.")
         timings = None if audition else self.voice_timings
@@ -332,7 +335,8 @@ class DesktopSession:
                 engine="Claude"  # Reuse the actual fallback waveform on replay.
             if audition and engine != voice:
                 notices.append(f"{voice} uses {engine} for {language.upper()} speech.")
-            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=None if audition else self.audio_cache,renderer=self.voice_renderer)
+            preview_options = {"preview": preview} if preview else {}
+            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=None if audition else self.audio_cache,renderer=self.voice_renderer,**preview_options)
             if played is None and not notices:
                 notices.append(f"{engine} voice unavailable.")
             if played is None and audition:

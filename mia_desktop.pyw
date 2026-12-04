@@ -15,6 +15,7 @@ from mia_cognition import normalize
 from mia_character import CLIPS, OUTFITS
 from mia_sprite import FRAME_MS, WalkingSprite, SpeakingPortrait
 from mia_neural_voice import ready as voice_ready, selected_engine
+from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
 from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION
@@ -103,6 +104,8 @@ class Worker:
                             language,voice=args
                             text = ("Hola, soy Mia. Estoy lista para conversar contigo. Podemos ir paso a paso." if language == "es"
                                     else "Hello, I'm Mia. I'm ready to talk whenever you are. We can take it one step at a time.")
+                            if (voice, language) == ("Claude", "en"):
+                                text = CLAUDE_ENGLISH_PREVIEW_TEXT
                             result = {"text":text,"language":language,"speak":True,"audition":True,"audition_voice":voice}
                         elif job=="replay":
                             result=dict(args[0],speak=True,wardrobe=None)
@@ -387,6 +390,7 @@ class App:
         for voice,language,label in (
             ("Dora","en","Dora · English (experimental)"),
             ("Dora","es","Dora · Español"),
+            ("Claude","en","Claude · English greeting"),
             ("Claude","es","Claude · Español (México)"),
             ("Windows","en","Windows · English"),
             ("Windows","es","Windows · Español"),
