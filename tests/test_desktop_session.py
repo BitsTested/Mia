@@ -134,6 +134,25 @@ class DesktopSessionTests(unittest.TestCase):
             self.assertTrue(self.session.say(greeting))
             self.assertEqual(neural.call_args.args, (CLAUDE_ENGLISH_PREVIEW_TEXT, "Dora", "en"))
             self.assertNotIn("preview", neural.call_args.kwargs)
+
+    def test_regional_claude_english_is_profile_scoped_and_uses_claude(self):
+        self.session.choose_voice("Claude",False,self.progress.append)
+        self.assertFalse(self.session.preferences()["regional_voice"])
+        reply = {"text":"Let's order the tickets by date.","language":"en","speak":True}
+        self.session.set_regional_voice(True)
+        with patch("mia_desktop_session.speak_neural",return_value=True) as neural:
+            self.assertTrue(self.session.say(reply))
+            self.assertEqual(neural.call_args.args,(reply["text"],"Claude","en"))
+            self.assertIs(neural.call_args.kwargs["regional"],True)
+        self.session.create_profile("Voice trial guest")
+        self.assertFalse(self.session.preferences()["regional_voice"])
+        self.session.switch_profile("owner")
+        self.assertTrue(self.session.preferences()["regional_voice"])
+        self.assertEqual(self.session.preferences()["voice"],"Claude")
+        self.session.set_regional_voice(False)
+        with patch("mia_desktop_session.speak_neural",return_value=True) as neural:
+            self.assertTrue(self.session.say(reply))
+            self.assertEqual(neural.call_args.args,(reply["text"],"Dora","en"))
         self.assertEqual(self.session.preferences()["voice"], "Claude")
 
     def test_profiles_isolate_memory_context_and_settings(self):
@@ -264,7 +283,8 @@ class DesktopSessionTests(unittest.TestCase):
         self.session.close()
         self.session=DesktopSession(self.path,self.model,self.speech)
         self.assertIn("blue",self.session.respond("/memory",self.progress.append)["text"])
-        self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek","voice":"Dora","keyboard_mode":"automatic"})
+        self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek",
+                                                     "voice":"Dora","keyboard_mode":"automatic","regional_voice":False})
     def test_compound_identity_questions_stay_in_active_profile(self):
         self.session.respond("Remember that my name is Alex.",self.progress.append)
         self.session.respond("Remember that my birthday is June 12, 1994.",self.progress.append)

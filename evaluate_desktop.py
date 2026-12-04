@@ -309,6 +309,7 @@ def main():
                 if reply.get("audition"):
                     speech_mode["preview"] = (reply["audition_voice"],reply["language"])
                     speech_mode["preview_text"] = reply["text"]
+                    speech_mode["regional"] = reply.get("regional_audition",False)
                 if speech_mode["hold_prepare"]:
                     preparation_started.set()
                     if not preparation_release.wait(8):
@@ -547,6 +548,20 @@ def main():
             wait(root, lambda: not app.busy)
             assert app.voice_choice.get() == saved_voice
             assert app.chat.get("1.0", "end") == previous_chat
+            speech_started.clear()
+            speech_release.clear()
+            app.regional_previews.invoke("Claude · Spanglish")
+            wait(root, lambda: speech_started.is_set() and app.portrait.active)
+            assert speech_mode["preview"] == ("Claude","mixed") and speech_mode["regional"]
+            speech_release.set()
+            wait(root, lambda: not app.busy)
+            assert not app.regional_voice.get() and app.voice_choice.get() == saved_voice
+            assert app.chat.get("1.0", "end") == previous_chat
+            toggle="Use regional pronunciation in replies (trial)"
+            app.voice_menu.invoke(toggle)
+            wait(root,lambda:not app.busy and app.regional_voice.get())
+            app.voice_menu.invoke(toggle)
+            wait(root,lambda:not app.busy and not app.regional_voice.get())
             root.geometry("640x420")
             app.command("/memory")
             wait(root,lambda:not app.busy)

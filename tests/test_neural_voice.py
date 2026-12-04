@@ -28,7 +28,7 @@ class NeuralVoiceTests(unittest.TestCase):
         # Python 3.12 does not expose SND_SYNC. Synchronous is the default.
         player=Mock()
         module=SimpleNamespace(SND_MEMORY=4,SND_NODEFAULT=2,PlaySound=player)
-        with patch.dict(sys.modules,{"winsound":module}):
+        with patch.dict(sys.modules,{"winsound":module}), patch("mia_neural_voice.sys.platform","win32"):
             play_audio(b"test-wave")
         player.assert_called_once_with(b"test-wave",6)
 
@@ -37,7 +37,49 @@ class NeuralVoiceTests(unittest.TestCase):
         self.assertEqual(selected_engine("Dora","en"),"Dora")
         self.assertEqual(selected_engine("Claude","es"),"Claude")
         self.assertEqual(selected_engine("Claude","en"),"Dora")
+        self.assertEqual(selected_engine("Claude","en",regional=True),"Claude")
+        self.assertEqual(selected_engine("Claude","mixed",regional=True),"Claude")
         self.assertEqual(selected_engine("Windows","en"),"Windows")
+
+    def test_linux_playback_feeds_raw_pcm_to_pipewire_and_wav_to_alsa(self):
+        audio = self.speech_wave()
+        with patch("mia_neural_voice.sys.platform","linux"), patch("mia_neural_voice.linux_player") as player, \
+                patch("mia_neural_voice.subprocess.run") as run:
+            player.return_value = "/usr/bin/pw-play"
+            play_audio(audio)
+            self.assertEqual(run.call_args.args[0],
+                ["/usr/bin/pw-play","--raw","--rate","8000","--channels","1","--format","s16","-"])
+            with wave.open(io.BytesIO(audio),"rb") as wav:
+                self.assertEqual(run.call_args.kwargs["input"],wav.readframes(wav.getnframes()))
+            player.return_value = "/usr/bin/aplay"
+            play_audio(audio)
+            self.assertEqual(run.call_args.args[0],["/usr/bin/aplay","-q","-t","wav"])
+            self.assertEqual(run.call_args.kwargs["input"],audio)
+            run.side_effect = subprocess.CalledProcessError(1,["aplay"])
+            with self.assertRaises(OSError):
+                play_audio(audio)
+
+    def test_regional_cache_never_replays_the_installed_pronunciation(self):
+        audio = self.speech_wave()
+        renderer = Mock()
+        renderer.render.return_value = Mock(returncode=0,stdout=audio)
+        cache = {"key": ("Hola","Dora","es"), "audio":b"old", "cues":[]}
+        with patch("mia_neural_voice.sys.platform","win32"), patch("mia_neural_voice.ready",return_value=True), \
+                patch("mia_neural_voice.play_audio"):
+            self.assertTrue(speak_neural("Hola","Dora","es",regional=True,cache=cache,renderer=renderer))
+            renderer.render.assert_called_once_with("Hola","Dora","es",regional=True)
+            self.assertEqual(cache["key"],("Hola","Dora","es","regional"))
+            self.assertTrue(speak_neural("Hola","Dora","es",regional=True,cache=cache,renderer=renderer))
+            renderer.render.assert_called_once()
+
+    def test_mixed_phonemization_uses_same_voice_for_each_annotated_phrase(self):
+        mock = Mock(side_effect=["epa,", "aɪm ɹɛdi.", "bamos a empesaɾ."])
+        engine = SimpleNamespace(tokenizer=SimpleNamespace(phonemize=mock))
+        groups = neural_voice.regional_phonemes(engine,"Dora",neural_voice.REGIONAL_MIXED_TEXT,"mixed")
+        self.assertEqual([params.kwargs["lang"] for params in mock.call_args_list],["es-419","en-us","es-419"])
+        self.assertEqual(groups,["epa,","aɪm ɾɛdi.","bamos a empesaɾ."])
+        with self.assertRaisesRegex(ValueError,"annotated audition"):
+            speak_neural("Arbitrary mixed text","Claude","mixed",regional=True)
 
     def test_named_claude_preview_bypasses_dora_only_for_the_fixed_audition(self):
         audio = self.speech_wave()

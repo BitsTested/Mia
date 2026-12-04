@@ -38,15 +38,18 @@ AUDITIONS = (
     Audition("spanish-explanation", "es", (("es", "Bueno, vamos a resolver eso. Gracias. Si te duele la cabeza, empieza por descansar y tomar agua."),)),
     Audition("english-conversation", "en", (("en", "Good morning. How are you feeling today? I'm ready whenever you are."),)),
     Audition("english-explanation", "en", (("en", "Let's figure this out together. Take a breath. We can work through the next step at your pace."),)),
-    Audition("spanglish-fitness", "es", (("es", "Epa,"), ("en", "I'm ready."), ("es", "Vamos a empezar."))),
+    Audition("spanglish-fitness", "es", voice.REGIONAL_MIXED_PHRASES),
 )
-CONFIGS = ("dora-original", "claude-original", "dora-regional-preview", "claude-phoneme-preview")
+CONFIGS = ("dora-original", "claude-original", "dora-regional-preview", "claude-phoneme-preview",
+           "dora-regional-trial", "claude-regional-trial")
 CONFIG_DETAILS = {
     "dora-original": "Kokoro ef_dora. eSpeak es for Spanish and mixed text, en-us for English. Speed 1.0.",
     "claude-original": "Piper Mexican Spanish with eSpeak es-419. English routes to original Dora in MIA.",
     "dora-regional-preview": "Kokoro ef_dora. eSpeak es-419 for Spanish segments and en-us for English segments. Speed 1.0.",
     "claude-phoneme-preview": "Piper Mexican Spanish speaker. eSpeak es-419 and en-us by annotated segment. "
                              "Length scale 1.08. Direct nonempty phoneme groups with 180 ms pauses and 5 ms fades.",
+    "dora-regional-trial": "Production trial using Dora's original ef_dora vector, es-419 and light English phoneme projection.",
+    "claude-regional-trial": "Production trial using Claude throughout, with projected English phonemes and reduced Piper noise.",
 }
 
 
@@ -128,6 +131,11 @@ def claude_preview(sample, engines):
 
 
 def render(config, sample, engines):
+    if config.endswith("-regional-trial"):
+        name = config.split("-",1)[0].capitalize()
+        language = "mixed" if len(sample.phrases) > 1 else sample.language
+        audio = voice.synthesize(sample.text,name,language,engines,regional=True)
+        return audio, " ".join(voice.regional_phonemes(engines[name],name,sample.text,language))
     if config == "dora-regional-preview":
         return dora_preview(sample, engines)
     if config == "claude-phoneme-preview":
@@ -182,7 +190,7 @@ def worker(config, output, models, runs):
         report.append({
             "configuration": config,
             "sample": sample.name,
-            "language": sample.language,
+            "language": "mixed" if len(sample.phrases) > 1 else sample.language,
             "text": sample.text,
             "espeak_phonemes": pronunciation,
             "wav": path.name,
@@ -197,14 +205,14 @@ def worker(config, output, models, runs):
     print(json.dumps(report, ensure_ascii=True))
 
 
-def evaluate(output, models, runs):
+def evaluate(output, models, runs, configurations=CONFIGS):
     from importlib.metadata import version
     output.mkdir(parents=True, exist_ok=False)
     for name in voice.ASSET_INTEGRITY:
         if not voice.asset_matches(models / name, name):
             raise ValueError(f"Missing or corrupt MIA voice asset: {name}")
     configs = {}
-    for config in CONFIGS:
+    for config in configurations:
         result = subprocess.run(
             [sys.executable, __file__, str(output), "--models", str(models),
              "--runs", str(runs), "--worker", config],
@@ -218,7 +226,7 @@ def evaluate(output, models, runs):
                  "logical_cpus_in_affinity": len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None},
         "engines": {key: version(key) for key in ("kokoro-onnx", "piper-tts", "onnxruntime", "espeakng-loader")},
         "assets": voice.ASSET_INTEGRITY,
-        "configurations": CONFIG_DETAILS,
+        "configurations": {config:CONFIG_DETAILS[config] for config in configurations},
         "warm_runs_per_sample": runs,
         "timing_scope": "Offline synthesis through WAV creation. Cold timing uses new engine objects within a worker. "
                         "Only the first sample per worker includes Python library import time. "
@@ -233,12 +241,14 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--models", type=Path, default=voice.BASE)
     parser.add_argument("--runs", type=int, choices=range(1, 11), default=2)
+    parser.add_argument("--configuration", choices=CONFIGS, action="append",
+                        help="Render only the selected configuration. Can be repeated.")
     parser.add_argument("--worker", choices=CONFIGS, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.worker:
         worker(args.worker, args.output, args.models, args.runs)
     else:
-        evaluate(args.output, args.models, args.runs)
+        evaluate(args.output, args.models, args.runs, args.configuration or CONFIGS)
 
 
 if __name__ == "__main__":

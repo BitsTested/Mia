@@ -1,5 +1,6 @@
 """MIA desktop conversation backend. All database and model work stays on one worker."""
 import json
+import sys
 from mia_awareness import host_identity
 import re
 from time import perf_counter
@@ -98,7 +99,8 @@ class DesktopSession:
         return self.profile_info()
 
     def preferences(self):
-        values = {"language":"auto", "spoken":self.active_profile=="owner", "microphone":None,"voice":"Dora","keyboard_mode":"automatic"}
+        values = {"language":"auto", "spoken":self.active_profile=="owner", "microphone":None,
+                  "voice":"Dora","keyboard_mode":"automatic","regional_voice":False}
         for key,value in self.mind.db.execute("SELECT key,value FROM desktop_preferences"):
             if key in values:
                 try:
@@ -109,6 +111,8 @@ class DesktopSession:
             values["voice"]="Dora"
         if values["keyboard_mode"] not in ("automatic","always","manual"):
             values["keyboard_mode"]="automatic"
+        if type(values["regional_voice"]) is not bool:
+            values["regional_voice"]=False
         return values
 
     def configure(self, language, spoken, microphone, keyboard_mode=None):
@@ -135,6 +139,15 @@ class DesktopSession:
         self.mind.db.commit()
         self.audio_cache.clear()
         return voice
+
+    def set_regional_voice(self, enabled):
+        if type(enabled) is not bool:
+            raise ValueError("Invalid regional speech mode.")
+        with self.mind.db:
+            self.mind.db.execute("INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                                 ("regional_voice", json.dumps(enabled)))
+        self.audio_cache.clear()
+        return enabled
 
     def microphones(self):
         return self.speech.microphones()
@@ -322,36 +335,39 @@ class DesktopSession:
         self.voice_notice=None
         audition=reply.get("audition",False)
         audition_voice=reply.get("audition_voice") if audition else None
-        voice=audition_voice if audition_voice is not None else self.preferences()["voice"]
+        prefs=self.preferences()
+        voice=audition_voice if audition_voice is not None else prefs["voice"]
+        regional=voice!="Windows" and (reply.get("regional_audition",False) if audition else prefs["regional_voice"])
         language=reply["language"]
-        preview = (CLAUDE_ENGLISH_PREVIEW if (audition_voice, language) == ("Claude", "en")
+        preview = (CLAUDE_ENGLISH_PREVIEW if not regional and (audition_voice, language) == ("Claude", "en")
                    and reply["text"] == CLAUDE_ENGLISH_PREVIEW_TEXT else None)
-        engine="Claude" if preview else selected_engine(voice,language)
-        if audition_voice is not None and (language not in ("en","es") or engine!=voice):
+        engine="Claude" if preview else selected_engine(voice,language,regional=regional)
+        if audition_voice is not None and (engine!=voice or (language=="mixed" and not regional)):
             raise ValueError("Choose a language supported by the voice preview.")
         timings = None if audition else self.voice_timings
         sink=getattr(self,"viseme_sink",None)
         if engine!="Windows":
             notices = []
             cached=self.audio_cache.get("key")
-            if not audition and engine=="Dora" and cached==(reply["text"],"Claude",language):
+            if not audition and not regional and engine=="Dora" and cached==(reply["text"],"Claude",language):
                 engine="Claude"  # Reuse the actual fallback waveform on replay.
             if audition and engine != voice:
                 notices.append(f"{voice} uses {engine} for {language.upper()} speech.")
-            preview_options = {"preview": preview} if preview else {}
+            preview_options = {"preview": preview} if preview else {"regional":True} if regional else {}
             played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=None if audition else self.audio_cache,renderer=self.voice_renderer,**preview_options)
             if played is None and not notices:
                 notices.append(f"{engine} voice unavailable.")
             if played is None and audition:
                 self.voice_notice = " ".join(notices)
                 return False
-            if played is None and engine == "Dora" and language == "es" and ready("Claude"):
+            if played is None and not regional and engine == "Dora" and language == "es" and ready("Claude"):
                 notices.append("Trying the installed Claude backup.")
                 played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=self.audio_cache,renderer=self.voice_renderer)
             self.voice_notice = " ".join(notices) or None
             if played is not None:
                 return played
-            self.voice_notice=(self.voice_notice or f"{engine} voice unavailable.") + " Trying the installed Windows voice."
+            if sys.platform=="win32":
+                self.voice_notice=(self.voice_notice or f"{engine} voice unavailable.") + " Trying the installed Windows voice."
         self.voice_renderer.close()
         # Windows voice exposes no pre-rendered WAV in this path. Signal just
         # before the existing synchronous speaker/viseme bridge starts.

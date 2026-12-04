@@ -15,7 +15,7 @@ from mia_cognition import normalize
 from mia_character import OUTFITS, WARDROBE_TRANSITIONS_ENABLED
 from mia_sprite import WalkingSprite, SpeakingPortrait
 from mia_neural_voice import ready as voice_ready, selected_engine
-from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT
+from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT, REGIONAL_PREVIEW_TEXT
 from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
 from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION
@@ -101,12 +101,15 @@ class Worker:
                         self.events.put(("review",session.listen(progress,self.record_stop)))
                     elif job in ("respond","confirm","replay","audition"):
                         if job=="audition":
-                            language,voice=args
+                            language,voice,regional=args
                             text = ("Hola, soy Mia. Estoy lista para conversar contigo. Podemos ir paso a paso." if language == "es"
                                     else "Hello, I'm Mia. I'm ready to talk whenever you are. We can take it one step at a time.")
-                            if (voice, language) == ("Claude", "en"):
+                            if regional:
+                                text = REGIONAL_PREVIEW_TEXT[language]
+                            elif (voice, language) == ("Claude", "en"):
                                 text = CLAUDE_ENGLISH_PREVIEW_TEXT
-                            result = {"text":text,"language":language,"speak":True,"audition":True,"audition_voice":voice}
+                            result = {"text":text,"language":language,"speak":True,"audition":True,
+                                      "audition_voice":voice,"regional_audition":regional}
                         elif job=="replay":
                             result=dict(args[0],speak=True,wardrobe=None)
                         else:
@@ -155,6 +158,8 @@ class Worker:
                         self.events.put(("devices",session.microphones()))
                     elif job=="choose_voice":
                         self.events.put(("voice_selected",session.choose_voice(*args,progress)))
+                    elif job=="set_regional_voice":
+                        self.events.put(("regional_voice",session.set_regional_voice(*args)))
                     elif job=="set_outfit":
                         self.events.put(("outfit_saved",session.set_outfit(*args)))
                     elif job=="desktop_shortcut":
@@ -382,7 +387,7 @@ class App:
         self.menu.add_cascade(label="Speaking voice",menu=self.voice_menu)
         self.voice_choice=tk.StringVar(value="Dora")
         for voice in ("Dora","Claude","Windows"):
-            self.voice_menu.add_radiobutton(label=voice+(" (Spanish backup)" if voice=="Claude" else ""),value=voice,variable=self.voice_choice,command=lambda v=voice:self.select_voice(v))
+            self.voice_menu.add_radiobutton(label=voice,value=voice,variable=self.voice_choice,command=lambda v=voice:self.select_voice(v))
         self.voice_menu.add_separator()
         self.voice_previews=tk.Menu(self.voice_menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.voice_menu.add_cascade(label="Preview installed voices",menu=self.voice_previews)
@@ -395,6 +400,16 @@ class App:
             ("Windows","es","Windows · Español"),
         ):
             self.voice_previews.add_command(label=label,command=lambda v=voice,lang=language:self.audition(lang,v))
+        self.regional_previews=tk.Menu(self.voice_menu,tearoff=False,bg=PANEL,fg=TEXT)
+        self.voice_menu.add_cascade(label="Preview regional pronunciation",menu=self.regional_previews)
+        for voice in ("Dora","Claude"):
+            for language,label in (("en","English"),("es","Español"),("mixed","Spanglish")):
+                self.regional_previews.add_command(label=f"{voice} · {label}",
+                    command=lambda v=voice,lang=language:self.audition(lang,v,regional=True))
+        self.regional_voice=tk.BooleanVar(value=False)
+        self.regional_voice_enabled=False
+        self.voice_menu.add_checkbutton(label="Use regional pronunciation in replies (trial)",
+                                        variable=self.regional_voice,command=self.toggle_regional_voice)
         if WARDROBE_TRANSITIONS_ENABLED:
             wardrobe_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
             self.menu.add_cascade(label="Wardrobe",menu=wardrobe_menu)
@@ -514,6 +529,8 @@ class App:
         self.keyboard_mode.set(next((label for label,mode in self.keyboard_modes.items() if mode==prefs.get("keyboard_mode","automatic")),"Automatic"))
         self.selected_voice=prefs.get("voice","Dora")
         self.voice_choice.set(self.selected_voice)
+        self.regional_voice_enabled=prefs.get("regional_voice",False)
+        self.regional_voice.set(self.regional_voice_enabled)
         self.saved_mic=prefs["microphone"]
         self.greeting.set(("Hola, " if prefs["language"]=="es" else "Hi, ")+self.active_name+"." if selected else "Who is speaking?")
         self.profile_hint.set(("¿Qué te gustaría explorar?" if prefs["language"]=="es" else "What are you curious about?") if selected else "Choose your profile above.")
@@ -619,6 +636,12 @@ class App:
             self.voice_choice.set(self.selected_voice)
             return
         self.submit("choose_voice",voice,install)
+
+    def toggle_regional_voice(self):
+        enabled=self.regional_voice.get()
+        self.regional_voice.set(self.regional_voice_enabled)
+        if not self.busy and not self.pending and not self.closing and self.profile_selected:
+            self.submit("set_regional_voice",enabled)
 
     def toggle_settings(self):
         self.settings_open=not self.settings_open
@@ -766,12 +789,12 @@ class App:
         self.status.set("Preparing voice replay...")
         self.submit("replay",dict(self.replay_reply))
 
-    def audition(self, language, voice=None):
+    def audition(self, language, voice=None, *, regional=False):
         if not self.busy and not self.pending and not self.closing and self.profile_selected:
             self.audition_on_home = not self.chat_frame.winfo_manager()
             self.show_chat()
             self.status.set("Preparing voice test...")
-            self.submit("audition",language,voice or selected_engine(self.selected_voice,language))
+            self.submit("audition",language,voice or selected_engine(self.selected_voice,language),regional)
 
     def mic_action(self):
         if self.recording and self.busy and self.current_job=="listen":
@@ -869,6 +892,11 @@ class App:
                     self.voice_choice.set(value)
                     self.set_busy(False)
                     self.status.set("Speaking voice: "+value)
+                elif kind=="regional_voice":
+                    self.regional_voice_enabled=value
+                    self.regional_voice.set(value)
+                    self.set_busy(False)
+                    self.status.set("Regional speech trial enabled" if value else "Using installed voice pronunciation")
                 elif kind=="outfit_saved":
                     self.avatar.commit_wardrobe(value)
                     self.set_busy(False)

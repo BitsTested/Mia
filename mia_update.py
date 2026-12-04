@@ -139,12 +139,19 @@ LEGACY_SOURCE_HASHES = {
         "9cd513a8a5bacd66806f10a363cfe5c0d283a3503d7d2c9b53524f3fe913c0de",
         "851e97183fdcb8bd4f358f4d934d209d235b21dea9fdde10a7c94b5d71e7b571",
     ),
-    "docs/voice-identity-evaluation.md": ("aede2ffd39cb2103fde784506b4ce510da5635bc6db9750cb4c8139d6f6ff304",),
+    "docs/voice-identity-evaluation.md": (
+        "aede2ffd39cb2103fde784506b4ce510da5635bc6db9750cb4c8139d6f6ff304",
+        "2a9873d4f9c6f67937de0919076a0e7063f231fe852d51cda96595de752a76af",
+    ),
     "evaluate_handheld.py": (
         "20f440f141a1a7d062986e0d4ec0aad9be0bcfece233a39fc15c050b9c10bcc3",
         "d54f3ce062a447038ac961a3adc081908b72d415630f9eb01e2ce446926fa2d1",
     ),
-    "evaluate_voice_identity.py": ("381969fab3c0c45d2896ff6612765db57d8fd7d0a7d108cef1ef3f337f2549fd",),
+    "evaluate_voice_identity.py": (
+        "381969fab3c0c45d2896ff6612765db57d8fd7d0a7d108cef1ef3f337f2549fd",
+        "ea2ba1a7208c1e3fccbbe212ffa5f683e2049d633b029509016cc130cea1c9f8",
+        "3381050336bce9bfbd53c8c28c3444406d42b38fd7c018dd14a84da7f6091df0",
+    ),
     "tests/test_managed_ollama_package.py": ("09cff823b058a4ee59493ab4d8e89d2df2c2806ef9cea71344b0a52af83eb6f5",),
     "tests/test_model_benchmark.py": (
         "4c320b3fc9167b6ef01d576e8b23791c6998606c62e5cc09b28654e9228e137c",
