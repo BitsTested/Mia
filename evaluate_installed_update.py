@@ -120,7 +120,11 @@ session=DesktopSession(DATABASE, model=object(), speech=object())
 try:
     assert session.preferences()['language']=='es'
     assert session.preferences()['voice']=='Claude'
-    assert session.outfit()=='business'
+    # The owner quarantined the business outfit in 0.8.1-dev. Preserve
+    # its saved preference but resolve live playback to the approved gym art.
+    assert session.outfit()=='gym'
+    saved=session.mind.db.execute("SELECT value FROM desktop_preferences WHERE key='outfit'").fetchone()
+    assert saved is not None and json.loads(saved[0])=='business'
 finally:
     session.close()
 assert rollback_update(root)
