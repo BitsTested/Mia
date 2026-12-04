@@ -197,6 +197,7 @@ class CognitiveMind(Mind):
 
     def clear_context(self):
         super().clear_context()
+        self.previous_operator_input = ""
         self.awaiting_memory = False
         self.referent = None
 
@@ -227,7 +228,7 @@ class CognitiveMind(Mind):
             return result
         if fact and fact.subject.startswith("person:"):
             self.referent = fact.subject, self.turn_number
-        return self.say(f"I'll remember that. Saved to my long-term memory (#{match[1]}).",
+        return self.say(f"Saved to my long-term memory (#{match[1]}).",
                         f"Guardado en mi memoria a largo plazo (#{match[1]}).")
 
     def _meta(self, key, default):
@@ -529,6 +530,7 @@ class CognitiveMind(Mind):
         self.turn_number += 1
         self.turn_outcome = None
         reply = self._respond(message)
+        self.previous_operator_input = message.strip()
         # Include verified natural-language results in working memory, not command output.
         if self.turn_outcome == "verified_rule" and reply and not message.lstrip().startswith("/"):
             self.remember_turn(message.strip(), reply, status="verified_rule")
@@ -544,20 +546,27 @@ class CognitiveMind(Mind):
         natural = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message, count=1, flags=re.I)
         natural = natural.lstrip("¿¡")
         n = normalize(natural).strip("¿?¡!., ")
-        # Explicit bilingual long-term memory commands: a bounded fast path.
-        # Match the complete command, not incidental mentions or negated requests.
-        hard_phrase = (r"(?:place|put|save|commit) (?:this|that|it) (?:to|in|into) "
-                       r"(?:my |your )?(?:hard|long[- ]term|permanent) memory|"
+        # Recognize intent from whole phrases, not a single memory keyword.
+        # Exact semantic variants can save; uncertain near-matches only ask.
+        hard_phrase = (r"(?:place|put|save|store|commit|add|record|keep|log) (?:this|that|it|this information|that information) "
+                       r"(?:to|in|into|as) (?:my |your )?(?:hard|long[- ]term|permanent|persistent) memory|"
                        r"(?:long[- ]term|hard)[- ]memorize (?:this|that)|"
-                       r"(?:memorize|remember) (?:this|that) (?:long[- ]term|permanently)|"
+                       r"(?:memorize|remember|retain) (?:this|that|it) (?:long[- ]term|permanently|forever)|"
+                       r"(?:keep|save|remember) (?:this|that|it) (?:for the future|for future conversations|for future reference)|"
+                       r"(?:make a permanent note of|don't ever forget|do not ever forget) (?:this|that|it)|"
                        r"recuerda esto|recordar esto|memoriza esto|memorizar esto|reconocer esto|reconcer esto|"
-                       r"guarda (?:esto|eso) en (?:tu )?memoria (?:a largo plazo|permanente)")
-        hard_prefix = r"(?:(?:hey[,!]?\s+|oye[,!]?\s+)?(?:can you |could you |would you |please |puedes |podrias |podrías |por favor )?)"
+                       r"(?:guarda|guardar|mete|pon|anota|registra) (?:esto|eso|lo que te dije) en (?:tu )?memoria (?:a largo plazo|permanente)|"
+                       r"(?:recuerda|memoriza|guarda) (?:esto|eso) (?:para siempre|para el futuro|a largo plazo)|"
+                       r"(?:save|guarda) (?:this|that|esto|eso) (?:en|in|to) (?:tu |your )?(?:hard memory|memoria a largo plazo)")
+        hard_prefix = r"(?:(?:hey[,!]?\s+|oye[,!]?\s+)?(?:can you |could you |would you |please |puedes |podrias |podrías |por favor )?(?:please |por favor )?)"
         hard = re.fullmatch(hard_prefix + r"(?:" + hard_phrase + r")(?:\s*[:,]\s*([^?]+))?[?!.]*", natural, re.I)
         hard_tail = re.fullmatch(r"([^?]+?)[,.;]\s*" + hard_prefix + r"(?:" + hard_phrase + r"|memorize this|remember this)[?!.]*", natural, re.I)
         if hard or hard_tail:
             phrase = natural if hard else natural[len(hard_tail[1]):]
-            self._language(conversational_language(phrase,self.language))
+            if re.search(r"\b(?:recuerda|recordar|memoriza|memorizar|reconocer|reconcer|guarda|guardar|memoria|mete|pon|anota|registra)\b",normalize(phrase)):
+                self._language("es")
+            else:
+                self._language(conversational_language(phrase,self.language))
             value = (hard[1] or "").strip() if hard else hard_tail[1].strip()
             if not hard and (value.startswith(("/", '"', '“')) or re.search(r"\b(?:do not|don't|never|if i say|if you say|no guardes|nunca)\s*$",value,re.I)):
                 self.awaiting_memory=False
@@ -565,12 +574,31 @@ class CognitiveMind(Mind):
             if value:
                 self.awaiting_memory=False
                 return self._save_explicit_memory(value)
-            prior=self.session_turns[-1] if self.session_turns else None
-            if prior and prior.get("status")=="operator_statement":
+            prior=getattr(self,"previous_operator_input","")
+            # Only the immediately preceding affirmative, declarative user
+            # statement is eligible. Never use a generated answer as memory.
+            if re.match(r"^(?:my |i (?:am|have|live|work|own|prefer|like|was|usually|always)|our |your |mi |mis |yo |soy |tengo |vivo |trabajo |me gusta |nuestro |tu )",normalize(prior)) and not re.search(r"[?¿\"“”]|\b(?:if|suppose|imagine|pretend|hypothetically|si|imagina|supongamos)\b",normalize(prior)) and len(prior)<=1000:
                 self.awaiting_memory=False
-                return self._save_explicit_memory(prior["user"])
+                return self._save_explicit_memory(prior)
             self.awaiting_memory=True
             return self.say("What would you like me to save to long-term memory?","¿Qué quieres guardar en mi memoria?")
+        # Near-sounding ASR/typing variations: conservative full-command
+        # similarity, not fuzzy matching arbitrary facts or user names.
+        # A possible intent is not authorization; ask for the exact fact.
+        from difflib import SequenceMatcher
+        fuzzy = re.sub(r"^(?:hey |oye )?(?:(?:can you|could you|would you|please|puedes|podrias|por favor)\s+)?","",n)
+        fuzzy = re.sub(r"[^a-z0-9 ]"," ",fuzzy)
+        fuzzy = " ".join(fuzzy.split())
+        if 2<=len(fuzzy.split())<=9 and not re.search(r"\b(?:not|never|dont|no|nunca|if|si|quote|quoted|translate|traduce)\b",fuzzy):
+            aliases = (("memorize this","en"),("remember this","en"),("save that to hard memory","en"),
+                       ("put that in long term memory","en"),("long term memorize this","en"),
+                       ("recuerda esto","es"),("memoriza esto","es"),("guarda eso en tu memoria","es"))
+            # Exact legacy commands retain their established behavior.
+            score,closest,lang=max((SequenceMatcher(None,fuzzy,alias,autojunk=False).ratio(),alias,lang) for alias,lang in aliases)
+            if 0.86<=score<1.0 and abs(len(fuzzy.split())-len(closest.split()))<=1 and fuzzy.split()[-1] in ("this","that","it","memory","esto","eso","memoria"):
+                self._language(lang)
+                self.awaiting_memory=True
+                return self.say("Did you mean to save something? Tell me what to remember.","¿Quieres guardar algo? Dime qué debo recordar.")
         identity_reply=self._identity_recall(natural)
         if identity_reply is not None:
             return identity_reply
