@@ -312,13 +312,40 @@ try {
 } finally { $synth.Dispose() }
 """
 
-def speak_local(text, language):
+def speak_local(text, language, stop=None):
     if sys.platform != "win32" or language not in ("en", "es"):
         return False
     import base64
     executable = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
     encoded = base64.b64encode(TTS_SCRIPT.encode("utf-16le")).decode("ascii")
     try:
+        if stop is not None:
+            if stop.is_set():
+                return True
+            with subprocess.Popen([str(executable), "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
+                    stdin=subprocess.PIPE, text=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as child:
+                from time import monotonic
+                deadline=monotonic()+max(180,len(text)//5+60)
+                payload=json.dumps({"text":text,"language":language},ensure_ascii=True)
+                try:
+                    while True:
+                        if stop.is_set():
+                            child.kill()
+                            child.communicate()
+                            return True
+                        if monotonic()>=deadline:
+                            return False
+                        try:
+                            child.communicate(input=payload,timeout=0.05)
+                        except subprocess.TimeoutExpired:
+                            payload=None
+                            continue
+                        return child.returncode==0
+                finally:
+                    if child.poll() is None:
+                        child.kill()
+                        child.communicate()
         result = subprocess.run([str(executable), "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
             input=json.dumps({"text": text, "language": language}, ensure_ascii=True),
             text=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
