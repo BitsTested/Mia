@@ -177,7 +177,7 @@ class DesktopSessionTests(unittest.TestCase):
         self.assertEqual(self.session.preferences()["keyboard_mode"],"always")
 
     @patch("mia_desktop_session.enabled_outfits", return_value=("gym","business-navy","sleep-set"))
-    def test_completed_outfit_persists_in_each_profile(self):
+    def test_completed_outfit_persists_in_each_profile(self, _enabled_outfits):
         self.assertEqual(self.session.outfit(), "gym")
         self.session.set_outfit("business-navy")
         self.session.respond("new chat", self.progress.append)
