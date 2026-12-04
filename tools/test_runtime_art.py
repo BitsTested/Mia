@@ -7,9 +7,11 @@ from unittest import TestCase
 
 from PIL import Image, ImageDraw
 
-from mia_character import CLIPS, DIRECTIONS, GBA_FRAMES, GBA_INDEX, GBA_RUNTIME_ASSET, HEIGHT, WIDTH
+from mia_character import (CLIPS, DIRECTIONS, EXERCISE_ASSET, EXERCISE_INDEX,
+                           GBA_FRAMES, GBA_INDEX, GBA_RUNTIME_ASSET, HEIGHT, WIDTH)
 from mia_detail_art import approved_clips, approved_strips
 from tools.build_runtime_sprites import approved_frames, build_atlas, rectangle
+from tools.build_runtime_exercises import build_atlas as build_exercise_atlas
 from tools.pack_runtime_art import stage
 
 
@@ -105,3 +107,21 @@ class RuntimePack(TestCase):
         with self.assertRaisesRegex(ValueError, "transparent border"):
             stage(self.source, self.output, "c" * 40)
         self.assertFalse(self.output.exists())
+
+
+class ExerciseArtwork(TestCase):
+    def test_exercise_atlas_rebuild_and_isolation(self):
+        # The builder checks all 48 cells for padding, binary alpha,
+        # connected silhouettes and eight distinct beats per clip.
+        rebuilt = build_exercise_atlas()
+        with Image.open(EXERCISE_ASSET) as packed:
+            self.assertEqual(rebuilt.tobytes(), packed.tobytes())
+
+    def test_squat_soles_stay_under_the_load(self):
+        with Image.open(EXERCISE_ASSET) as packed:
+            frames = [packed.crop(rectangle(EXERCISE_INDEX["squats", i]))
+                      for i in range(CLIPS["squats"])]
+        soles = {frame.crop((0, 155, WIDTH, HEIGHT)).tobytes() for frame in frames}
+        self.assertEqual(len(soles), 1)
+        crowns = [frame.getbbox()[1] for frame in frames]
+        self.assertEqual((min(crowns), max(crowns)), (31, 64))

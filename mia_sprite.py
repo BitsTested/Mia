@@ -12,6 +12,7 @@ from mia_detail_art import (DETAIL_ROOT, DETAIL_SCALE, PACK_ROOT, approved_clips
                             detail_clip, portrait_divisor, scaling)
 from mia_character import GBA_INDEX, automatic_activities
 from mia_character import GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256
+from mia_character import EXERCISE_ASSET, EXERCISE_SHA256
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle, frame_deadline_ms
@@ -34,6 +35,14 @@ def illustrated_atlas():
         return runtime
     cleaned, _ = clean_atlas(source, WIDTH, HEIGHT, GBA_INDEX.values())
     return cleaned
+
+
+def illustrated_exercises():
+    try:
+        data = EXERCISE_ASSET.read_bytes()
+    except OSError:
+        return None
+    return data if hashlib.sha256(data).hexdigest() == EXERCISE_SHA256 else None
 
 
 class WalkCycle:
@@ -89,6 +98,7 @@ class CharacterArt:
         except (OSError, ValueError):
             pass
         self.gba_available = self.gba_data is not None
+        self.exercise_data = illustrated_exercises()
         # Read each PNG's IHDR before making an outfit available.
         self.available = []
         for outfit in shipped_outfits():
@@ -104,8 +114,9 @@ class CharacterArt:
 
     def sheet(self, outfit):
         if outfit not in self.sheets:
-            if outfit == "gym-gba" and self.gba_data is not None:
-                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(self.gba_data))
+            data = {"gym-gba": self.gba_data, "gym-exercises": self.exercise_data}.get(outfit)
+            if data is not None:
+                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(data))
             else:
                 self.sheets[outfit] = self.tk.PhotoImage(master=self.root, file=sheet_path(outfit))
             if len(self.sheets) > 2:
@@ -238,7 +249,8 @@ class CharacterArt:
                 x, y = 0, index * height
                 factor, reduction = scaling(divisor, scale)
             else:
-                source, position = frame_source(outfit, clip, index, self.gba_available)
+                source, position = frame_source(outfit, clip, index, self.gba_available,
+                                                exercises=self.exercise_data is not None)
                 x, y = position % COLUMNS * WIDTH, position // COLUMNS * HEIGHT
                 width, height = WIDTH, HEIGHT
                 sheet = self.sheet(source)

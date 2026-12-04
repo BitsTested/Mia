@@ -17,7 +17,7 @@ from zipfile import ZipFile
 from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
-from mia_character import CLIPS, DIRECTIONS, HEIGHT, THINKING, ROUTINES, OUTFITS, WIDTH, automatic_activities
+from mia_character import CLIPS, DIRECTIONS, EXERCISE_CLIPS, HEIGHT, THINKING, ROUTINES, OUTFITS, WIDTH, automatic_activities
 from mia_detail_art import DETAIL_ROOT, strip_member
 from mia_sprite import CharacterArt
 from mia_voice import Transcript
@@ -204,12 +204,13 @@ def check_character_art(app):
     art = app.avatar.art
     assert set(art.available) == set(OUTFITS), "Shipped outfit sheet missing"
     assert art.gba_available, "New gym artwork failed integrity validation"
+    assert art.exercise_data is not None, "Gym exercise artwork failed integrity validation"
     assert art.frame("gym","idle",0,1).transparency_get(0,0), "Gym sprite background is opaque"
     large=art.frame("gym","idle",0,-2)
     assert (large.width(),large.height())==(224,352), "Pixel-art enlargement failed"
     def pixels(image):
         return image.tk.call(str(image), "data", "-format", "png")
-    for clip in (*DIRECTIONS, "jogging"):
+    for clip in (*DIRECTIONS, "jogging", *EXERCISE_CLIPS):
         for scale in (1, 3, (3, 2)):
             frames = [art.frame("gym", clip, i, scale) for i in range(CLIPS[clip])]
             assert len({pixels(frame) for frame in frames}) == CLIPS[clip], (clip, scale, "Repeated motion beat")
@@ -316,6 +317,29 @@ def check_full_body(app):
     assert label.winfo_rooty() + label.winfo_height() <= app.stage.winfo_rooty() + app.stage.winfo_height()
     assert app.portrait.image.height() <= label.winfo_height()
 
+
+def capture_exercise_review(app):
+    if not os.environ.get("MIA_TEST_SCREENSHOTS"):
+        return
+    poses = {"triceps": 0, "curls": 4, "lateral_raises": 4, "squats": 4,
+             "stationary_cycling": 1, "cycling": 6, "jogging": 2}
+    cycle = app.avatar.cycle
+    status = app.status.get()
+    # Drive the normal avatar and portrait through review poses in the test
+    # window. The automatic activity picker is exercised separately.
+    cycle.active = True
+    try:
+        for clip, phase in poses.items():
+            cycle.direction, cycle.phase = clip, phase
+            app.status.set(f"Animation review · {clip.replace('_', ' ')}")
+            app.avatar.render()
+            check_full_body(app)
+            capture(app.root, f"exercise-{clip}")
+    finally:
+        cycle.stop()
+        app.status.set(status)
+        app.avatar.render()
+
 def main():
     with tempfile.TemporaryDirectory() as folder:
         original=ui.Worker
@@ -395,10 +419,10 @@ def main():
                 capture(root,"activity-"+activity)
                 wait(root,lambda:not app.busy)
                 assert app.avatar.cycle.current()==("down",0)
+            capture_exercise_review(app)
             root.geometry("640x420")
             root.update()
-            # Reject the unfinished triceps clip even if a chooser returns it.
-            # All raw legacy clips still undergo check_character_art above.
+            # Keep triceps in visual review even if a chooser returns it.
             app.avatar.cycle.choose = lambda _: "triceps"
             app.entry.insert(0,"/chat Check quarantined animation")
             app.send()

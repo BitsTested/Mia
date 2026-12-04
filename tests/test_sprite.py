@@ -8,9 +8,10 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from mia_character import ACTIVITIES, CLIPS, COLUMNS, HEIGHT, ROWS, THINKING, WIDTH, sheet_path, shipped_outfits
-from mia_sprite import ASSET, DIRECTIONS, WalkCycle, illustrated_atlas
+from mia_sprite import ASSET, DIRECTIONS, WalkCycle, illustrated_atlas, illustrated_exercises
 from mia_character import GBA_ASSET, GBA_SHA256, GBA_ROWS, GBA_INDEX, GBA_CLIPS, frame_source, automatic_activities, OUTFITS
 from mia_character import GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256
+from mia_character import EXERCISE_ASSET, EXERCISE_INDEX, EXERCISE_SHA256
 
 
 class SpriteTests(unittest.TestCase):
@@ -96,6 +97,22 @@ class SpriteTests(unittest.TestCase):
             with patch("mia_sprite.GBA_ASSET", alternate):
                 alternate.write_bytes(b"corrupt")
                 self.assertIsNone(illustrated_atlas())
+
+    def test_exercise_atlas_is_verified_and_scoped_to_the_gym_exercises(self):
+        data = EXERCISE_ASSET.read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), EXERCISE_SHA256)
+        self.assertEqual(illustrated_exercises(), data)
+        for (clip, phase), position in EXERCISE_INDEX.items():
+            self.assertEqual(frame_source("gym", clip, phase, exercises=True), ("gym-exercises", position))
+            self.assertEqual(frame_source("business", clip, phase, exercises=True)[0], "business")
+            self.assertNotEqual(frame_source("gym", clip, phase)[0], "gym-exercises")
+        self.assertEqual(frame_source("gym", "jogging", 0, exercises=True)[0], "gym-gba")
+        with TemporaryDirectory() as folder:
+            alternate = Path(folder) / "gym-exercises.png"
+            with patch("mia_sprite.EXERCISE_ASSET", alternate):
+                self.assertIsNone(illustrated_exercises())
+                alternate.write_bytes(b"corrupt")
+                self.assertIsNone(illustrated_exercises())
 
     def test_all_illustrated_frames_have_one_connected_silhouette_and_clear_edges(self):
         from mia_atlas_cleanup import clean_atlas, decode_indexed

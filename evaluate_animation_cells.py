@@ -11,7 +11,7 @@ import sys
 from PIL import Image, ImageDraw
 from mia_character import (OUTFITS, FRAMES, GBA_FRAMES, GBA_ASSET, GBA_INDEX,
     GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, DIRECTIONS, COLUMNS, WIDTH, HEIGHT,
-    sheet_path, automatic_activities, QUARANTINED_ACTIVITIES)
+    EXERCISE_ASSET, EXERCISE_FRAMES, EXERCISE_SHA256, sheet_path, automatic_activities, QUARANTINED_ACTIVITIES)
 from mia_atlas_cleanup import clean_atlas
 
 def audit_sheet(name, sheet, frames, directory, upgraded=False):
@@ -70,12 +70,19 @@ def main():
             assert len(cells) == len(slots), (clip, "Repeated runtime motion beat")
         report["reconciled_atlas"] = {"sha256": GBA_RUNTIME_SHA256, "frames": frames,
                                       "unique_motion_frames": unique}
+    exercises = EXERCISE_ASSET.read_bytes()
+    assert hashlib.sha256(exercises).hexdigest() == EXERCISE_SHA256
+    with Image.open(BytesIO(exercises)) as sheet:
+        frames = audit_sheet("gym-exercises", sheet, EXERCISE_FRAMES, directory, True)
+    assert all(not frame["edge_contact"] for frame in frames)
+    report["exercise_atlas"] = {"sha256": EXERCISE_SHA256, "frames": frames}
     report["removed_edge_pixels"]=removed
     report["total_frames"]=sum(map(len,report["sheets"].values()))
     report["edge_contact_count"]=sum(bool(frame["edge_contact"]) for cells in report["sheets"].values() for frame in cells)
     report["quarantined_automatic_clips"]=sorted(QUARANTINED_ACTIVITIES)
     (directory/"report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(f"Animation cell audit: {report['total_frames']} nonempty frames across {len(report['sheets'])} atlases; {report['edge_contact_count']} edge-contact flags (review, not verdict).")
+    print(f"Exercise review atlas: {len(EXERCISE_FRAMES)} isolated cell bounds.")
     print("Cleaned edge pixels by frame:",removed)
 
 if __name__=="__main__":
