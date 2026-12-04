@@ -2,7 +2,7 @@
 
 from math import ceil, cos, floor, hypot, radians, sin
 
-from PIL import Image, ImageChops
+from PIL import Image
 
 from mia_character import HEIGHT, WIDTH
 
@@ -99,27 +99,3 @@ def pose_segment(image, source_start, source_end, start, end, width=1.0):
     e = sy * dy * scale + sx * dx / width
     inverse = (a, b, px - a * ax - b * ay, d, e, py - d * ax - e * ay)
     return sample_pixels(image, inverse)
-
-
-def paint_triangle(image, layer, source, target):
-    """Warp an illustrated texture across one part of an articulated limb."""
-    (x, y), (x2, y2), (x3, y3) = target
-    (u, v), (u2, v2), (u3, v3) = source
-    dx, dy = x2 - x, y2 - y
-    ex, ey = x3 - x, y3 - y
-    determinant = dx * ey - dy * ex
-    if abs(determinant) < 0.2:
-        return
-    du, dv = u2 - u, v2 - v
-    eu, ev = u3 - u, v3 - v
-    a = (du * ey - eu * dy) / determinant
-    b = (eu * dx - du * ex) / determinant
-    d = (dv * ey - ev * dy) / determinant
-    e = (ev * dx - dv * ex) / determinant
-    inverse = (a, b, u - a * x - b * y, d, e, v - d * x - e * y)
-    mask = polygon_mask(target)
-    box = mask.getbbox()
-    if box is not None:
-        warped = sample_pixels(layer, inverse, box)
-        warped.putalpha(ImageChops.multiply(warped.getchannel("A"), mask.crop(box)))
-        image.alpha_composite(warped, box[:2])

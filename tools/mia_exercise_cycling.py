@@ -2,10 +2,10 @@
 
 from math import atan2, cos, degrees, hypot, sin, sqrt, tau
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
-from tools.mia_exercise_pixels import (SIZE, paint_triangle, polygon_layer, polygon_mask,
-                                       pose_segment, shade, turn)
+from tools.mia_exercise_limb import ARM_PAINT, ARM_PROFILE, limb_layer, paint_samples
+from tools.mia_exercise_pixels import SIZE, polygon_layer, pose_segment, shade, turn
 
 
 INK = "#241d2c"
@@ -15,66 +15,36 @@ LIGHT = "#aa96ac"
 GLINT = "#dac5cf"
 CRANK = (57, 137)
 FAR_CRANK = (52, 134)
+# Place the seated art higher over the same bottom bracket so the rider can
+# extend through the lower part of the stroke without locking either knee.
+RIDER_OFFSET = (2, -9)
 
-# These cross-sections sample the painted near thigh, knee and shin. The
-# darker second leg and the original frame run immediately outside this crop.
-LEG_BANDS = (
-    ((39, 91), (36, 106)),
-    ((51, 93), (46, 102)),
-    ((61, 98), (51, 103)),
-    ((56, 110), (43, 111)),
-    ((47, 123), (39, 122)),
+# Cross-sections through the illustrated quads, patella, calf and ankle.
+LEG_PAINT = (
+    ((38, 93), (37, 104)), ((43, 92), (42, 103)), ((49, 94), (47, 102)),
+    ((55, 96), (52, 105)), ((60, 99), (50, 109)), ((57, 107), (46, 110)),
+    ((53, 113), (43, 114)), ((49, 119), (40, 119)), ((45, 122), (41, 122)),
 )
-LEG_OUTLINE = (
-    (36, 92), (41, 90), (51, 92), (58, 95), (61, 98), (61, 103), (58, 109),
-    (53, 116), (47, 124), (41, 124), (38, 122), (40, 115), (43, 108),
-    (46, 104), (39, 106), (35, 105), (35, 96),
+LEG_PROFILE = (
+    (0, 7.9, 8.5), (.13, 8.8, 9.3), (.25, 8.4, 8.6), (.36, 7.1, 7.2),
+    (.48, 5.7, 4.6), (.54, 5.6, 4.7), (.61, 5.0, 6.7), (.71, 4.6, 7.1),
+    (.83, 3.9, 5.4), (.93, 3.1, 3.8), (1, 3.1, 3.4),
 )
+HIPS = ((36, 97), (40, 96))
+LEG_LENGTHS = ((25.5, 23.5), (24, 22.5))
 SHOE_CONTACT = (49, 138)
 SHOE_ANKLE = (42, 124)
 NEAR_GRIP, FAR_GRIP = (83, 80), (96, 75)
 
 
-def rider_leg(source):
-    """Extend the painted colors under the new outline, free of old hardware."""
-    raw = polygon_layer(source, LEG_OUTLINE)
-    keep = {}
-    box = (33, 88, 65, 127)
-    for y in range(box[1], box[3]):
-        for x in range(box[0], box[2]):
-            r, g, b, a = raw.getpixel((x, y))
-            if a and r > 125 and r > b + 27 and g > b + 8:
-                keep[x, y] = (r, g, b, a)
-    texture = Image.new("RGBA", SIZE)
-    for y in range(box[1], box[3]):
-        for x in range(box[0], box[2]):
-            color = keep.get((x, y))
-            if color is None:
-                nearest = min(keep, key=lambda point: (point[0] - x) ** 2 + (point[1] - y) ** 2)
-                color = keep[nearest]
-            texture.putpixel((x, y), color)
-    return texture
-
-
-def knee_point(hip, ankle, far):
+def knee_point(hip, ankle, lengths):
     dx, dy = ankle[0] - hip[0], ankle[1] - hip[1]
     distance = hypot(dx, dy)
-    thigh, shin = (23, 22) if far else (24, 23)
+    thigh, shin = lengths
     along = (thigh ** 2 - shin ** 2 + distance ** 2) / (2 * distance)
     rise = sqrt(thigh ** 2 - along ** 2)
     x, y = dx / distance, dy / distance
     return hip[0] + along * x + rise * y, hip[1] + along * y - rise * x
-
-
-def cross_section(origin, start, end, width):
-    dx, dy = end[0] - start[0], end[1] - start[1]
-    scale = width / hypot(dx, dy)
-    x, y = origin
-    return (x + dy * scale, y - dx * scale), (x - dy * scale, y + dx * scale)
-
-
-def between(start, end, amount):
-    return tuple(a + (b - a) * amount for a, b in zip(start, end))
 
 
 def pedal_point(angle, far):
@@ -83,55 +53,20 @@ def pedal_point(angle, far):
     return round(x + 12 * cos(phase)), round(y + 11 * sin(phase))
 
 
-def pedal_leg(pixels, shoe, contact, angle, far):
-    hip = (42, 100) if far else (38, 99)
+def pedal_joints(angle, far):
+    contact = pedal_point(angle, far)
+    hip = tuple(a + b for a, b in zip(HIPS[far], RIDER_OFFSET))
     pitch = 9 * sin(angle + (tau / 2 if far else 0))
     offset = (SHOE_ANKLE[0] - SHOE_CONTACT[0], SHOE_ANKLE[1] - SHOE_CONTACT[1])
     ankle = turn(contact, hypot(*offset), degrees(atan2(offset[1], offset[0])) + pitch)
-    knee = knee_point(hip, ankle, far)
-    scale = .82 if far else 1
-    sections = (
-        cross_section(hip, hip, knee, 7.5 * scale),
-        cross_section(between(hip, knee, .50), hip, knee, 7.5 * scale),
-        cross_section(knee, hip, ankle, 7 * scale),
-        cross_section(between(knee, ankle, .56), knee, ankle, 5.5 * scale),
-        cross_section(ankle, knee, ankle, 3.8 * scale),
-    )
-    # Round the calf and kneecap corners inside the painted mesh. The two
-    # end sections remain squared because the shorts and shoe cover them.
-    contour = []
-    for side, bands in ((0, sections), (1, sections[::-1])):
-        points = [pair[side] for pair in bands]
-        contour.append(points[0])
-        for previous, corner, following in zip(points, points[1:], points[2:]):
-            contour.extend((between(corner, previous, .24), between(corner, following, .24)))
-        contour.append(points[-1])
-    outline = polygon_mask(contour)
-    painted = Image.new("RGBA", SIZE)
-    for (p, q), (r, s), (a, b), (c, d) in zip(LEG_BANDS, LEG_BANDS[1:], sections, sections[1:]):
-        paint_triangle(painted, pixels, (p, q, r), (a, b, c))
-        paint_triangle(painted, pixels, (q, s, r), (b, d, c))
-    # Integer rounding at a folded knee can leave an unsampled texel inside
-    # the contour. Use the neighboring paint where those triangle edges meet.
-    missing = ImageChops.subtract(outline, painted.getchannel("A"))
-    box = missing.getbbox()
-    if box:
-        for y in range(box[1], box[3]):
-            for x in range(box[0], box[2]):
-                if missing.getpixel((x, y)):
-                    neighbors = [painted.getpixel((x + dx, y + dy))
-                                 for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1),
-                                                (-1, -1), (1, -1), (-1, 1), (1, 1))]
-                    color = next((pixel for pixel in neighbors if pixel[3]), None)
-                    if color:
-                        painted.putpixel((x, y), color)
-    # A continuous warm outline replaces the old edges carried inside the mesh.
-    result = Image.new("RGBA", SIZE, "#493129" if far else "#70412d")
-    rim = outline.filter(ImageFilter.MaxFilter(3))
-    result.putalpha(ImageChops.lighter(outline, ImageChops.offset(rim, 0, 1)))
-    painted.putalpha(ImageChops.multiply(painted.getchannel("A"), outline))
-    result.alpha_composite(painted)
-    result.alpha_composite(pose_segment(shoe, SHOE_CONTACT, SHOE_ANKLE, contact, ankle))
+    return (hip, knee_point(hip, ankle, LEG_LENGTHS[far]), ankle), contact
+
+
+def pedal_leg(paint, shoe, angle, far):
+    joints, contact = pedal_joints(angle, far)
+    result = limb_layer(joints, paint, LEG_PROFILE, scale=.88 if far else 1,
+                        exposure=.69 if far else 1, hem=.19, round_joint=.28)
+    result.alpha_composite(pose_segment(shoe, SHOE_CONTACT, SHOE_ANKLE, contact, joints[-1]))
     return result
 
 
@@ -160,24 +95,26 @@ def frame_tubes(road, saddle):
     frame = Image.new("RGBA", SIZE)
     draw = ImageDraw.Draw(frame)
     if road:
-        front, seat, rear = (80, 106), (34, 108), (23, 150)
-        for start, end, width in (((85, 84), front, 4), (front, (88, 149), 4),
+        front, seat, rear = (80, 106), (36, 99), (23, 150)
+        for start, end, width in (((87, 75), front, 4), (front, (88, 149), 4),
                                   (front, CRANK, 5), (front, seat, 5), (seat, CRANK, 5),
                                   (seat, rear, 3), (rear, CRANK, 3)):
             tube(draw, start, end, width)
         draw.line((24, 148, 55, 132), fill="#554458", width=2)
         draw.line((25, 152, 57, 140), fill="#a18197")
-        draw.rectangle((30, 108, 38, 114), fill=DARK)
-        frame.alpha_composite(saddle)
+        draw.rectangle((32, 99, 40, 105), fill=DARK)
     else:
         # Extend the source trainer's tubes through the area hidden by
         # the old unmoving shoe and thigh.
+        tube(draw, (34, 100), (30, 121), 5)
+        tube(draw, (80, 81), (79, 106), 5)
         tube(draw, (31, 107), CRANK, 7)
         tube(draw, (29, 146), CRANK, 5)
         tube(draw, CRANK, (73, 129), 4)
     x, y = CRANK
     draw.ellipse((x - 6, y - 6, x + 6, y + 6), fill=INK, outline=MID, width=2)
     draw.arc((x - 4, y - 4, x + 4, y + 4), 180, 300, fill=LIGHT)
+    frame.alpha_composite(saddle, RIDER_OFFSET)
     return frame
 
 
@@ -205,22 +142,21 @@ def handlebars():
     return bars
 
 
-def seated_rider(source):
-    rider = polygon_layer(source, ((0, 0), (111, 0), (111, 66), (81, 71), (75, 76),
-                                    (75, 83), (71, 86), (62, 88), (53, 88), (43, 90),
-                                    (38, 91), (34, 97), (34, 103), (31, 107), (14, 109), (0, 100)))
-    # The near forearm and its wristband come from the seated pose. Give the
-    # far forearm its own path to the second grip so the two hands read apart.
+def seated_rider(source, paint):
+    # Preserve the illustrated near shoulder, elbow and wristband. The other
+    # arm curves from behind the torso to the farther bar in a single piece.
+    arm_joints = (58, 68), (75, 76.5), (93.5, 75)
+    rider = limb_layer(arm_joints, paint, ARM_PROFILE, scale=.83, exposure=.78)
+    core = polygon_layer(source, ((0, 0), (111, 0), (111, 64), (76, 64), (66, 67), (63, 74),
+                                   (65, 80), (66, 85), (62, 88), (53, 88), (43, 90),
+                                   (38, 91), (34, 97), (34, 103), (31, 107), (14, 109), (0, 100)))
     front = polygon_layer(source, ((43, 63), (53, 64), (59, 72), (63, 77), (71, 77),
                                    (77, 78), (79, 82), (77, 85), (69, 88), (58, 88),
                                    (50, 84), (47, 76)))
-    arm = polygon_layer(source, ((54, 77), (58, 76), (63, 78), (69, 79), (71, 80), (70, 84),
-                                  (65, 85), (58, 85), (54, 83)))
-    rider.alpha_composite(shade(pose_segment(arm, (55, 81), (70, 81), (72, 74), FAR_GRIP, .75), .84))
+    rider.alpha_composite(core)
     rider.alpha_composite(handlebars())
     rider.alpha_composite(front)
     draw = ImageDraw.Draw(rider)
-    draw.line(((40, 91), (37, 94), (35, 99), (35, 103), (36, 105)), fill="#4b3442")
     for (x, y), colors in ((FAR_GRIP, ("#4e2829", "#ac674d", "#e5a167", "#f5be81")),
                           (NEAR_GRIP, ("#53302c", "#c87c55", "#ffbf7a", "#ffe0a0"))):
         ink, palm_shadow, skin, light = colors
@@ -230,29 +166,29 @@ def seated_rider(source):
                       (x + 2, y + 2), (x - 2, y + 2), (x - 4, y + 1)), fill=palm_shadow)
         draw.line((x - 3, y - 1, x + 1, y - 2), fill=skin, width=2)
         draw.point((x + 1, y - 2), fill=light)
-        draw.point((x + 2, y), fill=skin)
+        draw.line((x + 1, y + 1, x + 2, y), fill=skin)
     return rider
 
 
 def cycling_clips(cells):
     source = cells[60]
-    rider = seated_rider(source)
+    rider = seated_rider(source, paint_samples(cells[76], ARM_PAINT[1]))
     shoe = polygon_layer(source, ((38, 123), (42, 122), (46, 123), (49, 127),
                                    (54, 129), (56, 132), (56, 135), (52, 138), (47, 139),
                                    (42, 139), (38, 137), (34, 135), (32, 133), (33, 129)))
     saddle = polygon_layer(source, ((10, 102), (33, 102), (39, 105), (41, 110),
                                      (32, 113), (11, 113), (7, 109), (7, 105)))
-    trainer = polygon_layer(source, ((7, 101), (31, 104), (35, 111), (33, 121),
+    trainer = polygon_layer(source, ((12, 114), (33, 114), (33, 121),
                                       (31, 127), (30, 132), (28, 135), (31, 142),
                                       (63, 142), (76, 151), (79, 157), (12, 170), (0, 170), (0, 146)))
     trainer.alpha_composite(polygon_layer(source, (
-        (70, 92), (83, 94), (86, 105), (88, 111), (96, 115), (104, 129),
+        (77, 102), (85, 103), (86, 105), (88, 111), (96, 115), (104, 129),
         (106, 145), (103, 156), (106, 161), (107, 166), (102, 170), (83, 171),
         (77, 164), (77, 157), (60, 154), (60, 150), (65, 140), (72, 133),
         (73, 121), (67, 117), (71, 110),
     )))
-    leg = rider_leg(source)
-    far_leg, far_shoe = shade(leg, .67), shade(shoe, .69)
+    leg = paint_samples(source, LEG_PAINT)
+    far_shoe = shade(shoe, .69)
     result = {}
     for road, clip in ((False, "stationary_cycling"), (True, "cycling")):
         tubes = frame_tubes(road, saddle)
@@ -269,10 +205,10 @@ def cycling_clips(cells):
             back, front = pedal_point(phase, True), pedal_point(phase, False)
             frame.alpha_composite(tubes)
             crank_arm(frame, back, True)
-            frame.alpha_composite(pedal_leg(far_leg, far_shoe, back, phase, True))
+            frame.alpha_composite(pedal_leg(leg, far_shoe, phase, True))
             crank_arm(frame, front, False)
-            frame.alpha_composite(pedal_leg(leg, shoe, front, phase, False))
-            frame.alpha_composite(rider)
+            frame.alpha_composite(pedal_leg(leg, shoe, phase, False))
+            frame.alpha_composite(rider, RIDER_OFFSET)
             frames.append(frame)
         result[clip] = frames
     return result

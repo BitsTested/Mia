@@ -1,7 +1,7 @@
 """Artwork regressions requiring Pillow on the authoring or QA machine."""
 
 from hashlib import sha256
-from math import tau
+from math import acos, degrees, dist, tau
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -13,7 +13,8 @@ from mia_character import (CLIPS, DIRECTIONS, EXERCISE_ASSET, EXERCISE_INDEX,
 from mia_detail_art import approved_clips, approved_strips
 from tools.build_runtime_sprites import approved_frames, build_atlas, rectangle
 from tools.build_runtime_exercises import build_atlas as build_exercise_atlas
-from tools.mia_exercise_cycling import pedal_point
+from tools.mia_exercise_cycling import (FAR_GRIP, LEG_LENGTHS, NEAR_GRIP, RIDER_OFFSET, pedal_joints, pedal_point)
+from tools.mia_exercise_weights import PHASES, extension_joints, raise_joints
 from tools.pack_runtime_art import stage
 
 
@@ -143,10 +144,13 @@ class ExerciseArtwork(TestCase):
                     self.assertGreaterEqual(purple, 35)
 
     def test_cycling_has_two_grips_and_two_shoes_registered_to_the_crank(self):
+        shift_x, shift_y = RIDER_OFFSET
         for clip in ("cycling", "stationary_cycling"):
             for step, frame in enumerate(self.frames(clip)):
-                for far, grip in ((False, (80, 76, 88, 84)), (True, (92, 71, 101, 80))):
+                for far, (gx, gy) in enumerate((NEAR_GRIP, FAR_GRIP)):
                     with self.subTest(clip=clip, step=step, far=far):
+                        x, y = gx + shift_x, gy + shift_y
+                        grip = (x - 4, y - 4, x + 5, y + 5)
                         pixels = frame.crop(grip).getcolors(100)
                         skin = sum(count for count, (r, g, b, a) in pixels
                                    if a and r > 145 and r > b + 27 and g > b + 8)
@@ -160,3 +164,40 @@ class ExerciseArtwork(TestCase):
                         # At the passing pose the near shin can cover the far tread.
                         if not (far and step == 6):
                             self.assertIn(tread, [frame.getpixel((x + dx, y + 1)) for dx in range(-1, 5)])
+
+    def test_cycling_leg_lengths_and_knee_range_through_a_revolution(self):
+        for far in (False, True):
+            knee_angles = []
+            for step in range(32):
+                hip, knee, ankle = pedal_joints(-tau * step / 32, far)[0]
+                thigh, shin = LEG_LENGTHS[far]
+                self.assertAlmostEqual(dist(hip, knee), thigh)
+                self.assertAlmostEqual(dist(knee, ankle), shin)
+                bend = (thigh ** 2 + shin ** 2 - dist(hip, ankle) ** 2) / (2 * thigh * shin)
+                knee_angles.append(degrees(acos(bend)))
+            with self.subTest(far=far):
+                self.assertGreater(min(knee_angles), 53)
+                self.assertLess(min(knee_angles), 79)
+                self.assertGreater(max(knee_angles), 134)
+                self.assertLess(max(knee_angles), 166)
+
+    def test_weight_joints_keep_their_length_and_bar_spacing(self):
+        overhead = extension_joints(0)
+        bar_length = dist(overhead[0][-1], overhead[1][-1])
+        for phase in PHASES:
+            extensions = extension_joints(phase)
+            self.assertAlmostEqual(dist(extensions[0][-1], extensions[1][-1]), bar_length)
+            for (shoulder, elbow, wrist), (at_rest, raised, straight) in zip(extensions, overhead):
+                self.assertAlmostEqual(dist(shoulder, elbow), dist(at_rest, raised))
+                self.assertAlmostEqual(dist(elbow, wrist), dist(raised, straight))
+            for shoulder, elbow, wrist in raise_joints(phase):
+                upper, lower = dist(shoulder, elbow), dist(elbow, wrist)
+                bend = (upper ** 2 + lower ** 2 - dist(shoulder, wrist) ** 2) / (2 * upper * lower)
+                self.assertAlmostEqual(degrees(acos(bend)), 168)
+
+    def test_lateral_raise_uses_the_illustrated_resting_shoulders_and_grips(self):
+        approved, _ = approved_frames()
+        original = approved.crop(rectangle(GBA_INDEX["lateral_raises", 0]))
+        upper_body = (0, 30, WIDTH, 124)
+        resting = self.frames("lateral_raises")[0]
+        self.assertEqual(resting.crop(upper_body).tobytes(), original.crop(upper_body).tobytes())

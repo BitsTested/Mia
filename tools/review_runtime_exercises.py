@@ -62,9 +62,11 @@ def export_clip(directory, clip, runtime, earlier):
 
 def contact_details(output, runtime, earlier):
     crops = (
-        ("Bicycle grips and pedals", "cycling", 0, (22, 62, 105, 154)),
-        ("Triceps at full extension", "triceps", 0, (8, 22, 106, 83)),
-        ("Triceps with the bar lowered", "triceps", 4, (8, 29, 106, 85)),
+        ("Bicycle at the front of the pedal stroke", "cycling", 0, (20, 53, 108, 151)),
+        ("Bicycle at the bottom of the stroke", "cycling", 6, (20, 77, 108, 153)),
+        ("Triceps at full extension", "triceps", 0, (6, 20, 105, 85)),
+        ("Triceps with the bar lowered", "triceps", 4, (6, 28, 105, 85)),
+        ("Lateral raise at rest", "lateral_raises", 0, (13, 63, 99, 125)),
     )
     scale, column = 3, 310
     height = 44 + sum((box[3] - box[1]) * scale + 32 for _, _, _, box in crops)
