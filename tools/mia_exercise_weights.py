@@ -9,14 +9,14 @@ from tools.mia_exercise_pixels import SIZE, clear_polygon, place, polygon_layer,
 # a short overlap at each shoulder, elbow and wrist for an unbroken contour.
 ARM_OUTLINES = (
     (
-        ((32, 68), (43, 68), (47, 67), (50, 68), (52, 74), (50, 79),
-         (48, 80), (44, 79), (36, 77), (32, 76)),
+        ((33, 68), (43, 68), (47, 67), (50, 68), (52, 74), (50, 79),
+         (48, 80), (44, 79), (36, 77), (33, 76), (31, 74), (31, 71)),
         ((14, 69), (18, 66), (29, 67), (34, 68), (35, 71), (35, 75),
          (33, 77), (22, 77), (18, 75), (14, 74)),
         ((46, 74), (33, 73), (15, 72)),
     ),
     (
-        ((66, 68), (70, 67), (77, 67), (84, 69), (85, 71), (85, 76),
+        ((66, 68), (70, 67), (77, 67), (84, 69), (85, 71), (86, 73), (84, 76),
          (81, 78), (74, 77), (68, 77), (65, 76)),
         ((81, 69), (90, 67), (96, 69), (100, 70), (100, 76), (95, 79),
          (85, 78), (81, 76)),
@@ -56,7 +56,7 @@ def over_extension(body, arms, hands, plates, depth):
     # Both elbows stay above the shoulders while the wrists travel through
     # the same arc behind the head. The projected arc is foreshortened.
     shoulders = (45, 74), (70, 73)
-    elbows = (38, 52), (80, 54)
+    elbows = (38, 52), (80 - 2 * depth, 54 + 3 * depth)
     offset = turn((0, 0), 20, -94 - 121 * depth)
     wrists = [(x + lean + .54 * offset[0], y + offset[1]) for (x, y), lean in zip(elbows, (-1, 2))]
     left = round(wrists[0][0]) - 12, round(wrists[0][1])
