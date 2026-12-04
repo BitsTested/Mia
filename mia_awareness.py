@@ -191,7 +191,7 @@ class Awareness:
         self.visual_interface={"frontend":"native desktop","avatar_available":bool(outfits),
                                "representation":"illustrated on-screen character",
                                "views":["status sprite","full-body conversation avatar"],
-                               "animations":["idle","thinking","speaking","wardrobe","exercise"],
+                               "animations":["idle","thinking","speaking"],
                                "speech_animation":"mouth cues synchronized to supported playback",
                                "outfit_count":len(outfits),
                                "limitations":"Graphical representation; no physical body or ability to see the screen."}
