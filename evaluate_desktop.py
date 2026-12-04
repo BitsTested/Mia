@@ -274,6 +274,37 @@ def check_full_body(app):
     assert label.winfo_rooty() + label.winfo_height() <= app.stage.winfo_rooty() + app.stage.winfo_height()
     assert app.portrait.image.height() <= label.winfo_height()
 
+def check_bicycle_preview(app):
+    root = app.root
+    art = app.avatar.art
+    assert art.cycling_data is not None, "Reviewed bicycle pack failed integrity validation"
+    frames = [art.frame("gym", "cycling", index, -2) for index in range(CLIPS["cycling"])]
+    names = {str(frame) for frame in frames}
+    assert len(names) == CLIPS["cycling"]
+    avatar_state = app.avatar.state()
+    with patch.object(app.worker, "submit", wraps=app.worker.submit) as submit:
+        app.menu.invoke("Preview bicycle animation")
+        window = root.grab_current()
+        assert window is not None and window.title() == "MIA bicycle animation"
+        sprite, close = window.winfo_children()
+        seen = set()
+
+        def all_frames_seen():
+            seen.add(str(sprite.cget("image")))
+            return seen == names
+
+        wait(root, all_frames_seen, seconds=6)
+        assert art.source_for_frame("gym", "cycling", 0) == ("gym-cycling", 0)
+        assert (frames[0].width(), frames[0].height()) == (224, 352)
+        capture(window, "bicycle-preview")
+        close.invoke()
+        root.update()
+        assert not window.winfo_exists() and root.grab_current() is None
+        assert app.avatar.state() == avatar_state
+        submit.assert_not_called()
+    print("Bicycle menu preview displayed all eight reviewed frames and closed without changing the avatar.", flush=True)
+
+
 def main():
     check_managed_runtime_import()
     with tempfile.TemporaryDirectory() as folder:
@@ -325,6 +356,7 @@ def main():
             assert app.spoken_box.winfo_ismapped()
             assert app.replay_button.cget("text")=="Speak aloud"
             capture(root,"02-home")
+            check_bicycle_preview(app)
             app.toggle_settings()
             root.update()
             assert app.options.winfo_ismapped()

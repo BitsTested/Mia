@@ -3,10 +3,14 @@ import base64
 import struct
 import hashlib
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from mia_character import ACTIVITIES, CLIPS, COLUMNS, HEIGHT, ROWS, THINKING, WIDTH, sheet_path, shipped_outfits
-from mia_sprite import ASSET, DIRECTIONS, WalkCycle
+from mia_sprite import ASSET, DIRECTIONS, WalkCycle, illustrated_cycling
 from mia_character import GBA_ASSET, GBA_SHA256, GBA_ROWS, GBA_INDEX, GBA_CLIPS, frame_source, automatic_activities, OUTFITS
+from mia_character import CYCLING_ASSET, CYCLING_SHA256
 
 
 class SpriteTests(unittest.TestCase):
@@ -62,6 +66,24 @@ class SpriteTests(unittest.TestCase):
         self.assertEqual(automatic_activities("gym",False),DIRECTIONS)
         cycle=WalkCycle(lambda _: "triceps",approved)
         self.assertEqual(cycle.start(),(approved[0],0))
+
+    def test_preview_routes_only_verified_default_gym_bicycle_frames(self):
+        data = CYCLING_ASSET.read_bytes()
+        self.assertEqual(illustrated_cycling(), data)
+        self.assertEqual(hashlib.sha256(data).hexdigest(), CYCLING_SHA256)
+        self.assertEqual(struct.unpack(">II", data[16:24]), (WIDTH * CLIPS["cycling"], HEIGHT))
+        for index in range(CLIPS["cycling"]):
+            self.assertEqual(frame_source("gym", "cycling", index, cycling=True), ("gym-cycling", index))
+            self.assertEqual(frame_source("gym", "cycling", index)[0], "gym")
+            self.assertEqual(frame_source("gym-teal", "cycling", index, cycling=True)[0], "gym-teal")
+        self.assertEqual(frame_source("gym", "jogging", 0, cycling=True)[0], "gym-gba")
+        self.assertNotIn("cycling", automatic_activities("gym"))
+        with TemporaryDirectory() as folder:
+            art = Path(folder) / CYCLING_ASSET.name
+            with patch("mia_sprite.CYCLING_ASSET", art):
+                self.assertIsNone(illustrated_cycling())
+                art.write_bytes(data[:-1])
+                self.assertIsNone(illustrated_cycling())
 
     def test_sprite_sheet_dimensions(self):
         data = base64.b64decode(ASSET.read_text().strip(), validate=True)

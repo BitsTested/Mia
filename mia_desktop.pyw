@@ -12,8 +12,8 @@ import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog, filedialog
 from mia_desktop_session import DesktopSession
 from mia_cognition import normalize
-from mia_character import OUTFITS, frame_source
-from mia_sprite import WalkingSprite, SpeakingPortrait
+from mia_character import CLIPS, OUTFITS
+from mia_sprite import FRAME_MS, WalkingSprite, SpeakingPortrait
 from mia_neural_voice import ready as voice_ready, selected_engine
 from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
@@ -375,6 +375,7 @@ class App:
         self.menu.add_command(label="Set reported city",command=self.set_reported_city)
         self.menu.add_command(label="Clear reported city",command=lambda:self.command("/location clear"))
         self.menu.add_command(label="Read selected text file",command=self.select_text_file)
+        self.menu.add_command(label="Preview bicycle animation", command=self.preview_bicycle)
         self.voice_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Speaking voice",menu=self.voice_menu)
         self.voice_choice=tk.StringVar(value="Dora")
@@ -605,6 +606,45 @@ class App:
             self.status.set("Creating desktop shortcut...")
             self.submit("desktop_shortcut")
 
+    def preview_bicycle(self):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
+            return
+        art = self.avatar.art
+        if art.cycling_data is None:
+            self.status.set("Bicycle preview artwork unavailable.")
+            return
+        try:
+            frames = [art.frame("gym", "cycling", i, -2) for i in range(CLIPS["cycling"])]
+        except tk.TclError:
+            self.status.set("Could not display the bicycle preview.")
+            return
+
+        window = tk.Toplevel(self.root)
+        window.title("MIA bicycle animation")
+        window.transient(self.root)
+        window.resizable(False, False)
+        window.configure(background=BG)
+        sprite = tk.Label(window, background=BG, borderwidth=0)
+        sprite.pack(padx=12, pady=(12, 4))
+        timer = None
+
+        def show_frame(index):
+            nonlocal timer
+            sprite.configure(image=frames[index])
+            timer = window.after(FRAME_MS, show_frame, (index + 1) % len(frames))
+
+        def close():
+            if timer is not None:
+                window.after_cancel(timer)
+            window.destroy()
+
+        ttk.Button(window, text="Close", command=close).pack(pady=(0, 10))
+        window.protocol("WM_DELETE_WINDOW", close)
+        window.bind("<Escape>", lambda _: close())
+        show_frame(0)
+        window.wait_visibility()
+        window.grab_set()
+
     def select_voice(self,voice):
         if self.busy or self.pending or self.closing or not self.profile_selected:
             self.voice_choice.set(self.selected_voice)
@@ -686,7 +726,7 @@ class App:
         if not self.avatar.available or self.avatar.image is None:
             return None
         outfit,clip,index=self.avatar.state()
-        source,_=frame_source(outfit,clip,index,self.avatar.art.gba_available)
+        source,_=self.avatar.art.source_for_frame(outfit,clip,index)
         return {"outfit":outfit,"clip":clip,"frame":index,"artwork":source}
 
     def send(self):
