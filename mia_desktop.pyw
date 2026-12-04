@@ -30,6 +30,7 @@ class Worker:
         self.jobs=queue.Queue()
         self.events=queue.Queue()
         self.record_stop=threading.Event()
+        self.speech_stop=threading.Event()
         self.thread=threading.Thread(target=self.loop,args=(factory,),daemon=False)
         self.thread.start()
 
@@ -51,7 +52,8 @@ class Worker:
                     session.model.recover_runtime=recover
                     session.model.ensure_runtime=lambda: "ready" if runtime_state=="ready" else recover()
                 recover()
-            session.viseme_sink=lambda event:self.events.put(("viseme",event))
+            session.speech_stop=self.speech_stop
+            session.viseme_sink=lambda event:self.events.put(("viseme",event)) if not self.speech_stop.is_set() else None
             self.events.put(("ready",session.profile_info()))
             while True:
                 job,args=self.jobs.get()
@@ -98,7 +100,8 @@ class Worker:
                                     self.events.put(("reply",result))
                         def playback_ready():
                             publish()
-                            progress("MIA is speaking...")
+                            if not self.speech_stop.is_set():
+                                progress("MIA is speaking...")
                         if result["speak"]:
                             progress("MIA is preparing her reply...")
                             try:
@@ -106,7 +109,9 @@ class Worker:
                             finally:
                                 # Text remains available even if voice preparation fails.
                                 publish()
-                            if not played:
+                            if self.speech_stop.is_set():
+                                self.events.put(("speech_stopped",None))
+                            elif not played:
                                 self.events.put(("speech_failed","Speech playback failed."))
                             if session.voice_notice:
                                 self.events.put(("notice",session.voice_notice))
@@ -149,6 +154,8 @@ class Worker:
                 self.events.put(("closed",None))
 
     def submit(self,job,*args):
+        if job in ("respond","confirm","replay","audition"):
+            self.speech_stop.clear()
         self.jobs.put((job,args))
 
 class App:
@@ -618,7 +625,7 @@ class App:
             widget.configure(state="disabled" if locked or self.pending else "normal")
         for widget in (self.language_box,self.mic_box,self.keyboard_mode_box):
             widget.configure(state="disabled" if locked or self.pending else "readonly")
-        self.replay_button.configure(state="normal" if not locked and not self.pending and self.replay_reply else "disabled")
+        self.replay_button.configure(text="Speak aloud",command=self.replay_voice,state="normal" if not locked and not self.pending and self.replay_reply else "disabled")
         self.send_button.configure(state="disabled" if locked else "normal")
         self.entry.configure(state="disabled" if locked else "normal")
         self.keyboard_button.configure(state="disabled" if locked else "normal")
@@ -706,6 +713,13 @@ class App:
         self.reset_on_reply=False
         self.append("You","Selected file: "+Path(path).name+" — "+question.strip())
         self.submit("read_selected_file",path,question.strip())
+
+    def stop_talking(self):
+        if self.busy and self.current_job in ("respond","confirm","replay","audition"):
+            self.worker.speech_stop.set()
+            self.replay_button.configure(state="disabled")
+            self.portrait.stop()
+            self.status.set("Stopping speech...")
 
     def replay_voice(self):
         if self.busy or self.pending or self.closing or not self.profile_selected or self.replay_reply is None:
@@ -852,10 +866,13 @@ class App:
                         else:
                             self.recording=False
                             self.mic_button.configure(text="Mic",state="disabled")
-                    if value=="MIA is speaking..." and self.chat_frame.winfo_manager():
+                    if value in ("MIA is preparing her reply...","MIA is speaking...") and not self.worker.speech_stop.is_set():
+                        self.replay_button.configure(text="Stop talking",command=self.stop_talking,state="normal")
+                    if value=="MIA is speaking..." and self.chat_frame.winfo_manager() and not self.worker.speech_stop.is_set():
                         self.portrait.start()
                 elif kind=="viseme":
-                    self.portrait.event(value)
+                    if not self.worker.speech_stop.is_set():
+                        self.portrait.event(value)
                 elif kind=="reply":
                     self.pending_wardrobe=value.get("wardrobe")
                     self.avatar.stop()
@@ -902,6 +919,10 @@ class App:
                         self.audition_on_home=False
                         self.set_busy(False)
                         self.status.set("Ready")
+                elif kind == "speech_stopped":
+                    self.portrait.stop()
+                    self.pending_wardrobe=None
+                    self.status.set("Speech stopped.")
                 elif kind == "speech_failed":
                     self.pending_wardrobe = None
                     self.append("System",value)
@@ -972,6 +993,7 @@ class App:
             return
         self.closing=True
         self.worker.record_stop.set()
+        self.worker.speech_stop.set()
         self.keyboard.hide()
         self.pending_wardrobe=None
         self.avatar.cancel_wardrobe()
