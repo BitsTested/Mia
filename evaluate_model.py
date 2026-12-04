@@ -26,9 +26,9 @@ def model_digest(model):
 def contains_number(answer, number):
     return bool(re.search(r"(?<!\d)" + str(number) + r"(?!\d)", answer))
 
-def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=True, gpu_layers=None, measure_allocation=False):
+def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=True, gpu_layers=None, measure_allocation=False, lean_prompt=False):
     digest = model_digest(model_name)
-    adapter = LocalModel(model_name, context_size=context_size, cpu_threads=cpu_threads, compact_prompt=compact_prompt, gpu_layers=gpu_layers)
+    adapter = LocalModel(model_name, context_size=context_size, cpu_threads=cpu_threads, compact_prompt=compact_prompt, gpu_layers=gpu_layers, lean_prompt=lean_prompt)
     results = []
     with tempfile.TemporaryDirectory() as directory:
         mind = CognitiveMind(Path(directory) / "evaluation.sqlite3", adapter)
@@ -94,7 +94,7 @@ def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=
         finally:
             mind.close()
     return {"mia_version": VERSION, "model": model_name, "digest": digest,
-            "results": results, "runner_options":dict(adapter.runner_options), "prompt_mode":"compact" if compact_prompt else "full", "manual_review_required": True,
+            "results": results, "runner_options":dict(adapter.runner_options), "prompt_mode":"lean" if lean_prompt else "compact" if compact_prompt else "full", "manual_review_required": True,
             "note": "Limited smoke tests, not comprehensive language, reasoning or safety benchmarks."}
 
 def main():
