@@ -241,8 +241,14 @@ def main():
             def say(reply,on_ready=None):
                 if speech_mode["hold_prepare"]:
                     preparation_started.set()
-                    if not preparation_release.wait(8):
-                        raise RuntimeError("Test preparation release timed out")
+                    deadline=time.monotonic()+8
+                    while not preparation_release.wait(.02):
+                        if session.speech_stop.is_set():
+                            return True
+                        if time.monotonic()>=deadline:
+                            raise RuntimeError("Test preparation release timed out")
+                if session.speech_stop.is_set():
+                    return True
                 if on_ready is not None:
                     on_ready()
                 if speech_mode["pcm"]:
@@ -250,8 +256,12 @@ def main():
                 else:
                     session.viseme_sink({"id":7,"position_ms":0,"duration_ms":5000})
                 speech_started.set()
-                if not speech_release.wait(8):
-                    raise RuntimeError("Test speech release timed out")
+                deadline=time.monotonic()+8
+                while not speech_release.wait(.02):
+                    if session.speech_stop.is_set():
+                        return True
+                    if time.monotonic()>=deadline:
+                        raise RuntimeError("Test speech release timed out")
                 return True
             session.say=say
             return session
@@ -409,6 +419,8 @@ def main():
             wait(root,lambda:preparation_started.is_set() and app.status.get()=="MIA is preparing her reply...")
             assert app.chat.get("1.0","end").count("Synthetic desktop response")==before
             assert not app.portrait.active and app.busy
+            assert app.replay_button.cget("text")=="Stop talking"
+            assert str(app.replay_button.cget("state"))=="normal"
             speech_mode["hold_prepare"]=False
             preparation_release.set()
             wait(root,lambda:speech_started.is_set() and app.status.get()=="MIA is speaking...")
@@ -441,7 +453,8 @@ def main():
             root.geometry("1280x720")
             app.replay_voice()
             wait(root,lambda:speech_started.is_set() and app.portrait.active and app.portrait.index==2)
-            assert app.busy and str(app.replay_button.cget("state"))=="disabled"
+            assert app.busy and str(app.replay_button.cget("state"))=="normal"
+            assert app.replay_button.cget("text")=="Stop talking"
             assert str(app.entry.cget("state"))=="disabled"
             check_full_body(app)
             capture(root,"13-full-body-replay-1280x720")
@@ -449,9 +462,16 @@ def main():
             app.replay_voice()
             app.send()
             assert app.worker.jobs.empty()
-            speech_release.set()
+            # Exercise the real UI button, not a synthetic completion signal.
+            app.replay_button.invoke()
+            assert app.worker.speech_stop.is_set()
+            assert not app.portrait.active
             wait(root,lambda:not app.busy)
-            assert app.chat.get("1.0","end")==previous_chat, "Replay duplicated the chat"
+            assert not speech_release.is_set(), "Interrupted playback needed manual release"
+            assert str(app.entry.cget("state"))=="normal"
+            assert app.replay_button.cget("text")=="Speak aloud"
+            assert str(app.replay_button.cget("state"))=="normal"
+            assert app.chat.get("1.0","end")==previous_chat, "Replay duplicated or altered the chat"
             assert not app.portrait.active
             speech_started.clear()
             speech_release.clear()
@@ -461,6 +481,27 @@ def main():
             speech_release.set()
             wait(root,lambda:not app.busy)
             assert app.chat.get("1.0","end")==previous_chat, "Audition modified the chat"
+            assert not app.worker.speech_stop.is_set(), "New utterance inherited cancellation"
+            # Cancel while preparing a normal reply: the final text must still
+            # appear exactly once, without speech, fallback or a stale viseme.
+            speech_started.clear()
+            speech_release.clear()
+            preparation_started.clear()
+            preparation_release.clear()
+            speech_mode["hold_prepare"]=True
+            before=app.chat.get("1.0","end").count("Synthetic desktop response")
+            app.entry.insert(0,"Tell me about astronomy again.")
+            app.send()
+            wait(root,lambda:preparation_started.is_set() and app.status.get()=="MIA is preparing her reply...")
+            app.replay_button.invoke()
+            wait(root,lambda:not app.busy)
+            assert not speech_started.is_set()
+            assert not app.portrait.active
+            assert app.chat.get("1.0","end").count("Synthetic desktop response")==before+1
+            assert "Speech playback failed." not in app.chat.get("1.0","end")
+            assert app.replay_button.cget("text")=="Speak aloud"
+            assert str(app.entry.cget("state"))=="normal"
+            speech_mode["hold_prepare"]=False
             root.geometry("640x420")
             app.command("/memory")
             wait(root,lambda:not app.busy)
