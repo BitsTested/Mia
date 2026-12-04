@@ -271,7 +271,7 @@ class DesktopSessionTests(unittest.TestCase):
         self.assertEqual(CHARACTER_IDENTITY["age"],35)
         self.assertTrue(CHARACTER_IDENTITY["age_fixed"])
         self.session.mind.awareness.observe_render_state(
-            {"outfit":"gym","clip":"curls","frame":2,"artwork":"gym-gba"})
+            {"outfit":"gym","clip":"right","frame":2,"artwork":"gym-gba"})
         with patch.object(self.model,"answer",side_effect=AssertionError("Character facts should not require Qwen")):
             identity=self.session.respond("How old are you?",self.progress.append)["text"]
             self.assertIn("35",identity)
@@ -279,12 +279,14 @@ class DesktopSessionTests(unittest.TestCase):
             self.assertIn("never increases",identity)
             self.assertIn("35",self.session.respond("¿Cuántos años tienes?",self.progress.append)["text"])
             animation=self.session.respond("What frame are you displaying?",self.progress.append)["text"]
-            self.assertIn("curls",animation)
+            self.assertIn("right",animation)
             self.assertIn("3",animation)
             self.assertIn("not visually interpret",animation)
         context=self.session.mind.awareness.context()
         self.assertEqual(context["animation_snapshot"]["frame"],2)
-        self.session.mind.awareness.observe_render_state({"outfit":"gym","clip":"curls","frame":999})
+        self.session.mind.awareness.observe_render_state({"outfit":"gym","clip":"right","frame":999})
+        self.assertIsNone(self.session.mind.awareness.context()["animation_snapshot"])
+        self.session.mind.awareness.observe_render_state({"outfit":"gym","clip":"curls","frame":2})
         self.assertIsNone(self.session.mind.awareness.context()["animation_snapshot"])
         self.session.create_profile("Character test")
         self.assertEqual(self.session.mind.awareness.context()["character_identity"]["age"],35)
@@ -364,6 +366,7 @@ class DesktopSessionTests(unittest.TestCase):
         self.assertEqual(visual["frontend"],"native desktop")
         self.assertTrue(visual["avatar_available"])
         self.assertIn("speaking",visual["animations"])
+        self.assertNotIn("exercise",visual["animations"])
         self.assertEqual(self.session.mind.state()["memory_count"],0)
 
     def test_transcript_confirmation_and_progress(self):

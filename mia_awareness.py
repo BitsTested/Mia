@@ -191,19 +191,20 @@ class Awareness:
         self.visual_interface={"frontend":"native desktop","avatar_available":bool(outfits),
                                "representation":"illustrated on-screen character",
                                "views":["status sprite","full-body conversation avatar"],
-                               "animations":["idle","thinking","speaking","wardrobe","exercise"],
+                               "animations":["idle","thinking","speaking","wardrobe"],
                                "speech_animation":"mouth cues synchronized to supported playback",
                                "outfit_count":len(outfits),
                                "limitations":"Graphical representation; no physical body or ability to see the screen."}
 
     def observe_render_state(self, state):
         # Immutable metadata captured on the UI thread; never inspect Tk from a worker.
-        from mia_character import CLIPS, OUTFITS
+        from mia_character import CLIPS, OUTFITS, QUARANTINED_ACTIVITIES
         if not isinstance(state,dict):
             self.render_state=None
             return
         outfit,clip,index=state.get("outfit"),state.get("clip"),state.get("frame")
-        if outfit not in OUTFITS or clip not in CLIPS or type(index) is not int or not 0<=index<CLIPS[clip]:
+        if (outfit not in OUTFITS or clip not in CLIPS or clip in QUARANTINED_ACTIVITIES
+                or type(index) is not int or not 0<=index<CLIPS[clip]):
             self.render_state=None
             return
         self.render_state={"outfit":outfit,"clip":clip,"frame":index,
