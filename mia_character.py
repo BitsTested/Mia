@@ -33,9 +33,16 @@ EXERCISE_CLIPS = ("triceps", "curls", "lateral_raises", "squats", "stationary_cy
 EXERCISE_FRAMES = tuple((clip, i) for clip in EXERCISE_CLIPS for i in range(CLIPS[clip]))
 EXERCISE_INDEX = {key: index for index, key in enumerate(EXERCISE_FRAMES)}
 
+# Owner rejected all seven exercise animations. Keep their source atlas cells
+# for offline audit only; never select them during normal conversation.
+QUARANTINED_ACTIVITIES = frozenset(ACTIVITIES)
+
 def automatic_activities(outfit, upgraded=True):
-    # Use the approved exercise clips through the preview until handheld QA.
-    return DIRECTIONS
+    # Match the visual reconciliation branch: keep the illustrated gym walks,
+    # otherwise stay in the selected outfit's idle pose.
+    if outfit == "gym" and upgraded:
+        return DIRECTIONS
+    return ("idle",)
 
 
 def frame_source(outfit, clip, index, upgraded=True, exercises=False):

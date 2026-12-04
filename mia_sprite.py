@@ -59,7 +59,7 @@ class WalkCycle:
 
 
 class CharacterArt:
-    def __init__(self, root):
+    def __init__(self, root, *, review_exercises=False):
         import tkinter
 
         self.tk = tkinter
@@ -69,7 +69,7 @@ class CharacterArt:
         self.frames = OrderedDict()
         self.gba_data = verified_illustration(GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256)
         self.gba_runtime_available = self.gba_data is not None
-        self.exercise_data = verified_illustration(EXERCISE_ASSET, EXERCISE_SHA256)
+        self.exercise_data = verified_illustration(EXERCISE_ASSET, EXERCISE_SHA256) if review_exercises else None
         if self.gba_data is None:
             source = verified_illustration(GBA_ASSET, GBA_SHA256)
             if source is not None:
@@ -138,7 +138,7 @@ class WalkingSprite:
         self.root = root
         self.label = label
         self.art = CharacterArt(root)
-        self.cycle = WalkCycle(choose, THINKING)
+        self.cycle = WalkCycle(choose, automatic_activities("gym", self.art.gba_available))
         self.wardrobe = WardrobeCycle(self.art.available)
         self.available = "gym" in self.art.available
         self.timer = None

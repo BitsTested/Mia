@@ -15,7 +15,7 @@ from unittest.mock import Mock, patch
 from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
-from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, automatic_activities
+from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, ACTIVITIES, automatic_activities
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import Transcript
 
@@ -275,37 +275,23 @@ def check_full_body(app):
     assert label.winfo_rooty() + label.winfo_height() <= app.stage.winfo_rooty() + app.stage.winfo_height()
     assert app.portrait.image.height() <= label.winfo_height()
 
-def check_animation_previews(app):
-    root = app.root
-    art = app.avatar.art
-    assert art.exercise_data is not None, "Reviewed exercise pack failed integrity validation"
-    assert art.gba_runtime_available, "Reviewed walking and jogging pack failed integrity validation"
-    avatar_state = app.avatar.state()
-    with patch.object(app.worker, "submit", wraps=app.worker.submit) as submit:
-        for clip, title, source in (("cycling", "Bicycle", "gym-exercises"), ("jogging", "Jogging", "gym-gba")):
-            frames = [art.frame("gym", clip, index, -2) for index in range(CLIPS[clip])]
-            names = {str(frame) for frame in frames}
-            assert len(names) == CLIPS[clip]
-            app.animation_previews.invoke(title)
-            window = root.grab_current()
-            assert window is not None and window.title() == f"MIA gym animation · {title}"
-            sprite, close = window.winfo_children()
-            seen = set()
-
-            def all_frames_seen():
-                seen.add(str(sprite.cget("image")))
-                return seen == names
-
-            wait(root, all_frames_seen, seconds=6)
-            assert art.source_for_frame("gym", clip, 0)[0] == source
-            assert (frames[0].width(), frames[0].height()) == (224, 352)
-            capture(window, f"preview-{clip}")
-            close.invoke()
-            root.update()
-            assert not window.winfo_exists() and root.grab_current() is None
-            assert app.avatar.state() == avatar_state
-        submit.assert_not_called()
-    print("Bicycle and jogging menu previews displayed all reviewed frames without changing the avatar.", flush=True)
+def check_animation_quarantine(app):
+    end = app.menu.index("end")
+    labels = {app.menu.entrycget(i, "label") for i in range(end + 1)
+              if app.menu.type(i) in {"command", "cascade"}}
+    assert "Preview gym animations" not in labels
+    assert app.avatar.art.exercise_data is None
+    # Inspect the archived exercise cells without routing them to the live avatar.
+    from mia_sprite import CharacterArt
+    archive = CharacterArt(app.root, review_exercises=True)
+    assert archive.exercise_data is not None
+    assert archive.gba_runtime_available
+    for clip in ACTIVITIES:
+        frames = [archive.frame("gym", clip, index, -2) for index in range(CLIPS[clip])]
+        pixels = {frame.tk.call(str(frame), "data", "-format", "png") for frame in frames}
+        assert len(pixels) >= 3, (clip, "Insufficient archived motion frames")
+        assert (frames[0].width(), frames[0].height()) == (224, 352)
+    print("Seven exercise clips inspected offline and excluded from the desktop menu.", flush=True)
 
 
 def main():
@@ -360,7 +346,7 @@ def main():
             assert app.spoken_box.winfo_ismapped()
             assert app.replay_button.cget("text")=="Speak aloud"
             capture(root,"02-home")
-            check_animation_previews(app)
+            check_animation_quarantine(app)
             app.toggle_settings()
             root.update()
             assert app.options.winfo_ismapped()
@@ -397,13 +383,15 @@ def main():
                 capture(root,"activity-"+activity)
                 wait(root,lambda:not app.busy)
                 assert app.avatar.cycle.current()==("down",0)
-            # Reject the unfinished triceps clip even if a chooser returns it.
-            # All raw legacy clips still undergo check_character_art above.
-            app.avatar.cycle.choose = lambda _: "triceps"
-            app.entry.insert(0,"/chat Check quarantined animation")
-            app.send()
-            assert app.avatar.cycle.current()[0] != "triceps"
-            wait(root,lambda:not app.busy)
+            # Every rejected exercise must stay out of the live renderer.
+            # All raw legacy cells still undergo check_character_art above.
+            for rejected in ACTIVITIES:
+                app.avatar.cycle.choose = lambda _, selected=rejected: selected
+                app.entry.insert(0,"/chat Check quarantined animation")
+                app.send()
+                assert app.avatar.cycle.current()[0] in automatic_activities("gym",app.avatar.art.gba_available)
+                assert app.avatar.cycle.current()[0] not in ACTIVITIES
+                wait(root,lambda:not app.busy)
             app.avatar.cycle.choose = original_choice
             app.listen()
             wait(root,lambda:app.recording and app.mic_button.cget("text")=="Done")

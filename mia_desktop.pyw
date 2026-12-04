@@ -12,8 +12,8 @@ import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog, filedialog
 from mia_desktop_session import DesktopSession
 from mia_cognition import normalize
-from mia_character import CLIPS, OUTFITS
-from mia_sprite import FRAME_MS, WalkingSprite, SpeakingPortrait
+from mia_character import OUTFITS
+from mia_sprite import WalkingSprite, SpeakingPortrait
 from mia_neural_voice import ready as voice_ready, selected_engine
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_maintenance import create_shortcuts
@@ -378,12 +378,6 @@ class App:
         self.menu.add_command(label="Set reported city",command=self.set_reported_city)
         self.menu.add_command(label="Clear reported city",command=lambda:self.command("/location clear"))
         self.menu.add_command(label="Read selected text file",command=self.select_text_file)
-        self.animation_previews = tk.Menu(self.menu, tearoff=False, bg=PANEL, fg=TEXT)
-        self.menu.add_cascade(label="Preview gym animations", menu=self.animation_previews)
-        for clip, title in (("cycling", "Bicycle"), ("stationary_cycling", "Stationary cycling"),
-                            ("jogging", "Jogging"), ("squats", "Barbell squat"), ("curls", "Biceps curls"),
-                            ("triceps", "Overhead triceps"), ("lateral_raises", "Lateral raises")):
-            self.animation_previews.add_command(label=title, command=lambda c=clip, t=title: self.preview_gym_animation(c, t))
         self.voice_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Speaking voice",menu=self.voice_menu)
         self.voice_choice=tk.StringVar(value="Dora")
@@ -614,46 +608,6 @@ class App:
         if messagebox.askyesno("MIA Desktop shortcut","Create a Windows desktop shortcut to this installation? An existing recognized MIA shortcut will be refreshed.",parent=self.root):
             self.status.set("Creating desktop shortcut...")
             self.submit("desktop_shortcut")
-
-    def preview_gym_animation(self, clip, title):
-        if self.busy or self.pending or self.closing or not self.profile_selected:
-            return
-        art = self.avatar.art
-        available = art.gba_runtime_available if clip == "jogging" else art.exercise_data is not None
-        if not available:
-            self.status.set("Gym animation preview artwork unavailable.")
-            return
-        try:
-            frames = [art.frame("gym", clip, i, -2) for i in range(CLIPS[clip])]
-        except tk.TclError:
-            self.status.set("Could not display the gym animation preview.")
-            return
-
-        window = tk.Toplevel(self.root)
-        window.title(f"MIA gym animation · {title}")
-        window.transient(self.root)
-        window.resizable(False, False)
-        window.configure(background=BG)
-        sprite = tk.Label(window, background=BG, borderwidth=0)
-        sprite.pack(padx=12, pady=(12, 4))
-        timer = None
-
-        def show_frame(index):
-            nonlocal timer
-            sprite.configure(image=frames[index])
-            timer = window.after(FRAME_MS, show_frame, (index + 1) % len(frames))
-
-        def close():
-            if timer is not None:
-                window.after_cancel(timer)
-            window.destroy()
-
-        ttk.Button(window, text="Close", command=close).pack(pady=(0, 10))
-        window.protocol("WM_DELETE_WINDOW", close)
-        window.bind("<Escape>", lambda _: close())
-        show_frame(0)
-        window.wait_visibility()
-        window.grab_set()
 
     def select_voice(self,voice):
         if self.busy or self.pending or self.closing or not self.profile_selected:
