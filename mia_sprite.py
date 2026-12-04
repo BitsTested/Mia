@@ -8,13 +8,14 @@ from time import monotonic
 
 from mia_character import CLIPS, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, GBA_ASSET, GBA_SHA256, frame_source, sheet_path, shipped_outfits
 from mia_atlas_cleanup import clean_atlas
-from mia_character import EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256, GBA_INDEX, automatic_activities
-from mia_character import GBA_REGISTERED_ASSET, GBA_REGISTERED_SHA256, GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256
+from mia_character import EXERCISE_INDEX, EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256, GBA_INDEX, automatic_activities
+from mia_character import (GBA_REGISTERED_ASSET, GBA_REGISTERED_INDEX, GBA_REGISTERED_SHA256,
+                           GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, REGISTERED_CLIPS)
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS, enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
 
-FRAME_MS = 140
+FRAME_MS = 110
 ASSET = Path(__file__).resolve().parent / "assets" / "sprites" / "mia-walk.png.b64"
 
 
@@ -27,18 +28,24 @@ def verified_illustration(path, expected_sha):
 
 
 class WalkCycle:
-    def __init__(self, choose=None, activities=DIRECTIONS):
+    def __init__(self, choose=None, activities=DIRECTIONS, *, registered=False):
         self.choose = choose or random.choice
         self.activities = activities
         self.direction = "down"
         self.phase = 0
         self.active = False
+        self.lengths = REGISTERED_CLIPS if registered else CLIPS
+        self.next_contact = dict.fromkeys(DIRECTIONS, 0) if registered else {}
 
     def start(self):
         if not self.active:
             selected = self.choose(self.activities)
             self.direction = selected if selected in self.activities else self.activities[0]
-            self.phase = 0
+            self.phase = self.next_contact.get(self.direction, 0)
+            if self.direction in self.next_contact:
+                # A quick reply can interrupt the first step. Start the next
+                # turn in this direction on the other leg without delaying it.
+                self.next_contact[self.direction] = self.lengths[self.direction] // 2 - self.phase
             self.active = True
         return self.current()
 
@@ -49,7 +56,7 @@ class WalkCycle:
 
     def advance(self):
         if self.active:
-            self.phase = (self.phase + 1) % CLIPS[self.direction]
+            self.phase = (self.phase + 1) % self.lengths[self.direction]
         return self.current()
 
     def stop(self):
@@ -107,6 +114,10 @@ class CharacterArt:
         return self.sheets[outfit]
 
     def source_for_frame(self, outfit, clip, index):
+        key = clip, index
+        if outfit == "gym" and self.gba_runtime_available and key in GBA_REGISTERED_INDEX and not (
+                self.exercise_data and key in EXERCISE_INDEX):
+            return "gym-gba", GBA_REGISTERED_INDEX[key]
         # If the registered sheet is unavailable, use the first illustrated
         # standing pose and its matching visemes instead of shifting gestures.
         if outfit == "gym" and not self.gba_runtime_available and (clip == "idle" or clip.startswith("talk")):
@@ -144,7 +155,8 @@ class WalkingSprite:
         self.root = root
         self.label = label
         self.art = CharacterArt(root)
-        self.cycle = WalkCycle(choose, automatic_activities("gym", self.art.gba_runtime_available))
+        upgraded = self.art.gba_runtime_available
+        self.cycle = WalkCycle(choose, automatic_activities("gym", upgraded), registered=upgraded)
         self.wardrobe = WardrobeCycle(tuple(o for o in self.art.available if o in enabled_outfits()))
         self.available = self.art.gba_available
         self.timer = None

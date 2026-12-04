@@ -16,7 +16,7 @@ from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
 from mia_character import (ACTIVITIES, CLIPS, GBA_INDEX, GBA_REGISTERED_ASSET, EXERCISE_REVIEW_ASSET,
-                           THINKING, ROUTINES, OUTFITS, automatic_activities)
+                           THINKING, ROUTINES, OUTFITS, REGISTERED_CLIPS, automatic_activities)
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import Transcript
 
@@ -291,7 +291,7 @@ def check_animation_quarantine(app):
     for clip in ACTIVITIES:
         frames = [archive.frame("gym", clip, index, -2) for index in range(CLIPS[clip])]
         pixels = {frame.tk.call(str(frame), "data", "-format", "png") for frame in frames}
-        assert len(pixels) >= 3, (clip, "Insufficient archived motion frames")
+        assert len(pixels) == CLIPS[clip], (clip, "Repeated archived motion frame")
         assert (frames[0].width(), frames[0].height()) == (224, 352)
     print("Seven exercise clips inspected offline and excluded from the desktop menu.", flush=True)
 
@@ -308,13 +308,22 @@ def main():
     check_managed_runtime_import()
     with tempfile.TemporaryDirectory() as folder:
         original=ui.Worker
+        answer_gate = threading.Event()
+        answer_gate.set()
+
+        class TimedModel(Model):
+            def answer(self, message, context):
+                if not answer_gate.wait(10):
+                    raise RuntimeError("Native walk test did not release the response")
+                return super().answer(message, context)
+
         speech_started=threading.Event()
         speech_release=threading.Event()
         speech_mode={"pcm":False,"hold_prepare":False}
         preparation_started=threading.Event()
         preparation_release=threading.Event()
         def make_session():
-            session=DesktopSession(Path(folder)/"test.sqlite3",Model(),Speech())
+            session=DesktopSession(Path(folder)/"test.sqlite3",TimedModel(),Speech())
             def say(reply,on_ready=None):
                 if reply.get("audition"):
                     speech_mode["preview"] = (reply["audition_voice"],reply["language"])
@@ -385,21 +394,32 @@ def main():
             root.geometry("1280x720")
             check_layout(root, app)
             capture(root, "registered-idle-1280x720")
-            for activity in automatic_activities("gym",app.avatar.art.gba_available):
+            for activity in automatic_activities("gym", app.avatar.art.gba_runtime_available):
                 app.avatar.cycle.choose = lambda _, selected=activity: selected
                 app.entry.insert(0,"/chat Verify the activity frames")
-                app.send()
-                assert app.avatar.cycle.current() == (activity,0)
-                first = app.avatar.image
-                # Display the next frame using the same renderer as its scheduled callback.
-                app.avatar.clear_timer()
-                app.avatar.tick()
-                assert app.avatar.image is not first and app.avatar.cycle.current() == (activity,1)
-                capture(root,"activity-"+activity)
-                for phase in (*range(2, CLIPS[activity]), 0):
-                    app.avatar.clear_timer()
-                    app.avatar.tick()
-                    assert app.avatar.cycle.current() == (activity, phase)
+                answer_gate.clear()
+                try:
+                    app.send()
+                    clip, first = app.avatar.cycle.current()
+                    length = REGISTERED_CLIPS[activity]
+                    assert clip == activity and first in (0, length // 2)
+                    seen = []
+
+                    def observed_full_loop():
+                        clip, phase = app.avatar.cycle.current()
+                        assert app.busy and clip == activity
+                        assert app.avatar.image is app.avatar.art.frame("gym", clip, phase, app.avatar.divisor)
+                        assert app.portrait.image is app.avatar.art.frame("gym", clip, phase, app.portrait.divisor)
+                        if not seen or seen[-1] != phase:
+                            seen.append(phase)
+                        return len(seen) == length + 1
+
+                    wait(root, observed_full_loop, seconds=4)
+                    assert seen == [(first + offset) % length for offset in range(length + 1)]
+                    capture(root,"activity-"+activity)
+                    print(f"Native timer played and wrapped {length} frames for {activity} in both views.", flush=True)
+                finally:
+                    answer_gate.set()
                 wait(root,lambda:not app.busy)
                 assert app.avatar.cycle.current()==("down",0)
             root.geometry(compact_geometry)

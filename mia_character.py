@@ -13,6 +13,7 @@ COVERED_TRANSITIONS = frozenset(("remove_outer", "remove_lower", "put_on_lower",
 CLIPS = {"idle": 4, **{f"talk{i}": 4 for i in range(4)},
          **dict.fromkeys(DIRECTIONS, 6), **dict.fromkeys(ACTIVITIES, 8),
          **dict.fromkeys(ROUTINES, 6), "private": 8}
+REGISTERED_CLIPS = CLIPS | dict.fromkeys(DIRECTIONS, 8)
 FRAMES = tuple((clip, frame) for clip, length in CLIPS.items() for frame in range(length))
 FRAME_INDEX = {key: index for index, key in enumerate(FRAMES)}
 ROWS = (len(FRAMES) + COLUMNS - 1) // COLUMNS
@@ -28,7 +29,11 @@ GBA_SHA256 = "586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c"
 GBA_RUNTIME_ASSET = ART / "gym-runtime.png"
 GBA_RUNTIME_SHA256 = "2b2a315224191ee0c37edba699abed95f6a1232b7a6003347466bdadf8aa8342"
 GBA_REGISTERED_ASSET = ART / "gym-registered.png"
-GBA_REGISTERED_SHA256 = "acb764d69e56af3ee62d534a74cd79e3737a1f39e1e0ad882981b82f55cef3b0"
+GBA_REGISTERED_SHA256 = "c6a4d569626fc165277f91b6ce325881a0b20f2f245bbc2db52157ab70133e26"
+GBA_REGISTERED_FRAMES = tuple((clip, frame) for clip in GBA_CLIPS
+                              for frame in range(REGISTERED_CLIPS[clip]))
+GBA_REGISTERED_INDEX = {key: index for index, key in enumerate(GBA_REGISTERED_FRAMES)}
+GBA_REGISTERED_ROWS = (len(GBA_REGISTERED_FRAMES) + COLUMNS - 1) // COLUMNS
 EXERCISE_ASSET = ART / "gym-exercises.png"
 EXERCISE_SHA256 = "05c727218e73a33ac6f245dd13093ec05b9be9fc34eb912973b42a0c5973494b"
 EXERCISE_REVIEW_ASSET = ART / "gym-registered-exercises.png"

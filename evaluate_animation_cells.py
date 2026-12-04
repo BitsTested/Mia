@@ -9,7 +9,7 @@ import json
 import sys
 from PIL import Image, ImageDraw
 from mia_character import (OUTFITS, FRAMES, GBA_FRAMES, GBA_ASSET, GBA_INDEX,
-    EXERCISE_ASSET, EXERCISE_FRAMES, GBA_RUNTIME_ASSET, GBA_REGISTERED_ASSET, EXERCISE_REVIEW_ASSET,
+    EXERCISE_ASSET, EXERCISE_FRAMES, GBA_RUNTIME_ASSET, GBA_REGISTERED_ASSET, GBA_REGISTERED_FRAMES, EXERCISE_REVIEW_ASSET,
     COLUMNS, WIDTH, HEIGHT, sheet_path, automatic_activities, QUARANTINED_ACTIVITIES)
 from mia_atlas_cleanup import clean_atlas
 
@@ -60,7 +60,7 @@ def main():
         report["sheets"]["gym-exercises"]=audit_sheet("gym-exercises",sheet,EXERCISE_FRAMES,directory)
     with Image.open(GBA_REGISTERED_ASSET) as sheet:
         name = GBA_REGISTERED_ASSET.stem
-        report["sheets"][name] = audit_sheet(name, sheet, GBA_FRAMES, directory, True)
+        report["sheets"][name] = audit_sheet(name, sheet, GBA_REGISTERED_FRAMES, directory, True)
     with Image.open(EXERCISE_REVIEW_ASSET) as sheet:
         name = EXERCISE_REVIEW_ASSET.stem
         report["sheets"][name] = audit_sheet(name, sheet, EXERCISE_FRAMES, directory)

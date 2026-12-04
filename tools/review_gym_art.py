@@ -1,5 +1,6 @@
 """Export labeled 0.8.2-dev contact sheets and GIFs from the shipped art."""
 import argparse
+from math import cos, sin, tau
 from pathlib import Path
 import sys
 
@@ -8,8 +9,11 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from mia_character import (ACTIVITIES, CLIPS, DIRECTIONS, EXERCISE_INDEX, EXERCISE_REVIEW_ASSET,
                            EXERCISE_REVIEW_SHA256, GBA_INDEX, GBA_REGISTERED_ASSET,
-                           GBA_REGISTERED_SHA256, GBA_RUNTIME_ASSET, HEIGHT, WIDTH)
-from tools.reconcile_gym_art import FLOOR, MOUTH, read_atlas
+                           GBA_REGISTERED_INDEX, GBA_REGISTERED_SHA256, GBA_RUNTIME_ASSET,
+                           HEIGHT, REGISTERED_CLIPS, WIDTH)
+from mia_sprite import FRAME_MS
+from tools.mia_walk_gait import walk_frames
+from tools.reconcile_gym_art import FLOOR, MOUTH, pose_arms, read_atlas
 
 STANDING = ("idle", "talk0", "talk1", "talk2", "talk3")
 BACKGROUND = "#263041"
@@ -35,7 +39,7 @@ def checked_frame(frame, label):
 def validate(active, review):
     clips = (*STANDING, *DIRECTIONS, *ACTIVITIES)
     for clip in clips:
-        frames = [(review if (clip, i) in review else active)[clip, i] for i in range(CLIPS[clip])]
+        frames = [(review if (clip, i) in review else active)[clip, i] for i in range(REGISTERED_CLIPS[clip])]
         for index, frame in enumerate(frames):
             checked_frame(frame, (clip, index))
         if clip in (*DIRECTIONS, *ACTIVITIES):
@@ -47,11 +51,66 @@ def validate(active, review):
             speaking = active[clip, index].copy()
             speaking.paste(standing.crop(MOUTH), MOUTH[:2])
             assert speaking.tobytes() == standing.tobytes(), (clip, index, "Body shifted during speech")
-    print("Checked 44 live cells and 56 workout review cells for margins, alpha and disconnected pixels.")
+    print("Checked 52 live cells and 56 workout review cells for margins, alpha and disconnected pixels.")
+
+
+def check_walk_contacts(source, active):
+    for direction in DIRECTIONS:
+        length = REGISTERED_CLIPS[direction]
+        sole_centers = [[], []]
+        for phase, (expected, legs) in enumerate(walk_frames(source, direction, pose_arms)):
+            frame = active[direction, phase]
+            assert frame.tobytes() == expected.tobytes(), (direction, phase, "Wrong gait pixels in atlas")
+            for number, (leg, lift) in enumerate(legs):
+                floor = FLOOR - lift
+                assert leg.getbbox()[3] == floor
+                supports = phase // (length // 2) == number
+                assert supports == (lift == 0), (direction, phase, "Support leg did not alternate")
+                box = (0, floor - 8, WIDTH, floor)
+                shoe = leg.crop(box)
+                painted, composed = shoe.tobytes(), frame.crop(box).tobytes()
+                visible = sum(painted[i + 3] == 255 and painted[i:i + 4] == composed[i:i + 4]
+                              for i in range(0, len(painted), 4))
+                assert visible >= 45, (
+                    direction, phase, "Shoe lost behind other leg")
+                for divisor in (3, 4):
+                    sampled = sum(leg.getpixel((x, y))[3] == 255 and leg.getpixel((x, y)) == frame.getpixel((x, y))
+                                  for y in range(floor - 8, floor) if y % divisor == 0
+                                  for x in range(0, WIDTH, divisor))
+                    assert sampled >= 3, (direction, phase, divisor, "Shoe lost at status sprite size")
+                left, _, right, _ = shoe.getbbox()
+                if supports:
+                    sole_centers[number].append((left + right) / 2)
+        if direction in ("left", "right"):
+            for centers in sole_centers:
+                assert abs(centers[-1] - centers[0]) >= 25, (direction, "Support foot did not travel")
+    print("Both shoes are visible through all 32 walking phases. Each leg supports and swings once per loop.")
+
+
+def check_cycling_contacts(review):
+    # The exercise source places the two grips at fixed points and puts the
+    # near sole over the crank. The road atlas registers them one row lower.
+    for clip in ("cycling", "stationary_cycling"):
+        road = clip == "cycling"
+        far_visible = 0
+        for phase in range(CLIPS[clip]):
+            frame = review[clip, phase]
+            assert frame.getpixel((85, 71 + road)) == (200, 124, 85, 255), (clip, phase, "Near grip")
+            assert frame.getpixel((98, 66 + road)) == (172, 103, 77, 255), (clip, phase, "Far grip")
+            theta = (1 if road else -1) * tau * phase / CLIPS[clip]
+            near = round(57 + 12 * cos(theta)), round(137 + 11 * sin(theta)) + road
+            far = round(52 - 12 * cos(theta)), round(134 - 11 * sin(theta)) + road
+            assert frame.getpixel(near) == (23, 12, 18, 255), (clip, phase, "Near shoe sole")
+            pixel = frame.getpixel(far)
+            assert pixel[3] == 255, (clip, phase, "Gap at the far pedal")
+            far_visible += pixel == (16, 8, 12, 255)
+        assert far_visible >= 3, (clip, "Far shoe never emerges from behind the chassis")
+    print("Checked grip and pedal contact through all 16 bike frames, including the far pedal occlusion.")
 
 
 def contact_sheet(rows, destination):
-    cell_w, cell_h = WIDTH + 10, HEIGHT + 29
+    cell_w = max(frame.width for row in rows for _, frame in row) + 10
+    cell_h = max(frame.height for row in rows for _, frame in row) + 29
     width = max(len(row) for row in rows) * cell_w
     result = Image.new("RGB", (width, cell_h * len(rows)), "#161d29")
     draw = ImageDraw.Draw(result)
@@ -60,7 +119,7 @@ def contact_sheet(rows, destination):
             px, py = x * cell_w, y * cell_h
             draw.rectangle((px + 2, py + 2, px + cell_w - 3, py + cell_h - 3), fill=BACKGROUND)
             result.paste(frame, (px + 5, py + 14), frame)
-            draw.text((px + 6, py + HEIGHT + 13), label, fill="#e4e9f1")
+            draw.text((px + 6, py + cell_h - 16), label, fill="#e4e9f1")
     result.save(destination, optimize=True)
 
 
@@ -73,22 +132,48 @@ def gif(frames, path, duration):
     rendered[0].save(path, save_all=True, append_images=rendered[1:], duration=duration, loop=0, optimize=True)
 
 
+def equipment_closeups(review, output):
+    groups = (('bike', {'cycling': (22, 50, 105, 155), 'stationary_cycling': (22, 50, 105, 155)}),
+              ('weights', {'curls': (3, 52, 109, 126), 'triceps': (3, 7, 109, 105),
+                           'lateral_raises': (3, 52, 110, 123), 'squats': (3, 37, 109, 135)}))
+    for name, clips in groups:
+        rows = []
+        for clip, box in clips.items():
+            closeups = []
+            for phase in range(CLIPS[clip]):
+                crop = review[clip, phase].crop(box)
+                zoom = crop.resize((crop.width * 2, crop.height * 2), Image.Resampling.NEAREST)
+                closeups.append((f"{clip} {phase + 1}", zoom))
+            rows.extend((closeups[:4], closeups[4:]))
+        contact_sheet(rows, output / f"{name}-contacts.png")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     output = parser.parse_args().directory
     output.mkdir(parents=True, exist_ok=True)
     source_before = read_atlas(GBA_RUNTIME_ASSET, GBA_INDEX)
-    active = read_atlas(GBA_REGISTERED_ASSET, GBA_INDEX, GBA_REGISTERED_SHA256)
+    active = read_atlas(GBA_REGISTERED_ASSET, GBA_REGISTERED_INDEX, GBA_REGISTERED_SHA256)
     exercise = read_atlas(EXERCISE_REVIEW_ASSET, EXERCISE_INDEX, EXERCISE_REVIEW_SHA256)
     validate(active, exercise)
+    check_walk_contacts(source_before, active)
+    check_cycling_contacts(exercise)
+    equipment_closeups(exercise, output)
     combined = active | exercise
     for name, clips in (("walking", DIRECTIONS), ("standing-and-speaking", STANDING), ("workout-review", ACTIVITIES)):
-        rows = [[(f"{clip} {i + 1}", combined[clip, i]) for i in range(CLIPS[clip])] for clip in clips]
+        rows = []
+        for clip in clips:
+            length = REGISTERED_CLIPS[clip]
+            support = {"down": ("L foot", "R foot"), "up": ("R foot", "L foot"),
+                       "left": ("near foot", "far foot"), "right": ("near foot", "far foot")}.get(clip)
+            rows.append([(f"{clip} {i + 1}" + (f"  {support[i // (length // 2)]}" if support else ""),
+                          combined[clip, i]) for i in range(length)])
         contact_sheet(rows, output / (name + ".png"))
         for clip, row in zip(clips, rows):
             if not clip.startswith("talk"):
-                gif([frame for _, frame in row], output / (clip + ".gif"), 420 if clip == "idle" else 140)
+                duration = FRAME_MS if clip in DIRECTIONS else 420 if clip == "idle" else 140
+                gif([frame for _, frame in row], output / (clip + ".gif"), duration)
     gif([active[f"talk{i}", 0] for i in (0, 1, 2, 3, 2, 1)], output / "mouth-shapes.gif", 160)
     comparison = (("Idle", "idle", 0), ("Speaking", "talk2", 2), ("Forward", "down", 5), ("Rear", "up", 4), ("Right", "right", 5))
     contact_sheet([[(f"{version} {label}", frames[clip, index]) for label, clip, index in comparison]

@@ -8,10 +8,10 @@ The base is the director’s `0.8.1-dev` Ally handoff at `e10293dca7225d0e8d8813
 | --- | ---: | --- | --- |
 | Standing idle | 4 | Live with the original gym outfit | [Idle GIF](visual-evidence/spritework-0.8.2/idle.gif) |
 | Speaking | 16 | Live with the existing event-driven mouth selection | [Mouth shapes GIF](visual-evidence/spritework-0.8.2/mouth-shapes.gif) |
-| Forward walk | 6 | Live during desktop thinking | [Forward GIF](visual-evidence/spritework-0.8.2/down.gif) |
-| Rear-facing walk | 6 | Live during desktop thinking | [Rear GIF](visual-evidence/spritework-0.8.2/up.gif) |
-| Left-facing walk | 6 | Live during desktop thinking | [Left GIF](visual-evidence/spritework-0.8.2/left.gif) |
-| Right-facing walk | 6 | Live during desktop thinking | [Right GIF](visual-evidence/spritework-0.8.2/right.gif) |
+| Forward walk | 8 | Live during desktop thinking | [Forward GIF](visual-evidence/spritework-0.8.2/down.gif) |
+| Rear-facing walk | 8 | Live during desktop thinking | [Rear GIF](visual-evidence/spritework-0.8.2/up.gif) |
+| Left-facing walk | 8 | Live during desktop thinking | [Left GIF](visual-evidence/spritework-0.8.2/left.gif) |
+| Right-facing walk | 8 | Live during desktop thinking | [Right GIF](visual-evidence/spritework-0.8.2/right.gif) |
 | Biceps curls | 8 | Review in Tk, awaiting approval | [Curls GIF](visual-evidence/spritework-0.8.2/curls.gif) |
 | Overhead triceps | 8 | Review in Tk, awaiting approval | [Triceps GIF](visual-evidence/spritework-0.8.2/triceps.gif) |
 | Lateral raises | 8 | Review in Tk, awaiting approval | [Raises GIF](visual-evidence/spritework-0.8.2/lateral_raises.gif) |
@@ -26,9 +26,9 @@ The base is the director’s `0.8.1-dev` Ally handoff at `e10293dca7225d0e8d8813
 
 The earlier talking gestures moved the face by up to 12 source pixels. The renderer now uses the same illustrated standing pose for each mouth shape, with a common floor at row 171 and the original blink retained. The same native canvas and pixel sampling serve the status and full-body views. A missing or changed registered atlas uses the verified standing fallback and omits walking.
 
-The walking frames pair contact, load and passing beats on opposite support legs. Each side retains its own profile drawing. The forearm counter-swings and the raised shoe clears the planted foot on the passing beat. Front and rear frames alternate their support leg with a small upper-body shift. The review uses all six frames and the wrap back to first contact through the desktop cycle.
+Each walk uses eight poses over 880 milliseconds. An illustrated shoe stays planted while the other foot rises and passes, then the legs exchange roles. Each side view retains its own profile drawing and the same near and far leg shading throughout the cycle. The native timer test observes all eight poses and the wrap in both desktop views. Both shoes retain visible pixels at full size and at both status-sprite sizes. A short reply interrupts the walk immediately, and the next turn with the same direction starts on the opposite foot.
 
-The weight clips use adjusted standing scale and planted feet. The squat plates are slimmer around the existing grips. The trainer’s chassis passes between the legs, with the far leg and frame receiving contact shadows. The road bike keeps its pedal and spoke timing and now shares the ground anchor. The jog keeps eight beats, with a stronger arm counter-swing over the original support and flight poses. Review the grips, gear and frame overlap at native size before authorizing any workout for normal playback.
+The weight clips use adjusted standing scale and planted feet. The squat plates are slimmer around the existing grips. The trainer’s chassis passes between the legs, with the far leg and frame receiving contact shadows. The road bike keeps its pedal and spoke timing and now shares the ground anchor. The jog keeps eight beats, with a stronger arm counter-swing over the original support and flight poses. The bike check verifies both grips and the shoe-to-pedal registration across all 16 frames, including the far pedal behind the chassis. The zoomed weightlifting sheets show all 32 arm and equipment poses for grip and overlap review. [Bike grip and pedal close-ups](visual-evidence/spritework-0.8.2/bike-contacts.png) · [Weightlifting grip close-ups](visual-evidence/spritework-0.8.2/weights-contacts.png)
 
 ## Asset inventory
 
@@ -36,7 +36,7 @@ The weight clips use adjusted standing scale and planted feet. The squat plates 
 | --- | --- |
 | `character/gym-gba.png` | Approved original 84-cell source. Hash unchanged. Cleaned standing fallback in the event of a missing derived atlas. |
 | `character/gym-runtime.png` | Historical 0.8.1 derivation. Verified standing fallback and art source. The old walk and jog remain archived. |
-| `character/gym-registered.png` | New atlas with 44 live cells and 8 jog review cells. The 32 earlier illustrated exercise cells are retained as historical art within the atlas. |
+| `character/gym-registered.png` | New atlas with 52 live cells and 8 jog review cells. The 32 earlier illustrated exercise cells are retained as historical art within the atlas. |
 | `character/gym-registered-exercises.png` | 48 refined workout cells decoded through the offline Tk review path. |
 | `character/gym-exercises.png` | Earlier workout review atlas. Quarantined. |
 | `character/gym.png` | Procedural fallback art and legacy routines retained for offline audit. |
@@ -48,7 +48,7 @@ The weight clips use adjusted standing scale and planted feet. The squat plates 
 | `character/bathroom.png` and `enter`, `remove_outer`, `remove_lower`, `shower_controls`, `private`, `dry`, `put_on_lower`, `shirt`, `adjust`, `exit` in the legacy sheets | Archived room, wardrobe and shower art. The previous outfit preference stays saved while display resolves to gym. |
 | `mia-walk.png.b64`, `mia-portrait.png.b64` | Historical sprites. The walk file is retained by the icon builder. |
 
-The reviewed 100 live and workout cells each have clean binary alpha, one connected silhouette and at least two transparent pixels at every edge. The 0.8.1 source derivation already removed the ten confirmed edge fragments, including the lower-corner neighbor pixels in the profile steps and stationary cycling. The new walkthrough checked those margins and foot and equipment overlaps in the labeled sheets. The archive audit retains edge flags from legacy exit frames. Future wardrobe reviews should approve a particular outfit and clip together, with its own registered silhouettes and contacts. [Earlier cleanup and artwork inventory](https://github.com/BitsTested/Mia/blob/a1dd2232f5490102ac715830bf4e397e4a91ca39/docs/runtime-sprite-reconciliation.md)
+The reviewed 108 live and workout cells each have clean binary alpha, one connected silhouette and at least two transparent pixels at every edge. The 0.8.1 source derivation already removed the ten confirmed edge fragments, including the lower-corner neighbor pixels in the profile steps and stationary cycling. The new walkthrough checked those margins and foot and equipment overlaps in the labeled sheets. The archive audit retains edge flags from legacy exit frames. Future wardrobe reviews should approve a particular outfit and clip together, with its own registered silhouettes and contacts. [Earlier cleanup and artwork inventory](https://github.com/BitsTested/Mia/blob/a1dd2232f5490102ac715830bf4e397e4a91ca39/docs/runtime-sprite-reconciliation.md)
 
 ## Reproduce
 

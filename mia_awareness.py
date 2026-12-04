@@ -198,13 +198,14 @@ class Awareness:
 
     def observe_render_state(self, state):
         # Immutable metadata captured on the UI thread; never inspect Tk from a worker.
-        from mia_character import CLIPS, OUTFITS, QUARANTINED_ACTIVITIES
+        from mia_character import CLIPS, OUTFITS, QUARANTINED_ACTIVITIES, REGISTERED_CLIPS
         if not isinstance(state,dict):
             self.render_state=None
             return
         outfit,clip,index=state.get("outfit"),state.get("clip"),state.get("frame")
-        if (outfit not in OUTFITS or clip not in CLIPS or clip in QUARANTINED_ACTIVITIES
-                or type(index) is not int or not 0<=index<CLIPS[clip]):
+        lengths = REGISTERED_CLIPS if outfit == "gym" and state.get("artwork") == "gym-gba" else CLIPS
+        if (outfit not in OUTFITS or clip not in lengths or clip in QUARANTINED_ACTIVITIES
+                or type(index) is not int or not 0<=index<lengths[clip]):
             self.render_state=None
             return
         self.render_state={"outfit":outfit,"clip":clip,"frame":index,
