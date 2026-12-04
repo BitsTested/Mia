@@ -278,6 +278,40 @@ def check_full_body(app):
     assert label.winfo_rooty() + label.winfo_height() <= app.stage.winfo_rooty() + app.stage.winfo_height()
     assert app.portrait.image.height() <= label.winfo_height()
 
+def check_directional_cell_isolation(root, art):
+    """Compare each live walking cell at native, enlarged and reduced sizes."""
+    from mia_character import WIDTH, HEIGHT, COLUMNS
+    import tkinter
+    sheet = art.sheet("gym-gba")
+    for direction in DIRECTIONS:
+        for phase in range(REGISTERED_CLIPS[direction]):
+            slot = GBA_REGISTERED_INDEX[direction, phase]
+            x, y = slot % COLUMNS * WIDTH, slot // COLUMNS * HEIGHT
+            reference = tkinter.PhotoImage(master=root, width=WIDTH, height=HEIGHT)
+            reference.tk.call(str(reference), "copy", str(sheet),
+                              "-from", x, y, x + WIDTH, y + HEIGHT,
+                              "-compositingrule", "set")
+            for divisor in (1, -2, 3, 4):
+                rendered = art.frame("gym", direction, phase, divisor)
+                factor, reduction = max(1, -divisor), max(1, divisor)
+                expected = tkinter.PhotoImage(master=root)
+                expected.tk.call(str(expected), "copy", str(reference),
+                                 "-zoom", factor, factor, "-subsample", reduction, reduction)
+                assert (rendered.width(), rendered.height()) == (expected.width(), expected.height()), (
+                    direction, phase, divisor, "Incorrect cell size")
+                assert rendered.tk.call(str(rendered), "data", "-format", "png") == expected.tk.call(
+                    str(expected), "data", "-format", "png"), (direction, phase, divisor, "Cell pixels differ")
+                # A fully transparent exterior is required for these walking cells.
+                # Only check the far edge at native scale: subsampling can select
+                # a non-edge source pixel at the final output position.
+                if divisor == 1:
+                    for xx in range(WIDTH):
+                        assert rendered.transparency_get(xx, 0) and rendered.transparency_get(xx, HEIGHT - 1)
+                    for yy in range(HEIGHT):
+                        assert rendered.transparency_get(0, yy) and rendered.transparency_get(WIDTH - 1, yy)
+    print("Directional isolation: 48 cells at four scales checked.", flush=True)
+
+
 def check_animation_quarantine(app):
     end = app.menu.index("end")
     labels = {app.menu.entrycget(i, "label") for i in range(end + 1)
@@ -287,6 +321,7 @@ def check_animation_quarantine(app):
     assert live.exercise_data == EXERCISE_REVIEW_ASSET.read_bytes()
     assert live.gba_data == GBA_REGISTERED_ASSET.read_bytes()
     assert live.activities("gym") == DIRECTIONS + APPROVED_EXERCISES
+    check_directional_cell_isolation(app.root, live)
     archive = CharacterArt(app.root, review_exercises=True)
     assert archive.exercise_data == EXERCISE_REVIEW_ASSET.read_bytes()
     assert archive.gba_runtime_available
