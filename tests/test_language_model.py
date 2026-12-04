@@ -46,6 +46,43 @@ class LanguageIntegrationTests(unittest.TestCase):
                        "self_model.visual_interface","subject operator","subject mia","Philadelphia","Venezuelan"):
             self.assertIn(phrase,COMPACT_SYSTEM_PROMPT)
 
+    def test_lean_prompt_reduces_bytes_without_dropping_evidence(self):
+        from mia_mind import LEAN_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT, lean_model_context
+        self.assertLess(len(LEAN_SYSTEM_PROMPT.encode()),len(COMPACT_SYSTEM_PROMPT.encode())*.75)
+        context={"language":"es","active_operator_profile":"Synthetic",
+                 "self_model":{"local_time":"2026-12-04T12:00:00-05:00",
+                               "source_rules":["duplicated rules"],"clock_source":"Operating system local clock",
+                               "host_device":{"available_ram":None},"project_origin":{"date":"2026-12-02"}},
+                 "relevant_memories":[{"id":1,"text":"My favorite color is blue"}],
+                 "shared_memories":[{"text":"Shared synthetic fact","subject":"operator"}],
+                 "recent_session_turns":[{"user":"7 * 6","mia":"42","status":"verified_rule"}],
+                 "recalled_session_turns":[{"user":"Aurora uses a copper compass"}],
+                 "knowledge":[{"label":"sample","fact":"green","source":"operator"}],
+                 "recent_feedback":[{"text":"Please be concise"}],"active_goals":[],"skills":[]}
+        original=json.dumps(context,sort_keys=True)
+        lean=lean_model_context(context)
+        for key in ("relevant_memories","shared_memories","recent_session_turns","recalled_session_turns","knowledge","recent_feedback","active_operator_profile"):
+            self.assertEqual(lean[key],context[key])
+        self.assertEqual(lean["self_model"]["host_device"],context["self_model"]["host_device"])
+        self.assertEqual(lean["self_model"]["project_origin"],context["self_model"]["project_origin"])
+        self.assertNotIn("source_rules",lean["self_model"])
+        self.assertNotIn("active_goals",lean)
+        self.assertEqual(json.dumps(context,sort_keys=True),original)
+        requests=[]
+        with patch("mia_mind.build_opener") as factory:
+            response=factory.return_value.open.return_value.__enter__.return_value
+            response.read.return_value=b'{"message":{"content":"Azul"}}'
+            for mode in (False,True):
+                model=LocalModel(DEFAULT_MODEL,lean_prompt=mode)
+                model.answer("What is my favorite color?",context)
+                requests.append(json.loads(factory.return_value.open.call_args.args[0].data))
+                self.assertEqual(model.last_metrics["prompt_mode"],"lean" if mode else "compact")
+            self.assertLess(len(json.dumps(requests[1])),len(json.dumps(requests[0])))
+            data=json.loads(requests[1]["messages"][1]["content"])
+            self.assertEqual(data["context"]["relevant_memories"][0]["subject"],"operator")
+            self.assertEqual(data["context"]["recent_session_turns"][0]["status"],"verified_rule")
+            self.assertEqual(requests[0]["options"],requests[1]["options"])
+
     def test_context_fit_matches_previous_serialization_across_budgets(self):
         from mia_context import fit_context
         keys=("recent_session_turns","relevant_memories","shared_memories","knowledge",
