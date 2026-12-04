@@ -29,6 +29,9 @@ CLAUDE_PREVIEW_PHONES = str.maketrans({"ɹ":"ɾ", "ɚ":"eɾ", "ɝ":"eɾ", "θ":"
 DORA_REGIONAL_ENGLISH_PHONES = str.maketrans({"ɹ":"ɾ", "ɚ":"eɾ", "ɝ":"eɾ", "θ":"t", "ð":"d"})
 REGIONAL_MIXED_PHRASES = (("es", "Epa,"), ("en", "I'm ready."), ("es", "Vamos a empezar."))
 REGIONAL_MIXED_TEXT = " ".join(text for _, text in REGIONAL_MIXED_PHRASES)
+# Keep primary stress and the English R in the fixed short switch, where the
+# regular English projection sometimes obscured "I'm ready" in QA.
+CLAUDE_MIXED_ENGLISH_IPA = "ˈaɪm ɹˈɛdi."
 REGIONAL_PREVIEW_TEXT = {
     "en": CLAUDE_ENGLISH_PREVIEW_TEXT,
     "es": "Epa, ¿cómo estás? ¡Qué chévere, pana! Estoy lista para entrenar. Vamos a empezar.",
@@ -210,6 +213,8 @@ def regional_phonemes(engine, voice, text, language):
         if voice == "Dora":
             phones = engine.tokenizer.phonemize(phrase, lang="es-419" if locale == "es" else "en-us")
             groups.append(phones.translate(DORA_REGIONAL_ENGLISH_PHONES) if locale == "en" else phones)
+        elif locale == "en" and language == "mixed":
+            groups.append(CLAUDE_MIXED_ENGLISH_IPA)
         elif locale == "en":
             groups.extend(claude_preview_phonemes(engine, phrase))
         else:

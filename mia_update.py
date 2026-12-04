@@ -142,6 +142,7 @@ LEGACY_SOURCE_HASHES = {
     "docs/voice-identity-evaluation.md": (
         "aede2ffd39cb2103fde784506b4ce510da5635bc6db9750cb4c8139d6f6ff304",
         "2a9873d4f9c6f67937de0919076a0e7063f231fe852d51cda96595de752a76af",
+        "974deb4c0462f850129cf2ad28997ddd1ba0d6c3865b717898db5c32094a7e3a",
     ),
     "evaluate_handheld.py": (
         "20f440f141a1a7d062986e0d4ec0aad9be0bcfece233a39fc15c050b9c10bcc3",

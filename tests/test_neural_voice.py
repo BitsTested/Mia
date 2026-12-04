@@ -81,6 +81,13 @@ class NeuralVoiceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"annotated audition"):
             speak_neural("Arbitrary mixed text","Claude","mixed",regional=True)
 
+    def test_claude_mixed_previews_keep_curated_stress_on_the_short_switch(self):
+        phonemize = Mock(side_effect=[[list("ˈepa,")],[list("bˈamos a empesˈaɾ.")]])
+        engine = SimpleNamespace(phonemize=phonemize)
+        groups = neural_voice.regional_phonemes(engine,"Claude",neural_voice.REGIONAL_MIXED_TEXT,"mixed")
+        self.assertEqual(groups,["ˈepa,","ˈaɪm ɹˈɛdi.","bˈamos a empesˈaɾ."])
+        self.assertEqual([call.args[0] for call in phonemize.call_args_list],["Epa,","Vamos a empezar."])
+
     def test_named_claude_preview_bypasses_dora_only_for_the_fixed_audition(self):
         audio = self.speech_wave()
         renderer = Mock()
