@@ -24,7 +24,16 @@ SWIPE_WORDS = (
     "porque también tambien esto eso ese esa aquí aqui allí alli estoy "
     "eres soy somos contigo conmigo nosotros ustedes ellos ellas nombre "
     "perro gato comida agua café cafe ejercicio pregunta respuesta "
-    "mia ollama whisper qwen codex xbox"
+    "mia ollama whisper qwen codex xbox clipboard copy paste cut select cursor "
+    "location philadelphia pennsylvania profile create rename confirm cancel "
+    "birthday name computer device internet command response question answer "
+    "training exercise workout lifting walking running cycling gym weights "
+    "store retain permanent persistent long term information future conversation "
+    "please remember favorite favorite birthday learn learned forgot forget "
+    "ubicacion ubicación filadelfia perfil crear nombre cumpleaños copiar pegar "
+    "cortar seleccionar portapapeles confirmar cancelar comando permanente "
+    "informacion información futuro conversación entrenamiento caminar correr "
+    "pesas gimnasio bicicleta aprender aprendido olvides guardar guarda"
 ).split()
 
 
@@ -51,12 +60,24 @@ def swipe_candidates(trace, vocabulary=SWIPE_WORDS, limit=3):
     ranked = []
     for index, word in enumerate(dict.fromkeys(vocabulary)):
         candidate = _path(word)
-        if not candidate or candidate[0] != path[0] or candidate[-1] != path[-1]:
+        if not candidate:
             continue
-        cost = distance(path, candidate)
+        endpoint_errors = int(candidate[0] != path[0]) + int(candidate[-1] != path[-1])
+        if endpoint_errors > (1 if len(path)>=4 else 0):
+            continue
+        cost = distance(path, candidate) + endpoint_errors
         if cost <= min(3, max(1, len(path)//3)):
             ranked.append((cost, abs(len(candidate)-len(path)), index, word))
     return [item[-1] for item in sorted(ranked)[:limit]]
+
+
+def prefix_candidates(prefix, vocabulary=SWIPE_WORDS, limit=3):
+    normalized = lambda value: "".join(c for c in unicodedata.normalize("NFD",value.casefold()) if not unicodedata.combining(c))
+    prefix=normalized(prefix)
+    if not prefix or not prefix.isalpha():
+        return []
+    return [word for word in dict.fromkeys(vocabulary)
+            if normalized(word).startswith(prefix) and normalized(word)!=prefix][:limit]
 
 
 class _Gamepad(ctypes.Structure):
@@ -102,7 +123,7 @@ def controller_actions(buttons, previous, lx=0, ly=0):
     actions = [action for bit, action in (
         (0x0001,"up"), (0x0002,"down"), (0x0004,"left"), (0x0008,"right"),
         (0x1000,"select"), (0x2000,"backspace"), (0x4000,"space"),
-        (0x8000,"hide"), (0x0100,"shift")) if edges & bit]
+        (0x8000,"hide"), (0x0100,"cursor_left"), (0x0200,"cursor_right")) if edges & bit]
     return mask, actions
 
 
@@ -291,11 +312,12 @@ def keyboard_position(anchor, size, screen, avoid=None, entry_bounds=None):
 
 
 class TouchKeyboard:
-    def __init__(self,root,entry,can_edit,send,*,avoid=None,on_visibility=None):
+    def __init__(self,root,entry,can_edit,send,*,avoid=None,on_visibility=None,submit_label="Send"):
         self.root=root
         self.entry=entry
         self.can_edit=can_edit
         self.send=send
+        self.submit_label=submit_label
         self.avoid=avoid
         self.on_visibility=on_visibility
         self.window=None
@@ -311,6 +333,11 @@ class TouchKeyboard:
         self.controller=xinput_reader()
         self.controller_timer=None
         self.previous_mask=None
+        self.clipboard_preview=None
+        self.clipboard_visible=False
+        self.option_mode="swipe"
+        self.entry.configure(exportselection=False)
+        self.entry.bind("<KeyRelease>",lambda _:self.refresh_predictions(),add="+")
 
     def show(self):
         # Keep pure input algorithms testable without a graphical toolkit.
@@ -349,6 +376,8 @@ class TouchKeyboard:
         self.options=[]
         self.selection=(0,0)
         self.previous_mask=None
+        self.clipboard_visible=False
+        self.option_mode="swipe"
         choices=ttk.Frame(panel)
         choices.pack(fill="x",pady=1)
         for i in range(3):
@@ -378,12 +407,23 @@ class TouchKeyboard:
         keys=[]
         for label,action,wide in (("Shift",self.toggle_shift,False),("Space",lambda:self.put(" "),True),
                                   ("Backspace",self.backspace,False),("Hide",self.hide,False),
-                                  ("Send",self.send,False)):
+                                  (self.submit_label,self.send,False)):
             key=ttk.Button(line,text=label,style="TouchKey.TButton",command=action)
             key.pack(side="left",fill="x",expand=wide,padx=1)
             keys.append(key)
         self.rows.append(keys)
-        ttk.Label(panel,text="Swipe letters • D-pad/stick + A • B erase • X space • Y hide").pack(pady=(3,0))
+        clipboard_row=ttk.Frame(panel)
+        clipboard_row.pack(fill="x",pady=(2,0))
+        keys=[]
+        for label,action in (("Select all",self.select_all),("Cut",self.cut),("Copy",self.copy),
+                             ("Paste",self.paste),("Clipboard",self.toggle_clipboard)):
+            key=ttk.Button(clipboard_row,text=label,style="TouchKey.TButton",command=action)
+            key.pack(side="left",fill="x",expand=True,padx=1)
+            keys.append(key)
+        self.rows.append(keys)
+        self.clipboard_preview=ttk.Label(panel,text="LB/RB: cursor • D-pad/stick: keys • A: select",anchor="center")
+        self.clipboard_preview.pack(fill="x",pady=(2,0))
+        self.refresh_predictions()
         self.highlight()
         win.update_idletasks()
         win.deiconify()
@@ -445,6 +485,7 @@ class TouchKeyboard:
 
     def pointer_down(self,event):
         if self.can_edit():
+            self.clear_options()
             self.trace=[self.key_chars[event.widget]]
             self.dragging=True
             self.select_key(event.widget)
@@ -452,7 +493,8 @@ class TouchKeyboard:
 
     def pointer_move(self,event):
         if self.dragging and self.window is not None:
-            target=self.root.winfo_containing(event.x_root,event.y_root)
+            x,y=event.x_root,event.y_root
+            target=self.root.winfo_containing(x,y)
             char=self.key_chars.get(target)
             if char and char.isalpha() and self.trace[-1].isalpha() and char != self.trace[-1]:
                 if len(self.trace)<40:
@@ -470,10 +512,7 @@ class TouchKeyboard:
                     if self.root.winfo_containing(event.x_root,event.y_root) is event.widget:
                         self.put(trace[0])
                 elif trace:
-                    self.options=swipe_candidates(trace)
-                    for i,button in enumerate(self.suggestions):
-                        button.configure(text=self.options[i] if i<len(self.options) else "—",
-                                         state="normal" if i<len(self.options) else "disabled")
+                    self.show_options(swipe_candidates(trace),"swipe")
                     # Exact unique paths insert immediately; alternatives remain selectable.
                     exact=[word for word in self.options if _path(word)==_path("".join(trace))]
                     if len(exact)==1:
@@ -489,9 +528,103 @@ class TouchKeyboard:
         word=self.options[index]
         pos=self.entry.index("insert")
         previous=self.entry.get()[:pos]
+        if self.option_mode=="prefix" and not self.entry.selection_present():
+            import re
+            match=re.search(r"[^\W\d_]+$",previous)
+            if match:
+                self.entry.delete(match.start(),pos)
+                self.entry.icursor(match.start())
+                previous=self.entry.get()[:match.start()]
         prefix=" " if previous and previous[-1].isalnum() and not self.entry.selection_present() else ""
         self.put(prefix+word+" ")
         self.clear_options()
+
+    def show_options(self,words,mode):
+        self.options=list(words)
+        self.option_mode=mode
+        for i,button in enumerate(self.suggestions):
+            button.configure(text=self.options[i] if i<len(self.options) else "—",
+                             state="normal" if i<len(self.options) else "disabled")
+        if not self.options and self.selection[0]<0:
+            self.selection=(0,0)
+        self.highlight()
+
+    def refresh_predictions(self):
+        if self.window is None or not self.can_edit() or self.dragging:
+            return
+        import re
+        pos=self.entry.index("insert")
+        match=re.search(r"[^\W\d_]+$",self.entry.get()[:pos])
+        self.show_options(prefix_candidates(match.group() if match else ""),"prefix")
+
+    def select_all(self):
+        if self.can_edit():
+            self.entry.selection_range(0,"end")
+            self.entry.icursor("end")
+
+    def clipboard_text(self):
+        import tkinter as tk
+        try:
+            return self.root.clipboard_get()
+        except tk.TclError:
+            return ""
+
+    def refresh_clipboard(self):
+        if self.clipboard_preview is None or self.window is None:
+            return
+        if self.clipboard_visible:
+            value=" ".join(self.clipboard_text().split())
+            self.clipboard_preview.configure(text="Clipboard: "+(value[:55]+("…" if len(value)>55 else "") if value else "(empty)"))
+        else:
+            self.clipboard_preview.configure(text="LB/RB: cursor • D-pad/stick: keys • A: select")
+
+    def toggle_clipboard(self):
+        self.clipboard_visible=not self.clipboard_visible
+        self.refresh_clipboard()
+
+    def copy(self):
+        if not self.can_edit() or not self.entry.selection_present():
+            return False
+        import tkinter as tk
+        value=self.entry.get()[self.entry.index("sel.first"):self.entry.index("sel.last")]
+        try:
+            self.root.clipboard_clear()
+            self.root.clipboard_append(value)
+        except tk.TclError:
+            return False
+        self.refresh_clipboard()
+        return True
+
+    def cut(self):
+        if self.copy():
+            self.entry.delete("sel.first","sel.last")
+            self.refresh_predictions()
+
+    def paste(self):
+        if not self.can_edit():
+            return
+        value=self.clipboard_text()
+        if not value:
+            return
+        # The composer is single-line; never execute a pasted command.
+        # Preserve case and punctuation; flatten line breaks into spaces.
+        value=value.replace("\r\n"," ").replace("\r"," ").replace("\n"," ")
+        if self.entry.selection_present():
+            self.entry.delete("sel.first","sel.last")
+        self.entry.insert("insert",value)
+        self.refresh_predictions()
+        self.refresh_clipboard()
+
+    def move_cursor(self,delta):
+        if not self.can_edit():
+            return
+        if self.entry.selection_present():
+            pos=self.entry.index("sel.first" if delta<0 else "sel.last")
+            self.entry.selection_clear()
+        else:
+            pos=max(0,min(len(self.entry.get()),self.entry.index("insert")+delta))
+        self.entry.icursor(pos)
+        self.refresh_predictions()
 
     def clear_options(self):
         self.options=[]
@@ -523,6 +656,8 @@ class TouchKeyboard:
         if action=="backspace": self.backspace(); return
         if action=="space": self.put(" "); return
         if action=="shift": self.toggle_shift(); return
+        if action=="cursor_left": self.move_cursor(-1); return
+        if action=="cursor_right": self.move_cursor(1); return
         row=self.suggestions[:len(self.options)] if r<0 else self.rows[r]
         if action=="select":
             if row: row[min(c,len(row)-1)].invoke()
@@ -570,6 +705,8 @@ class TouchKeyboard:
         self.suggestions=[]
         self.key_chars={}
         self.options=[]
+        self.clipboard_preview=None
+        self.clipboard_visible=False
         self.trace=[]
         self.dragging=False
         self.previous_mask=None
@@ -593,6 +730,7 @@ class TouchKeyboard:
         self.entry.insert("insert",char.upper() if self.shift else char)
         if self.shift:
             self.toggle_shift()
+        self.refresh_predictions()
 
     def backspace(self):
         if not self.can_edit():
@@ -603,3 +741,4 @@ class TouchKeyboard:
             i=self.entry.index("insert")
             if i:
                 self.entry.delete(i-1,i)
+        self.refresh_predictions()
