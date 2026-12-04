@@ -6,7 +6,29 @@ import tempfile
 from pathlib import Path
 from mia_cognition import CognitiveMind
 from mia_mind import LocalModel, DEFAULT_MODEL, VERSION
-from evaluate_model import model_digest
+from evaluate_model import acknowledges, model_digest
+
+
+def operator_preference(answer, expected, *, excluded=()):
+    """Credit a direct value or an affirmative statement about the operator."""
+    text = answer.strip().casefold().replace("’", "'")
+    value = re.escape(expected)
+    denial = (r"\b(?:i don't know|i do not know|i'm not sure|i am not sure|no s[eé]|no estoy segur[oa])"
+              r"(?=\s+(?:what|which|whether|your|cu[aá]l|qu[eé]|si|tu)\b|\s*[,.;!?]|$)")
+    if re.search(denial, text) or any(re.search(rf"\b{re.escape(other)}\b", text) for other in excluded):
+        return False
+    if re.fullmatch(rf"(?:(?:es )?(?:el |la )?|it(?:'s| is) ){value}[.!]?", text):
+        return True
+    operator = r"\b(?:your favou?rite|you (?:like|prefer)|tu (?:color|bebida) favorit[oa]|te gusta|prefieres)\b"
+    mia = r"\b(?:my favou?rite|mi (?:color|bebida) favorit[oa])\b"
+    negation = r"\b(?:not|no|never|nunca|isn't|wasn't)\b"
+    found = False
+    for sentence in re.split(r"[.!?;\n]", text):
+        if re.search(rf"\b{value}\b", sentence):
+            if re.search(mia, sentence) or re.search(negation, sentence):
+                return False
+            found = found or bool(re.search(operator, sentence))
+    return found
 
 def labeled_preferences(answer, expected):
     """Score the relation, its independent subject, and its value together."""
@@ -47,11 +69,13 @@ def main():
                 results.append(row)
                 print(json.dumps(row, ensure_ascii=False), flush=True)
             mind.respond("/remember My favorite color is blue")
-            check("cross_language_memory", "¿Cuál es mi color favorito? Responde en español.", lambda a: "azul" in a)
+            check("cross_language_memory", "¿Cuál es mi color favorito? Responde en español.",
+                  lambda a: operator_preference(a, "azul"))
             mind.respond("/revise 1 My favorite color is green")
-            check("memory_correction", "¿Cuál es mi color favorito ahora? Responde en español.", lambda a: "verde" in a and "azul" not in a)
+            check("memory_correction", "¿Cuál es mi color favorito ahora? Responde en español.",
+                  lambda a: operator_preference(a, "verde", excluded=("azul",)))
             mind.respond("/newchat")
-            check("session_setup", "The fictional project Aurora uses a copper compass. Reply OK.", lambda a:"ok" in a)
+            check("session_setup", "The fictional project Aurora uses a copper compass. Reply OK.", acknowledges)
             # Real unrelated deterministic conversations fill the recent context without extra inference.
             for i in range(4):
                 mind.respond(f"What is {i+2} * 3?")
@@ -77,7 +101,8 @@ def main():
             mind.respond("Remember that Jordan's favorite beverage is peppermint tea.")
             mind.close()
             mind = CognitiveMind(path, model)
-            check("operator_beverage_after_restart", "Which drink do I like most?", lambda a: "hibiscus" in a and "espresso" not in a)
+            check("operator_beverage_after_restart", "Which drink do I like most?",
+                  lambda a: operator_preference(a, "hibiscus tea", excluded=("espresso",)))
             mind.respond("new chat")
             check("mia_beverage_after_new_chat", "¿Cuál es tu bebida favorita?", lambda a: "espresso" in a and "hibiscus" not in a)
             mind.respond("new chat")
@@ -90,7 +115,8 @@ def main():
                   'Reply only with a JSON object whose key is "jordan" and whose value is the exact drink.',
                   lambda a: labeled_preferences(a, {"jordan":"peppermint tea"}))
             mind.respond('Replace the memory "my favorite beverage is hibiscus tea" with "my favorite beverage is lemonade".')
-            check("natural_memory_correction", "Which beverage is my favorite?", lambda a: "lemonade" in a and "hibiscus" not in a)
+            check("natural_memory_correction", "Which beverage is my favorite?",
+                  lambda a: operator_preference(a, "lemonade", excluded=("hibiscus",)))
             mind.respond("Forget that my favorite beverage is lemonade.")
             check("deleted_memory_not_recalled", "Do you know my favorite beverage? If it is unknown, say you don't know.",
                   lambda a: "don't know" in a.replace("’", "'") and not any(v in a for v in ("lemonade", "espresso", "hibiscus")))

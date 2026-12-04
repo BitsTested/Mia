@@ -3,6 +3,7 @@ import json
 import unittest
 from unittest.mock import patch
 
+from evaluate_context import operator_preference
 from evaluate_handheld import summarize
 from evaluate_model import BenchmarkModel, acknowledges, conveys_venezuelan_enthusiasm, exact_reply, preserves_send_prohibition
 from mia_mind import DEFAULT_MODEL
@@ -16,6 +17,25 @@ class ModelBenchmarkTests(unittest.TestCase):
         self.assertFalse(exact_reply("Your stored code is sample-731.", "sample-731"))
         self.assertTrue(acknowledges("OK!"))
         self.assertFalse(acknowledges("Okay, I'll remember it."))
+        self.assertFalse(acknowledges("OK. I’ll remember it for this conversation."))
+
+    def test_recall_scores_the_operator_as_the_subject(self):
+        self.assertTrue(operator_preference("Tu color favorito es el azul.", "azul"))
+        self.assertTrue(operator_preference("El azul.", "azul"))
+        self.assertTrue(operator_preference("Your saved record says you prefer hibiscus tea.", "hibiscus tea"))
+        self.assertFalse(operator_preference("Mi color favorito es el azul.", "azul"))
+        self.assertFalse(operator_preference("My favorite drink is hibiscus tea.", "hibiscus tea"))
+        self.assertFalse(operator_preference("Blue is a popular color.", "blue"))
+
+    def test_recall_rejects_ignorance_negation_and_stale_values(self):
+        self.assertTrue(operator_preference("Your favorite drink is hibiscus tea. I don't know why.", "hibiscus tea"))
+        self.assertFalse(operator_preference(
+            "I don't know which drink you like most. Based on my records, your favorite drink is hibiscus tea.",
+            "hibiscus tea",
+        ))
+        self.assertFalse(operator_preference("No sé cuál prefieres. Tu color favorito es el azul.", "azul"))
+        self.assertFalse(operator_preference("Your favorite drink is not hibiscus tea.", "hibiscus tea"))
+        self.assertFalse(operator_preference("Tu color favorito es verde o azul.", "verde", excluded=("azul",)))
 
     def test_translation_gate_rejects_an_optional_action_or_changed_quantity(self):
         self.assertTrue(preserves_send_prohibition("Please don’t send 8 messages right now.", 8))
