@@ -5,7 +5,7 @@ from pathlib import Path
 from mia_release import check_release, installed_version
 from mia_runtime import (LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS,
                          performance_snapshot, quick_performance_benchmark)
-from mia_mind import LocalModel
+from mia_mind import LocalModel, LEAN_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT, FULL_SYSTEM_PROMPT
 import json
 from mia_update import update_lock, finish, rollback_available
 import re
@@ -43,6 +43,7 @@ class Worker:
             session=factory()
             runtime_state="unchecked"
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
+            initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt) if initial_runner_options is not None else None
             def recover():
                 nonlocal runtime_state
                 if self.runtime is None:
@@ -75,12 +76,13 @@ class Worker:
                         detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
                         self.events.put(("runtime_detail",detail))
                         self.events.put(("idle",None))
-                    elif job in ("performance_report","performance_preset","performance_benchmark","performance_vulkan"):
+                    elif job in ("performance_report","performance_preset","performance_benchmark","performance_vulkan","performance_prompt"):
                         if self.runtime is None or initial_runner_options is None:
                             self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
                         elif job=="performance_report":
                             report=performance_snapshot(session.model.model)
                             report["requested_runner_options"]=dict(session.model.runner_options)
+                            report["prompt_mode"]="lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
                             report["runtime_owned"]=self.runtime.owned is not None and self.runtime.owned.poll() is None
                             report["owned_launch_vulkan_setting"]=self.runtime.launched_vulkan if report["runtime_owned"] else None
                             self.events.put(("runtime_detail",json.dumps(report,indent=2)))
@@ -89,6 +91,17 @@ class Worker:
                             options=initial_runner_options if name=="restore" else PERFORMANCE_PRESETS[name]
                             session.model.runner_options=dict(options)
                             self.events.put(("runtime_detail","Experimental session preset: "+name+". Applies to next neural request; not a measured speedup. "+json.dumps(options)))
+                        elif job=="performance_prompt":
+                            mode,=args
+                            if mode=="restore":
+                                session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt=initial_prompt
+                            elif mode in ("lean","compact","full"):
+                                session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT}[mode]
+                                session.model.lean_prompt=mode=="lean"
+                                session.model.compact_prompt=mode!="full"
+                            else:
+                                raise ValueError("Unknown prompt mode")
+                            self.events.put(("runtime_detail","Session prompt mode: "+mode+". Saved memories and model weights unchanged."))
                         elif job=="performance_vulkan":
                             detail=self.runtime.request_vulkan(args[0],progress)
                             runtime_state=self.runtime.status
@@ -391,6 +404,9 @@ class App:
                            ("CPU only · 8 threads","cpu-8"),("Hybrid request · 16 layers","hybrid-16"),
                            ("Restore startup settings","restore")):
             perf_menu.add_command(label=label,command=lambda name=name:self.performance_action("performance_preset",name))
+        perf_menu.add_separator()
+        perf_menu.add_command(label="Lean instructions (experimental)",command=lambda:self.performance_action("performance_prompt","lean"))
+        perf_menu.add_command(label="Restore startup instructions",command=lambda:self.performance_action("performance_prompt","restore"))
         perf_menu.add_separator()
         perf_menu.add_command(label="Request Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",True))
         perf_menu.add_command(label="Disable Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",False))
