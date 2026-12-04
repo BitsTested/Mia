@@ -10,6 +10,7 @@ from mia_character import ACTIVITIES, CLIPS, COLUMNS, HEIGHT, ROWS, THINKING, WI
 from mia_sprite import ASSET, DIRECTIONS, WalkCycle, verified_illustration
 from mia_character import GBA_ASSET, GBA_SHA256, GBA_ROWS, GBA_INDEX, GBA_CLIPS, frame_source, automatic_activities, OUTFITS
 from mia_character import EXERCISE_ASSET, EXERCISE_SHA256, EXERCISE_CLIPS, EXERCISE_INDEX, GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256
+from mia_character import GBA_REGISTERED_ASSET, GBA_REGISTERED_SHA256, EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256
 
 
 class SpriteTests(unittest.TestCase):
@@ -71,6 +72,8 @@ class SpriteTests(unittest.TestCase):
 
     def test_reviewed_atlas_integrity_and_gym_exercise_routing(self):
         for path, digest, rows in ((EXERCISE_ASSET, EXERCISE_SHA256, 6),
+                                    (EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256, 6),
+                                    (GBA_REGISTERED_ASSET, GBA_REGISTERED_SHA256, GBA_ROWS),
                                     (GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, GBA_ROWS)):
             data = path.read_bytes()
             self.assertEqual(verified_illustration(path, digest), data)

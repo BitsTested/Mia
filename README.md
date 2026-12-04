@@ -1,6 +1,6 @@
 # Project MIA — Metacognitive Intelligent Architecture
 
-[0.8.0 development release notes and Ally acceptance](docs/release-notes-0.8.0-dev.md) · [Memory architecture and migration](docs/memory-architecture.md)
+[0.8.2-dev spritework and previews](docs/spritework-0.8.2-dev.md) · [0.8.0 development release notes and Ally acceptance](docs/release-notes-0.8.0-dev.md) · [Memory architecture and migration](docs/memory-architecture.md)
 
 **v0.5 — Stage 2: Functional Awareness**
 

@@ -15,7 +15,8 @@ from unittest.mock import Mock, patch
 from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
-from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, ACTIVITIES, automatic_activities
+from mia_character import (ACTIVITIES, CLIPS, GBA_INDEX, GBA_REGISTERED_ASSET, EXERCISE_REVIEW_ASSET,
+                           THINKING, ROUTINES, OUTFITS, automatic_activities)
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import Transcript
 
@@ -281,10 +282,11 @@ def check_animation_quarantine(app):
               if app.menu.type(i) in {"command", "cascade"}}
     assert "Preview gym animations" not in labels
     assert app.avatar.art.exercise_data is None
+    assert app.avatar.art.gba_data == GBA_REGISTERED_ASSET.read_bytes()
     # Inspect the archived exercise cells without routing them to the live avatar.
     from mia_sprite import CharacterArt
     archive = CharacterArt(app.root, review_exercises=True)
-    assert archive.exercise_data is not None
+    assert archive.exercise_data == EXERCISE_REVIEW_ASSET.read_bytes()
     assert archive.gba_runtime_available
     for clip in ACTIVITIES:
         frames = [archive.frame("gym", clip, index, -2) for index in range(CLIPS[clip])]
@@ -292,6 +294,14 @@ def check_animation_quarantine(app):
         assert len(pixels) >= 3, (clip, "Insufficient archived motion frames")
         assert (frames[0].width(), frames[0].height()) == (224, 352)
     print("Seven exercise clips inspected offline and excluded from the desktop menu.", flush=True)
+
+    with patch("mia_sprite.GBA_REGISTERED_SHA256", "invalid"):
+        fallback = CharacterArt(app.root)
+    assert fallback.gba_available and not fallback.gba_runtime_available
+    assert automatic_activities("gym", fallback.gba_runtime_available) == ("idle",)
+    for clip in ("idle", "talk0", "talk1", "talk2", "talk3"):
+        for index in range(CLIPS[clip]):
+            assert fallback.source_for_frame("gym", clip, index) == ("gym-gba", GBA_INDEX[clip, 0])
 
 
 def main():
@@ -371,6 +381,10 @@ def main():
             check_layout(root,app)
             capture(root,"03-conversation")
             original_choice = app.avatar.cycle.choose
+            compact_geometry = root.geometry()
+            root.geometry("1280x720")
+            check_layout(root, app)
+            capture(root, "registered-idle-1280x720")
             for activity in automatic_activities("gym",app.avatar.art.gba_available):
                 app.avatar.cycle.choose = lambda _, selected=activity: selected
                 app.entry.insert(0,"/chat Verify the activity frames")
@@ -382,8 +396,14 @@ def main():
                 app.avatar.tick()
                 assert app.avatar.image is not first and app.avatar.cycle.current() == (activity,1)
                 capture(root,"activity-"+activity)
+                for phase in (*range(2, CLIPS[activity]), 0):
+                    app.avatar.clear_timer()
+                    app.avatar.tick()
+                    assert app.avatar.cycle.current() == (activity, phase)
                 wait(root,lambda:not app.busy)
                 assert app.avatar.cycle.current()==("down",0)
+            root.geometry(compact_geometry)
+            check_layout(root, app)
             # Every rejected exercise must stay out of the live renderer.
             # All raw legacy cells still undergo check_character_art above.
             for rejected in ACTIVITIES:
