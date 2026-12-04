@@ -119,6 +119,8 @@ def road_chassis(saddle):
     draw.line(fork, fill=INK, width=7, joint="curve")
     draw.line(fork, fill=MID, width=5, joint="curve")
     draw.line(tuple((x - 1, y) for x, y in fork), fill=LIGHT)
+    draw.line(((80, 110), (81, 118)), fill="#cdb3c4")
+    draw.line(((85, 137), (86, 144)), fill="#806b83")
     for x, y in (clamp, FRONT_HUB):
         draw.ellipse((x - 3, y - 2, x + 3, y + 2), fill=DARK, outline=INK)
         draw.point((x, y - 1), fill=GLINT)
@@ -140,10 +142,13 @@ def road_drivetrain(draw, phase):
             draw.point((x, y), fill="#b19aaa")
     for (x, y), r in ((REAR_HUB, 4), (CRANK, 7)):
         draw.ellipse((x - r, y - r, x + r, y + r), fill=INK, outline="#65556b", width=2)
+        if (x, y) == CRANK:
+            draw.ellipse((x - 4, y - 4, x + 4, y + 4), fill=(0, 0, 0, 0))
         draw.arc((x - r + 1, y - r + 1, x + r - 1, y + r - 1), 170, 297, fill=LIGHT)
         for i in range(5):
             pin = tuple(map(round, turn((x, y), r - 2, degrees(phase) + i * 72)))
-            draw.point(pin, fill=MID)
+            draw.line(((x, y), pin), fill=MID)
+        draw.ellipse((x - 1, y - 1, x + 1, y + 1), fill=DARK)
         draw.point((x, y), fill=GLINT)
 
 
@@ -171,6 +176,16 @@ def crank_arm(frame, contact, far):
     draw.line((*axle, x, y), fill=DARK if far else LIGHT, width=2)
     draw.line((x - 6, y + 1, x + 5, y + 1), fill=INK, width=3)
     draw.line((x - 5, y + 1, x + 4, y + 1), fill=MID if far else LIGHT)
+
+
+def contact_shadow(surface, foreground):
+    """Shade the lower edge of an overlap, in the illustration's upper-left light."""
+    result = surface.copy()
+    for offset, factor in (((1, 2), .86), ((1, 1), .73)):
+        mask = Image.new("L", SIZE)
+        mask.paste(foreground.getchannel("A"), offset)
+        result.paste(shade(surface, factor), mask=mask)
+    return result
 
 
 def handlebars():
@@ -240,21 +255,31 @@ def cycling_clips(cells):
         frames = []
         for step in range(CLIPS[clip]):
             phase = cycling_phase(clip, step)
+            back, front = pedal_point(phase, True), pedal_point(phase, False)
+            far_leg = pedal_leg(leg, far_shoe, phase, True)
+            near_leg = pedal_leg(leg, shoe, phase, False)
             if road:
                 frame = Image.new("RGBA", SIZE)
                 wheels = ImageDraw.Draw(frame)
                 road_wheel(wheels, REAR_HUB, phase)
                 road_wheel(wheels, FRONT_HUB, phase)
+                drivetrain = Image.new("RGBA", SIZE)
+                road_drivetrain(ImageDraw.Draw(drivetrain), phase)
+                hardware = Image.alpha_composite(tubes, drivetrain)
+                # The center plane of the frame belongs between the legs.
+                # The far crank and leg sit behind it. The near hip, calf
+                # and pedal stay in front of the tube and chainring.
+                crank_arm(frame, back, True)
+                far_leg = contact_shadow(far_leg, hardware)
+                frame.alpha_composite(contact_shadow(far_leg, near_leg))
+                frame.alpha_composite(contact_shadow(hardware, near_leg))
             else:
                 frame = trainer.copy()
-            back, front = pedal_point(phase, True), pedal_point(phase, False)
-            frame.alpha_composite(tubes)
-            if road:
-                road_drivetrain(ImageDraw.Draw(frame), phase)
-            crank_arm(frame, back, True)
-            frame.alpha_composite(pedal_leg(leg, far_shoe, phase, True))
+                frame.alpha_composite(tubes)
+                crank_arm(frame, back, True)
+                frame.alpha_composite(far_leg)
             crank_arm(frame, front, False)
-            frame.alpha_composite(pedal_leg(leg, shoe, phase, False))
+            frame.alpha_composite(near_leg)
             frame.alpha_composite(rider, RIDER_OFFSET)
             frames.append(frame)
         result[clip] = frames

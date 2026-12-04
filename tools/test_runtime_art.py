@@ -159,11 +159,18 @@ class ExerciseArtwork(TestCase):
                                    if a and r > 145 and r > b + 27 and g > b + 8)
                         self.assertGreaterEqual(skin, 30)
                         x, y = pedal_point(cycling_phase(clip, step), far)
-                        # The two shoes use the same illustration, shaded for depth.
-                        shoe = (136, 135, 136, 255) if far else (197, 195, 197, 255)
+                        # Read the illustrated sole and upper. The far road shoe
+                        # may also be shaded by the frame and by the near shin.
+                        shoes = {(136, 135, 136, 255), (101, 102, 117, 255)} if far else {
+                            (197, 195, 197, 255), (147, 148, 169, 255),
+                        }
+                        if clip == "cycling" and far:
+                            for _ in range(2):
+                                shoes |= {tuple(round(v * factor) for v in color[:3]) + (255,)
+                                          for color in shoes for factor in (.73, .86)}
                         tread = (101, 85, 110, 255) if far else (170, 150, 172, 255)
                         shoe_pixels = frame.crop((x - 13, y - 7, x + 1, y + 1)).getcolors(112)
-                        self.assertGreaterEqual(sum(count for count, color in shoe_pixels if color == shoe), 10)
+                        self.assertGreaterEqual(sum(count for count, color in shoe_pixels if color in shoes), 10)
                         # At the passing pose the near shin can cover the far tread.
                         if not (far and step == passing):
                             self.assertIn(tread, [frame.getpixel((x + dx, y + 1)) for dx in range(-1, 5)])
@@ -183,6 +190,23 @@ class ExerciseArtwork(TestCase):
                 self.assertEqual(frame.getpixel(marker), valve)
                 spokes.add(frame.crop((91, 133, 101, 164)).tobytes())
         self.assertEqual(len(spokes), 4)
+
+    def test_road_frame_threads_between_the_legs_and_receives_the_near_shadow(self):
+        frames = self.frames("cycling")
+        stroke = frames[2]
+        # At full reach, the top tube passes behind the near thigh and in
+        # front of the far thigh. The far thigh also remains visible above it.
+        for point in ((52, 99), (59, 97)):
+            r, g, b, a = stroke.getpixel(point)
+            self.assertEqual(a, 255)
+            self.assertGreater(r, b + 30)
+        tube = stroke.getpixel((59, 99))
+        self.assertEqual(tube, (170, 150, 172, 255))
+        front = frames[0]
+        lit = front.getpixel((68, 122))
+        under_calf = front.getpixel((67, 123))
+        self.assertEqual(lit, tube)
+        self.assertEqual(under_calf, (124, 110, 126, 255))
 
     def test_cycling_leg_lengths_and_knee_range_through_a_revolution(self):
         for far in (False, True):
