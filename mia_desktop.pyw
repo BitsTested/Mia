@@ -98,7 +98,7 @@ class Worker:
                                     self.events.put(("reply",result))
                         def playback_ready():
                             publish()
-                            progress(f"Playing {result['audition_voice']} preview..." if job=="audition" else "MIA is speaking...")
+                            self.events.put(("playback_ready",result.get("audition_voice")))
                         if result["speak"]:
                             progress("MIA is preparing her reply...")
                             try:
@@ -862,7 +862,9 @@ class App:
                         else:
                             self.recording=False
                             self.mic_button.configure(text="Mic",state="disabled")
-                    if value=="MIA is speaking..." and self.chat_frame.winfo_manager():
+                elif kind=="playback_ready":
+                    self.status.set(f"Playing {value} preview..." if value else "MIA is speaking...")
+                    if self.chat_frame.winfo_manager():
                         self.portrait.start()
                 elif kind=="viseme":
                     self.portrait.event(value)

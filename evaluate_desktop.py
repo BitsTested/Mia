@@ -456,7 +456,8 @@ def main():
             speech_release.clear()
             saved_voice=app.voice_choice.get()
             app.voice_previews.invoke("Claude · Español (México)")
-            wait(root,lambda:speech_started.is_set() and app.portrait.active)
+            wait(root,lambda:speech_started.is_set() and app.portrait.active and app.portrait.index==2)
+            assert app.status.get()=="Playing Claude preview..."
             check_full_body(app)
             speech_release.set()
             wait(root,lambda:not app.busy)
