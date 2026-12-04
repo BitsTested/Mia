@@ -1,6 +1,6 @@
 # Visual reconciliation candidate (development only)
 
-This branch separates the intentionally small GBA avatar from the detailed full-body display. The [runtime sprite reconciliation](runtime-sprite-reconciliation.md) records the illustrated motion repairs, the artwork backlog, and the replacement package contract.
+This branch separates the intentionally small GBA avatar from the detailed full-body display. The [runtime sprite reconciliation](runtime-sprite-reconciliation.md) records the illustrated motion repairs, the artwork backlog, and the replacement package contract. The [exercise artwork review](runtime-exercise-review.md) covers the new gym exercise frames and the retained jogging loop.
 
 ## Native art input contract
 

@@ -18,6 +18,8 @@ The four walks have six distinct beats each, including the opposite support and 
 
 Both desktop views use the hash-verified runtime atlas for the default gym outfit. The optional atlas falls back to the cleaned source if its file is missing or its hash differs. The seven exercise clips remain quarantined for automatic use. The review GIF exercises the same Tk frame renderer directly.
 
+The [exercise artwork review](runtime-exercise-review.md) provides the separate illustrated gym exercise atlas and the individual frames, contact sheets, GIFs and native screenshots for each category.
+
 The source atlas has SHA-256 `586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c`. The revised runtime atlas has SHA-256 `2b2a315224191ee0c37edba699abed95f6a1232b7a6003347466bdadf8aa8342`. The rebuild applies the ten confirmed neighbor-fragment removals, totaling 346 pixels across cells 33, 37, 39, 43, 53–56, 62 and 63, before constructing the motion loops. The 52 cells outside walking and jogging match the cleaned illustrated source pixel for pixel. The follow-up changes cells 37 and 43 from the earlier runtime candidate. [Original sprite repair](https://github.com/BitsTested/Mia/commit/a61c3fe09178917004ec1ee43fc945c6d14a6d29)
 
 ### Reference checked
@@ -30,7 +32,7 @@ The fifteen legacy outfit sheets each contain 162 logical cells. They are struct
 
 | File under `assets/sprites` | Runtime role and open artwork |
 | --- | --- |
-| `character/gym.png` | Default outfit fallback, including cycling, overhead triceps and wardrobe scenes. Needs the complete canonical gym export. |
+| `character/gym.png` | Default outfit fallback and source for earlier procedural comparison. Needs the complete canonical gym wardrobe export. |
 | `character/gym-jacket.png` | Purple sports jacket. Needs canonical jacket fit, animation and speech. |
 | `character/gym-teal.png` | Teal training set. Needs canonical training fit, animation and speech. |
 | `character/business.png` | Charcoal suit. Needs canonical suit fit, animation and speech. |
@@ -45,8 +47,9 @@ The fifteen legacy outfit sheets each contain 162 logical cells. They are struct
 | `character/layer-bike.png` | Tank and bike shorts. Needs canonical fit and handling for covered transitions. |
 | `character/layer-thermal.png` | Thermal base set. Needs canonical fit and handling for covered transitions. |
 | `character/layer-cotton.png` | Cotton base set. Needs canonical fit and handling for covered transitions. |
-| `character/gym-gba.png` | Approved 84-cell illustrated source and cleaned runtime fallback. The runtime derivation repairs its walking and jogging poses. Curls, squats, stationary cycling and lateral raises await final exercise artwork approval. Cycling, triceps and wardrobe cells are absent. |
-| `character/gym-runtime.png` | Derived 84-cell development atlas. The same four illustrated exercises await art acceptance. Jogging awaits acceptance for automatic use. Cycling and triceps still require complete illustrated exports. |
+| `character/gym-gba.png` | Approved 84-cell illustrated source. Preserves the source idle, speech, movement and illustrated exercise poses. |
+| `character/gym-runtime.png` | Derived 84-cell atlas with repaired walks and jogging. The earlier illustrated exercise cells serve as fallbacks. |
+| `character/gym-exercises.png` | Separate 48-cell review atlas for overhead triceps, curls, raises, squats, and both cycling clips. |
 | `character/bathroom.png` | Active privacy scene background. The canonical scene requires reviewed room, actor and effects layers with the existing opaque privacy gate. |
 | `mia-portrait.png.b64` | Retired four-mouth crop from the earlier trainer display. Current speech art needs complete full-body native detail clips. |
 | `mia-walk.png.b64` | Retired 96 × 192 walking sheet still read by the app icon builder. The desktop character uses the illustrated and legacy outfit sheets listed above. |
