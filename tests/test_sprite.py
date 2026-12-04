@@ -16,6 +16,27 @@ from mia_character import (APPROVED_EXERCISES, GBA_REGISTERED_ASSET, GBA_REGISTE
 
 
 class SpriteTests(unittest.TestCase):
+    def test_walk_source_never_falls_back_to_unreviewed_walk_cells(self):
+        from mia_sprite import CharacterArt
+        from mia_character import GBA_REGISTERED_INDEX
+        art = CharacterArt.__new__(CharacterArt)
+        art.gba_available = True
+        art.gba_runtime_available = True
+        art.exercise_data = None
+        art.review_exercises = False
+        for clip in DIRECTIONS:
+            for index in range(12):
+                self.assertEqual(art.source_for_frame("gym", clip, index),
+                                 ("gym-gba", GBA_REGISTERED_INDEX[clip, index]))
+            for index in (-1, 12, 99):
+                self.assertEqual(art.source_for_frame("gym", clip, index),
+                                 ("gym-gba", GBA_REGISTERED_INDEX["idle", 0]))
+        art.gba_runtime_available = False
+        for clip in DIRECTIONS:
+            for index in range(12):
+                self.assertEqual(art.source_for_frame("gym", clip, index),
+                                 ("gym-gba", GBA_INDEX["idle", 0]))
+
     def test_registered_walks_wrap_and_alternate_after_interruption(self):
         for clip in DIRECTIONS:
             cycle = WalkCycle(lambda _: clip, registered=True)
