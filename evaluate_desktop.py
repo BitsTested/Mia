@@ -390,9 +390,39 @@ def main():
             assert app.entry.get()=="hello h"
             keyboard.navigate("backspace")
             assert app.entry.get()=="hello "
+            # Clipboard from another application: exact command is inserted,
+            # not executed. Cursor bumpers edit text, not highlighted keys.
+            app.entry.delete(0,"end")
+            root.clipboard_clear()
+            root.clipboard_append("/location Test City, Test Region")
+            keyboard.toggle_clipboard()
+            assert "Clipboard: /location Test City" in keyboard.clipboard_preview.cget("text")
+            keyboard.paste()
+            assert app.entry.get()=="/location Test City, Test Region"
+            assert not app.worker.jobs.qsize()
+            cursor=app.entry.index("insert")
+            selected=keyboard.selection
+            keyboard.navigate("cursor_left")
+            assert app.entry.index("insert")==cursor-1
+            keyboard.navigate("cursor_right")
+            assert app.entry.index("insert")==cursor
+            assert keyboard.selection==selected
+            keyboard.select_all()
+            assert keyboard.copy()
+            keyboard.cut()
+            assert app.entry.get()==""
+            keyboard.paste()
+            assert app.entry.get()=="/location Test City, Test Region"
+            app.entry.delete(0,"end")
+            for char in "hel":
+                keyboard.put(char)
+            assert "hello" in keyboard.options
+            keyboard.choose_word(keyboard.options.index("hello"))
+            assert app.entry.get()=="hello "
             app.entry.delete(0,"end")
             app.entry.insert(0,"Hola")
             app.keyboard.hide()
+            assert app.keyboard.clipboard_timer is None
             assert app.keyboard.controller_timer is None
             assert not app.keyboard_visible
             assert app.portrait.divisor==original_scale
@@ -547,7 +577,41 @@ def main():
             app.submit("choose_voice","Dora",False)
             wait(root,lambda:not app.busy)
             assert app.selected_voice=="Dora"
-            app.submit("create_profile","Test family member")
+            # Exercise the actual new-profile dialog using its own keyboard,
+            # rather than bypassing the interface with a worker submission.
+            old_mode=app.keyboard_mode.get()
+            app.keyboard_mode.set("Always pop up")
+            dialog_checks=[]
+            def fill_profile():
+                try:
+                    dialog=root.nametowidget("profile_name_dialog")
+                    def widgets(parent):
+                        for child in parent.winfo_children():
+                            yield child
+                            yield from widgets(child)
+                    overlay=next((w for w in dialog.winfo_children()
+                                  if isinstance(w,tk.Toplevel)),None)
+                    if overlay is None:
+                        root.after(40,fill_profile)
+                        return
+                    keys={w.cget("text"):w for w in widgets(overlay)
+                          if w.winfo_class()=="TButton"}
+                    assert "Confirm" in keys and "Paste" in keys
+                    root.clipboard_clear()
+                    root.clipboard_append("Test family member")
+                    keys["Paste"].invoke()
+                    keys["Confirm"].invoke()
+                    dialog_checks.append(True)
+                except Exception as exc:
+                    dialog_checks.append(exc)
+                    try:
+                        root.nametowidget("profile_name_dialog").event_generate("<Escape>")
+                    except tk.TclError:
+                        pass
+            root.after(100,fill_profile)
+            app.add_profile()
+            assert dialog_checks==[True],dialog_checks
+            app.keyboard_mode.set(old_mode)
             wait(root,lambda:not app.busy and app.active_name=="Test family member")
             wait(root,lambda:app.home.winfo_viewable() and not app.chat.winfo_viewable())
             assert not app.spoken.get()
