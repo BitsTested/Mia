@@ -1,8 +1,8 @@
 # Project MIA — Metacognitive Intelligent Architecture
 
-[0.8.0 development release notes and Ally acceptance](docs/release-notes-0.8.0-dev.md) · [Memory architecture and migration](docs/memory-architecture.md)
+[0.8.0 development history and Ally acceptance](docs/release-notes-0.8.0-dev.md) · [Memory architecture and migration](docs/memory-architecture.md)
 
-**v0.5 — Stage 2: Functional Awareness**
+**v0.8.0**
 
 MIA is an experimental persistent digital companion. The project director defines the vision and tests on physical devices; ChatGPT and Codex develop, document and verify changes. Mind first, body later. Functional self-modeling does not establish subjective consciousness.
 
@@ -286,7 +286,7 @@ Operator feedback (2026-12-02): the existing feminine Windows synthesized voice 
 
 ### Sprite MIA v1 — lightweight embodiment
 
-The desktop has a small overworld sprite and a larger head-to-feet character alongside the chat. Both use the same local outfit and animation state. During a response cycle the sprite selects one walk direction, jog, squat, stationary cycle, bicycle ride, curl, overhead triceps extension, or lateral raise. It holds that choice until processing ends and may select it again on the next response. The full-body avatar uses Windows speech visemes or the local Dora/Claude waveform during playback, including Replay. The Speaking voice menu can audition a fixed English or Spanish phrase without generating a new chat reply.
+The desktop has a small overworld sprite and a larger head-to-feet character alongside the chat. Both use the same local outfit and animation state. During a response, the sprite holds its selected walking animation until processing ends. After selecting a profile, open **☰ → Preview gym animations** to see the illustrated jog, squat, stationary cycle, bicycle ride, curl, overhead triceps extension, and lateral raise. The full-body avatar uses Windows speech visemes or the local Dora or Claude waveform during playback, including Replay. The **Speaking voice** menu can audition a fixed English or Spanish phrase without generating a new chat reply.
 
 
 ### Full-body speech animation
@@ -300,7 +300,7 @@ MIA Desktop checks once at startup for the latest published, non-draft, non-prer
 
 The updater pins the release commit and checks the downloaded files against its Git tree, then backs up private SQLite data and replaces changed source files. Open **Restore previous version** from the desktop menu to apply the last source rollback and reopen MIA. Models and private data remain in their existing local folders.
 
-0.8.0-dev is a hardware candidate. A signed Windows installer and independent publisher verification remain future work.
+Use the published GitHub release to get the versioned source archive with your existing Python and local models. [Project MIA releases](https://github.com/BitsTested/Mia/releases)
 
 
 ### MIA voice identity — Dora (primary), Claude (backup)
