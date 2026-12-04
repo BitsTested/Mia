@@ -172,34 +172,47 @@ def summarize_segments(segments, info):
     return Transcript(" ".join(chunks).strip(), info.language,
                       float(info.language_probability), tuple(uncertain[:20]))
 
-def recording_tone():
-    """Short offline cue on the default Windows audio output; visual cue remains."""
-    if sys.platform != "win32":
-        return False
+def recording_cue_wave(*, ending=False):
+    """Generate a high start tone or a short descending confirmation boop."""
+    import math
+    import struct
+    import wave
+    from io import BytesIO
+
+    rate = 16000
+    frames = round(rate * (0.12 if ending else 0.14))
+    pcm = bytearray()
+    for index in range(frames):
+        time = index / rate
+        if ending:
+            # Phase of a linear sweep from 510 to 320 Hz.
+            cycles = 510*time - 95*time*time/(frames/rate)
+            level = 4900 * (1 - index/frames)
+        else:
+            cycles, level = 880*time, 5500
+        envelope = min(1, index/120, (frames-index-1)/120)
+        pcm.extend(struct.pack("<h", int(level * envelope * math.sin(2*math.pi*cycles))))
+    output = BytesIO()
+    with wave.open(output,"wb") as wav:
+        wav.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+        wav.writeframes(pcm)
+    return output.getvalue()
+
+
+def recording_tone(*, ending=False):
     try:
-        import winsound
-        import math
-        import struct
-        import wave
-        from io import BytesIO
-        rate=16000
-        pcm=bytearray()
-        for i in range(int(rate*0.14)):
-            envelope=min(1,i/120,(int(rate*0.14)-i)/120)
-            pcm.extend(struct.pack("<h",int(5500*envelope*math.sin(2*math.pi*880*i/rate))))
-        output=BytesIO()
-        with wave.open(output,"wb") as file:
-            file.setnchannels(1)
-            file.setsampwidth(2)
-            file.setframerate(rate)
-            file.writeframes(pcm)
-        winsound.PlaySound(output.getvalue(),winsound.SND_MEMORY|winsound.SND_NODEFAULT)
-        return True
-    except (OSError,RuntimeError,ImportError):
+        from mia_neural_voice import play_audio
+        return play_audio(recording_cue_wave(ending=ending))
+    except (OSError, RuntimeError, ImportError):
         return False
 
-def capture_input(stream, rate, seconds, report, stop=None, cue=recording_tone):
-    """The stream is opened but not started; cue is outside the captured audio."""
+
+def recording_done_tone():
+    return recording_tone(ending=True)
+
+
+def capture_input(stream, rate, seconds, report, stop=None, cue=recording_tone, done_cue=recording_done_tone):
+    """Play start and Done cues outside live capture."""
     chunks=[]
     captured=0
     last_remaining=None
@@ -209,6 +222,8 @@ def capture_input(stream, rate, seconds, report, stop=None, cue=recording_tone):
             return chunks
         report("Get ready — recording starts after the tone.")
         cue()
+        if stop is not None and stop.is_set():
+            return chunks
         stream.start()
         started=True
         # Read 200 ms at a time, so Done responds promptly without cutting
@@ -234,6 +249,8 @@ def capture_input(stream, rate, seconds, report, stop=None, cue=recording_tone):
                 stream.stop()
         finally:
             stream.close()
+    if stop is not None and stop.is_set():
+        done_cue()
     report("Recording complete.")
     return chunks
 

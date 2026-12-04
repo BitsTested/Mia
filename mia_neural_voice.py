@@ -7,6 +7,7 @@ import json
 from array import array
 from math import sqrt
 import os
+import re
 from pathlib import Path
 from time import perf_counter
 import subprocess
@@ -26,7 +27,11 @@ VOICES=("Dora","Claude","Windows")
 CLAUDE_ENGLISH_PREVIEW = "claude-english-preview"
 CLAUDE_ENGLISH_PREVIEW_TEXT = "Good morning. How are you feeling today? I'm ready whenever you are."
 CLAUDE_PREVIEW_PHONES = str.maketrans({"ɹ":"ɾ", "ɚ":"eɾ", "ɝ":"eɾ", "θ":"t", "ð":"d", "ɛ":"e", "v":"β"})
-DORA_REGIONAL_ENGLISH_PHONES = str.maketrans({"ɹ":"ɾ", "ɚ":"eɾ", "ɝ":"eɾ", "θ":"t", "ð":"d"})
+DORA_REGIONAL_ENGLISH_PHONES = str.maketrans({
+    "ɹ":"ɾ", "ɚ":"eɾ", "ɝ":"eɾ", "θ":"t", "ð":"d", "æ":"a", "ʌ":"ɐ",
+})
+CLAUDE_REGIONAL_ENGLISH_PHONES = str.maketrans({"ɚ":"eɾ", "ɝ":"eɾ", "θ":"t", "ð":"d", "v":"β"})
+DORA_REGIONAL_SPEED = {"en":1.03, "es":1.04, "mixed":1.03}
 REGIONAL_MIXED_PHRASES = (("es", "Epa,"), ("en", "I'm ready."), ("es", "Vamos a empezar."))
 REGIONAL_MIXED_TEXT = " ".join(text for _, text in REGIONAL_MIXED_PHRASES)
 # Keep primary stress and the English R in the fixed short switch, where the
@@ -156,15 +161,31 @@ def ready(voice):
     return (voice in ASSETS and env_python().is_file() and (BASE/(voice+".ready")).is_file()
             and all(asset_matches(BASE/name, name) for name,_ in ASSETS[voice]))
 
-def claude_preview_phonemes(engine, text):
+def regional_english_phones(phones, voice):
+    # eSpeak sometimes emits a stressed central vowel without the R in
+    # words such as "work". Keep the rhotic target for both trial voices.
+    phones = phones.replace("ɜːɹ", "eɾ").replace("ɜː", "eɾ")
+    if voice == "Dora":
+        return phones.translate(DORA_REGIONAL_ENGLISH_PHONES)
+    # Preserve Claude's English onset (such as "ready"). The Spanish model
+    # is more intelligible with this onset than with an across-the-board tap.
+    phones = re.sub(r"(?<=\S)ɹ", "ɾ", phones)
+    return phones.translate(CLAUDE_REGIONAL_ENGLISH_PHONES)
+
+
+def claude_preview_phonemes(engine, text, *, regional=False):
     original = engine.config.espeak_voice
     try:
         engine.config.espeak_voice = "en-us"
-        groups = ["".join(group).translate(CLAUDE_PREVIEW_PHONES) for group in engine.phonemize(text) if group]
+        groups = ["".join(group) for group in engine.phonemize(text) if group]
     finally:
         engine.config.espeak_voice = original
+    if regional:
+        groups = [regional_english_phones(group,"Claude") for group in groups]
+    else:
+        groups = [group.translate(CLAUDE_PREVIEW_PHONES) for group in groups]
     if not groups or any(phone not in engine.config.phoneme_id_map for group in groups for phone in group):
-        raise ValueError("Unsupported phonemes in Claude English preview.")
+        raise ValueError("Unsupported phonemes in Claude English synthesis.")
     return groups
 
 def write_claude_english_preview(engine, text, out):
@@ -172,14 +193,19 @@ def write_claude_english_preview(engine, text, out):
         raise ValueError("Claude English preview requires the prepared Mexican Spanish voice.")
     write_claude_wave(engine, claude_preview_phonemes(engine, text), out, accented_english=True)
 
-def write_claude_wave(engine, groups, out, *, accented_english):
+def write_claude_wave(engine, groups, out, *, accented_english, regional=False):
     import numpy as np
     from piper import SynthesisConfig
 
     rate = engine.config.sample_rate
     settings = (SynthesisConfig(length_scale=1.08, noise_scale=0.10, noise_w_scale=0.10) if accented_english else
                 SynthesisConfig(length_scale=1.0, noise_scale=0.28, noise_w_scale=0.34))
-    silence = np.zeros(round(rate * 0.16), dtype=np.float32)
+    if regional:
+        settings = (SynthesisConfig(length_scale=1.05, noise_scale=0.035, noise_w_scale=0.06)
+                    if accented_english else
+                    SynthesisConfig(length_scale=1.02, noise_scale=0.23, noise_w_scale=0.29))
+    pause = 0.14 if regional else 0.16
+    silence = np.zeros(round(rate * pause), dtype=np.float32)
     parts = []
     for group in groups:
         if any(phone not in engine.config.phoneme_id_map for phone in group):
@@ -212,11 +238,11 @@ def regional_phonemes(engine, voice, text, language):
     for locale, phrase in phrases:
         if voice == "Dora":
             phones = engine.tokenizer.phonemize(phrase, lang="es-419" if locale == "es" else "en-us")
-            groups.append(phones.translate(DORA_REGIONAL_ENGLISH_PHONES) if locale == "en" else phones)
+            groups.append(regional_english_phones(phones,"Dora") if locale == "en" else phones)
         elif locale == "en" and language == "mixed":
             groups.append(CLAUDE_MIXED_ENGLISH_IPA)
         elif locale == "en":
-            groups.extend(claude_preview_phonemes(engine, phrase))
+            groups.extend(claude_preview_phonemes(engine, phrase, regional=True))
         else:
             groups.extend("".join(group) for group in engine.phonemize(phrase) if group)
     if not groups or not any(group.strip() for group in groups):
@@ -237,7 +263,7 @@ def synthesize(text,voice,language,engines=None,*,preview=None,regional=False):
         engine=engines[voice]
         if regional:
             phones = " ".join(regional_phonemes(engine, voice, text, language))
-            samples,rate=engine.create(phones,voice="ef_dora",speed=1.0,is_phonemes=True)
+            samples,rate=engine.create(phones,voice="ef_dora",speed=DORA_REGIONAL_SPEED[language],is_phonemes=True)
         else:
             samples,rate=engine.create(text,voice="ef_dora",speed=1.0,lang="es" if language=="es" else "en-us")
         samples=np.asarray(samples)
@@ -257,7 +283,7 @@ def synthesize(text,voice,language,engines=None,*,preview=None,regional=False):
                 write_claude_english_preview(engine, text, out)
             elif regional:
                 groups = regional_phonemes(engine, voice, text, language)
-                write_claude_wave(engine, groups, out, accented_english=language!="es")
+                write_claude_wave(engine, groups, out, accented_english=language!="es", regional=True)
             else:
                 engine.synthesize_wav(text,out)
     else:

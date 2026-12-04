@@ -1,7 +1,9 @@
+import io
 import threading
+import wave
 import unittest
 from unittest.mock import patch
-from mia_voice import capture_input, recording_tone
+from mia_voice import capture_input, recording_cue_wave, recording_tone
 
 class Stream:
     def __init__(self,events,stop=None,overflow=False):
@@ -31,9 +33,10 @@ class RecordingTests(unittest.TestCase):
     def test_done_stops_without_waiting_for_maximum(self):
         events=[]
         stop=threading.Event()
-        chunks=capture_input(Stream(events,stop),10,20,events.append,stop,cue=lambda:None)
+        chunks=capture_input(Stream(events,stop),10,20,events.append,stop,cue=lambda:None,
+                             done_cue=lambda:events.append("boop"))
         self.assertEqual(sum(map(len,chunks)),6)
-        self.assertEqual(events[-3:],["stop","close","Recording complete."])
+        self.assertEqual(events[-4:],["stop","close","boop","Recording complete."])
     def test_overflow_closes_stream(self):
         events=[]
         with self.assertRaises(ValueError):
@@ -45,3 +48,12 @@ class RecordingTests(unittest.TestCase):
         stop.set()
         self.assertEqual(capture_input(Stream(events),10,20,events.append,stop,cue=lambda:events.append("tone")),[])
         self.assertEqual(events,["close"])
+
+    def test_sign_off_is_a_distinct_short_waveform(self):
+        with wave.open(io.BytesIO(recording_cue_wave()),"rb") as start, \
+                wave.open(io.BytesIO(recording_cue_wave(ending=True)),"rb") as end:
+            self.assertEqual(start.getframerate(),end.getframerate())
+            self.assertLess(end.getnframes(),start.getnframes())
+            self.assertNotEqual(start.readframes(500),end.readframes(500))
+        with patch("mia_neural_voice.play_audio", side_effect=OSError):
+            self.assertFalse(recording_tone(ending=True))

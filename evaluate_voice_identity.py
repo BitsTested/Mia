@@ -38,6 +38,7 @@ AUDITIONS = (
     Audition("spanish-explanation", "es", (("es", "Bueno, vamos a resolver eso. Gracias. Si te duele la cabeza, empieza por descansar y tomar agua."),)),
     Audition("english-conversation", "en", (("en", "Good morning. How are you feeling today? I'm ready whenever you are."),)),
     Audition("english-explanation", "en", (("en", "Let's figure this out together. Take a breath. We can work through the next step at your pace."),)),
+    Audition("english-safety-instructions", "en", (("en", "Do not send 14 messages to Gabriela before Friday. We can work through the next step together."),)),
     Audition("spanglish-fitness", "es", voice.REGIONAL_MIXED_PHRASES),
 )
 CONFIGS = ("dora-original", "claude-original", "dora-regional-preview", "claude-phoneme-preview",
@@ -48,8 +49,8 @@ CONFIG_DETAILS = {
     "dora-regional-preview": "Kokoro ef_dora. eSpeak es-419 for Spanish segments and en-us for English segments. Speed 1.0.",
     "claude-phoneme-preview": "Piper Mexican Spanish speaker. eSpeak es-419 and en-us by annotated segment. "
                              "Length scale 1.08. Direct nonempty phoneme groups with 180 ms pauses and 5 ms fades.",
-    "dora-regional-trial": "Production trial using Dora's original ef_dora vector, es-419 and light English phoneme projection.",
-    "claude-regional-trial": "Production trial using Claude throughout, with projected English phonemes and reduced Piper noise.",
+    "dora-regional-trial": "Production trial using Dora Kokoro vector, Latin American Spanish, distinct US-English phoneme projection and slightly brisker cadence.",
+    "claude-regional-trial": "Production trial using Claude throughout, with preserved English onsets, Spanish-influenced rhotics and a low-noise sentence render.",
 }
 
 

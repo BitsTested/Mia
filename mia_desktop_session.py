@@ -129,14 +129,21 @@ class DesktopSession:
             self.mind.db.execute("INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(key,json.dumps(value)))
         self.mind.db.commit()
 
-    def choose_voice(self,voice,install,progress):
+    def choose_voice(self,voice,install,progress,*,regional=None):
         if voice not in VOICES:
             raise ValueError("Unknown speech voice.")
+        if regional is not None and (type(regional) is not bool or voice=="Windows"):
+            raise ValueError("Choose a neural voice for the accent trial.")
         self.voice_renderer.close()
         if voice!="Windows" and install and not ready(voice):
             prepare(voice,progress)
-        self.mind.db.execute("INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",("voice",json.dumps(voice)))
-        self.mind.db.commit()
+        choices={"voice":voice}
+        if regional is not None:
+            choices["regional_voice"]=regional
+        with self.mind.db:
+            self.mind.db.executemany(
+                "INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                ((key,json.dumps(value)) for key,value in choices.items()))
         self.audio_cache.clear()
         return voice
 

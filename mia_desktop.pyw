@@ -288,7 +288,10 @@ class Worker:
                     elif job=="microphones":
                         self.events.put(("devices",session.microphones()))
                     elif job=="choose_voice":
-                        self.events.put(("voice_selected",session.choose_voice(*args,progress)))
+                        voice,install,*mode=args
+                        regional=mode[0] if mode else None
+                        selected=session.choose_voice(voice,install,progress,regional=regional)
+                        self.events.put(("voice_selected",(selected,session.preferences()["regional_voice"])))
                     elif job=="set_regional_voice":
                         self.events.put(("regional_voice",session.set_regional_voice(*args)))
                     elif job=="set_outfit":
@@ -559,11 +562,15 @@ class App:
         ):
             self.voice_previews.add_command(label=label,command=lambda v=voice,lang=language:self.audition(lang,v))
         self.regional_previews=tk.Menu(self.voice_menu,tearoff=False,bg=PANEL,fg=TEXT)
-        self.voice_menu.add_cascade(label="Preview regional pronunciation",menu=self.regional_previews)
+        self.voice_menu.add_cascade(label="Preview Venezuelan accent trials",menu=self.regional_previews)
         for voice in ("Dora","Claude"):
             for language,label in (("en","English"),("es","Español"),("mixed","Spanglish")):
                 self.regional_previews.add_command(label=f"{voice} · {label}",
                     command=lambda v=voice,lang=language:self.audition(lang,v,regional=True))
+        use_accent=tk.Menu(self.voice_menu,tearoff=False,bg=PANEL,fg=TEXT)
+        self.voice_menu.add_cascade(label="Use accent trial in replies",menu=use_accent)
+        for voice in ("Dora","Claude"):
+            use_accent.add_command(label=voice,command=lambda v=voice:self.select_voice(v,regional=True))
         self.regional_voice=tk.BooleanVar(value=False)
         self.regional_voice_enabled=False
         self.voice_menu.add_checkbutton(label="Use regional pronunciation in replies (trial)",
@@ -842,7 +849,7 @@ class App:
             self.status.set("Creating desktop shortcut...")
             self.submit("desktop_shortcut")
 
-    def select_voice(self,voice):
+    def select_voice(self,voice,*,regional=None):
         if self.busy or self.pending or self.closing or not self.profile_selected:
             self.voice_choice.set(self.selected_voice)
             return
@@ -850,7 +857,7 @@ class App:
         if install and not messagebox.askyesno("Prepare "+voice,"Download the optional local neural voice and its dependencies? Internet is needed for setup only. Existing memories and speech recognition are preserved."):
             self.voice_choice.set(self.selected_voice)
             return
-        self.submit("choose_voice",voice,install)
+        self.submit("choose_voice",voice,install,regional)
 
     def toggle_regional_voice(self):
         enabled=self.regional_voice.get()
@@ -1157,15 +1164,28 @@ class App:
                     self.status.set("Project Mia shortcut ready")
                     messagebox.showinfo("Project Mia","Your desktop shortcut is ready. Double-click Project Mia on your Windows desktop.",parent=self.root)
                 elif kind=="voice_selected":
-                    self.selected_voice=value
-                    self.voice_choice.set(value)
+                    voice,regional=value
+                    self.selected_voice=voice
+                    self.voice_choice.set(voice)
+                    self.regional_voice_enabled=regional
+                    self.regional_voice.set(regional)
                     self.set_busy(False)
-                    self.status.set("Speaking voice: "+value)
+                    if regional and voice!="Windows":
+                        self.status.set(voice+" accent trial selected")
+                    elif voice=="Claude":
+                        self.status.set("Claude selected. Standard English uses Dora.")
+                    else:
+                        self.status.set("Speaking voice: "+voice)
                 elif kind=="regional_voice":
                     self.regional_voice_enabled=value
                     self.regional_voice.set(value)
                     self.set_busy(False)
-                    self.status.set("Regional speech trial enabled" if value else "Using installed voice pronunciation")
+                    if value:
+                        self.status.set("Regional speech trial enabled")
+                    elif self.selected_voice=="Claude":
+                        self.status.set("Claude selected. Standard English uses Dora.")
+                    else:
+                        self.status.set("Using installed voice pronunciation")
                 elif kind=="outfit_saved":
                     self.avatar.commit_wardrobe(value)
                     self.set_busy(False)
