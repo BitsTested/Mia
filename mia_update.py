@@ -141,6 +141,7 @@ LEGACY_SOURCE_HASHES = {
     "tests/test_model_benchmark.py": (
         "4c320b3fc9167b6ef01d576e8b23791c6998606c62e5cc09b28654e9228e137c",
         "15fe8f3d3ab98e13e364bd36660b76395bff0f5bf8e36455ff846c0b63899e2f",
+        "6c6655cd476eb69ab1d2dd826e944908040995ec19b65cc1e475f1b4d9c9f436",
     ),
     "tests/test_voice_identity.py": ("795923f7b3c287e6edef251d2e9f6cc9f7f1a26b42d7086228018456011c1555",),
     "tools/install_managed_ollama.py": ("93bba7095d4a99c9bba3fbea83cf431846d2f9cbaa257ce61f8a598cba325e8d",),
