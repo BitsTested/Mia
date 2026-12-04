@@ -9,7 +9,7 @@ import json
 import sys
 from PIL import Image, ImageDraw
 from mia_character import (OUTFITS, FRAMES, GBA_FRAMES, GBA_ASSET, GBA_INDEX,
-    COLUMNS, WIDTH, HEIGHT, sheet_path, automatic_activities)
+    COLUMNS, WIDTH, HEIGHT, sheet_path, automatic_activities, QUARANTINED_ACTIVITIES)
 from mia_atlas_cleanup import clean_atlas
 
 def audit_sheet(name, sheet, frames, directory, upgraded=False):
@@ -32,7 +32,7 @@ def audit_sheet(name, sheet, frames, directory, upgraded=False):
         draw.rectangle((px+2,py+2,px+cell_w-3,py+HEIGHT+4),fill="#30343a")
         board.paste(cell,(px+8,py+4),cell)
         eligible=clip in automatic_activities("gym",True) if upgraded else (
-            name!="gym" and clip in automatic_activities(name,False))
+            clip in automatic_activities(name,False))
         color="#e7cc85" if touches else "#b9c2d2"
         draw.text((px+5,py+HEIGHT+9),f"{n:03d} {clip[:14]}:{index}",fill=color)
         report.append({"frame":n,"clip":clip,"index":index,"bbox":bounds,
@@ -56,7 +56,7 @@ def main():
     report["removed_edge_pixels"]=removed
     report["total_frames"]=sum(map(len,report["sheets"].values()))
     report["edge_contact_count"]=sum(bool(frame["edge_contact"]) for cells in report["sheets"].values() for frame in cells)
-    report["quarantined_automatic_clips"]=["triceps","cycling"]
+    report["quarantined_automatic_clips"]=sorted(QUARANTINED_ACTIVITIES)
     (directory/"report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(f"Animation cell audit: {report['total_frames']} nonempty frames across {len(report['sheets'])} atlases; {report['edge_contact_count']} edge-contact flags (review, not verdict).")
     print("Cleaned edge pixels by frame:",removed)
