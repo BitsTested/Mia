@@ -19,7 +19,7 @@ The three repeat failures were required number-only answers in English and Spani
 
 ## Measured batch and prefix comparison
 
-The live two-CPU-quota Linux proxy used the same Qwen digest at 8,192 context, Ollama 0.12.11, two threads, CPU-only, FP16 KV and Flash Attention disabled. Each batch setting ran three alternating trials. All 18 exact-output and bilingual probes passed. The engine reported 4.58 GB total resident model allocation and zero GPU allocation. Median and range are in seconds. These times cannot be combined with the four-CPU Actions results above. [Raw local JSONL](benchmark-evidence/gpu-0.8.2-cpu-batch.jsonl)
+The live two-CPU-quota Linux proxy used the same Qwen digest at 8,192 context, Ollama 0.12.11, two threads, CPU-only, FP16 KV and Flash Attention disabled. Each batch setting ran three alternating trials. All 18 exact-output and bilingual probes passed. The engine reported 4.58 GB total resident model allocation and zero GPU allocation. Median and range are in seconds. Local software tests overlapped parts of the run. The ranges describe this shared CPU proxy and cannot be combined with the four-CPU Actions results above. [Raw local JSONL](benchmark-evidence/gpu-0.8.2-cpu-batch.jsonl)
 
 | Workload | Batch 512 median (range) | Batch 256 median (range) |
 | --- | ---: | ---: |
@@ -30,12 +30,35 @@ The live two-CPU-quota Linux proxy used the same Qwen digest at 8,192 context, O
 
 Identical cached prompts dropped median prompt evaluation from 99.624 s to 0.337 s for batch 512 and from 97.562 s to 0.228 s for batch 256. Ordinary changed requests could not reuse that entire prompt. The CPU trial ranges overlap and the settings trade places across cases. These results leave the current batch default in place and point to cold prompt processing and time to first meaningful token as the remaining bottlenecks.
 
+A live fallback smoke test requested Vulkan on the CPU proxy. Ollama ran all three probes successfully with zero GPU bytes and zero offloaded layers. MIA recorded the CPU fallback and the benchmark rejected the Vulkan configuration. The cold trial took 229.150 s. The monitor recorded CPU-only inference across all three answers. In a separate 4,096-context CPU preload smoke test, the model moved from unloaded to resident in 9.271 s without generating an answer. Neither measurement estimates a Radeon speedup. [Fallback JSONL](benchmark-evidence/gpu-0.8.2-cpu-vulkan-fallback.jsonl) · [Preload timing](benchmark-evidence/gpu-0.8.2-cpu-preload.json)
+
+## Reconciled four-core proxy rerun
+
+This run used the legacy layout for baseline comparison, explicit CPU-only allocation, streamed timing and the stricter graders. Timing includes service and host variation. All four configurations failed the quality gate, including the lean case with a warm median below 20 seconds. [Actual Qwen rerun](https://github.com/BitsTested/Mia/actions/runs/47437172477)
+
+| Prompt and context | First completion | Subsequent median | Subsequent median HTTP first text | Pass / fail / review |
+| --- | ---: | ---: | ---: | ---: |
+| Full, 8,192 | 120.247 s | 48.061 s | 44.139 s | 5 / 5 / 3 |
+| Compact, 8,192 | 83.888 s | 45.396 s | 38.188 s | 4 / 6 / 3 |
+| Compact, 4,096 | 92.368 s | 48.729 s | 41.853 s | 4 / 6 / 3 |
+| Lean, 8,192 | 33.056 s | 17.151 s | 14.945 s | 6 / 4 / 3 |
+
+The lean failures were both number-only answers, the exact session acknowledgement and Venezuelan Spanish phrasing. The compact failures also included the code-only recall response and the strict prohibition translation. Do not select a profile from latency alone when the output contract fails.
+
+## Development QA
+
+The testable download is pinned to `d913b8e2e56a4cfde119c0f5dc83318718ce878b`. Its public ZIP matched GitHub's Git tree and file modes. The original 0.7.2 application migrated to this exact source using its unmodified updater and reopened both synthetic profile databases. Rollback restored 0.7.2 while preserving the profile databases, language and voice settings, and markers in the Ollama, recognition and synthesis caches. Stable-channel discovery and install were tested with a simulated publication. [Pinned development ZIP](https://github.com/BitsTested/Mia/archive/d913b8e2e56a4cfde119c0f5dc83318718ce878b.zip)
+
+- Local regression passed 276 Python tests with the Windows-only process-tree test skipped on Linux. Browser cognition passed 11 checks and the deterministic assessment passed 33 cases. Native Linux smoke verified progressive reply display, keyboard, approved animations, updates and rollback. The desktop worker test used synthetic stream and audio events to verify early speech ordering and preservation of the written reply after Stop.
+- The first implementation commit passed hosted Windows and Linux desktop, both OS proxies, memory stress, Windows Ollama import and real neural voice synthesis. The exact download passed hosted Windows and Linux desktop and both OS proxy jobs, including the Windows process-tree regression. Physical speech onset, thermal behavior and GPU acceleration remain acceptance items. [Implementation desktop](https://github.com/BitsTested/Mia/actions/runs/47437172438) · [Managed runtime](https://github.com/BitsTested/Mia/actions/runs/47437172466) · [Neural synthesis](https://github.com/BitsTested/Mia/actions/runs/47437172449) · [Pinned desktop](https://github.com/BitsTested/Mia/actions/runs/47438285518) · [Pinned handheld](https://github.com/BitsTested/Mia/actions/runs/47438285505)
+- Live Whisper failed the mandatory short and noisy Spanish cases. It also missed the exploratory code-switching cases. The live recognition workflow already failed on both parent branches. Live Qwen recall scored 15/16 with the compact prompt and 10/16 with the lean prompt. The compact case missed an exact session acknowledgement. The lean case also missed bilingual recall, corrected memory and Spanish origin questions. Strict live Qwen quality remains a release gate. [Recognition](https://github.com/BitsTested/Mia/actions/runs/47437172904) · [Live language](https://github.com/BitsTested/Mia/actions/runs/47437172637) · [Live recall](https://github.com/BitsTested/Mia/actions/runs/47437172587)
+
 ## Runtime evidence and control
 
 - **GPU and RAM diagnostics** in the **Inference performance** menu reads Ollama's model allocation separately from its runner backend. A backend claim requires a recognized loaded-runner GPU weight placement, matching backend discovery and positive resident GPU allocation. A Vulkan request with a CPU-resident model is flagged as a CPU fallback. With an external engine, backend identification remains unknown unless the model is observed to be CPU-only.
 - The diagnostic collector retains only recognized events, numeric fields and fixed labels in RAM. The collector discards raw engine text, which can contain filesystem paths and environment variables. Engine-reported allocation cannot substitute for a utilization trace. The benchmark reports device-wide AMD Linux GPU busy, temperature and power sensors where the kernel exposes them. On Windows use the Task Manager GPU engine graph, or the handheld's existing OS telemetry, alongside the JSONL report. Unsupported sensor values are absent.
 - **Request Vulkan** and **Disable Vulkan** restart only MIA's existing child. If startup fails, MIA tries its prior launch configuration. If an inference has already started, MIA does not resend it. Use **Recover with CPU only** to set the next request to CPU and disable Vulkan for a MIA-owned child. An external Ollama remains under its existing manager.
-- Runner-selected Flash Attention or KV options remain distinct from verified effective settings. A recognized context log can supply effective values. Accepted runner options alone leave effective values unknown. A benchmark with an unknown required feature does not pass its automatic check.
+- Runner-selected Flash Attention or KV options remain distinct from verified effective settings. A recognized context log can supply effective values. Accepted runner options alone leave effective values unknown. A benchmark with an unknown required attention or cache feature does not pass its automatic check. Compare each explicit layer request to its reported offloaded count before treating the setting as achieved.
 - The experimental progressive text control updates one chat message. The optional early neural speech control plays at most one sentence group during inference, then sends the final remainder through the same configured neural voice. It preserves full written answers, interruption and visemes. A missing neural voice before playback can use the normal fallback for the full reply. An uncertain or interrupted playback cannot trigger a replay of that prefix. Windows fallback behavior and ordinary whole-reply speech retain their existing path.
 - Opt-in launch settings are available under `MIA_PERFORMANCE=1`: `MIA_NUM_BATCH`, `MIA_KEEP_ALIVE` (1m, 5m, 20m or 30m), `MIA_STREAM_TEXT`, `MIA_STREAM_SPEECH` and `MIA_PRELOAD`. Preload is asynchronous, uses the same runner settings, runs once for a recognized MIA-owned service and requires at least 6 GiB of reported available RAM. It serializes neural I/O while deterministic turns remain available. Settings are enabled individually.
 - The ordinary prompt prefix stays ahead of volatile conversation and memory evidence. The identical-prompt probe demonstrates runner reuse under a controlled cache hit. It does not predict the latency of a different prompt. There is no client-side answer reuse.
@@ -49,6 +72,12 @@ Run the one-trial smoke check first, then the controlled matrix from the source 
 ```powershell
 .\tools\benchmark_ally.ps1 -Suite offload -Configuration cpu,vulkan-auto -Trials 1 -Power '15W handheld'
 .\tools\benchmark_ally.ps1 -Suite offload -Trials 3 -Power '15W handheld'
+```
+
+If your PowerShell policy blocks downloaded scripts, run the same smoke check directly without changing the policy.
+
+```powershell
+py -3.12 .\evaluate_gpu.py --target ally-z2a --suite offload --config cpu --config vulkan-auto --trials 1 --power '15W handheld' --output ally-smoke-15w.jsonl
 ```
 
 The matrix covers CPU-only, automatic GPU, 8, 16, 24 and the detected model ceiling. It launches a private Ollama on a fresh loopback port per configuration and trial, reuses the existing model cache with pruning disabled and shuts down only its own engine process tree. The Windows benchmark uses a Job Object to prevent orphaned runners. JSONL is appended after each turn, including errors. Exit status 1 means at least one configuration failed a quality or backend check. Status 2 means the benchmark could not start. A cold trial means a fresh engine and unloaded runner. Windows file caching is left intact. Alternate trial order reduces drift. The repeated code and the changed bilingual prompt are different workloads and should be compared by case.

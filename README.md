@@ -2,7 +2,7 @@
 
 [0.8.2-dev spritework and previews](docs/spritework-0.8.2-dev.md) · [0.8.0 development release notes and Ally acceptance](docs/release-notes-0.8.0-dev.md) · [Memory architecture and migration](docs/memory-architecture.md)
 
-**v0.5 — Stage 2: Functional Awareness**
+**0.8.2-dev — local development preview**
 
 MIA is an experimental persistent digital companion. The project director defines the vision and tests on physical devices; ChatGPT and Codex develop, document and verify changes. Mind first, body later. Functional self-modeling does not establish subjective consciousness.
 
@@ -13,8 +13,8 @@ A native Tkinter desktop conversation window is now available in `mia_desktop.py
 - Type a message and tap Send, or tap Speak to record one eight-second turn. Review/edit the transcription and send or discard it. The microphone never records automatically.
 - The window displays preparation, listening, transcription, thinking and speaking status. Model and database work runs on a single worker thread; the GUI remains responsive. New messages are disabled while a turn runs. Closing waits for current work to finish.
 - Select auto, English or Spanish recognition, enable spoken replies, and select a microphone. The selected device index and name, language and spoken reply preference persist in SQLite. Reselect the device if Windows changes its enumeration.
-- Memory and New chat buttons access the existing runtime. Chat history is displayed in RAM; explicit memories and settings persist. Replies are displayed when complete, not streamed.
-- Ollama must be running with the configured model installed. No automatic downloads or setup run at desktop launch.
+- Memory and New chat buttons access the existing runtime. Chat history is displayed in RAM; explicit memories and settings persist. Replies display when complete by default. The Inference performance menu offers experimental progressive text and early neural speech.
+- The desktop checks the installed Ollama model and can start an available local engine. The recovery and offline ZIP import controls are available in the menu.
 
 After the new updater and desktop files are installed, run `py -3.12 mia_maintenance.py shortcuts` once. The new **MIA Desktop** shortcut targets pythonw.exe in the installed voice environment when available, and opens the graphical window directly rather than CMD. **Update MIA** remains a separate maintenance shortcut. The existing shortcut files are never overwritten. The desktop app and shortcut require Windows physical-device validation; the original working CLI is retained. Keep the known-good installation until the updated source is tested.
 

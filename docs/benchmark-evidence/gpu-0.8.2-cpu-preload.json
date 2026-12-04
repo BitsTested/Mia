@@ -1,0 +1,63 @@
+{
+  "probe": "empty local preload",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "wall_seconds": 9.271,
+  "load_duration": null,
+  "answer_calls": 0,
+  "before": {
+    "ollama_version": "0.12.11",
+    "allocation": {
+      "placement": "not_loaded"
+    },
+    "available_ram_bytes": 9727856640,
+    "os_visible_ram_bytes": 10452434944,
+    "external_power": null,
+    "logical_cpus": 3,
+    "backend": "unknown",
+    "backend_evidence": null,
+    "requested_vulkan": null,
+    "cpu_fallback_observed": false,
+    "discovered_backends": [
+      "cpu"
+    ],
+    "radeon_vulkan_discovered": false,
+    "engine_warnings": [],
+    "flash_attention": null,
+    "kv_cache_type": null,
+    "gpu_utilization_percent": null
+  },
+  "after": {
+    "ollama_version": "0.12.11",
+    "allocation": {
+      "placement": "cpu",
+      "model_bytes": 3710067712,
+      "gpu_bytes": 0,
+      "cpu_bytes": 3710067712,
+      "gpu_memory_percent": 0.0,
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "context_length": 4096
+    },
+    "available_ram_bytes": 6252613632,
+    "os_visible_ram_bytes": 10452434944,
+    "external_power": null,
+    "logical_cpus": 3,
+    "backend": "cpu",
+    "backend_evidence": "resident model reports zero GPU bytes",
+    "requested_vulkan": null,
+    "cpu_fallback_observed": false,
+    "discovered_backends": [
+      "cpu"
+    ],
+    "radeon_vulkan_discovered": false,
+    "engine_warnings": [],
+    "flash_attention": null,
+    "kv_cache_type": null,
+    "gpu_utilization_percent": null,
+    "runner_flash_attention": false,
+    "runner_batch": 512,
+    "runner_threads": 2,
+    "offloaded_layers": 0,
+    "total_layers": 37
+  }
+}
