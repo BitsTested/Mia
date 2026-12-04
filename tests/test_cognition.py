@@ -227,6 +227,27 @@ class CognitionTests(unittest.TestCase):
         self.mind.respond("Do not long-term memorize this: private example.")
         self.assertEqual(self.mind.state()["memory_count"],5)
 
+    def test_memory_intent_variants_and_near_match_require_clear_content(self):
+        for request, fact in (
+            ("Could you store this information in persistent memory?", "My office is upstairs."),
+            ("MIA, pon eso en tu memoria permanente", "Mi proyecto se llama Río."),
+            ("Save this en tu memoria a largo plazo", "Mi taller está cerrado."),
+        ):
+            self.mind.respond("/newchat")
+            self.mind.respond(request)
+            reply=self.mind.respond(fact)
+            self.assertTrue("Saved" in reply or "Guardado" in reply,reply)
+        self.mind.respond("/newchat")
+        self.assertIn("Did you mean", self.mind.respond("Can you memmorize this?"))
+        self.assertEqual(self.mind.state()["memory_count"],3)
+        self.assertIn("Saved",self.mind.respond("My bicycle is silver."))
+        self.mind.respond("/newchat")
+        self.mind.respond("Do not memmorize this.")
+        self.assertFalse(self.mind.awaiting_memory)
+        self.assertEqual(self.mind.state()["memory_count"],4)
+        self.restart()
+        self.assertIn("My bicycle is silver.",self.mind.respond("/memory"))
+
     def test_pending_memory_does_not_store_clock_or_unrelated_question(self):
         self.mind.respond("Can you hard memorize this?")
         self.mind.respond("What time is it?")
