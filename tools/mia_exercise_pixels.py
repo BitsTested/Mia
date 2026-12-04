@@ -51,6 +51,12 @@ def place(image, layer, anchor, point):
     image.alpha_composite(layer, (round(point[0] - anchor[0]), round(point[1] - anchor[1])))
 
 
+def shade(layer, factor):
+    red, green, blue, alpha = layer.split()
+    channels = [channel.point(lambda value: round(value * factor)) for channel in (red, green, blue)]
+    return Image.merge("RGBA", (*channels, alpha))
+
+
 def turn(origin, length, degrees):
     theta = radians(degrees)
     return origin[0] + length * cos(theta), origin[1] + length * sin(theta)

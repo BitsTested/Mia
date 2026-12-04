@@ -1,6 +1,7 @@
 """Artwork regressions requiring Pillow on the authoring or QA machine."""
 
 from hashlib import sha256
+from math import tau
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -12,6 +13,7 @@ from mia_character import (CLIPS, DIRECTIONS, EXERCISE_ASSET, EXERCISE_INDEX,
 from mia_detail_art import approved_clips, approved_strips
 from tools.build_runtime_sprites import approved_frames, build_atlas, rectangle
 from tools.build_runtime_exercises import build_atlas as build_exercise_atlas
+from tools.mia_exercise_cycling import pedal_point
 from tools.pack_runtime_art import stage
 
 
@@ -110,6 +112,10 @@ class RuntimePack(TestCase):
 
 
 class ExerciseArtwork(TestCase):
+    def frames(self, clip):
+        with Image.open(EXERCISE_ASSET) as packed:
+            return [packed.crop(rectangle(EXERCISE_INDEX[clip, i])) for i in range(CLIPS[clip])]
+
     def test_exercise_atlas_rebuild_and_isolation(self):
         # The builder checks all 48 cells for padding, binary alpha,
         # connected silhouettes and eight distinct beats per clip.
@@ -118,10 +124,39 @@ class ExerciseArtwork(TestCase):
             self.assertEqual(rebuilt.tobytes(), packed.tobytes())
 
     def test_squat_soles_stay_under_the_load(self):
-        with Image.open(EXERCISE_ASSET) as packed:
-            frames = [packed.crop(rectangle(EXERCISE_INDEX["squats", i]))
-                      for i in range(CLIPS["squats"])]
-        soles = {frame.crop((0, 155, WIDTH, HEIGHT)).tobytes() for frame in frames}
+        frames = self.frames("squats")
+        soles = {frame.crop((0, 153, WIDTH, HEIGHT)).tobytes() for frame in frames}
         self.assertEqual(len(soles), 1)
         crowns = [frame.getbbox()[1] for frame in frames]
         self.assertEqual((min(crowns), max(crowns)), (31, 64))
+        # Register by the crown and compare the complete bar, hands, and face.
+        loaded = {frame.crop((0, top, WIDTH, top + 57)).tobytes() for frame, top in zip(frames, crowns)}
+        self.assertEqual(len(loaded), 1)
+
+    def test_triceps_keeps_both_weight_ends_visible_through_the_lowering_arc(self):
+        for step, frame in enumerate(self.frames("triceps")):
+            for left in (5, 83):
+                with self.subTest(step=step, left=left):
+                    pixels = frame.crop((left, 18, left + 25, 75)).getcolors(25 * 57)
+                    purple = sum(count for count, (r, g, b, a) in pixels
+                                 if a and b > r + 9 and r > g + 10 and r > 85)
+                    self.assertGreaterEqual(purple, 35)
+
+    def test_cycling_has_two_grips_and_two_shoes_registered_to_the_crank(self):
+        for clip in ("cycling", "stationary_cycling"):
+            for step, frame in enumerate(self.frames(clip)):
+                for far, grip in ((False, (80, 76, 88, 84)), (True, (92, 71, 101, 80))):
+                    with self.subTest(clip=clip, step=step, far=far):
+                        pixels = frame.crop(grip).getcolors(100)
+                        skin = sum(count for count, (r, g, b, a) in pixels
+                                   if a and r > 145 and r > b + 27 and g > b + 8)
+                        self.assertGreaterEqual(skin, 30)
+                        x, y = pedal_point(-tau * step / 8, far)
+                        # The two shoes use the same illustration, shaded for depth.
+                        shoe = (136, 135, 136, 255) if far else (197, 195, 197, 255)
+                        tread = (101, 85, 110, 255) if far else (170, 150, 172, 255)
+                        shoe_pixels = frame.crop((x - 13, y - 7, x + 1, y + 1)).getcolors(112)
+                        self.assertGreaterEqual(sum(count for count, color in shoe_pixels if color == shoe), 10)
+                        # At the passing pose the near shin can cover the far tread.
+                        if not (far and step == 6):
+                            self.assertIn(tread, [frame.getpixel((x + dx, y + 1)) for dx in range(-1, 5)])

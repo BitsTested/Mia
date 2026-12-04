@@ -7,8 +7,8 @@ from tools.mia_exercise_pixels import SIZE
 
 # Horizontal guides through the head, bar, torso, knees and shoes in cells
 # 57 (upright) and 54 (deep). The shoe and floor guides stay registered.
-UP_Y = (0, 31, 52, 66, 88, 103, 116, 132, 147, 155, 171, 176)
-DOWN_Y = (0, 64, 81, 100, 116, 124, 132, 143, 150, 156, 171, 176)
+UP_Y = (0, 31, 52, 66, 91, 103, 116, 132, 147, 155, 171, 176)
+DOWN_Y = (0, 64, 81, 100, 119, 124, 132, 143, 150, 156, 171, 176)
 UP_X = (
     (0, 35, 55, 73, 90, 112), (0, 35, 55, 73, 90, 112),
     (0, 24, 50, 72, 89, 112), (0, 24, 49, 70, 89, 112),
@@ -25,7 +25,7 @@ DOWN_X = (
     (0, 28, 46, 63, 76, 112), (0, 29, 47, 65, 79, 112),
     (0, 27, 47, 63, 85, 112), (0, 27, 47, 63, 85, 112),
 )
-SOLE_TOP = 155
+SOLE_TOP = 153
 DEPTHS = (0, .18, .45, .76, 1, .84, .60, .26)
 
 
@@ -38,10 +38,17 @@ def squat_pose(upright, deep, depth):
     destination_x = [tuple(interpolate(a, b, depth) for a, b in zip(top, bottom))
                      for top, bottom in zip(UP_X, DOWN_X)]
     destination_x[-3:] = UP_X[-3:]
-    donor, source_y, source_x = (upright, UP_Y, UP_X) if depth <= .52 else (deep, DOWN_Y, DOWN_X)
     frame = Image.new("RGBA", SIZE)
+    # The face, barbell and hands move down as one registered piece. Keep
+    # their painted shape when the lower body switches to the bent-knee art.
+    upper_end = UP_Y[4]
+    drop = destination_y[1] - UP_Y[1]
+    destination_y[2:5] = [y + drop for y in UP_Y[2:5]]
+    destination_x[:5] = UP_X[:5]
+    frame.paste(upright.crop((0, 0, SIZE[0], upper_end)), (0, drop))
+    donor, source_y, source_x = (upright, UP_Y, UP_X) if depth <= .52 else (deep, DOWN_Y, DOWN_X)
     for band, (start, end) in enumerate(zip(destination_y, destination_y[1:])):
-        for y in range(start, end):
+        for y in range(max(start, upper_end + drop), min(end, SOLE_TOP)):
             amount = (y - start) / (end - start)
             row = round(interpolate(source_y[band], source_y[band + 1], amount))
             old = [round(interpolate(a, b, amount)) for a, b in zip(source_x[band], source_x[band + 1])]

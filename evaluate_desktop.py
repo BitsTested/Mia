@@ -322,7 +322,7 @@ def capture_exercise_review(app):
     if not os.environ.get("MIA_TEST_SCREENSHOTS"):
         return
     poses = {"triceps": 0, "curls": 4, "lateral_raises": 4, "squats": 4,
-             "stationary_cycling": 1, "cycling": 6, "jogging": 2}
+             "stationary_cycling": 1, "cycling": 0, "jogging": 2}
     cycle = app.avatar.cycle
     status = app.status.get()
     # Drive the normal avatar and portrait through review poses in the test

@@ -2,7 +2,7 @@
 
 from PIL import Image, ImageDraw
 
-from tools.mia_exercise_pixels import SIZE, clear_polygon, place, polygon_layer, pose_segment, turn
+from tools.mia_exercise_pixels import SIZE, clear_polygon, place, polygon_layer, pose_segment, shade, turn
 
 
 # The horizontal pose in approved cell 78 exposes the arms. The masks include
@@ -25,47 +25,56 @@ ARM_OUTLINES = (
 )
 RAISE_GRIPS = ((12, 72), (98, 73))
 CURL_GRIPS = ((38, 112), (84, 112))
+CLOSED_GRIPS = ((59, 77), (89, 78))
 PHASES = (0, .16, .43, .74, 1, .81, .53, .23)
 
 
-def arm_layer(donor, shoulder, elbow, wrist, width):
+def arm_layer(donor, shoulder, elbow, wrist, width, *, forearm_behind=False):
     upper, forearm, (original_shoulder, original_elbow, original_wrist) = donor
-    result = pose_segment(upper, original_shoulder, original_elbow, shoulder, elbow, width)
-    result.alpha_composite(pose_segment(forearm, original_elbow, original_wrist, elbow, wrist, width))
+    upper = pose_segment(upper, original_shoulder, original_elbow, shoulder, elbow, width)
+    forearm = pose_segment(forearm, original_elbow, original_wrist, elbow, wrist, width)
+    result, front = (forearm, upper) if forearm_behind else (upper, forearm)
+    result.alpha_composite(front)
     return result
 
 
-def dumbbell_pose(body, arms, gear, grips, joints):
+def dumbbell_pose(body, arms, gear, grips, hands, joints, offsets=(0, 0)):
+    fists, centers = hands
     shoulder, elbow, wrist = joints[1]
     result = arm_layer(arms[1], shoulder, elbow, wrist, .90)
-    place(result, gear[1], grips[1], wrist)
+    place(result, gear[1], grips[1], (wrist[0] + offsets[1], wrist[1]))
+    place(result, fists[1], centers[1], wrist)
     result.alpha_composite(body)
     shoulder, elbow, wrist = joints[0]
     result.alpha_composite(arm_layer(arms[0], shoulder, elbow, wrist, 1))
-    place(result, gear[0], grips[0], wrist)
+    place(result, gear[0], grips[0], (wrist[0] + offsets[0], wrist[1]))
+    place(result, fists[0], centers[0], wrist)
     return result
 
 
-def over_extension(body, arms, palms, plates, depth):
+def over_extension(body, arms, hands, plates, depth):
     # Both elbows stay above the shoulders while the wrists travel through
-    # the same arc behind the head. The grips stay on a single short bar.
-    shoulders = (46, 73), (69, 72)
-    elbows = (40, 51), (70, 51)
-    wrists = [turn(elbow, 18, -83 - 146 * depth) for elbow in elbows]
-    y = round(wrists[0][1])
-    left, right = round(wrists[0][0]) - 10, round(wrists[1][0]) + 10
+    # the same arc behind the head. The projected arc is foreshortened.
+    shoulders = (45, 74), (70, 73)
+    elbows = (38, 52), (80, 54)
+    offset = turn((0, 0), 20, -94 - 121 * depth)
+    wrists = [(x + lean + .54 * offset[0], y + offset[1]) for (x, y), lean in zip(elbows, (-1, 2))]
+    left = round(wrists[0][0]) - 12, round(wrists[0][1])
+    right = round(wrists[1][0]) + 11, round(wrists[1][1])
     frame = Image.new("RGBA", SIZE)
     draw = ImageDraw.Draw(frame)
-    draw.line((left, y, right, y), fill="#2d1e36", width=5)
-    draw.line((left, y, right, y), fill="#938597", width=2)
-    draw.line((left, y - 1, right, y - 1), fill="#c4a3be")
-    place(frame, plates[0], RAISE_GRIPS[0], (left, y))
-    place(frame, plates[1], RAISE_GRIPS[1], (right, y))
-    frame.alpha_composite(arm_layer(arms[1], shoulders[1], elbows[1], wrists[1], .93))
-    place(frame, palms[1], RAISE_GRIPS[1], wrists[1])
+    draw.line((left, right), fill="#2d1e36", width=5)
+    draw.line((left, right), fill="#938597", width=2)
+    draw.line(((left[0], left[1] - 1), (right[0], right[1] - 1)), fill="#c4a3be")
+    place(frame, plates[0], RAISE_GRIPS[0], left)
+    place(frame, plates[1], RAISE_GRIPS[1], right)
+    far_arm = arm_layer(arms[1], shoulders[1], elbows[1], wrists[1], .85, forearm_behind=True)
+    frame.alpha_composite(shade(far_arm, .92))
+    place(frame, hands[1], CLOSED_GRIPS[1], wrists[1])
     frame.alpha_composite(body)
-    frame.alpha_composite(arm_layer(arms[0], shoulders[0], elbows[0], wrists[0], 1))
-    place(frame, palms[0], RAISE_GRIPS[0], wrists[0])
+    near_arm = arm_layer(arms[0], shoulders[0], elbows[0], wrists[0], 1, forearm_behind=True)
+    frame.alpha_composite(near_arm)
+    place(frame, hands[0], CLOSED_GRIPS[0], wrists[0])
     return frame
 
 
@@ -95,9 +104,17 @@ def weight_clips(cells):
         polygon_layer(cells[44], ((80, 104), (85, 105), (90, 104), (95, 105), (99, 109),
                                   (100, 113), (98, 118), (94, 120), (88, 116), (84, 117), (81, 114))),
     )
-    palms = (
-        polygon_layer(extended, ((10, 68), (15, 68), (17, 71), (16, 74), (12, 75), (9, 73))),
-        polygon_layer(extended, ((95, 69), (99, 69), (102, 72), (101, 76), (98, 77), (95, 75))),
+    curling_hands = (
+        polygon_layer(cells[44], ((35, 105), (41, 105), (43, 108), (42, 111), (42, 116),
+                                  (40, 118), (36, 117), (34, 115), (34, 109))),
+        polygon_layer(cells[44], ((81, 107), (85, 107), (87, 110), (88, 113),
+                                  (87, 116), (83, 116), (81, 115), (81, 112))),
+    )
+    closed_hands = (
+        polygon_layer(cells[68], ((56, 74), (59, 73), (62, 74), (63, 76), (63, 80),
+                                  (61, 81), (57, 81), (55, 79), (55, 76))),
+        polygon_layer(cells[68], ((87, 74), (90, 74), (93, 76), (93, 79), (92, 81),
+                                  (88, 82), (86, 81), (86, 77))),
     )
     plates = [item.copy() for item in raise_gear]
     for plate, (x, y) in zip(plates, RAISE_GRIPS):
@@ -110,15 +127,16 @@ def weight_clips(cells):
             ((46, 74), (40, 93), turn((40, 93), 17, 101 + 149 * phase)),
             ((70, 73), (77, 93), turn((77, 93), 17, 78 - 149 * phase)),
         )
-        curls.append(dumbbell_pose(body, arms, curl_gear, CURL_GRIPS, curl_joints))
+        curls.append(dumbbell_pose(body, arms, curl_gear, CURL_GRIPS, (curling_hands, CURL_GRIPS), curl_joints))
         raise_joints = []
         for shoulder, start, end, upper, lower, bend in (
-            ((46, 74), 101, 183, 17, 16, 4),
-            ((70, 73), 78, 3, 15, 13, -5),
+            ((46, 74), 101, 183, 16, 14, 4),
+            ((70, 73), 78, 3, 15, 11, -5),
         ):
             angle = start + (end - start) * phase
             elbow = turn(shoulder, upper, angle)
             raise_joints.append((shoulder, elbow, turn(elbow, lower, angle + bend)))
-        raises.append(dumbbell_pose(body, arms, raise_gear, RAISE_GRIPS, raise_joints))
-        triceps.append(over_extension(body, arms, palms, plates, phase))
+        raises.append(dumbbell_pose(body, arms, plates, RAISE_GRIPS, (closed_hands, CLOSED_GRIPS),
+                                    raise_joints, (-3, 2)))
+        triceps.append(over_extension(body, arms, closed_hands, plates, phase))
     return {"triceps": triceps, "curls": curls, "lateral_raises": raises}

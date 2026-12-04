@@ -34,7 +34,7 @@ EXERCISE_CLIPS = ("triceps", "curls", "lateral_raises", "squats", "stationary_cy
 EXERCISE_FRAMES = tuple((clip, i) for clip in EXERCISE_CLIPS for i in range(CLIPS[clip]))
 EXERCISE_INDEX = {key: index for index, key in enumerate(EXERCISE_FRAMES)}
 EXERCISE_ASSET = ART / "gym-exercises.png"
-EXERCISE_SHA256 = "fd9adccf8035c9311e379348416c976d8198d15228d54dc34e57f31a7f89b96e"
+EXERCISE_SHA256 = "d4c468cc11c0b5ced762fc38a0b90e51e9c3440211bd26804654902ee4d5cf65"
 
 # Owner's visual reconciliation: hardware feedback rejected the cycling art,
 # and the remaining exercises have not passed a new visual acceptance review.

@@ -60,9 +60,33 @@ def export_clip(directory, clip, runtime, earlier):
                  duration=FRAME_MS, loop=0)
 
 
+def contact_details(output, runtime, earlier):
+    crops = (
+        ("Bicycle grips and pedals", "cycling", 0, (22, 62, 105, 154)),
+        ("Triceps at full extension", "triceps", 0, (8, 22, 106, 83)),
+        ("Triceps with the bar lowered", "triceps", 4, (8, 29, 106, 85)),
+    )
+    scale, column = 3, 310
+    height = 44 + sum((box[3] - box[1]) * scale + 32 for _, _, _, box in crops)
+    board = Image.new("RGB", (column * 2 + 12, height), BACKGROUND)
+    label(board, 12, 10, "Earlier preview", 18, ACCENT)
+    label(board, column + 12, 10, "Revised preview", 18, ACCENT)
+    y = 42
+    for title, clip, step, box in crops:
+        label(board, 12, y, title, 15)
+        for side, art in enumerate((earlier, runtime)):
+            crop = native_frame(art, clip, step, 1).crop(box)
+            zoom = crop.resize((crop.width * scale, crop.height * scale), Image.Resampling.NEAREST)
+            place(board, zoom, (column * side + 12, y + 24))
+        y += (box[3] - box[1]) * scale + 32
+    board.save(output, optimize=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--previous-exercise-atlas", type=Path,
+                        help="Compare against an earlier gym exercise atlas instead of the legacy art")
     args = parser.parse_args()
     root = tk.Tk()
     root.withdraw()
@@ -72,11 +96,13 @@ def main():
             art.approved_clips = {}
         if runtime.exercise_data is None:
             raise ValueError("The reviewed exercise atlas failed runtime verification")
-        previous.exercise_data = None
+        previous.exercise_data = args.previous_exercise_atlas.read_bytes() if args.previous_exercise_atlas else None
         original.gba_data, _ = clean_atlas(GBA_ASSET.read_bytes(), WIDTH, HEIGHT, GBA_INDEX.values())
         for clip in EXERCISE_CLIPS:
             export_clip(args.output, clip, runtime, previous)
         export_clip(args.output, "jogging", runtime, original)
+        if args.previous_exercise_atlas:
+            contact_details(args.output / "contact-closeups.png", runtime, previous)
     finally:
         root.destroy()
 
