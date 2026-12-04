@@ -343,7 +343,8 @@ class WalkingSprite:
             for outfit in {self.wardrobe.outfit, self.wardrobe.target}:
                 self.art.sheet(outfit)
             self.detail_dressing = not self.wardrobe.shower and all(
-                self.art.detail_path(s.outfit, s.clip, 0) is not None
+                self.art.approved_clip(s.outfit, s.clip)
+                or self.art.detail_path(s.outfit, s.clip, 0) is not None
                 for s in self.wardrobe.stages
             )
         except (OSError, ValueError, KeyError, self.art.tk.TclError):
