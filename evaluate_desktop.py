@@ -238,6 +238,8 @@ def main():
         def make_session():
             session=DesktopSession(Path(folder)/"test.sqlite3",Model(),Speech())
             def say(reply,on_ready=None):
+                if reply.get("audition"):
+                    speech_mode["preview"] = (reply["audition_voice"],reply["language"])
                 if speech_mode["hold_prepare"]:
                     preparation_started.set()
                     if not preparation_release.wait(8):
@@ -452,11 +454,14 @@ def main():
             assert not app.portrait.active
             speech_started.clear()
             speech_release.clear()
-            app.audition("es")
+            saved_voice=app.voice_choice.get()
+            app.voice_previews.invoke("Claude · Español (México)")
             wait(root,lambda:speech_started.is_set() and app.portrait.active)
             check_full_body(app)
             speech_release.set()
             wait(root,lambda:not app.busy)
+            assert speech_mode["preview"]==("Claude","es"), "Audition used a different voice or language"
+            assert app.voice_choice.get()==saved_voice, "Audition modified the voice preference"
             assert app.chat.get("1.0","end")==previous_chat, "Audition modified the chat"
             root.geometry("640x420")
             app.command("/memory")

@@ -316,26 +316,31 @@ class DesktopSession:
         if not reply["speak"]:
             return True
         self.voice_notice=None
-        voice=self.preferences()["voice"]
+        audition=reply.get("audition",False)
+        audition_voice=reply.get("audition_voice") if audition else None
+        voice=audition_voice if audition_voice is not None else self.preferences()["voice"]
         language=reply["language"]
         engine=selected_engine(voice,language)
+        if audition_voice is not None and (language not in ("en","es") or engine!=voice):
+            raise ValueError("Choose a language supported by the voice preview.")
+        timings = None if audition else self.voice_timings
         sink=getattr(self,"viseme_sink",None)
         if engine!="Windows":
             notices = []
             cached=self.audio_cache.get("key")
-            if not reply.get("audition") and engine=="Dora" and cached==(reply["text"],"Claude",language):
+            if not audition and engine=="Dora" and cached==(reply["text"],"Claude",language):
                 engine="Claude"  # Reuse the actual fallback waveform on replay.
-            if reply.get("audition") and engine != voice:
+            if audition and engine != voice:
                 notices.append(f"{voice} uses {engine} for {language.upper()} speech.")
-            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache,renderer=self.voice_renderer)
+            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=None if audition else self.audio_cache,renderer=self.voice_renderer)
             if played is None and not notices:
                 notices.append(f"{engine} voice unavailable.")
-            if played is None and reply.get("audition"):
+            if played is None and audition:
                 self.voice_notice = " ".join(notices)
                 return False
             if played is None and engine == "Dora" and language == "es" and ready("Claude"):
                 notices.append("Trying the installed Claude backup.")
-                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=self.voice_timings,on_ready=on_ready,cache=None if reply.get("audition") else self.audio_cache,renderer=self.voice_renderer)
+                played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=self.audio_cache,renderer=self.voice_renderer)
             self.voice_notice = " ".join(notices) or None
             if played is not None:
                 return played
@@ -352,7 +357,8 @@ class DesktopSession:
                 return speak_with_visemes(reply["text"],reply["language"],sink)
             return speak_local(reply["text"],reply["language"])
         finally:
-            self.voice_timings["windows_speech_ms"] = round((perf_counter() - started) * 1000, 3)
+            if timings is not None:
+                timings["windows_speech_ms"] = round((perf_counter() - started) * 1000, 3)
 
     def close(self):
         self.audio_cache.clear()

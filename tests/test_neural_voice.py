@@ -211,6 +211,39 @@ class NeuralVoiceTests(unittest.TestCase):
             finally:
                 session.close()
 
+    def test_named_voice_previews_use_the_requested_engine_without_changing_conversation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            session = DesktopSession(Path(folder) / "mind.sqlite3", object(), object())
+            reply = {"text": "Hola", "speak": True, "language": "es", "audition": True}
+            cache = {"key": ("Earlier reply", "Dora", "en")}
+            session.audio_cache.update(cache)
+            timings = {"Dora_synthesis_ms": 123.0}
+            session.voice_timings.update(timings)
+            try:
+                with patch("mia_desktop_session.speak_neural", return_value=True) as neural, \
+                        patch("mia_desktop_session.speak_local", return_value=True) as windows, \
+                        patch("mia_desktop_session.prepare") as prepare:
+                    self.assertTrue(session.say(dict(reply, audition_voice="Claude")))
+                    self.assertEqual(neural.call_args.args, ("Hola", "Claude", "es"))
+                    self.assertIsNone(neural.call_args.kwargs["cache"])
+                    self.assertIsNone(neural.call_args.kwargs["timings"])
+                    neural.return_value = None
+                    self.assertFalse(session.say(dict(reply, audition_voice="Claude")))
+                    self.assertIn("Claude", session.voice_notice)
+                    windows.assert_not_called()
+
+                    with self.assertRaisesRegex(ValueError, "supported by the voice preview"):
+                        session.say(dict(reply, audition_voice="Claude", language="en"))
+                    self.assertEqual(neural.call_count, 2)
+                    self.assertTrue(session.say(dict(reply, audition_voice="Windows")))
+                    windows.assert_called_once_with("Hola", "es")
+                    prepare.assert_not_called()
+                self.assertEqual(session.preferences()["voice"], "Dora")
+                self.assertEqual(session.audio_cache, cache)
+                self.assertEqual(session.voice_timings, timings)
+            finally:
+                session.close()
+
     def test_failed_setup_preserves_voice_selection(self):
         with tempfile.TemporaryDirectory() as d:
             session=DesktopSession(Path(d)/"mind.sqlite3",object(),object())

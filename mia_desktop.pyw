@@ -14,7 +14,7 @@ from mia_desktop_session import DesktopSession
 from mia_cognition import normalize
 from mia_character import OUTFITS, frame_source
 from mia_sprite import WalkingSprite, SpeakingPortrait
-from mia_neural_voice import ready as voice_ready
+from mia_neural_voice import ready as voice_ready, selected_engine
 from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
 
@@ -73,10 +73,10 @@ class Worker:
                         self.events.put(("review",session.listen(progress,self.record_stop)))
                     elif job in ("respond","confirm","replay","audition"):
                         if job=="audition":
-                            language, = args
-                            text = ("Hola, soy MIA. Esta es mi voz de prueba." if language == "es"
-                                    else "Hello, I'm MIA. This is my voice test.")
-                            result = {"text":text,"language":language,"speak":True,"audition":True}
+                            language,voice=args
+                            text = ("Hola, soy Mia. Estoy lista para conversar contigo. Podemos ir paso a paso." if language == "es"
+                                    else "Hello, I'm Mia. I'm ready to talk whenever you are. We can take it one step at a time.")
+                            result = {"text":text,"language":language,"speak":True,"audition":True,"audition_voice":voice}
                         elif job=="replay":
                             result=dict(args[0],speak=True,wardrobe=None)
                         else:
@@ -98,7 +98,7 @@ class Worker:
                                     self.events.put(("reply",result))
                         def playback_ready():
                             publish()
-                            progress("MIA is speaking...")
+                            progress(f"Playing {result['audition_voice']} preview..." if job=="audition" else "MIA is speaking...")
                         if result["speak"]:
                             progress("MIA is preparing her reply...")
                             try:
@@ -107,8 +107,11 @@ class Worker:
                                 # Text remains available even if voice preparation fails.
                                 publish()
                             if not played:
-                                self.events.put(("speech_failed","Speech playback failed."))
-                            if session.voice_notice:
+                                if job=="audition":
+                                    self.events.put(("audition_failed",session.voice_notice or "Could not play this voice preview. Check the installed voice and audio output."))
+                                else:
+                                    self.events.put(("speech_failed","Speech playback failed."))
+                            if session.voice_notice and job!="audition":
                                 self.events.put(("notice",session.voice_notice))
                         else:
                             publish()
@@ -347,10 +350,18 @@ class App:
         self.menu.add_cascade(label="Speaking voice",menu=self.voice_menu)
         self.voice_choice=tk.StringVar(value="Dora")
         for voice in ("Dora","Claude","Windows"):
-            self.voice_menu.add_radiobutton(label=voice+(" (backup)" if voice=="Claude" else ""),value=voice,variable=self.voice_choice,command=lambda v=voice:self.select_voice(v))
+            self.voice_menu.add_radiobutton(label=voice+(" (Spanish backup)" if voice=="Claude" else ""),value=voice,variable=self.voice_choice,command=lambda v=voice:self.select_voice(v))
         self.voice_menu.add_separator()
-        self.voice_menu.add_command(label="Test voice in English",command=lambda:self.audition("en"))
-        self.voice_menu.add_command(label="Probar voz en español",command=lambda:self.audition("es"))
+        self.voice_previews=tk.Menu(self.voice_menu,tearoff=False,bg=PANEL,fg=TEXT)
+        self.voice_menu.add_cascade(label="Preview installed voices",menu=self.voice_previews)
+        for voice,language,label in (
+            ("Dora","en","Dora · English (experimental)"),
+            ("Dora","es","Dora · Español"),
+            ("Claude","es","Claude · Español (México)"),
+            ("Windows","en","Windows · English"),
+            ("Windows","es","Windows · Español"),
+        ):
+            self.voice_previews.add_command(label=label,command=lambda v=voice,lang=language:self.audition(lang,v))
         wardrobe_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Wardrobe",menu=wardrobe_menu)
         wardrobe_menu.add_command(label="Shuffle outfits",command=lambda:self.command("shuffle your wardrobe"))
@@ -712,12 +723,12 @@ class App:
         self.status.set("Preparing voice replay...")
         self.submit("replay",dict(self.replay_reply))
 
-    def audition(self, language):
+    def audition(self, language, voice=None):
         if not self.busy and not self.pending and not self.closing and self.profile_selected:
             self.audition_on_home = not self.chat_frame.winfo_manager()
             self.show_chat()
             self.status.set("Preparing voice test...")
-            self.submit("audition",language)
+            self.submit("audition",language,voice or selected_engine(self.selected_voice,language))
 
     def mic_action(self):
         if self.recording and self.busy and self.current_job=="listen":
@@ -904,6 +915,9 @@ class App:
                 elif kind == "speech_failed":
                     self.pending_wardrobe = None
                     self.append("System",value)
+                elif kind == "audition_failed":
+                    if not self.closing:
+                        messagebox.showwarning("Voice preview",value,parent=self.root)
                 elif kind in ("notice","error","fatal"):
                     self.portrait.stop()
                     self.avatar.stop()

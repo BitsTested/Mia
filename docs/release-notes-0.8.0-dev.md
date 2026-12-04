@@ -65,6 +65,10 @@ Development hardware candidate. The 0.8.0 stable decision requires current regre
 
 ## Additional performance acceptance on the Ally
 
+Open **Speaking voice → Preview installed voices** to compare Dora in Spanish and experimental English, Claude in Mexican Spanish, and the installed Windows voice in either language. Each preview uses fixed text and the named voice. Previewing leaves the profile's selected voice, conversation and replay audio intact. Prepare a missing neural voice through its normal explicit setup before previewing it.
+
+Claude's Piper model uses an `es-419` phonemizer and a single Mexican Spanish voice. Selecting Claude for English conversation uses Dora with American English phonemization, with the installed Windows voice available as fallback. Dora's Spanish vector uses the Kokoro `es` phonemizer. Venezuelan pronunciation remains pending audition and validation.
+
 Use the same fixed short English and Spanish questions for a cold response and at least three consecutive warm turns. Enable Auto speak and compare time from Send to first audible word, model load/prompt/decode timings, neural synthesis and playback. Replay once and verify cache hit and audible output. Test both Dora languages, Claude Spanish, and Windows voice. Record the power mode, available RAM, model and voice settings. Do not treat CI timings as measurements of the handheld. Check detail-request truncation, profile isolation, manual keyboard override, physical Xbox controls, Bluetooth/USB keyboard hotplug, docking and undocking with unsent text. A failed or pending gate remains a blocker to stable publication.
 
 Read the [memory architecture and migration procedure](memory-architecture.md) before the first run on private data.
