@@ -548,19 +548,19 @@ class CognitiveMind(Mind):
         # Match the complete command, not incidental mentions or negated requests.
         hard_phrase = (r"(?:place|put|save|commit) (?:this|that|it) (?:to|in|into) "
                        r"(?:my |your )?(?:hard|long[- ]term|permanent) memory|"
-                       r"(?:long[- ]term|hard[- ]?) memorize (?:this|that)|"
+                       r"(?:long[- ]term|hard)[- ]memorize (?:this|that)|"
                        r"(?:memorize|remember) (?:this|that) (?:long[- ]term|permanently)|"
                        r"recuerda esto|recordar esto|memoriza esto|memorizar esto|"
                        r"guarda (?:esto|eso) en (?:tu )?memoria (?:a largo plazo|permanente)")
-        hard_prefix = r"(?:(?:hey[,!]? |oye[,!]? )?(?:can you |could you |would you |please |puedes |podrias |podrías |por favor )?)"
-        hard = re.fullmatch(hard_prefix + r"(?:" + hard_phrase + r")(?:\\s*[:,]\\s*([^?]+))?[?!.]*", natural, re.I)
-        hard_tail = re.fullmatch(r"([^?]+?)[,.;]\\s*" + hard_prefix + r"(?:" + hard_phrase + r")[?!.]*", natural, re.I)
+        hard_prefix = r"(?:(?:hey[,!]?\s+|oye[,!]?\s+)?(?:can you |could you |would you |please |puedes |podrias |podrías |por favor )?)"
+        hard = re.fullmatch(hard_prefix + r"(?:" + hard_phrase + r")(?:\s*[:,]\s*([^?]+))?[?!.]*", natural, re.I)
+        hard_tail = re.fullmatch(r"([^?]+?)[,.;]\s*" + hard_prefix + r"(?:" + hard_phrase + r"|memorize this|remember this)[?!.]*", natural, re.I)
         if hard or hard_tail:
             phrase = natural if hard else natural[len(hard_tail[1]):]
             self._language(conversational_language(phrase,self.language))
             value = (hard[1] or "").strip() if hard else hard_tail[1].strip()
-            if not hard and (value.startswith(("/", '"', '“')) or re.search(r"\\b(?:do not|don't|never|if i say|if you say|no guardes|nunca)\\s*$",value,re.I)):
-                value = ""
+            if not hard and (value.startswith(("/", '"', '“')) or re.search(r"\b(?:do not|don't|never|if i say|if you say|no guardes|nunca)\s*$",value,re.I)):
+                self.awaiting_memory=False
                 return self.say("Nothing saved.","No guardé nada.")
             if value:
                 self.awaiting_memory=False
