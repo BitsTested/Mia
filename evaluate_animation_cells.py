@@ -5,11 +5,13 @@ may intentionally meet the canvas boundary. Visual/anatomical approval is manual
 """
 from pathlib import Path
 from io import BytesIO
+import hashlib
 import json
 import sys
 from PIL import Image, ImageDraw
 from mia_character import (OUTFITS, FRAMES, GBA_FRAMES, GBA_ASSET, GBA_INDEX,
-    COLUMNS, WIDTH, HEIGHT, sheet_path, automatic_activities, QUARANTINED_ACTIVITIES)
+    GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, DIRECTIONS, COLUMNS, WIDTH, HEIGHT,
+    EXERCISE_ASSET, EXERCISE_FRAMES, EXERCISE_SHA256, sheet_path, automatic_activities, QUARANTINED_ACTIVITIES)
 from mia_atlas_cleanup import clean_atlas
 
 def audit_sheet(name, sheet, frames, directory, upgraded=False):
@@ -53,12 +55,34 @@ def main():
     cleaned,removed=clean_atlas(GBA_ASSET.read_bytes(),WIDTH,HEIGHT,list(GBA_INDEX.values()))
     with Image.open(BytesIO(cleaned)) as sheet:
         report["sheets"]["gym-gba"]=audit_sheet("gym-gba",sheet,GBA_FRAMES,directory,True)
+    runtime = GBA_RUNTIME_ASSET.read_bytes()
+    assert hashlib.sha256(runtime).hexdigest() == GBA_RUNTIME_SHA256
+    with Image.open(BytesIO(runtime)) as sheet:
+        frames = audit_sheet("gym-runtime", sheet, GBA_FRAMES, directory, True)
+        unique = {}
+        for clip in (*DIRECTIONS, "jogging"):
+            slots = [record["frame"] for record in frames if record["clip"] == clip]
+            cells = set()
+            for slot in slots:
+                x, y = slot % COLUMNS * WIDTH, slot // COLUMNS * HEIGHT
+                cells.add(sheet.crop((x, y, x + WIDTH, y + HEIGHT)).tobytes())
+            unique[clip] = len(cells)
+            assert len(cells) == len(slots), (clip, "Repeated runtime motion beat")
+        report["reconciled_atlas"] = {"sha256": GBA_RUNTIME_SHA256, "frames": frames,
+                                      "unique_motion_frames": unique}
+    exercises = EXERCISE_ASSET.read_bytes()
+    assert hashlib.sha256(exercises).hexdigest() == EXERCISE_SHA256
+    with Image.open(BytesIO(exercises)) as sheet:
+        frames = audit_sheet("gym-exercises", sheet, EXERCISE_FRAMES, directory, True)
+    assert all(not frame["edge_contact"] for frame in frames)
+    report["exercise_atlas"] = {"sha256": EXERCISE_SHA256, "frames": frames}
     report["removed_edge_pixels"]=removed
     report["total_frames"]=sum(map(len,report["sheets"].values()))
     report["edge_contact_count"]=sum(bool(frame["edge_contact"]) for cells in report["sheets"].values() for frame in cells)
     report["quarantined_automatic_clips"]=sorted(QUARANTINED_ACTIVITIES)
     (directory/"report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(f"Animation cell audit: {report['total_frames']} nonempty frames across {len(report['sheets'])} atlases; {report['edge_contact_count']} edge-contact flags (review, not verdict).")
+    print(f"Exercise review atlas: {len(EXERCISE_FRAMES)} isolated cell bounds.")
     print("Cleaned edge pixels by frame:",removed)
 
 if __name__=="__main__":

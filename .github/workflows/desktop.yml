@@ -28,6 +28,11 @@ on:
       - 'MIA-VERSION.txt'
       - 'assets/sprites/**'
       - 'tools/build_character_art.py'
+      - 'tools/build_runtime_exercises.py'
+      - 'tools/build_runtime_sprites.py'
+      - 'tools/mia_exercise_*.py'
+      - 'tools/pack_runtime_art.py'
+      - 'tools/test_runtime_art.py'
       - 'tools/verify_wardrobe_art.py'
       - 'evaluate_desktop.py'
       - 'evaluate_animation_cells.py'
@@ -48,6 +53,8 @@ jobs:
           sudo apt-get install -y python3-tk python3-pil xvfb xauth imagemagick
       - name: Audit every animation cell and export review sheets
         run: /usr/bin/python3 evaluate_animation_cells.py animation-audit
+      - name: Verify rebuilt sprites and approved artwork packages
+        run: /usr/bin/python3 -m unittest discover -s tools -p test_runtime_art.py
       - name: Save all animation review sheets
         if: always()
         uses: actions/upload-artifact@v4

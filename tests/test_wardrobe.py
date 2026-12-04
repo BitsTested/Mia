@@ -1,4 +1,6 @@
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 from mia_character import OUTFITS, ROUTINES, CLIPS, shipped_outfits
 from mia_wardrobe import command, plan, select_outfit, WardrobeCycle, frame_deadline_ms
@@ -27,6 +29,25 @@ class WardrobeTests(unittest.TestCase):
         self.assertTrue(all(stage.duration > 0 for stage in stages))
         self.assertEqual(stages[0].outfit, "business")
         self.assertEqual(stages[-1].outfit, "casual")
+
+    def test_detail_dressing_accepts_a_complete_approved_pack(self):
+        avatar = WalkingSprite.__new__(WalkingSprite)
+        avatar.available = True
+        avatar.wardrobe = WardrobeCycle(("gym", "business"))
+        packaged = {(stage.outfit, stage.clip) for stage in plan("gym", "business")}
+        avatar.art = SimpleNamespace(
+            sheet=Mock(),
+            detail_path=Mock(return_value=None),
+            approved_clip=lambda outfit, clip: ("logical", "detail") if (outfit, clip) in packaged else (),
+        )
+        avatar.stop = Mock()
+        avatar.begin_stage = Mock()
+        self.assertTrue(avatar.change_outfit("outfit:business", None, None))
+        self.assertTrue(avatar.detail_dressing)
+        avatar.wardrobe.cancel()
+        packaged.remove(("business", "shirt"))
+        self.assertTrue(avatar.change_outfit("outfit:business", None, None))
+        self.assertFalse(avatar.detail_dressing)
 
     def test_complete_and_cancel(self):
         state = WardrobeCycle(("gym","business","casual"))
@@ -80,7 +101,6 @@ class WardrobeTests(unittest.TestCase):
         avatar = WalkingSprite.__new__(WalkingSprite)
         avatar.wardrobe = state
         avatar.stage = None
-        from types import SimpleNamespace
         avatar.cycle = SimpleNamespace(active=False)
         state.begin("outfit:business")
         self.assertFalse(state.awaiting_commit)

@@ -8,14 +8,41 @@ from time import monotonic
 
 from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, GBA_ASSET, GBA_SHA256, GBA_ROWS, frame_source, sheet_path, shipped_outfits
 from mia_atlas_cleanup import clean_atlas
-from mia_detail_art import DETAIL_SCALE, detail_clip, portrait_divisor, scaling
+from mia_detail_art import (DETAIL_ROOT, DETAIL_SCALE, PACK_ROOT, approved_clips, approved_strips,
+                            detail_clip, portrait_divisor, scaling)
 from mia_character import GBA_INDEX, automatic_activities
+from mia_character import GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256
+from mia_character import EXERCISE_ASSET, EXERCISE_SHA256
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle, frame_deadline_ms
 
 FRAME_MS = 140
 ASSET = Path(__file__).resolve().parent / "assets" / "sprites" / "mia-walk.png.b64"
+
+
+def illustrated_atlas():
+    source = GBA_ASSET.read_bytes()
+    if (hashlib.sha256(source).hexdigest() != GBA_SHA256
+            or int.from_bytes(source[16:20], "big") != WIDTH * COLUMNS
+            or int.from_bytes(source[20:24], "big") != HEIGHT * GBA_ROWS):
+        return None
+    try:
+        runtime = GBA_RUNTIME_ASSET.read_bytes()
+    except OSError:
+        runtime = b""
+    if hashlib.sha256(runtime).hexdigest() == GBA_RUNTIME_SHA256:
+        return runtime
+    cleaned, _ = clean_atlas(source, WIDTH, HEIGHT, GBA_INDEX.values())
+    return cleaned
+
+
+def illustrated_exercises():
+    try:
+        data = EXERCISE_ASSET.read_bytes()
+    except OSError:
+        return None
+    return data if hashlib.sha256(data).hexdigest() == EXERCISE_SHA256 else None
 
 
 class WalkCycle:
@@ -59,20 +86,19 @@ class CharacterArt:
         self.bathroom = None
         self.sheets = OrderedDict()
         self.frames = OrderedDict()
-        self.detail_root = GBA_ASSET.parent / "detail"
+        self.detail_root = DETAIL_ROOT
         self.detail_clips = {}
-        self.gba_available = False
+        self.pack_root = PACK_ROOT
+        self.approved_clips = approved_clips(self.pack_root)
+        self.approved_sheets = OrderedDict()
+        self.invalid_clips = set()
         self.gba_data = None
         try:
-            data = GBA_ASSET.read_bytes()
-            self.gba_available = (hashlib.sha256(data).hexdigest() == GBA_SHA256
-                                  and int.from_bytes(data[16:20], 'big') == WIDTH * COLUMNS
-                                  and int.from_bytes(data[20:24], 'big') == HEIGHT * GBA_ROWS)
-            if self.gba_available:
-                self.gba_data, self.gba_removed = clean_atlas(data, WIDTH, HEIGHT,
-                    list(GBA_INDEX.values()))
+            self.gba_data = illustrated_atlas()
         except (OSError, ValueError):
-            self.gba_available = False
+            pass
+        self.gba_available = self.gba_data is not None
+        self.exercise_data = illustrated_exercises()
         # Read each PNG's IHDR before making an outfit available.
         self.available = []
         for outfit in shipped_outfits():
@@ -88,8 +114,9 @@ class CharacterArt:
 
     def sheet(self, outfit):
         if outfit not in self.sheets:
-            if outfit == "gym-gba" and self.gba_data is not None:
-                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(self.gba_data))
+            data = {"gym-gba": self.gba_data, "gym-exercises": self.exercise_data}.get(outfit)
+            if data is not None:
+                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(data))
             else:
                 self.sheets[outfit] = self.tk.PhotoImage(master=self.root, file=sheet_path(outfit))
             if len(self.sheets) > 2:
@@ -105,17 +132,43 @@ class CharacterArt:
             return None
         key = outfit, clip
         if key not in self.detail_clips:
-            paths = detail_clip(self.detail_root, outfit, clip, CLIPS[clip], WIDTH, HEIGHT)
-            try:
-                # Decode every candidate before enabling a clip, so a malformed
-                # frame cannot switch visual styles in the middle of an animation.
-                for path in paths:
-                    self.tk.PhotoImage(master=self.root, file=str(path))
-            except (OSError, self.tk.TclError):
+            for root in (self.detail_root, GBA_ASSET.parent / "detail"):
+                paths = detail_clip(root, outfit, clip, CLIPS[clip], WIDTH, HEIGHT)
+                if not paths:
+                    continue
+                try:
+                    for path in paths:
+                        self.tk.PhotoImage(master=self.root, file=str(path))
+                except (OSError, self.tk.TclError):
+                    continue
+                break
+            else:
                 paths = ()
             self.detail_clips[key] = paths
         paths = self.detail_clips[key]
         return paths[index] if paths else None
+
+    def approved_clip(self, outfit, clip):
+        key = outfit, clip
+        hashes = self.approved_clips.get(key)
+        if hashes is None or key in self.invalid_clips:
+            return ()
+        if key in self.approved_sheets:
+            self.approved_sheets.move_to_end(key)
+            return self.approved_sheets[key]
+        data = approved_strips(self.pack_root, outfit, clip, hashes)
+        try:
+            pair = tuple(self.tk.PhotoImage(master=self.root, data=base64.b64encode(strip))
+                         for strip in data)
+        except self.tk.TclError:
+            pair = ()
+        if not pair:
+            self.invalid_clips.add(key)
+            return ()
+        self.approved_sheets[key] = pair
+        if len(self.approved_sheets) > 2:
+            self.approved_sheets.popitem(last=False)
+        return pair
 
     def private_shower_frame(self, index, divisor):
         """Compose a private scene from the established character artwork.
@@ -156,7 +209,8 @@ class CharacterArt:
         return image
 
     def frame(self, outfit, clip, index, divisor, bathroom=False, detail=False):
-        key = outfit, clip, index, divisor, bathroom, detail
+        pair = self.approved_clip(outfit, clip)
+        key = outfit, clip, index, divisor, bathroom, detail, bool(pair)
         if key not in self.frames:
             if clip == "private":
                 image = self.private_shower_frame(index, divisor)
@@ -164,13 +218,9 @@ class CharacterArt:
                 if len(self.frames) > 110:
                     self.frames.popitem(last=False)
                 return image
-            source, position = frame_source(outfit, clip, index, self.gba_available)
-            x = position % COLUMNS * WIDTH
-            y = position // COLUMNS * HEIGHT
-            sheet = self.sheet(source)
             image = self.tk.PhotoImage(master=self.root)
             factor, reduction = scaling(divisor)
-            path = self.detail_path(outfit, clip, index) if detail and not bathroom else None
+            path = self.detail_path(outfit, clip, index) if detail and not bathroom and not pair else None
             if path is not None:
                 try:
                     native = self.tk.PhotoImage(master=self.root, file=str(path))
@@ -190,7 +240,21 @@ class CharacterArt:
                     self.bathroom = self.tk.PhotoImage(master=self.root, file=BATHROOM_ASSET)
                 image.tk.call(str(image), "copy", str(self.bathroom),
                               "-zoom", factor, factor, "-subsample", reduction, reduction)
-            image.tk.call(str(image), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
+            if pair:
+                native = detail and not bathroom
+                logical, detailed = pair
+                sheet = detailed if native else logical
+                scale = DETAIL_SCALE if native else 1
+                width, height = WIDTH * scale, HEIGHT * scale
+                x, y = 0, index * height
+                factor, reduction = scaling(divisor, scale)
+            else:
+                source, position = frame_source(outfit, clip, index, self.gba_available,
+                                                exercises=self.exercise_data is not None)
+                x, y = position % COLUMNS * WIDTH, position // COLUMNS * HEIGHT
+                width, height = WIDTH, HEIGHT
+                sheet = self.sheet(source)
+            image.tk.call(str(image), "copy", str(sheet), "-from", x, y, x + width, y + height,
                           "-zoom", factor, factor, "-subsample", reduction, reduction,
                           "-compositingrule", "overlay")
             self.frames[key] = image
@@ -291,7 +355,8 @@ class WalkingSprite:
             for outfit in {self.wardrobe.outfit, self.wardrobe.target}:
                 self.art.sheet(outfit)
             self.detail_dressing = not self.wardrobe.shower and all(
-                self.art.detail_path(s.outfit, s.clip, 0) is not None
+                self.art.approved_clip(s.outfit, s.clip)
+                or self.art.detail_path(s.outfit, s.clip, 0) is not None
                 for s in self.wardrobe.stages
             )
         except (OSError, ValueError, KeyError, self.art.tk.TclError):

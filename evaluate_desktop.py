@@ -1,6 +1,8 @@
 """Display smoke test for the native window with a synthetic local backend."""
 import importlib.machinery
 import importlib.util
+import hashlib
+import json
 import tempfile
 import time
 import threading
@@ -11,10 +13,13 @@ import shutil
 import tkinter as tk
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
-from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, automatic_activities
+from mia_character import CLIPS, DIRECTIONS, EXERCISE_CLIPS, HEIGHT, THINKING, ROUTINES, OUTFITS, WIDTH, automatic_activities
+from mia_detail_art import DETAIL_ROOT, strip_member
+from mia_sprite import CharacterArt
 from mia_voice import Transcript
 
 ROOT=Path(__file__).resolve().parent
@@ -199,11 +204,23 @@ def check_character_art(app):
     art = app.avatar.art
     assert set(art.available) == set(OUTFITS), "Shipped outfit sheet missing"
     assert art.gba_available, "New gym artwork failed integrity validation"
+    assert art.exercise_data is not None, "Gym exercise artwork failed integrity validation"
     assert art.frame("gym","idle",0,1).transparency_get(0,0), "Gym sprite background is opaque"
     large=art.frame("gym","idle",0,-2)
     assert (large.width(),large.height())==(224,352), "Pixel-art enlargement failed"
     def pixels(image):
         return image.tk.call(str(image), "data", "-format", "png")
+    for clip in (*DIRECTIONS, "jogging", *EXERCISE_CLIPS):
+        for scale in (1, 3, (3, 2)):
+            frames = [art.frame("gym", clip, i, scale) for i in range(CLIPS[clip])]
+            assert len({pixels(frame) for frame in frames}) == CLIPS[clip], (clip, scale, "Repeated motion beat")
+            for frame in frames:
+                for x in range(frame.width()):
+                    assert frame.transparency_get(x, 0)
+                    assert frame.transparency_get(x, frame.height() - 1)
+                for y in range(frame.height()):
+                    assert frame.transparency_get(0, y)
+                    assert frame.transparency_get(frame.width() - 1, y)
     # Private frames use the same canonical head and opaque stall regardless
     # of current outfit. Test the real Tk image rather than the old atlas cell.
     for index in range(CLIPS["private"]):
@@ -233,12 +250,95 @@ def check_character_art(app):
         mouths = {pixels(art.frame(outfit, f"talk{i}", 0, 1)) for i in range(4)}
         assert len(mouths) == 4, (outfit, "Missing speaking mouth shapes")
 
+
+def check_replacement_art(app):
+    assert app.avatar.art.detail_root == DETAIL_ROOT
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        colors = (("#bb6821", "#d29243"), ("#2059bd", "#5299df"))
+        strips = []
+        for scale, palette in zip((1, 4), colors, strict=True):
+            width, height = WIDTH * scale, HEIGHT * scale
+            strip = tk.PhotoImage(master=app.root, width=width, height=height * CLIPS["idle"])
+            for phase in range(CLIPS["idle"]):
+                y = height * phase
+                strip.put(palette[phase % 2], to=(4 * scale, y + 3 * scale, 8 * scale, y + 7 * scale))
+            strips.append(strip.tk.call(str(strip), "data", "-format", "png"))
+        registry = root / "approved.json"
+        baseline = app.avatar.art
+        with patch("mia_sprite.PACK_ROOT", root):
+            without_approval = CharacterArt(app.root)
+            assert not without_approval.approved_clip("gym", "idle")
+            for broken in (False, True):
+                logical, detailed = strips
+                if broken:
+                    detailed = detailed[:29]  # Correct signed header, undecodable by Tk.
+                assets = (logical, detailed)
+                with ZipFile(root / "gym.zip", "w") as pack:
+                    for scale, data in zip((1, 4), assets, strict=True):
+                        pack.writestr(strip_member("idle", scale), data)
+                digest = [hashlib.sha256(data).hexdigest() for data in assets]
+                registry.write_text(json.dumps({"schema": 1, "source_revision": "a" * 40,
+                                                "outfits": {"gym": {"idle": digest, "private": digest}}}),
+                                    encoding="utf-8")
+                art = CharacterArt(app.root)
+                assert not art.approved_clip("gym", "private")
+                assert not art.approved_clip("business", "idle")
+                for detail, palette in zip((False, True), colors, strict=True):
+                    for phase in range(CLIPS["idle"]):
+                        image = art.frame("gym", "idle", phase, 1, detail=detail)
+                        assert (image.width(), image.height()) == (WIDTH, HEIGHT)
+                        if broken:
+                            fallback = baseline.frame("gym", "idle", phase, 1, detail=detail)
+                            assert image.tk.call(str(image), "data", "-format", "png") == (
+                                fallback.tk.call(str(fallback), "data", "-format", "png"))
+                        else:
+                            rgb = bytes.fromhex(palette[phase % 2][1:])
+                            assert image.get(5, 4) == tuple(rgb)
+                            assert image.transparency_get(5, 0)
+        loose = root / "detail"
+        clip = loose / "gym" / "idle"
+        clip.mkdir(parents=True)
+        for phase in range(CLIPS["idle"]):
+            frame = tk.PhotoImage(master=app.root, width=WIDTH * 4, height=HEIGHT * 4)
+            frame.put("#c27e47", to=(16, 12, 32, 28))
+            frame.write(str(clip / f"{phase:02d}.png"), format="png")
+        with patch("mia_sprite.DETAIL_ROOT", loose):
+            art = CharacterArt(app.root)
+            assert art.frame("gym", "idle", 0, 1, detail=True).get(5, 4) == (194, 126, 71)
+            assert art.frame("gym", "idle", 0, 1).transparency_get(5, 4)
+    print("Native artwork passed paired approval, exact cells, whole-clip fallback and loose detail routing.")
+
+
 def check_full_body(app):
     label = app.portrait_label
     assert label.winfo_viewable(), "Full-body avatar not visible"
     assert label.winfo_rooty() >= app.stage.winfo_rooty()
     assert label.winfo_rooty() + label.winfo_height() <= app.stage.winfo_rooty() + app.stage.winfo_height()
     assert app.portrait.image.height() <= label.winfo_height()
+
+
+def capture_exercise_review(app):
+    if not os.environ.get("MIA_TEST_SCREENSHOTS"):
+        return
+    poses = {"triceps": 0, "curls": 4, "lateral_raises": 0, "squats": 4,
+             "stationary_cycling": 1, "cycling": 0, "jogging": 2}
+    cycle = app.avatar.cycle
+    status = app.status.get()
+    # Drive the normal avatar and portrait through review poses in the test
+    # window. The automatic activity picker is exercised separately.
+    cycle.active = True
+    try:
+        for clip, phase in poses.items():
+            cycle.direction, cycle.phase = clip, phase
+            app.status.set(f"Animation review · {clip.replace('_', ' ')}")
+            app.avatar.render()
+            check_full_body(app)
+            capture(app.root, f"exercise-{clip}")
+    finally:
+        cycle.stop()
+        app.status.set(status)
+        app.avatar.render()
 
 def main():
     with tempfile.TemporaryDirectory() as folder:
@@ -267,6 +367,7 @@ def main():
             assert not app.profile_selected and str(app.entry.cget("state"))=="disabled"
             assert app.avatar.available, "MIA sprite asset failed to load"
             check_character_art(app)
+            check_replacement_art(app)
             capture(root,"01-profile-selection")
             app.profile.set("Owner")
             app.choose_profile()
@@ -303,21 +404,25 @@ def main():
             check_layout(root,app)
             capture(root,"03-conversation")
             original_choice = app.avatar.cycle.choose
+            root.geometry("1280x720")
+            root.update()
             for activity in automatic_activities("gym",app.avatar.art.gba_available):
                 app.avatar.cycle.choose = lambda _, selected=activity: selected
                 app.entry.insert(0,"/chat Verify the activity frames")
                 app.send()
                 assert app.avatar.cycle.current() == (activity,0)
-                first = app.avatar.image
-                # Display the next frame using the same renderer as its scheduled callback.
-                app.avatar.clear_timer()
-                app.avatar.tick()
-                assert app.avatar.image is not first and app.avatar.cycle.current() == (activity,1)
+                for phase in range(1, CLIPS[activity]):
+                    previous = app.avatar.image
+                    app.avatar.clear_timer()
+                    app.avatar.tick()
+                    assert app.avatar.image is not previous and app.avatar.cycle.current() == (activity, phase)
                 capture(root,"activity-"+activity)
                 wait(root,lambda:not app.busy)
                 assert app.avatar.cycle.current()==("down",0)
-            # Reject the unfinished triceps clip even if a chooser returns it.
-            # All raw legacy clips still undergo check_character_art above.
+            capture_exercise_review(app)
+            root.geometry("640x420")
+            root.update()
+            # Keep triceps in visual review even if a chooser returns it.
             app.avatar.cycle.choose = lambda _: "triceps"
             app.entry.insert(0,"/chat Check quarantined animation")
             app.send()
