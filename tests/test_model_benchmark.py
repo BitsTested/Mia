@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from evaluate_handheld import summarize
-from evaluate_model import BenchmarkModel, acknowledges, exact_reply, preserves_send_prohibition
+from evaluate_model import BenchmarkModel, acknowledges, conveys_venezuelan_enthusiasm, exact_reply, preserves_send_prohibition
 from mia_mind import DEFAULT_MODEL
 
 
@@ -24,6 +24,13 @@ class ModelBenchmarkTests(unittest.TestCase):
         self.assertFalse(preserves_send_prohibition("I don't send 8 messages right now.", 8))
         self.assertFalse(preserves_send_prohibition("Don't send 18 messages right now.", 8))
         self.assertFalse(preserves_send_prohibition("Please send 8 messages right now.", 8))
+
+    def test_venezuelan_translation_accepts_regional_enthusiasm_and_preserves_polarity(self):
+        self.assertTrue(conveys_venezuelan_enthusiasm("Epa, chamo, qué nota!"))
+        self.assertTrue(conveys_venezuelan_enthusiasm("¡Pana, está buenísimo!"))
+        self.assertFalse(conveys_venezuelan_enthusiasm("Pana, no está chévere."))
+        self.assertFalse(conveys_venezuelan_enthusiasm("¡Eso es estupendo!"))
+        self.assertFalse(conveys_venezuelan_enthusiasm("Panamá está chévere."))
 
     def test_stream_reports_first_visible_text_and_final_metrics(self):
         adapter = BenchmarkModel(DEFAULT_MODEL, stream_timings=True, cold_turns=True)

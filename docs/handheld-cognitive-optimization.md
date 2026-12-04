@@ -21,6 +21,8 @@ Use `--stream-timings` to measure time from submitting the HTTP request to the f
 
 The grading checks final-number and code-only format directly, limits the session acknowledgement to `OK` with optional punctuation, and requires the translation to preserve the instruction against sending the specified number of messages right now. Read the recorded responses for correctness beyond the automatic checks.
 
+The Venezuelan localization check accepts `¡qué nota!` as an expression of delight when paired with an informal address such as `pana` or `chamo`. It rejects explicit negation of the compliment. [ASALE Diccionario de americanismos, «nota»](https://www.asale.org/damer/nota)
+
 Compare errors, correctness, manually reviewed responses, output truncation, prompt processing and decode throughput before selecting a faster configuration. The 4096-token option can truncate evidence from a long prompt; validate retrieval and memory separately before using it in production. Thread tuning can be irrelevant on a GPU. Keep the current 8192-token/default-thread configuration until tested. Do not force GPU offload or change drivers. Test actual GPU backend compatibility separately.
 
 ## Two primary regression targets

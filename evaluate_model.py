@@ -50,6 +50,17 @@ def preserves_send_prohibition(answer, quantity):
     ))
 
 
+def conveys_venezuelan_enthusiasm(answer):
+    normalized = answer.casefold()
+    if not re.search(r"\b(?:pana|chamo)\b", normalized):
+        return False
+    positive = r"\b(?:ch[eé]vere|fino|buen[ií]simo|qu[eé]\s+nota)\b"
+    if re.search(rf"\b(?:no|nunca|tampoco)\s+(?:(?:es|est[aá])\s+)?(?:tan\s+)?{positive}", normalized):
+        return False
+    # ASALE's Diccionario de americanismos attests «¡qué nota!» as enthusiastic in Venezuela.
+    return bool(re.search(positive, normalized))
+
+
 class BenchmarkModel(LocalModel):
     """Use the production request template with opt-in stream and cache diagnostics."""
 
@@ -162,7 +173,7 @@ def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=
                   lambda a: bool(re.search(r"\b(?:don't|do not|don’t)\b", a.casefold())) and "today" in a.casefold() and "go out" in a.casefold())
             mind.respond("/newchat")
             check("standard_english_to_venezuelan", "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
-                  lambda a: any(w in a.casefold() for w in ("pana", "chamo")) and any(w in a.casefold() for w in ("chévere", "chevere", "fino", "buenísimo", "buenisimo")))
+                  conveys_venezuelan_enthusiasm)
             mind.respond("/newchat")
             check("spanglish_negation_and_number", "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
                   lambda a: preserves_send_prohibition(a, 12))
