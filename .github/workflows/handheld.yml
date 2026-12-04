@@ -42,9 +42,25 @@ jobs:
       - name: Benchmark interface
         run: python evaluate_handheld.py --help
   limited-cpu:
-    name: Four-core CPU proxy — real Qwen / full vs compact
+    name: Four-core CPU proxy — ${{ matrix.label }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: full-baseline
+            profile: full-4
+            prompt: full
+          - label: compact-baseline
+            profile: full-4
+            prompt: compact
+          - label: compact-context
+            profile: compact-4
+            prompt: compact
+          - label: lean-candidate
+            profile: full-4
+            prompt: lean
     steps:
       - uses: actions/checkout@v4
       - name: Start pinned local Ollama with a four-CPU quota
@@ -58,23 +74,14 @@ jobs:
           exit 1
       - name: Pull exact baseline model
         run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
-      - name: Original full prompt baseline
-        run: python3 evaluate_handheld.py --profile full-4 --prompt full --output full-prompt.json
-      - name: Compact prompt with same context and thread settings
-        if: success() || failure()
-        run: python3 evaluate_handheld.py --profile full-4 --prompt compact --output compact-prompt.json
-      - name: Smaller-context experimental candidate
-        if: success() || failure()
-        run: python3 evaluate_handheld.py --profile compact-4 --prompt compact --output compact-context.json
-      - name: Archive real benchmark reports even on quality failures
+      - name: Live quality and latency
+        run: python3 evaluate_handheld.py --profile ${{ matrix.profile }} --prompt ${{ matrix.prompt }} --output benchmark.json
+      - name: Archive real benchmark report even on quality failures
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: handheld-cpu-proxy-reports
-          path: |
-            full-prompt.json
-            compact-prompt.json
-            compact-context.json
+          name: handheld-cpu-${{ matrix.label }}
+          path: benchmark.json
           if-no-files-found: warn
       - name: Clean up model server
         if: always()
