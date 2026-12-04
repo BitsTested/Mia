@@ -114,13 +114,32 @@ tests/test_voice.py
 tests/test_wardrobe.py
 tools/build_character_art.py
 """.split())
-# Existing extracted source ZIPs lack an ownership manifest. Recognize exact
-# shipped packaging files without taking ownership of private path collisions.
-PACKAGING_LEGACY = {
-    ".github/workflows/managed-runtime.yml": "63e43faa8da8d5ca51b5f0f6301cbf1dbde1239318ea816460422b53f29850ec",
-    "docs/managed-runtime-packaging.md": "9cd513a8a5bacd66806f10a363cfe5c0d283a3503d7d2c9b53524f3fe913c0de",
-    "tests/test_managed_ollama_package.py": "09cff823b058a4ee59493ab4d8e89d2df2c2806ef9cea71344b0a52af83eb6f5",
-    "tools/install_managed_ollama.py": "93bba7095d4a99c9bba3fbea83cf431846d2f9cbaa257ce61f8a598cba325e8d",
+# Extracted ZIPs from the checkpoint and development candidates lack an
+# ownership manifest. Recognize exact shipped files at their distinct paths.
+LEGACY_SOURCE_HASHES = {
+    ".github/workflows/handheld.yml": (
+        "9dc2383a665550768d15859b05914d5f7bc089ac6797795a3c1536eb9ef3dd3a",
+        "bebd7c0be36db53cdd0555ad1f1147c2e716d230c0e06941f5dffe99e35430b9",
+    ),
+    ".github/workflows/managed-runtime.yml": ("63e43faa8da8d5ca51b5f0f6301cbf1dbde1239318ea816460422b53f29850ec",),
+    "docs/handheld-cognitive-optimization.md": (
+        "baafedd424b0870039d435e3aa405d2d6184f09fdb77b54523836d0749f65b98",
+        "1b2933da41f5ed59bdb2e8e524d53212e60a34cd8674cfc470bb53af643cbe70",
+    ),
+    "docs/managed-runtime-packaging.md": (
+        "9cd513a8a5bacd66806f10a363cfe5c0d283a3503d7d2c9b53524f3fe913c0de",
+        "851e97183fdcb8bd4f358f4d934d209d235b21dea9fdde10a7c94b5d71e7b571",
+    ),
+    "docs/voice-identity-evaluation.md": ("aede2ffd39cb2103fde784506b4ce510da5635bc6db9750cb4c8139d6f6ff304",),
+    "evaluate_handheld.py": (
+        "20f440f141a1a7d062986e0d4ec0aad9be0bcfece233a39fc15c050b9c10bcc3",
+        "d54f3ce062a447038ac961a3adc081908b72d415630f9eb01e2ce446926fa2d1",
+    ),
+    "evaluate_voice_identity.py": ("381969fab3c0c45d2896ff6612765db57d8fd7d0a7d108cef1ef3f337f2549fd",),
+    "tests/test_managed_ollama_package.py": ("09cff823b058a4ee59493ab4d8e89d2df2c2806ef9cea71344b0a52af83eb6f5",),
+    "tests/test_model_benchmark.py": ("4c320b3fc9167b6ef01d576e8b23791c6998606c62e5cc09b28654e9228e137c",),
+    "tests/test_voice_identity.py": ("795923f7b3c287e6edef251d2e9f6cc9f7f1a26b42d7086228018456011c1555",),
+    "tools/install_managed_ollama.py": ("93bba7095d4a99c9bba3fbea83cf431846d2f9cbaa257ce61f8a598cba325e8d",),
 }
 PRIVATE = {".git", ".mia", ".env", CONTROL, MANIFEST.casefold(), COMMIT_MARKER.casefold(),
            "__pycache__", ".venv", "venv", "voice-venv", "speech-models", "neural-voice", "backups"}
@@ -241,9 +260,9 @@ def plan(root, new):
     old = load_manifest(root)
     owned = set(old["files"]) if old else {n for n in LEGACY if path_for(root,n).is_file()}
     if not old:
-        for name, shipped_hash in PACKAGING_LEGACY.items():
+        for name, shipped_hashes in LEGACY_SOURCE_HASHES.items():
             existing = path_for(root, name)
-            if existing.is_file() and digest(existing) == shipped_hash:
+            if existing.is_file() and digest(existing) in shipped_hashes:
                 owned.add(name)
     # Do not accept case-only renames or overwrite unrelated user files.
     validate_names(owned | set(new["files"]))

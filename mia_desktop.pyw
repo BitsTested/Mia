@@ -17,12 +17,25 @@ from mia_sprite import WalkingSprite, SpeakingPortrait
 from mia_neural_voice import ready as voice_ready, selected_engine
 from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
+from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION
 
 BG="#101010"
 PANEL="#2c2c2c"
 TEXT="#f2f2f2"
 MUTED="#a6a6a6"
 ACCENT="#b9a4ed"
+
+def install_runtime_zip(path):
+    if sys.platform!="win32":
+        raise ValueError("This offline engine package is for Windows x64.")
+    from ctypes import windll
+    from tools.install_managed_ollama import install
+    source=Path(path)
+    drive_type=windll.kernel32.GetDriveTypeW
+    if (source.suffix.casefold()!=".zip" or not source.is_absolute() or source.drive.startswith("\\\\")
+            or drive_type(source.anchor) not in (2,3) or drive_type(source.resolve().anchor) not in (2,3)):
+        raise ValueError("Choose the Ollama ZIP on a local disk or USB drive.")
+    return install(source,home=Path.home())
 
 class Worker:
     def __init__(self, factory=DesktopSession, runtime=None):
@@ -65,8 +78,22 @@ class Worker:
                         session.mind.awareness.observe_render_state(render_state)
                         args=(text,)
                     if job=="retry_runtime":
-                        state=recover()
+                        recover()
                         detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
+                        self.events.put(("runtime_detail",detail))
+                        self.events.put(("idle",None))
+                    elif job=="import_runtime":
+                        if self.runtime is None:
+                            raise RuntimeError("The local AI engine manager is unavailable.")
+                        progress(f"Verifying the Ollama {OLLAMA_IMPORT_VERSION} ZIP and installing the engine...")
+                        try:
+                            install_runtime_zip(*args)
+                        except FileExistsError as exc:
+                            raise RuntimeError(f"{exc} Choose Retry local AI engine to check it.") from exc
+                        state=recover()
+                        detail=f"Ollama {OLLAMA_IMPORT_VERSION} installed. {self.runtime.detail}"
+                        if state=="missing_model":
+                            detail+=" Restore the local Qwen model cache and choose Retry local AI engine."
                         self.events.put(("runtime_detail",detail))
                         self.events.put(("idle",None))
                     elif job=="listen":
@@ -342,6 +369,8 @@ class App:
         self.menu.add_command(label="Voice settings",command=self.toggle_settings)
         self.menu.add_command(label="Performance timings",command=lambda:self.command("/timings"))
         self.menu.add_command(label="Retry local AI engine",command=self.retry_runtime)
+        if sys.platform=="win32":
+            self.menu.add_command(label="Install local AI engine from ZIP",command=self.select_runtime_zip)
         self.menu.add_command(label="Device information",command=lambda:self.command("/device"))
         self.menu.add_command(label="Set reported city",command=self.set_reported_city)
         self.menu.add_command(label="Clear reported city",command=lambda:self.command("/location clear"))
@@ -693,6 +722,15 @@ class App:
         if not self.busy and not self.pending and not self.closing and self.profile_selected:
             self.submit("retry_runtime")
 
+    def select_runtime_zip(self):
+        if sys.platform!="win32" or self.busy or self.pending or self.closing or not self.profile_selected:
+            return
+        path=filedialog.askopenfilename(parent=self.root,
+            title=f"Choose the Ollama {OLLAMA_IMPORT_VERSION} Windows x64 ZIP to install",
+            filetypes=[("Ollama ZIP","*.zip")])
+        if path and not self.busy and not self.pending and not self.closing and self.profile_selected:
+            self.submit("import_runtime",path)
+
     def set_reported_city(self):
         if self.busy or self.pending or self.closing or not self.profile_selected:
             return
@@ -944,6 +982,11 @@ class App:
                     if kind=="error" and self.current_job=="microphones":
                         self.set_busy(False)
                         self.status.set("Microphone unavailable. You can still type.")
+                        continue
+                    if kind=="error" and self.current_job=="import_runtime":
+                        self.append("System",value)
+                        self.set_busy(False)
+                        self.status.set("Local AI engine import failed · See message above")
                         continue
                     self.append("System",value)
                     if kind=="error":

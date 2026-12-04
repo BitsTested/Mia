@@ -10,7 +10,8 @@ import sys
 import shutil
 import tkinter as tk
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
@@ -22,6 +23,52 @@ loader=importlib.machinery.SourceFileLoader("mia_desktop",str(ROOT/"mia_desktop.
 spec=importlib.util.spec_from_loader(loader.name,loader)
 ui=importlib.util.module_from_spec(spec)
 loader.exec_module(ui)
+
+def check_managed_runtime_import():
+    with tempfile.TemporaryDirectory(prefix="mia-runtime-import-") as folder:
+        archive=Path(folder)/"ollama-windows-amd64.zip"
+        if sys.platform=="win32":
+            archive.touch()
+            with patch("tools.install_managed_ollama.install") as installer:
+                ui.install_runtime_zip(str(archive))
+                installer.assert_called_once_with(archive,home=Path.home())
+        runtime=Mock(detail="Required Qwen model missing.")
+        runtime.prepare.side_effect=["unavailable","missing_model"]
+        worker=ui.Worker(lambda:DesktopSession(Path(folder)/"test.sqlite3",Model(),Speech()),runtime)
+        app=SimpleNamespace(busy=False,pending=False,closing=False,profile_selected=True,
+                            root=None,submit=Mock(wraps=worker.submit))
+        try:
+            assert worker.events.get(timeout=5)==("runtime","unavailable")
+            assert worker.events.get(timeout=5)[0]=="ready"
+            with patch.object(ui,"sys",SimpleNamespace(platform="win32")), \
+                    patch.object(ui.filedialog,"askopenfilename",side_effect=["",str(archive)]) as picker, \
+                    patch.object(ui,"install_runtime_zip") as installer:
+                ui.App.select_runtime_zip(app)
+                app.submit.assert_not_called()
+                app.pending=True
+                ui.App.select_runtime_zip(app)
+                assert picker.call_count==1
+                app.pending=False
+                ui.App.select_runtime_zip(app)
+                assert worker.events.get(timeout=5)[0]=="status"
+                assert worker.events.get(timeout=5)==("runtime","missing_model")
+                kind,detail=worker.events.get(timeout=5)
+                assert kind=="runtime_detail" and "installed" in detail and "Restore the local Qwen model cache" in detail
+                assert worker.events.get(timeout=5)==("idle",None)
+                installer.assert_called_once_with(str(archive))
+                assert runtime.prepare.call_count==2
+
+                installer.side_effect=FileExistsError("A managed Ollama path already exists.")
+                worker.submit("import_runtime",str(archive))
+                assert worker.events.get(timeout=5)[0]=="status"
+                kind,detail=worker.events.get(timeout=5)
+                assert kind=="error" and "Retry local AI engine" in detail
+                assert runtime.prepare.call_count==2
+        finally:
+            worker.submit("close")
+            worker.thread.join(timeout=5)
+            assert not worker.thread.is_alive()
+    print("Offline engine import menu and worker passed with a synthetic importer.")
 
 def check_rollback_relaunch(folder):
     app_dir = folder / "installed"
@@ -228,6 +275,7 @@ def check_full_body(app):
     assert app.portrait.image.height() <= label.winfo_height()
 
 def main():
+    check_managed_runtime_import()
     with tempfile.TemporaryDirectory() as folder:
         original=ui.Worker
         speech_started=threading.Event()
@@ -639,5 +687,7 @@ def main():
 if __name__=="__main__":
     if len(sys.argv)==3 and sys.argv[1]=="--scaled-layout" and sys.argv[2] in ("125","150"):
         check_scaled_layout(int(sys.argv[2]))
+    elif sys.argv[1:]==["--runtime-import"]:
+        check_managed_runtime_import()
     else:
         main()

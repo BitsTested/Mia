@@ -219,7 +219,8 @@ class MaintenanceTests(unittest.TestCase):
     def test_unpackaged_runtime_tool_adoption_preserves_private_collisions(self):
         name = "tools/install_managed_ollama.py"
         shipped = b"versioned tool fixture"
-        with tempfile.TemporaryDirectory() as d, patch.dict(mia_update.PACKAGING_LEGACY, {name: hashlib.sha256(shipped).hexdigest()}):
+        known_hashes = (hashlib.sha256(b"earlier shipped version").hexdigest(), hashlib.sha256(shipped).hexdigest())
+        with tempfile.TemporaryDirectory() as d, patch.dict(mia_update.LEGACY_SOURCE_HASHES, {name: known_hashes}):
             root = Path(d)
             app, stage = root / "app", root / "stage"
             (app / "tools").mkdir(parents=True)

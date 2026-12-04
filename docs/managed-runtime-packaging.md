@@ -2,9 +2,11 @@
 
 The development import command stages Ollama 0.12.11 for Windows x64 from a local copy of the vendor ZIP. It verifies the vendor SHA-256 before extracting the Ollama executable and its CPU and Vulkan libraries. It publishes the completed directory at `~/.mia/runtime/ollama` in one rename. The desktop already checks that path when it needs to start an engine. The importer refuses an existing managed path and leaves the Ollama model cache and MIA data outside its destination. [Ollama release and vendor checksums](https://github.com/ollama/ollama/releases/tag/v0.12.11)
 
-## Development import
+## Offline desktop import
 
-Use a previously downloaded `ollama-windows-amd64.zip` from the pinned vendor release. On Windows, from the MIA source directory, import it with the existing Python 3.12 environment.
+On Windows, choose **Install local AI engine from ZIP** in the MIA menu. Select the pinned `ollama-windows-amd64.zip` from a local disk or USB drive. MIA verifies and stages the selected archive, then checks engine readiness and tells you if its model is missing. If a managed runtime already exists, choose **Retry local AI engine** to check that installation.
+
+The same importer can be run from the source directory for development diagnostics.
 
 ```powershell
 python -m tools.install_managed_ollama C:\path\to\ollama-windows-amd64.zip
