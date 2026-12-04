@@ -4,9 +4,12 @@ on:
   push:
     paths:
       - 'MIA-VERSION.txt'
+      - 'mia_desktop_session.py'
+      - 'mia_lipsync.py'
       - 'mia_neural_voice.py'
       - 'evaluate_neural_voice.py'
       - 'build_voice_pack.py'
+      - 'tests/test_neural_voice.py'
       - '.github/workflows/neural-voice.yml'
 permissions:
   contents: read

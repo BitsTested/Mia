@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'MIA-VERSION.txt'
+      - 'evaluate_model.py'
+      - 'evaluate_context.py'
       - '.github/workflows/live-model.yml'
 permissions:
   contents: read
