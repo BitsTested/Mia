@@ -1,6 +1,7 @@
 name: MIA managed Ollama Windows smoke
 on:
   workflow_dispatch:
+  workflow_call:
   push:
     paths:
       - '.github/workflows/managed-runtime.yml'

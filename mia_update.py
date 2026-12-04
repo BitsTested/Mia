@@ -121,7 +121,10 @@ LEGACY_SOURCE_HASHES = {
         "9dc2383a665550768d15859b05914d5f7bc089ac6797795a3c1536eb9ef3dd3a",
         "bebd7c0be36db53cdd0555ad1f1147c2e716d230c0e06941f5dffe99e35430b9",
     ),
-    ".github/workflows/managed-runtime.yml": ("63e43faa8da8d5ca51b5f0f6301cbf1dbde1239318ea816460422b53f29850ec",),
+    ".github/workflows/managed-runtime.yml": (
+        "63e43faa8da8d5ca51b5f0f6301cbf1dbde1239318ea816460422b53f29850ec",
+        "5b12091c81bb2cbe687fd599870d88cdfafbadbcc2535b6425119b939d695a78",
+    ),
     "docs/handheld-cognitive-optimization.md": (
         "baafedd424b0870039d435e3aa405d2d6184f09fdb77b54523836d0749f65b98",
         "1b2933da41f5ed59bdb2e8e524d53212e60a34cd8674cfc470bb53af643cbe70",

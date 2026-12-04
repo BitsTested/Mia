@@ -1,6 +1,11 @@
 name: MIA desktop smoke test
 on:
   workflow_dispatch:
+    inputs:
+      validate_managed_runtime:
+        description: Also verify the pinned Windows Ollama package with the real executable
+        type: boolean
+        default: false
   push:
     paths:
       - 'mia_desktop.pyw'
@@ -35,6 +40,10 @@ on:
 permissions:
   contents: read
 jobs:
+  managed-runtime:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.validate_managed_runtime }}
+    uses: ./.github/workflows/managed-runtime.yml
+
   desktop:
     runs-on: ubuntu-latest
     timeout-minutes: 15
