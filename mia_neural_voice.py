@@ -291,10 +291,12 @@ def serve_voice(voice):
     return 0
 
 
-def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_ready=None,cache=None,renderer=None):
+def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_ready=None,cache=None,renderer=None,stop=None):
     """True=played fully, None=not started/fallback safe, False=playback uncertain.
     Never repeat speech after an uncertain playback failure.
     """
+    if stop is not None and stop.is_set():
+        return True  # Intentional interruption, never trigger fallback.
     engine=selected_engine(voice,language)
     report = diagnostic or (lambda _message: None)
     key = (text,engine,language)
@@ -334,6 +336,8 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
         except (EOFError, ValueError, wave.Error):
             report(f"{engine} synthesis returned invalid audio.")
             return None
+    if stop is not None and stop.is_set():
+        return True
     # Notify the UI only after the complete WAV and mouth cues are ready.
     if on_ready is not None:
         on_ready()
@@ -341,7 +345,10 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
     try:
         if emit is not None:
             emit({"wave_visemes": cues})
-        play_audio(audio)
+        if stop is None:
+            play_audio(audio)
+        elif not play_audio(audio,stop):
+            return True  # User stopped playback; do not replay or cache partial audio.
     except (OSError, RuntimeError):
         report(f"{engine} waveform was synthesized. Windows audio playback failed.")
         return False
@@ -353,8 +360,36 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
         cache.update(key=key,audio=audio,cues=cues)
     return True
 
-def play_audio(audio):
+def play_audio(audio,stop=None):
     """Synchronous in-memory WAV playback, compatible with Python 3.10–3.13."""
+    if stop is not None:
+        # In-memory winsound playback blocks and cannot reliably be interrupted
+        # in-process. Isolate it in a private child, never write audio to disk.
+        if stop.is_set():
+            return False
+        script="import sys,winsound; winsound.PlaySound(sys.stdin.buffer.read(),winsound.SND_MEMORY|winsound.SND_NODEFAULT)"
+        with subprocess.Popen([sys.executable,"-c",script],stdin=subprocess.PIPE,
+                stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)) as child:
+            data=audio
+            try:
+                while True:
+                    if stop.is_set():
+                        child.kill()
+                        child.communicate()
+                        return False
+                    try:
+                        child.communicate(input=data,timeout=0.05)
+                    except subprocess.TimeoutExpired:
+                        data=None
+                        continue
+                    if child.returncode:
+                        raise RuntimeError("Windows speech playback failed.")
+                    return not stop.is_set()
+            finally:
+                if child.poll() is None:
+                    child.kill()
+                    child.communicate()
     import winsound
     # SND_SYNC is zero/default; the named constant only exists in Python 3.14+.
     winsound.PlaySound(audio,winsound.SND_MEMORY|winsound.SND_NODEFAULT)
