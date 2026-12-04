@@ -12,7 +12,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog, filedialog
 from mia_desktop_session import DesktopSession
 from mia_cognition import normalize
-from mia_character import OUTFITS, frame_source
+from mia_character import OUTFITS, frame_source, WARDROBE_TRANSITIONS_ENABLED
 from mia_sprite import WalkingSprite, SpeakingPortrait
 from mia_neural_voice import ready as voice_ready
 from mia_maintenance import create_shortcuts
@@ -351,23 +351,24 @@ class App:
         self.voice_menu.add_separator()
         self.voice_menu.add_command(label="Test voice in English",command=lambda:self.audition("en"))
         self.voice_menu.add_command(label="Probar voz en español",command=lambda:self.audition("es"))
-        wardrobe_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
-        self.menu.add_cascade(label="Wardrobe",menu=wardrobe_menu)
-        wardrobe_menu.add_command(label="Shuffle outfits",command=lambda:self.command("shuffle your wardrobe"))
-        for category, title, request in (("gym","Gym","change into gym attire"),
-                                          ("business","Business","change into business attire"),
-                                          ("casual","Casual","change into casual clothes"),
-                                          ("sleep","Sleepwear","change into sleepwear"),
-                                          ("layers","Base layers","change into base layers")):
-            group = tk.Menu(wardrobe_menu,tearoff=False,bg=PANEL,fg=TEXT)
-            wardrobe_menu.add_cascade(label=title,menu=group)
-            group.add_command(label="Surprise me",command=lambda q=request:self.command(q))
-            group.add_separator()
-            for outfit in self.avatar.art.available:
-                kind, name, _ = OUTFITS[outfit]
-                if kind == category:
-                    group.add_command(label=name,command=lambda q="wear "+name:self.command(q))
-        wardrobe_menu.add_command(label="Shower",command=lambda:self.command("take a shower"))
+        if WARDROBE_TRANSITIONS_ENABLED:
+            wardrobe_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
+            self.menu.add_cascade(label="Wardrobe",menu=wardrobe_menu)
+            wardrobe_menu.add_command(label="Shuffle outfits",command=lambda:self.command("shuffle your wardrobe"))
+            for category, title, request in (("gym","Gym","change into gym attire"),
+                                              ("business","Business","change into business attire"),
+                                              ("casual","Casual","change into casual clothes"),
+                                              ("sleep","Sleepwear","change into sleepwear"),
+                                              ("layers","Base layers","change into base layers")):
+                group = tk.Menu(wardrobe_menu,tearoff=False,bg=PANEL,fg=TEXT)
+                wardrobe_menu.add_cascade(label=title,menu=group)
+                group.add_command(label="Surprise me",command=lambda q=request:self.command(q))
+                group.add_separator()
+                for outfit in self.avatar.wardrobe.available:
+                    kind, name, _ = OUTFITS[outfit]
+                    if kind == category:
+                        group.add_command(label=name,command=lambda q="wear "+name:self.command(q))
+            wardrobe_menu.add_command(label="Shower",command=lambda:self.command("take a shower"))
         self.menu.add_separator()
         self.menu.add_command(label="Add profile",command=self.add_profile)
         self.menu.add_command(label="Rename current profile",command=self.rename_profile)
