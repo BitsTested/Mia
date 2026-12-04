@@ -1,6 +1,6 @@
 # Visual reconciliation candidate (development only)
 
-This branch separates the intentionally small GBA avatar from the detailed full-body display. It does not contain replacement character artwork. Existing frames remain the fallback.
+This branch separates the intentionally small GBA avatar from the detailed full-body display. The [runtime sprite reconciliation](runtime-sprite-reconciliation.md) records the illustrated motion repairs, the artwork backlog, and the replacement package contract.
 
 ## Native art input contract
 
