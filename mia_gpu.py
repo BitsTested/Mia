@@ -114,7 +114,7 @@ class EngineEvidence:
         with self._lock:
             return self._port == port
 
-    def diagnostics(self, allocation, *, requested_vulkan=None, single_resident=False):
+    def diagnostics(self, allocation, *, requested_vulkan=None, requested_layers=None, single_resident=False):
         with self._lock:
             backend, evidence = "unknown", None
             runtime = {}
@@ -131,7 +131,7 @@ class EngineEvidence:
                     evidence = "loaded runner weights and resident GPU allocation"
             return {"backend": backend, "backend_evidence": evidence,
                     "requested_vulkan": requested_vulkan,
-                    "cpu_fallback_observed": requested_vulkan is True and backend == "cpu",
+                    "cpu_fallback_observed": requested_vulkan is True and requested_layers != 0 and backend == "cpu",
                     "discovered_backends": sorted({name for name, _ in self._discovered}),
                     "radeon_vulkan_discovered": any(is_radeon for _, is_radeon in self._discovered),
                     "engine_warnings": sorted(self._warnings | self._pending_warnings),
@@ -139,3 +139,53 @@ class EngineEvidence:
                     "kv_cache_type": runtime.get("kv_cache_type"),
                     "gpu_utilization_percent": None,
                     **runtime}
+
+
+def own_windows_process_tree(process):
+    """Use a kill-on-close Job Object for this new child and its future runners."""
+    import os
+    if os.name != "nt" or type(getattr(process,"pid",None)) is not int:
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    class BasicLimit(ctypes.Structure):
+        _fields_ = [("per_process_time",ctypes.c_int64),("per_job_time",ctypes.c_int64),
+                    ("flags",wintypes.DWORD),("minimum_working_set",ctypes.c_size_t),
+                    ("maximum_working_set",ctypes.c_size_t),("active_processes",wintypes.DWORD),
+                    ("affinity",ctypes.c_size_t),("priority_class",wintypes.DWORD),
+                    ("scheduling_class",wintypes.DWORD)]
+
+    class ExtendedLimit(ctypes.Structure):
+        _fields_ = [("basic",BasicLimit),("io_counters",ctypes.c_uint64*6),
+                    ("process_memory",ctypes.c_size_t),("job_memory",ctypes.c_size_t),
+                    ("peak_process_memory",ctypes.c_size_t),("peak_job_memory",ctypes.c_size_t)]
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateJobObjectW.argtypes = [ctypes.c_void_p,wintypes.LPCWSTR]
+    kernel.CreateJobObjectW.restype = wintypes.HANDLE
+    kernel.SetInformationJobObject.argtypes = [wintypes.HANDLE,ctypes.c_int,ctypes.c_void_p,wintypes.DWORD]
+    kernel.OpenProcess.argtypes = [wintypes.DWORD,wintypes.BOOL,wintypes.DWORD]
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.AssignProcessToJobObject.argtypes = [wintypes.HANDLE,wintypes.HANDLE]
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    limits=ExtendedLimit()
+    limits.basic.flags=0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    job=kernel.CreateJobObjectW(None,None)
+    if not job:
+        return None
+    handle=None
+    assigned=False
+    try:
+        if not kernel.SetInformationJobObject(job,9,ctypes.byref(limits),ctypes.sizeof(limits)):
+            return None
+        handle=kernel.OpenProcess(0x0101,False,process.pid)  # TERMINATE | SET_QUOTA
+        if not handle or not kernel.AssignProcessToJobObject(job,handle):
+            return None
+        assigned=True
+        return lambda:kernel.CloseHandle(job)
+    finally:
+        if handle:
+            kernel.CloseHandle(handle)
+        if not assigned:
+            kernel.CloseHandle(job)

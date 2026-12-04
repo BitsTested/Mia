@@ -1,12 +1,15 @@
 import io
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from evaluate_gpu import experiment_matrix, layer_budget, sample_sensors, sensor_paths, sensor_summary
-from mia_gpu import EngineEvidence, acceleration_environment
+from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
 from mia_mind import DEFAULT_MODEL, LocalModel
 from mia_runtime import LocalRuntime
 
@@ -77,6 +80,8 @@ class GpuEvidenceTests(unittest.TestCase):
         reader.observe(b'time=0 level=WARN source=server.go:199 msg="flash attention enabled but not supported by gpu"')
         actual=reader.diagnostics({"placement":"cpu"},requested_vulkan=True)
         self.assertTrue(actual["cpu_fallback_observed"])
+        deliberate=reader.diagnostics({"placement":"cpu"},requested_vulkan=True,requested_layers=0)
+        self.assertFalse(deliberate["cpu_fallback_observed"])
         self.assertEqual(actual["engine_warnings"],["flash_backend_unsupported"])
         self.assertNotIn(sensitive.decode(),json.dumps(actual))
         self.assertFalse(actual["radeon_vulkan_discovered"])
@@ -94,6 +99,7 @@ class GpuEvidenceTests(unittest.TestCase):
                          [0,None,8,16,24,37])
         self.assertEqual([c.layers for c in experiment_matrix("offload",10,None,{})],[0,None,8,11])
         self.assertEqual([c.threads for c in experiment_matrix("threads",blocks,16,{})],[2,4,8])
+        self.assertTrue(all(c.layers==0 and not c.vulkan for c in experiment_matrix("cpu-threads",blocks,None,{})))
         battery=experiment_matrix("retention",blocks,16,{"available_ram_bytes":10*1024**3,"cgroup_headroom_bytes":4*1024**3})
         self.assertEqual(battery[2].retention,"1m")
 
@@ -107,6 +113,44 @@ class GpuEvidenceTests(unittest.TestCase):
             with sample_sensors(sensor_paths(sysfs)) as observed:
                 pass
             self.assertEqual(sensor_summary(observed)["card0_gpu_busy_percent"]["median"],79)
+
+    @unittest.skipUnless(os.name=="nt","Windows Job Object lifecycle")
+    def test_windows_job_reaps_its_private_runner(self):
+        import ctypes
+        from ctypes import wintypes
+        kernel=ctypes.WinDLL("kernel32",use_last_error=True)
+        kernel.OpenProcess.argtypes=[wintypes.DWORD,wintypes.BOOL,wintypes.DWORD]
+        kernel.OpenProcess.restype=wintypes.HANDLE
+        kernel.WaitForSingleObject.argtypes=[wintypes.HANDLE,wintypes.DWORD]
+        kernel.TerminateProcess.argtypes=[wintypes.HANDLE,wintypes.UINT]
+        kernel.CloseHandle.argtypes=[wintypes.HANDLE]
+        script=("import subprocess,sys; sys.stdin.readline(); "
+                "child=subprocess.Popen([sys.executable,'-c','import time; time.sleep(12)']); "
+                "print(child.pid,flush=True); child.wait()")
+        with subprocess.Popen([sys.executable,"-c",script],stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE,text=True) as process:
+            close_tree=own_windows_process_tree(process)
+            try:
+                self.assertIsNotNone(close_tree)
+                process.stdin.write("\n")
+                process.stdin.flush()
+                pid=int(process.stdout.readline())
+                child=kernel.OpenProcess(0x100001,False,pid)
+                self.assertTrue(child)
+                try:
+                    close_tree()
+                    close_tree=None
+                    self.assertEqual(kernel.WaitForSingleObject(child,3000),0)
+                    process.wait(timeout=3)
+                finally:
+                    if kernel.WaitForSingleObject(child,0)!=0:
+                        kernel.TerminateProcess(child,1)
+                    kernel.CloseHandle(child)
+            finally:
+                if close_tree is not None:
+                    close_tree()
+                if process.poll() is None:
+                    process.kill()
 
     def test_runtime_does_not_restart_when_external_service_has_bad_inventory(self):
         runtime=LocalRuntime()

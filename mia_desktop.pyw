@@ -96,11 +96,12 @@ class Worker:
                         detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
                         self.events.put(("runtime_detail",detail))
                         self.events.put(("idle",None))
-                    elif job in ("performance_report","performance_preset","performance_benchmark","performance_vulkan","performance_prompt","performance_stream","performance_early_voice"):
+                    elif job in ("performance_report","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_stream","performance_early_voice"):
                         if self.runtime is None or initial_runner_options is None:
                             self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
                         elif job=="performance_report":
-                            report=self.runtime.performance_snapshot(session.model.model)
+                            report=self.runtime.performance_snapshot(session.model.model,
+                                requested_layers=session.model.runner_options.get("num_gpu"))
                             report["requested_runner_options"]=dict(session.model.runner_options)
                             report["keep_alive"]=session.model.keep_alive
                             report["progressive_text"]=session.model.stream
@@ -137,8 +138,13 @@ class Worker:
                                 session.model.stream=True
                             setting="enabled" if early_voice else "disabled"
                             self.events.put(("runtime_detail",f"Early neural speech {setting} for this session."))
-                        elif job=="performance_vulkan":
-                            detail=self.runtime.request_vulkan(args[0],progress)
+                        elif job in ("performance_vulkan","performance_cpu_recovery"):
+                            if job=="performance_cpu_recovery":
+                                session.model.runner_options={**initial_runner_options,"num_gpu":0}
+                                detail=self.runtime.request_vulkan(False,progress)
+                                detail+=" CPU-only inference is set for the next request in this MIA session."
+                            else:
+                                detail=self.runtime.request_vulkan(args[0],progress)
                             runtime_state=self.runtime.status
                             self.events.put(("runtime",runtime_state))
                             self.events.put(("runtime_detail",detail))
@@ -520,6 +526,7 @@ class App:
         perf_menu.add_separator()
         perf_menu.add_command(label="Request Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",True))
         perf_menu.add_command(label="Disable Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",False))
+        perf_menu.add_command(label="Recover with CPU only",command=lambda:self.performance_action("performance_cpu_recovery"))
         self.menu.add_command(label="Retry local AI engine",command=self.retry_runtime)
         if sys.platform=="win32":
             self.menu.add_command(label="Install local AI engine from ZIP",command=self.select_runtime_zip)
@@ -978,7 +985,7 @@ class App:
         if job=="performance_benchmark" and not messagebox.askyesno("Local performance comparison",
                 "Run 15 short synthetic model trials? This can take several minutes or longer, reload the model, and use CPU/GPU resources. No private memories are used and no defaults are changed.",parent=self.root):
             return
-        if job=="performance_vulkan" and not messagebox.askyesno("Experimental Vulkan",
+        if job in ("performance_vulkan","performance_cpu_recovery") and not messagebox.askyesno("Local inference backend",
                 "Restart only a local Ollama process started by MIA? An externally started engine will not be stopped or changed. No model or memory will be deleted.",parent=self.root):
             return
         self.status.set("Checking local performance...")

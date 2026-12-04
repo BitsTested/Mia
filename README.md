@@ -207,6 +207,8 @@ Learning must be measurable and reversible: propose candidate training updates, 
 
 ## Handoff and next priorities
 
+See [handheld GPU/Vulkan acceptance](docs/gpu-vulkan-0.8.2-dev.md) for the isolated 0.8.2-dev benchmark, base Xbox Ally and Steam Deck test steps, and rollback.
+
 - Canonical Python entry point: mia_cognition.py. Core database/model adapter: mia_mind.py.
 - Test files: tests/test_mind.py, tests/test_cognition.py, tests/test_language_model.py and tests/core.test.js. Live evaluation: evaluate_model.py.
 - Development branch: mia/cognitive-core-v1; pull request #1 remains draft.

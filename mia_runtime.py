@@ -14,7 +14,7 @@ from threading import Thread
 from urllib.error import URLError
 from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
-from mia_gpu import EngineEvidence, acceleration_environment
+from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
 
 def local_models():
     opener=build_opener(ProxyHandler({}),NoRedirect())
@@ -79,7 +79,7 @@ def observed_allocation(model=DEFAULT_MODEL):
     except (OSError,ValueError,TypeError,KeyError):
         return {"placement":"unknown"}
 
-def performance_snapshot(model=DEFAULT_MODEL, *, port=11434, evidence=None, requested_vulkan=None):
+def performance_snapshot(model=DEFAULT_MODEL, *, port=11434, evidence=None, requested_vulkan=None, requested_layers=None):
     from mia_awareness import device_status
     status=device_status()
     try:
@@ -96,7 +96,7 @@ def performance_snapshot(model=DEFAULT_MODEL, *, port=11434, evidence=None, requ
         allocation={"placement":"unknown"}
         single_resident=False
     observed=(evidence or EngineEvidence()).diagnostics(
-        allocation, requested_vulkan=requested_vulkan, single_resident=single_resident)
+        allocation, requested_vulkan=requested_vulkan, requested_layers=requested_layers, single_resident=single_resident)
     return {"ollama_version":version,"allocation":allocation,
             "available_ram_bytes":status.get("available_ram_bytes"),
             "os_visible_ram_bytes":status.get("ram_bytes"),
@@ -229,6 +229,7 @@ def restore_process(token):
 class LocalRuntime:
     def __init__(self):
         self.owned=None
+        self._close_tree=None
         self.status="unchecked"
         self.detail="Not checked yet."
         self.vulkan_override=None
@@ -253,8 +254,7 @@ class LocalRuntime:
         except (OSError,HTTPException,ValueError,KeyError,TypeError) as exc:
             if self.owned is not None and self.owned.poll() is None:
                 return self.wait_ready(progress)
-            self.owned=None
-            self.evidence=None
+            self.close()
             cause=exc.reason if isinstance(exc,URLError) else exc
             if isinstance(cause,TimeoutError):
                 return self._report("unavailable","Timed out checking the local AI engine. Retry when it is ready.")
@@ -288,6 +288,7 @@ class LocalRuntime:
                 env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,
                 creationflags=flags)
             self.evidence.attach(self.owned.stderr)
+            self._close_tree=own_windows_process_tree(self.owned)
         except OSError:
             # A login-started service might have become available meanwhile.
             try:
@@ -310,7 +311,7 @@ class LocalRuntime:
         # Keep a still-starting owned server alive for the next request; never
         # kill an external server or discard a live handle on a slow boot.
         if self.owned is not None and self.owned.poll() is not None:
-            self.owned=None
+            self.close()
         return self._report("unavailable","Local service did not respond within the startup window. Retry is available.")
 
     def request_vulkan(self,enabled,progress):
@@ -370,22 +371,27 @@ class LocalRuntime:
         Thread(target=warm, daemon=True, name="mia-model-preload").start()
         return True
 
-    def performance_snapshot(self, model):
+    def performance_snapshot(self, model, *, requested_layers=None):
         owned = self.owned is not None and self.owned.poll() is None
         evidence = self.evidence if owned and self.evidence is not None and self.evidence.listening(11434) else None
         requested = None
         if evidence is not None and self.launched_vulkan is not None:
             requested = self.launched_vulkan.strip().lower() in ("1","true")
-        return {**performance_snapshot(model, evidence=evidence, requested_vulkan=requested),
+        return {**performance_snapshot(model, evidence=evidence, requested_vulkan=requested, requested_layers=requested_layers),
                 "runtime_owned": owned, "owned_launch_vulkan_setting": self.launched_vulkan if owned else None}
 
     def close(self):
-        if self.owned is not None and self.owned.poll() is None:
-            self.owned.terminate()
-            try:
-                self.owned.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                self.owned.kill()
-                self.owned.wait()
-        self.owned=None
-        self.evidence=None
+        try:
+            if self.owned is not None and self.owned.poll() is None:
+                self.owned.terminate()
+                try:
+                    self.owned.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    self.owned.kill()
+                    self.owned.wait()
+        finally:
+            if self._close_tree is not None:
+                self._close_tree()
+                self._close_tree=None
+            self.owned=None
+            self.evidence=None

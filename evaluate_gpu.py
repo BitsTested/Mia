@@ -15,7 +15,7 @@ import subprocess
 import time
 
 from evaluate_model import evaluate, local_runtime_json, model_inventory_entry, preserves_send_prohibition
-from mia_gpu import EngineEvidence, acceleration_environment
+from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
 from mia_mind import DEFAULT_MODEL, LocalModel
 from mia_runtime import locate_ollama, performance_snapshot
 
@@ -52,8 +52,10 @@ def experiment_matrix(suite, blocks, base_layers, telemetry):
         return [cpu, replace(base, name="vulkan-auto", layers=None),
                 *(replace(base, name=f"vulkan-{count}", layers=count) for count in (8, 16, 24) if count <= blocks),
                 replace(base, name="vulkan-max", layers=blocks+1)]
-    if suite == "threads":
-        return [replace(base, name=f"vulkan-threads-{n}", threads=n) for n in (2, 4, 8)]
+    if suite in ("threads","cpu-threads"):
+        reference = base if suite=="threads" else cpu
+        backend = "vulkan" if reference.vulkan else "cpu"
+        return [replace(reference, name=f"{backend}-threads-{n}", threads=n) for n in (2, 4, 8)]
     if suite == "batch":
         return [replace(base, name=f"vulkan-batch-{n}", batch=n) for n in (128, 256, 512, 1024)]
     if suite == "cache":
@@ -93,7 +95,11 @@ def private_server(executable, cache, config):
                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as process:
         evidence.attach(process.stderr)
+        close_tree=None
         try:
+            close_tree=own_windows_process_tree(process)
+            if os.name=="nt" and close_tree is None:
+                raise RuntimeError("Windows cannot isolate the private engine and its runner processes")
             deadline = time.monotonic()+30
             while process.poll() is None and time.monotonic()<deadline:
                 if evidence.listening(port):
@@ -103,13 +109,17 @@ def private_server(executable, cache, config):
                 raise RuntimeError("Private Ollama listener did not start")
             yield port, evidence
         finally:
-            if process.poll() is None:
-                process.terminate()
-                try:
-                    process.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    process.kill()
-                    process.wait()
+            try:
+                if process.poll() is None:
+                    process.terminate()
+                    try:
+                        process.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.wait()
+            finally:
+                if close_tree is not None:
+                    close_tree()
 
 
 def read_integer(path):
@@ -262,6 +272,12 @@ def run(args, emit):
     host = performance_snapshot(args.model)
     host["cgroup_headroom_bytes"]=memory_headroom() or host["available_ram_bytes"]
     configs = experiment_matrix(args.suite, blocks, args.layers, host)
+    if args.config:
+        supported={config.name for config in configs}
+        unknown=set(args.config)-supported
+        if unknown:
+            raise ValueError("Choose configuration names from this suite: "+", ".join(sorted(supported)))
+        configs=[config for config in configs if config.name in args.config]
     sensors=sensor_paths()
     emit({"event":"run", "suite":args.suite, "model":args.model, "digest":digest, "architecture":arch,
           "transformer_blocks":blocks, "quantization":inventory.get("details",{}).get("quantization_level"),
@@ -287,7 +303,7 @@ def run(args, emit):
                 with private_server(Path(engine).resolve(), cache, config) as (port, evidence):
                     def snapshot():
                         return {**performance_snapshot(args.model, port=port, evidence=evidence,
-                                                       requested_vulkan=config.vulkan),
+                                                       requested_vulkan=config.vulkan, requested_layers=config.layers),
                                 "cgroup_headroom_bytes":memory_headroom()}
                     startup = round(time.perf_counter()-before_start,3)
                     if model_inventory_entry(args.model,port=port)["digest"] != digest:
@@ -322,8 +338,11 @@ def run(args, emit):
     for config in configs:
         rows = rows_by_config[config.name]
         values = summarize(rows)
-        values["test_wall_seconds_by_case"]={name:summarize([r for r in rows if r["name"]==name])["time"]
-                                                   for name in sorted({r["name"] for r in rows})}
+        values["median_wall_seconds_by_case"]={}
+        for name in sorted({r["name"] for r in rows}):
+            elapsed=[r["metrics"]["wall_seconds"] for r in rows
+                     if r["name"]==name and "wall_seconds" in r["metrics"]]
+            values["median_wall_seconds_by_case"][name]=round(median(elapsed),3) if elapsed else None
         counts = values["quality"]
         expected = "vulkan" if config.vulkan else "cpu"
         eligible = config.name not in incomplete and bool(rows) and counts.get("pass",0)>0 and set(counts)<= {"pass","review"}
@@ -345,7 +364,7 @@ def main():
                         help="Existing model cache. Never downloads or prunes model files.")
     parser.add_argument("--model",default=DEFAULT_MODEL)
     parser.add_argument("--expected-digest",help="Optional exact Ollama manifest digest from /api/tags")
-    parser.add_argument("--suite",choices=("cpu","offload","threads","cache","batch","retention","profiles"),default="offload")
+    parser.add_argument("--suite",choices=("cpu","offload","threads","cpu-threads","cache","batch","retention","profiles"),default="offload")
     parser.add_argument("--context",type=int,choices=(4096,8192),default=8192)
     parser.add_argument("--layers",type=int,choices=range(1,257),metavar="1..256",default=None,
                         help="Reference offload setting for isolation sweeps. Omit for automatic.")
@@ -353,6 +372,7 @@ def main():
     parser.add_argument("--prompt",choices=("compact","full","lean"),default="compact")
     parser.add_argument("--target",choices=("ally-z2a","steam-deck","cpu-proxy","other"),default="other")
     parser.add_argument("--power",default="unrecorded",help="Enter the actual power mode shown by the device")
+    parser.add_argument("--config",action="append",help="Repeat to select particular configurations within the suite")
     parser.add_argument("--trials",type=int,choices=range(1,11),default=3)
     parser.add_argument("--idle-seconds",type=int,choices=range(0,1801),metavar="0..1800",default=0)
     parser.add_argument("--quality",action="store_true",help="Also run the complete unchanged live quality checks")

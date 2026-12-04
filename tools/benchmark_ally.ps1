@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("offload", "threads", "cache", "batch", "retention", "profiles", "cpu")]
+    [ValidateSet("offload", "threads", "cpu-threads", "cache", "batch", "retention", "profiles", "cpu")]
     [string]$Suite = "offload",
     [string]$Ollama,
     [string]$Models = "$env:USERPROFILE\.ollama\models",
@@ -9,6 +9,7 @@ param(
     [ValidateRange(0,256)][int]$Layers = 0,
     [ValidateRange(0,1800)][int]$IdleSeconds = 0,
     [switch]$Quality,
+    [string[]]$Configuration,
     [string]$Output
 )
 $ErrorActionPreference = "Stop"
@@ -25,6 +26,7 @@ $benchmarkArgs = @(
 if ($Ollama) { $benchmarkArgs += @("--ollama", $Ollama) }
 if ($Layers) { $benchmarkArgs += @("--layers", $Layers) }
 if ($Quality) { $benchmarkArgs += "--quality" }
+foreach ($name in $Configuration) { $benchmarkArgs += @("--config", $name) }
 
 $windowsLauncher = Get-Command py -ErrorAction SilentlyContinue
 if ($windowsLauncher) {

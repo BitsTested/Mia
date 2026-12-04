@@ -1,5 +1,6 @@
 """Display smoke test for the native window with a synthetic local backend."""
 import importlib.machinery
+import json
 import importlib.util
 import tempfile
 import time
@@ -15,6 +16,7 @@ from unittest.mock import Mock, patch
 from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
+from mia_mind import DEFAULT_MODEL, LocalModel
 from mia_character import (ACTIVITIES, APPROVED_ARM_CLIPS, APPROVED_EXERCISES, ARM_INDEX, CLIPS, DIRECTIONS, EXERCISE_INDEX,
                            EXERCISE_REVIEW_ASSET, GBA_INDEX, GBA_REGISTERED_ASSET, GBA_REGISTERED_INDEX,
                            OUTFITS, QUARANTINED_ACTIVITIES, REGISTERED_CLIPS, ROUTINES, THINKING)
@@ -320,6 +322,74 @@ def check_animation_quarantine(app):
 
 
 
+
+def check_progressive_speech_worker():
+    prefix=("The trail starts near the library and follows the shaded path "
+            "along the river until the first crossing.")
+    tail=" Keep to the marked path and bring water."
+    for interrupt in (False,True):
+        released=threading.Event()
+        audible_ready=threading.Event()
+        played=[]
+
+        class LocalStream:
+            def __init__(self):
+                self.lines=iter((prefix+" ",tail.lstrip(),None))
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self,*_):
+                pass
+
+            def readline(self,_):
+                value=next(self.lines)
+                if value is not None and value!=prefix+" ":
+                    assert released.wait(8), "The stream never received the final text"
+                return json.dumps({"message":{"content":value or ""},"done":value is None}).encode()+b"\n"
+
+        with tempfile.TemporaryDirectory(prefix="mia-stream-") as folder, \
+                patch.dict(os.environ,{"MIA_STREAM_SPEECH":"1"}), \
+                patch("mia_desktop_session.speak_neural") as speech:
+            def local_voice(text, engine, language, **kwargs):
+                played.append((text,engine,language))
+                kwargs["on_ready"]()
+                audible_ready.set()
+                return True
+            speech.side_effect=local_voice
+            def factory():
+                model=LocalModel(DEFAULT_MODEL,stream=True)
+                model._connect=lambda *_:LocalStream()
+                session=DesktopSession(Path(folder)/"fixture.sqlite3",model,Speech())
+                session.configure("en",True,None)
+                return session
+
+            worker=ui.Worker(factory)
+            seen=[]
+            try:
+                assert worker.events.get(timeout=10)[0]=="ready"
+                worker.submit("respond","Explain a hiking route along a river.")
+                assert audible_ready.wait(10), "No early speech before completion"
+                assert played==[(prefix,"Dora","en")]
+                if interrupt:
+                    worker.speech_stop.set()
+                released.set()
+                while True:
+                    event=worker.events.get(timeout=10)
+                    seen.append(event)
+                    if event[0]=="idle":
+                        break
+                replies=[value["text"] for kind,value in seen if kind=="reply"]
+                assert replies==[prefix+tail], replies
+                assert played==[(prefix,"Dora","en")]+([] if interrupt else [(tail.strip(),"Dora","en")])
+                assert any(kind=="speech_stopped" for kind,_ in seen)==interrupt
+            finally:
+                released.set()
+                worker.submit("close")
+                worker.thread.join(timeout=10)
+                assert not worker.thread.is_alive()
+    print("Native worker delivered early speech before stream completion and kept text complete after Stop.",flush=True)
+
 def check_progressive_reply(root, app):
     initial=app.chat.get("1.0","end")
     app.worker.events.put(("reply_partial",("Temporarily displayed",time.perf_counter())))
@@ -339,6 +409,7 @@ def check_progressive_reply(root, app):
 
 def main():
     check_managed_runtime_import()
+    check_progressive_speech_worker()
     with tempfile.TemporaryDirectory() as folder:
         original=ui.Worker
         answer_gate = threading.Event()
