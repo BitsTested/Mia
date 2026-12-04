@@ -73,6 +73,10 @@ Development hardware candidate. The 0.8.0 stable decision requires current regre
 
 ## Additional performance acceptance on the Ally
 
+The unchanged synthetic Whisper gate passed 5 of 7 required cases with multilingual Base and 7 of 7 with multilingual Small on a Linux CPU proxy. Small recognized all keywords in the noisy and short Spanish clips. Both models missed all four exploratory mixed-language and regional cases. Median required-case decoding was 2.26 seconds with Base and 5.27 seconds with Small. Their local model caches used about 142 and 464 MiB. Desktop recognition retains Base pending handheld latency and bilingual acceptance. [GitHub Actions speech failure log](https://github.com/BitsTested/Mia/actions/runs/47238489168/job/144723660407)
+
+For developer comparison, prepare the optional evaluation model with `python mia_voice.py --prepare --model small`, then run `python evaluate_voice.py --model small` offline. The evaluator uses the same audio generation, recognition options and expectations for both models.
+
 Open **Speaking voice → Preview installed voices** to compare Dora in Spanish and experimental English, Claude in Mexican Spanish, and the installed Windows voice in either language. Each preview uses fixed text and the named voice. Previewing leaves the profile's selected voice, conversation and replay audio intact. Prepare a missing neural voice through its normal explicit setup before previewing it.
 
 Claude's Piper model uses an `es-419` phonemizer and a single Mexican Spanish voice. Selecting Claude for English conversation uses Dora with American English phonemization, with the installed Windows voice available as fallback. Dora's Spanish vector uses the Kokoro `es` phonemizer. Venezuelan pronunciation remains pending audition and validation.

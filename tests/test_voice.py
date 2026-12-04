@@ -1,6 +1,7 @@
 import json
 import sqlite3
-from unittest.mock import patch
+import sys
+from unittest.mock import Mock, patch
 import mia_voice
 import tempfile
 import unittest
@@ -25,9 +26,19 @@ class FakeSpeech:
         return [(1, "Test microphone")]
 
 class FullSpeechTests(unittest.TestCase):
-    def test_whisper_never_presupplies_unspoken_brand_names(self):
-        from unittest.mock import Mock
+    def test_whisper_comparison_loads_the_named_cached_model(self):
+        loader = Mock()
+        with patch.dict(sys.modules, {"faster_whisper": NS(WhisperModel=loader)}):
+            self.assertIs(LocalSpeech().load(), loader.return_value)
+            self.assertIs(LocalSpeech("small").load(), loader.return_value)
+            self.assertEqual([load.args for load in loader.call_args_list], [("base",), ("small",)])
+            self.assertTrue(all(load.kwargs["local_files_only"] for load in loader.call_args_list))
+            self.assertEqual([load.kwargs["download_root"] for load in loader.call_args_list],
+                             [str(mia_voice.MODEL_CACHE)] * 2)
+            with self.assertRaises(ValueError):
+                LocalSpeech("base.en")
 
+    def test_whisper_never_presupplies_unspoken_brand_names(self):
         speech = LocalSpeech()
         speech.model = Mock()
         speech.model.transcribe.return_value = ([], NS(language="en",language_probability=.92))

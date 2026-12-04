@@ -11,6 +11,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 MODEL_NAME = "base"  # multilingual Whisper, not base.en
+QA_MODEL_NAMES = (MODEL_NAME, "small")
 MODEL_CACHE = Path.home() / ".mia" / "speech-models"
 MAX_SECONDS = 20
 MIN_RMS = 0.002
@@ -237,13 +238,16 @@ def capture_input(stream, rate, seconds, report, stop=None, cue=recording_tone):
     return chunks
 
 class LocalSpeech:
-    def __init__(self):
+    def __init__(self, model_name=MODEL_NAME):
+        if model_name not in QA_MODEL_NAMES:
+            raise ValueError("Choose a supported multilingual Whisper model.")
+        self.model_name = model_name
         self.model = None
         self.device = None
 
     def load(self, download=False):
         from faster_whisper import WhisperModel
-        self.model = WhisperModel(MODEL_NAME, device="cpu", compute_type="int8",
+        self.model = WhisperModel(self.model_name, device="cpu", compute_type="int8",
                                   cpu_threads=4, download_root=str(MODEL_CACHE),
                                   local_files_only=not download)
         return self.model
@@ -423,6 +427,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prepare", action="store_true", help="Explicitly download multilingual Whisper weights")
     mode.add_argument("--check", action="store_true", help="Check local voice readiness without recording or downloading")
+    parser.add_argument("--model", choices=QA_MODEL_NAMES, default=MODEL_NAME,
+                        help="Whisper model to prepare or check for local evaluation")
     parser.add_argument("--headless", action="store_true", help="Skip physical audio initialization in synthetic CI checks")
     args = parser.parse_args()
     if args.check:
@@ -435,12 +441,12 @@ def main():
             print("Voice dependencies unavailable:", type(exc).__name__)
             raise SystemExit(2)
         try:
-            LocalSpeech().load(download=False)
+            LocalSpeech(args.model).load(download=False)
         except Exception:
             raise SystemExit(3)
         print("Local voice system ready.")
     elif args.prepare:
-        LocalSpeech().load(download=True)
+        LocalSpeech(args.model).load(download=True)
         print("Speech model prepared. Normal recording uses the local cache only.")
     else:
         parser.print_help()
