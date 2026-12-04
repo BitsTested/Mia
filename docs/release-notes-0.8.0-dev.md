@@ -43,6 +43,14 @@ Development hardware candidate. The 0.8.0 stable decision requires current regre
 - Performance timings identify actual neural answer call counts per turn, distinguish local runtime responses from neural attempts, and suppress stale model timings on zero-call turns. Hardware targets remain the base Xbox Ally Z2 A and Steam Deck. No measured hardware speedup is asserted.
 - Validate the new fast paths with inference disabled, actual persistence across restart, bilingual identity and memory questions, no unwanted memory creation, and the existing desktop and live Qwen gates.
 
+## Cognitive and voice integration candidate
+
+- Ordinary neural requests present the operator's utterance before the local reference data. Explicit translations and rewrites with an inline source use a smaller language prompt. Those requests skip unrelated memory retrieval and send the translated reply to the requested speech language. Follow-up questions and selected-file requests still receive their relevant context.
+- Explicit chat-only definitions remain in working memory and support direct recall and redefinition in English and Spanish. Arithmetic can honor standalone number-only directions, and canonical character questions work independently of the desktop renderer.
+- The model evaluator grades exact reply formats and preservation of prohibitions. It reports time to first text, prompt processing, decoding and model loading. The handheld workflow compares the prior layouts and the current layout on separate four-core CPU proxies.
+- **Speaking voice → Preview installed voices** compares the available local voices without switching profiles or changing the saved voice. English Claude conversation uses the existing Dora route. The matched offline [voice auditions](voice-identity-evaluation.md) evaluate separate pronunciation previews before any default can change.
+- **Install local AI engine from ZIP** stages a verified Windows x64 Ollama package from a local disk or USB drive, then checks readiness in MIA. The menu needs the official vendor ZIP and a local model cache. See the [offline engine package](managed-runtime-packaging.md) for the exact archive and scope.
+
 ## Canonical project origin and handheld acceleration
 
 - Maintainer-defined project origin: December 2, 2026, 03:30 local time (time zone unspecified), in a hospital parking lot, created by the project owner in collaboration with ChatGPT in BitsTested/Mia. This is software project history, not the operator's birthday, and not the fictional avatar's permanently fixed age of 35. Her Venezuelan descent remains unchanged.

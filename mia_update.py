@@ -125,6 +125,7 @@ LEGACY_SOURCE_HASHES = {
     "docs/handheld-cognitive-optimization.md": (
         "baafedd424b0870039d435e3aa405d2d6184f09fdb77b54523836d0749f65b98",
         "1b2933da41f5ed59bdb2e8e524d53212e60a34cd8674cfc470bb53af643cbe70",
+        "f10b1733c51cf847e11c3a669513a4834c3f3ab715f77bcc8575c875fb966d34",
     ),
     "docs/managed-runtime-packaging.md": (
         "9cd513a8a5bacd66806f10a363cfe5c0d283a3503d7d2c9b53524f3fe913c0de",
@@ -137,7 +138,10 @@ LEGACY_SOURCE_HASHES = {
     ),
     "evaluate_voice_identity.py": ("381969fab3c0c45d2896ff6612765db57d8fd7d0a7d108cef1ef3f337f2549fd",),
     "tests/test_managed_ollama_package.py": ("09cff823b058a4ee59493ab4d8e89d2df2c2806ef9cea71344b0a52af83eb6f5",),
-    "tests/test_model_benchmark.py": ("4c320b3fc9167b6ef01d576e8b23791c6998606c62e5cc09b28654e9228e137c",),
+    "tests/test_model_benchmark.py": (
+        "4c320b3fc9167b6ef01d576e8b23791c6998606c62e5cc09b28654e9228e137c",
+        "15fe8f3d3ab98e13e364bd36660b76395bff0f5bf8e36455ff846c0b63899e2f",
+    ),
     "tests/test_voice_identity.py": ("795923f7b3c287e6edef251d2e9f6cc9f7f1a26b42d7086228018456011c1555",),
     "tools/install_managed_ollama.py": ("93bba7095d4a99c9bba3fbea83cf431846d2f9cbaa257ce61f8a598cba325e8d",),
 }
