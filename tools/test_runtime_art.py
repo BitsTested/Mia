@@ -6,14 +6,16 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw
 
 from mia_character import (CLIPS, DIRECTIONS, EXERCISE_ASSET, EXERCISE_INDEX,
                            GBA_FRAMES, GBA_INDEX, GBA_RUNTIME_ASSET, HEIGHT, WIDTH)
 from mia_detail_art import approved_clips, approved_strips
 from tools.build_runtime_sprites import approved_frames, build_atlas, rectangle
 from tools.build_runtime_exercises import build_atlas as build_exercise_atlas
-from tools.mia_exercise_cycling import (FAR_GRIP, LEG_LENGTHS, NEAR_GRIP, RIDER_OFFSET, pedal_joints, pedal_point)
+from tools.mia_exercise_cycling import (FAR_GRIP, FRONT_HUB, LEG_LENGTHS, NEAR_GRIP, REAR_HUB,
+                                        RIDER_OFFSET, ROAD_RADIUS, VALVE, cycling_phase, pedal_joints, pedal_point)
+from tools.mia_exercise_pixels import turn
 from tools.mia_exercise_weights import PHASES, extension_joints, raise_joints
 from tools.pack_runtime_art import stage
 
@@ -146,6 +148,7 @@ class ExerciseArtwork(TestCase):
     def test_cycling_has_two_grips_and_two_shoes_registered_to_the_crank(self):
         shift_x, shift_y = RIDER_OFFSET
         for clip in ("cycling", "stationary_cycling"):
+            passing = 2 if clip == "cycling" else 6
             for step, frame in enumerate(self.frames(clip)):
                 for far, (gx, gy) in enumerate((NEAR_GRIP, FAR_GRIP)):
                     with self.subTest(clip=clip, step=step, far=far):
@@ -155,15 +158,31 @@ class ExerciseArtwork(TestCase):
                         skin = sum(count for count, (r, g, b, a) in pixels
                                    if a and r > 145 and r > b + 27 and g > b + 8)
                         self.assertGreaterEqual(skin, 30)
-                        x, y = pedal_point(-tau * step / 8, far)
+                        x, y = pedal_point(cycling_phase(clip, step), far)
                         # The two shoes use the same illustration, shaded for depth.
                         shoe = (136, 135, 136, 255) if far else (197, 195, 197, 255)
                         tread = (101, 85, 110, 255) if far else (170, 150, 172, 255)
                         shoe_pixels = frame.crop((x - 13, y - 7, x + 1, y + 1)).getcolors(112)
                         self.assertGreaterEqual(sum(count for count, color in shoe_pixels if color == shoe), 10)
                         # At the passing pose the near shin can cover the far tread.
-                        if not (far and step == 6):
+                        if not (far and step == passing):
                             self.assertIn(tread, [frame.getpixel((x + dx, y + 1)) for dx in range(-1, 5)])
+
+    def test_road_bike_wheels_roll_forward_on_a_common_baseline(self):
+        self.assertGreater(pedal_point(cycling_phase("cycling", 1), False)[1],
+                           pedal_point(cycling_phase("cycling", 0), False)[1])
+        self.assertEqual(REAR_HUB[1], FRONT_HUB[1])
+        valve = ImageColor.getcolor(VALVE, "RGBA")
+        spokes = set()
+        for step, frame in enumerate(self.frames("cycling")):
+            with self.subTest(step=step):
+                for x, y in (REAR_HUB, FRONT_HUB):
+                    self.assertEqual(frame.getpixel((x, y + ROAD_RADIUS))[3], 255)
+                    self.assertEqual(frame.getpixel((x, y + ROAD_RADIUS + 1))[3], 0)
+                marker = tuple(map(round, turn(FRONT_HUB, ROAD_RADIUS - 5, 30 + 90 * step)))
+                self.assertEqual(frame.getpixel(marker), valve)
+                spokes.add(frame.crop((91, 133, 101, 164)).tobytes())
+        self.assertEqual(len(spokes), 4)
 
     def test_cycling_leg_lengths_and_knee_range_through_a_revolution(self):
         for far in (False, True):

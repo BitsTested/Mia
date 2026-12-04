@@ -4,6 +4,7 @@ from math import atan2, cos, degrees, hypot, sin, sqrt, tau
 
 from PIL import Image, ImageDraw
 
+from mia_character import CLIPS
 from tools.mia_exercise_limb import ARM_PAINT, ARM_PROFILE, limb_layer, paint_samples
 from tools.mia_exercise_pixels import SIZE, polygon_layer, pose_segment, shade, turn
 
@@ -15,6 +16,9 @@ LIGHT = "#aa96ac"
 GLINT = "#dac5cf"
 CRANK = (57, 137)
 FAR_CRANK = (52, 134)
+REAR_HUB, FRONT_HUB = (24, 147), (87, 147)
+ROAD_RADIUS = 22
+VALVE = "#d7b8a5"
 # Place the seated art higher over the same bottom bracket so the rider can
 # extend through the lower part of the stroke without locking either knee.
 RIDER_OFFSET = (2, -9)
@@ -53,6 +57,12 @@ def pedal_point(angle, far):
     return round(x + 12 * cos(phase)), round(y + 11 * sin(phase))
 
 
+def cycling_phase(clip, step):
+    # With the bike facing right, clockwise rotation moves the front pedal down.
+    direction = 1 if clip == "cycling" else -1
+    return direction * tau * step / CLIPS[clip]
+
+
 def pedal_joints(angle, far):
     contact = pedal_point(angle, far)
     hip = tuple(a + b for a, b in zip(HIPS[far], RIDER_OFFSET))
@@ -76,41 +86,76 @@ def tube(draw, start, end, width):
     draw.line(((start[0] - 1, start[1] - 1), (end[0] - 1, end[1] - 1)), fill=LIGHT)
 
 
-def wheel(draw, x, y, radius, phase):
-    draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=INK)
-    draw.ellipse((x - radius + 1, y - radius + 1, x + radius - 1, y + radius - 1),
-                 outline=DARK, width=2)
-    draw.ellipse((x - radius + 3, y - radius + 3, x + radius - 3, y + radius - 3),
-                 fill=(0, 0, 0, 0), outline=MID, width=2)
-    draw.arc((x - radius + 2, y - radius + 2, x + radius - 2, y + radius - 2), 191, 302, fill=LIGHT)
-    for i in range(8):
-        angle = phase + i * tau / 8
-        dx, dy = round((radius - 5) * cos(angle)), round((radius - 5) * sin(angle))
-        draw.line((x, y, x + dx, y + dy), fill=MID if i % 3 == 0 else DARK)
+def road_wheel(draw, hub, phase):
+    x, y = hub
+    r = ROAD_RADIUS
+    draw.ellipse((x - r, y - r, x + r, y + r), fill="#211b28")
+    draw.ellipse((x - r + 1, y - r + 1, x + r - 1, y + r - 1), outline="#44384a", width=2)
+    draw.ellipse((x - r + 4, y - r + 4, x + r - 4, y + r - 4),
+                 fill=(0, 0, 0, 0), outline="#826c81")
+    draw.arc((x - r + 3, y - r + 3, x + r - 3, y + r - 3), 204, 288, fill="#ae99a9")
+    # Two wheel turns per crank turn. Seven spoke directions keep a visible
+    # change between the eight runtime poses instead of repeating one pattern.
+    rotation = 2 * degrees(phase)
+    for i in range(7):
+        rim = tuple(map(round, turn(hub, r - 4, rotation + i * 360 / 7)))
+        draw.line((hub, rim), fill="#756477" if i % 2 == 0 else "#52465b")
+    valve = tuple(map(round, turn(hub, r - 5, rotation + 30)))
+    draw.point(valve, fill=VALVE)
     draw.ellipse((x - 3, y - 3, x + 3, y + 3), fill=DARK, outline=INK)
-    draw.point((x - 1, y - 1), fill=GLINT)
 
 
-def frame_tubes(road, saddle):
+def road_chassis(saddle):
     frame = Image.new("RGBA", SIZE)
     draw = ImageDraw.Draw(frame)
-    if road:
-        front, seat, rear = (80, 106), (36, 99), (23, 150)
-        for start, end, width in (((87, 75), front, 4), (front, (88, 149), 4),
-                                  (front, CRANK, 5), (front, seat, 5), (seat, CRANK, 5),
-                                  (seat, rear, 3), (rear, CRANK, 3)):
-            tube(draw, start, end, width)
-        draw.line((24, 148, 55, 132), fill="#554458", width=2)
-        draw.line((25, 152, 57, 140), fill="#a18197")
-        draw.rectangle((32, 99, 40, 105), fill=DARK)
-    else:
-        # Extend the source trainer's tubes through the area hidden by
-        # the old unmoving shoe and thigh.
-        tube(draw, (34, 100), (30, 121), 5)
-        tube(draw, (80, 81), (79, 106), 5)
-        tube(draw, (31, 107), CRANK, 7)
-        tube(draw, (29, 146), CRANK, 5)
-        tube(draw, CRANK, (73, 129), 4)
+    seat, clamp, head, crown = (35, 105), (36, 97), (78, 96), (81, 109)
+    # The head tube and fork meet on the steering axis. The rear triangle
+    # ties the seat tube and bottom bracket to the same axle as the wheel.
+    for start, end, width in ((REAR_HUB, seat, 3), (REAR_HUB, CRANK, 3),
+                              (seat, head, 4), (seat, CRANK, 5), (crown, CRANK, 5),
+                              (seat, clamp, 4), (head, (79, 81), 4), (head, crown, 6)):
+        tube(draw, start, end, width)
+    fork = (crown, (83, 126), (85, 138), FRONT_HUB)
+    draw.line(fork, fill=INK, width=7, joint="curve")
+    draw.line(fork, fill=MID, width=5, joint="curve")
+    draw.line(tuple((x - 1, y) for x, y in fork), fill=LIGHT)
+    for x, y in (clamp, FRONT_HUB):
+        draw.ellipse((x - 3, y - 2, x + 3, y + 2), fill=DARK, outline=INK)
+        draw.point((x, y - 1), fill=GLINT)
+    frame.alpha_composite(saddle, RIDER_OFFSET)
+    return frame
+
+
+def road_drivetrain(draw, phase):
+    rx, ry = REAR_HUB
+    cx, cy = CRANK
+    # Chain runs meet both gear rims above and below the axle centers.
+    runs = ((rx - 1, ry - 4), (cx - 2, cy - 6)), ((rx + 1, ry + 4), (cx + 2, cy + 6))
+    for (start, end), direction in zip(runs, (1, -1)):
+        draw.line((start, end), fill=INK, width=3)
+        draw.line((start, end), fill="#806e7d")
+        slip = round(direction * phase * 8 / tau) % 4
+        for x in range(start[0] + slip, end[0], 4):
+            y = round(start[1] + (end[1] - start[1]) * (x - start[0]) / (end[0] - start[0]))
+            draw.point((x, y), fill="#b19aaa")
+    for (x, y), r in ((REAR_HUB, 4), (CRANK, 7)):
+        draw.ellipse((x - r, y - r, x + r, y + r), fill=INK, outline="#65556b", width=2)
+        draw.arc((x - r + 1, y - r + 1, x + r - 1, y + r - 1), 170, 297, fill=LIGHT)
+        for i in range(5):
+            pin = tuple(map(round, turn((x, y), r - 2, degrees(phase) + i * 72)))
+            draw.point(pin, fill=MID)
+        draw.point((x, y), fill=GLINT)
+
+
+def trainer_tubes(saddle):
+    frame = Image.new("RGBA", SIZE)
+    draw = ImageDraw.Draw(frame)
+    # Complete the tubes formerly hidden by the static trainer pose.
+    tube(draw, (34, 100), (30, 121), 5)
+    tube(draw, (80, 81), (79, 106), 5)
+    tube(draw, (31, 107), CRANK, 7)
+    tube(draw, (29, 146), CRANK, 5)
+    tube(draw, CRANK, (73, 129), 4)
     x, y = CRANK
     draw.ellipse((x - 6, y - 6, x + 6, y + 6), fill=INK, outline=MID, width=2)
     draw.arc((x - 4, y - 4, x + 4, y + 4), 180, 300, fill=LIGHT)
@@ -191,19 +236,21 @@ def cycling_clips(cells):
     far_shoe = shade(shoe, .69)
     result = {}
     for road, clip in ((False, "stationary_cycling"), (True, "cycling")):
-        tubes = frame_tubes(road, saddle)
+        tubes = road_chassis(saddle) if road else trainer_tubes(saddle)
         frames = []
-        for step in range(8):
-            phase = -tau * step / 8
+        for step in range(CLIPS[clip]):
+            phase = cycling_phase(clip, step)
             if road:
                 frame = Image.new("RGBA", SIZE)
-                draw = ImageDraw.Draw(frame)
-                wheel(draw, 23, 150, 19, phase)
-                wheel(draw, 88, 149, 20, phase)
+                wheels = ImageDraw.Draw(frame)
+                road_wheel(wheels, REAR_HUB, phase)
+                road_wheel(wheels, FRONT_HUB, phase)
             else:
                 frame = trainer.copy()
             back, front = pedal_point(phase, True), pedal_point(phase, False)
             frame.alpha_composite(tubes)
+            if road:
+                road_drivetrain(ImageDraw.Draw(frame), phase)
             crank_arm(frame, back, True)
             frame.alpha_composite(pedal_leg(leg, far_shoe, phase, True))
             crank_arm(frame, front, False)

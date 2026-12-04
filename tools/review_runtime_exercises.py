@@ -63,7 +63,7 @@ def export_clip(directory, clip, runtime, earlier):
 def contact_details(output, runtime, earlier):
     crops = (
         ("Bicycle at the front of the pedal stroke", "cycling", 0, (20, 53, 108, 151)),
-        ("Bicycle at the bottom of the stroke", "cycling", 6, (20, 77, 108, 153)),
+        ("Bicycle at the rear of the stroke", "cycling", 4, (20, 77, 108, 153)),
         ("Triceps at full extension", "triceps", 0, (6, 20, 105, 85)),
         ("Triceps with the bar lowered", "triceps", 4, (6, 28, 105, 85)),
         ("Lateral raise at rest", "lateral_raises", 0, (13, 63, 99, 125)),
