@@ -1,4 +1,5 @@
 import io
+import hashlib
 import json
 import sqlite3
 import stat
@@ -214,6 +215,30 @@ class MaintenanceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     mia_update.apply(app,ctl,stage,SHA)
             self.assertEqual((app / "personal.txt").read_text(),"private")
+
+    def test_unpackaged_runtime_tool_adoption_preserves_private_collisions(self):
+        name = "tools/install_managed_ollama.py"
+        shipped = b"versioned tool fixture"
+        with tempfile.TemporaryDirectory() as d, patch.dict(mia_update.PACKAGING_LEGACY, {name: hashlib.sha256(shipped).hexdigest()}):
+            root = Path(d)
+            app, stage = root / "app", root / "stage"
+            (app / "tools").mkdir(parents=True)
+            (stage / "tools").mkdir(parents=True)
+            existing, candidate = app / name, stage / name
+            candidate.write_bytes(shipped)
+            with mia_update.update_lock(app) as control:
+                existing.write_bytes(b"a private file with the same name")
+                with self.assertRaisesRegex(ValueError, "unmanaged local file"):
+                    mia_update.apply(app, control, stage, SHA)
+                self.assertEqual(existing.read_bytes(), b"a private file with the same name")
+                existing.write_bytes(shipped)
+                original_mtime = existing.stat().st_mtime_ns
+                self.assertEqual(mia_update.apply(app, control, stage, SHA), (True, 0))
+                self.assertEqual(existing.stat().st_mtime_ns, original_mtime)
+                candidate.write_bytes(b"new managed version")
+                self.assertEqual(mia_update.apply(app, control, stage, "b" * 40), (True, 1))
+                self.assertTrue(mia_update.rollback(app, control))
+                self.assertEqual(existing.read_bytes(), shipped)
 
     def test_archive_traversal_and_private_data_rejected(self):
         for path in ("../escape.py", "C:/unsafe.py", "folder\\bad.py", "NUL.txt",

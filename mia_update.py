@@ -114,6 +114,14 @@ tests/test_voice.py
 tests/test_wardrobe.py
 tools/build_character_art.py
 """.split())
+# Existing extracted source ZIPs lack an ownership manifest. Recognize exact
+# shipped packaging files without taking ownership of private path collisions.
+PACKAGING_LEGACY = {
+    ".github/workflows/managed-runtime.yml": "63e43faa8da8d5ca51b5f0f6301cbf1dbde1239318ea816460422b53f29850ec",
+    "docs/managed-runtime-packaging.md": "9cd513a8a5bacd66806f10a363cfe5c0d283a3503d7d2c9b53524f3fe913c0de",
+    "tests/test_managed_ollama_package.py": "09cff823b058a4ee59493ab4d8e89d2df2c2806ef9cea71344b0a52af83eb6f5",
+    "tools/install_managed_ollama.py": "93bba7095d4a99c9bba3fbea83cf431846d2f9cbaa257ce61f8a598cba325e8d",
+}
 PRIVATE = {".git", ".mia", ".env", CONTROL, MANIFEST.casefold(), COMMIT_MARKER.casefold(),
            "__pycache__", ".venv", "venv", "voice-venv", "speech-models", "neural-voice", "backups"}
 RESERVED = {"CON","PRN","AUX","NUL"} | {f"{p}{n}" for p in ("COM","LPT") for n in range(1,10)}
@@ -232,6 +240,11 @@ def desktop_lock():
 def plan(root, new):
     old = load_manifest(root)
     owned = set(old["files"]) if old else {n for n in LEGACY if path_for(root,n).is_file()}
+    if not old:
+        for name, shipped_hash in PACKAGING_LEGACY.items():
+            existing = path_for(root, name)
+            if existing.is_file() and digest(existing) == shipped_hash:
+                owned.add(name)
     # Do not accept case-only renames or overwrite unrelated user files.
     validate_names(owned | set(new["files"]))
     changes = []
