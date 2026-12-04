@@ -121,7 +121,7 @@ class CharacterArt:
         return self.sheets[outfit]
 
     def activities(self, outfit):
-        return automatic_activities(outfit, self.gba_available, self.arm_available,
+        return automatic_activities(outfit, self.gba_runtime_available, self.arm_available,
                                     verified_exercises=self.exercise_data is not None)
 
     def source_for_frame(self, outfit, clip, index):

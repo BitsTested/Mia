@@ -15,7 +15,7 @@ from unittest.mock import Mock, patch
 from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
-from mia_character import (ACTIVITIES, APPROVED_EXERCISES, CLIPS, DIRECTIONS, EXERCISE_INDEX,
+from mia_character import (ACTIVITIES, APPROVED_ARM_CLIPS, APPROVED_EXERCISES, ARM_INDEX, CLIPS, DIRECTIONS, EXERCISE_INDEX,
                            EXERCISE_REVIEW_ASSET, GBA_INDEX, GBA_REGISTERED_ASSET, GBA_REGISTERED_INDEX,
                            OUTFITS, QUARANTINED_ACTIVITIES, REGISTERED_CLIPS, ROUTINES, THINKING)
 from mia_sprite import CharacterArt
@@ -287,7 +287,7 @@ def check_animation_quarantine(app):
     live = app.avatar.art
     assert live.exercise_data == EXERCISE_REVIEW_ASSET.read_bytes()
     assert live.gba_data == GBA_REGISTERED_ASSET.read_bytes()
-    assert live.activities("gym") == DIRECTIONS + APPROVED_EXERCISES
+    assert live.activities("gym") == DIRECTIONS + APPROVED_ARM_CLIPS + APPROVED_EXERCISES
     archive = CharacterArt(app.root, review_exercises=True)
     assert archive.exercise_data == EXERCISE_REVIEW_ASSET.read_bytes()
     assert archive.gba_runtime_available
@@ -299,12 +299,14 @@ def check_animation_quarantine(app):
         for index in range(CLIPS[clip]):
             expected = ("gym-exercises", EXERCISE_INDEX[clip, index]) if clip in APPROVED_EXERCISES else (
                 "gym-gba", GBA_REGISTERED_INDEX["idle", 0])
+            if clip in APPROVED_ARM_CLIPS:
+                expected = ("gym-arm-approved", ARM_INDEX[clip, index])
             assert live.source_for_frame("gym", clip, index) == expected
-    print("Approved squats and road cycling selected from the verified atlas. Five exercise clips remain review-only.", flush=True)
+    print("Approved arm exercises, squats and road cycling use the verified atlases. Jogging and stationary cycling remain review-only.", flush=True)
 
     with patch("mia_sprite.EXERCISE_REVIEW_SHA256", "invalid"):
         missing_exercises = CharacterArt(app.root)
-    assert missing_exercises.activities("gym") == DIRECTIONS
+    assert missing_exercises.activities("gym") == DIRECTIONS + APPROVED_ARM_CLIPS
     for clip in APPROVED_EXERCISES:
         assert missing_exercises.source_for_frame("gym", clip, 0) == ("gym-gba", GBA_REGISTERED_INDEX["idle", 0])
 
