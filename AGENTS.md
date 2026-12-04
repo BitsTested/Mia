@@ -7,8 +7,9 @@ Owner directive: regression testing is mandatory for every change. Fix one subsy
 - Target a verified managed runtime package under the user data directory, with models and voice assets retained across source updates. Existing installed engines remain a compatibility path. Managed binary discovery alone is not a complete standalone installer; validate distribution, licensing, integrity, offline installation and actual inference on clean Windows before claiming standalone support.
 - Missing or damaged prerequisites must be reported accurately; no silent downloads, system changes, or deletion of user memory. Require cold boot and repeated shortcut launches in hardware acceptance.
 
-## Owner-rejected animation quarantine
-- Do not play jogging, squats, stationary cycling, cycling, curls, triceps or lateral raises during normal desktop operation. Preserve the shared source atlas only for offline review and rollback. Use the illustrated gym directional walks when available, and otherwise the current outfit's idle pose.
+## Exercise animation approval
+- The owner approved the eight squat frames and the road-bicycle loop for 0.8.2-dev. Use only the verified illustrated atlas for these activities. Preserve the reviewed pixels. A missing atlas falls back to the illustrated gym walks or the current outfit’s idle pose.
+- Jogging, stationary cycling, curls, triceps and lateral raises remain offline review artwork.
 - Re-enable individual exercise animations only after original replacement artwork passes visual review and owner approval. Structural atlas checks alone are insufficient.
 
 ## 0.8.1 owner wardrobe quarantine

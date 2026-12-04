@@ -1,8 +1,4 @@
-"""Register the illustrated gym frames from the 0.8.1 Ally handoff.
-
-Pillow is used offline. Every opaque pixel comes from the pinned illustrations,
-with position, occlusion, and exposure edits where an existing limb needs motion.
-"""
+"""Build the registered gym atlas and hand-painted equipment clips offline."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -14,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from mia_character import (ART, CLIPS, COLUMNS, EXERCISE_FRAMES,
                            EXERCISE_INDEX, GBA_REGISTERED_FRAMES, GBA_INDEX, HEIGHT, WIDTH)
 from tools.mia_walk_gait import FLOOR, walk_frames
+from tools.mia_weight_grips import reconcile_grips
 
 SOURCE = {
     "gym-runtime.png": "2b2a315224191ee0c37edba699abed95f6a1232b7a6003347466bdadf8aa8342",
@@ -122,6 +119,7 @@ def reconcile():
     for phase, swing in enumerate((2, 3, 1, 0, -2, -3, -1, 0)):
         active["jogging", phase] = pose_arms(source["jogging", phase], swing)
     exercise_source = read_atlas(ART / "gym-exercises.png", EXERCISE_INDEX)
+    exercise_source.update(reconcile_grips(source, exercise_source))
     exercise = {key: exercise_scale(frame, key[0]) for key, frame in exercise_source.items()}
     trainer_strip = Path(__file__).parent / "art" / "stationary-cycling.png"
     trainer_frames = {("stationary_cycling", step): step for step in range(CLIPS["stationary_cycling"])}

@@ -28,9 +28,10 @@ DONORS = {
 
 # The far leg follows the same contacts half a cycle later. The foot reaches
 # forward, carries weight back past the hip, then rises and passes through.
-STRIDE = ((21, 0), (11, 0), (0, 0), (-12, 0),
-          (-20, 6), (-15, 13), (-1, 17), (13, 9))
-BOB = (0, 1, 0, -1)
+STRIDE = ((21, 0), (15, 0), (8, 0), (1, 0), (-6, 0), (-14, 0),
+          (-21, 4), (-18, 10), (-10, 15), (0, 18), (11, 13), (18, 6))
+BOB = (0, 1, 1, 0, -1, -1)
+ARM_SWING = (8, 9, 6, 2, -2, -6, -8, -9, -6, -2, 2, 6)
 
 
 def cut_leg(frame, outline):
@@ -92,7 +93,7 @@ def walk_frames(source, direction, pose_arms):
     step_count = REGISTERED_CLIPS[direction]
     for phase in range(step_count):
         bob = BOB[phase % len(BOB)]
-        swing = (8, 7, 3, -5, -8, -7, -3, 5)[phase] if side else (2, 1, 0, -1, -2, -1, 0, 1)[phase]
+        swing = ARM_SWING[phase] if side else round(ARM_SWING[phase] / 3)
         torso = pose_arms(base, swing, profile=side).crop((0, 0, WIDTH, top + 3))
         hips = ((51, 65) if direction == "right" else (47, 60)) if side else (
                  (49, 68) if direction == "down" else (63, 47))
@@ -109,8 +110,8 @@ def walk_frames(source, direction, pose_arms):
                 # An axial stride is projected mostly into depth. Keep one clear
                 # lane for each shoe and foreshorten the raised calf.
                 side_sign = -1 if root[0] < 56 else 1
-                end = root[0] + side_sign * (2 if lift else 0), base_ankle_y - lift
-                bend = root[0] + side_sign * (3 if lift else 0)
+                end = root[0] + side_sign * (round(reach / 12) + (2 if lift else 0)), base_ankle_y - lift
+                bend = root[0] + side_sign * (2 + lift // 7 if lift else 0)
             legs.append((deform_leg(pixels, points, (root, bend, end)), lift))
         near, far = legs
         back, front = (far[0], near[0]) if side or far[1] >= near[1] else (near[0], far[0])
