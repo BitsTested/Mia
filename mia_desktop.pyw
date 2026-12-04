@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 from mia_release import check_release, installed_version
 from mia_runtime import LocalRuntime, boost_process, restore_process
-from mia_update import update_lock, finish, rollback_available
+from mia_update import desktop_lock, update_lock, finish, rollback_available
 import re
 import sys
 import threading
@@ -985,7 +985,7 @@ def main():
     release=None
     restore=False
     try:
-        with update_lock(directory,"application.lock"):
+        with desktop_lock(), update_lock(directory,"application.lock"):
             with update_lock(directory) as control:
                 finish(directory,control)
             root=tk.Tk()

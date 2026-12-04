@@ -221,6 +221,14 @@ def update_lock(root, name="lock"):
             else:
                 fcntl.flock(f.fileno(), fcntl.LOCK_UN)
 
+@contextmanager
+def desktop_lock():
+    """Coordinate desktop copies that share the same private profile store."""
+    data = Path.home() / ".mia"
+    data.mkdir(parents=True, exist_ok=True)
+    with update_lock(data, "application.lock"):
+        yield
+
 def plan(root, new):
     old = load_manifest(root)
     owned = set(old["files"]) if old else {n for n in LEGACY if path_for(root,n).is_file()}
