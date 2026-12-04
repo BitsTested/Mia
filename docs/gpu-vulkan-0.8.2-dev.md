@@ -34,14 +34,14 @@ A live fallback smoke test requested Vulkan on the CPU proxy. Ollama ran all thr
 
 ## Reconciled four-core proxy rerun
 
-This run used the legacy layout for baseline comparison, explicit CPU-only allocation, streamed timing and the stricter graders. Timing includes service and host variation. All four configurations failed the quality gate, including the lean case with a warm median below 20 seconds. [Actual Qwen rerun](https://github.com/BitsTested/Mia/actions/runs/47437172477)
+Both reruns used the legacy layout for baseline comparison, explicit CPU-only allocation, streamed timing and the stricter graders. All four configurations failed the quality gate in both runs. The earlier lean run reached a 17.151 s warm median. The pinned build measured 24.679 s with the same quality outcome. The variation is another reason to use repeated, same-device trials. [Initial Qwen rerun](https://github.com/BitsTested/Mia/actions/runs/47437172477) · [Pinned Qwen rerun](https://github.com/BitsTested/Mia/actions/runs/47438285505)
 
-| Prompt and context | First completion | Subsequent median | Subsequent median HTTP first text | Pass / fail / review |
+| Prompt and context on pinned build | First completion | Subsequent median | Subsequent median HTTP first text | Pass / fail / review |
 | --- | ---: | ---: | ---: | ---: |
-| Full, 8,192 | 120.247 s | 48.061 s | 44.139 s | 5 / 5 / 3 |
-| Compact, 8,192 | 83.888 s | 45.396 s | 38.188 s | 4 / 6 / 3 |
-| Compact, 4,096 | 92.368 s | 48.729 s | 41.853 s | 4 / 6 / 3 |
-| Lean, 8,192 | 33.056 s | 17.151 s | 14.945 s | 6 / 4 / 3 |
+| Full, 8,192 | 66.148 s | 25.322 s | 23.203 s | 5 / 5 / 3 |
+| Compact, 8,192 | 92.013 s | 46.353 s | 40.440 s | 4 / 6 / 3 |
+| Compact, 4,096 | 52.238 s | 26.033 s | 22.629 s | 4 / 6 / 3 |
+| Lean, 8,192 | 47.248 s | 24.679 s | 22.084 s | 6 / 4 / 3 |
 
 The lean failures were both number-only answers, the exact session acknowledgement and Venezuelan Spanish phrasing. The compact failures also included the code-only recall response and the strict prohibition translation. Do not select a profile from latency alone when the output contract fails.
 
@@ -51,7 +51,7 @@ The testable download is pinned to `d913b8e2e56a4cfde119c0f5dc83318718ce878b`. I
 
 - Local regression passed 276 Python tests with the Windows-only process-tree test skipped on Linux. Browser cognition passed 11 checks and the deterministic assessment passed 33 cases. Native Linux smoke verified progressive reply display, keyboard, approved animations, updates and rollback. The desktop worker test used synthetic stream and audio events to verify early speech ordering and preservation of the written reply after Stop.
 - The first implementation commit passed hosted Windows and Linux desktop, both OS proxies, memory stress, Windows Ollama import and real neural voice synthesis. The exact download passed hosted Windows and Linux desktop and both OS proxy jobs, including the Windows process-tree regression. Physical speech onset, thermal behavior and GPU acceleration remain acceptance items. [Implementation desktop](https://github.com/BitsTested/Mia/actions/runs/47437172438) · [Managed runtime](https://github.com/BitsTested/Mia/actions/runs/47437172466) · [Neural synthesis](https://github.com/BitsTested/Mia/actions/runs/47437172449) · [Pinned desktop](https://github.com/BitsTested/Mia/actions/runs/47438285518) · [Pinned handheld](https://github.com/BitsTested/Mia/actions/runs/47438285505)
-- Live Whisper failed the mandatory short and noisy Spanish cases. It also missed the exploratory code-switching cases. The live recognition workflow already failed on both parent branches. Live Qwen recall scored 15/16 with the compact prompt and 10/16 with the lean prompt. The compact case missed an exact session acknowledgement. The lean case also missed bilingual recall, corrected memory and Spanish origin questions. Strict live Qwen quality remains a release gate. [Recognition](https://github.com/BitsTested/Mia/actions/runs/47437172904) · [Live language](https://github.com/BitsTested/Mia/actions/runs/47437172637) · [Live recall](https://github.com/BitsTested/Mia/actions/runs/47437172587)
+- Live Whisper failed the mandatory short and noisy Spanish cases. It also missed the exploratory code-switching cases. The live recognition workflow already failed on both parent branches. The native Qwen language baseline scored 7 pass, 3 fail and 3 review. Its bundled extended step reached the workflow’s 20-minute limit. The separate live recall jobs ran that assessment to completion and scored 15/16 with the compact prompt and 10/16 with the lean prompt. The compact case missed an exact session acknowledgement. The lean case also missed bilingual recall, corrected memory and Spanish origin questions. Strict live Qwen quality remains a release gate. [Recognition](https://github.com/BitsTested/Mia/actions/runs/47437172904) · [Live language](https://github.com/BitsTested/Mia/actions/runs/47437172637) · [Live recall](https://github.com/BitsTested/Mia/actions/runs/47437172587)
 
 ## Runtime evidence and control
 
