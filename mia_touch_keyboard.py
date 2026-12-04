@@ -335,6 +335,7 @@ class TouchKeyboard:
         self.previous_mask=None
         self.clipboard_preview=None
         self.clipboard_visible=False
+        self.clipboard_timer=None
         self.option_mode="swipe"
         self.entry.configure(exportselection=False)
         self.entry.bind("<KeyRelease>",lambda _:self.refresh_predictions(),add="+")
@@ -432,6 +433,7 @@ class TouchKeyboard:
         win.lift()
         if self.controller:
             self.poll_controller()
+        self.poll_clipboard()
 
     def place_window(self,x,y):
         win=self.window
@@ -486,6 +488,7 @@ class TouchKeyboard:
     def pointer_down(self,event):
         if self.can_edit():
             self.clear_options()
+            self.pointer_last=(event.x_root,event.y_root)
             self.trace=[self.key_chars[event.widget]]
             self.dragging=True
             self.select_key(event.widget)
@@ -494,12 +497,24 @@ class TouchKeyboard:
     def pointer_move(self,event):
         if self.dragging and self.window is not None:
             x,y=event.x_root,event.y_root
-            target=self.root.winfo_containing(x,y)
-            char=self.key_chars.get(target)
-            if char and char.isalpha() and self.trace[-1].isalpha() and char != self.trace[-1]:
-                if len(self.trace)<40:
+            # Sample a sparse touchscreen motion segment; only accept keys
+            # whose inner rectangle is crossed, reducing edge grazes.
+            px,py=self.pointer_last
+            steps=1 if self.key_chars.get(self.root.winfo_containing(x,y)) else min(24,max(1,int(max(abs(x-px),abs(y-py))/14)))
+            for step in range(1,steps+1):
+                sx=round(px+(x-px)*step/steps)
+                sy=round(py+(y-py)*step/steps)
+                target=self.root.winfo_containing(sx,sy)
+                char=self.key_chars.get(target)
+                if not char or not char.isalpha() or not self.trace[-1].isalpha():
+                    continue
+                if step<steps and not (target.winfo_rootx()+target.winfo_width()*.25<=sx<=target.winfo_rootx()+target.winfo_width()*.75 and target.winfo_rooty()+target.winfo_height()*.25<=sy<=target.winfo_rooty()+target.winfo_height()*.75):
+                    continue
+                if char!=self.trace[-1] and len(self.trace)<40:
                     self.trace.append(char)
-                self.select_key(target)
+            self.pointer_last=(x,y)
+            if len(self.trace)>1 and self.clipboard_preview is not None:
+                self.clipboard_preview.configure(text="Swipe: "+" · ".join(self.trace[-12:]))
         return "break"
 
     def pointer_up(self,event):
@@ -507,6 +522,7 @@ class TouchKeyboard:
             self.pointer_move(event)
             trace,self.trace=self.trace,[]
             self.dragging=False
+            self.refresh_clipboard()
             if self.can_edit():
                 if len(trace)==1:
                     if self.root.winfo_containing(event.x_root,event.y_root) is event.widget:
@@ -517,6 +533,8 @@ class TouchKeyboard:
                     exact=[word for word in self.options if _path(word)==_path("".join(trace))]
                     if len(exact)==1:
                         self.choose_word(self.options.index(exact[0]))
+                    elif len(self.options)==1:
+                        self.choose_word(0)
                     elif self.options:
                         self.selection=(-1,0)
                         self.highlight()
@@ -577,6 +595,13 @@ class TouchKeyboard:
             self.clipboard_preview.configure(text="Clipboard: "+(value[:55]+("…" if len(value)>55 else "") if value else "(empty)"))
         else:
             self.clipboard_preview.configure(text="LB/RB: cursor • D-pad/stick: keys • A: select")
+
+    def poll_clipboard(self):
+        self.clipboard_timer=None
+        if self.window is not None:
+            if self.clipboard_visible and not self.dragging and self.root.focus_get() is not None:
+                self.refresh_clipboard()
+            self.clipboard_timer=self.root.after(750,self.poll_clipboard)
 
     def toggle_clipboard(self):
         self.clipboard_visible=not self.clipboard_visible
@@ -692,6 +717,9 @@ class TouchKeyboard:
                 self.controller_timer=self.root.after(65,self.poll_controller)
 
     def hide(self):
+        if self.clipboard_timer is not None:
+            self.root.after_cancel(self.clipboard_timer)
+            self.clipboard_timer=None
         if self.controller_timer is not None:
             self.root.after_cancel(self.controller_timer)
             self.controller_timer=None
