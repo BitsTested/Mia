@@ -65,9 +65,11 @@ def swipe_candidates(trace, vocabulary=SWIPE_WORDS, limit=3):
         endpoint_errors = int(candidate[0] != path[0]) + int(candidate[-1] != path[-1])
         if endpoint_errors > (1 if len(path)>=4 else 0):
             continue
-        cost = distance(path, candidate) + endpoint_errors
+        # Edit distance already counts endpoint substitutions. Use endpoint
+        # agreement only as a ranking tie-breaker, not a second penalty.
+        cost = distance(path, candidate)
         if cost <= min(3, max(1, len(path)//3)):
-            ranked.append((cost, abs(len(candidate)-len(path)), index, word))
+            ranked.append((cost, endpoint_errors, abs(len(candidate)-len(path)), index, word))
     return [item[-1] for item in sorted(ranked)[:limit]]
 
 
