@@ -47,21 +47,24 @@ class SpriteTests(unittest.TestCase):
         for clip in ("cycling", "triceps", "private", "remove_outer"):
             self.assertEqual(frame_source("gym",clip,0)[0], "gym")
 
-    def test_only_upgraded_activities_are_automatic(self):
-        approved=automatic_activities("gym")
-        self.assertIn("squats",approved)
-        self.assertIn("stationary_cycling",approved)
-        self.assertNotIn("triceps",approved)
-        self.assertNotIn("cycling",approved)
-        for clip in approved:
+    def test_all_rejected_exercises_are_quarantined(self):
+        from mia_character import QUARANTINED_ACTIVITIES
+        self.assertEqual(QUARANTINED_ACTIVITIES,frozenset(ACTIVITIES))
+        for outfit in OUTFITS:
+            for upgraded in (True,False):
+                approved=automatic_activities(outfit,upgraded)
+                expected=DIRECTIONS if outfit=="gym" and upgraded else ("idle",)
+                self.assertEqual(approved,expected)
+                self.assertFalse(set(approved)&QUARANTINED_ACTIVITIES)
+                for rejected in ACTIVITIES:
+                    cycle=WalkCycle(lambda _, clip=rejected: clip,approved)
+                    self.assertEqual(cycle.start(),(approved[0],0))
+                    for _ in range(20):
+                        self.assertIn(cycle.advance()[0],approved)
+                    self.assertEqual(cycle.stop(),("down",0))
+        for clip in automatic_activities("gym"):
             for i in range(CLIPS[clip]):
                 self.assertEqual(frame_source("gym",clip,i)[0],"gym-gba")
-        for outfit in OUTFITS:
-            if outfit!="gym":
-                self.assertEqual(automatic_activities(outfit),DIRECTIONS)
-        self.assertEqual(automatic_activities("gym",False),DIRECTIONS)
-        cycle=WalkCycle(lambda _: "triceps",approved)
-        self.assertEqual(cycle.start(),(approved[0],0))
 
     def test_sprite_sheet_dimensions(self):
         data = base64.b64decode(ASSET.read_text().strip(), validate=True)
