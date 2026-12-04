@@ -9,7 +9,7 @@ from time import monotonic
 from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, GBA_ASSET, GBA_SHA256, GBA_ROWS, frame_source, sheet_path, shipped_outfits
 from mia_atlas_cleanup import clean_atlas
 from mia_character import GBA_INDEX, automatic_activities
-from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS
+from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS, enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
 
@@ -127,7 +127,7 @@ class WalkingSprite:
         self.label = label
         self.art = CharacterArt(root)
         self.cycle = WalkCycle(choose, automatic_activities("gym", self.art.gba_available))
-        self.wardrobe = WardrobeCycle(self.art.available)
+        self.wardrobe = WardrobeCycle(tuple(o for o in self.art.available if o in enabled_outfits()))
         self.available = "gym" in self.art.available
         self.timer = None
         self.divisor = 4
@@ -197,7 +197,7 @@ class WalkingSprite:
         self.render()
 
     def change_outfit(self, request, progress, done):
-        if not self.available or self.wardrobe.active:
+        if not WARDROBE_TRANSITIONS_ENABLED or not self.available or self.wardrobe.active:
             return False
         self.stop()
         stage = self.wardrobe.begin(request)
