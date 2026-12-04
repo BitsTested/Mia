@@ -26,7 +26,7 @@ def model_digest(model):
 def contains_number(answer, number):
     return bool(re.search(r"(?<!\d)" + str(number) + r"(?!\d)", answer))
 
-def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=True, gpu_layers=None):
+def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=True, gpu_layers=None, measure_allocation=False):
     digest = model_digest(model_name)
     adapter = LocalModel(model_name, context_size=context_size, cpu_threads=cpu_threads, compact_prompt=compact_prompt, gpu_layers=gpu_layers)
     results = []
@@ -34,6 +34,9 @@ def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=
         mind = CognitiveMind(Path(directory) / "evaluation.sqlite3", adapter)
         try:
             def check(name, prompt, verify, manual=False):
+                if measure_allocation:
+                    from mia_runtime import performance_snapshot
+                    before=performance_snapshot(model_name)
                 # Explicit /chat bypasses deterministic offline arithmetic and greeting rules.
                 reply = mind.respond("/chat " + prompt)
                 decision = mind.state()["last_decision"]
@@ -41,6 +44,9 @@ def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=
                 status = ("review" if manual else "pass" if verify(reply) else "fail") if generated else "error"
                 record = {"name": name, "status": status, "prompt": prompt,
                           "answer": reply, "metrics": dict(adapter.last_metrics)}
+                if measure_allocation:
+                    record["hardware_before"]=before
+                    record["hardware_after"]=performance_snapshot(model_name)
                 results.append(record)
                 print(json.dumps(record, ensure_ascii=False), flush=True)
             check("english_open_dialogue", "In English, explain why curiosity is useful in two sentences.",
