@@ -26,13 +26,16 @@ GBA_ROWS = (len(GBA_FRAMES) + COLUMNS - 1) // COLUMNS
 GBA_ASSET = ART / "gym-gba.png"
 GBA_SHA256 = "586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c"
 
-# Only upgraded gym exercise clips are eligible for autonomous thinking.
-# Other outfits retain their own walking art instead of changing clothes or
-# displaying unfinished procedural exercise art without an explicit request.
+# Owner rejected all seven exercise animations. Keep their source atlas cells
+# for offline audit only; never select them during normal conversation.
+QUARANTINED_ACTIVITIES = frozenset(ACTIVITIES)
+
 def automatic_activities(outfit, upgraded=True):
+    # Match the visual reconciliation branch: keep the illustrated gym walks,
+    # otherwise stay in the selected outfit's idle pose.
     if outfit == "gym" and upgraded:
-        return tuple(clip for clip in THINKING if clip in GBA_CLIPS)
-    return DIRECTIONS
+        return DIRECTIONS
+    return ("idle",)
 
 
 def frame_source(outfit, clip, index, upgraded=True):
