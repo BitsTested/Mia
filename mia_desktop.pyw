@@ -654,7 +654,7 @@ class App:
         if not self.avatar.available or self.avatar.image is None:
             return None
         outfit,clip,index=self.avatar.state()
-        source,_=frame_source(outfit,clip,index,self.avatar.art.gba_available)
+        source,_=frame_source(outfit,clip,index,self.avatar.art.gba_available,self.avatar.art.arm_available)
         return {"outfit":outfit,"clip":clip,"frame":index,"artwork":source}
 
     def send(self):

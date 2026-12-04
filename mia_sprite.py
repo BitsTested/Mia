@@ -8,7 +8,7 @@ from time import monotonic
 
 from mia_character import CLIPS, FRAME_INDEX, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS, THINKING, GBA_ASSET, GBA_SHA256, GBA_ROWS, frame_source, sheet_path, shipped_outfits
 from mia_atlas_cleanup import clean_atlas
-from mia_character import GBA_INDEX, automatic_activities
+from mia_character import GBA_INDEX, automatic_activities, approved_arm_data
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS, enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
@@ -60,6 +60,8 @@ class CharacterArt:
         self.frames = OrderedDict()
         self.gba_available = False
         self.gba_data = None
+        self.arm_data = approved_arm_data()
+        self.arm_available = self.arm_data is not None
         try:
             data = GBA_ASSET.read_bytes()
             self.gba_available = (hashlib.sha256(data).hexdigest() == GBA_SHA256
@@ -85,7 +87,9 @@ class CharacterArt:
 
     def sheet(self, outfit):
         if outfit not in self.sheets:
-            if outfit == "gym-gba" and self.gba_data is not None:
+            if outfit == "gym-arm-approved" and self.arm_data is not None:
+                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(self.arm_data))
+            elif outfit == "gym-gba" and self.gba_data is not None:
                 self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(self.gba_data))
             else:
                 self.sheets[outfit] = self.tk.PhotoImage(master=self.root, file=sheet_path(outfit))
@@ -98,7 +102,7 @@ class CharacterArt:
     def frame(self, outfit, clip, index, divisor, bathroom=False):
         key = outfit, clip, index, divisor, bathroom
         if key not in self.frames:
-            source, position = frame_source(outfit, clip, index, self.gba_available)
+            source, position = frame_source(outfit, clip, index, self.gba_available, self.arm_available)
             x = position % COLUMNS * WIDTH
             y = position // COLUMNS * HEIGHT
             sheet = self.sheet(source)
@@ -126,7 +130,7 @@ class WalkingSprite:
         self.root = root
         self.label = label
         self.art = CharacterArt(root)
-        self.cycle = WalkCycle(choose, automatic_activities("gym", self.art.gba_available))
+        self.cycle = WalkCycle(choose, automatic_activities("gym", self.art.gba_available, self.art.arm_available))
         self.wardrobe = WardrobeCycle(tuple(o for o in self.art.available if o in enabled_outfits()))
         self.available = "gym" in self.art.available
         self.timer = None
@@ -175,7 +179,7 @@ class WalkingSprite:
     def start(self):
         if not self.available or self.cycle.active or self.wardrobe.active:
             return
-        self.cycle.activities = automatic_activities(self.wardrobe.outfit, self.art.gba_available)
+        self.cycle.activities = automatic_activities(self.wardrobe.outfit, self.art.gba_available, self.art.arm_available)
         self.cycle.start()
         self.render()
         self.timer = self.root.after(FRAME_MS, self.tick)

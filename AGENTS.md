@@ -8,8 +8,8 @@ Owner directive: regression testing is mandatory for every change. Fix one subsy
 - Missing or damaged prerequisites must be reported accurately; no silent downloads, system changes, or deletion of user memory. Require cold boot and repeated shortcut launches in hardware acceptance.
 
 ## Owner-rejected animation quarantine
-- Do not play jogging, squats, stationary cycling, cycling, curls, triceps or lateral raises during normal desktop operation. Preserve the shared source atlas only for offline review and rollback. Use the illustrated gym directional walks when available, and otherwise the current outfit's idle pose.
-- Re-enable individual exercise animations only after original replacement artwork passes visual review and owner approval. Structural atlas checks alone are insufficient.
+- Owner approved the new 24-frame arm-training sheet on December 4, 2026. Use only the checksum-verified replacement atlas for curls, overhead triceps extensions and lateral raises in the approved gym outfit. Keep jogging, squats, stationary cycling and cycling quarantined. If the new atlas is missing or invalid, use the existing gym walks/idle, not the rejected lifting artwork. Preserve all old source artwork for audit and rollback.
+- Re-enable other individual exercise animations only after replacement artwork passes visual review and owner approval. Structural atlas checks alone are insufficient. Actual playback, body scale and loop quality require owner hardware verification.
 
 ## 0.8.1 owner wardrobe quarantine
 - Only the original illustrated gym outfit is approved for live display. The other fourteen outfits, wardrobe changes and dependent shower sequence are disabled pending visual replacement and owner approval.

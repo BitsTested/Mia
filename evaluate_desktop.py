@@ -14,7 +14,7 @@ from unittest.mock import patch
 from mia_release import Release
 from mia_update import apply, update_lock
 from mia_desktop_session import DesktopSession
-from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, ACTIVITIES, automatic_activities
+from mia_character import CLIPS, THINKING, ROUTINES, OUTFITS, ACTIVITIES, automatic_activities, QUARANTINED_ACTIVITIES
 from mia_voice import Transcript
 
 ROOT=Path(__file__).resolve().parent
@@ -203,6 +203,7 @@ def check_character_art(app):
     art = app.avatar.art
     assert set(art.available) == set(OUTFITS), "Shipped outfit sheet missing"
     assert art.gba_available, "New gym artwork failed integrity validation"
+    assert art.arm_available, "Approved arm artwork failed integrity validation"
     assert art.frame("gym","idle",0,1).transparency_get(0,0), "Gym sprite background is opaque"
     large=art.frame("gym","idle",0,-2)
     assert (large.width(),large.height())==(224,352), "Pixel-art enlargement failed"
@@ -298,7 +299,7 @@ def main():
             check_layout(root,app)
             capture(root,"03-conversation")
             original_choice = app.avatar.cycle.choose
-            for activity in automatic_activities("gym",app.avatar.art.gba_available):
+            for activity in automatic_activities("gym",app.avatar.art.gba_available,app.avatar.art.arm_available):
                 app.avatar.cycle.choose = lambda _, selected=activity: selected
                 app.entry.insert(0,"/chat Verify the activity frames")
                 app.send()
@@ -313,12 +314,12 @@ def main():
                 assert app.avatar.cycle.current()==("down",0)
             # Every rejected exercise must stay out of the live renderer.
             # All raw legacy cells still undergo check_character_art above.
-            for rejected in ACTIVITIES:
+            for rejected in sorted(QUARANTINED_ACTIVITIES):
                 app.avatar.cycle.choose = lambda _, selected=rejected: selected
                 app.entry.insert(0,"/chat Check quarantined animation")
                 app.send()
-                assert app.avatar.cycle.current()[0] in automatic_activities("gym",app.avatar.art.gba_available)
-                assert app.avatar.cycle.current()[0] not in ACTIVITIES
+                assert app.avatar.cycle.current()[0] in automatic_activities("gym",app.avatar.art.gba_available,app.avatar.art.arm_available)
+                assert app.avatar.cycle.current()[0] not in QUARANTINED_ACTIVITIES
                 wait(root,lambda:not app.busy)
             app.avatar.cycle.choose = original_choice
             app.listen()

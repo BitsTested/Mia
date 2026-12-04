@@ -207,7 +207,7 @@ class Awareness:
             self.render_state=None
             return
         self.render_state={"outfit":outfit,"clip":clip,"frame":index,
-                           "artwork":state.get("artwork") if state.get("artwork") in (outfit,"gym-gba") else outfit,
+                           "artwork":state.get("artwork") if state.get("artwork") in (outfit,"gym-gba","gym-arm-approved") else outfit,
                            "source":"desktop renderer snapshot at prompt submission, not pixel vision"}
 
     def configure_host(self, host):

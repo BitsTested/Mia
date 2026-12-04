@@ -49,7 +49,7 @@ class SpriteTests(unittest.TestCase):
 
     def test_all_rejected_exercises_are_quarantined(self):
         from mia_character import QUARANTINED_ACTIVITIES
-        self.assertEqual(QUARANTINED_ACTIVITIES,frozenset(ACTIVITIES))
+        self.assertEqual(QUARANTINED_ACTIVITIES,frozenset(("jogging","squats","stationary_cycling","cycling")))
         for outfit in OUTFITS:
             for upgraded in (True,False):
                 approved=automatic_activities(outfit,upgraded)
@@ -65,6 +65,28 @@ class SpriteTests(unittest.TestCase):
         for clip in automatic_activities("gym"):
             for i in range(CLIPS[clip]):
                 self.assertEqual(frame_source("gym",clip,i)[0],"gym-gba")
+
+    def test_approved_arm_pack_integrity_and_selection(self):
+        from mia_character import (ARM_ASSET, ARM_INDEX, ARM_SHA256, APPROVED_ARM_CLIPS,
+                                   approved_arm_data, QUARANTINED_ACTIVITIES)
+        from unittest.mock import patch
+        data = approved_arm_data()
+        self.assertIsNotNone(data)
+        self.assertEqual(hashlib.sha256(data).hexdigest(), ARM_SHA256)
+        self.assertEqual(struct.unpack(">II", data[16:24]), (896,528))
+        self.assertEqual(data[25],6)
+        self.assertEqual(len(ARM_INDEX),24)
+        allowed = automatic_activities("gym",True,True)
+        self.assertEqual(allowed,(*DIRECTIONS,*APPROVED_ARM_CLIPS))
+        self.assertFalse(set(allowed)&QUARANTINED_ACTIVITIES)
+        for clip in APPROVED_ARM_CLIPS:
+            for i in range(CLIPS[clip]):
+                self.assertEqual(frame_source("gym",clip,i,True,True),("gym-arm-approved",ARM_INDEX[clip,i]))
+                self.assertNotEqual(frame_source("business",clip,i,True,True)[0],"gym-arm-approved")
+        with patch("pathlib.Path.read_bytes",return_value=b"invalid"):
+            self.assertIsNone(approved_arm_data())
+        self.assertEqual(automatic_activities("gym",True,False),DIRECTIONS)
+        self.assertEqual(automatic_activities("business",True,True),("idle",))
 
     def test_sprite_sheet_dimensions(self):
         data = base64.b64decode(ASSET.read_text().strip(), validate=True)
