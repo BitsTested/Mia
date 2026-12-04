@@ -21,6 +21,7 @@ class ModelBenchmarkTests(unittest.TestCase):
 
     def test_recall_scores_the_operator_as_the_subject(self):
         self.assertTrue(operator_preference("Tu color favorito es el azul.", "azul"))
+        self.assertTrue(operator_preference("El color favorito del operador es el azul.", "azul"))
         self.assertTrue(operator_preference("El azul.", "azul"))
         self.assertTrue(operator_preference("Your saved record says you prefer hibiscus tea.", "hibiscus tea"))
         self.assertFalse(operator_preference("Mi color favorito es el azul.", "azul"))

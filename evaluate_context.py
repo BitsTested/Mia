@@ -19,7 +19,8 @@ def operator_preference(answer, expected, *, excluded=()):
         return False
     if re.fullmatch(rf"(?:(?:es )?(?:el |la )?|it(?:'s| is) ){value}[.!]?", text):
         return True
-    operator = r"\b(?:your favou?rite|you (?:like|prefer)|tu (?:color|bebida) favorit[oa]|te gusta|prefieres)\b"
+    operator = (r"\b(?:your favou?rite|operator's favou?rite|you (?:like|prefer)|te gusta|prefieres|"
+                r"tu (?:color|bebida) favorit[oa]|(?:color|bebida) favorit[oa] del operador)\b")
     mia = r"\b(?:my favou?rite|mi (?:color|bebida) favorit[oa])\b"
     negation = r"\b(?:not|no|never|nunca|isn't|wasn't)\b"
     found = False
