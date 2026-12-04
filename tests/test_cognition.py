@@ -274,6 +274,25 @@ class CognitionTests(unittest.TestCase):
         self.assertIn("couldn't safely", self.mind.respond("/calculate 1/0"))
         self.assertEqual(self.mind.state()["skills"][0]["successes"], 0)
 
+    def test_expression_arithmetic_respects_number_only_in_both_languages(self):
+        for prompt, expected in (
+            ("MIA, calculate 35 / 4. Answer with the number only.", "8.75"),
+            ("¿Cuánto es 72 ÷ (3 − 9)? Responde solo con el resultado.", "-12"),
+            ("What is 45 × 3? Final number only.", "135"),
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.mind.respond(prompt), expected)
+                self.assertEqual(self.mind.state()["last_decision"]["outcome"], "verified_rule")
+        self.assertIn("No pude calcular", self.mind.respond("Calcula 14 / 0. Solo el número."))
+
+    def test_headless_character_identity_comes_from_canonical_state(self):
+        for question, heritage in (("Are you Venezuelan?", "Venezuelan descent"),
+                                   ("¿Cuántos años tienes?", "ascendencia venezolana")):
+            answer = self.mind.respond(question)
+            self.assertIn("35", answer)
+            self.assertIn(heritage, answer)
+            self.assertEqual(self.mind.state()["last_decision"]["outcome"], "verified_rule")
+
     def test_teach_recall_restart(self):
         self.mind.respond("Learn that sample = a blue cube")
         self.assertIn("blue cube", self.mind.respond("What do you know about sample?"))

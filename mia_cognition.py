@@ -7,7 +7,7 @@ import re
 import unicodedata
 from datetime import datetime
 
-from mia_mind import Mind, VERSION, main
+from mia_mind import Mind, VERSION, inline_language_task, main
 from mia_awareness import CHARACTER_IDENTITY, PROJECT_ORIGIN
 from mia_memory import interpret_fact, memory_key, preference, personal_identity_fact
 from mia_context import rank_records, possessive_subject
@@ -78,12 +78,15 @@ EN_COUNTS = {word:index for index,word in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
 ES_COUNTS = {word:index for index,word in enumerate(
     "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte".split())}
+NUMBER_ONLY = re.compile(
+    r"(?:\s+|[.,;]\s*)(?:answer with (?:the )?(?:final )?(?:number|result) only|"
+    r"(?:the )?(?:final )?(?:number|result) only|(?:responde )?solo (?:con )?el (?:numero|resultado)(?: final)?)[.!]?$"
+)
 
 def grouped_subtraction(message):
     """Recognize the supported equal-group templates, including small spoken counts."""
-    suffix = r"\s+(?:answer with the final number only|responde solo con el numero final)[.!]?$"
     text = normalize(message.strip())
-    text, only_number = re.subn(suffix, "", text)
+    text, only_number = NUMBER_ONLY.subn("", text)
     count = r"([0-9]{1,6}|[a-z]+)"
     english = re.fullmatch(
         rf"a box has {count} packs, each with {count} pencils\. {count} pencils are lost\. how many remain\??", text)
@@ -494,7 +497,7 @@ class CognitiveMind(Mind):
             return self.say("I deleted that saved memory.", "Eliminé ese recuerdo guardado.")
         return self.say("I corrected that saved memory.", "Corregí ese recuerdo guardado.")
 
-    def _math(self, expression):
+    def _math(self, expression, *, only_number=False):
         try:
             result = calculate(expression)
         except (ValueError, SyntaxError, ArithmeticError):
@@ -502,8 +505,9 @@ class CognitiveMind(Mind):
             return self._record("arithmetic", "unsupported", "Invalid or unsupported arithmetic.",
                 self.say("I couldn't safely calculate that expression.", "No pude calcular esa expresión de forma segura."))
         self._skill("arithmetic", True)
+        number = format(result, ".12g")
         return self._record("arithmetic", "verified_rule", "Evaluated bounded arithmetic expression.",
-            self.say("The result is ", "El resultado es ") + format(result, ".12g") + ".")
+            number if only_number else self.say("The result is ", "El resultado es ") + number + ".")
 
     def _practice(self):
         # Each study cycle runs one bounded task from a small built-in curriculum.
@@ -544,6 +548,10 @@ class CognitiveMind(Mind):
         natural = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message, count=1, flags=re.I)
         natural = natural.lstrip("¿¡")
         n = normalize(natural).strip("¿?¡!., ")
+        if inline_language_task(message):
+            self.awaiting_memory = False
+            if self.model is not None:
+                return super().respond(message)
         identity_reply=self._identity_recall(natural)
         if identity_reply is not None:
             return identity_reply
@@ -671,23 +679,29 @@ class CognitiveMind(Mind):
                     reply+=" "+origin
             return self._record("canonical_name","verified_rule","Read fixed system identity.",reply)
         # Canonical fictional identity does not age with the operating system clock.
-        identity_questions={
+        character_en={
             "how old are you","what is your age","what's your age","are you 35",
             "what is your heritage","what is your ethnicity","what is your descent",
             "are you latina","are you venezuelan","what is your nationality",
             "what do you look like","describe your appearance","describe yourself",
-            "who are you","what is your name","what does mia stand for",
             "do you like fitness","do you work out","do you exercise","what are your hobbies",
-            "cuantos anos tienes","cual es tu edad","eres latina","eres venezolana",
-            "cual es tu origen","como te ves","describe tu apariencia","quien eres",
-            "te gusta el ejercicio","haces ejercicio","que significa mia"
         }
-        if n in identity_questions and self.awareness.visual_interface.get("avatar_available"):
+        character_es={
+            "cuantos anos tienes","cual es tu edad","eres latina","eres venezolana",
+            "como te ves","describe tu apariencia","te gusta el ejercicio","haces ejercicio",
+        }
+        has_avatar = self.awareness.visual_interface.get("avatar_available")
+        if n in character_en | character_es or (has_avatar and n in {"who are you", "quien eres", "cual es tu origen"}):
             self.awaiting_memory=False
-            self._language(conversational_language(natural,self.language))
-            return self._record("character_identity","verified_rule","Read canonical fictional character design.",
-                self.say("I'm MIA, Metacognitive Intelligent Architecture. My illustrated character is a permanently 35-year-old woman of Venezuelan descent, a muscular, attractive Latina passionate about fitness. I often animate workouts while processing prompts when the artwork supports them. My character age never increases.",
-                         "Soy MIA, Metacognitive Intelligent Architecture. Mi personaje ilustrado es una mujer de ascendencia venezolana, latina, atractiva y musculosa, de 35 años permanentes y apasionada por el ejercicio. A menudo entreno en mis animaciones mientras proceso tus mensajes, cuando el arte lo permite. Mi edad no aumenta."))
+            self._language("es" if n in character_es or n in {"quien eres", "cual es tu origen"} else "en")
+            age = CHARACTER_IDENTITY["age"]
+            reply = self.say(
+                f"I'm MIA, Metacognitive Intelligent Architecture. My fictional character is a muscular, athletic Latina of Venezuelan descent, passionate about fitness and permanently {age} years old. My character age never increases.",
+                f"Soy MIA, Metacognitive Intelligent Architecture. Mi personaje ficticio es una latina atlética y musculosa de ascendencia venezolana, apasionada por el ejercicio y de {age} años permanentes. Mi edad no aumenta.")
+            if has_avatar:
+                reply += self.say(" My avatar animates workouts when the artwork supports them.",
+                                  " Mi avatar muestra rutinas de ejercicio cuando el arte lo permite.")
+            return self._record("character_identity","verified_rule","Read canonical fictional character design.", reply)
         animation_questions={"what are you doing","what are you doing right now","what animation are you playing",
                              "what frame are you displaying","what are you wearing","can you see your artwork",
                              "can you see your frames","can you see yourself","do you know your current animation",
@@ -987,9 +1001,11 @@ class CognitiveMind(Mind):
             return self._record("word_problem", "verified_rule", "Computed equal groups minus removed quantity.",
                 str(remaining) if only_number else
                 self.say("The result is ", "El resultado es ") + f"{remaining}. ({groups} × {per_group} − {removed})")
-        match = re.match(r"^[¿]?(what is|calculate|cu[aá]nto es|calcula)\s+([0-9+\-*/(). ×÷−]+)[?]?$", message, re.I)
+        expression, only_number = NUMBER_ONLY.subn("", normalize(natural))
+        match = re.fullmatch(r"(what is|calculate|cuanto es|calcula)\s+([0-9+\-*/(). ×÷−]+)\??", expression)
         if match:
-            return self._math(match[2])
+            self._language("es" if match[1] in ("cuanto es", "calcula") else "en")
+            return self._math(match[2], only_number=bool(only_number))
         match = re.match(r"^(?:/plan\s+|help me plan\s+|ay[uú]dame a planificar\s+)(.+)$", message, re.I)
         if match:
             goal = match[1]

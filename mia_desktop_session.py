@@ -6,7 +6,7 @@ from time import perf_counter
 from pathlib import Path
 from mia_cognition import CognitiveMind, normalize, conversational_language
 from mia_profiles import ProfileRegistry
-from mia_mind import LocalModel, DEFAULT_MODEL
+from mia_mind import LocalModel, DEFAULT_MODEL, inline_language_task
 from mia_runtime import performance_model_options, performance_enabled
 from mia_memory import GeneralMemory, general_path, prepare_profile_storage
 from mia_character import shipped_outfits
@@ -262,8 +262,13 @@ class DesktopSession:
                 self.voice_timings["reply_route"]="neural_attempt"
             else:
                 self.voice_timings["reply_route"]="unmeasured"
+        language = self.mind.language
+        if self.mind.turn_outcome == "generated_unverified":
+            task = inline_language_task(text)
+            if task is not None:
+                language = task[0]
         return {"text":reply,"speak":self.preferences()["spoken"] and not text.startswith("/"),
-                "language":self.mind.language,
+                "language":language,
                 "model_status":self.mind.awareness.model_status,"wardrobe":wardrobe}
 
     def read_selected_file(self, path, question, progress):

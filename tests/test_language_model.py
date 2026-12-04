@@ -30,7 +30,9 @@ class LanguageIntegrationTests(unittest.TestCase):
             self.assertEqual(payload["options"]["num_predict"],256)
             self.assertFalse(payload["stream"])
             self.assertNotIn("tools", payload)
-            self.assertIn("¿Podemos aprender?", payload["messages"][1]["content"])
+            self.assertEqual(payload["messages"][1], {"role": "user", "content": "¿Podemos aprender?"})
+            reference = json.loads(payload["messages"][0]["content"].split("\n")[-1])
+            self.assertEqual(reference["context"]["language"], "es")
             self.assertIn("Hola", answer)
             self.assertEqual(adapter.last_metrics["eval_count"], 7)
             self.assertEqual(adapter.last_metrics["eval_tokens_per_second"], 7.0)
@@ -111,7 +113,8 @@ class LanguageIntegrationTests(unittest.TestCase):
             self.assertEqual(adapter.answer_calls,1)
             self.assertEqual(adapter.last_metrics["reply_token_budget"],96)
             payload=json.loads(factory.return_value.open.call_args.args[0].data)
-            self.assertEqual(json.loads(payload["messages"][1]["content"])["context"]["language"],"en")
+            reference = json.loads(payload["messages"][0]["content"].split("\n")[-1])
+            self.assertEqual(reference["context"]["language"], "en")
 
     def test_handheld_reply_budget_preserves_detailed_requests(self):
         from mia_mind import reply_token_budget
@@ -132,18 +135,52 @@ class LanguageIntegrationTests(unittest.TestCase):
 
     def test_colloquial_prompt_preserves_original_and_target_language(self):
         adapter = LocalModel(DEFAULT_MODEL)
-        original = "Translate to standard English: Epa pana, no quiero ese jawn."
+        original = "Translate to standard English: Epa pana, no quiero ese jawn: es de Ana."
         with patch("mia_mind.build_opener") as factory:
             opener = factory.return_value
             opener.open.return_value.__enter__.return_value.read.return_value = json.dumps({
                 "message": {"content": "Hey buddy, I don't want that thing."}
             }).encode()
-            adapter.answer(original, {"language": "es"})
+            adapter.answer(original, {"language": "es", "knowledge": [{"fact": "private synthetic fact"}]})
             payload = json.loads(opener.open.call_args.args[0].data)
-            user = json.loads(payload["messages"][1]["content"])
-            self.assertEqual(user["message"], original)
-            self.assertIn("jawn", {h["term"] for h in user["language_hints"]})
-            self.assertIn("target language", payload["messages"][0]["content"])
+            self.assertEqual(payload["messages"][1], {"role": "user", "content": original})
+            system = payload["messages"][0]["content"]
+            hints = json.loads(system.split("Optional glosses: ")[1])
+            self.assertIn("jawn", {hint["term"] for hint in hints})
+            self.assertIn("A prohibition must stay a prohibition", system)
+            self.assertNotIn("private synthetic fact", system)
+            self.assertTrue(adapter.last_metrics["language_task"])
+
+    def test_native_requests_keep_context_for_followups_and_selected_files(self):
+        adapter = LocalModel(DEFAULT_MODEL)
+        with patch("mia_mind.build_opener") as factory:
+            opener = factory.return_value
+            opener.open.return_value.__enter__.return_value.read.return_value = b'{"message":{"content":"OK"}}'
+            cases = (
+                ("Translate what I just said into English.", {"recent_session_turns": [{"user": "Epa"}]}),
+                ("Translate to English: this file", {"selected_file": {"text": "Un reporte"}}),
+            )
+            for message, context in cases:
+                with self.subTest(message=message):
+                    adapter.answer(message, context)
+                    system, user = json.loads(opener.open.call_args.args[0].data)["messages"]
+                    self.assertEqual(user["content"], message)
+                    reference = json.loads(system["content"].split("\n")[-1])
+                    for key, value in context.items():
+                        self.assertEqual(reference["context"][key], value)
+                    self.assertFalse(adapter.last_metrics["language_task"])
+
+    def test_legacy_model_payload_remains_available_for_comparison(self):
+        adapter = LocalModel(DEFAULT_MODEL, native_chat=False)
+        original = "Say in casual Venezuelan Spanish: That's awesome!"
+        with patch("mia_mind.build_opener") as factory:
+            opener = factory.return_value
+            opener.open.return_value.__enter__.return_value.read.return_value = b'{"message":{"content":"OK"}}'
+            adapter.answer(original, {"language": "en"})
+            system, user = json.loads(opener.open.call_args.args[0].data)["messages"]
+            self.assertEqual(system["content"], adapter.system_prompt)
+            self.assertEqual(json.loads(user["content"])["message"], original)
+            self.assertEqual(json.loads(user["content"])["context"]["language"], "en")
 
     def test_repair_dialect_hints_do_not_replace_original(self):
         adapter = LocalModel(DEFAULT_MODEL)

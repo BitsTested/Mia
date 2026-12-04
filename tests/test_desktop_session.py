@@ -150,6 +150,29 @@ class DesktopSessionTests(unittest.TestCase):
         self.session.switch_profile("owner")
         self.assertFalse(self.session.mind.awaiting_memory)
 
+    def test_translation_uses_target_language_for_audio_without_changing_preferences(self):
+        self.session.configure("en", True, None)
+        self.session.respond("Can you remember this?", self.progress.append)
+        self.assertTrue(self.session.mind.awaiting_memory)
+        with patch.object(self.model, "answer", return_value="¡Buenísimo, pana!"):
+            reply = self.session.respond("MIA: Say in casual Venezuelan Spanish: That's great, pal!", self.progress.append)
+        self.assertEqual(reply["language"], "es")
+        self.assertTrue(reply["speak"])
+        self.assertFalse(self.session.mind.awaiting_memory)
+        self.assertEqual(self.session.mind.state()["memory_count"], 0)
+        self.assertEqual(self.session.mind.language, "en")
+        self.session.configure("es", True, None)
+        self.session.respond("Hablemos en español.", self.progress.append)
+        with patch.object(self.model, "answer", return_value="Don't send it yet."):
+            reply = self.session.respond("Traduce al inglés: Todavía no lo mandes.", self.progress.append)
+        self.assertEqual(reply["language"], "en")
+        self.assertEqual(self.session.mind.language, "es")
+        self.assertEqual(self.session.preferences()["language"], "es")
+        with patch.object(self.model, "answer", side_effect=ConnectionError):
+            reply = self.session.respond("Traduce al inglés: Aún no llegó.", self.progress.append)
+        self.assertEqual(reply["language"], "es")
+        self.assertIn("modelo de lenguaje local", reply["text"])
+
     def test_no_recording_or_download_at_launch(self):
         self.assertEqual(self.speech.records,0)
         self.assertIsNone(self.speech.model)
