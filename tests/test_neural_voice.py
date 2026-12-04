@@ -91,6 +91,25 @@ class NeuralVoiceTests(unittest.TestCase):
             self.assertEqual(events, ["render","ready","viseme","play"])
             self.assertEqual(cache["key"],("Otra respuesta","Dora","es"))
 
+    def test_stop_before_synthesis_or_during_playback_never_falls_back(self):
+        from threading import Event
+        stop=Event()
+        cache={}
+        stop.set()
+        with patch("mia_neural_voice.render_audio") as render:
+            self.assertTrue(speak_neural("Hola","Dora","es",stop=stop))
+            render.assert_not_called()
+        stop.clear()
+        audio=self.speech_wave()
+        def interrupted(wav,signal):
+            self.assertIs(signal,stop)
+            stop.set()
+            return False
+        with patch("mia_neural_voice.sys.platform","win32"),patch("mia_neural_voice.ready",return_value=True),patch("mia_neural_voice.render_audio",return_value=Mock(returncode=0,stdout=audio)),patch("mia_neural_voice.play_audio",side_effect=interrupted):
+            self.assertTrue(speak_neural("Hola","Dora","es",cache=cache,stop=stop))
+            self.assertEqual(cache,{})
+        self.assertFalse(play_audio(audio,stop))
+
     def test_warm_renderer_reuses_real_child_and_switches_engine(self):
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/"mia_neural_voice.py"
