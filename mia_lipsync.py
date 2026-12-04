@@ -144,5 +144,4 @@ def speak_with_visemes(text,language,emit,stop=None):
     # spoken responses after a failure; the UI will report that speech failed.
     if stop is not None and stop.is_set():
         return True
-    # For interruptible desktop requests do not fall back to blocking CLI TTS.
-    return False if started.is_set() or stop is not None else speak_local(text,language)
+    return False if started.is_set() else speak_local(text,language,**({"stop":stop} if stop is not None else {}))
