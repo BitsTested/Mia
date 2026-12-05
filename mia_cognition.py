@@ -324,9 +324,23 @@ class CognitiveMind(Mind):
         groups={
             "operator_birthday":("what is my birthday","what's my birthday","when is my birthday",
                 "when was i born","what is my date of birth","what is my birth date",
-                "cuando es mi cumpleanos","cual es mi cumpleanos","cuando naci","cual es mi fecha de nacimiento"),
+                "do you remember my birthday","do you know my birthday","can you tell me my birthday",
+                "can you recall my birthday","tell me my birthday","what birthday did i tell you",
+                "do you remember when i was born","can you tell me when i was born",
+                "cuando es mi cumpleanos","cual es mi cumpleanos","cuando naci","cual es mi fecha de nacimiento",
+                "recuerdas mi cumpleanos","sabes mi cumpleanos","dime mi fecha de nacimiento",
+                "recuerdas cuando naci","puedes decirme cuando naci"),
             "operator_name":("who am i","what is my name","what's my name","do you know my name",
-                "quien soy","como me llamo","cual es mi nombre"),
+                "do you remember my name","do you remember who i am","can you recall my name",
+                "can you remember my name","can you tell me my name","tell me my name",
+                "do you remember what my name is","do you know what my name is",
+                "can you tell me what my name is","what did i tell you my name was",
+                "what name did i tell you","what name do you have saved for me",
+                "what is my full name","what's my full name",
+                "quien soy","como me llamo","cual es mi nombre",
+                "recuerdas mi nombre","recuerdas como me llamo","sabes mi nombre",
+                "sabes como me llamo","dime mi nombre","puedes decirme mi nombre",
+                "puedes decirme como me llamo","cual es mi nombre completo"),
             "mia_name":("who are you","what is your name","what is your full name","what does mia stand for",
                 "what's your name","quien eres","como te llamas","cual es tu nombre","que significa mia"),
             "mia_birthday":("what is your birthday","what's your birthday","when is your birthday",
@@ -339,7 +353,10 @@ class CognitiveMind(Mind):
                 "quien soy yo y quien eres tu")
         }
         lookup={q:kind for kind,questions in groups.items() for q in questions}
-        normalized=normalize(text).strip("¿?¡!., ")
+        # ASR and touch keyboards may produce typographic apostrophes.
+        # Keep this a whole-question allowlist, not a substring or fuzzy match:
+        # quoted questions, negative requests and third-party identity stay out.
+        normalized=normalize(text).replace("’", "'").strip("¿?¡!., ")
         if normalized in lookup:
             parts=[normalized]
         else:
