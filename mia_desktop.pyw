@@ -96,7 +96,7 @@ class Worker:
                         detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
                         self.events.put(("runtime_detail",detail))
                         self.events.put(("idle",None))
-                    elif job in ("performance_report","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_stream","performance_early_voice"):
+                    elif job in ("performance_report","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_stream","performance_early_voice","performance_retention","performance_preload"):
                         if self.runtime is None or initial_runner_options is None:
                             self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
                         elif job=="performance_report":
@@ -104,6 +104,8 @@ class Worker:
                                 requested_layers=session.model.runner_options.get("num_gpu"))
                             report["requested_runner_options"]=dict(session.model.runner_options)
                             report["keep_alive"]=session.model.keep_alive
+                            report["adaptive_retention_enabled"]=session.model.retention_policy is not None
+                            report["next_requested_keep_alive"]=session.model.effective_keep_alive()
                             report["progressive_text"]=session.model.stream
                             report["early_neural_speech"]=early_voice
                             report["prompt_mode"]="lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
@@ -113,6 +115,15 @@ class Worker:
                             options=initial_runner_options if name=="restore" else PERFORMANCE_PRESETS[name]
                             session.model.runner_options=dict(options)
                             self.events.put(("runtime_detail","Experimental session preset: "+name+". Applies to next neural request; not a measured speedup. "+json.dumps(options)))
+                        elif job=="performance_retention":
+                            mode,=args
+                            if mode not in ("adaptive","standard"):
+                                raise ValueError("Unknown retention mode")
+                            session.model.retention_policy=self.runtime.retention if mode=="adaptive" else None
+                            self.events.put(("runtime_detail","Session retention: "+mode+". Next neural request asks for "+str(session.model.effective_keep_alive())+". Model retention is not proof of prefix caching."))
+                        elif job=="performance_preload":
+                            scheduled=self.runtime.warm_owned_async(session.model,explicit=True)
+                            self.events.put(("runtime_detail",("Model preload requested. " if scheduled else "No new preload started. ")+"Status: "+self.runtime.preload_status+". Only a MIA-owned ready engine with sufficient free RAM is eligible."))
                         elif job=="performance_prompt":
                             mode,=args
                             if mode=="restore":
@@ -552,6 +563,10 @@ class App:
         perf_menu.add_separator()
         perf_menu.add_command(label="Lean instructions (experimental)",command=lambda:self.performance_action("performance_prompt","lean"))
         perf_menu.add_command(label="Restore startup instructions",command=lambda:self.performance_action("performance_prompt","restore"))
+        perf_menu.add_separator()
+        perf_menu.add_command(label="Adaptive model retention (experimental)",command=lambda:self.performance_action("performance_retention","adaptive"))
+        perf_menu.add_command(label="Restore startup model retention",command=lambda:self.performance_action("performance_retention","standard"))
+        perf_menu.add_command(label="Preload local model (MIA-owned engine)",command=lambda:self.performance_action("performance_preload"))
         perf_menu.add_separator()
         perf_menu.add_command(label="Request Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",True))
         perf_menu.add_command(label="Disable Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",False))
