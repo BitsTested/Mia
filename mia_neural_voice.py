@@ -238,13 +238,17 @@ def regional_phonemes(engine, voice, text, language):
     for locale, phrase in phrases:
         if voice == "Dora":
             phones = engine.tokenizer.phonemize(phrase, lang="es-419" if locale == "es" else "en-us")
-            groups.append(regional_english_phones(phones,"Dora") if locale == "en" else phones)
+            from mia_venezuelan_accent import venezuelan_spanish_phones
+            groups.append(regional_english_phones(phones,"Dora") if locale == "en" else venezuelan_spanish_phones(phones))
         elif locale == "en" and language == "mixed":
             groups.append(CLAUDE_MIXED_ENGLISH_IPA)
         elif locale == "en":
             groups.extend(claude_preview_phonemes(engine, phrase, regional=True))
         else:
-            groups.extend("".join(group) for group in engine.phonemize(phrase) if group)
+            from mia_venezuelan_accent import venezuelan_spanish_phones
+            supported = getattr(getattr(engine, "config", None), "phoneme_id_map", {})
+            groups.extend(venezuelan_spanish_phones("".join(group), supported)
+                          for group in engine.phonemize(phrase) if group)
     if not groups or not any(group.strip() for group in groups):
         raise ValueError("No speech phonemes found.")
     return groups
