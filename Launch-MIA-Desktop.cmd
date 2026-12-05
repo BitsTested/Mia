@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Project MIA 0.8.2-dev - Ally acceptance
+title Project MIA 0.8.2 - Ally acceptance
 if not exist "mia_desktop.pyw" goto missing
 if not exist "MIA-VERSION.txt" goto missing
 set "VOICE_PY=%USERPROFILE%\.mia\voice-venv\Scripts\python.exe"
