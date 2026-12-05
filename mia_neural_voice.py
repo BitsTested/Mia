@@ -161,16 +161,18 @@ def ready(voice):
     return (voice in ASSETS and env_python().is_file() and (BASE/(voice+".ready")).is_file()
             and all(asset_matches(BASE/name, name) for name,_ in ASSETS[voice]))
 
-def regional_english_phones(phones, voice):
+def regional_english_phones(phones, voice, supported=None):
     # eSpeak sometimes emits a stressed central vowel without the R in
     # words such as "work". Keep the rhotic target for both trial voices.
     phones = phones.replace("ɜːɹ", "eɾ").replace("ɜː", "eɾ")
+    from mia_venezuelan_accent import venezuelan_english_phones
     if voice == "Dora":
-        return phones.translate(DORA_REGIONAL_ENGLISH_PHONES)
-    # Preserve Claude's English onset (such as "ready"). The Spanish model
-    # is more intelligible with this onset than with an across-the-board tap.
-    phones = re.sub(r"(?<=\S)ɹ", "ɾ", phones)
-    return phones.translate(CLAUDE_REGIONAL_ENGLISH_PHONES)
+        phones = phones.translate(DORA_REGIONAL_ENGLISH_PHONES)
+    else:
+        # Preserve Claude's clear English onset; her distinct identity remains.
+        phones = re.sub(r"(?<=\S)ɹ", "ɾ", phones)
+        phones = phones.translate(CLAUDE_REGIONAL_ENGLISH_PHONES)
+    return venezuelan_english_phones(phones, supported)
 
 
 def claude_preview_phonemes(engine, text, *, regional=False):
@@ -181,7 +183,7 @@ def claude_preview_phonemes(engine, text, *, regional=False):
     finally:
         engine.config.espeak_voice = original
     if regional:
-        groups = [regional_english_phones(group,"Claude") for group in groups]
+        groups = [regional_english_phones(group,"Claude",engine.config.phoneme_id_map) for group in groups]
     else:
         groups = [group.translate(CLAUDE_PREVIEW_PHONES) for group in groups]
     if not groups or any(phone not in engine.config.phoneme_id_map for group in groups for phone in group):
@@ -241,9 +243,11 @@ def regional_phonemes(engine, voice, text, language):
             from mia_venezuelan_accent import venezuelan_spanish_phones
             # Kokoro drops phones outside its vocabulary. Check it before replacing a sound.
             supported = getattr(engine.tokenizer, "vocab", None)
-            groups.append(regional_english_phones(phones,"Dora") if locale == "en" else venezuelan_spanish_phones(phones,supported))
+            groups.append(regional_english_phones(phones,"Dora",supported) if locale == "en" else venezuelan_spanish_phones(phones,supported))
         elif locale == "en" and language == "mixed":
-            groups.append(CLAUDE_MIXED_ENGLISH_IPA)
+            from mia_venezuelan_accent import venezuelan_english_phones
+            supported = getattr(getattr(engine, "config", None), "phoneme_id_map", None)
+            groups.append(venezuelan_english_phones(CLAUDE_MIXED_ENGLISH_IPA,supported))
         elif locale == "en":
             groups.extend(claude_preview_phonemes(engine, phrase, regional=True))
         else:

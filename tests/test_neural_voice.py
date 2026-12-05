@@ -112,7 +112,27 @@ class NeuralVoiceTests(unittest.TestCase):
     def test_english_accent_profiles_preserve_independent_articulation(self):
         phones="ɹˈɛdi æt wˈɜːk"
         self.assertEqual(neural_voice.regional_english_phones(phones,"Dora"),"ɾˈɛdi at wˈeɾk")
-        self.assertEqual(neural_voice.regional_english_phones(phones,"Claude"),"ɹˈɛdi æt wˈeɾk")
+        self.assertEqual(neural_voice.regional_english_phones(phones,"Claude"),"ɹˈɛdi at wˈeɾk")
+
+    def test_strong_venezuelan_english_preserves_critical_boundaries(self):
+        from mia_venezuelan_accent import venezuelan_english_phones as adapt
+        phones="stˈɑɹt, skˈɪp, ɡˈʊd, kæn. aɪm aʊt, nˈaɪn, ˈsɪks."
+        self.assertEqual(adapt(phones),"estˈɑɹt, eskˈip, ɡˈud, kaŋ. aɪm aʊt, nˈaɪŋ, ˈsiks.")
+        self.assertEqual(adapt("stˈɑɹt, ɪ ʊ æ n.",{"e"}),"estˈɑɹt, ɪ ʊ æ n.")
+        self.assertEqual(adapt(phones,set()),phones)
+        self.assertEqual(adapt("kænt. stˈɑp. nˈoʊ."),"kant. estˈɑp. nˈoʊ.")
+        self.assertEqual(adapt("ˈspik"),"eˈspik")
+        self.assertEqual(adapt("ɪː ʊː aɪ aʊ"),"ɪː ʊː aɪ aʊ")
+
+    def test_both_engines_project_strong_english_and_keep_identity(self):
+        phones="skˈɪp, ɹˈɛdi, kæn."
+        dora=SimpleNamespace(tokenizer=SimpleNamespace(phonemize=Mock(return_value=phones),vocab=dict.fromkeys("eski p,ɾˈɛdaŋ.")))
+        config=SimpleNamespace(espeak_voice="es-419",phoneme_id_map=dict.fromkeys("eski p,ɹˈɛdaŋ."))
+        claude=SimpleNamespace(config=config,phonemize=Mock(return_value=[list(phones)]))
+        self.assertEqual(neural_voice.regional_phonemes(dora,"Dora","Skip, ready, can.","en"),["eskˈip, ɾˈɛdi, kaŋ."])
+        self.assertEqual(neural_voice.regional_phonemes(claude,"Claude","Skip, ready, can.","en"),["eskˈip, ɹˈɛdi, kaŋ."])
+        self.assertEqual(config.espeak_voice,"es-419")
+        dora.tokenizer.phonemize.assert_called_once_with("Skip, ready, can.",lang="en-us")
 
     def test_claude_mixed_previews_keep_curated_stress_on_the_short_switch(self):
         phonemize = Mock(side_effect=[[list("ˈepa,")],[list("bˈamos a empesˈaɾ.")]])

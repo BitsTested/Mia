@@ -27,6 +27,12 @@ def main():
     def previous(phones,supported=None):
         if supported is not None and "h" not in supported: return phones
         return re.sub(r"([aeiouáéíóúɐɛɔ])s(?=[ptkbdɡgfmnlɾrɲʎʝx])",r"\1h",phones)
+    english_samples = ("Good morning. I am ready whenever you are.",
+                       "Speak to me in English. I can understand you.",
+                       "Start the exercise, then stop and take a break.",
+                       "Do not send fourteen messages before Friday.",
+                       "I will remember your name and your favorite things.",
+                       "We can train again when you get home.")
     report=[]
     for v in ("Dora","Claude"):
         engines={}
@@ -43,6 +49,22 @@ def main():
                 data,rate=sf.read(io.BytesIO(audio))
                 report.append({"voice":v,"sample":i+1,"mode":label,"text":text,"seconds":seconds,
                                "synthesis_s":round(elapsed,3),"phones":phones,"metrics":measure(data,rate),"wav":path.name})
+        # Identical text, voice and settings; isolate the stronger English rule layer.
+        for i,text in enumerate(english_samples):
+            for label in ("baseline","candidate"):
+                fn=(lambda phones,supported=None:phones) if label=="baseline" else accent.venezuelan_english_phones
+                with patch.object(accent,"venezuelan_english_phones",fn):
+                    start=perf_counter()
+                    audio=voice.synthesize(text,v,"en",engines,regional=True)
+                    elapsed=perf_counter()-start
+                    phones=voice.regional_phonemes(engines[v],v,text,"en")
+                rate,seconds=inspect_wave(audio)
+                path=args.output/f"{v.lower()}-english-{i+1}-{label}.wav"
+                path.write_bytes(audio)
+                data,rate=sf.read(io.BytesIO(audio))
+                report.append({"voice":v,"language":"en","sample":i+1,"mode":label,
+                               "text":text,"seconds":seconds,"synthesis_s":round(elapsed,3),
+                               "phones":phones,"metrics":measure(data,rate),"wav":path.name})
     (args.output/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False),flush=True)
 if __name__=="__main__":main()

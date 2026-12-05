@@ -24,3 +24,32 @@ def venezuelan_spanish_phones(phones, supported=None):
     if supported is None or "ŋ" in supported:
         phones = _FINAL_N.sub(r"\1ŋ", phones)
     return phones
+
+
+# Strong English accent: Spanish vowel placement, onset-cluster repair, and
+# Venezuelan nasal transfer. Preserve diphthongs, consonant endings, stress
+# and punctuation. Never operate on written English or drop a phoneme.
+_ENGLISH_INITIAL_S = re.compile(r"(^|[\s,.!?;:¿¡…])([ˈˌ]?)s(?=[ˈˌ]?[ptkplɹɾwmn])")
+_ENGLISH_FINAL_N = re.compile(r"([aeiouɑɔæɛəɐɪʊʌ])([ː]?)n(?=[ \t]*(?:[,.!?;:…]|$))")
+_ENGLISH_SHORT_I = re.compile(r"(?<![aeiouɑɔæɛəɐ])ɪ(?![ːɪʊ])")
+_ENGLISH_SHORT_U = re.compile(r"(?<![aeiouɑɔæɛəɐ])ʊ(?![ːɪʊ])")
+
+def venezuelan_english_phones(phones, supported=None):
+    """Stronger L1 transfer, layered on each voice's existing English route.
+
+    A target phone must be supported by the engine before it is introduced.
+    This is an audible candidate, not a model learned from Venezuelan English.
+    """
+    def allowed(phone):
+        return supported is None or phone in supported
+    if allowed("e"):
+        phones = _ENGLISH_INITIAL_S.sub(r"\1e\2s", phones)
+    if allowed("i"):
+        phones = _ENGLISH_SHORT_I.sub("i", phones)
+    if allowed("u"):
+        phones = _ENGLISH_SHORT_U.sub("u", phones)
+    if allowed("a"):
+        phones = phones.replace("æ", "a").replace("ʌ", "a").replace("ɐ", "a")
+    if allowed("ŋ"):
+        phones = _ENGLISH_FINAL_N.sub(r"\1\2ŋ", phones)
+    return phones
