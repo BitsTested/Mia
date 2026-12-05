@@ -196,8 +196,13 @@ class Worker:
                             result=dict(args[0],speak=True,wardrobe=None)
                         else:
                             model=session.model
-                            if isinstance(model,LocalModel) and model.stream and not args[0].strip().startswith("/"):
-                                requested_at=perf_counter()
+                            # Measure the whole response-to-audio interval for both
+                            # streaming and ordinary turns, not just streaming.
+                            requested_at=perf_counter() if not args[0].strip().startswith("/") else None
+                            if requested_at is not None:
+                                for key in ("first_playback_ready_ms","first_visible_reply_ms"):
+                                    session.voice_timings.pop(key,None)
+                            if isinstance(model,LocalModel) and model.stream and requested_at is not None:
                                 last_emit=0.0
                                 speak_prefix, reply_language=session.streaming_voice(args[0]) if early_voice else (None,None)
                                 if speak_prefix is not None:
@@ -211,6 +216,8 @@ class Worker:
                                     nonlocal last_emit
                                     now=perf_counter()
                                     if not last_emit or now-last_emit>=.08:
+                                        if not last_emit:
+                                            session.voice_timings["first_visible_reply_ms"]=round((now-requested_at)*1000,3)
                                         last_emit=now
                                         self.events.put(("reply_partial",(text,requested_at)))
                                     if early is not None:
@@ -242,6 +249,8 @@ class Worker:
                             if not published:
                                 published = True
                                 if show_reply:
+                                    if requested_at is not None:
+                                        session.voice_timings.setdefault("first_visible_reply_ms",round((perf_counter()-requested_at)*1000,3))
                                     self.events.put(("reply",result))
                         def playback_ready():
                             if not voice_ready_time:
