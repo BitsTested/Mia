@@ -1,5 +1,6 @@
 """Tk renderers for MIA's shared character and action state."""
 import random
+import os
 import hashlib
 import base64
 from collections import OrderedDict
@@ -12,7 +13,7 @@ from mia_atlas_cleanup import clean_atlas
 from mia_character import EXERCISE_INDEX, EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256, GBA_INDEX, automatic_activities
 from mia_character import (GBA_REGISTERED_ASSET, GBA_REGISTERED_INDEX, GBA_REGISTERED_SHA256,
                            GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, REGISTERED_CLIPS, PLAYBACK_CLIPS)
-from mia_character import ARM_INDEX, APPROVED_ARM_CLIPS, approved_arm_data
+from mia_character import ARM_INDEX, APPROVED_ARM_CLIPS, approved_arm_data, SQUAT_ANIME_ASSET, SQUAT_ANIME_SHA256
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS, enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
@@ -20,6 +21,7 @@ from mia_wardrobe import WardrobeCycle
 FRAME_MS = 95
 ORIGINAL_FRONT_FRAME_MS = 140
 EXERCISE_FRAME_MS = 140
+SQUAT_ANIME_FRAME_MS = 150
 PREVIEW_CYCLES = 6
 EXERCISE_LABELS = {"curls":"Biceps curls", "triceps":"Overhead triceps extensions",
                    "lateral_raises":"Shoulder raises", "squats":"Squats", "cycling":"Cycling"}
@@ -111,6 +113,9 @@ class CharacterArt:
         self.original_front_data = verified_illustration(GBA_ASSET, GBA_SHA256)
         self.review_exercises = review_exercises
         self.exercise_data = verified_illustration(EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256)
+        self.squat_anime_data = (verified_illustration(SQUAT_ANIME_ASSET, SQUAT_ANIME_SHA256)
+                                if self.exercise_data is not None and not review_exercises
+                                and os.environ.get("MIA_USE_LEGACY_SQUATS") != "1" else None)
         if self.gba_data is None:
             self.gba_data = verified_illustration(GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256)
         if self.gba_data is None:
@@ -140,6 +145,7 @@ class CharacterArt:
         if outfit not in self.sheets:
             data = {"gym-gba": self.gba_data, "gym-exercises": self.exercise_data,
                     "gym-arm-approved": self.arm_data,
+                    "gym-squats-anime": self.squat_anime_data,
                     "gym-original-front": self.original_front_data}.get(outfit)
             if data is not None:
                 self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(data))
@@ -167,6 +173,8 @@ class CharacterArt:
                 return "gym-gba", GBA_REGISTERED_INDEX["idle", 0]
             if self.arm_available and key in ARM_INDEX and not self.review_exercises:
                 return "gym-arm-approved", ARM_INDEX[key]
+            if clip == "squats" and self.squat_anime_data is not None and key in EXERCISE_INDEX:
+                return "gym-squats-anime", index
             if self.exercise_data is not None and key in EXERCISE_INDEX and (
                     self.review_exercises or clip in APPROVED_EXERCISES):
                 return "gym-exercises", EXERCISE_INDEX[key]
@@ -311,7 +319,8 @@ class WalkingSprite:
         return True
 
     def schedule_frame(self):
-        interval = (ORIGINAL_FRONT_FRAME_MS if self.cycle.direction == "down" else
+        interval = (SQUAT_ANIME_FRAME_MS if self.cycle.direction == "squats" and self.art.squat_anime_data is not None else
+                    ORIGINAL_FRONT_FRAME_MS if self.cycle.direction == "down" else
                     EXERCISE_FRAME_MS if self.cycle.direction in APPROVED_EXERCISES else FRAME_MS)
         self.timer = self.root.after(interval, self.tick)
 

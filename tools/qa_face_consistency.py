@@ -63,7 +63,17 @@ def main():
         preview.paste(frame,(i*W,0))
     preview.save(OUT/"original-front-walk-0.7.2.png")
     front_frames[0].save(OUT/"original-front-walk-0.7.2.gif",save_all=True,append_images=front_frames[1:],duration=140,loop=0,disposal=2)
-    clips=[("Idle",registered,range(4)),("Speaking",registered,range(4,20)),("Front",front,range(20,26)),("Rear",registered,range(32,44)),("Left",registered,range(44,56)),("Right",registered,range(56,68)),("Curls",candidate,range(8)),("Triceps",candidate,range(8,16)),("Lateral raises",candidate,range(16,24)),("Squats",exercises,range(24,32)),("Cycling",exercises,range(40,48))]
+    squat=Image.open(ART/"gym-squats-anime.png").convert("RGBA")
+    assert sha256((ART/"gym-squats-anime.png").read_bytes()).hexdigest()=="158c1a3ed0c0bf6cf87a3c8ca3a31bb14b5dc8d0d9d064c3042efae49ded6674"
+    assert squat.size==(896,176)
+    squat_frames=[cell(squat,i) for i in range(8)]
+    assert len({f.tobytes() for f in squat_frames})==8
+    for f in squat_frames:
+        x0,y0,x1,y1=f.getbbox()
+        assert 0<x0<x1<W and 0<y0<y1==170<H
+        assert f.getpixel((0,0))[3]==0
+    squat_frames[0].save(OUT/"anime-squat-runtime.gif",save_all=True,append_images=squat_frames[1:],duration=150,loop=0,disposal=2)
+    clips=[("Idle",registered,range(4)),("Speaking",registered,range(4,20)),("Front",front,range(20,26)),("Rear",registered,range(32,44)),("Left",registered,range(44,56)),("Right",registered,range(56,68)),("Curls",candidate,range(8)),("Triceps",candidate,range(8,16)),("Lateral raises",candidate,range(16,24)),("Squats",squat,range(8)),("Cycling",exercises,range(40,48))]
     rows=sum((len(ids)+7)//8 for _,_,ids in clips)
     sheet=Image.new("RGB",(8*W,rows*(H+18)),"#263041")
     draw=ImageDraw.Draw(sheet); row=0

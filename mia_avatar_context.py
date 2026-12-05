@@ -18,7 +18,7 @@ def completed_activity(event):
     expected = ("gym-gba" if clip in DIRECTIONS else
                 "gym-arm-approved" if clip in APPROVED_ARM_CLIPS else
                 "gym-exercises" if clip in APPROVED_EXERCISES else None)
-    if expected is None or (expected != source and not (clip == "down" and source == "gym-original-front")):
+    if expected is None or (expected != source and (clip, source) not in (("down", "gym-original-front"), ("squats", "gym-squats-anime"))):
         return None
     return {"clip": clip, "outfit": "gym", "artwork": source, "cycles": cycles}
 
