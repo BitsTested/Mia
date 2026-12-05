@@ -13,6 +13,7 @@ on:
       - 'mia_awareness.py'
       - 'evaluate_handheld.py'
       - 'evaluate_model.py'
+      - 'evaluate_local_routes.py'
       - 'tests/**'
       - '.github/workflows/handheld.yml'
 permissions:
@@ -47,6 +48,12 @@ jobs:
         run: |
           python evaluate_handheld.py --help
           python evaluate_gpu.py --help
+      - name: Integrated local-route performance (no model)
+        run: python evaluate_local_routes.py --output local-routes.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-routes-${{ matrix.os }}
+          path: local-routes.json
   limited-cpu:
     name: Four-core CPU proxy — ${{ matrix.label }}
     runs-on: ubuntu-latest
@@ -58,15 +65,23 @@ jobs:
           - label: full-baseline
             profile: full-4
             prompt: full
+            layout: legacy
           - label: compact-baseline
             profile: full-4
             prompt: compact
+            layout: native
           - label: compact-context
             profile: compact-4
             prompt: compact
-          - label: lean-candidate
+            layout: native
+          - label: lean-legacy
             profile: full-4
             prompt: lean
+            layout: legacy
+          - label: lean-native
+            profile: full-4
+            prompt: lean
+            layout: native
     steps:
       - uses: actions/checkout@v4
       - name: Start pinned local Ollama with a four-CPU quota
@@ -81,7 +96,7 @@ jobs:
       - name: Pull exact baseline model
         run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
       - name: Live quality and latency
-        run: python3 evaluate_handheld.py --profile ${{ matrix.profile }} --prompt ${{ matrix.prompt }} --layout legacy --gpu-layers 0 --stream-timings --output benchmark.json
+        run: python3 evaluate_handheld.py --profile ${{ matrix.profile }} --prompt ${{ matrix.prompt }} --layout ${{ matrix.layout }} --gpu-layers 0 --stream-timings --output benchmark.json
       - name: Archive real benchmark report even on quality failures
         if: always()
         uses: actions/upload-artifact@v4
