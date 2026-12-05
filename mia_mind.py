@@ -325,6 +325,7 @@ class LocalModel:
         if keep_alive not in (0, "1m", LOCAL_KEEP_ALIVE, "20m", "30m") or isinstance(keep_alive, bool):
             raise ValueError("Unsupported model retention")
         self.keep_alive=keep_alive
+        self.retention_policy=None
         self.stream=stream
         self.on_text=None
         self.engine_gate=Lock()
@@ -371,10 +372,18 @@ class LocalModel:
         with self._open_chat(request, timeout) as stream:
             return stream.read(limit)
 
+    def effective_keep_alive(self):
+        # An opt-in policy is evaluated only for a neural request. Fast
+        # deterministic cognition never needs a power or memory probe.
+        if self.retention_policy is None or self.keep_alive==0:
+            return self.keep_alive
+        value=self.retention_policy()
+        return value if value in ("1m","5m","20m") else self.keep_alive
+
     def preload(self, *, options=None):
         """Load the already installed model without requesting a generation."""
         data = json.dumps({"model": self.model, "prompt": "", "stream": False,
-                           "options": self.runner_options if options is None else options, "keep_alive": self.keep_alive}).encode()
+                           "options": self.runner_options if options is None else options, "keep_alive": self.effective_keep_alive()}).encode()
         request = Request(f"http://127.0.0.1:{self.api_port}/api/generate", data=data,
                           headers={"Content-Type": "application/json"})
         loaded = json.loads(self._read_chat(request, 180, 65536))
@@ -457,7 +466,7 @@ class LocalModel:
                 message, re.I):
             budget = 48
         payload = {
-            "model": self.model, "stream": self.stream, "keep_alive": self.keep_alive,
+            "model": self.model, "stream": self.stream, "keep_alive": self.effective_keep_alive(),
             "options": {**self.runner_options, "num_predict": budget, "temperature": 0.2, "seed": 42},
             "messages": [
                 {"role": "system", "content": system},
@@ -492,10 +501,10 @@ class LocalModel:
         answer = data["message"]["content"]
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError("Empty or invalid model reply")
-        self._previous_prefix = prefix if self.keep_alive != 0 else None
+        self._previous_prefix = prefix if payload["keep_alive"] != 0 else None
         self.last_metrics = {"wall_seconds": round(perf_counter() - started, 3),
                              "same_static_prefix_as_previous_answer": same_prefix,
-                             "requested_keep_alive": self.keep_alive,
+                             "requested_keep_alive": payload["keep_alive"],
                              "reply_token_budget":payload["options"]["num_predict"],
                              "done_reason":data.get("done_reason","unreported"),
                              "prompt_mode":"lean" if self.lean_prompt else "compact" if self.compact_prompt else "full",
@@ -523,7 +532,7 @@ class LocalModel:
         # is no longer the last request to the engine.
         self._previous_prefix = None
         payload = {
-            "model": self.model, "stream": False, "format": "json", "keep_alive": self.keep_alive,
+            "model": self.model, "stream": False, "format": "json", "keep_alive": self.effective_keep_alive(),
             "options": {**self.runner_options, "num_predict": 300, "temperature": 0.0},
             "messages": [
                 {"role":"system","content":
