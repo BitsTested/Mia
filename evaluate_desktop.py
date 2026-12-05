@@ -381,6 +381,22 @@ def check_animation_quarantine(app):
     print("Restored six original front-walk slots match at all four rendering scales; other directions preserved.",flush=True)
 
     from mia_character import SQUAT_ANIME_ASSET, CURL_ANIME_ASSET, LATERAL_ANIME_ASSET, TRICEPS_ANIME_ASSET, CYCLING_ANIME_ASSET
+    from mia_character import IDLE_ANIME_ASSET, IDLE_ANIME_FRAMES
+    assert live.idle_anime_data == IDLE_ANIME_ASSET.read_bytes()
+    assert live.idle_length("gym") == IDLE_ANIME_FRAMES == 12
+    frames = [live.frame("gym","idle",i,1) for i in range(12)]
+    assert len({f.tk.call(str(f),"data","-format","png") for f in frames}) == 12
+    for i in range(12):
+        assert live.source_for_frame("gym","idle",i) == ("gym-idle-anime",i)
+        assert frames[i].transparency_get(0,0)
+    with patch("mia_sprite.IDLE_ANIME_SHA256","invalid"):
+        legacy_idle=CharacterArt(app.root)
+    assert legacy_idle.idle_anime_data is None and legacy_idle.idle_length("gym")==4
+    assert legacy_idle.source_for_frame("gym","idle",11)==("gym-gba",GBA_REGISTERED_INDEX["idle",3])
+    with patch.dict("os.environ",{"MIA_USE_LEGACY_IDLE":"1"}):
+        forced_idle=CharacterArt(app.root)
+    assert forced_idle.idle_anime_data is None
+    assert archive.idle_anime_data is None
     assert live.cycling_anime_data == CYCLING_ANIME_ASSET.read_bytes()
     for i in range(8):
         assert archive.source_for_frame("gym", "cycling", i) == ("gym-exercises", EXERCISE_INDEX["cycling", i])

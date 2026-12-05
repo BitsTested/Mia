@@ -16,6 +16,29 @@ from mia_character import (APPROVED_EXERCISES, GBA_REGISTERED_ASSET, GBA_REGISTE
 
 
 class SpriteTests(unittest.TestCase):
+    def test_approved_idle_frame_selection(self):
+        from mia_character import IDLE_ANIME_ASSET, IDLE_ANIME_SHA256, IDLE_ANIME_FRAMES, IDLE_ANIME_FRAME_MS
+        from mia_sprite import CharacterArt
+        data=verified_illustration(IDLE_ANIME_ASSET, IDLE_ANIME_SHA256)
+        self.assertIsNotNone(data)
+        self.assertEqual(struct.unpack(">II",data[16:24]),(896,352))
+        self.assertEqual(data[25],6)
+        self.assertEqual((IDLE_ANIME_FRAMES,IDLE_ANIME_FRAME_MS),(12,200))
+        art=CharacterArt.__new__(CharacterArt)
+        art.idle_anime_data=data
+        self.assertEqual(art.idle_length("gym"),12)
+        for i in range(12):
+            self.assertEqual(art.source_for_frame("gym","idle",i),("gym-idle-anime",i))
+        self.assertEqual(art.source_for_frame("gym","idle",12),("gym-idle-anime",0))
+        art.idle_anime_data=None
+        art.gba_runtime_available=True
+        art.arm_available=False
+        art.exercise_data=None
+        from mia_character import GBA_REGISTERED_INDEX
+        self.assertEqual(art.idle_length("gym"),4)
+        self.assertEqual(art.source_for_frame("gym","idle",11),("gym-gba",GBA_REGISTERED_INDEX["idle",3]))
+        self.assertEqual(art.idle_length("business"),4)
+
     def test_manual_exercise_rotation_excludes_walks_and_repeats(self):
         from mia_sprite import ExerciseRotation
         from mia_character import APPROVED_ARM_CLIPS, APPROVED_EXERCISES

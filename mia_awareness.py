@@ -210,7 +210,11 @@ class Awareness:
         outfit,clip,index=state.get("outfit"),state.get("clip"),state.get("frame")
         artwork = state.get("artwork")
         lengths = REGISTERED_CLIPS if outfit == "gym" and artwork == "gym-gba" else CLIPS
+        if artwork == "gym-idle-anime":
+            from mia_character import IDLE_ANIME_FRAMES
+            lengths = CLIPS | {"idle": IDLE_ANIME_FRAMES}
         if (outfit not in OUTFITS or clip not in lengths or clip in QUARANTINED_ACTIVITIES
+                or (artwork == "gym-idle-anime" and (outfit, clip) != ("gym", "idle"))
                 or (artwork == "gym-original-front" and (outfit, clip) != ("gym", "down"))
                 or (artwork == "gym-curls-anime" and (outfit, clip) != ("gym", "curls"))
                 or (artwork == "gym-lateral-anime" and (outfit, clip) != ("gym", "lateral_raises"))
@@ -225,7 +229,7 @@ class Awareness:
             self.render_state=None
             return
         self.render_state={"outfit":outfit,"clip":clip,"frame":index,
-                           "artwork":artwork if artwork in (outfit,"gym-gba","gym-exercises","gym-arm-approved","gym-original-front","gym-squats-anime","gym-curls-anime","gym-lateral-anime","gym-triceps-anime","gym-cycling-anime") else outfit,
+                           "artwork":artwork if artwork in (outfit,"gym-gba","gym-exercises","gym-arm-approved","gym-original-front","gym-idle-anime","gym-squats-anime","gym-curls-anime","gym-lateral-anime","gym-triceps-anime","gym-cycling-anime") else outfit,
                            "source":"desktop renderer snapshot at prompt submission, not pixel vision"}
 
     def configure_host(self, host):

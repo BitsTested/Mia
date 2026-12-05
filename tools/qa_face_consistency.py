@@ -112,7 +112,21 @@ def main():
         assert f.getbbox()==(6,12,106,170), f.getbbox()
         assert f.getpixel((0,0))[3]==0
     cycling_frames[0].save(OUT/"anime-cycling-runtime.gif",save_all=True,append_images=cycling_frames[1:],duration=150,loop=0,disposal=2)
-    clips=[("Idle",registered,range(4)),("Speaking",registered,range(4,20)),("Front",front,range(20,26)),("Rear",registered,range(32,44)),("Left",registered,range(44,56)),("Right",registered,range(56,68)),("Curls",curl,range(8)),("Triceps",triceps,range(8)),("Lateral raises",lateral,range(8)),("Squats",squat,range(8)),("Cycling",cycling,range(8))]
+    from PIL import ImageSequence
+    idle=Image.open(ART/"gym-idle-anime.png").convert("RGBA")
+    assert sha256((ART/"gym-idle-anime.png").read_bytes()).hexdigest()=="4963a33bf6e67d8dff6a424a2ea77e64d1f9a9eaab0de1147893bd336a4311d9"
+    assert idle.size==(896,352)
+    source=ROOT/"docs/visual-evidence/animation-candidates-0.8.3/mia-idle-owner-approved.gif"
+    assert sha256(source.read_bytes()).hexdigest()=="64662e3b3dfe31664cf49894d3084154dec2db2e80f09af5e7fb4ed8d005281f"
+    approved=[f.convert("RGBA") for f in ImageSequence.Iterator(Image.open(source))]
+    idle_frames=[cell(idle,i) for i in range(12)]
+    assert len(approved)==len({f.tobytes() for f in idle_frames})==12
+    for f,a in zip(idle_frames,approved):
+        assert f.tobytes()==a.tobytes()
+        x0,y0,x1,y1=f.getbbox()
+        assert 0<x0<x1<W and 124<=y1-y0<=127 and y1==170
+    assert all(cell(idle,i).getbbox() is None for i in range(12,16))
+    clips=[("Idle",idle,range(12)),("Speaking",registered,range(4,20)),("Front",front,range(20,26)),("Rear",registered,range(32,44)),("Left",registered,range(44,56)),("Right",registered,range(56,68)),("Curls",curl,range(8)),("Triceps",triceps,range(8)),("Lateral raises",lateral,range(8)),("Squats",squat,range(8)),("Cycling",cycling,range(8))]
     rows=sum((len(ids)+7)//8 for _,_,ids in clips)
     sheet=Image.new("RGB",(8*W,rows*(H+18)),"#263041")
     draw=ImageDraw.Draw(sheet); row=0

@@ -15,6 +15,7 @@ from mia_character import (GBA_REGISTERED_ASSET, GBA_REGISTERED_INDEX, GBA_REGIS
                            GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, REGISTERED_CLIPS, PLAYBACK_CLIPS)
 from mia_character import ARM_INDEX, APPROVED_ARM_CLIPS, approved_arm_data, SQUAT_ANIME_ASSET, SQUAT_ANIME_SHA256, CURL_ANIME_ASSET, CURL_ANIME_SHA256, LATERAL_ANIME_ASSET, LATERAL_ANIME_SHA256, TRICEPS_ANIME_ASSET, TRICEPS_ANIME_SHA256, CYCLING_ANIME_ASSET, CYCLING_ANIME_SHA256
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS, enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
+from mia_character import IDLE_ANIME_ASSET, IDLE_ANIME_SHA256, IDLE_ANIME_FRAMES, IDLE_ANIME_FRAME_MS
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
 
@@ -110,6 +111,9 @@ class CharacterArt:
         self.frames = OrderedDict()
         self.gba_data = verified_illustration(GBA_REGISTERED_ASSET, GBA_REGISTERED_SHA256)
         self.gba_runtime_available = self.gba_data is not None
+        self.idle_anime_data = (verified_illustration(IDLE_ANIME_ASSET, IDLE_ANIME_SHA256)
+                                if self.gba_runtime_available and not review_exercises
+                                and os.environ.get("MIA_USE_LEGACY_IDLE") != "1" else None)
         self.original_front_data = verified_illustration(GBA_ASSET, GBA_SHA256)
         self.review_exercises = review_exercises
         self.exercise_data = verified_illustration(EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256)
@@ -157,6 +161,7 @@ class CharacterArt:
         if outfit not in self.sheets:
             data = {"gym-gba": self.gba_data, "gym-exercises": self.exercise_data,
                     "gym-arm-approved": self.arm_data,
+                    "gym-idle-anime": self.idle_anime_data,
                     "gym-squats-anime": self.squat_anime_data,
                     "gym-cycling-anime": self.cycling_anime_data,
                     "gym-curls-anime": self.curl_anime_data,
@@ -180,7 +185,14 @@ class CharacterArt:
             return tuple(clip for clip in activities if clip != "down") or ("idle",)
         return activities
 
+    def idle_length(self, outfit):
+        return IDLE_ANIME_FRAMES if outfit == "gym" and getattr(self,"idle_anime_data",None) is not None else CLIPS["idle"]
+
     def source_for_frame(self, outfit, clip, index):
+        if clip == "idle":
+            index %= self.idle_length(outfit)
+            if outfit == "gym" and getattr(self,"idle_anime_data",None) is not None:
+                return "gym-idle-anime", index
         key = clip, index
         if outfit == "gym":
             if clip == "down" and self.gba_runtime_available:
@@ -467,6 +479,7 @@ class SpeakingPortrait:
         self.visible = False
         self.index = 0
         self.pose = 0
+        self.idle_pose = 0
         self.divisor = 2
         self.timer = None
         self.idle_timer = None
@@ -484,7 +497,7 @@ class SpeakingPortrait:
         outfit, clip, index = self.avatar.state()
         if not self.avatar.stage and not self.avatar.cycle.active:
             clip = f"talk{self.index}" if self.active else "idle"
-            index = self.pose
+            index = self.pose if self.active else self.idle_pose % self.avatar.art.idle_length(outfit)
         if not self.avatar.available:
             self.label.grid_remove()
             return
@@ -503,10 +516,16 @@ class SpeakingPortrait:
     def animate_idle(self):
         self.idle_timer = None
         if self.visible or self.active:
+            outfit = self.avatar.state()[0]
+            length = self.avatar.art.idle_length(outfit)
+            interval = IDLE_ANIME_FRAME_MS if not self.active and length == IDLE_ANIME_FRAMES else 420
             if not self.avatar.stage and not self.avatar.cycle.active:
-                self.pose = (self.pose + 1) % 4
+                if self.active:
+                    self.pose = (self.pose + 1) % 4
+                else:
+                    self.idle_pose = (self.idle_pose + 1) % length
                 self.render()
-            self.idle_timer = self.root.after(420, self.animate_idle)
+            self.idle_timer = self.root.after(interval, self.animate_idle)
 
     def show_idle(self, visible):
         self.visible = visible

@@ -1,0 +1,5 @@
+# Owner-approved cartoon idle — 2026-12-05
+
+Owner approved the size-matched 12-frame idle GIF. Runtime PNG preserves its exact decoded RGBA pixels, 112×176 cells, 124–127 px body heights, bottom boundary y=170, 200 ms/frame, 2.4 s loop. No further recoloring after approval. Original GIF preserved. Legacy registered idle and speech atlas unchanged; MIA_USE_LEGACY_IDLE=1 or missing/invalid checksum restores old idle. Talking remains a separate unapproved replacement. No release publication.
+
+Standing animation rule: retrieve the canonical shoulder-raise asset before every cartoon animation creation or revision: assets/sprites/character/gym-lateral-anime.png at commit 3f17a04fec191e9117e22ca59899dda4c76d9c34; Git blob 189fdace37afae9c06a857b7a0ce2615a28286b3; SHA256 2b01895081ab2a11306d653ffa4431bc7bec09e2ca6e017eb0398d3417083655. Compare size, dimensions, foot baseline and coloring; do not modify the master to match a candidate. Retain previous assets. Approved idle has residual palette differences; no claim of exact palette match.
