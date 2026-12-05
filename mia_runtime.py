@@ -170,6 +170,18 @@ def locate_ollama():
                 return str(candidate)
     return None
 
+def adaptive_retention(status, *, owned=False):
+    """Experimental policy. Never assume power or available RAM is known."""
+    ram=status.get("available_ram_bytes")
+    if type(ram) is not int or ram<0:
+        return "5m"
+    if ram<3*1024**3:
+        return "1m"
+    if owned and status.get("external_power") is True and ram>=6*1024**3:
+        return "20m"
+    return "5m"
+
+
 def performance_enabled():
     return os.environ.get("MIA_PERFORMANCE","").strip()=="1"
 
@@ -236,6 +248,13 @@ class LocalRuntime:
         self.launched_vulkan=None
         self.evidence=None
         self._preload_attempted=False
+        self.preload_status="not_requested"
+
+    def retention(self):
+        from mia_awareness import device_status
+        owned=(self.owned is not None and self.owned.poll() is None
+               and self.evidence is not None and self.evidence.listening(11434))
+        return adaptive_retention(device_status(),owned=owned)
 
     def _report(self,status,detail):
         self.status=status
@@ -341,32 +360,47 @@ class LocalRuntime:
             return "An external Ollama service became available; Vulkan request was not applied to it."
         return "MIA-owned Ollama restarted with Vulkan "+("requested" if enabled else "disabled")+". Actual model allocation and performance must be measured; backend is not yet verified."
 
-    def warm_owned_async(self, model):
-        """Preload once on explicit opt-in, leaving deterministic requests free."""
-        if self._preload_attempted or not (
-                performance_enabled() and os.environ.get("MIA_PRELOAD") == "1"
-                and self.status == "ready" and self.owned is not None and self.owned.poll() is None
+    def warm_owned_async(self, model, *, explicit=False):
+        """Opportunistic one-shot preload, never queued behind user inference."""
+        if self._preload_attempted:
+            return False
+        if not (explicit or (performance_enabled() and os.environ.get("MIA_PRELOAD") == "1")):
+            return False
+        if not (self.status == "ready" and self.owned is not None and self.owned.poll() is None
                 and self.evidence is not None and self.evidence.listening(11434)):
+            self.preload_status="skipped_unowned_or_not_ready"
             return False
         from mia_awareness import device_status
         if (device_status().get("available_ram_bytes") or 0) < 6*1024**3:
+            self.preload_status="skipped_low_or_unknown_ram"
             return False
         from mia_mind import LocalModel
         options=dict(model.runner_options)
-        # The warmup adapter has no readiness or recovery callbacks. It cannot
-        # restart another server or update a profile from the background.
-        loader=LocalModel(model.model, keep_alive=model.keep_alive)
-        loader.engine_gate=model.engine_gate
+        loader=LocalModel(model.model, keep_alive=model.effective_keep_alive())
         process=self.owned
+        answer_calls=model.answer_calls
         self._preload_attempted=True
+        self.preload_status="scheduled"
 
         def warm():
-            if process.poll() is not None:
+            # Never wait behind an interactive call or use stale configuration.
+            # The loader has its own lock; this acquired gate serializes it with
+            # the real adapter without deadlocking on its non-reentrant lock.
+            if not model.engine_gate.acquire(blocking=False):
+                self.preload_status="skipped_busy"
                 return
             try:
+                if (self.owned is not process or process.poll() is not None or
+                        model.answer_calls != answer_calls or model.runner_options != options):
+                    self.preload_status="skipped_changed"
+                    return
+                self.preload_status="loading"
                 loader.preload(options=options)
+                self.preload_status="completed"
             except (OSError,HTTPException,ValueError,TypeError):
-                pass  # The next explicit model request owns recovery and error reporting.
+                self.preload_status="failed"
+            finally:
+                model.engine_gate.release()
 
         Thread(target=warm, daemon=True, name="mia-model-preload").start()
         return True
@@ -378,7 +412,8 @@ class LocalRuntime:
         if evidence is not None and self.launched_vulkan is not None:
             requested = self.launched_vulkan.strip().lower() in ("1","true")
         return {**performance_snapshot(model, evidence=evidence, requested_vulkan=requested, requested_layers=requested_layers),
-                "runtime_owned": owned, "owned_launch_vulkan_setting": self.launched_vulkan if owned else None}
+                "runtime_owned": owned, "owned_launch_vulkan_setting": self.launched_vulkan if owned else None,
+                "preload_status": self.preload_status}
 
     def close(self):
         try:
@@ -395,3 +430,5 @@ class LocalRuntime:
                 self._close_tree=None
             self.owned=None
             self.evidence=None
+            self._preload_attempted=False
+            self.preload_status="not_requested"
