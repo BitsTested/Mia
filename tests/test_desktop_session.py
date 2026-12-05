@@ -546,6 +546,7 @@ class BatterySpeechSessionTests(unittest.TestCase):
         report={"runtime_verified_owned":True,"resident_models_count":1,"backend":"vulkan",
                 "radeon_vulkan_discovered":True,"runner_threads":4,
                 "allocation":{"placement":"hybrid","gpu_bytes":1000}}
+        report["admission_identity"]=("process","runner",1,"model","digest")
         evidence=Mock(return_value=report)
         with patch("mia_desktop_session.device_status",return_value=status):
             self.assertEqual(DesktopSession.streaming_voice(session,"Hello"),(None,None))
@@ -574,13 +575,98 @@ class BatterySpeechSessionTests(unittest.TestCase):
         report={"runtime_verified_owned":True,"resident_models_count":1,"backend":"vulkan",
                 "radeon_vulkan_discovered":True,"runner_threads":4,
                 "allocation":{"placement":"hybrid","gpu_bytes":1000}}
+        report["admission_identity"]=("process","runner",1,"model","digest")
         for initial,drop,evidence in ((ac,battery,None),(battery,dict(battery,available_ram_bytes=1),lambda:report)):
             with self.subTest(initial=initial):
                 def render(*args,**kwargs):
                     self.assertTrue(kwargs["cancelled"]())
                     return "discarded draft"
-                with patch("mia_desktop_session.device_status",side_effect=[initial,initial,drop]),patch("mia_desktop_session.perf_counter",side_effect=[0,1]),patch("mia_desktop_session.prepare_neural",side_effect=render) as prepare:
+                readings=[initial,initial]+([initial] if evidence else [])+[drop]
+                with patch("mia_desktop_session.device_status",side_effect=readings),patch("mia_desktop_session.perf_counter",side_effect=[0,1]),patch("mia_desktop_session.prepare_neural",side_effect=render) as prepare:
                     chunk,_=DesktopSession.streaming_voice(session,"Hello",battery_evidence=evidence)
                     self.assertIsNotNone(chunk)
                     self.assertIsNone(chunk("Draft","en",lambda:False))
                     prepare.assert_called_once()
+
+class CorrectiveSpeechTests(unittest.TestCase):
+    def fixture(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        session=SimpleNamespace(preferences=lambda:{"spoken":True,"voice":"Dora","regional_voice":True},
+            mind=SimpleNamespace(language="en"),voice_renderer=Mock(),
+            host={"device":"ASUS ROG Xbox Ally (2025, Z2 A)"},
+            model=SimpleNamespace(runner_options={"num_thread":4,"num_gpu":16}))
+        session.voice_renderer.is_warm.return_value=True
+        status={"external_power":False,"available_ram_bytes":7*1024**3,"battery_percent":80}
+        report={"runtime_verified_owned":True,"resident_models_count":1,"backend":"vulkan",
+                "radeon_vulkan_discovered":True,"runner_threads":4,
+                "admission_identity":("process","runner",1,"model","digest"),
+                "allocation":{"placement":"hybrid","gpu_bytes":1000}}
+        return session,status,report
+
+    def test_prefix_tail_revalidate_identity_backend_threads_and_latch(self):
+        from unittest.mock import Mock
+        session,status,report=self.fixture()
+        for invalid in ({},dict(report,backend="cpu"),dict(report,runner_threads=8),
+                        dict(report,runtime_verified_owned=False),dict(report,resident_models_count=2),
+                        dict(report,admission_identity=("process","runner",2,"model","digest"))):
+            with self.subTest(invalid=invalid):
+                evidence=Mock(side_effect=[report,report,invalid,report])
+                with patch("mia_desktop_session.device_status",return_value=status),patch("mia_desktop_session.prepare_neural",return_value="draft") as prepare:
+                    chunk,_=DesktopSession.streaming_voice(session,"Hello",battery_evidence=evidence)
+                    evidence.assert_not_called()
+                    self.assertEqual(chunk("Prefix","en",lambda:False),"draft")
+                    self.assertIsNone(chunk("Tail","en",lambda:False))
+                    self.assertIsNone(chunk("Tail again","en",lambda:False))
+                    prepare.assert_called_once()
+                    self.assertEqual(evidence.call_count,3)
+
+    def test_final_check_does_not_reuse_sub_half_second_sample(self):
+        from unittest.mock import Mock
+        session,status,report=self.fixture()
+        for late in (dict(status,available_ram_bytes=1),dict(status,battery_percent=20),{"external_power":None}):
+            readings=[status,status,status,late]
+            evidence=Mock(return_value=report)
+            with patch("mia_desktop_session.device_status",side_effect=readings),patch("mia_desktop_session.perf_counter",return_value=0),patch("mia_desktop_session.prepare_neural",return_value="draft") as prepare:
+                chunk,_=DesktopSession.streaming_voice(session,"Hello",battery_evidence=evidence)
+                self.assertIsNone(chunk("Prefix","en",lambda:False))
+                self.assertIsNone(chunk("Tail","en",lambda:False))
+                prepare.assert_called_once()
+
+    def test_final_probe_invalidates_draft_and_latches(self):
+        from unittest.mock import Mock
+        session,status,report=self.fixture()
+        evidence=Mock(side_effect=[report,{},report])
+        with patch("mia_desktop_session.device_status",return_value=status),patch("mia_desktop_session.prepare_neural",return_value="draft") as prepare:
+            chunk,_=DesktopSession.streaming_voice(session,"Hello",battery_evidence=evidence)
+            self.assertIsNone(chunk("Prefix","en",lambda:False))
+            self.assertIsNone(chunk("Tail","en",lambda:False))
+            prepare.assert_called_once()
+            self.assertEqual(evidence.call_count,2)
+
+    def test_stream_can_continue_while_evidence_is_waiting(self):
+        from threading import Event, current_thread
+        from mia_stream_speech import SpeechPreparation
+        from unittest.mock import Mock
+        session,status,report=self.fixture()
+        entered,release=Event(),Event()
+        caller=current_thread()
+        def evidence():
+            self.assertIsNot(current_thread(),caller)
+            entered.set()
+            release.wait(3)
+            return report
+        probe=Mock(side_effect=evidence)
+        with patch("mia_desktop_session.device_status",return_value=status),patch("mia_desktop_session.prepare_neural",return_value="draft") as prepare:
+            chunk,language=DesktopSession.streaming_voice(session,"Hello",battery_evidence=probe)
+            probe.assert_not_called()
+            speech=SpeechPreparation("Prefix",language,chunk,Event())
+            try:
+                self.assertTrue(entered.wait(1))
+                # This stands in for the next streamed token on the caller.
+                self.assertIsNone(speech.audio)
+                prepare.assert_not_called()
+            finally:
+                release.set()
+                self.assertEqual(speech.finish(),"draft")
+            self.assertEqual(probe.call_count,2)

@@ -24,11 +24,14 @@ def battery_headroom(status):
 
 def battery_overlap_allowed(status, host, report, options):
     """Fail closed without a known Z2 A, owned Vulkan runner and bounded threads."""
+    return battery_headroom(status) and battery_runner_allowed(host,report,options)
+
+
+def battery_runner_allowed(host, report, options):
     threads=options.get("num_thread")
     allocation=report.get("allocation") or {}
     gpu=allocation.get("gpu_bytes")
-    return (battery_headroom(status)
-            and host.get("device")=="ASUS ROG Xbox Ally (2025, Z2 A)"
+    return (host.get("device")=="ASUS ROG Xbox Ally (2025, Z2 A)"
             and report.get("runtime_verified_owned") is True
             and report.get("resident_models_count")==1
             and report.get("backend")=="vulkan"

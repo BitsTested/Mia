@@ -210,3 +210,19 @@ class ProgressiveTransportTests(unittest.TestCase):
         self.assertEqual(body["prompt"],"")
         self.assertEqual(body["options"],model.runner_options)
         self.assertEqual(model.answer_calls,0)
+
+class RunnerGenerationTests(unittest.TestCase):
+    def test_active_generation_invalidates_during_reload(self):
+        reader=EngineEvidence()
+        fixture=GpuEvidenceTests
+        self.assertIsNone(reader.active_generation())
+        for line in (fixture.discovered,fixture.commit,fixture.weights,fixture.loaded):
+            reader.observe(line)
+        first=reader.active_generation()
+        self.assertIsInstance(first,int)
+        self.assertEqual(reader.diagnostics({"placement":"gpu"},single_resident=True)["runner_generation"],first)
+        reader.observe(fixture.commit)
+        self.assertIsNone(reader.active_generation())
+        reader.observe(fixture.weights)
+        reader.observe(fixture.loaded)
+        self.assertGreater(reader.active_generation(),first)

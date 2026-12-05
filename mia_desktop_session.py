@@ -16,7 +16,7 @@ from mia_neural_voice import (VOICES, selected_engine, speak_neural, prepare, re
                               prepare_neural, play_prepared)
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion, repairable_uncertain_words, interface_transcript_suggestion
-from mia_stream_speech import overlap_allowed, battery_headroom, battery_overlap_allowed
+from mia_stream_speech import overlap_allowed, battery_headroom, battery_runner_allowed
 
 class DesktopSession:
     def __init__(self, path=None, model=None, speech=None):
@@ -358,35 +358,56 @@ class DesktopSession:
         if not renderer.is_warm(engine):
             return None, None
         status=device_status()
-        battery_trial=False
-        if not overlap_allowed(status):
-            if (battery_evidence is None or not battery_headroom(status)
-                    or not battery_overlap_allowed(status,self.host,battery_evidence(),
-                                                   getattr(self.model,"runner_options",{}))):
-                return None, None
-            battery_trial=True
+        battery_trial=not overlap_allowed(status)
+        if battery_trial and (battery_evidence is None or not battery_headroom(status)):
+            return None, None
+        # This closure belongs to one utterance, not one chunk. The streaming
+        # callback does no HTTP; both prefix and continuation run it in their
+        # preparation worker. A resource rejection is sticky for this utterance.
+        resource_cancelled=False
+        admitted_identity=None
+        options=dict(getattr(self.model,"runner_options",{}))
 
         def prepare_chunk(text, spoken_language, cancelled):
-            # Recheck admission before starting and during overlapping work.
-            # A charger disconnect cannot silently turn an AC draft into a battery
-            # experiment. A resource cancellation discards this draft, not text.
+            nonlocal resource_cancelled, admitted_identity
             checked=-float("inf")
-            resource_cancelled=False
-            def guarded():
-                nonlocal checked, resource_cancelled
+
+            def power_ok(fresh):
+                return overlap_allowed(fresh) or (battery_trial and battery_headroom(fresh))
+
+            def guarded(*, force=False, full=False):
+                nonlocal checked, resource_cancelled, admitted_identity
                 if cancelled() or resource_cancelled:
                     return True
                 now=perf_counter()
-                if now-checked>=.5:
+                if force or now-checked>=.5:
                     checked=now
-                    fresh=device_status()
-                    resource_cancelled=not (overlap_allowed(fresh) or (battery_trial and battery_headroom(fresh)))
-                return resource_cancelled
-            if guarded():
+                    if not power_ok(device_status()):
+                        resource_cancelled=True
+                        return True
+                if full and battery_trial:
+                    try:
+                        report=battery_evidence()
+                        identity=report.get("admission_identity")
+                        eligible=(identity is not None and
+                                  (admitted_identity is None or identity==admitted_identity)
+                                  and options==getattr(self.model,"runner_options",{})
+                                  and battery_runner_allowed(self.host,report,options))
+                    except Exception:
+                        eligible=False
+                    # Read power/RAM again after the bounded diagnostic wait.
+                    if not eligible or not power_ok(device_status()):
+                        resource_cancelled=True
+                        return True
+                    admitted_identity=identity
+                return cancelled() or resource_cancelled
+
+            if guarded(force=True,full=True) or not renderer.is_warm(engine):
                 return None
             audio=prepare_neural(text,engine,spoken_language,renderer=renderer,
                                 regional=regional,cancelled=guarded,warm_only=True)
-            return None if guarded() else audio
+            # Never accept a final draft on a cached 500 ms status sample.
+            return None if guarded(force=True,full=True) else audio
 
         return prepare_chunk, language
 

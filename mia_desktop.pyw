@@ -5,8 +5,7 @@ from time import perf_counter
 import subprocess
 from pathlib import Path
 from mia_release import check_release, installed_version
-from mia_runtime import (LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS,
-                         quick_performance_benchmark)
+from mia_runtime import LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS
 from mia_mind import LocalModel, LEAN_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT, FULL_SYSTEM_PROMPT
 import json
 from mia_update import desktop_lock, update_lock, finish, rollback_available
@@ -205,8 +204,7 @@ class Worker:
                         elif runtime_state!="ready" and recover()!="ready":
                             self.events.put(("runtime_detail","Local model unavailable; benchmark not started."))
                         else:
-                            report=quick_performance_benchmark(progress,session.model.model,
-                                snapshot=lambda layers:self.runtime.performance_snapshot(session.model.model,requested_layers=layers))
+                            report=self.runtime.comparison(session.model,progress)
                             # Synthetic results contain no profile data. Keep the detailed
                             # report in RAM and present the comparison without changing defaults.
                             session.performance_report=report

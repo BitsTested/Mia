@@ -164,7 +164,7 @@ class RuntimeTests(unittest.TestCase):
 
     def test_quick_benchmark_is_synthetic_and_does_not_promote_preset(self):
         from mia_runtime import quick_performance_benchmark,BENCHMARK_PRESETS
-        with patch("mia_mind.LocalModel") as model,patch("mia_runtime.performance_snapshot",return_value={"allocation":{"placement":"cpu"}}):
+        with patch("mia_mind.LocalModel") as model,patch("mia_runtime.performance_snapshot",return_value={"allocation":{"placement":"cpu"},"available_ram_bytes":8*1024**3}):
             adapter=model.return_value
             adapter.answer.side_effect=lambda message,context:message.split(": ")[-1].rstrip(".")
             adapter.last_metrics={"wall_seconds":3}
@@ -388,7 +388,7 @@ class HardwareResourceTests(unittest.TestCase):
     def test_owned_probe_and_retention_expiry_are_observed(self):
         from mia_runtime import model_allocation
         runtime=LocalRuntime()
-        row={"name":DEFAULT_MODEL,"size":2000,"size_vram":1000,"expires_at":"2026-12-05T12:00:00Z"}
+        row={"name":DEFAULT_MODEL,"size":2000,"size_vram":1000,"expires_at":"2026-12-05T12:00:00Z","digest":"test-digest"}
         self.assertEqual(model_allocation(DEFAULT_MODEL,{"models":[row]})["expires_at"],row["expires_at"])
         self.assertNotIn("expires_at",model_allocation(DEFAULT_MODEL,{"models":[dict(row,expires_at="not a timestamp")]}))
         with patch("mia_runtime._local_json",return_value={"models":[row]}) as query:
@@ -398,7 +398,8 @@ class HardwareResourceTests(unittest.TestCase):
             runtime.owned.poll.return_value=None
             runtime.evidence=Mock()
             runtime.evidence.listening.return_value=True
-            runtime.evidence.diagnostics.return_value={"backend":"vulkan"}
+            runtime.evidence.active_generation.return_value=1
+            runtime.evidence.diagnostics.return_value={"backend":"vulkan","runner_generation":1}
             report=runtime.battery_speech_evidence(DEFAULT_MODEL,requested_layers=16)
             self.assertEqual(report["allocation"]["gpu_bytes"],1000)
             self.assertTrue(report["runtime_verified_owned"])
@@ -457,3 +458,122 @@ class HardwareResourceTests(unittest.TestCase):
         self.assertTrue(all(call.kwargs["stream"] is True for call in model.call_args_list))
         self.assertEqual([call.args[0] for call in snapshot.call_args_list],
                          [options.get("num_gpu") for options in BENCHMARK_PRESETS.values() for _ in range(6)])
+
+class CorrectiveResourceTests(unittest.TestCase):
+    def test_unknown_ram_stops_comparison_before_next_trial(self):
+        from mia_runtime import quick_performance_benchmark
+        good={"available_ram_bytes":8*1024**3,"allocation":{"placement":"cpu"}}
+        for ram in (None,-1,True,0):
+            with self.subTest(ram=ram),patch("mia_mind.LocalModel") as model:
+                adapter=model.return_value
+                adapter.answer.return_value="violet-731"
+                adapter.last_metrics={"wall_seconds":1}
+                snapshot=Mock(side_effect=[good,good,dict(good,available_ram_bytes=ram)])
+                report=quick_performance_benchmark(lambda _:None,snapshot=snapshot)
+                adapter.answer.assert_called_once()
+                self.assertTrue(report["pressure_stop"])
+                self.assertFalse(report["results"][0]["all_quality_pass"])
+
+    def test_comparison_skips_preload_and_interactive_gate_contention(self):
+        from mia_mind import LocalModel
+        runtime=LocalRuntime()
+        model=LocalModel(DEFAULT_MODEL)
+        with patch("mia_runtime.quick_performance_benchmark",return_value={"results":[]}) as bench:
+            with runtime._resource_gate:
+                self.assertTrue(runtime.comparison(model,lambda _:None)["skipped_busy"])
+            with model.engine_gate:
+                self.assertTrue(runtime.comparison(model,lambda _:None)["skipped_busy"])
+            bench.assert_not_called()
+            def verify(*args,**kwargs):
+                self.assertFalse(runtime._resource_gate.acquire(blocking=False))
+                self.assertFalse(model.engine_gate.acquire(blocking=False))
+                return {"results":[]}
+            bench.side_effect=verify
+            self.assertEqual(runtime.comparison(model,lambda _:None),{"results":[]})
+            self.assertFalse(runtime._resource_gate.locked())
+            self.assertFalse(model.engine_gate.locked())
+            bench.side_effect=RuntimeError("probe failed")
+            with self.assertRaises(RuntimeError):
+                runtime.comparison(model,lambda _:None)
+            self.assertFalse(runtime._resource_gate.locked())
+            self.assertFalse(model.engine_gate.locked())
+
+    def test_preload_and_comparison_share_admission_even_across_adapters(self):
+        from mia_mind import LocalModel
+        runtime=LocalRuntime()
+        runtime.status="ready"
+        runtime.owned=Mock()
+        runtime.owned.poll.return_value=None
+        runtime.evidence=Mock()
+        runtime.evidence.listening.return_value=True
+        model=LocalModel(DEFAULT_MODEL)
+        other=LocalModel(DEFAULT_MODEL)
+        with patch("mia_awareness.device_status",return_value={"available_ram_bytes":8*1024**3}),patch("mia_runtime.Thread") as thread,patch("mia_mind.LocalModel") as loader,patch("mia_runtime.quick_performance_benchmark") as bench:
+            self.assertTrue(runtime.warm_owned_async(model,explicit=True))
+            warm=thread.call_args.kwargs["target"]
+            def during_preload(**kwargs):
+                self.assertTrue(runtime.comparison(other,lambda _:None)["skipped_busy"])
+                bench.assert_not_called()
+            loader.return_value.preload.side_effect=during_preload
+            warm()
+            self.assertEqual(runtime.preload_status,"completed")
+            self.assertFalse(runtime._resource_gate.locked())
+            runtime._preload_attempted=False
+            self.assertTrue(runtime.warm_owned_async(model,explicit=True))
+            warm=thread.call_args.kwargs["target"]
+            def during_comparison(*args,**kwargs):
+                warm()
+                self.assertEqual(runtime.preload_status,"skipped_busy")
+                return {"results":[]}
+            bench.side_effect=during_comparison
+            runtime.comparison(other,lambda _:None)
+            loader.return_value.preload.assert_called_once()
+
+    def test_battery_probe_has_bounded_wait_and_single_flight(self):
+        from threading import Event
+        from time import monotonic
+        runtime=LocalRuntime()
+        runtime.owned=Mock()
+        runtime.owned.poll.return_value=None
+        runtime.evidence=Mock()
+        runtime.evidence.listening.return_value=True
+        runtime.evidence.active_generation.return_value=1
+        runtime.evidence.diagnostics.return_value={"backend":"vulkan","runner_generation":1}
+        row={"name":DEFAULT_MODEL,"size":2000,"size_vram":1000,"digest":"test-digest"}
+        started,release,finished=Event(),Event(),Event()
+        def stalled(*args,**kwargs):
+            started.set()
+            try:
+                release.wait(5)
+                return {"models":[row]}
+            finally:
+                finished.set()
+        with patch("mia_runtime._local_json",side_effect=stalled) as query:
+            try:
+                before=monotonic()
+                self.assertEqual(runtime.battery_speech_evidence(DEFAULT_MODEL),{})
+                self.assertLess(monotonic()-before,2)
+                self.assertTrue(started.is_set())
+                self.assertEqual(runtime.battery_speech_evidence(DEFAULT_MODEL),{})
+                query.assert_called_once()
+            finally:
+                release.set()
+                self.assertTrue(finished.wait(2))
+                # Wait for the probe's finally block, not just the mocked read.
+                self.assertTrue(runtime._battery_probe_gate.acquire(timeout=2))
+                runtime._battery_probe_gate.release()
+
+    def test_probe_rejects_runner_generation_change_during_read(self):
+        runtime=LocalRuntime()
+        runtime.owned=Mock()
+        runtime.owned.poll.return_value=None
+        runtime.evidence=Mock()
+        runtime.evidence.listening.return_value=True
+        runtime.evidence.active_generation.return_value=1
+        runtime.evidence.diagnostics.return_value={"backend":"vulkan","runner_generation":1}
+        row={"name":DEFAULT_MODEL,"size":2000,"size_vram":1000,"digest":"test-digest"}
+        def changed(*args,**kwargs):
+            runtime.evidence.active_generation.return_value=2
+            return {"models":[row]}
+        with patch("mia_runtime._local_json",side_effect=changed):
+            self.assertEqual(runtime.battery_speech_evidence(DEFAULT_MODEL),{})

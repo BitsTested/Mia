@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 import time
-from threading import Thread
+from threading import Thread, Event, Lock
 from urllib.error import URLError
 from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
@@ -137,8 +137,10 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None):
             progress(f"Benchmark: {name} ({index+1}/{len(probes)})")
             before=snapshot(options.get("num_gpu"))
             ram=before.get("available_ram_bytes")
-            if type(ram) is int and 0<=ram<3*1024**3:
-                rows.append({"quality_pass":False,"error":"Stopped comparison: less than 3 GiB available RAM.","before":before,"after":before})
+            if type(ram) is not int or ram<3*1024**3:
+                reason=("unknown available RAM" if type(ram) is not int or ram<0
+                        else "less than 3 GiB available RAM")
+                rows.append({"quality_pass":False,"error":"Stopped comparison: "+reason+".","before":before,"after":before})
                 pressure_stop=True
                 break
             try:
@@ -307,6 +309,10 @@ class LocalRuntime:
         self.evidence=None
         self._preload_attempted=False
         self.preload_status="not_requested"
+        # One admission gate for optional work across independent adapters.
+        self._resource_gate=Lock()
+        # At most one possibly stalled read-only diagnostic per runtime.
+        self._battery_probe_gate=Lock()
 
     def verified_owned(self):
         return (self.owned is not None and self.owned.poll() is None
@@ -317,21 +323,70 @@ class LocalRuntime:
         return adaptive_retention(device_status(),owned=self.verified_owned())
 
     def battery_speech_evidence(self, model, *, requested_layers=None):
-        """A short, read-only probe during streaming; timeout means no overlap."""
-        if not self.verified_owned():
+        """Read-only evidence for the preparation worker, with bounded caller wait.
+        A timed-out read can finish later, but cannot admit audio or spawn more
+        probes while it is still active. Never invoke this on the text callback.
+        """
+        if not self.verified_owned() or not self._battery_probe_gate.acquire(blocking=False):
             return {}
         process=self.owned
         evidence=self.evidence
+        done=Event()
+        result={}
+        def probe():
+            try:
+                generation=evidence.active_generation()
+                if type(generation) is not int or generation<1:
+                    return
+                payload=_local_json("ps",timeout=.25)
+                allocation=model_allocation(model,payload)
+                count=len(payload["models"]) if isinstance(payload.get("models"),list) else None
+                observed=evidence.diagnostics(allocation,requested_layers=requested_layers,
+                                              single_resident=count==1)
+                digest=allocation.get("digest")
+                if (self.owned is not process or self.evidence is not evidence
+                        or not self.verified_owned() or evidence.active_generation()!=generation
+                        or observed.get("runner_generation")!=generation
+                        or not isinstance(digest,str) or not digest):
+                    return
+                result.update(observed,allocation=allocation,runtime_verified_owned=True,
+                              resident_models_count=count,
+                              admission_identity=(process,evidence,generation,model,digest))
+            except (OSError,HTTPException,ValueError,TypeError,KeyError,AttributeError):
+                pass
+            finally:
+                self._battery_probe_gate.release()
+                done.set()
         try:
-            payload=_local_json("ps",timeout=.25)
-            allocation=model_allocation(model,payload)
-            count=len(payload["models"]) if isinstance(payload.get("models"),list) else None
-        except (OSError,HTTPException,ValueError,TypeError,KeyError):
+            Thread(target=probe,daemon=True,name="mia-battery-evidence").start()
+        except RuntimeError:
+            self._battery_probe_gate.release()
             return {}
-        if self.owned is not process or self.evidence is not evidence or not self.verified_owned():
+        if not done.wait(.5):
             return {}
-        return {**evidence.diagnostics(allocation,requested_layers=requested_layers,single_resident=count==1),
-                "allocation":allocation,"runtime_verified_owned":True,"resident_models_count":count}
+        identity=result.get("admission_identity")
+        if (not identity or self.owned is not process or self.evidence is not evidence
+                or not self.verified_owned() or evidence.active_generation()!=identity[2]):
+            return {}
+        return result
+
+    def comparison(self, model, progress):
+        """Serialize optional comparison against preload and interactive model I/O."""
+        def busy():
+            return {"model":model.model,"results":[],"pressure_stop":False,"skipped_busy":True,
+                    "note":"Comparison skipped: local inference or model preload is busy. Retry when idle."}
+        if not self._resource_gate.acquire(blocking=False):
+            return busy()
+        try:
+            if not model.engine_gate.acquire(blocking=False):
+                return busy()
+            try:
+                return quick_performance_benchmark(progress,model.model,
+                    snapshot=lambda layers:self.performance_snapshot(model.model,requested_layers=layers))
+            finally:
+                model.engine_gate.release()
+        finally:
+            self._resource_gate.release()
 
     def _report(self,status,detail):
         self.status=status
@@ -463,7 +518,11 @@ class LocalRuntime:
             # Never wait behind an interactive call or use stale configuration.
             # The loader has its own lock; this acquired gate serializes it with
             # the real adapter without deadlocking on its non-reentrant lock.
+            if not self._resource_gate.acquire(blocking=False):
+                self.preload_status="skipped_busy"
+                return
             if not model.engine_gate.acquire(blocking=False):
+                self._resource_gate.release()
                 self.preload_status="skipped_busy"
                 return
             try:
@@ -485,6 +544,7 @@ class LocalRuntime:
                 self.preload_status="failed"
             finally:
                 model.engine_gate.release()
+                self._resource_gate.release()
 
         Thread(target=warm, daemon=True, name="mia-model-preload").start()
         return True
