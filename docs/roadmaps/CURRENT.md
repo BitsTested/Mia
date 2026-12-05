@@ -1,7 +1,7 @@
 # MIA current development roadmap
 Last synchronized: 2026-12-05. Active branch: `mia/0.8.5-updater-reliability`. Installed owner build: 0.8.4 (reported). 0.8.5 is an unpublished development candidate.
 
-Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5184e0d79ea8433a9834d22a0`. 3E conditionally approved; 3E.1 corrective implementation submitted via PR #16 for independent management review. No release or 3F authorization.
+Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5184e0d79ea8433a9834d22a0`. 3E and 3E.1 independently approved and merged via PR #16 at `a48445bdcdc38c7c7909b8e98e778384339bf7d8`. 3F validation submitted for independent management review. No 3G or release authorization.
 
 | Milestone | State |
 |---|---|
@@ -12,9 +12,9 @@ Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5
 | 3C Retention and prompt caching | Regression passed; real cache reuse unverified |
 | 3D Concurrent text/audio | Independently reviewed; conditionally approved |
 | 3D.1 Sequential speech cancellation | Independent review passed; merged; cognitive/desktop/voice passed; live quality failures open |
-| 3E Vulkan and resource management | Conditionally approved; 3E.1 review required; experimental only |
-| 3E.1 Targeted resource corrections | Implemented; corrective review pending |
-| 3F Integrated software validation | Pending |
+| 3E Vulkan and resource management | Independently approved; integrated; experimental only |
+| 3E.1 Targeted resource corrections | Independently approved and integrated |
+| 3F Integrated software validation | Submitted for independent review; pending and failed quality gates open |
 | 3G Physical Ally acceptance | Pending; owner testing deferred until this gate |
 | 4 Contextual reasoning accuracy | Pending |
 | 5 Device, clock and calendar awareness | Pending |
@@ -27,11 +27,11 @@ Codex corrected Stop talking during conventional synthesis in `mia_neural_voice.
 
 The earlier 3D.1 synthesis-child checkpoint passed Windows and Linux desktop CI, both OS proxies, and actual Dora and Claude synthesis on Windows CI. Live recognition and inference quality gates remain open. Independent management approval was received and the authorized merge completed. [Pull request #15](https://github.com/BitsTested/Mia/pull/15) · [Latest desktop CI](https://github.com/BitsTested/Mia/actions/runs/47577492753) · [Latest voice CI](https://github.com/BitsTested/Mia/actions/runs/47577492606)
 
-## Conditionally approved — 3E
+## Historical checkpoint — 3E (now integrated)
 
 3E implementation is submitted in [PR #16](https://github.com/BitsTested/Mia/pull/16), branch `mia/3e-hardware-resources`, code checkpoint `667582650b8eb661d506752aa7e91ab7330c0197` (initial `3e2f6de164c4def4bc21e186aeb3d2abbb87c526`). Explicit Z2 A hardware preset uses 8192 context, four inference threads and CPU-only or up to 16 observed Vulkan layers; unknown evidence leaves configuration unchanged. Verified owned-runner evidence, model allocation and retention expiry are reported separately from requested options. Preload rechecks resource/ownership conditions; explicit comparison stops below 3 GiB free RAM. Opt-in battery overlap requires a warm voice, verified owned AMD Vulkan runner, positive allocation, one resident model, matching 1–4 threads, >=6 GiB available RAM and >=40% battery. Resource loss cancels a draft; default battery path remains sequential. Comparison reports prompt/decode durations and rates, load duration, HTTP first text, sample counts and requested settings. Existing CPU recovery, external Ollama ownership, models, approved art and database schemas unchanged.
 
-The thresholds are experimental engineering decisions, not measured safe limits. No physical GPU use, latency improvement, cache hit, 15 W thermal/power stability, or real device cancellation latency is established. The bounded socket timeout is not an end-to-end deadline. Local checkout was unavailable; GitHub-hosted tests were used. Stop at independent management review; do not merge PR #16 or advance to 3F until reviewed and relevant CI assessed. Physical acceptance remains 3G. Do not publish 0.8.5.
+The thresholds are experimental engineering decisions, not measured safe limits. No physical GPU use, latency improvement, cache hit, 15 W thermal/power stability, or real device cancellation latency is established. The bounded socket timeout is not an end-to-end deadline. Local checkout was unavailable; GitHub-hosted tests were used. Historical review gate superseded by approval and authorized integration recorded above. Physical acceptance remains 3G. Do not publish 0.8.5.
 
 ## Integrated and candidate CI snapshot
 
@@ -50,7 +50,15 @@ Integrated 3D.1: [cognitive](https://github.com/BitsTested/Mia/actions/runs/4757
 
 3E.1 code CI: [push cognitive](https://github.com/BitsTested/Mia/actions/runs/47580615530) and [PR cognitive](https://github.com/BitsTested/Mia/actions/runs/47580619461) both passed: 345 collected, 344 passed and one Linux/Windows-only skip, twice per workflow; 11 browser checks; all ten added corrective tests passed. [Desktop](https://github.com/BitsTested/Mia/actions/runs/47580615586): Linux success, Windows in_progress; optional managed-runtime job skipped. [Handheld](https://github.com/BitsTested/Mia/actions/runs/47580615504): Ally OS proxy in_progress, Deck OS proxy success; live CPU profiles 0 passed, 0 failed, 5 pending (compact-context: in_progress; lean-native: in_progress; compact-baseline: in_progress; lean-legacy: in_progress; full-baseline: in_progress). [Actual neural voice](https://github.com/BitsTested/Mia/actions/runs/47580615502): success. [Live recognition](https://github.com/BitsTested/Mia/actions/runs/47580615529): failure. These are a checkpoint snapshot; recheck exact head and CI before independent review.
 
-No independent corrective approval yet. Do not merge PR #16, progress to 3F, publish 0.8.5 or require physical hardware testing now. Actual Vulkan acceleration, 15 W thermals/RAM/latency, audible interruption and real-device speed remain 3G acceptance. The 500 ms caller wait is an implementation bound, not an end-to-end stop or network-completion guarantee; runner identity is based on observed logs and /api/ps, not OS-level process attestation. Local network checkout unavailable; hosted CI provides software evidence only.
+Historical 3E.1 submission gate superseded by independent management approval and director-authorized integration recorded above. Do not publish 0.8.5 or require physical hardware testing now. Actual Vulkan acceleration, 15 W thermals/RAM/latency, audible interruption and real-device speed remain 3G acceptance. The 500 ms caller wait is an implementation bound, not an end-to-end stop or network-completion guarantee; runner identity is based on observed logs and /api/ps, not OS-level process attestation. Local network checkout unavailable; hosted CI provides software evidence only.
+
+## 3F integrated validation — submitted for independent review
+
+3E/3E.1 approved by [management](https://github.com/BitsTested/Mia/pull/16#issuecomment-7447402055), director authorized and PR #16 integrated at `a48445bdcdc38c7c7909b8e98e778384339bf7d8`. 3F isolated branch `mia/3f-integrated-validation`, code `5654b5c28523404a67aa6b9f0407d441ead08a9b`. [Detailed validation evidence](3F_VALIDATION.md) and [draft physical protocol](3G_HARDWARE_ACCEPTANCE.md).
+
+Foreground startup work now takes priority over an undispatched opt-in preload (one-second grace plus recheck); explicit preload still available and already-dispatched preload remains non-preemptible. Added engine lock-wait and preload elapsed metrics, integrated battery tail fallback and synthetic latency regression. First 3F code cognitive 347/348 (one platform skip), 11 browser checks, Linux desktop passed; integrated 3E/3E.1 344/345, Windows/Linux desktop, both OS proxies and actual synthesis passed. Live recognition failed; earlier live CPU quality profiles all failed, with arithmetic/instruction-following and regional language issues; integrated lean-native failed. Recheck all final code CI, live memory and migration gate. Exact 0.8.4 same-version source migration test added; real 0.8.5 stable update unavailable (published stable v0.8.3, source version 0.8.4). No defaults, model, art or schemas changed.
+
+Do not integrate 3F, begin physical testing or publish 0.8.5 until independent review and director authorization. Pending/failed relevant gates remain blockers. See detailed evidence for specific run IDs, metrics, limitations and reproducible hardware plan.
 
 ## Evidence and open gates
 - [3D cognitive](https://github.com/BitsTested/Mia/actions/runs/47572499894): 322 pass, 1 platform-specific skip; 11 browser checks.
