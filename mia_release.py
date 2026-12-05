@@ -3,7 +3,6 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.error import HTTPError
 
 API="https://api.github.com/repos/BitsTested/Mia"
 VERSION_FILE="MIA-VERSION.txt"
@@ -41,43 +40,35 @@ def check_release(root,fetch=None):
         from mia_maintenance import request_bytes
         fetch=request_bytes
     current=installed_version(root)
-    # Installing a preview is an explicit opt-in to the preview channel.
-    # Stable installations continue to query stable releases only.
+    # Compare all published versions rather than relying on GitHub's latest
+    # flag (which can point to an older release after a maintenance release).
     preview = current.endswith("-dev") and current != "0.0.0-dev"
-    try:
-        if preview:
-            releases = json.loads(fetch(API+"/releases?per_page=30",2*1024*1024))
-            if not isinstance(releases, list):
-                raise ValueError("Invalid GitHub release list.")
-            eligible = []
-            for item in releases:
-                if not isinstance(item, dict) or item.get("draft") is not False:
-                    continue
-                tag = item.get("tag_name", "")
-                if not isinstance(tag, str) or not tag.startswith("v") or not VERSION_RE.fullmatch(tag[1:]):
-                    continue
-                if item.get("prerelease") is not tag.endswith("-dev"):
-                    continue
-                eligible.append(item)
-            if not eligible:
-                return None
-            release = max(eligible, key=lambda item: version_key(item["tag_name"][1:]))
-        else:
-            release=json.loads(fetch(API+"/releases/latest",2*1024*1024))
-    except HTTPError as exc:
-        if exc.code==404:
-            return None
-        raise
-    if release.get("draft") is not False or (not preview and release.get("prerelease") is not False):
+    eligible = []
+    page_size = 100
+    for page in range(1, 21):
+        items = json.loads(fetch(API+f"/releases?per_page={page_size}&page={page}",2*1024*1024))
+        if not isinstance(items, list) or len(items) > page_size:
+            raise ValueError("Invalid GitHub release list.")
+        for item in items:
+            if not isinstance(item, dict) or item.get("draft") is not False:
+                continue
+            tag = item.get("tag_name", "")
+            if not isinstance(tag, str) or not tag.startswith("v") or not VERSION_RE.fullmatch(tag[1:]):
+                continue
+            version = tag[1:]
+            is_preview = version.endswith("-dev")
+            if item.get("prerelease") is not is_preview or (is_preview and not preview):
+                continue
+            if version_key(version) > version_key(current):
+                eligible.append(version)
+        if len(items) < page_size:
+            break
+    else:
+        raise ValueError("Release inventory exceeds the updater's safe scan limit.")
+    if not eligible:
         return None
-    tag=release.get("tag_name","")
-    if not isinstance(tag,str) or not tag.startswith("v"):
-        raise ValueError("Invalid release tag.")
-    version=tag[1:]
-    if version.endswith("-dev") and not preview:
-        raise ValueError("Development version cannot be a stable update.")
-    if version_key(version)<=version_key(current):
-        return None
+    version = max(eligible, key=version_key)
+    tag = "v" + version
     commit=json.loads(fetch(API+"/commits/"+tag,2*1024*1024))
     try:
         return Release(version,commit["sha"],commit["commit"]["tree"]["sha"])
