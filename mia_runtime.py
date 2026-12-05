@@ -131,7 +131,7 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None):
     for name,options in BENCHMARK_PRESETS.items():
         adapter=LocalModel(model,context_size=options["num_ctx"],
                            cpu_threads=options.get("num_thread"),
-                           gpu_layers=options.get("num_gpu"))
+                           gpu_layers=options.get("num_gpu"),stream=True)
         rows=[]
         for index,(language,prompt,expected) in enumerate(probes):
             progress(f"Benchmark: {name} ({index+1}/{len(probes)})")
@@ -152,13 +152,26 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None):
             rows.append(row)
             if "error" in row:
                 break
-        warm=[r["metrics"]["wall_seconds"] for r in rows[1:] if r.get("quality_pass") and "wall_seconds" in r.get("metrics",{})]
+        # Separate prompt evaluation, generation, first HTTP text and model loading.
+        # A subsequent request may reload; these are not guaranteed warm samples.
+        subsequent=[r["metrics"] for r in rows[1:] if r.get("quality_pass")]
+        def phase_median(key, scale=1):
+            values=[m[key]/scale for m in subsequent if type(m.get(key)) in (int,float)]
+            return round(median(values),3) if values else None
         results.append({"preset":name,"requested":dict(options),"trials":rows,
                         "all_quality_pass":len(rows)==len(probes) and all(r["quality_pass"] for r in rows),
-                        "subsequent_median_seconds":round(median(warm),3) if warm else None})
+                        "subsequent_quality_pass_samples":len(subsequent),
+                        "first_trial_seconds":rows[0].get("metrics",{}).get("wall_seconds") if rows else None,
+                        "subsequent_median_seconds":phase_median("wall_seconds"),
+                        "subsequent_http_first_text_seconds":phase_median("http_first_text_seconds"),
+                        "subsequent_prompt_ms":phase_median("prompt_eval_duration",1e6),
+                        "subsequent_decode_ms":phase_median("eval_duration",1e6),
+                        "subsequent_model_load_ms":phase_median("load_duration",1e6),
+                        "subsequent_prompt_tokens_per_second":phase_median("prompt_eval_tokens_per_second"),
+                        "subsequent_decode_tokens_per_second":phase_median("eval_tokens_per_second")})
         if pressure_stop:
             break
-    return {"model":model,"results":results,"pressure_stop":pressure_stop,"note":"Synthetic short replies only. First trial may load model; subsequent trials may reload. Review full recall, language and desktop gates before adopting a preset. GPU allocation is not proof of Vulkan. No default changed."}
+    return {"model":model,"results":results,"pressure_stop":pressure_stop,"note":"Synthetic short replies only. First HTTP text excludes desktop display and speech. First trial may load model; subsequent trials may reload. Medians use quality-passing subsequent trials; see sample counts and all-quality-pass. Review full recall, language and desktop gates before adopting a preset. GPU allocation is not proof of Vulkan. No default changed."}
 
 def hardware_candidate(host, report):
     """An explicitly selected experimental preset, never an automatic default.

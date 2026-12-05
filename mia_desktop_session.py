@@ -367,11 +367,9 @@ class DesktopSession:
             battery_trial=True
 
         def prepare_chunk(text, spoken_language, cancelled):
-            if not battery_trial:
-                return prepare_neural(text,engine,spoken_language,renderer=renderer,
-                                      regional=regional,cancelled=cancelled,warm_only=True)
-            # Recheck admission before starting and during battery-only work.
-            # A resource cancellation discards this draft, not the written reply.
+            # Recheck admission before starting and during overlapping work.
+            # A charger disconnect cannot silently turn an AC draft into a battery
+            # experiment. A resource cancellation discards this draft, not text.
             checked=-float("inf")
             resource_cancelled=False
             def guarded():
@@ -382,7 +380,7 @@ class DesktopSession:
                 if now-checked>=.5:
                     checked=now
                     fresh=device_status()
-                    resource_cancelled=not (overlap_allowed(fresh) or battery_headroom(fresh))
+                    resource_cancelled=not (overlap_allowed(fresh) or (battery_trial and battery_headroom(fresh)))
                 return resource_cancelled
             if guarded():
                 return None

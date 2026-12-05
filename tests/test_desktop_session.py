@@ -560,3 +560,27 @@ class BatterySpeechSessionTests(unittest.TestCase):
             self.assertTrue(prepare.call_args.kwargs["warm_only"])
             self.assertIsNone(chunk("Draft","en",lambda:True))
             prepare.assert_called_once()
+
+    def test_ac_disconnect_and_battery_pressure_cancel_active_preparation(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        session=SimpleNamespace(preferences=lambda:{"spoken":True,"voice":"Dora","regional_voice":True},
+            mind=SimpleNamespace(language="en"),voice_renderer=Mock(),
+            host={"device":"ASUS ROG Xbox Ally (2025, Z2 A)"},
+            model=SimpleNamespace(runner_options={"num_thread":4,"num_gpu":16}))
+        session.voice_renderer.is_warm.return_value=True
+        ac={"external_power":True,"available_ram_bytes":7*1024**3,"battery_percent":80}
+        battery=dict(ac,external_power=False)
+        report={"runtime_verified_owned":True,"resident_models_count":1,"backend":"vulkan",
+                "radeon_vulkan_discovered":True,"runner_threads":4,
+                "allocation":{"placement":"hybrid","gpu_bytes":1000}}
+        for initial,drop,evidence in ((ac,battery,None),(battery,dict(battery,available_ram_bytes=1),lambda:report)):
+            with self.subTest(initial=initial):
+                def render(*args,**kwargs):
+                    self.assertTrue(kwargs["cancelled"]())
+                    return "discarded draft"
+                with patch("mia_desktop_session.device_status",side_effect=[initial,initial,drop]),patch("mia_desktop_session.perf_counter",side_effect=[0,1]),patch("mia_desktop_session.prepare_neural",side_effect=render) as prepare:
+                    chunk,_=DesktopSession.streaming_voice(session,"Hello",battery_evidence=evidence)
+                    self.assertIsNotNone(chunk)
+                    self.assertIsNone(chunk("Draft","en",lambda:False))
+                    prepare.assert_called_once()

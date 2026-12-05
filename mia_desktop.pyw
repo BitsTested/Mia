@@ -214,7 +214,16 @@ class Worker:
                             for row in report["results"]:
                                 placements=[t["after"]["allocation"]["placement"] for t in row["trials"]]
                                 summary.append({"preset":row["preset"],"quality_pass":row["all_quality_pass"],
-                                                "median_seconds":row["subsequent_median_seconds"],"placement":placements,
+                                                "median_seconds":row["subsequent_median_seconds"],
+                                                "first_trial_seconds":row["first_trial_seconds"],
+                                                "subsequent_quality_pass_samples":row["subsequent_quality_pass_samples"],
+                                                "http_first_text_seconds":row["subsequent_http_first_text_seconds"],
+                                                "prompt_ms":row["subsequent_prompt_ms"],
+                                                "decode_ms":row["subsequent_decode_ms"],
+                                                "model_load_ms":row["subsequent_model_load_ms"],
+                                                "prompt_tokens_per_second":row["subsequent_prompt_tokens_per_second"],
+                                                "decode_tokens_per_second":row["subsequent_decode_tokens_per_second"],
+                                                "requested":row["requested"],"placement":placements,
                                                 "backend":[t["after"].get("backend") for t in row["trials"]],
                                                 "available_ram_bytes":[t["after"].get("available_ram_bytes") for t in row["trials"]],
                                                 "observed_retention_expiry":[t["after"]["allocation"].get("expires_at") for t in row["trials"]],

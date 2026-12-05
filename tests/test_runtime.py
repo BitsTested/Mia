@@ -432,3 +432,28 @@ class HardwareResourceTests(unittest.TestCase):
             thread.call_args.kwargs["target"]()
             self.assertEqual(runtime.preload_status,"skipped_low_or_unknown_ram")
             loader.return_value.preload.assert_not_called()
+
+    def test_comparison_reports_prompt_and_decode_phases_with_same_requested_options(self):
+        from mia_runtime import quick_performance_benchmark, BENCHMARK_PRESETS
+        snapshot=Mock(return_value={"available_ram_bytes":8*1024**3,"allocation":{"placement":"cpu"}})
+        with patch("mia_mind.LocalModel") as model:
+            adapter=model.return_value
+            adapter.answer.side_effect=lambda message,context:message.split(": ")[-1].rstrip(".")
+            adapter.last_metrics={"wall_seconds":3,"http_first_text_seconds":1.2,
+                                  "prompt_eval_duration":900000000,"eval_duration":500000000,
+                                  "load_duration":200000000,"prompt_eval_tokens_per_second":25,
+                                  "eval_tokens_per_second":10}
+            report=quick_performance_benchmark(lambda _:None,snapshot=snapshot)
+        self.assertEqual(len(report["results"]),len(BENCHMARK_PRESETS))
+        for row in report["results"]:
+            self.assertTrue(row["all_quality_pass"])
+            self.assertEqual(row["subsequent_quality_pass_samples"],2)
+            self.assertEqual(row["subsequent_http_first_text_seconds"],1.2)
+            self.assertEqual(row["subsequent_prompt_ms"],900)
+            self.assertEqual(row["subsequent_decode_ms"],500)
+            self.assertEqual(row["subsequent_model_load_ms"],200)
+            self.assertEqual(row["subsequent_prompt_tokens_per_second"],25)
+            self.assertEqual(row["subsequent_decode_tokens_per_second"],10)
+        self.assertTrue(all(call.kwargs["stream"] is True for call in model.call_args_list))
+        self.assertEqual([call.args[0] for call in snapshot.call_args_list],
+                         [options.get("num_gpu") for options in BENCHMARK_PRESETS.values() for _ in range(6)])
