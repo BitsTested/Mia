@@ -401,7 +401,10 @@ def apply(root, control, staged, sha, before_write=None, known_sources=None, *, 
                 dst = checked(pending,["metadata",name])
                 dst.parent.mkdir(exist_ok=True)
                 shutil.copyfile(src,dst)
-        write_json(pending/"journal.json",{"changes":changes},pending)
+        journal={"changes":changes}
+        if verified_baseline is not None:
+            journal.update(verified_baseline_commit=verified_baseline["commit"],target_commit=sha)
+        write_json(pending/"journal.json",journal,pending)
         if before_write:
             before_write()
         if verified_baseline is not None:

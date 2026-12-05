@@ -84,6 +84,48 @@ def private_inventory(data):
     return owner, paths
 
 
+def validate_recovery(root, control, old, new):
+    """Recover only a transaction for this exact old/new archive pair.
+
+    The ordinary updater still owns recovery and rollback; the bridge verifies
+    the expected delta and source snapshots before asking it to restore.
+    """
+    expected = [{"name":n,"existed":n in old["files"],"install":n in new["files"]}
+                for n in sorted(set(old["files"]) | set(new["files"]))
+                if old["files"].get(n)!=new["files"].get(n)]
+    for name in ("pending","rollback"):
+        tx = update.checked(control,[name])
+        if not tx.exists():
+            continue
+        if not tx.is_dir():
+            raise ValueError("Invalid migration transaction path.")
+        journal = update.checked(tx,["journal.json"])
+        # A crash during snapshot creation cannot have touched live source.
+        if not journal.exists() and name=="pending":
+            update.verify_baseline_files(root,old)
+            for item in tx.rglob("*"):
+                safe_absolute(item)
+            continue
+        record = update.tx_metadata(tx)
+        if (record.get("verified_baseline_commit")!=old["commit"]
+                or record.get("target_commit")!=new["commit"]
+                or record["changes"]!=expected):
+            raise ValueError("Existing transaction does not match the pinned migration.")
+        for change in expected:
+            update.path_for(root,change["name"])
+            if change["existed"]:
+                snapshot=update.checked(tx,["files",*update.parts_for(change["name"])])
+                if not snapshot.is_file() or update.digest(snapshot)!=old["files"][change["name"]]:
+                    raise ValueError("Migration recovery snapshot failed source verification.")
+        if update.checked(tx,["metadata",update.MANIFEST]).exists():
+            raise ValueError("Unexpected original manifest in migration journal.")
+        marker=update.checked(tx,["metadata",update.COMMIT_MARKER])
+        if marker.exists() and (not marker.is_file() or marker.read_text(encoding="ascii").strip()!=old["commit"]):
+            raise ValueError("Unexpected original commit marker in migration journal.")
+        for flag in ("committed","restoring"):
+            update.checked(tx,[flag])
+
+
 def bridge(install_dir, baseline_archive, candidate_archive, candidate_commit, candidate_tree, *, authorized=False):
     if authorized is not True:
         raise ValueError("Explicit verified 0.8.4 migration authorization is required.")
@@ -110,6 +152,7 @@ def bridge(install_dir, baseline_archive, candidate_archive, candidate_commit, c
         # Coordinate all desktop copies using this private home, then the normal
         # application and updater locks. Existing transaction recovery is retained.
         with update.update_lock(data,"application.lock"), update.update_lock(root,"application.lock"), update.update_lock(root) as control:
+            validate_recovery(root,control,old,new)
             update.finish(root,control)
             manifest = update.load_manifest(root)
             marker = update.metadata(root,update.COMMIT_MARKER)

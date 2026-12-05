@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'evaluate_084_migration.py'
+      - 'evaluate_084_bridge.py'
+      - 'mia_084_bridge.py'
       - 'mia_update.py'
       - 'mia_maintenance.py'
       - 'mia_release.py'
@@ -22,5 +24,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Validate exact source migration and preserve unresolved manual installation gate
-        run: python evaluate_084_migration.py
+      - name: Validate exact old-to-new migration bridge (legacy refusal remains asserted)
+        run: python evaluate_084_bridge.py
