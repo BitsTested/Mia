@@ -52,6 +52,28 @@ class FullSpeechTests(unittest.TestCase):
         self.assertEqual(options["language"],"es")
         self.assertFalse(options["multilingual"])
 
+    def test_auto_retry_preserves_first_pass_and_rejects_sensitive_changes(self):
+        def decode_result(text, uncertain, language="es"):
+            words = [NS(word=w, probability=.35 if w in uncertain else .95)
+                     for w in text.split()]
+            return ([NS(text=text, words=words)], NS(language=language, language_probability=.8))
+        for first, retry, expected, selected in (
+            (decode_result("Oga buenos liras", {"Oga", "liras"}),
+             decode_result("Hola buenos días", set()), "Hola buenos días", True),
+            (decode_result("no Oga liras", {"Oga", "liras"}),
+             decode_result("Hola buenos días", set()), "no Oga liras", False),
+            (decode_result("Epa pana Oga liras", {"Oga", "liras"}),
+             decode_result("Hola amigos buenos días", set()), "Epa pana Oga liras", False),
+        ):
+            speech = LocalSpeech()
+            speech.model = Mock()
+            speech.model.transcribe.side_effect = [first, retry]
+            result = speech.transcribe(object(), "auto")
+            self.assertEqual(result.text, expected)
+            self.assertEqual(bool(result.original_text), selected)
+            self.assertEqual(speech.model.transcribe.call_count, 2)
+            self.assertFalse(speech.model.transcribe.call_args.kwargs["multilingual"])
+
     def test_contextual_sound_alike_correction_is_narrow(self):
         from mia_voice import interface_transcript_suggestion
         self.assertEqual(interface_transcript_suggestion("Your avatar has ammunition when you talk."),

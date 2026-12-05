@@ -185,7 +185,7 @@ class DesktopSession:
         progress("Transcribing locally...")
         transcribe_started = perf_counter()
         transcript = self.speech.transcribe(audio,prefs["language"])
-        first_pass = transcript.text
+        first_pass = getattr(transcript, "original_text", None) or transcript.text
         # If auto-detection misidentifies short speech, retry the same in-memory
         # audio once in the last conversational language. Never silently send it.
         if prefs["language"]=="auto" and (not transcript.text or transcript.language not in ("en","es")):

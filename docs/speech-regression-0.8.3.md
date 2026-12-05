@@ -1,0 +1,5 @@
+# 0.8.3 speech recognition regression candidate
+
+The required synthetic speech baseline at c54c106 failed noisy Spanish (1/3 keywords) and short Spanish greeting (1/3 keywords); clean English/Spanish and other mandatory cases passed. Three additional exploratory dialect cases and mixed-language transcription failed. These are recognition failures, not changes to the owner-approved Dora/Claude pronunciation.
+
+Candidate: one bounded same-language retry for uncertain short auto-detected English/Spanish speech. Keep the first pass, reject changes to recognized quantities/negations/slang, require meaningful improvement in uncertainty ratio, and require user review before execution. No model switch, speech synthesis change, private audio retention, or benchmark scoring change. Confidence is heuristic; improvements are not yet established. Run full cognitive, desktop and original live speech suite before promotion. Actual hardware acceptance remains required.

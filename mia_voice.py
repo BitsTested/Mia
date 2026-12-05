@@ -26,6 +26,7 @@ class Transcript:
     language: str
     language_probability: float
     uncertain: tuple = ()
+    original_text: str | None = None  # first-pass audio evidence for review
 
 class SpeechCorrections:
     """Only explicitly taught phrase mappings persist. Suggestions never execute."""
@@ -308,12 +309,41 @@ class LocalSpeech:
     def transcribe(self, audio, language="auto"):
         if self.model is None:
             self.load(download=False)
-        segments, info = self.model.transcribe(audio, task="transcribe",
-            language=None if language == "auto" else language, beam_size=5,
-            vad_filter=True, vad_parameters={"speech_pad_ms":400,"min_silence_duration_ms":500},
-            word_timestamps=True, condition_on_previous_text=False,
-            multilingual=language == "auto")
-        return summarize_segments(segments, info)
+        def decode(chosen):
+            segments, info = self.model.transcribe(audio, task="transcribe",
+                language=None if chosen == "auto" else chosen, beam_size=5,
+                vad_filter=True, vad_parameters={"speech_pad_ms":400,"min_silence_duration_ms":500},
+                word_timestamps=True, condition_on_previous_text=False,
+                multilingual=chosen == "auto")
+            return summarize_segments(segments, info)
+
+        first = decode(language)
+        # Automatic multilingual decoding can be less stable on short, noisy
+        # monolingual speech. Retry only a detected supported language with
+        # multiple uncertain words. No prompt injection or vocabulary guesses.
+        words = transcript_words(first.text)
+        if (language != "auto" or first.language not in ("en", "es")
+                or not 2 <= len(words) <= 12 or len(first.uncertain) < 2
+                or len(first.uncertain) / len(words) < 0.4):
+            return first
+        try:
+            retry = decode(first.language)
+        except Exception:
+            return first
+        other = transcript_words(retry.text)
+        # Reject a retry that loses/adds a recognized quantity, negation or
+        # regional expression, or discards a substantial part of the utterance.
+        protected = lambda seq: [w for w in seq if sensitive_words([w]) or w in DIALECT_WORDS]
+        if (retry.language != first.language or not other
+                or len(other) < 0.75 * len(words) or len(other) > 1.5 * len(words)
+                or protected(words) != protected(other)
+                or len(first.uncertain) / len(words) - len(retry.uncertain) / len(other) < 0.25
+                or retry.text == first.text):
+            return first
+        # Preserve the raw first pass; a selected alternative is still only
+        # an unconfirmed transcript. Word confidence is heuristic.
+        return Transcript(retry.text, retry.language, first.language_probability,
+                          retry.uncertain, first.text)
 
 # Fixed PowerShell script; reply text is supplied as JSON on stdin, never executable code.
 TTS_SCRIPT = r"""
@@ -439,6 +469,9 @@ class VoiceSession:
             if not transcript.text or transcript.language not in ("en", "es"):
                 show("No supported English/Spanish speech detected. Try again or set /voice en or es.")
                 return True, None
+            if transcript.original_text:
+                show("First pass: " + transcript.original_text)
+                show("Recognition retry (review before accepting):")
             show("Heard: " + transcript.text)
             if transcript.language_probability < 0.75:
                 show("Language detection uncertain; check the transcription.")
