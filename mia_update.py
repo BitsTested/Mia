@@ -286,10 +286,27 @@ def git_blob_matches(path, expected):
     data = path.read_bytes()
     return hashlib.sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest() == expected
 
-def plan(root, new, known_sources=None):
+def verify_baseline_files(root, baseline):
+    """Exact-byte inventory supplied only by a verified archive migration."""
+    if load_manifest(root) is not None:
+        raise ValueError("Verified baseline migration requires an unmanifested installation.")
+    validate_names(baseline["files"])
+    for name, expected in baseline["files"].items():
+        local = path_for(root, name)
+        if not local.is_file() or digest(local) != expected:
+            raise UnmanagedCollision("Installed source differs from verified baseline: " + name)
+
+
+def plan(root, new, known_sources=None, *, verified_baseline=None):
     old = load_manifest(root)
-    owned = set(old["files"]) if old else {n for n in LEGACY if path_for(root,n).is_file()}
-    if not old:
+    if verified_baseline is not None:
+        if known_sources is not None:
+            raise ValueError("Do not combine migration ownership proofs.")
+        verify_baseline_files(root, verified_baseline)
+        owned = set(verified_baseline["files"])
+    else:
+        owned = set(old["files"]) if old else {n for n in LEGACY if path_for(root,n).is_file()}
+    if not old and verified_baseline is None:
         for name, shipped_hashes in LEGACY_SOURCE_HASHES.items():
             existing = path_for(root, name)
             if existing.is_file() and digest(existing) in shipped_hashes:
@@ -302,6 +319,8 @@ def plan(root, new, known_sources=None):
         if dest.exists() and not dest.is_file():
             raise ValueError("Managed path conflicts with directory: " + name)
         if dest.exists() and name not in owned:
+            if verified_baseline is not None:
+                raise UnmanagedCollision("Incoming source conflicts with unrelated local file: " + name)
             # An identical incoming file needs no overwrite. A differing file
             # may be adopted only with exact prior-release Git blob evidence.
             if name in new["files"] and digest(dest) == new["files"][name]:
@@ -362,9 +381,9 @@ def finish(root, control):
         restore(root,previous)
         shutil.rmtree(previous)
 
-def apply(root, control, staged, sha, before_write=None, known_sources=None):
+def apply(root, control, staged, sha, before_write=None, known_sources=None, *, verified_baseline=None):
     new = source_manifest(staged,sha)
-    changes = plan(root,new,known_sources=known_sources)
+    changes = plan(root,new,known_sources=known_sources,verified_baseline=verified_baseline)
     old = load_manifest(root)
     if not changes and old == new:
         return False,0
@@ -385,6 +404,10 @@ def apply(root, control, staged, sha, before_write=None, known_sources=None):
         write_json(pending/"journal.json",{"changes":changes},pending)
         if before_write:
             before_write()
+        if verified_baseline is not None:
+            # Revalidate before touching live source. Never install on stale proof.
+            if plan(root,new,verified_baseline=verified_baseline) != changes:
+                raise ValueError("Verified migration plan changed before writing.")
         for c in changes:
             target = path_for(root,c["name"])
             if c["install"]:
