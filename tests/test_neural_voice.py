@@ -5,6 +5,7 @@ import hashlib
 import struct
 import subprocess
 import wave
+from threading import Event
 from types import SimpleNamespace
 from mia_neural_voice import play_audio
 import unittest
@@ -345,6 +346,98 @@ class NeuralVoiceTests(unittest.TestCase):
                     self.assertEqual(renderer.render("Next","Dora","en").stdout,self.speech_wave())
                 finally:
                     renderer.close()
+
+    def test_stop_during_conventional_synthesis_cancels_cold_and_warm_children(self):
+        audio = self.speech_wave()
+        for route in ("cold", "warm", "standalone"):
+            with self.subTest(route=route), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                started = root / "rendering"
+                finished = root / "finished"
+                (root / "mia_neural_voice.py").write_text(
+                    "import json, struct, sys, time\n"
+                    "from pathlib import Path\n"
+                    "def render(request):\n"
+                    "    if json.loads(request)['text'] == 'Cancelled':\n"
+                    f"        Path({str(started)!r}).touch()\n"
+                    "        time.sleep(2)\n"
+                    f"        Path({str(finished)!r}).touch()\n"
+                    f"    return {audio!r}\n"
+                    "if sys.argv[1] == 'serve':\n"
+                    "    for line in sys.stdin.buffer:\n"
+                    "        audio = render(line)\n"
+                    "        sys.stdout.buffer.write(struct.pack('<I', len(audio)) + audio)\n"
+                    "        sys.stdout.buffer.flush()\n"
+                    "else:\n"
+                    "    sys.stdout.buffer.write(render(sys.stdin.buffer.read()))\n",
+                    encoding="utf-8",
+                )
+
+                class StopDuringSynthesis(Event):
+                    def is_set(self):
+                        if started.exists():
+                            self.set()
+                        return super().is_set()
+
+                stop = StopDuringSynthesis()
+                session = DesktopSession(root / "test.sqlite3",object(),object())
+                session.set_regional_voice(False)
+                session.speech_stop = stop
+                session.viseme_sink = Mock()
+                on_ready = Mock()
+                processes = []
+
+                def speak(text):
+                    if route == "standalone":
+                        return speak_neural(text,"Dora","es",stop=stop,cache=session.audio_cache,
+                                            on_ready=on_ready,emit=session.viseme_sink)
+                    return session.say({"text":text,"language":"es","speak":True},on_ready)
+
+                launch = subprocess.Popen
+                def record_child(*args, **kwargs):
+                    child = launch(*args, **kwargs)
+                    processes.append(child)
+                    return child
+
+                try:
+                    with patch.object(neural_voice,"ROOT",root), \
+                            patch.object(neural_voice,"env_python",return_value=Path(sys.executable)), \
+                            patch.object(neural_voice.sys,"platform","win32"), \
+                            patch.object(neural_voice,"ready",return_value=True) as ready, \
+                            patch.object(neural_voice,"play_audio",return_value=True) as play, \
+                            patch.object(subprocess,"Popen",side_effect=record_child), \
+                            patch("mia_lipsync.speak_with_visemes") as windows:
+                        if route == "warm":
+                            self.assertTrue(speak("First"))
+                        prior_cache = dict(session.audio_cache)
+                        play.reset_mock()
+                        on_ready.reset_mock()
+                        session.viseme_sink.reset_mock()
+                        ready.reset_mock()
+
+                        self.assertTrue(speak("Cancelled"))
+                        self.assertTrue(started.is_file())
+                        self.assertTrue(stop.is_set())
+                        self.assertFalse(finished.exists())
+                        self.assertEqual(len(processes),1)
+                        self.assertIsNotNone(processes[0].poll())
+                        self.assertIsNone(session.voice_renderer.process)
+                        self.assertEqual(session.audio_cache,prior_cache)
+                        self.assertIsNone(session.voice_notice)
+                        self.assertEqual([call.args[0] for call in ready.call_args_list],["Dora"])
+                        for callback in (play,on_ready,session.viseme_sink,windows):
+                            callback.assert_not_called()
+
+                        started.unlink()
+                        stop.clear()
+                        self.assertTrue(speak("Next"))
+                        self.assertEqual(len(processes),2)
+                        play.assert_called_once_with(audio,stop)
+                        on_ready.assert_called_once_with()
+                        session.viseme_sink.assert_called_once()
+                        self.assertEqual(session.audio_cache["key"],("Next","Dora","es"))
+                finally:
+                    session.close()
 
     def test_cached_fallback_replay_does_not_retry_dora(self):
         with tempfile.TemporaryDirectory() as folder:

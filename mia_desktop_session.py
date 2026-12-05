@@ -360,7 +360,7 @@ class DesktopSession:
 
         def prepare_chunk(text, spoken_language, cancelled):
             return prepare_neural(text,engine,spoken_language,renderer=renderer,
-                                  regional=regional,cancelled=cancelled)
+                                  regional=regional,cancelled=cancelled,warm_only=True)
 
         return prepare_chunk, language
 

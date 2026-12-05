@@ -86,6 +86,34 @@ def run(args,stdout=subprocess.DEVNULL,**kwargs):
     return subprocess.run([str(a) for a in args],creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0),
                           stdout=stdout,stderr=subprocess.DEVNULL,**kwargs)
 
+def run_cancellable(args, payload, timeout, cancelled, *, stdout=subprocess.DEVNULL):
+    """Communicate with one MIA-owned child and reap it on interruption."""
+    if cancelled():
+        return None
+    command = [str(arg) for arg in args]
+    with subprocess.Popen(command,stdin=subprocess.PIPE,stdout=stdout,stderr=subprocess.DEVNULL,
+                          creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)) as child:
+        deadline = perf_counter() + timeout
+        communicated = False
+        try:
+            while not cancelled():
+                remaining = deadline - perf_counter()
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(command,timeout)
+                try:
+                    output, _ = child.communicate(input=payload,timeout=min(remaining,.05))
+                except subprocess.TimeoutExpired:
+                    payload = None
+                    continue
+                communicated = True
+                return subprocess.CompletedProcess(command,child.returncode,stdout=output)
+            return None
+        finally:
+            if not communicated:
+                if child.poll() is None:
+                    child.kill()
+                child.communicate()
+
 def asset_hash(path):
     # Hash current bytes. Windows timestamps may be unchanged after a same-size
     # rewrite; metadata alone cannot prove integrity.
@@ -326,16 +354,19 @@ def wave_visemes(audio):
                 positions.append((start, viseme))
         return positions
 
-def render_audio(text, engine, language, *, preview=None, regional=False):
+def render_audio(text, engine, language, *, preview=None, regional=False, cancelled=None):
     validate_voice_request(text, engine, language, preview, regional)
     payload = {"text":text}
     if preview is not None:
         payload["preview"] = preview
     if regional:
         payload["regional"] = True
-    return run([env_python(),ROOT/"mia_neural_voice.py","render",engine,language],
-               input=json.dumps(payload,ensure_ascii=True).encode("ascii"),
-               stdout=subprocess.PIPE,timeout=max(300,len(text)*2+120))
+    command = [env_python(),ROOT/"mia_neural_voice.py","render",engine,language]
+    data = json.dumps(payload,ensure_ascii=True).encode("ascii")
+    timeout = max(300,len(text)*2+120)
+    if cancelled is not None:
+        return run_cancellable(command,data,timeout,cancelled,stdout=subprocess.PIPE)
+    return run(command,input=data,stdout=subprocess.PIPE,timeout=timeout)
 
 MAX_WAVE_BYTES=64*1024*1024
 
@@ -469,13 +500,14 @@ def serve_voice(voice):
 
 
 def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_ready=None,cache=None,renderer=None,stop=None,*,preview=None,regional=False):
-    """True=played fully, None=not started/fallback safe, False=playback uncertain.
+    """True=played or stopped, None=not started/fallback safe, False=playback uncertain.
     Never repeat speech after an uncertain playback failure.
     """
     if stop is not None and stop.is_set():
         return True
     prepared = prepare_neural(text,voice,language,diagnostic=diagnostic,timings=timings,cache=cache,
-                              renderer=renderer,preview=preview,regional=regional)
+                              renderer=renderer,preview=preview,regional=regional,
+                              cancelled=stop.is_set if stop is not None else None)
     if stop is not None and stop.is_set():
         return True
     if prepared is None:
@@ -485,8 +517,8 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
 
 
 def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None,renderer=None,
-                   preview=None,regional=False,cancelled=None):
-    """Prepare a WAV and its mouth cues without starting playback."""
+                   preview=None,regional=False,cancelled=None,warm_only=False):
+    """Prepare a WAV and its mouth cues. Overlap can require an already loaded voice."""
     if cancelled is not None and cancelled():
         return None
     validate_voice_request(text, voice, language, preview, regional)
@@ -502,8 +534,10 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
     # Overlap may reuse the already verified, loaded voice. Rehashing the model
     # files during inference would add disk and CPU contention for both chunks.
     available_voice = available_player and (
-        (renderer is not None and renderer.is_warm(engine)) if cancelled is not None else (cached or ready(engine))
+        (renderer is not None and renderer.is_warm(engine)) if warm_only else (cached or ready(engine))
     )
+    if cancelled is not None and cancelled():
+        return None
     if not available_voice:
         report(f"{engine} installation or local audio playback is unavailable.")
         return None
@@ -516,8 +550,10 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
         try:
             render=renderer.render if renderer is not None else render_audio
             options = {"preview":preview} if preview is not None else {"regional":True} if regional else {}
-            if renderer is not None and cancelled is not None:
-                options.update(cancelled=cancelled,warm_only=True)
+            if cancelled is not None:
+                options["cancelled"] = cancelled
+            if warm_only:
+                options["warm_only"] = True
             result=render(text,engine,language,**options)
             if timings is not None:
                 timings["voice_engine_reused"]=bool(renderer is not None and renderer.reused)
@@ -530,6 +566,8 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
         finally:
             if timings is not None:
                 timings[f"{engine}_synthesis_ms"] = round((perf_counter() - started) * 1000, 3)
+        if result is None or (cancelled is not None and cancelled()):
+            return None
         if result.returncode != 0:
             report(f"{engine} synthesis failed before playback.")
             return None
@@ -607,26 +645,16 @@ def play_audio(audio, stop=None):
             subprocess.run(command, input=payload, check=True, timeout=timeout,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return True
-        with subprocess.Popen(command,stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)) as child:
-            deadline = perf_counter() + timeout
-            try:
-                while not stop.is_set():
-                    if perf_counter() >= deadline:
-                        raise RuntimeError("Local playback timed out.")
-                    try:
-                        child.communicate(input=payload, timeout=0.05)
-                    except subprocess.TimeoutExpired:
-                        payload = None
-                        continue
-                    if child.returncode:
-                        raise RuntimeError("Local playback failed.")
-                    return not stop.is_set()
-                return False
-            finally:
-                if child.poll() is None:
-                    child.kill()
-                    child.communicate()
+        result = run_cancellable(command,payload,timeout,stop.is_set)
+        if result is None or stop.is_set():
+            return False
+        if result.returncode:
+            raise RuntimeError("Local playback failed.")
+        return True
+    except subprocess.TimeoutExpired as exc:
+        if stop is None:
+            raise OSError("Local playback failed.") from exc
+        raise RuntimeError("Local playback timed out.") from exc
     except subprocess.SubprocessError as exc:
         raise OSError("Local playback failed.") from exc
 
