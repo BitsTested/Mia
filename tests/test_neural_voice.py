@@ -83,7 +83,7 @@ class NeuralVoiceTests(unittest.TestCase):
 
     def test_venezuelan_coda_candidate_is_bounded(self):
         from mia_venezuelan_accent import venezuelan_spanish_phones as adapt
-        self.assertEqual(adapt("estˈoj listo, las casas, kasa, sˈola"), "ehtˈoj lihto, lah casas, kasa, sˈola")
+        self.assertEqual(adapt("estˈoj listo, las kasas, kasa, sˈola"), "ehtˈoj lihto, lah kasas, kasa, sˈola")
         self.assertEqual(adapt("estˈoj", {"s": 1}), "estˈoj")
         self.assertEqual(adapt("estˈoj", {"s": 1, "h": 2}), "ehtˈoj")
         self.assertEqual(adapt("as a persona"), "as a persona")
