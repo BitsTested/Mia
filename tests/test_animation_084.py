@@ -64,3 +64,43 @@ class Animation084Tests(unittest.TestCase):
                 return json.dumps({"commit":{"tree":{"sha":tree}}}).encode()
             return json.dumps({"sha":tree,"truncated":False,"tree":[{"type":"blob","mode":"100644","path":"mia_animation_084.py","sha":"c"*40}]}).encode()
         self.assertEqual(mia_maintenance.prior_release_blobs("0.8.4",fetch),{"mia_animation_084.py":"c"*40})
+
+    def test_real_transaction_for_manually_installed_084_to_085(self):
+        import json
+        import sqlite3
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            app,staged,private=root/"app",root/"stage",root/"private"
+            app.mkdir();staged.mkdir();private.mkdir()
+            (app/"MIA-VERSION.txt").write_bytes(b"0.8.4\n")
+            (app/"mia_cognition.py").write_bytes(b"pass\n")
+            (app/"mia_animation_084.py").write_bytes(b"old exact shipped module")
+            (app/"local-notes.txt").write_bytes(b"keep me")
+            old=(app/"mia_animation_084.py").read_bytes()
+            blob=hashlib.sha1(b"blob "+str(len(old)).encode()+b"\0"+old).hexdigest()
+            (staged/"MIA-VERSION.txt").write_bytes(b"0.8.5\n")
+            (staged/"mia_cognition.py").write_bytes(b"pass\n")
+            (staged/"mia_animation_084.py").write_bytes(b"new shipped module")
+            memory=private/"mind.sqlite3"
+            with sqlite3.connect(memory) as db:
+                db.execute("create table facts (value text)")
+                db.execute("insert into facts values ('preserve')")
+            olddb=memory.read_bytes()
+            # A stale ownership manifest from a prior updater does not claim
+            # the new manually installed animation module.
+            (app/mia_update.MANIFEST).write_text(json.dumps({"commit":"a"*40,"files":{
+                "MIA-VERSION.txt":hashlib.sha256(b"0.8.4\n").hexdigest(),
+                "mia_cognition.py":hashlib.sha256(b"pass\n").hexdigest()}}))
+            with mia_update.update_lock(app) as control:
+                with self.assertRaises(mia_update.UnmanagedCollision):
+                    mia_update.apply(app,control,staged,"b"*40)
+                changed,count=mia_update.apply(app,control,staged,"b"*40,known_sources={"mia_animation_084.py":blob})
+                self.assertTrue(changed)
+                self.assertEqual((app/"MIA-VERSION.txt").read_bytes(),b"0.8.5\n")
+                self.assertEqual((app/"mia_animation_084.py").read_bytes(),b"new shipped module")
+                self.assertEqual((app/"local-notes.txt").read_bytes(),b"keep me")
+                self.assertEqual(memory.read_bytes(),olddb)
+                self.assertTrue(mia_update.rollback(app,control))
+                self.assertEqual((app/"MIA-VERSION.txt").read_bytes(),b"0.8.4\n")
+                self.assertEqual((app/"mia_animation_084.py").read_bytes(),old)
+                self.assertEqual(memory.read_bytes(),olddb)

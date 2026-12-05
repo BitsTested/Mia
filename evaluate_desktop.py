@@ -322,6 +322,34 @@ def check_idle_exercise_controls(root,app):
 
 
 def check_animation_quarantine(app):
+    # First exercise the current runtime; then run the entire historical
+    # quarantine and per-exercise fallback regression in explicit legacy mode.
+    import mia_animation_084 as art084
+    live = app.avatar.art
+    assert live.reconciled_084_data == art084.ASSET.read_bytes()
+    assert app.avatar.cycle.lengths["cycling"] == 12
+    for direction in DIRECTIONS:
+        assert app.avatar.cycle.lengths[direction] == 10
+    for clip, slots in art084.SLOTS.items():
+        count = 4 if clip.startswith("talk") else len(slots)
+        for index in range(count):
+            assert live.source_for_frame("gym",clip,index)==(art084.SOURCE,art084.position(clip,index))
+            for divisor in (1,-2,3,4):
+                frame = live.frame("gym",clip,index,divisor)
+                assert frame.width() == (112*max(1,-divisor)+max(1,divisor)-1)//max(1,divisor)
+                assert frame.height() == (176*max(1,-divisor)+max(1,divisor)-1)//max(1,divisor)
+                assert frame.transparency_get(0,0)
+    print("0.8.4 live atlas: every clip, all audio mouth groups and four scales rendered.",flush=True)
+    original = app.avatar.art
+    with patch.dict("os.environ", {"MIA_USE_LEGACY_084":"1"}):
+        app.avatar.art = CharacterArt(app.root)
+        try:
+            check_legacy_animation_quarantine(app)
+        finally:
+            app.avatar.art = original
+    assert app.avatar.art.reconciled_084_data is not None
+
+def check_legacy_animation_quarantine(app):
     end = app.menu.index("end")
     labels = {app.menu.entrycget(i, "label") for i in range(end + 1)
               if app.menu.type(i) in {"command", "cascade"}}
