@@ -79,6 +79,10 @@ def private_inventory(data):
             if not re.fullmatch(r"[a-f0-9]{32}\.sqlite3", path.name) or not path.is_file():
                 raise ValueError("Unknown private profile database; migration refused.")
             paths.append(path)
+    # SQLite may use WAL/SHM alongside each source. Do not follow private links.
+    for path in paths:
+        for suffix in ("-wal", "-shm", "-journal"):
+            safe_absolute(str(path) + suffix)
     if owner in paths:
         with closing(sqlite3.connect(owner.as_uri()+"?mode=ro",uri=True)) as db:
             if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='desktop_profiles'").fetchone():
@@ -87,10 +91,6 @@ def private_inventory(data):
                         continue
                     if not re.fullmatch(r"[a-f0-9]{32}",key) or profiles/(key+".sqlite3") not in paths:
                         raise ValueError("Registered private profile database missing; migration refused.")
-    # SQLite may use WAL/SHM alongside each source. Do not follow private links.
-    for path in paths:
-        for suffix in ("-wal", "-shm", "-journal"):
-            safe_absolute(str(path) + suffix)
     return owner, paths
 
 
