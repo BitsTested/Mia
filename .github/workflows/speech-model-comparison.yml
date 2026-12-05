@@ -1,0 +1,36 @@
+name: MIA speech model comparison (QA only)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/speech-model-comparison.yml'
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [base, small]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install speech dependencies and synthetic generator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt
+      - name: Prepare explicit QA model on runner only
+        run: python mia_voice.py --prepare --model ${{ matrix.model }}
+      - name: Check cached model
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python mia_voice.py --check --headless --model ${{ matrix.model }}
+      - name: Unmodified speech evaluation
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python evaluate_voice.py --model ${{ matrix.model }}
