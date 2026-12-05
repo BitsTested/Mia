@@ -45,3 +45,6 @@ Run Vulkan only when supported and enough resource headroom exists. Repeat match
 
 ## Confirmed 3F prerequisite
 The exact unmanifested 0.8.4 archive plan refused the unmanaged `.github/workflows/handheld.yml` collision in CI 47581958801. Verified managed fixture source replacement and rollback passed. An independently approved, exact-source migration path remains a software prerequisite; do not defer the known defect to owner testing or weaken collision protection.
+
+## 3F.1 software checkpoint (not authorization)
+The [verified 0.8.4 bridge](3F1_MIGRATION_BRIDGE.md) passed Windows CI 47584188393; legacy collision refusal still asserted. Independent corrective review required before any integration or owner execution. Live recall compact 15/16, lean 9/16 and all five live CPU profiles failed; live recognition failed. Do not advance to 3G or publish. Real stable 0.8.5 update remains untested.

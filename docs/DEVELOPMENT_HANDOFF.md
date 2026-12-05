@@ -1,6 +1,6 @@
 # MIA development handoff — 2026-12-05
 
-The active development branch is `mia/0.8.5-updater-reliability`. 3D.1, 3E and 3E.1 are integrated; 3F code `5654b5c28523404a67aa6b9f0407d441ead08a9b` is submitted on `mia/3f-integrated-validation` for independent review. [Current roadmap](roadmaps/CURRENT.md) · [Validation evidence](roadmaps/3F_VALIDATION.md) · [3G draft protocol](roadmaps/3G_HARDWARE_ACCEPTANCE.md) · [Word handoff](MIA_Development_Handoff_0.8.5.docx)
+The active development branch is `mia/0.8.5-updater-reliability`. 3D.1, 3E and 3E.1 are integrated; 3F conditionally approved, 3F.1 code `3c00d4d2afc515f434b17ce1a16ccce4ea202027` submitted on `mia/3f-integrated-validation` for independent corrective review. [Current roadmap](roadmaps/CURRENT.md) · [Bridge procedure](roadmaps/3F1_MIGRATION_BRIDGE.md) · [3F evidence](roadmaps/3F_VALIDATION.md) · [3G draft protocol](roadmaps/3G_HARDWARE_ACCEPTANCE.md) · [Word handoff](MIA_Development_Handoff_0.8.5.docx)
 
 ## Scope (director decision)
 - 0.8.5: cognitive repair, lean performance, durable memory, updater reliability. Freeze approved animation assets.
@@ -20,9 +20,9 @@ Commits d6c7018 and 268c741: support explicitly saved names with initials and pu
 - Physical Ally acceptance remains unverified.
 
 ## Next
-1. Independently review 3F code and final CI, including known live-quality failures, before authorizing integration or physical acceptance.
-2. Only after management approval, proceed to 3F integrated software validation, including lean/full accuracy and end-to-end latency.
-3. In 3G, run the first physical Ally acceptance. Verify identity, explicit saves, restart and profile isolation, and test release discovery, installation and rollback on the extracted Windows installation. An older 0.8.4 updater may require a manual bootstrap.
+1. Independently review 3F.1 and exact-tip CI before integration of PR #17.
+2. Authorize a separate live reasoning/recall and speech-quality remediation checkpoint before final acceptance; failed gates remain blockers.
+3. Do not begin 3G physical acceptance until separately authorized. The verified exact 0.8.4 migration bridge is a software candidate, not owner installation approval or actual stable 0.8.5 update.
 4. Reserve animation reconciliation for 0.8.6 and publication for the director's release approval after acceptance.
 
 ## Milestone 3 — inference optimization (2026-12-05)
@@ -108,3 +108,31 @@ Final code `5654b5c28523404a67aa6b9f0407d441ead08a9b` [cognitive CI 47581958701]
 **Exact 0.8.4 migration gate failed:** [47581958801](https://github.com/BitsTested/Mia/actions/runs/47581958801) ran the unmodified 0.8.4 planner and confirmed safe refusal: `.github/workflows/handheld.yml` conflicts with an unmanaged local file. Both archive trees verified; original source and synthetic private data unchanged at refusal. Separately, a CI-only manifest derived from the untouched verified 0.8.4 tree enabled same-version source replacement; profile isolation, saved language/voice, cache marker preservation, exact baseline source restoration and rollback all passed. This is not authorization to create manifests from arbitrary user files or proof of actual 0.8.5 stable update. Need a separately reviewed exact-tree migration/bootstrapping path for unmanifested installations; preserve collision protection. Do not require owner hardware to reproduce this issue or publish 0.8.5 to bypass it. No new stable version exists; release remains blocked.
 
 Review submission: [PR #17](https://github.com/BitsTested/Mia/pull/17), no merge or 3G authorization. Recheck final PR CI and pending live quality gates; no completed software acceptance or release readiness claimed.
+
+## 3F.1 — Verified 0.8.4 migration bridge (submitted for independent review)
+
+[Management review](https://github.com/BitsTested/Mia/pull/17#issuecomment-7447735347) conditionally approved 3F and required 3F.1. Implementation remains in [PR #17](https://github.com/BitsTested/Mia/pull/17), branch `mia/3f-integrated-validation`, code `3c00d4d2afc515f434b17ce1a16ccce4ea202027`. [Bridge procedure and acceptance record](roadmaps/3F1_MIGRATION_BRIDGE.md).
+
+Exact 0.8.4 baseline commit `08441afccd627faaa3e6209f36dbea621dd88674`, tree `1274367e4a16bca0838be810cd1c01f12f330ec0`. Separate explicitly authorized external bridge verifies both archives, full original source bytes, candidate identity, running bridge sources, safe paths, and strict incoming collisions; no synthetic installed manifest or fake stable tag. Reuses application/private-home locks, integrity-checked private database snapshots, original metadata transaction and rollback. Recovery verifies exact old/new delta and previous source snapshot hashes before resuming. Repeat verified candidate is a no-op preserving rollback. Existing updater planner and legacy refusal unchanged.
+
+[Final Windows bridge CI 47584188393](https://github.com/BitsTested/Mia/actions/runs/47584188393) **passed**: old collision remains refused; actual bridge invoked from separately tree-verified extracted candidate; 40 changed source files; refused missing authorization, mismatched tree/marker, corrupt archive, unsafe traversal, modified original source (including legacy-owned file), identical incoming unrelated file collision, Windows junction, held desktop lock; abrupt process termination after first live write, retry recovery, repeat, restart, original source/metadata rollback both with and without original commit marker. Synthetic owner, family and GENERAL databases backed up with SQLite quick_check, byte preservation checked across migration and rollback; private profile isolation, GENERAL content, saved voice/language, cache markers and unrelated note verified. Prior 3F legacy evaluator remains unchanged as historical failure; new actual bridge acceptance workflow passes independently. Initial new fixture failure was lazy GENERAL DB creation, corrected by explicitly populating a shared synthetic fact; not a relaxed assertion.
+
+[Final code cognitive CI 47584188385](https://github.com/BitsTested/Mia/actions/runs/47584188385): 351 collected, 350 passed, one platform skip, twice; 11 browser checks, three new focused planner/recovery tests. Other exact-code CI snapshot: [47584188436](https://github.com/BitsTested/Mia/actions/runs/47584188436) windows = in_progress; desktop = success; managed-runtime = skipped. [47584188397](https://github.com/BitsTested/Mia/actions/runs/47584188397) Four-core CPU proxy — compact-context = in_progress; Four-core CPU proxy — compact-baseline = in_progress; Four-core CPU proxy — lean-native = in_progress; Steam Deck OS proxy / Python 3.12 = success; Four-core CPU proxy — lean-legacy = in_progress; Ally Z2 A OS proxy / Python 3.12 = in_progress; Four-core CPU proxy — full-baseline = in_progress. Recheck final head and all pending workflows before review.
+
+No release, model/art/database schema or performance default changes. Same-version 0.8.4 development migration only, not actual 0.8.5 stable discovery. The candidate code must be obtained and independently verified before executing; runtime self-check cannot authenticate already executing code. Bridge is a separate authorized developer/maintenance procedure, not a new ordinary UI workflow. Local DNS checkout unavailable; hosted CI evidence. Cooperative locks do not protect against unrelated processes deliberately changing files concurrently. Refuse modified/missing original source rather than force adoption. Actual owner installation identity still unverified. No 3G authorization or 0.8.5 publication; independent corrective review required.
+
+### Completed live quality evidence — all relevant failures remain open
+
+[3F live inference 47581763392](https://github.com/BitsTested/Mia/actions/runs/47581763392) completed: all five profiles failed; both OS proxies passed. Each profile has ten graded cases plus three manual review cases; no grading changes.
+
+| Profile | Pass/fail/review | Subsequent median wall / first HTTP text / prompt evaluation / decode (seconds) |
+|---|---|---|
+| Full baseline | 5/5/3 | 55.056 / 51.780 / 51.566 / 2.035 |
+| Compact baseline | 7/3/3 | 63.831 / 60.303 / 60.037 / 1.872 |
+| Compact context | 7/3/3 | 55.241 / 52.424 / 52.165 / 1.454 |
+| Lean legacy | 6/4/3 | 28.636 / 26.062 / 25.933 / 1.498 |
+| Lean native | 7/3/3 | 42.340 / 38.397 / 38.158 / 2.339 |
+
+Repeated English number-only and Spanish arithmetic failures and exact session-context setup failure occur in every profile. Legacy profiles also fail regional translation; full baseline also fails mixed-language negation/number. Model load medians 0.190–0.244 s, minimum sampled host available RAM approximately 10.58–11.16 GiB (not physical device RAM). Hosted CPU proxy only, no demonstrated physical speedup or Vulkan acceleration.
+
+[3F live memory 47581647705](https://github.com/BitsTested/Mia/actions/runs/47581647705) completed: compact **15/16**, lean **9/16**, both failed unchanged acceptance; Windows offline memory stress passed. Contradictory denial despite correct stored evidence, subject confusion and missing named facts remain live reasoning defects. Actual neural synthesis passed earlier integrated 3E/3E.1, but live recognition remains failed (Spanish noisy/short utterances, regional and mixed-language exploratory weaknesses). Schedule explicitly authorized reasoning/recall and speech-quality remediation at milestone 4 or a dedicated quality checkpoint before final acceptance. No quality failure waived; limited non-release diagnostics require explicit disposition.
