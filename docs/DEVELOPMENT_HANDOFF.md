@@ -1,6 +1,6 @@
 # MIA development handoff — 2026-12-05
 
-The active development branch is `mia/0.8.5-updater-reliability`. 3D.1 is merged; 3E conditionally approved. 3E.1 code `05622601a0987c609e332aec5b571f8fcb9c1086` is submitted on `mia/3e-hardware-resources` for independent corrective review. [PR #16](https://github.com/BitsTested/Mia/pull/16) · [Current roadmap](roadmaps/CURRENT.md) · [Word handoff](MIA_Development_Handoff_0.8.5.docx)
+The active development branch is `mia/0.8.5-updater-reliability`. 3D.1, 3E and 3E.1 are integrated; 3F code `5654b5c28523404a67aa6b9f0407d441ead08a9b` is submitted on `mia/3f-integrated-validation` for independent review. [Current roadmap](roadmaps/CURRENT.md) · [Validation evidence](roadmaps/3F_VALIDATION.md) · [3G draft protocol](roadmaps/3G_HARDWARE_ACCEPTANCE.md) · [Word handoff](MIA_Development_Handoff_0.8.5.docx)
 
 ## Scope (director decision)
 - 0.8.5: cognitive repair, lean performance, durable memory, updater reliability. Freeze approved animation assets.
@@ -20,7 +20,7 @@ Commits d6c7018 and 268c741: support explicitly saved names with initials and pu
 - Physical Ally acceptance remains unverified.
 
 ## Next
-1. Independently review 3E.1 on PR #16 and assess final CI, including known live-quality failures, before authorizing integration.
+1. Independently review 3F code and final CI, including known live-quality failures, before authorizing integration or physical acceptance.
 2. Only after management approval, proceed to 3F integrated software validation, including lean/full accuracy and end-to-end latency.
 3. In 3G, run the first physical Ally acceptance. Verify identity, explicit saves, restart and profile isolation, and test release discovery, installation and rollback on the extracted Windows installation. An older 0.8.4 updater may require a manual bootstrap.
 4. Reserve animation reconciliation for 0.8.6 and publication for the director's release approval after acceptance.
@@ -91,3 +91,12 @@ Integrated 3D.1: [cognitive](https://github.com/BitsTested/Mia/actions/runs/4757
 3E.1 code CI: [push cognitive](https://github.com/BitsTested/Mia/actions/runs/47580615530) and [PR cognitive](https://github.com/BitsTested/Mia/actions/runs/47580619461) both passed: 345 collected, 344 passed and one Linux/Windows-only skip, twice per workflow; 11 browser checks; all ten added corrective tests passed. [Desktop](https://github.com/BitsTested/Mia/actions/runs/47580615586): Linux success, Windows in_progress; optional managed-runtime job skipped. [Handheld](https://github.com/BitsTested/Mia/actions/runs/47580615504): Ally OS proxy in_progress, Deck OS proxy success; live CPU profiles 0 passed, 0 failed, 5 pending (compact-context: in_progress; lean-native: in_progress; compact-baseline: in_progress; lean-legacy: in_progress; full-baseline: in_progress). [Actual neural voice](https://github.com/BitsTested/Mia/actions/runs/47580615502): success. [Live recognition](https://github.com/BitsTested/Mia/actions/runs/47580615529): failure. These are a checkpoint snapshot; recheck exact head and CI before independent review.
 
 No independent corrective approval yet. Do not merge PR #16, progress to 3F, publish 0.8.5 or require physical hardware testing now. Actual Vulkan acceleration, 15 W thermals/RAM/latency, audible interruption and real-device speed remain 3G acceptance. The 500 ms caller wait is an implementation bound, not an end-to-end stop or network-completion guarantee; runner identity is based on observed logs and /api/ps, not OS-level process attestation. Local network checkout unavailable; hosted CI provides software evidence only.
+
+## 3F integrated validation — submitted for independent review
+
+3E/3E.1 approved by [management](https://github.com/BitsTested/Mia/pull/16#issuecomment-7447402055), director authorized and PR #16 integrated at `a48445bdcdc38c7c7909b8e98e778384339bf7d8`. 3F isolated branch `mia/3f-integrated-validation`, code `5654b5c28523404a67aa6b9f0407d441ead08a9b`. [Detailed validation evidence](roadmaps/3F_VALIDATION.md) and [draft physical protocol](roadmaps/3G_HARDWARE_ACCEPTANCE.md).
+
+Foreground startup work now takes priority over an undispatched opt-in preload (one-second grace plus recheck); explicit preload still available and already-dispatched preload remains non-preemptible. Added engine lock-wait and preload elapsed metrics, integrated battery tail fallback and synthetic latency regression. First 3F code cognitive 347/348 (one platform skip), 11 browser checks, Linux desktop passed; integrated 3E/3E.1 344/345, Windows/Linux desktop, both OS proxies and actual synthesis passed. Live recognition failed; earlier live CPU quality profiles all failed, with arithmetic/instruction-following and regional language issues; integrated lean-native failed. Recheck all final code CI, live memory and migration gate. Exact 0.8.4 same-version source migration test added; real 0.8.5 stable update unavailable (published stable v0.8.3, source version 0.8.4). No defaults, model, art or schemas changed.
+
+Do not integrate 3F, begin physical testing or publish 0.8.5 until independent review and director authorization. Pending/failed relevant gates remain blockers. See detailed evidence for specific run IDs, metrics, limitations and reproducible hardware plan.
+
