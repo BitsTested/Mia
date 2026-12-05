@@ -49,6 +49,7 @@ class EngineEvidence:
         self._devices = set()
         self._active = None
         self._loading = False
+        self._generation = 0
         self._requests = {}
         self._pending_warnings = set()
 
@@ -83,6 +84,7 @@ class EngineEvidence:
                     self._pending_warnings.add(label)
             if _COMMIT.search(line) or _LLAMA_SERVER_START.search(line):
                 self._loading = True
+                self._generation += 1
                 self._devices = set()
                 self._runner = {}
                 self._active = None
@@ -114,6 +116,11 @@ class EngineEvidence:
         with self._lock:
             return self._port == port
 
+    def active_generation(self):
+        """In-memory runner epoch; unavailable while loading or without a completed runner."""
+        with self._lock:
+            return self._generation if self._active is not None and not self._loading else None
+
     def diagnostics(self, allocation, *, requested_vulkan=None, requested_layers=None, single_resident=False):
         with self._lock:
             backend, evidence = "unknown", None
@@ -138,6 +145,7 @@ class EngineEvidence:
                     "flash_attention": runtime.get("flash_attention"),
                     "kv_cache_type": runtime.get("kv_cache_type"),
                     "gpu_utilization_percent": None,
+                    "runner_generation": self._generation if self._active is not None and not self._loading else None,
                     **runtime}
 
 

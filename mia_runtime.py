@@ -2,6 +2,7 @@
 Never pulls a model, uses an external endpoint, or terminates a pre-existing server.
 """
 import errno
+from datetime import datetime
 from http.client import HTTPException
 import json
 import os
@@ -10,7 +11,7 @@ import shutil
 import subprocess
 import sys
 import time
-from threading import Thread
+from threading import Thread, Event, Lock
 from urllib.error import URLError
 from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
@@ -38,11 +39,11 @@ PERFORMANCE_PRESETS = {
 }
 BENCHMARK_PRESETS = {**PERFORMANCE_PRESETS, "compact-auto":{"num_ctx":4096}}
 
-def _local_json(endpoint, port=11434):
+def _local_json(endpoint, port=11434, *, timeout=2):
     if endpoint not in ("ps","version"):
         raise ValueError("Unsupported diagnostic endpoint")
     opener=build_opener(ProxyHandler({}),NoRedirect())
-    with opener.open(Request(f"http://127.0.0.1:{port}/api/"+endpoint),timeout=2) as response:
+    with opener.open(Request(f"http://127.0.0.1:{port}/api/"+endpoint),timeout=timeout) as response:
         raw=response.read(1024*1024+1)
     if len(raw)>1024*1024:
         raise ValueError("Local diagnostic response too large")
@@ -70,6 +71,13 @@ def model_allocation(model, payload):
             value=row.get(key)
             if (key=="digest" and isinstance(value,str) and len(value)<=128) or (key=="context_length" and type(value) is int and value>0):
                 result[key]=value
+        expiry=row.get("expires_at")
+        if isinstance(expiry,str) and len(expiry)<=64:
+            try:
+                if datetime.fromisoformat(expiry.replace("Z","+00:00")).tzinfo is not None:
+                    result["expires_at"]=expiry
+            except ValueError:
+                pass
         return result
     return {"placement":"not_loaded"}
 
@@ -91,20 +99,24 @@ def performance_snapshot(model=DEFAULT_MODEL, *, port=11434, evidence=None, requ
     try:
         payload=_local_json("ps") if port == 11434 else _local_json("ps", port)
         allocation=model_allocation(model,payload)
-        single_resident=isinstance(payload.get("models"),list) and len(payload["models"])==1
+        resident_count=len(payload["models"]) if isinstance(payload.get("models"),list) else None
+        single_resident=resident_count==1
     except (OSError,HTTPException,ValueError,TypeError,KeyError):
         allocation={"placement":"unknown"}
         single_resident=False
+        resident_count=None
     observed=(evidence or EngineEvidence()).diagnostics(
         allocation, requested_vulkan=requested_vulkan, requested_layers=requested_layers, single_resident=single_resident)
     return {"ollama_version":version,"allocation":allocation,
             "available_ram_bytes":status.get("available_ram_bytes"),
             "os_visible_ram_bytes":status.get("ram_bytes"),
             "external_power":status.get("external_power"),
+            "battery_percent":status.get("battery_percent"),
+            "resident_models_count":resident_count,
             "logical_cpus":os.cpu_count(),
             **observed}
 
-def quick_performance_benchmark(progress,model=DEFAULT_MODEL):
+def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None):
     """Explicit local synthetic A/B probe. No user memories, no model downloads.
     Requests may reload the existing model; never change its stored settings.
     """
@@ -113,15 +125,24 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL):
     probes=(("en","Reply with the exact code ONLY: violet-731.","violet-731"),
             ("es","Responde solo con el código exacto: azul-482.","azul-482"),
             ("en","Reply with the exact code ONLY: orange-629.","orange-629"))
+    snapshot=snapshot or (lambda layers:performance_snapshot(model,requested_layers=layers))
     results=[]
+    pressure_stop=False
     for name,options in BENCHMARK_PRESETS.items():
         adapter=LocalModel(model,context_size=options["num_ctx"],
                            cpu_threads=options.get("num_thread"),
-                           gpu_layers=options.get("num_gpu"))
+                           gpu_layers=options.get("num_gpu"),stream=True)
         rows=[]
         for index,(language,prompt,expected) in enumerate(probes):
             progress(f"Benchmark: {name} ({index+1}/{len(probes)})")
-            before=performance_snapshot(model)
+            before=snapshot(options.get("num_gpu"))
+            ram=before.get("available_ram_bytes")
+            if type(ram) is not int or ram<3*1024**3:
+                reason=("unknown available RAM" if type(ram) is not int or ram<0
+                        else "less than 3 GiB available RAM")
+                rows.append({"quality_pass":False,"error":"Stopped comparison: "+reason+".","before":before,"after":before})
+                pressure_stop=True
+                break
             try:
                 answer=adapter.answer(prompt,{"language":language})
                 metrics=dict(adapter.last_metrics)
@@ -129,15 +150,54 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL):
                 row={"quality_pass":quality,"metrics":metrics}
             except (OSError,ValueError,KeyError,TypeError):
                 row={"quality_pass":False,"error":"Local inference failed; remaining trials skipped."}
-            row.update(before=before,after=performance_snapshot(model))
+            row.update(before=before,after=snapshot(options.get("num_gpu")))
             rows.append(row)
             if "error" in row:
                 break
-        warm=[r["metrics"]["wall_seconds"] for r in rows[1:] if r.get("quality_pass") and "wall_seconds" in r.get("metrics",{})]
+        # Separate prompt evaluation, generation, first HTTP text and model loading.
+        # A subsequent request may reload; these are not guaranteed warm samples.
+        subsequent=[r["metrics"] for r in rows[1:] if r.get("quality_pass")]
+        def phase_median(key, scale=1):
+            values=[m[key]/scale for m in subsequent if type(m.get(key)) in (int,float)]
+            return round(median(values),3) if values else None
         results.append({"preset":name,"requested":dict(options),"trials":rows,
                         "all_quality_pass":len(rows)==len(probes) and all(r["quality_pass"] for r in rows),
-                        "subsequent_median_seconds":round(median(warm),3) if warm else None})
-    return {"model":model,"results":results,"note":"Synthetic short replies only. First trial may load model; subsequent trials may reload. Review full recall, language and desktop gates before adopting a preset. GPU allocation is not proof of Vulkan. No default changed."}
+                        "subsequent_quality_pass_samples":len(subsequent),
+                        "first_trial_seconds":rows[0].get("metrics",{}).get("wall_seconds") if rows else None,
+                        "subsequent_median_seconds":phase_median("wall_seconds"),
+                        "subsequent_http_first_text_seconds":phase_median("http_first_text_seconds"),
+                        "subsequent_prompt_ms":phase_median("prompt_eval_duration",1e6),
+                        "subsequent_decode_ms":phase_median("eval_duration",1e6),
+                        "subsequent_model_load_ms":phase_median("load_duration",1e6),
+                        "subsequent_prompt_tokens_per_second":phase_median("prompt_eval_tokens_per_second"),
+                        "subsequent_decode_tokens_per_second":phase_median("eval_tokens_per_second")})
+        if pressure_stop:
+            break
+    return {"model":model,"results":results,"pressure_stop":pressure_stop,"note":"Synthetic short replies only. First HTTP text excludes desktop display and speech. First trial may load model; subsequent trials may reload. Medians use quality-passing subsequent trials; see sample counts and all-quality-pass. Review full recall, language and desktop gates before adopting a preset. GPU allocation is not proof of Vulkan. No default changed."}
+
+def hardware_candidate(host, report):
+    """An explicitly selected experimental preset, never an automatic default.
+    Require live, owned, single-model evidence; preserve the full context.
+    """
+    if host.get("device") != "ASUS ROG Xbox Ally (2025, Z2 A)":
+        return None
+    ram=report.get("available_ram_bytes")
+    if (type(ram) is not int or ram<6*1024**3
+            or type(report.get("external_power")) is not bool
+            or report.get("runtime_verified_owned") is not True
+            or report.get("resident_models_count") != 1):
+        return None
+    allocation=report.get("allocation") or {}
+    if report.get("backend")=="cpu" and allocation.get("placement")=="cpu":
+        return dict(PERFORMANCE_PRESETS["cpu-4"])
+    layers=report.get("offloaded_layers")
+    gpu=allocation.get("gpu_bytes")
+    if (report.get("backend")=="vulkan" and report.get("radeon_vulkan_discovered") is True
+            and allocation.get("placement") in ("gpu","hybrid") and type(gpu) is int and gpu>0
+            and type(layers) is int and 1<=layers<=256):
+        return {**PERFORMANCE_PRESETS["hybrid-16"],"num_gpu":min(16,layers)}
+    return None
+
 
 def managed_ollama():
     """Stable per-user location reserved for a verified runtime package.
@@ -249,12 +309,84 @@ class LocalRuntime:
         self.evidence=None
         self._preload_attempted=False
         self.preload_status="not_requested"
+        # One admission gate for optional work across independent adapters.
+        self._resource_gate=Lock()
+        # At most one possibly stalled read-only diagnostic per runtime.
+        self._battery_probe_gate=Lock()
+
+    def verified_owned(self):
+        return (self.owned is not None and self.owned.poll() is None
+                and self.evidence is not None and self.evidence.listening(11434))
 
     def retention(self):
         from mia_awareness import device_status
-        owned=(self.owned is not None and self.owned.poll() is None
-               and self.evidence is not None and self.evidence.listening(11434))
-        return adaptive_retention(device_status(),owned=owned)
+        return adaptive_retention(device_status(),owned=self.verified_owned())
+
+    def battery_speech_evidence(self, model, *, requested_layers=None):
+        """Read-only evidence for the preparation worker, with bounded caller wait.
+        A timed-out read can finish later, but cannot admit audio or spawn more
+        probes while it is still active. Never invoke this on the text callback.
+        """
+        if not self.verified_owned() or not self._battery_probe_gate.acquire(blocking=False):
+            return {}
+        process=self.owned
+        evidence=self.evidence
+        done=Event()
+        result={}
+        def probe():
+            try:
+                generation=evidence.active_generation()
+                if type(generation) is not int or generation<1:
+                    return
+                payload=_local_json("ps",timeout=.25)
+                allocation=model_allocation(model,payload)
+                count=len(payload["models"]) if isinstance(payload.get("models"),list) else None
+                observed=evidence.diagnostics(allocation,requested_layers=requested_layers,
+                                              single_resident=count==1)
+                digest=allocation.get("digest")
+                if (self.owned is not process or self.evidence is not evidence
+                        or not self.verified_owned() or evidence.active_generation()!=generation
+                        or observed.get("runner_generation")!=generation
+                        or not isinstance(digest,str) or not digest):
+                    return
+                result.update(observed,allocation=allocation,runtime_verified_owned=True,
+                              resident_models_count=count,
+                              admission_identity=(process,evidence,generation,model,digest))
+            except (OSError,HTTPException,ValueError,TypeError,KeyError,AttributeError):
+                pass
+            finally:
+                self._battery_probe_gate.release()
+                done.set()
+        try:
+            Thread(target=probe,daemon=True,name="mia-battery-evidence").start()
+        except RuntimeError:
+            self._battery_probe_gate.release()
+            return {}
+        if not done.wait(.5):
+            return {}
+        identity=result.get("admission_identity")
+        if (not identity or self.owned is not process or self.evidence is not evidence
+                or not self.verified_owned() or evidence.active_generation()!=identity[2]):
+            return {}
+        return result
+
+    def comparison(self, model, progress):
+        """Serialize optional comparison against preload and interactive model I/O."""
+        def busy():
+            return {"model":model.model,"results":[],"pressure_stop":False,"skipped_busy":True,
+                    "note":"Comparison skipped: local inference or model preload is busy. Retry when idle."}
+        if not self._resource_gate.acquire(blocking=False):
+            return busy()
+        try:
+            if not model.engine_gate.acquire(blocking=False):
+                return busy()
+            try:
+                return quick_performance_benchmark(progress,model.model,
+                    snapshot=lambda layers:self.performance_snapshot(model.model,requested_layers=layers))
+            finally:
+                model.engine_gate.release()
+        finally:
+            self._resource_gate.release()
 
     def _report(self,status,detail):
         self.status=status
@@ -386,13 +518,24 @@ class LocalRuntime:
             # Never wait behind an interactive call or use stale configuration.
             # The loader has its own lock; this acquired gate serializes it with
             # the real adapter without deadlocking on its non-reentrant lock.
+            if not self._resource_gate.acquire(blocking=False):
+                self.preload_status="skipped_busy"
+                return
             if not model.engine_gate.acquire(blocking=False):
+                self._resource_gate.release()
                 self.preload_status="skipped_busy"
                 return
             try:
                 if (self.owned is not process or process.poll() is not None or
                         model.answer_calls != answer_calls or model.runner_options != options):
                     self.preload_status="skipped_changed"
+                    return
+                if not self.verified_owned():
+                    self.preload_status="skipped_unowned_or_not_ready"
+                    return
+                ram=device_status().get("available_ram_bytes")
+                if type(ram) is not int or ram<6*1024**3:
+                    self.preload_status="skipped_low_or_unknown_ram"
                     return
                 self.preload_status="loading"
                 loader.preload(options=options)
@@ -401,6 +544,7 @@ class LocalRuntime:
                 self.preload_status="failed"
             finally:
                 model.engine_gate.release()
+                self._resource_gate.release()
 
         Thread(target=warm, daemon=True, name="mia-model-preload").start()
         return True
@@ -412,7 +556,8 @@ class LocalRuntime:
         if evidence is not None and self.launched_vulkan is not None:
             requested = self.launched_vulkan.strip().lower() in ("1","true")
         return {**performance_snapshot(model, evidence=evidence, requested_vulkan=requested, requested_layers=requested_layers),
-                "runtime_owned": owned, "owned_launch_vulkan_setting": self.launched_vulkan if owned else None,
+                "runtime_owned": owned, "runtime_verified_owned": evidence is not None,
+                "owned_launch_vulkan_setting": self.launched_vulkan if owned else None,
                 "preload_status": self.preload_status}
 
     def close(self):

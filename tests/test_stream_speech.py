@@ -59,3 +59,24 @@ class SpeechPreparationTests(unittest.TestCase):
         speech = SpeechPreparation(PREFIX, "en", lambda *_: "audio", stop)
         stop.set()
         self.assertIsNone(speech.finish())
+
+class BatteryOverlapTests(unittest.TestCase):
+    def test_battery_trial_requires_verified_owned_vulkan_and_threads(self):
+        from mia_stream_speech import battery_overlap_allowed
+        status={"external_power":False,"available_ram_bytes":6*1024**3,"battery_percent":40}
+        host={"device":"ASUS ROG Xbox Ally (2025, Z2 A)"}
+        report={"runtime_verified_owned":True,"resident_models_count":1,"backend":"vulkan",
+                "radeon_vulkan_discovered":True,"runner_threads":4,
+                "allocation":{"placement":"hybrid","gpu_bytes":1000}}
+        opts={"num_gpu":16,"num_thread":4}
+        self.assertTrue(battery_overlap_allowed(status,host,report,opts))
+        for changed in ({"external_power":None},{"battery_percent":39},{"battery_percent":None},
+                        {"available_ram_bytes":6*1024**3-1}):
+            self.assertFalse(battery_overlap_allowed(dict(status,**changed),host,report,opts))
+        for changed in ({"runtime_verified_owned":False},{"resident_models_count":2},
+                        {"backend":"cpu"},{"radeon_vulkan_discovered":False},{"runner_threads":None},
+                        {"runner_threads":8},{"allocation":{"placement":"hybrid","gpu_bytes":0}}):
+            self.assertFalse(battery_overlap_allowed(status,host,dict(report,**changed),opts))
+        for changed in ({"num_thread":8},{"num_thread":None},{"num_gpu":0}):
+            self.assertFalse(battery_overlap_allowed(status,host,report,dict(opts,**changed)))
+        self.assertFalse(battery_overlap_allowed(status,{"device":"unknown"},report,opts))

@@ -5,8 +5,7 @@ from time import perf_counter
 import subprocess
 from pathlib import Path
 from mia_release import check_release, installed_version
-from mia_runtime import (LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS,
-                         quick_performance_benchmark)
+from mia_runtime import LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS
 from mia_mind import LocalModel, LEAN_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT, FULL_SYSTEM_PROMPT
 import json
 from mia_update import desktop_lock, update_lock, finish, rollback_available
@@ -85,6 +84,7 @@ class Worker:
             session=factory()
             runtime_state="unchecked"
             early_voice=os.environ.get("MIA_STREAM_SPEECH")=="1"
+            battery_voice=False  # separate explicit, per-session experiment
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
             initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat) if initial_runner_options is not None else None
             def recover():
@@ -121,7 +121,7 @@ class Worker:
                         detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
                         self.events.put(("runtime_detail",detail))
                         self.events.put(("idle",None))
-                    elif job in ("performance_report","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_stream","performance_early_voice","performance_retention","performance_preload"):
+                    elif job in ("performance_report","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_stream","performance_early_voice","performance_battery_voice","performance_retention","performance_preload"):
                         if self.runtime is None or initial_runner_options is None:
                             self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
                         elif job=="performance_report":
@@ -133,13 +133,23 @@ class Worker:
                             report["next_requested_keep_alive"]=session.model.effective_keep_alive()
                             report["progressive_text"]=session.model.stream
                             report["early_neural_speech"]=early_voice
+                            report["experimental_battery_speech"]=battery_voice
                             report["prompt_mode"]="lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
                             self.events.put(("runtime_detail",json.dumps(report,indent=2)))
                         elif job=="performance_preset":
                             name,=args
-                            options=initial_runner_options if name=="restore" else PERFORMANCE_PRESETS[name]
-                            session.model.runner_options=dict(options)
-                            self.events.put(("runtime_detail","Experimental session preset: "+name+". Applies to next neural request; not a measured speedup. "+json.dumps(options)))
+                            if name=="hardware-aware":
+                                from mia_runtime import hardware_candidate
+                                observed=self.runtime.performance_snapshot(session.model.model,
+                                    requested_layers=session.model.runner_options.get("num_gpu"))
+                                options=hardware_candidate(session.host,observed)
+                            else:
+                                options=initial_runner_options if name=="restore" else PERFORMANCE_PRESETS[name]
+                            if options is None:
+                                self.events.put(("runtime_detail","No evidence-backed handheld candidate available. Current runner settings retained."))
+                            else:
+                                session.model.runner_options=dict(options)
+                                self.events.put(("runtime_detail","Experimental session preset: "+name+". Applies to next neural request; not a measured speedup. "+json.dumps(options)))
                         elif job=="performance_retention":
                             mode,=args
                             if mode not in ("adaptive","standard"):
@@ -173,7 +183,14 @@ class Worker:
                             if early_voice:
                                 session.model.stream=True
                             setting="enabled" if early_voice else "disabled"
-                            self.events.put(("runtime_detail",f"Concurrent speech preparation {setting} for this session. It requires a warm neural voice, external power and 6 GiB of available RAM."))
+                            self.events.put(("runtime_detail",f"Concurrent speech preparation {setting} for this session. Normally requires a warm neural voice, external power and 6 GiB available RAM; battery trials require separate opt-in."))
+                        elif job=="performance_battery_voice":
+                            battery_voice=not battery_voice
+                            if battery_voice:
+                                early_voice=True
+                                session.model.stream=True
+                            setting="enabled" if battery_voice else "disabled"
+                            self.events.put(("runtime_detail",f"Experimental battery speech preparation {setting}. Requires verified Z2 A, owned Vulkan runner, at most 4 verified CPU threads, 6 GiB free RAM and at least 40% battery. Unknown evidence uses sequential speech. No measured battery speedup."))
                         elif job in ("performance_vulkan","performance_cpu_recovery"):
                             if job=="performance_cpu_recovery":
                                 session.model.runner_options={**initial_runner_options,"num_gpu":0}
@@ -187,7 +204,7 @@ class Worker:
                         elif runtime_state!="ready" and recover()!="ready":
                             self.events.put(("runtime_detail","Local model unavailable; benchmark not started."))
                         else:
-                            report=quick_performance_benchmark(progress,session.model.model)
+                            report=self.runtime.comparison(session.model,progress)
                             # Synthetic results contain no profile data. Keep the detailed
                             # report in RAM and present the comparison without changing defaults.
                             session.performance_report=report
@@ -195,7 +212,20 @@ class Worker:
                             for row in report["results"]:
                                 placements=[t["after"]["allocation"]["placement"] for t in row["trials"]]
                                 summary.append({"preset":row["preset"],"quality_pass":row["all_quality_pass"],
-                                                "median_seconds":row["subsequent_median_seconds"],"placement":placements})
+                                                "median_seconds":row["subsequent_median_seconds"],
+                                                "first_trial_seconds":row["first_trial_seconds"],
+                                                "subsequent_quality_pass_samples":row["subsequent_quality_pass_samples"],
+                                                "http_first_text_seconds":row["subsequent_http_first_text_seconds"],
+                                                "prompt_ms":row["subsequent_prompt_ms"],
+                                                "decode_ms":row["subsequent_decode_ms"],
+                                                "model_load_ms":row["subsequent_model_load_ms"],
+                                                "prompt_tokens_per_second":row["subsequent_prompt_tokens_per_second"],
+                                                "decode_tokens_per_second":row["subsequent_decode_tokens_per_second"],
+                                                "requested":row["requested"],"placement":placements,
+                                                "backend":[t["after"].get("backend") for t in row["trials"]],
+                                                "available_ram_bytes":[t["after"].get("available_ram_bytes") for t in row["trials"]],
+                                                "observed_retention_expiry":[t["after"]["allocation"].get("expires_at") for t in row["trials"]],
+                                                "errors":[t["error"] for t in row["trials"] if "error" in t]})
                             self.events.put(("runtime_detail",json.dumps(summary,indent=2)+"\n"+report["note"]))
                         self.events.put(("idle",None))
                     elif job=="import_runtime":
@@ -252,7 +282,11 @@ class Worker:
                                         prefix=early_group(text)
                                         if prefix is not None:
                                             checked_voice=True
-                                            prepare_chunk,language=session.streaming_voice(args[0])
+                                            if battery_voice and self.runtime is not None:
+                                                prepare_chunk,language=session.streaming_voice(args[0],battery_evidence=lambda:
+                                                    self.runtime.battery_speech_evidence(model.model,requested_layers=model.runner_options.get("num_gpu")))
+                                            else:
+                                                prepare_chunk,language=session.streaming_voice(args[0])
                                             if prepare_chunk is not None:
                                                 early=SpeechPreparation(prefix,language,prepare_chunk,self.speech_stop)
                                                 self.events.put(("speech_preparing",None))
@@ -574,10 +608,12 @@ class App:
         perf_menu.add_command(label="GPU and RAM diagnostics",command=lambda:self.performance_action("performance_report"))
         perf_menu.add_command(label="Toggle progressive text (experimental)",command=lambda:self.performance_action("performance_stream"))
         perf_menu.add_command(label="Toggle concurrent speech preparation (experimental)",command=lambda:self.performance_action("performance_early_voice"))
+        perf_menu.add_command(label="Toggle Z2 A battery speech trial (experimental)",command=lambda:self.performance_action("performance_battery_voice"))
         perf_menu.add_command(label="Run local comparison (experimental)",command=lambda:self.performance_action("performance_benchmark"))
         perf_menu.add_separator()
         for label,name in (("Automatic offload","automatic"),("CPU only · 4 threads","cpu-4"),
                            ("CPU only · 8 threads","cpu-8"),("Hybrid request · 16 layers","hybrid-16"),
+                           ("Hardware-aware candidate (experimental)","hardware-aware"),
                            ("Restore startup settings","restore")):
             perf_menu.add_command(label=label,command=lambda name=name:self.performance_action("performance_preset",name))
         perf_menu.add_separator()

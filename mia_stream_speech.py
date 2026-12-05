@@ -14,6 +14,36 @@ def overlap_allowed(status):
     return status.get("external_power") is True and type(ram) is int and ram >= 6 * 1024**3
 
 
+def battery_headroom(status):
+    """Conservative experimental admission threshold, not a measured power limit."""
+    ram=status.get("available_ram_bytes")
+    battery=status.get("battery_percent")
+    return (status.get("external_power") is False and type(ram) is int and ram>=6*1024**3
+            and type(battery) is int and 40<=battery<=100)
+
+
+def battery_overlap_allowed(status, host, report, options):
+    """Fail closed without a known Z2 A, owned Vulkan runner and bounded threads."""
+    return battery_headroom(status) and battery_runner_allowed(host,report,options)
+
+
+def battery_runner_allowed(host, report, options):
+    threads=options.get("num_thread")
+    allocation=report.get("allocation") or {}
+    gpu=allocation.get("gpu_bytes")
+    return (host.get("device")=="ASUS ROG Xbox Ally (2025, Z2 A)"
+            and report.get("runtime_verified_owned") is True
+            and report.get("resident_models_count")==1
+            and report.get("backend")=="vulkan"
+            and report.get("radeon_vulkan_discovered") is True
+            and allocation.get("placement") in ("gpu","hybrid")
+            and type(gpu) is int and gpu>0
+            and options.get("num_gpu")!=0
+            and type(threads) is int and 1<=threads<=4
+            and type(report.get("runner_threads")) is int
+            and report["runner_threads"]==threads)
+
+
 def early_group(text):
     """Choose a complete prose group with a confirmed following space."""
     if len(text) < 85 or _STRUCTURED.search(text):

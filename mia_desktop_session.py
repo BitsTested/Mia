@@ -16,7 +16,7 @@ from mia_neural_voice import (VOICES, selected_engine, speak_neural, prepare, re
                               prepare_neural, play_prepared)
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion, repairable_uncertain_words, interface_transcript_suggestion
-from mia_stream_speech import overlap_allowed
+from mia_stream_speech import overlap_allowed, battery_headroom, battery_runner_allowed
 
 class DesktopSession:
     def __init__(self, path=None, model=None, speech=None):
@@ -345,7 +345,7 @@ class DesktopSession:
             raise ValueError("No usable local model answer.")
         return {"text":reply,"speak":False,"language":language,"wardrobe":None,"replayable":False}
 
-    def streaming_voice(self, message):
+    def streaming_voice(self, message, *, battery_evidence=None):
         """Select a warm voice with enough headroom for overlapping preparation."""
         prefs=self.preferences()
         if not prefs["spoken"] or prefs["voice"]=="Windows":
@@ -355,12 +355,59 @@ class DesktopSession:
         regional=prefs["regional_voice"]
         engine=selected_engine(prefs["voice"],language,regional=regional)
         renderer=self.voice_renderer
-        if not renderer.is_warm(engine) or not overlap_allowed(device_status()):
+        if not renderer.is_warm(engine):
             return None, None
+        status=device_status()
+        battery_trial=not overlap_allowed(status)
+        if battery_trial and (battery_evidence is None or not battery_headroom(status)):
+            return None, None
+        # This closure belongs to one utterance, not one chunk. The streaming
+        # callback does no HTTP; both prefix and continuation run it in their
+        # preparation worker. A resource rejection is sticky for this utterance.
+        resource_cancelled=False
+        admitted_identity=None
+        options=dict(getattr(self.model,"runner_options",{}))
 
         def prepare_chunk(text, spoken_language, cancelled):
-            return prepare_neural(text,engine,spoken_language,renderer=renderer,
-                                  regional=regional,cancelled=cancelled,warm_only=True)
+            nonlocal resource_cancelled, admitted_identity
+            checked=-float("inf")
+
+            def power_ok(fresh):
+                return overlap_allowed(fresh) or (battery_trial and battery_headroom(fresh))
+
+            def guarded(*, force=False, full=False):
+                nonlocal checked, resource_cancelled, admitted_identity
+                if cancelled() or resource_cancelled:
+                    return True
+                now=perf_counter()
+                if force or now-checked>=.5:
+                    checked=now
+                    if not power_ok(device_status()):
+                        resource_cancelled=True
+                        return True
+                if full and battery_trial:
+                    try:
+                        report=battery_evidence()
+                        identity=report.get("admission_identity")
+                        eligible=(identity is not None and
+                                  (admitted_identity is None or identity==admitted_identity)
+                                  and options==getattr(self.model,"runner_options",{})
+                                  and battery_runner_allowed(self.host,report,options))
+                    except Exception:
+                        eligible=False
+                    # Read power/RAM again after the bounded diagnostic wait.
+                    if not eligible or not power_ok(device_status()):
+                        resource_cancelled=True
+                        return True
+                    admitted_identity=identity
+                return cancelled() or resource_cancelled
+
+            if guarded(force=True,full=True) or not renderer.is_warm(engine):
+                return None
+            audio=prepare_neural(text,engine,spoken_language,renderer=renderer,
+                                regional=regional,cancelled=guarded,warm_only=True)
+            # Never accept a final draft on a cached 500 ms status sample.
+            return None if guarded(force=True,full=True) else audio
 
         return prepare_chunk, language
 
