@@ -351,6 +351,7 @@ class App:
         self.update_target=None
         self.runtime_state="unchecked"
         self.update_checking=False
+        self.update_install_on_result=False
         self.restart_release=None
         self.rollback_requested=False
         self.install_dir=Path(__file__).resolve().parent
@@ -1140,26 +1141,40 @@ class App:
         if not self.busy and self.profile_selected:
             self.submit("microphones")
 
-    def check_updates(self):
+    def check_updates(self, install_on_result=False):
         if self.closing or self.update_checking:
             return
         self.update_checking=True
+        self.update_install_on_result=install_on_result
+        self.update_target=None
         self.update_button.configure(text="Checking…",state="disabled")
         def work():
             try:
                 self.worker.events.put(("update_result",check_release(self.install_dir)))
-            except Exception:
-                self.worker.events.put(("update_unavailable",None))
+            except Exception as exc:
+                detail=f"{type(exc).__name__}: {exc}"
+                try:
+                    logfile=Path.home()/".mia"/"update-last-error.txt"
+                    logfile.parent.mkdir(parents=True,exist_ok=True)
+                    logfile.write_text(detail,encoding="utf-8")
+                except OSError:
+                    pass
+                self.worker.events.put(("update_unavailable",detail[:1000]))
         threading.Thread(target=work,daemon=True).start()
 
     def update_action(self):
         if self.busy or self.pending or self.closing:
             messagebox.showinfo("MIA updates","Finish the current conversation turn before updating.")
             return
-        if self.update_target is None:
-            self.check_updates()
+        # A click always discovers the current published version, even if the
+        # startup check cached a different release. A single confirmation then
+        # hands the exact pinned version to the existing transactional updater.
+        self.check_updates(install_on_result=True)
+
+    def approve_update(self, release):
+        if self.busy or self.pending or self.closing:
+            messagebox.showinfo("MIA updates","A newer release is available. Finish the current turn, then press Update again.",parent=self.root)
             return
-        release=self.update_target
         warning = "\n\nThis is a development preview, not a certified stable release." if release.version.endswith("-dev") else ""
         if not messagebox.askyesno("Update MIA",
             f"Install MIA v{release.version}?{warning}\n\nSaved memories and profiles will be backed up. This chat will close, the application files will be updated, and MIA will reopen."):
@@ -1199,12 +1214,24 @@ class App:
                 if self.closing:
                     continue
                 if kind=="update_result":
+                    install=self.update_install_on_result
+                    self.update_install_on_result=False
                     self.update_checking=False
                     self.update_target=value
                     self.update_button.configure(text=f"Update to v{value.version}" if value else "No newer release · Check again",state="disabled" if self.busy or self.pending else "normal")
+                    if install:
+                        if value is None:
+                            messagebox.showinfo("MIA updates",f"MIA v{installed_version(self.install_dir)} is up to date.",parent=self.root)
+                        else:
+                            self.approve_update(value)
                 elif kind=="update_unavailable":
+                    install=self.update_install_on_result
+                    self.update_install_on_result=False
                     self.update_checking=False
+                    self.update_target=None
                     self.update_button.configure(text="Update check unavailable · Retry",state="disabled" if self.busy or self.pending else "normal")
+                    if install:
+                        messagebox.showerror("MIA updates","Could not check for updates. Your installed version is unchanged. Retry when online.\n\n"+str(value),parent=self.root)
                 elif kind=="shortcut_ready":
                     self.set_busy(False)
                     self.status.set("Project Mia shortcut ready")
