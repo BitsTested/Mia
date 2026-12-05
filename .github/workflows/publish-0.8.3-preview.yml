@@ -1,0 +1,26 @@
+name: Publish owner-approved 0.8.3 preview
+on:
+  push:
+    branches: ['mia/0.8.3-release-candidate']
+    paths: ['.github/workflows/publish-0.8.3-preview.yml']
+permissions:
+  contents: write
+jobs:
+  publish-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify preview version and updater tests
+        run: |
+          test "$(cat MIA-VERSION.txt)" = "0.8.3-dev"
+          python -m unittest discover -s tests -p test_release.py -v
+      - name: Publish explicit prerelease pinned to this tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v0.8.3-dev Install-0.8.3-Preview.cmd --target "$GITHUB_SHA" --prerelease --title "MIA 0.8.3 development preview" --notes-file docs/release-notes-0.8.3-dev.md

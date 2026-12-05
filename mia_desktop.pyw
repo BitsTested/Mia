@@ -1160,8 +1160,9 @@ class App:
             self.check_updates()
             return
         release=self.update_target
+        warning = "\n\nThis is a development preview, not a certified stable release." if release.version.endswith("-dev") else ""
         if not messagebox.askyesno("Update MIA",
-            f"Install MIA v{release.version}?\n\nSaved memories and profiles will be backed up. This chat will close, the application files will be updated, and MIA will reopen."):
+            f"Install MIA v{release.version}?{warning}\n\nSaved memories and profiles will be backed up. This chat will close, the application files will be updated, and MIA will reopen."):
             return
         self.restart_release=release
         self.close()

@@ -67,6 +67,35 @@ class ReleaseTests(unittest.TestCase):
             self.assertFalse(install_release(self.root,Release("0.6.0",SHA)))
             update.assert_not_called()
 
+    def test_preview_channel_selects_highest_published_compatible_version(self):
+        (self.root/"MIA-VERSION.txt").write_text("0.8.3-dev\n")
+        items = [
+            {"tag_name":"v0.9.0-dev","draft":True,"prerelease":True},
+            {"tag_name":"v0.8.4-dev","draft":False,"prerelease":True},
+            {"tag_name":"v0.8.3","draft":False,"prerelease":False},
+            {"tag_name":"v0.8.9","draft":False,"prerelease":True},
+            {"tag_name":"v0.8.8-dev","draft":False,"prerelease":False},
+        ]
+        calls=[]
+        def fetch(url, limit):
+            calls.append(url)
+            if "/releases?" in url:
+                return json.dumps(items).encode()
+            return json.dumps({"sha":SHA,"commit":{"tree":{"sha":TREE}}}).encode()
+        self.assertEqual(check_release(self.root,fetch), Release("0.8.4-dev",SHA,TREE))
+        self.assertTrue(calls[-1].endswith("/commits/v0.8.4-dev"))
+        items.append({"tag_name":"v0.8.4","draft":False,"prerelease":False})
+        self.assertEqual(check_release(self.root,fetch), Release("0.8.4",SHA,TREE))
+        with patch("mia_maintenance.stage_update",return_value=(self.root,None,True)) as update:
+            self.assertTrue(install_release(self.root,Release("0.8.4-dev",SHA,TREE)))
+            update.assert_called_once_with(self.root,target_sha=SHA,expected_version="0.8.4-dev",expected_tree=TREE)
+
+    def test_stable_installation_cannot_silently_install_preview(self):
+        with patch("mia_maintenance.stage_update") as update:
+            with self.assertRaisesRegex(ValueError,"explicit preview enrollment"):
+                install_release(self.root,Release("0.8.4-dev",SHA,TREE))
+            update.assert_not_called()
+
     def test_incomplete_approval_never_installs(self):
         with patch("mia_maintenance.stage_update") as update:
             with self.assertRaisesRegex(ValueError,"approved Git tree"):

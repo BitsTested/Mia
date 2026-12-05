@@ -31,7 +31,7 @@ class Release:
     tree:str | None = None
     def __post_init__(self):
         version_key(self.version)
-        if self.version.endswith("-dev") or not SHA_RE.fullmatch(self.sha):
+        if not SHA_RE.fullmatch(self.sha):
             raise ValueError("Invalid published release.")
         if self.tree is not None and not SHA_RE.fullmatch(self.tree):
             raise ValueError("Invalid released Git tree.")
@@ -41,19 +41,40 @@ def check_release(root,fetch=None):
         from mia_maintenance import request_bytes
         fetch=request_bytes
     current=installed_version(root)
+    # Installing a preview is an explicit opt-in to the preview channel.
+    # Stable installations continue to query stable releases only.
+    preview = current.endswith("-dev") and current != "0.0.0-dev"
     try:
-        release=json.loads(fetch(API+"/releases/latest",2*1024*1024))
+        if preview:
+            releases = json.loads(fetch(API+"/releases?per_page=30",2*1024*1024))
+            if not isinstance(releases, list):
+                raise ValueError("Invalid GitHub release list.")
+            eligible = []
+            for item in releases:
+                if not isinstance(item, dict) or item.get("draft") is not False:
+                    continue
+                tag = item.get("tag_name", "")
+                if not isinstance(tag, str) or not tag.startswith("v") or not VERSION_RE.fullmatch(tag[1:]):
+                    continue
+                if item.get("prerelease") is not tag.endswith("-dev"):
+                    continue
+                eligible.append(item)
+            if not eligible:
+                return None
+            release = max(eligible, key=lambda item: version_key(item["tag_name"][1:]))
+        else:
+            release=json.loads(fetch(API+"/releases/latest",2*1024*1024))
     except HTTPError as exc:
         if exc.code==404:
             return None
         raise
-    if release.get("draft") is not False or release.get("prerelease") is not False:
+    if release.get("draft") is not False or (not preview and release.get("prerelease") is not False):
         return None
     tag=release.get("tag_name","")
     if not isinstance(tag,str) or not tag.startswith("v"):
         raise ValueError("Invalid release tag.")
     version=tag[1:]
-    if version.endswith("-dev"):
+    if version.endswith("-dev") and not preview:
         raise ValueError("Development version cannot be a stable update.")
     if version_key(version)<=version_key(current):
         return None
@@ -65,7 +86,10 @@ def check_release(root,fetch=None):
 
 def install_release(root,release):
     from mia_maintenance import stage_update
-    if version_key(release.version)<=version_key(installed_version(root)):
+    current = installed_version(root)
+    if release.version.endswith("-dev") and not current.endswith("-dev"):
+        raise ValueError("Stable installations require explicit preview enrollment.")
+    if version_key(release.version)<=version_key(current):
         return False
     if release.tree is None:
         raise ValueError("This release has no approved Git tree. Check for updates again.")
