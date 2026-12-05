@@ -114,20 +114,23 @@ def run_cancellable(args, payload, timeout, cancelled, *, stdout=subprocess.DEVN
                     child.kill()
                 child.communicate()
 
-def asset_hash(path):
+def asset_hash(path, *, cancelled=None):
     # Hash current bytes. Windows timestamps may be unchanged after a same-size
     # rewrite; metadata alone cannot prove integrity.
     digest = hashlib.sha256()
     with path.open("rb") as source:
-        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+        while cancelled is None or not cancelled():
+            chunk = source.read(1024 * 1024)
+            if not chunk:
+                return digest.hexdigest()
             digest.update(chunk)
-    return digest.hexdigest()
+    return None
 
-def asset_matches(path, name):
+def asset_matches(path, name, *, cancelled=None):
     try:
         stat = path.stat()
         size, expected = ASSET_INTEGRITY[name]
-        return stat.st_size == size and asset_hash(path) == expected
+        return stat.st_size == size and asset_hash(path,cancelled=cancelled) == expected
     except OSError:
         return False
 
@@ -185,9 +188,9 @@ def prepare(voice,progress):
     marker.write_text("verified synthesis\n",encoding="ascii")
     return voice
 
-def ready(voice):
+def ready(voice, *, cancelled=None):
     return (voice in ASSETS and env_python().is_file() and (BASE/(voice+".ready")).is_file()
-            and all(asset_matches(BASE/name, name) for name,_ in ASSETS[voice]))
+            and all(asset_matches(BASE/name,name,cancelled=cancelled) for name,_ in ASSETS[voice]))
 
 def regional_english_phones(phones, voice, supported=None):
     # eSpeak sometimes emits a stressed central vowel without the R in
@@ -334,7 +337,7 @@ def synthesize(text,voice,language,engines=None,*,preview=None,regional=False):
             raise ValueError("Silent voice audio.")
     return data
 
-def wave_visemes(audio):
+def wave_visemes(audio, *, cancelled=None):
     """Derive approximate mouth opening from 60 ms windows of actual PCM."""
     with wave.open(io.BytesIO(audio), "rb") as wav:
         if wav.getsampwidth() != 2 or not 1 <= wav.getnchannels() <= 2:
@@ -343,6 +346,8 @@ def wave_visemes(audio):
         window = max(1, round(rate * 0.06))
         positions = []
         for position in range(0, wav.getnframes(), window):
+            if cancelled is not None and cancelled():
+                return None
             samples = array("h")
             samples.frombytes(wav.readframes(window))
             if sys.byteorder != "little":
@@ -533,8 +538,9 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
     available_player = sys.platform == "win32" or (sys.platform == "linux" and linux_player() is not None)
     # Overlap may reuse the already verified, loaded voice. Rehashing the model
     # files during inference would add disk and CPU contention for both chunks.
+    cancellation = {"cancelled": cancelled} if cancelled is not None else {}
     available_voice = available_player and (
-        (renderer is not None and renderer.is_warm(engine)) if warm_only else (cached or ready(engine))
+        (renderer is not None and renderer.is_warm(engine)) if warm_only else (cached or ready(engine,**cancellation))
     )
     if cancelled is not None and cancelled():
         return None
@@ -550,8 +556,7 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
         try:
             render=renderer.render if renderer is not None else render_audio
             options = {"preview":preview} if preview is not None else {"regional":True} if regional else {}
-            if cancelled is not None:
-                options["cancelled"] = cancelled
+            options.update(cancellation)
             if warm_only:
                 options["warm_only"] = True
             result=render(text,engine,language,**options)
@@ -573,7 +578,9 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
             return None
         try:
             audio = result.stdout
-            cues = wave_visemes(audio)
+            cues = wave_visemes(audio,**cancellation)
+            if cues is None:
+                return None
             if not cues:
                 raise ValueError("Empty speech audio.")
         except (EOFError, ValueError, wave.Error):
@@ -590,6 +597,8 @@ def play_prepared(prepared,*,emit=None,diagnostic=None,timings=None,on_ready=Non
     # Notify the UI only after the complete WAV and mouth cues are ready.
     if on_ready is not None:
         on_ready()
+    if stop is not None and stop.is_set():
+        return True
     started = perf_counter()
     try:
         if emit is not None:
@@ -605,7 +614,7 @@ def play_prepared(prepared,*,emit=None,diagnostic=None,timings=None,on_ready=Non
     finally:
         if timings is not None:
             timings[f"{engine}_playback_ms"] = round((perf_counter() - started) * 1000, 3)
-    if cache is not None:
+    if cache is not None and (stop is None or not stop.is_set()):
         cache.clear()
         cache.update(prepared)
     return True
