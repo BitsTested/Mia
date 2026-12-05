@@ -30,6 +30,11 @@ def summarize(report):
     def median_ms(key, subsequent=False):
         nanoseconds = med(key, subsequent)
         return round(nanoseconds / 1e6, 3) if nanoseconds is not None else None
+    def prefix_prompt_ms(repeated):
+        values=[r["metrics"]["prompt_eval_duration"]/1e6 for r in rows
+                if r["metrics"].get("same_static_prefix_as_previous_answer") is repeated
+                and type(r["metrics"].get("prompt_eval_duration")) in (int,float)]
+        return round(median(values),3) if values else None
     first=rows[0]["metrics"] if rows else {}
     placements=[r.get("hardware_after",{}).get("allocation",{}).get("placement","unknown") for r in rows]
     ram=[r.get("hardware_after",{}).get("available_ram_bytes") for r in rows]
@@ -47,6 +52,9 @@ def summarize(report):
             "length_limited":sum(r["metrics"].get("done_reason")=="length" for r in rows),
             "request_bytes_median":med("request_bytes"),
             "prompt_token_count_median":med("prompt_eval_count"),
+            "same_static_prefix_opportunities":sum(r["metrics"].get("same_static_prefix_as_previous_answer") is True for r in rows),
+            "same_prefix_median_prompt_ms":prefix_prompt_ms(True),
+            "changed_prefix_median_prompt_ms":prefix_prompt_ms(False),
             "first_turn_model_load_ms":round(first["load_duration"] / 1e6, 3) if "load_duration" in first else None,
             "model_load_ms_median":median_ms("load_duration")}
 
@@ -90,7 +98,7 @@ def main():
                   observed_runtime=observed_runtime(args.model),
                   summary=summarize(report),
                   caveat="First turn is not guaranteed cold; use consistent server and power state. "
-                         "Subsequent turns may include reloads. Ollama counts can include cached prompt tokens. "
+                         "Subsequent turns may include reloads. Ollama counts can include cached prompt tokens; same-prefix opportunities are not verified cache hits, and groups may differ in prompt size. "
                          "HTTP first text is measured with streaming and excludes application display and speech. Synthetic prompts only. "
                          "Allocation does not measure GPU utilization or verify Vulkan. No configuration selected automatically; manual quality review required.")
     with args.output.open("x",encoding="utf-8") as out:
