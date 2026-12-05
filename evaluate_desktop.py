@@ -345,6 +345,8 @@ def check_animation_quarantine(app):
                 expected = ("gym-arm-approved", ARM_INDEX[clip, index])
             if clip == "squats":
                 expected = ("gym-squats-anime", index)
+            if clip == "curls":
+                expected = ("gym-curls-anime", index)
             assert live.source_for_frame("gym", clip, index) == expected
     print("Approved arm exercises, squats and road cycling use the verified atlases. Jogging and stationary cycling remain review-only.", flush=True)
     # Compare the live front frames to the original independent cell crops.
@@ -372,7 +374,13 @@ def check_animation_quarantine(app):
             assert live.source_for_frame("gym",direction,i) == ("gym-gba",GBA_REGISTERED_INDEX[direction,i])
     print("Restored six original front-walk slots match at all four rendering scales; other directions preserved.",flush=True)
 
-    from mia_character import SQUAT_ANIME_ASSET
+    from mia_character import SQUAT_ANIME_ASSET, CURL_ANIME_ASSET
+    assert live.curl_anime_data == CURL_ANIME_ASSET.read_bytes()
+    with patch("mia_sprite.CURL_ANIME_SHA256", "invalid"):
+        legacy_curls = CharacterArt(app.root)
+    assert legacy_curls.curl_anime_data is None
+    for i in range(8):
+        assert legacy_curls.source_for_frame("gym", "curls", i) == ("gym-arm-approved", ARM_INDEX["curls", i])
     assert live.squat_anime_data == SQUAT_ANIME_ASSET.read_bytes()
     for i in range(8):
         assert archive.source_for_frame("gym", "squats", i) == ("gym-exercises", EXERCISE_INDEX["squats", i])

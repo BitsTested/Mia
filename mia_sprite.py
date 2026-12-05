@@ -13,7 +13,7 @@ from mia_atlas_cleanup import clean_atlas
 from mia_character import EXERCISE_INDEX, EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256, GBA_INDEX, automatic_activities
 from mia_character import (GBA_REGISTERED_ASSET, GBA_REGISTERED_INDEX, GBA_REGISTERED_SHA256,
                            GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, REGISTERED_CLIPS, PLAYBACK_CLIPS)
-from mia_character import ARM_INDEX, APPROVED_ARM_CLIPS, approved_arm_data, SQUAT_ANIME_ASSET, SQUAT_ANIME_SHA256
+from mia_character import ARM_INDEX, APPROVED_ARM_CLIPS, approved_arm_data, SQUAT_ANIME_ASSET, SQUAT_ANIME_SHA256, CURL_ANIME_ASSET, CURL_ANIME_SHA256
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS, enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
@@ -128,6 +128,9 @@ class CharacterArt:
         self.gba_available = self.gba_data is not None
         self.arm_data = approved_arm_data()
         self.arm_available = self.arm_data is not None
+        self.curl_anime_data = (verified_illustration(CURL_ANIME_ASSET, CURL_ANIME_SHA256)
+                               if self.arm_available and not review_exercises
+                               and os.environ.get("MIA_USE_LEGACY_CURLS") != "1" else None)
         # Read each PNG's IHDR before making an outfit available.
         self.available = []
         for outfit in shipped_outfits():
@@ -146,6 +149,7 @@ class CharacterArt:
             data = {"gym-gba": self.gba_data, "gym-exercises": self.exercise_data,
                     "gym-arm-approved": self.arm_data,
                     "gym-squats-anime": self.squat_anime_data,
+                    "gym-curls-anime": self.curl_anime_data,
                     "gym-original-front": self.original_front_data}.get(outfit)
             if data is not None:
                 self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(data))
@@ -171,6 +175,8 @@ class CharacterArt:
                 if self.original_front_data is not None and key in GBA_INDEX:
                     return "gym-original-front", GBA_INDEX[key]
                 return "gym-gba", GBA_REGISTERED_INDEX["idle", 0]
+            if clip == "curls" and self.curl_anime_data is not None and key in ARM_INDEX:
+                return "gym-curls-anime", index
             if self.arm_available and key in ARM_INDEX and not self.review_exercises:
                 return "gym-arm-approved", ARM_INDEX[key]
             if clip == "squats" and self.squat_anime_data is not None and key in EXERCISE_INDEX:
@@ -319,7 +325,8 @@ class WalkingSprite:
         return True
 
     def schedule_frame(self):
-        interval = (SQUAT_ANIME_FRAME_MS if self.cycle.direction == "squats" and self.art.squat_anime_data is not None else
+        interval = (150 if self.cycle.direction == "curls" and getattr(getattr(self,"art",None),"curl_anime_data",None) is not None else
+                    SQUAT_ANIME_FRAME_MS if self.cycle.direction == "squats" and getattr(getattr(self,"art",None),"squat_anime_data",None) is not None else
                     ORIGINAL_FRONT_FRAME_MS if self.cycle.direction == "down" else
                     EXERCISE_FRAME_MS if self.cycle.direction in APPROVED_EXERCISES else FRAME_MS)
         self.timer = self.root.after(interval, self.tick)

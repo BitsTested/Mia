@@ -73,7 +73,17 @@ def main():
         assert 0<x0<x1<W and 0<y0<y1==170<H
         assert f.getpixel((0,0))[3]==0
     squat_frames[0].save(OUT/"anime-squat-runtime.gif",save_all=True,append_images=squat_frames[1:],duration=150,loop=0,disposal=2)
-    clips=[("Idle",registered,range(4)),("Speaking",registered,range(4,20)),("Front",front,range(20,26)),("Rear",registered,range(32,44)),("Left",registered,range(44,56)),("Right",registered,range(56,68)),("Curls",candidate,range(8)),("Triceps",candidate,range(8,16)),("Lateral raises",candidate,range(16,24)),("Squats",squat,range(8)),("Cycling",exercises,range(40,48))]
+    curl=Image.open(ART/"gym-curls-anime.png").convert("RGBA")
+    assert sha256((ART/"gym-curls-anime.png").read_bytes()).hexdigest()=="68875dfd18854f6049a61c3f6492a1e6992c5498b2e8335a9a3e2e79eb3b50a5"
+    assert curl.size==(896,176)
+    curl_frames=[cell(curl,i) for i in range(8)]
+    assert len({f.tobytes() for f in curl_frames})==8
+    for f in curl_frames:
+        x0,y0,x1,y1=f.getbbox()
+        assert 0<x0<x1<W and 0<y0<y1==170<H
+        assert f.getpixel((0,0))[3]==0
+    curl_frames[0].save(OUT/"anime-curl-runtime.gif",save_all=True,append_images=curl_frames[1:],duration=150,loop=0,disposal=2)
+    clips=[("Idle",registered,range(4)),("Speaking",registered,range(4,20)),("Front",front,range(20,26)),("Rear",registered,range(32,44)),("Left",registered,range(44,56)),("Right",registered,range(56,68)),("Curls",curl,range(8)),("Triceps",candidate,range(8,16)),("Lateral raises",candidate,range(16,24)),("Squats",squat,range(8)),("Cycling",exercises,range(40,48))]
     rows=sum((len(ids)+7)//8 for _,_,ids in clips)
     sheet=Image.new("RGB",(8*W,rows*(H+18)),"#263041")
     draw=ImageDraw.Draw(sheet); row=0

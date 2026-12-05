@@ -212,7 +212,9 @@ class Awareness:
         lengths = REGISTERED_CLIPS if outfit == "gym" and artwork == "gym-gba" else CLIPS
         if (outfit not in OUTFITS or clip not in lengths or clip in QUARANTINED_ACTIVITIES
                 or (artwork == "gym-original-front" and (outfit, clip) != ("gym", "down"))
-                or (clip in APPROVED_ARM_CLIPS and (outfit, artwork) != ("gym", "gym-arm-approved"))
+                or (artwork == "gym-curls-anime" and (outfit, clip) != ("gym", "curls"))
+                or (clip in APPROVED_ARM_CLIPS and (outfit, artwork) != ("gym", "gym-arm-approved")
+                    and (outfit, clip, artwork) != ("gym", "curls", "gym-curls-anime"))
                 or (artwork == "gym-squats-anime" and (outfit, clip) != ("gym", "squats"))
                 or (clip in APPROVED_EXERCISES and (outfit, artwork) != ("gym", "gym-exercises")
                     and (outfit, clip, artwork) != ("gym", "squats", "gym-squats-anime"))
@@ -220,7 +222,7 @@ class Awareness:
             self.render_state=None
             return
         self.render_state={"outfit":outfit,"clip":clip,"frame":index,
-                           "artwork":artwork if artwork in (outfit,"gym-gba","gym-exercises","gym-arm-approved","gym-original-front","gym-squats-anime") else outfit,
+                           "artwork":artwork if artwork in (outfit,"gym-gba","gym-exercises","gym-arm-approved","gym-original-front","gym-squats-anime","gym-curls-anime") else outfit,
                            "source":"desktop renderer snapshot at prompt submission, not pixel vision"}
 
     def configure_host(self, host):
