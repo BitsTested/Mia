@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1740" viewBox="0 0 1240 1740" role="img" aria-labelledby="title description">
+  <title id="title">Mia’s anatomy and pigmentation studies</title>
+  <desc id="description">Three original anatomical drawings. A projecting light-brown nipple and its areola in front and side view, the external vulva with its labeled folds and openings, and the resting anal opening with surrounding warm-brown skin.</desc>
+  <defs>
+    <radialGradient id="skin-field" cx=".47" cy=".46" r=".54">
+      <stop stop-color="#efba95"/>
+      <stop offset=".55" stop-color="#d59a74"/>
+      <stop offset=".78" stop-color="#c18461" stop-opacity=".79"/>
+      <stop offset="1" stop-color="#c18461" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="areola" cx=".49" cy=".49" r=".51">
+      <stop stop-color="#a27052"/>
+      <stop offset=".62" stop-color="#ad7d5d"/>
+      <stop offset=".80" stop-color="#b28564" stop-opacity=".70"/>
+      <stop offset=".93" stop-color="#bb8a69" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#bb8a69" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tip" cx=".34" cy=".27" r=".82">
+      <stop stop-color="#d2a783"/>
+      <stop offset=".5" stop-color="#b88563"/>
+      <stop offset=".88" stop-color="#956347"/>
+      <stop offset="1" stop-color="#855740"/>
+    </radialGradient>
+    <linearGradient id="profile-skin" x1=".33" y1="0" x2=".72" y2="1">
+      <stop stop-color="#e7ad85"/>
+      <stop offset=".48" stop-color="#d99e77"/>
+      <stop offset="1" stop-color="#a86e50"/>
+    </linearGradient>
+    <linearGradient id="profile-pigment" x1="1" y1=".42" x2="0" y2=".44">
+      <stop stop-color="#9c6b50"/>
+      <stop offset=".62" stop-color="#a87455" stop-opacity=".84"/>
+      <stop offset="1" stop-color="#b5805e" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vulva-left" x1="0" y1=".32" x2="1" y2=".65">
+      <stop stop-color="#c18a66"/>
+      <stop offset=".42" stop-color="#ddaa84"/>
+      <stop offset=".73" stop-color="#c38d69"/>
+      <stop offset="1" stop-color="#96634e"/>
+    </linearGradient>
+    <linearGradient id="vulva-right" x1="1" y1=".34" x2="0" y2=".66">
+      <stop stop-color="#c28a65"/>
+      <stop offset=".39" stop-color="#d6a17d"/>
+      <stop offset=".75" stop-color="#b67d61"/>
+      <stop offset="1" stop-color="#8f5d4b"/>
+    </linearGradient>
+    <linearGradient id="inner-left" x1="0" y1=".45" x2="1" y2=".56">
+      <stop stop-color="#9b6253"/>
+      <stop offset=".58" stop-color="#bd8270"/>
+      <stop offset=".88" stop-color="#a36659"/>
+      <stop offset="1" stop-color="#7e4e45"/>
+    </linearGradient>
+    <linearGradient id="inner-right" x1="1" y1=".40" x2="0" y2=".55">
+      <stop stop-color="#a16b57"/>
+      <stop offset=".6" stop-color="#b77b69"/>
+      <stop offset="1" stop-color="#875147"/>
+    </linearGradient>
+    <linearGradient id="vestibule" x1="0" y1=".2" x2=".67" y2="1">
+      <stop stop-color="#a36b5c"/>
+      <stop offset=".5" stop-color="#be8275"/>
+      <stop offset="1" stop-color="#ac6e62"/>
+    </linearGradient>
+    <radialGradient id="opening" cx=".5" cy=".68" r=".72">
+      <stop stop-color="#5c3934"/>
+      <stop offset=".64" stop-color="#73473e"/>
+      <stop offset="1" stop-color="#9e6254"/>
+    </radialGradient>
+    <radialGradient id="perianal" cx=".50" cy=".48" r=".52">
+      <stop stop-color="#875843"/>
+      <stop offset=".38" stop-color="#a16a50"/>
+      <stop offset=".73" stop-color="#b07a5c" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#b47c5f" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .title {font: 700 43px 'DejaVu Sans',sans-serif; fill:#2d2428}
+      .subtitle {font: 23px 'DejaVu Sans',sans-serif; fill:#6d5960}
+      .panel-title {font: 700 27px 'DejaVu Sans',sans-serif; fill:#33282b}
+      .label {font: 600 19px 'DejaVu Sans',sans-serif; fill:#44343a}
+      .small {font: 18px 'DejaVu Sans',sans-serif; fill:#715b62}
+      .guide {fill:none;stroke:#7b5860;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+      .mark {fill:#f9f3ef;stroke:#7b5860;stroke-width:1.65}
+      .fine {fill:none;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+
+  <rect width="1240" height="1740" fill="#f6f0ec"/>
+  <text x="56" y="69" class="title">Mia · Anatomy and pigmentation</text>
+  <text x="58" y="109" class="subtitle">Three separate external anatomy studies</text>
+
+  <g id="nipple-and-areola">
+    <rect x="46" y="140" width="1148" height="398" rx="22" fill="#fffaf7" stroke="#e7dad4"/>
+    <text x="77" y="188" class="panel-title">Nipple and areola</text>
+    <ellipse cx="354" cy="342" rx="207" ry="148" fill="url(#skin-field)"/>
+    <path d="M355 263 C384 263 411 271 426 290 C442 307 450 336 444 357 C438 380 425 402 400 412 C375 424 342 423 319 416 C295 410 275 395 265 380 C254 362 254 337 262 319 C272 296 280 289 299 277 C319 265 337 262 355 263Z"
+          fill="url(#areola)"/>
+    <g fill="#c99975" stroke="#906347" stroke-width=".75" opacity=".62">
+      <ellipse cx="316" cy="296" rx="3.6" ry="2.7"/>
+      <ellipse cx="367" cy="286" rx="3.1" ry="2.4"/>
+      <ellipse cx="404" cy="307" rx="3" ry="2.5"/>
+      <ellipse cx="417" cy="347" rx="3.1" ry="2.7"/>
+      <ellipse cx="400" cy="377" rx="3.0" ry="2.0"/>
+      <ellipse cx="300" cy="368" rx="3.9" ry="2.4"/>
+      <ellipse cx="294" cy="334" rx="2.8" ry="2.0"/>
+      <ellipse cx="327" cy="396" rx="3.1" ry="2.25"/>
+    </g>
+    <path d="M331 329 C334 322 343 313 355 312 C364 311 377 317 382 325 C387 335 386 347 382 355 C378 363 366 369 355 368 C343 369 335 363 330 355 C326 348 326 337 331 329Z"
+          fill="url(#tip)" stroke="#94644a" stroke-width="1.2"/>
+    <path d="M340 328 C346 322 354 320 363 322" class="fine" stroke="#e1b18c" stroke-width="2" opacity=".61"/>
+    <path d="M347 338 Q352 336 357 338 M363 345 Q367 343 371 345 M346 352 Q349 351 353 352"
+          class="fine" stroke="#8c5e48" stroke-width="1.15" opacity=".62"/>
+    <path d="M209 258 H255 L336 326" class="guide"/>
+    <circle cx="336" cy="326" r="3.8" class="mark"/>
+    <text x="205" y="264" class="label" text-anchor="end">Nipple</text>
+    <path d="M208 390 H244 L279 370" class="guide"/>
+    <circle cx="279" cy="370" r="3.8" class="mark"/>
+    <text x="204" y="396" class="label" text-anchor="end">Areola</text>
+    <text x="354" y="501" class="small" text-anchor="middle">Front</text>
+
+    <path d="M673 250 C738 230 791 231 829 251 C855 264 870 288 885 311 C891 320 899 324 913 325 C928 325 939 331 939 343 C939 355 935 365 928 368 C920 371 908 365 898 365 C889 365 883 372 875 385 C850 427 805 455 744 454 C714 454 691 449 673 440Z"
+          fill="url(#profile-skin)" stroke="#be8767" stroke-width="1.4"/>
+    <path d="M879 301 C888 317 895 323 913 325 C926 325 938 331 939 343 C939 355 935 365 928 368 C918 371 907 365 898 365 C888 366 879 378 872 391 C869 369 865 358 852 349 C863 337 869 320 879 301Z"
+          fill="url(#profile-pigment)"/>
+    <path d="M899 323 C909 326 917 325 924 327 C934 328 940 335 939 343 C939 351 937 362 931 366 C925 369 919 368 912 366 C908 362 906 356 905 348 C905 338 903 330 899 323Z"
+          fill="url(#tip)" stroke="#9f6b50" stroke-width=".85"/>
+    <path d="M919 333 Q930 331 934 338" class="fine" stroke="#e2b892" stroke-width="2" opacity=".69"/>
+    <path d="M1050 285 H1007 L934 340" class="guide"/>
+    <circle cx="934" cy="340" r="3.8" class="mark"/>
+    <text x="1058" y="291" class="label">Projection</text>
+    <text x="800" y="501" class="small" text-anchor="middle">Side</text>
+  </g>
+
+  <g id="vulva-study">
+    <rect x="46" y="562" width="1148" height="672" rx="22" fill="#fffaf7" stroke="#e7dad4"/>
+    <text x="77" y="610" class="panel-title">Vulva</text>
+
+    <ellipse cx="624" cy="910" rx="213" ry="313" fill="url(#skin-field)"/>
+    <path d="M624 676 C596 682 565 722 552 767 C530 828 526 905 545 980 C554 1026 574 1076 603 1101 C622 1120 645 1119 663 1099 C695 1067 719 1013 724 966 C735 915 735 837 712 776 C691 723 661 684 624 676Z"
+          fill="#bd8767" opacity=".48"/>
+    <path d="M621 737 C599 737 571 771 567 813 C559 862 561 900 569 948 C575 997 596 1039 625 1062 C655 1040 676 1001 684 950 C693 908 691 861 680 813 C670 777 646 742 621 737Z"
+          fill="url(#vestibule)"/>
+
+    <path d="M620 681 C591 680 561 702 541 732 C514 773 498 836 494 895 C489 945 501 997 520 1031 C544 1076 580 1103 620 1107 C598 1085 574 1062 555 1037 C529 1003 529 963 530 921 C531 877 541 834 555 797 C568 761 585 723 620 681Z"
+          fill="url(#vulva-left)" stroke="#b98364" stroke-width="1.25"/>
+    <path d="M624 681 C653 680 687 697 713 734 C744 777 758 828 763 891 C768 943 757 989 737 1031 C717 1072 674 1101 629 1109 C653 1090 675 1067 699 1031 C719 1000 726 949 723 912 C720 872 706 821 691 786 C675 745 650 707 624 681Z"
+          fill="url(#vulva-right)" stroke="#ac785d" stroke-width="1.25"/>
+    <path d="M531 877 C542 817 565 756 590 730 M726 865 C715 811 692 763 665 738"
+          class="fine" stroke="#e9bc97" stroke-width="4" opacity=".52"/>
+    <path d="M524 946 C526 1004 549 1057 575 1071 M733 943 C732 994 706 1049 681 1068"
+          class="fine" stroke="#ac745b" stroke-width="2.1" opacity=".64"/>
+
+    <path d="M619 705 C607 731 596 746 582 767 C563 800 549 828 543 869 C537 914 546 962 558 994 C571 1030 590 1060 622 1074 C602 1056 592 1036 583 1012 C573 979 570 948 571 912 C571 879 578 849 586 817 C594 789 604 773 615 762 C621 755 625 741 627 725Z"
+          fill="url(#inner-left)" stroke="#9b6457" stroke-width="1.3"/>
+    <path d="M625 706 C643 735 654 750 668 769 C691 797 705 836 712 870 C720 911 712 954 699 987 C684 1028 659 1064 630 1074 C653 1050 663 1029 673 1002 C685 971 686 940 684 907 C681 871 672 838 662 813 C649 781 637 772 629 758 C622 745 622 726 625 706Z"
+          fill="url(#inner-right)" stroke="#9b6457" stroke-width="1.3"/>
+    <path d="M547 901 C548 953 570 1018 592 1040 M703 898 C712 944 682 1019 664 1037"
+          class="fine" stroke="#da9b86" stroke-width="2.45" opacity=".56"/>
+
+    <path d="M603 762 C605 751 611 744 622 742 C635 741 640 751 640 759 C636 770 629 775 621 774 C611 773 605 769 603 762Z"
+          fill="#c48a77" stroke="#946055" stroke-width="1.8"/>
+    <path d="M585 749 C590 726 606 709 621 704 C640 710 653 729 657 748 C644 742 633 739 621 740 C608 740 596 744 585 749Z"
+          fill="#b78468" stroke="#936254" stroke-width="1.65"/>
+    <path d="M609 720 Q622 711 634 722" class="fine" stroke="#ddad8c" stroke-width="2.8" opacity=".72"/>
+    <path d="M616 821 C620 818 627 817 631 821 C628 826 620 828 616 824Z" fill="#765047"/>
+    <path d="M608 820 Q620 812 633 818" class="fine" stroke="#d9a293" stroke-width="2.2" opacity=".75"/>
+
+    <path d="M591 907 C593 885 608 870 622 869 C639 871 654 883 657 904 C661 924 649 946 631 951 C616 957 599 948 593 934 C590 925 589 915 591 907Z"
+          fill="#c28a77" stroke="#a5685a" stroke-width="1.8"/>
+    <path d="M598 909 C601 895 610 882 622 881 C634 882 648 891 650 905 C655 920 647 933 637 939 C627 946 615 943 605 936 C600 930 596 919 598 909Z"
+          fill="url(#opening)"/>
+    <path d="M602 932 C614 942 627 948 638 939 M605 891 Q620 879 633 885"
+          class="fine" stroke="#d29480" stroke-width="2.8" opacity=".68"/>
+    <path d="M591 1045 Q623 1078 656 1044" class="fine" stroke="#9d6658" stroke-width="2.4" opacity=".68"/>
+    <path d="M607 1100 Q626 1109 647 1098" class="fine" stroke="#bd846a" stroke-width="3.1" opacity=".38"/>
+
+    <g>
+      <path d="M319 784 H436 L524 838" class="guide"/>
+      <circle cx="524" cy="838" r="3.8" class="mark"/>
+      <text x="307" y="790" class="label" text-anchor="end">Labia majora</text>
+      <path d="M319 920 H474 L549 909" class="guide"/>
+      <circle cx="549" cy="909" r="3.8" class="mark"/>
+      <text x="307" y="926" class="label" text-anchor="end">Labia minora</text>
+      <path d="M319 1140 H490 L621 1127" class="guide"/>
+      <circle cx="621" cy="1127" r="3.8" class="mark"/>
+      <text x="307" y="1146" class="label" text-anchor="end">Perineum</text>
+      <path d="M648 729 L819 693 H873" class="guide"/>
+      <circle cx="648" cy="729" r="3.8" class="mark"/>
+      <text x="885" y="699" class="label">Clitoral hood</text>
+      <path d="M628 762 L830 770 H873" class="guide"/>
+      <circle cx="628" cy="762" r="3.8" class="mark"/>
+      <text x="885" y="776" class="label">Clitoral glans</text>
+      <path d="M624 822 H873" class="guide"/>
+      <circle cx="624" cy="822" r="3.8" class="mark"/>
+      <text x="885" y="828" class="label">Urethral opening</text>
+      <path d="M628 915 L831 944 H873" class="guide"/>
+      <circle cx="628" cy="915" r="3.8" class="mark"/>
+      <text x="885" y="950" class="label">Vaginal opening</text>
+    </g>
+  </g>
+
+  <g id="anal-study">
+    <rect x="46" y="1258" width="1148" height="424" rx="22" fill="#fffaf7" stroke="#e7dad4"/>
+    <text x="77" y="1306" class="panel-title">Anal opening at rest</text>
+    <ellipse cx="617" cy="1485" rx="240" ry="158" fill="url(#skin-field)"/>
+    <path d="M618 1350 C617 1390 603 1408 611 1438 M616 1516 C606 1533 615 1560 612 1589"
+          class="fine" stroke="#a16c51" stroke-width="4.6" opacity=".27"/>
+    <path d="M624 1378 C591 1397 557 1414 550 1449 C543 1478 556 1511 573 1533 C597 1563 630 1570 661 1547 C688 1527 706 1500 700 1470 C697 1436 671 1419 648 1398 C638 1389 633 1381 624 1378Z"
+          fill="url(#perianal)"/>
+
+    <g class="fine" stroke="#82563f" opacity=".68">
+      <path d="M616 1469 C612 1456 612 1447 615 1434" stroke-width="2.6"/>
+      <path d="M610 1471 C598 1463 592 1456 589 1448" stroke-width="2.55"/>
+      <path d="M605 1478 C593 1476 584 1470 577 1463" stroke-width="2.3"/>
+      <path d="M603 1487 C593 1490 579 1487 571 1485" stroke-width="2"/>
+      <path d="M608 1496 C597 1503 593 1512 588 1518" stroke-width="2.3"/>
+      <path d="M616 1500 C613 1508 612 1520 614 1529" stroke-width="2.5"/>
+      <path d="M624 1499 C631 1508 635 1520 642 1527" stroke-width="2.25"/>
+      <path d="M633 1490 C645 1499 655 1502 665 1503" stroke-width="2.6"/>
+      <path d="M634 1482 C646 1482 657 1476 668 1471" stroke-width="2.15"/>
+      <path d="M629 1473 C635 1459 642 1457 647 1449" stroke-width="2.3"/>
+    </g>
+    <g class="fine" stroke="#d3986e" opacity=".65">
+      <path d="M620 1466 C619 1456 623 1444 624 1439" stroke-width="2.5"/>
+      <path d="M600 1473 C590 1470 586 1466 583 1461" stroke-width="2.3"/>
+      <path d="M599 1493 C591 1498 582 1499 576 1497" stroke-width="2.3"/>
+      <path d="M611 1504 C607 1511 605 1517 604 1522" stroke-width="2.2"/>
+      <path d="M635 1498 Q647 1510 655 1509" stroke-width="2.5"/>
+      <path d="M638 1487 Q649 1488 659 1484" stroke-width="2.5"/>
+      <path d="M631 1469 Q638 1461 641 1456" stroke-width="2.25"/>
+    </g>
+    <path d="M609 1478 Q616 1471 620 1476 C625 1478 631 1478 634 1484 C632 1491 626 1491 622 1496 C618 1495 617 1489 612 1489 C606 1489 604 1483 609 1478Z"
+          fill="#80513d" opacity=".76"/>
+    <path d="M610 1483 C616 1480 618 1484 621 1485 C626 1483 629 1484 631 1486 C627 1489 624 1488 621 1492 C618 1489 614 1487 610 1487Z"
+          fill="#593b32"/>
+    <path d="M615 1477 Q621 1474 626 1479" class="fine" stroke="#d4a27f" stroke-width="2.35" opacity=".65"/>
+
+    <path d="M332 1419 H440 L566 1450" class="guide"/>
+    <circle cx="566" cy="1450" r="3.8" class="mark"/>
+    <text x="320" y="1425" class="label" text-anchor="end">Perianal skin</text>
+    <path d="M622 1488 L814 1532 H870" class="guide"/>
+    <circle cx="622" cy="1488" r="3.8" class="mark"/>
+    <text x="883" y="1538" class="label">Anal opening</text>
+  </g>
+</svg>
