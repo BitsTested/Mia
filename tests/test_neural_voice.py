@@ -81,6 +81,13 @@ class NeuralVoiceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"annotated audition"):
             speak_neural("Arbitrary mixed text","Claude","mixed",regional=True)
 
+    def test_venezuelan_coda_candidate_is_bounded(self):
+        from mia_venezuelan_accent import venezuelan_spanish_phones as adapt
+        self.assertEqual(adapt("estˈoj listo, las casas, kasa, sˈola"), "ehtˈoj lihto, las casas, kasa, sˈola")
+        self.assertEqual(adapt("estˈoj", {"s": 1}), "estˈoj")
+        self.assertEqual(adapt("estˈoj", {"s": 1, "h": 2}), "ehtˈoj")
+        self.assertEqual(adapt("as a persona"), "as a persona")
+
     def test_english_accent_profiles_preserve_independent_articulation(self):
         phones="ɹˈɛdi æt wˈɜːk"
         self.assertEqual(neural_voice.regional_english_phones(phones,"Dora"),"ɾˈɛdi at wˈeɾk")
