@@ -329,6 +329,7 @@ class LocalModel:
         self.stream=stream
         self.on_text=None
         self.engine_gate=Lock()
+        self._engine_gate_wait_seconds=0.0
         self.api_port=api_port
         self.model = model
         self.runner_options={"num_ctx":context_size}
@@ -346,8 +347,11 @@ class LocalModel:
 
     @contextmanager
     def _open_chat(self, request, timeout):
-        with self.engine_gate, self._connect(request, timeout) as stream:
-            yield stream
+        started=perf_counter()
+        with self.engine_gate:
+            self._engine_gate_wait_seconds=perf_counter()-started
+            with self._connect(request, timeout) as stream:
+                yield stream
 
     def _connect(self, request, timeout):
         # Desktop startup may have failed while Windows was still logging in.
@@ -393,6 +397,7 @@ class LocalModel:
 
     def answer(self, message, context):
         self.last_metrics = {}
+        self._engine_gate_wait_seconds=0.0
         self.answer_calls+=1
         started = perf_counter()
         system = self.system_prompt
@@ -503,6 +508,7 @@ class LocalModel:
             raise ValueError("Empty or invalid model reply")
         self._previous_prefix = prefix if payload["keep_alive"] != 0 else None
         self.last_metrics = {"wall_seconds": round(perf_counter() - started, 3),
+                             "engine_gate_wait_seconds":round(self._engine_gate_wait_seconds,6),
                              "same_static_prefix_as_previous_answer": same_prefix,
                              "requested_keep_alive": payload["keep_alive"],
                              "reply_token_budget":payload["options"]["num_predict"],
