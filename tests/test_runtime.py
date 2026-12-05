@@ -577,3 +577,67 @@ class CorrectiveResourceTests(unittest.TestCase):
             return {"models":[row]}
         with patch("mia_runtime._local_json",side_effect=changed):
             self.assertEqual(runtime.battery_speech_evidence(DEFAULT_MODEL),{})
+
+class IntegratedPriorityTests(unittest.TestCase):
+    def test_foreground_request_cancels_startup_preload_before_dispatch(self):
+        from mia_mind import LocalModel
+        runtime=LocalRuntime()
+        runtime.status="ready"
+        runtime.owned=Mock()
+        runtime.owned.poll.return_value=None
+        runtime.evidence=Mock()
+        runtime.evidence.listening.return_value=True
+        model=LocalModel(DEFAULT_MODEL)
+        with patch("mia_awareness.device_status",return_value={"available_ram_bytes":8*1024**3}),patch.dict(os.environ,{"MIA_PRELOAD":"1"}),patch("mia_runtime.performance_enabled",return_value=True),patch("mia_runtime.Thread") as thread,patch("mia_mind.LocalModel") as loader:
+            self.assertTrue(runtime.warm_owned_async(model))
+            runtime.note_foreground_request()
+            thread.call_args.kwargs["target"]()
+            self.assertEqual(runtime.preload_status,"skipped_foreground")
+            loader.return_value.preload.assert_not_called()
+            self.assertFalse(runtime._resource_gate.locked())
+            self.assertFalse(model.engine_gate.locked())
+
+    def test_foreground_arriving_during_ram_check_prevents_dispatch(self):
+        from mia_mind import LocalModel
+        runtime=LocalRuntime()
+        runtime.status="ready"
+        runtime.owned=Mock()
+        runtime.owned.poll.return_value=None
+        runtime.evidence=Mock()
+        runtime.evidence.listening.return_value=True
+        model=LocalModel(DEFAULT_MODEL)
+        def status():
+            runtime.note_foreground_request()
+            return {"available_ram_bytes":8*1024**3}
+        with patch("mia_awareness.device_status",side_effect=[{"available_ram_bytes":8*1024**3},None]) as check,patch.dict(os.environ,{"MIA_PRELOAD":"1"}),patch("mia_runtime.performance_enabled",return_value=True),patch.object(runtime._foreground_requested,"wait",return_value=False),patch("mia_runtime.Thread") as thread,patch("mia_mind.LocalModel") as loader:
+            self.assertTrue(runtime.warm_owned_async(model))
+            check.side_effect=status
+            thread.call_args.kwargs["target"]()
+            self.assertEqual(runtime.preload_status,"skipped_foreground")
+            loader.return_value.preload.assert_not_called()
+            self.assertFalse(model.engine_gate.locked())
+
+    def test_gate_wait_metric_includes_real_lock_wait_not_model_time(self):
+        import io,json
+        from threading import Thread,Event
+        from time import sleep
+        from mia_mind import LocalModel
+        model=LocalModel(DEFAULT_MODEL)
+        started=Event()
+        result=[]
+        payload=json.dumps({"message":{"content":"fixture reply"},"done":True}).encode()
+        def run():
+            started.set()
+            result.append(model.answer("Explain a fictional hiking route.",{"language":"en"}))
+        with patch.object(model,"_connect",side_effect=lambda *_:io.BytesIO(payload)):
+            with model.engine_gate:
+                thread=Thread(target=run)
+                thread.start()
+                self.assertTrue(started.wait(2))
+                sleep(.12)
+            thread.join(5)
+            self.assertFalse(thread.is_alive())
+        self.assertEqual(result,["fixture reply"])
+        self.assertGreater(model.last_metrics["engine_gate_wait_seconds"],.05)
+        self.assertLessEqual(model.last_metrics["engine_gate_wait_seconds"],model.last_metrics["wall_seconds"]+.001)
+        print("3F synthetic contention: "+json.dumps(model.last_metrics,sort_keys=True),flush=True)

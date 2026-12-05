@@ -469,6 +469,7 @@ def check_legacy_animation_quarantine(app):
 
 
 def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False):
+    battery_trial=case=="battery_tail_rejected"
     """Exercise the normal Worker, streamed Ollama adapter and WAV/viseme path."""
     prefix = ("The trail starts near the library and follows the shaded path "
               "along the river until the first crossing.")
@@ -531,7 +532,8 @@ def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False):
         text = for_audio[audio]
         played.append(text)
         if text == prefix:
-            assert tail_started.wait(5), "The continuation did not prepare during first playback"
+            if not battery_trial:
+                assert tail_started.wait(5), "The continuation did not prepare during first playback"
             if case == "play_failure":
                 raise OSError("Synthetic playback failure")
         if timed:
@@ -546,18 +548,45 @@ def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False):
         session.configure("en",True,None)
         session.voice_renderer.is_warm = lambda _: True
         session.voice_renderer.render = render
+        if battery_trial:
+            session.host={"device":"ASUS ROG Xbox Ally (2025, Z2 A)"}
+            model.runner_options.update(num_gpu=16,num_thread=4)
         return session
 
+    runtime=None
+    if battery_trial:
+        from mia_runtime import LocalRuntime
+        runtime=LocalRuntime()
+        runtime.prepare=lambda _: "ready"
+        runtime.warm_owned_async=lambda *a,**k: False
+        report={"runtime_verified_owned":True,"resident_models_count":1,"backend":"vulkan",
+                "radeon_vulkan_discovered":True,"runner_threads":4,
+                "admission_identity":("process","runner",1,"model","digest"),
+                "allocation":{"placement":"hybrid","gpu_bytes":1000}}
+        probes=iter((report,report,{}))
+        runtime.battery_speech_evidence=lambda *a,**k:next(probes,{})
     session = None
     with patch.dict(os.environ,{"MIA_STREAM_SPEECH":"1" if enabled else "0"}), \
             patch("mia_neural_voice.ready",return_value=True), \
             patch("mia_neural_voice.linux_player",return_value="synthetic-player"), \
             patch("mia_neural_voice.play_audio",side_effect=play), \
             patch("mia_desktop_session.device_status",return_value={
-                "external_power":True,"available_ram_bytes":(2 if case == "low_ram" else 8)*1024**3}):
-        worker = ui.Worker(factory)
+                "external_power":not battery_trial,"battery_percent":80,
+                "available_ram_bytes":(2 if case == "low_ram" else 8)*1024**3}):
+        worker = ui.Worker(factory,runtime=runtime)
         try:
-            assert worker.events.get(timeout=10)[0] == "ready"
+            while True:
+                event=worker.events.get(timeout=10)
+                assert event[0] not in ("error","fatal"),event
+                if event[0]=="ready":
+                    break
+            if battery_trial:
+                worker.submit("performance_battery_voice")
+                while True:
+                    event=worker.events.get(timeout=10)
+                    assert event[0] not in ("error","fatal"),event
+                    if event[0]=="idle":
+                        break
             worker.submit("respond","Explain a hiking route along a river.")
             if enabled and not timed and case != "low_ram":
                 assert preparation_started.wait(5), "Speech did not prepare during inference"
@@ -596,6 +625,8 @@ def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False):
         else:
             assert played == [prefix, tail], played
             assert prepared == ([prefix, tail, tail] if case == "tail_failure" else [prefix, tail]), prepared
+            if battery_trial:
+                assert not tail_started.is_set(), "Rejected tail must be synthesized sequentially"
             assert [value["wave_visemes"] for kind,value in seen if kind == "viseme"] == [[(0, 5)],[(0, 1)]]
     assert kinds.index("reply_partial") < kinds.index("reply")
     if played:
@@ -607,7 +638,7 @@ def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False):
 
 
 def check_progressive_speech_worker():
-    for case in ("success", "cancelled", "interrupted", "prefix_failure", "tail_failure", "play_failure", "low_ram"):
+    for case in ("success", "cancelled", "interrupted", "prefix_failure", "tail_failure", "play_failure", "low_ram", "battery_tail_rejected"):
         with tempfile.TemporaryDirectory(prefix="mia-stream-") as folder:
             speech_overlap_trial(Path(folder),case=case)
     print("Desktop worker speech overlap, committed text, cancellation, ordering and fallback passed.",flush=True)
@@ -648,6 +679,7 @@ def check_progressive_reply(root, app):
 def main():
     check_managed_runtime_import()
     check_progressive_speech_worker()
+    benchmark_speech_overlap()
     with tempfile.TemporaryDirectory() as folder:
         original=ui.Worker
         answer_gate = threading.Event()

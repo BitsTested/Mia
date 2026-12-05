@@ -313,6 +313,13 @@ class LocalRuntime:
         self._resource_gate=Lock()
         # At most one possibly stalled read-only diagnostic per runtime.
         self._battery_probe_gate=Lock()
+        # Startup preload is opportunistic; the first foreground job wins
+        # during the grace period. Explicit user preload remains available.
+        self._foreground_requested=Event()
+        self.preload_wall_seconds=None
+
+    def note_foreground_request(self):
+        self._foreground_requested.set()
 
     def verified_owned(self):
         return (self.owned is not None and self.owned.poll() is None
@@ -503,7 +510,8 @@ class LocalRuntime:
             self.preload_status="skipped_unowned_or_not_ready"
             return False
         from mia_awareness import device_status
-        if (device_status().get("available_ram_bytes") or 0) < 6*1024**3:
+        ram=device_status().get("available_ram_bytes")
+        if type(ram) is not int or ram<6*1024**3:
             self.preload_status="skipped_low_or_unknown_ram"
             return False
         from mia_mind import LocalModel
@@ -515,6 +523,9 @@ class LocalRuntime:
         self.preload_status="scheduled"
 
         def warm():
+            if not explicit and self._foreground_requested.wait(1.0):
+                self.preload_status="skipped_foreground"
+                return
             # Never wait behind an interactive call or use stale configuration.
             # The loader has its own lock; this acquired gate serializes it with
             # the real adapter without deadlocking on its non-reentrant lock.
@@ -526,6 +537,9 @@ class LocalRuntime:
                 self.preload_status="skipped_busy"
                 return
             try:
+                if not explicit and self._foreground_requested.is_set():
+                    self.preload_status="skipped_foreground"
+                    return
                 if (self.owned is not process or process.poll() is not None or
                         model.answer_calls != answer_calls or model.runner_options != options):
                     self.preload_status="skipped_changed"
@@ -537,8 +551,15 @@ class LocalRuntime:
                 if type(ram) is not int or ram<6*1024**3:
                     self.preload_status="skipped_low_or_unknown_ram"
                     return
+                if not explicit and self._foreground_requested.is_set():
+                    self.preload_status="skipped_foreground"
+                    return
                 self.preload_status="loading"
-                loader.preload(options=options)
+                started=time.perf_counter()
+                try:
+                    loader.preload(options=options)
+                finally:
+                    self.preload_wall_seconds=round(time.perf_counter()-started,3)
                 self.preload_status="completed"
             except (OSError,HTTPException,ValueError,TypeError):
                 self.preload_status="failed"
@@ -558,7 +579,8 @@ class LocalRuntime:
         return {**performance_snapshot(model, evidence=evidence, requested_vulkan=requested, requested_layers=requested_layers),
                 "runtime_owned": owned, "runtime_verified_owned": evidence is not None,
                 "owned_launch_vulkan_setting": self.launched_vulkan if owned else None,
-                "preload_status": self.preload_status}
+                "preload_status": self.preload_status,
+                "preload_wall_seconds": self.preload_wall_seconds}
 
     def close(self):
         try:
@@ -577,3 +599,4 @@ class LocalRuntime:
             self.evidence=None
             self._preload_attempted=False
             self.preload_status="not_requested"
+            self.preload_wall_seconds=None
