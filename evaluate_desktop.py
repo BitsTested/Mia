@@ -305,6 +305,29 @@ def check_animation_quarantine(app):
                 expected = ("gym-arm-approved", ARM_INDEX[clip, index])
             assert live.source_for_frame("gym", clip, index) == expected
     print("Approved arm exercises, squats and road cycling use the verified atlases. Jogging and stationary cycling remain review-only.", flush=True)
+    # Compare the live front frames to the original independent cell crops.
+    from mia_character import GBA_RUNTIME_ASSET, GBA_INDEX, WIDTH, HEIGHT, COLUMNS
+    import base64
+    original = live.tk.PhotoImage(master=app.root, data=base64.b64encode(GBA_RUNTIME_ASSET.read_bytes()))
+    unique = set()
+    for i in range(6):
+        slot = GBA_INDEX["down", i]
+        assert live.source_for_frame("gym", "down", i) == ("gym-original-front", slot)
+        x, y = slot % COLUMNS * WIDTH, slot // COLUMNS * HEIGHT
+        cell = live.tk.PhotoImage(master=app.root, width=WIDTH, height=HEIGHT)
+        cell.tk.call(str(cell), "copy", str(original), "-from", x,y,x+WIDTH,y+HEIGHT, "-compositingrule", "set")
+        for divisor in (1,-2,3,4):
+            expected = live.tk.PhotoImage(master=app.root)
+            expected.tk.call(str(expected), "copy", str(cell), "-zoom", max(1,-divisor),max(1,-divisor), "-subsample",max(1,divisor),max(1,divisor), "-compositingrule","overlay")
+            actual = live.frame("gym", "down", i, divisor)
+            assert (actual.width(), actual.height()) == (expected.width(), expected.height())
+            assert actual.tk.call(str(actual),"data","-format","png") == expected.tk.call(str(expected),"data","-format","png")
+        unique.add(cell.tk.call(str(cell),"data","-format","png"))
+    assert len(unique) == 6
+    for direction in ("up","left","right"):
+        for i in range(12):
+            assert live.source_for_frame("gym",direction,i) == ("gym-gba",GBA_REGISTERED_INDEX[direction,i])
+    print("Restored six original front-walk poses match at all four rendering scales; other directions preserved.",flush=True)
 
     with patch("mia_sprite.EXERCISE_REVIEW_SHA256", "invalid"):
         missing_exercises = CharacterArt(app.root)
@@ -516,7 +539,7 @@ def main():
                 try:
                     app.send()
                     clip, first = app.avatar.cycle.current()
-                    length = REGISTERED_CLIPS[activity]
+                    length = app.avatar.cycle.lengths[activity]
                     assert clip == activity and first in (0, length // 2)
                     seen = []
 

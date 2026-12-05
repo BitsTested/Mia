@@ -12,15 +12,16 @@ from mia_character import GBA_ASSET, GBA_SHA256, GBA_ROWS, GBA_INDEX, GBA_CLIPS,
 from mia_character import EXERCISE_ASSET, EXERCISE_SHA256, EXERCISE_CLIPS, EXERCISE_INDEX, GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256
 from mia_character import (APPROVED_EXERCISES, GBA_REGISTERED_ASSET, GBA_REGISTERED_ROWS,
                            GBA_REGISTERED_SHA256, EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256,
-                           QUARANTINED_ACTIVITIES, REGISTERED_CLIPS)
+                           QUARANTINED_ACTIVITIES, REGISTERED_CLIPS, PLAYBACK_CLIPS)
 
 
 class SpriteTests(unittest.TestCase):
     def test_registered_walks_wrap_and_alternate_after_interruption(self):
         for clip in DIRECTIONS:
             cycle = WalkCycle(lambda _: clip, registered=True)
-            length = REGISTERED_CLIPS[clip]
-            self.assertEqual(length, 12)
+            length = PLAYBACK_CLIPS[clip]
+            self.assertEqual(length, 6 if clip == "down" else 12)
+            self.assertEqual(REGISTERED_CLIPS[clip], 12)
             self.assertEqual(cycle.start(), (clip, 0))
             self.assertEqual(cycle.advance(), (clip, 1))
             cycle.stop()
@@ -30,6 +31,13 @@ class SpriteTests(unittest.TestCase):
                              [(clip, (start + step) % length) for step in range(1, length + 1)])
             cycle.stop()
             self.assertEqual(cycle.start(), (clip, 0))
+
+    def test_original_front_completion_metadata(self):
+        from mia_avatar_context import completed_activity
+        event = {"clip":"down","outfit":"gym","artwork":"gym-original-front","cycles":1}
+        self.assertEqual(completed_activity(event), event)
+        self.assertIsNone(completed_activity(dict(event, clip="up")))
+        self.assertIsNone(completed_activity(dict(event, cycles=0)))
 
     def test_activity_committed_until_reply(self):
         selected = ("left", "left", "left", "up", "right", "down", *ACTIVITIES, "cycling", "cycling")
