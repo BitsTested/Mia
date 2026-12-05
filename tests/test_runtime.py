@@ -366,3 +366,69 @@ class RuntimeTests(unittest.TestCase):
             runtime=LocalRuntime()
             self.assertEqual(runtime.prepare(lambda _:None),"unavailable")
             self.assertIn("executable not found",runtime.detail)
+
+class HardwareResourceTests(unittest.TestCase):
+    def test_hardware_candidate_is_evidence_gated(self):
+        from mia_runtime import hardware_candidate
+        host={"device":"ASUS ROG Xbox Ally (2025, Z2 A)"}
+        report={"available_ram_bytes":7*1024**3,"external_power":False,
+                "runtime_verified_owned":True,"resident_models_count":1,
+                "backend":"vulkan","radeon_vulkan_discovered":True,
+                "offloaded_layers":24,"allocation":{"placement":"hybrid","gpu_bytes":1024}}
+        self.assertEqual(hardware_candidate(host,report),{"num_ctx":8192,"num_thread":4,"num_gpu":16})
+        self.assertEqual(hardware_candidate(host,dict(report,offloaded_layers=8))["num_gpu"],8)
+        for changed in ({"runtime_verified_owned":False},{"available_ram_bytes":2*1024**3},
+                        {"external_power":None},{"resident_models_count":2},{"backend":"unknown"},
+                        {"radeon_vulkan_discovered":False},{"offloaded_layers":None}):
+            self.assertIsNone(hardware_candidate(host,dict(report,**changed)))
+        self.assertIsNone(hardware_candidate({"device":"unknown"},report))
+        cpu=dict(report,backend="cpu",allocation={"placement":"cpu"})
+        self.assertEqual(hardware_candidate(host,cpu),{"num_ctx":8192,"num_thread":4,"num_gpu":0})
+
+    def test_owned_probe_and_retention_expiry_are_observed(self):
+        from mia_runtime import model_allocation
+        runtime=LocalRuntime()
+        row={"name":DEFAULT_MODEL,"size":2000,"size_vram":1000,"expires_at":"2026-12-05T12:00:00Z"}
+        self.assertEqual(model_allocation(DEFAULT_MODEL,{"models":[row]})["expires_at"],row["expires_at"])
+        self.assertNotIn("expires_at",model_allocation(DEFAULT_MODEL,{"models":[dict(row,expires_at="not a timestamp")]}))
+        with patch("mia_runtime._local_json",return_value={"models":[row]}) as query:
+            self.assertEqual(runtime.battery_speech_evidence(DEFAULT_MODEL),{})
+            query.assert_not_called()
+            runtime.owned=Mock()
+            runtime.owned.poll.return_value=None
+            runtime.evidence=Mock()
+            runtime.evidence.listening.return_value=True
+            runtime.evidence.diagnostics.return_value={"backend":"vulkan"}
+            report=runtime.battery_speech_evidence(DEFAULT_MODEL,requested_layers=16)
+            self.assertEqual(report["allocation"]["gpu_bytes"],1000)
+            self.assertTrue(report["runtime_verified_owned"])
+            self.assertEqual(report["resident_models_count"],1)
+            query.assert_called_once_with("ps",timeout=.25)
+            runtime.evidence.listening.return_value=False
+            self.assertEqual(runtime.battery_speech_evidence(DEFAULT_MODEL),{})
+
+    def test_benchmark_uses_requested_layers_and_stops_for_ram_pressure(self):
+        from mia_runtime import quick_performance_benchmark
+        low={"available_ram_bytes":2*1024**3,"allocation":{"placement":"cpu"}}
+        snapshot=Mock(return_value=low)
+        with patch("mia_mind.LocalModel") as model:
+            report=quick_performance_benchmark(lambda _:None,snapshot=snapshot)
+            model.return_value.answer.assert_not_called()
+        snapshot.assert_called_once_with(None)
+        self.assertTrue(report["pressure_stop"])
+        self.assertFalse(report["results"][0]["all_quality_pass"])
+
+    def test_preload_rechecks_headroom_after_acquiring_gate(self):
+        from mia_mind import LocalModel
+        runtime=LocalRuntime()
+        runtime.status="ready"
+        runtime.owned=Mock()
+        runtime.owned.poll.return_value=None
+        runtime.evidence=Mock()
+        runtime.evidence.listening.return_value=True
+        model=LocalModel(DEFAULT_MODEL)
+        with patch("mia_awareness.device_status",side_effect=[{"available_ram_bytes":8*1024**3},{"available_ram_bytes":2*1024**3}]),patch("mia_runtime.Thread") as thread,patch("mia_mind.LocalModel") as loader:
+            self.assertTrue(runtime.warm_owned_async(model,explicit=True))
+            thread.call_args.kwargs["target"]()
+            self.assertEqual(runtime.preload_status,"skipped_low_or_unknown_ram")
+            loader.return_value.preload.assert_not_called()

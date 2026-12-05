@@ -16,7 +16,7 @@ from mia_neural_voice import (VOICES, selected_engine, speak_neural, prepare, re
                               prepare_neural, play_prepared)
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion, repairable_uncertain_words, interface_transcript_suggestion
-from mia_stream_speech import overlap_allowed
+from mia_stream_speech import overlap_allowed, battery_headroom, battery_overlap_allowed
 
 class DesktopSession:
     def __init__(self, path=None, model=None, speech=None):
@@ -345,7 +345,7 @@ class DesktopSession:
             raise ValueError("No usable local model answer.")
         return {"text":reply,"speak":False,"language":language,"wardrobe":None,"replayable":False}
 
-    def streaming_voice(self, message):
+    def streaming_voice(self, message, *, battery_evidence=None):
         """Select a warm voice with enough headroom for overlapping preparation."""
         prefs=self.preferences()
         if not prefs["spoken"] or prefs["voice"]=="Windows":
@@ -355,12 +355,40 @@ class DesktopSession:
         regional=prefs["regional_voice"]
         engine=selected_engine(prefs["voice"],language,regional=regional)
         renderer=self.voice_renderer
-        if not renderer.is_warm(engine) or not overlap_allowed(device_status()):
+        if not renderer.is_warm(engine):
             return None, None
+        status=device_status()
+        battery_trial=False
+        if not overlap_allowed(status):
+            if (battery_evidence is None or not battery_headroom(status)
+                    or not battery_overlap_allowed(status,self.host,battery_evidence(),
+                                                   getattr(self.model,"runner_options",{}))):
+                return None, None
+            battery_trial=True
 
         def prepare_chunk(text, spoken_language, cancelled):
-            return prepare_neural(text,engine,spoken_language,renderer=renderer,
-                                  regional=regional,cancelled=cancelled,warm_only=True)
+            if not battery_trial:
+                return prepare_neural(text,engine,spoken_language,renderer=renderer,
+                                      regional=regional,cancelled=cancelled,warm_only=True)
+            # Recheck admission before starting and during battery-only work.
+            # A resource cancellation discards this draft, not the written reply.
+            checked=-float("inf")
+            resource_cancelled=False
+            def guarded():
+                nonlocal checked, resource_cancelled
+                if cancelled() or resource_cancelled:
+                    return True
+                now=perf_counter()
+                if now-checked>=.5:
+                    checked=now
+                    fresh=device_status()
+                    resource_cancelled=not (overlap_allowed(fresh) or battery_headroom(fresh))
+                return resource_cancelled
+            if guarded():
+                return None
+            audio=prepare_neural(text,engine,spoken_language,renderer=renderer,
+                                regional=regional,cancelled=guarded,warm_only=True)
+            return None if guarded() else audio
 
         return prepare_chunk, language
 

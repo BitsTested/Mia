@@ -532,3 +532,31 @@ class DesktopSessionTests(unittest.TestCase):
         with patch("mia_desktop_session.speak_local",return_value=True) as speak:
             self.assertTrue(self.session.say(reply))
             speak.assert_called_once_with(reply["text"],"es")
+
+class BatterySpeechSessionTests(unittest.TestCase):
+    def test_battery_opt_in_and_resource_drop_discard_draft(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        session=SimpleNamespace(preferences=lambda:{"spoken":True,"voice":"Dora","regional_voice":True},
+            mind=SimpleNamespace(language="en"),voice_renderer=Mock(),
+            host={"device":"ASUS ROG Xbox Ally (2025, Z2 A)"},
+            model=SimpleNamespace(runner_options={"num_thread":4,"num_gpu":16}))
+        session.voice_renderer.is_warm.return_value=True
+        status={"external_power":False,"available_ram_bytes":7*1024**3,"battery_percent":80}
+        report={"runtime_verified_owned":True,"resident_models_count":1,"backend":"vulkan",
+                "radeon_vulkan_discovered":True,"runner_threads":4,
+                "allocation":{"placement":"hybrid","gpu_bytes":1000}}
+        evidence=Mock(return_value=report)
+        with patch("mia_desktop_session.device_status",return_value=status):
+            self.assertEqual(DesktopSession.streaming_voice(session,"Hello"),(None,None))
+        with patch("mia_desktop_session.device_status",side_effect=[status,dict(status,available_ram_bytes=1)]),patch("mia_desktop_session.prepare_neural") as prepare:
+            chunk,language=DesktopSession.streaming_voice(session,"Hello",battery_evidence=evidence)
+            self.assertEqual(language,"en")
+            self.assertIsNone(chunk("Draft","en",lambda:False))
+            prepare.assert_not_called()
+        with patch("mia_desktop_session.device_status",return_value=status),patch("mia_desktop_session.prepare_neural",return_value="draft") as prepare:
+            chunk,_=DesktopSession.streaming_voice(session,"Hello",battery_evidence=evidence)
+            self.assertEqual(chunk("Draft","en",lambda:False),"draft")
+            self.assertTrue(prepare.call_args.kwargs["warm_only"])
+            self.assertIsNone(chunk("Draft","en",lambda:True))
+            prepare.assert_called_once()
