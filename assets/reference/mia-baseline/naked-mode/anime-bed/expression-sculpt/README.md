@@ -2,6 +2,8 @@
 
 The anime bed study now has a painted expression with amber irises, catchlights, shaped brows, and a soft smile. The pelvic sculpt uses editable surface relief for the vulvar folds and anal contour. Mia’s folded pose, skin palette, and bedding come from the [previous study](../anatomy-study/README.md).
 
+[Labeled external anatomy and revised surface sculpt](../external-anatomy/README.md)
+
 ![Mia’s face from the overhead expression camera](expression.png)
 
 - [Overhead figure view](overhead.png)
