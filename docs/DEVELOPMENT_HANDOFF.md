@@ -1,6 +1,6 @@
 # MIA development handoff — 2026-12-05
 
-The active development branch is `mia/0.8.5-updater-reliability`. 3D.1 is merged at `4d05a598751002f5184e0d79ea8433a9834d22a0`. 3E code `667582650b8eb661d506752aa7e91ab7330c0197` is submitted on `mia/3e-hardware-resources` for independent management review. [PR #16](https://github.com/BitsTested/Mia/pull/16) · [Current roadmap](roadmaps/CURRENT.md) · [Word handoff](MIA_Development_Handoff_0.8.5.docx)
+The active development branch is `mia/0.8.5-updater-reliability`. 3D.1 is merged; 3E conditionally approved. 3E.1 code `05622601a0987c609e332aec5b571f8fcb9c1086` is submitted on `mia/3e-hardware-resources` for independent corrective review. [PR #16](https://github.com/BitsTested/Mia/pull/16) · [Current roadmap](roadmaps/CURRENT.md) · [Word handoff](MIA_Development_Handoff_0.8.5.docx)
 
 ## Scope (director decision)
 - 0.8.5: cognitive repair, lean performance, durable memory, updater reliability. Freeze approved animation assets.
@@ -20,7 +20,7 @@ Commits d6c7018 and 268c741: support explicitly saved names with initials and pu
 - Physical Ally acceptance remains unverified.
 
 ## Next
-1. Independently review PR #16 and assess final CI, including known live-quality failures, before authorizing integration.
+1. Independently review 3E.1 on PR #16 and assess final CI, including known live-quality failures, before authorizing integration.
 2. Only after management approval, proceed to 3F integrated software validation, including lean/full accuracy and end-to-end latency.
 3. In 3G, run the first physical Ally acceptance. Verify identity, explicit saves, restart and profile isolation, and test release discovery, installation and rollback on the extracted Windows installation. An older 0.8.4 updater may require a manual bootstrap.
 4. Reserve animation reconciliation for 0.8.6 and publication for the director's release approval after acceptance.
@@ -76,3 +76,18 @@ The thresholds are experimental engineering decisions, not measured safe limits.
 Integrated 3D.1: [cognitive](https://github.com/BitsTested/Mia/actions/runs/47578828392) 326 passed, 1 skipped, 11 browser checks; [desktop](https://github.com/BitsTested/Mia/actions/runs/47578828394) Windows/Linux passed; [actual voice](https://github.com/BitsTested/Mia/actions/runs/47578828490) passed; [live speech](https://github.com/BitsTested/Mia/actions/runs/47578828454) failed; [handheld](https://github.com/BitsTested/Mia/actions/runs/47578828374) both OS proxies passed, three of five live CPU profiles failed, two pending at snapshot.
 
 3E final code: [cognitive](https://github.com/BitsTested/Mia/actions/runs/47579465653) 334 passed, 1 platform skip (335 collected, twice), 11 browser checks; all eight additional regression tests passed. [Desktop](https://github.com/BitsTested/Mia/actions/runs/47579465728) Linux passed, Windows pending; managed-runtime optional job skipped. [Actual voice](https://github.com/BitsTested/Mia/actions/runs/47579465682) passed. [Live speech](https://github.com/BitsTested/Mia/actions/runs/47579465673) failed. [Handheld](https://github.com/BitsTested/Mia/actions/runs/47579465715) Deck OS proxy passed; Ally OS proxy and five CPU profiles pending at snapshot. Check live runs before approval.
+
+## 3E.1 corrective review submission — 2026-12-05
+
+### 3E.1 corrective gate — submitted for independent review
+
+[Management review](https://github.com/BitsTested/Mia/pull/16#issuecomment-7447273597) conditionally approved 3E and required 3E.1 before integration. Implementation remains in [PR #16](https://github.com/BitsTested/Mia/pull/16), branch `mia/3e-hardware-resources`, corrective code `05622601a0987c609e332aec5b571f8fcb9c1086`.
+
+- Battery admission is revalidated at the beginning and end of every preparation chunk, including continuation. The per-utterance closure latches observed resource rejection; final status is fresh even within the 500 ms polling window. Full evidence is checked only in the preparation path, not synchronously in the stream callback. A bounded caller wait of 500 ms and one in-flight read-only probe prevent a stalled diagnostic from blocking stream consumption or spawning further probes. The 250 ms socket timeout is not a total HTTP deadline; a late read cannot admit the draft. Ownership, process identity, observed runner generation, resident model digest, backend, actual allocation, and matching thread settings must remain consistent. Unknown evidence falls back. Existing full-text, no-duplicate-prefix, tail-only recovery and intentional Stop talking paths retained.
+- Explicit comparison and opportunistic preload share a runtime admission gate plus the interactive adapter's engine gate. Busy work is skipped; locks release on errors. The comparison stops before the next trial when RAM is unknown, invalid or below 3 GiB. No additional tuning/default changes; battery overlap remains opt-in/off by default, existing CPU fallback and external Ollama boundaries retained.
+- Ten new focused tests cover stale evidence between chunks, final checks and latching, nonblocking stream consumption, single-flight bounded diagnostic wait, runner reload during a probe, unknown RAM, and contention in both directions across adapters. Existing known-RAM fixtures were updated to represent valid admission; existing assertions retained.
+- The original 3E final CI subsequently completed with Windows/Linux desktop, both OS proxies and actual voice synthesis passed; all five live CPU quality profiles failed, as did live recognition. Integrated 3D.1 also had all five live CPU profiles fail.
+
+3E.1 code CI: [push cognitive](https://github.com/BitsTested/Mia/actions/runs/47580615530) and [PR cognitive](https://github.com/BitsTested/Mia/actions/runs/47580619461) both passed: 345 collected, 344 passed and one Linux/Windows-only skip, twice per workflow; 11 browser checks; all ten added corrective tests passed. [Desktop](https://github.com/BitsTested/Mia/actions/runs/47580615586): Linux success, Windows in_progress; optional managed-runtime job skipped. [Handheld](https://github.com/BitsTested/Mia/actions/runs/47580615504): Ally OS proxy in_progress, Deck OS proxy success; live CPU profiles 0 passed, 0 failed, 5 pending (compact-context: in_progress; lean-native: in_progress; compact-baseline: in_progress; lean-legacy: in_progress; full-baseline: in_progress). [Actual neural voice](https://github.com/BitsTested/Mia/actions/runs/47580615502): success. [Live recognition](https://github.com/BitsTested/Mia/actions/runs/47580615529): failure. These are a checkpoint snapshot; recheck exact head and CI before independent review.
+
+No independent corrective approval yet. Do not merge PR #16, progress to 3F, publish 0.8.5 or require physical hardware testing now. Actual Vulkan acceleration, 15 W thermals/RAM/latency, audible interruption and real-device speed remain 3G acceptance. The 500 ms caller wait is an implementation bound, not an end-to-end stop or network-completion guarantee; runner identity is based on observed logs and /api/ps, not OS-level process attestation. Local network checkout unavailable; hosted CI provides software evidence only.
