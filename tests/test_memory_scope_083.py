@@ -49,6 +49,33 @@ class ScopedMemoryTests(unittest.TestCase):
                 owner.close()
                 other.close()
 
+    def test_bilingual_preference_paraphrases_use_verified_memory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "profile.sqlite3"
+            mind = CognitiveMind(path, NoInference())
+            try:
+                mind.respond("Remember that my favorite color is blue.")
+                mind.respond("Remember that your favorite color is green.")
+                mind.respond("Remember that my favorite beverage is hibiscus tea.")
+                mind.respond("Remember that your favorite beverage is espresso.")
+                mind.respond("Remember that my favorite exercise is the bench press.")
+            finally:
+                mind.close()
+            mind = CognitiveMind(path, NoInference())
+            try:
+                self.assertEqual(mind.respond("¿Cuál es mi color favorito? Responde en español."), "La preferencia guardada es: azul.")
+                self.assertEqual(mind.respond("¿Cuál es tu color favorito ahora?"), "La preferencia guardada es: verde.")
+                self.assertIn("hibiscus tea", mind.respond("Which beverage is my favorite?"))
+                self.assertIn("espresso", mind.respond("¿Qué bebida te gusta más?"))
+                self.assertIn("bench press", mind.respond("What is my favorite exercise?"))
+                self.assertIn("blue", mind.respond("¿Cuál es mi color favorito? Answer in English."))
+                mind.respond("Correct this saved fact: My favorite color is red.")
+                self.assertIn("rojo", mind.respond("¿Cuál es mi color favorito ahora?"))
+                self.assertIn("verde", mind.respond("¿Cuál es tu color favorito?"))
+                self.assertIn("My favorite color is red.", mind.respond("Show my memories"))
+            finally:
+                mind.close()
+
     def test_bare_request_and_character(self):
         with tempfile.TemporaryDirectory() as tmp:
             mind = CognitiveMind(Path(tmp) / "profile.sqlite3")

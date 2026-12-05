@@ -89,6 +89,13 @@ def model_memories(records):
             text = ("Operator's reported birthday: " if fact.subject=="operator" else "MIA's reported fictional birthday: ")+fact.value
         elif fact.relation=="personal_name" and fact.subject=="operator":
             text = "Operator's reported name: "+fact.value
+        elif fact.relation.startswith("favorite_") and fact.subject != "third_party":
+            # Make the actor explicit even inside the prose, not just metadata.
+            # The model must not interpret an unlabeled favorite as its own.
+            label = ("The operator" if fact.subject == "operator" else
+                     "MIA (the assistant)" if fact.subject == "mia" else
+                     fact.subject.removeprefix("person:"))
+            text = f"{label}'s saved {fact.relation.replace('_', ' ')}: {fact.value}"
         elif possessive_subject(text):
             text = re.sub(r"^\s*(?:my|mi|mis|your|tu|tus|mia['’]s)\s+", "", text, flags=re.I)
         result.append({**record, "text":text, "subject":subject or "unspecified", "source_speaker":"operator"})

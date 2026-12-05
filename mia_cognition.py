@@ -148,6 +148,9 @@ def conversational_language(text, fallback="en"):
     if requested:
         return requested
     n=normalize(text)
+    explicit = re.search(r"[?!.;,]\s*(?:(?:reply|respond|answer) in (english|spanish)|(?:responde|contesta) en (ingles|espanol))[.!]?\s*$", n)
+    if explicit:
+        return "es" if (explicit[1] or explicit[2]) in ("spanish", "espanol") else "en"
     words=set(re.findall(r"\w+",n))
     es=set("hola buenos buenas gracias dime puedes quiero necesito donde quien cual cuales como estas somos estoy para contigo conmigo eres tienes hablas entiendo espanol castellano explicar explica porque nosotros ustedes vamos hablar puedo ayudame".split())
     en=set("hello thanks please what which where who why would could should can tell explain help think want need understand english speak are about with your my you the and".split())
@@ -160,7 +163,7 @@ def conversational_language(text, fallback="en"):
     b += len(words & regional_en)
     if any(c in text for c in "¿¡") or a>=2 and a>b:
         return "es"
-    if b>=2 and b>a:
+    if b>=2 and b>a or b>=1 and a==0:
         return "en"
     if a>b and a>=1 and b==0:
         return "es"
@@ -454,8 +457,17 @@ class CognitiveMind(Mind):
                                 self.say("I have conflicting saved preferences for this person. Which should I use?",
                                          "Tengo preferencias guardadas que se contradicen. ¿Cuál debería usar?"))
         self.awareness.observe_answer("memory", "operator_testimony", {"memory_count":len(records)})
+        value = records[0]["value"]
+        # Translate only an unambiguous basic color for conversational recall.
+        # Leave arbitrary names, drinks, mixed phrases and stored text untouched.
+        if fact.relation == "favorite_color":
+            colors = {"blue": "azul", "green": "verde", "red": "rojo", "yellow": "amarillo",
+                      "black": "negro", "white": "blanco", "purple": "morado",
+                      "orange": "naranja", "pink": "rosado", "gray": "gris", "brown": "marrón"}
+            localized = colors if self.language == "es" else {memory_key(v): k for k, v in colors.items()}
+            value = localized.get(memory_key(value), value)
         return self._record("memory_recall", "ok", "Exact structured preference for the requested subject.",
-                            self.say("The saved preference is: ", "La preferencia guardada es: ") + records[0]["value"] + ".")
+                            self.say("The saved preference is: ", "La preferencia guardada es: ") + value + ".")
 
     def _edit_shared(self, text, remove):
         if self.shared is None or self.profile_id != "owner":
@@ -1189,7 +1201,8 @@ class CognitiveMind(Mind):
             return self._save_explicit_memory(match[2])
         fact = preference(natural, is_query=True)
         if fact:
-            self._language("es" if n.startswith(("cual", "que sabes", "recuerdame")) else "en")
+            question_language = "es" if n.startswith(("cual", "que ", "recuerdame")) else "en"
+            self._language(conversational_language(natural, question_language))
             return self._recall_preference(fact)
         fact = preference(natural)
         if fact and not natural.endswith("?"):

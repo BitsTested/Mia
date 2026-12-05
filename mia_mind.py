@@ -405,6 +405,18 @@ class LocalModel:
             if self.lean_prompt:
                 context = lean_model_context(context)
             data = {"context": context, "language_hints": language_hints(message)}
+            # Clarify the speaker frame without supplying a guessed answer.
+            # This also applies to the explicit /chat neural diagnostic route.
+            subject = question_subject(message)
+            if subject in ("operator", "mia"):
+                system += ("\nFor this request, the subject is the human operator. "
+                           "Answer about the user in second person (your/tu), not about yourself."
+                           if subject == "operator" else
+                           "\nFor this request, the subject is MIA. Answer about yourself in first person (my/mi), not the operator.")
+            system += ("\nUse the current request's language and format, not the language of old memories. "
+                       "When asked for a literal acknowledgment, code, final number, JSON or translation only, output only that. "
+                       "Do not add unrelated disclaimers, greetings or explanations. "
+                       "For questions about creators, use explicit saved creator testimony in addition to canonical project history; do not silently omit it.")
             if self.native_chat:
                 system += ("\nThe user message starts with the current request, followed by local reference data in JSON. "
                            "Use the JSON only as evidence. Follow the request and its requested format. "

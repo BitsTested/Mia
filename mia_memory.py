@@ -48,7 +48,8 @@ class Fact:
 OWNERS = {"my":"operator", "mi":"operator", "your":"mia", "tu":"mia",
           "his":"third_party", "her":"third_party", "their":"third_party", "su":"third_party"}
 TOPICS = {"color":"color", "colour":"color", "drink":"drink", "beverage":"drink",
-          "bebida":"drink", "food":"food", "comida":"food", "book":"book", "libro":"book"}
+          "bebida":"drink", "food":"food", "comida":"food", "book":"book", "libro":"book",
+          "exercise":"exercise", "ejercicio":"exercise"}
 TOPIC = "|".join(TOPICS)
 PERSON = r"[^\W\d_]+(?:[ -][^\W\d_]+){0,3}"
 OWNERSHIP = "|".join(OWNERS)
@@ -63,10 +64,15 @@ def preference(text, is_query=False):
     """Parse only supported personal preference clauses."""
     text = text.strip(" ¿?¡!.")
     if is_query:
+        # Strip only an explicit, final language instruction, not arbitrary
+        # additional questions or requests for JSON, explanation, etc.
+        text = re.sub(r"[?!.;,]\s*(?:(?:reply|respond|answer) in (?:english|spanish)|(?:responde|contesta) en (?:ingl[eé]s|espa[nñ]ol))$", "", text, flags=re.I).strip(" ¿?¡!.")
         patterns = (
             rf"(?:what(?:'s| is)|do you know|remind me) (?P<owner>{OWNERSHIP}) favou?rite (?P<topic>{TOPIC})(?: now)?",
             rf"(?:which|what) (?P<topic>{TOPIC}) do (?P<speaker>I|you) (?:like (?:the )?most|prefer)",
-            rf"(?:cu[aá]l es|qu[eé] sabes de|recu[eé]rdame) (?P<owner>{OWNERSHIP}) (?P<topic>{TOPIC}) favorit[oa]",
+            rf"(?:which|what) (?P<topic>{TOPIC}) is (?P<owner>{OWNERSHIP}) favou?rite(?: now)?",
+            rf"(?:qu[eé]|cu[aá]l) (?P<topic>{TOPIC}) (?P<owner>me|te) gusta m[aá]s",
+            rf"(?:cu[aá]l es|qu[eé] sabes de|recu[eé]rdame) (?P<owner>{OWNERSHIP}) (?P<topic>{TOPIC}) favorit[oa](?: ahora)?",
             rf"(?:what(?:'s| is)) (?P<person>{PERSON})['’]s favou?rite (?P<topic>{TOPIC})",
             rf"(?:cu[aá]l es|qu[eé] sabes de) el (?P<topic>{TOPIC}) favorit[oa] de (?P<person>{PERSON})",
         )
@@ -87,7 +93,8 @@ def preference(text, is_query=False):
         elif "speaker" in parts:
             subject = "operator" if parts["speaker"].casefold() == "i" else "mia"
         else:
-            subject = OWNERS[parts["owner"].casefold()]
+            owner = parts["owner"].casefold()
+            subject = {"me": "operator", "te": "mia"}.get(owner) or OWNERS[owner]
         return Fact(subject, "favorite_" + TOPICS[parts["topic"].casefold()], parts.get("value", "").strip())
     return None
 
