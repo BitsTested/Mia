@@ -1,0 +1,64 @@
+"""Review-only face consistency candidate: preserve every non-face pixel."""
+from pathlib import Path
+from hashlib import sha256
+from PIL import Image, ImageDraw
+import json
+ROOT=Path(__file__).resolve().parents[1]
+ART=ROOT/"assets/sprites/character"
+OUT=ROOT/"docs/visual-evidence/face-consistency"
+W,H=112,176
+POLY=((55,39),(58,36),(64,36),(67,39),(68,43),(68,47),(69,50),(67,54),(64,57),(59,56),(55,53),(52,49),(52,45))
+OFFSETS=((-4,2),(-5,3),(-6,3),(-6,3),(-7,3),(-7,3),(-7,4),(-7,4),(-7,9),(-8,10),(-6,9),(-8,12),(-8,10),(-6,9),(-8,9),(-8,11),(-6,5),(-7,5),(-7,5),(-7,5),(-7,5),(-7,5),(-7,5),(-7,5))
+def inside(x,y):
+    result=False
+    for i,(a,c) in enumerate(POLY):
+        d,e=POLY[i-1]
+        if (c>y)!=(e>y) and x<(d-a)*(y-c)/(e-c)+a: result=not result
+    return result
+def cell(sheet,i):
+    x,y=i%8*W,i//8*H
+    return sheet.crop((x,y,x+W,y+H))
+def main():
+    original=Image.open(ART/"gym-arm-approved.png").convert("RGBA")
+    candidate=Image.open(OUT/"gym-arm-face-candidate.png").convert("RGBA")
+    donor=cell(Image.open(ART/"gym-registered-exercises.png").convert("RGBA"),8)
+    assert sha256((ART/"gym-arm-approved.png").read_bytes()).hexdigest()=="7d786c172754a04c934fb7fa8179056c2bd956e80986ab28b1ead0405b8f6ef0"
+    assert original.size==candidate.size==(896,528)
+    mask={(x,y) for y in range(35,59) for x in range(50,72) if inside(x+.5,y+.5) and donor.getpixel((x,y))[3]==255}
+    assert len(mask)==266
+    total=0
+    report=[]
+    for i,(dx,dy) in enumerate(OFFSETS):
+        a,b=cell(original,i),cell(candidate,i)
+        assert a.getchannel("A").tobytes()==b.getchannel("A").tobytes(),i
+        expected=a.copy()
+        for x,y in mask:
+            q=(x+dx,y+dy)
+            prev=a.getpixel(q); new=donor.getpixel((x,y))
+            if prev[3]!=255: continue
+            edge=any(not inside(x+.5+ox,y+.5+oy) for ox,oy in ((-1,0),(1,0),(0,-1),(0,1)))
+            expected.putpixel(q,tuple((prev[k]+new[k]+1)//2 for k in range(3))+(255,) if edge else new)
+        assert expected.tobytes()==b.tobytes(),(i,"Non-face or incorrect donor pixels")
+        changed=sum(p!=q for p,q in zip(a.getdata(),b.getdata()))
+        assert changed>0
+        total+=changed
+        report.append({"frame":i+1,"changed_rgb_pixels":changed,"offset":[dx,dy]})
+    assert total==6369
+    for row in range(3):
+        assert len({cell(candidate,row*8+i).tobytes() for i in range(8)})==8
+    print(json.dumps({"frames":24,"changed_rgb_pixels":total,"alpha_changes":0,"frames_report":report},indent=2))
+    # Contact sheet covers every active animation with direction-appropriate heads.
+    registered=Image.open(ART/"gym-registered.png").convert("RGBA")
+    exercises=Image.open(ART/"gym-registered-exercises.png").convert("RGBA")
+    clips=[("Idle",registered,range(4)),("Speaking",registered,range(4,20)),("Front",registered,range(20,32)),("Rear",registered,range(32,44)),("Left",registered,range(44,56)),("Right",registered,range(56,68)),("Curls",candidate,range(8)),("Triceps",candidate,range(8,16)),("Lateral raises",candidate,range(16,24)),("Squats",exercises,range(24,32)),("Cycling",exercises,range(40,48))]
+    rows=sum((len(ids)+7)//8 for _,_,ids in clips)
+    sheet=Image.new("RGB",(8*W,rows*(H+18)),"#263041")
+    draw=ImageDraw.Draw(sheet); row=0
+    for name,atlas,ids in clips:
+        for j,i in enumerate(ids):
+            x=j%8*W; y=(row+j//8)*(H+18)
+            sprite=cell(atlas,i); sheet.paste(sprite,(x,y),sprite)
+            draw.text((x+4,y+H),f"{name} {j+1}",fill="white")
+        row+=(len(ids)+7)//8
+    sheet.save(OUT/"all-active-animations-review.png")
+if __name__=="__main__": main()

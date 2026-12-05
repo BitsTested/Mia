@@ -1,0 +1,21 @@
+name: MIA face consistency candidate QA
+on:
+  push:
+    branches: [mia/face-consistency-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  face-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow
+      - run: python tools/qa_face_consistency.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mia-face-review-all-animations
+          path: docs/visual-evidence/face-consistency/
