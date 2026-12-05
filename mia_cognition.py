@@ -302,11 +302,28 @@ class CognitiveMind(Mind):
                 "learning_mode": "Explicit teaching and automatic aggregate skill tracking",
                 "automatic_practice": self._meta("autostudy", "on") == "on"}
 
+    def _saved_identity(self):
+        # Read the actual active profile, including legacy rows. Identity does
+        # not depend on keyword retrieval or the selected model/prompt mode.
+        facts = {"personal_name": [], "birthday": []}
+        for row in self.db.execute("SELECT text FROM memories ORDER BY id DESC LIMIT 1000"):
+            fact = personal_identity_fact(row[0])
+            if fact and fact.subject == "operator" and fact.relation in facts:
+                values = facts[fact.relation]
+                if not any(memory_key(value) == memory_key(fact.value) for value in values):
+                    values.append(fact.value)
+        return facts
+
     def learning_context(self, message):
         rows = self._rows("SELECT label,fact,source FROM knowledge ORDER BY updated DESC,topic")
         matched = rank_records(message, rows, "label", "fact", limit=5)
+        identity = {}
+        for relation, values in self._saved_identity().items():
+            if values:
+                identity[relation] = {"status": "saved_operator_testimony", "value": values[0]} if len(values) == 1 else {"status": "conflicting_saved_values"}
         return {"personality": PERSONALITY, "language": self.language,
                 "active_operator_profile": getattr(self, "operator_name", None),
+                "saved_operator_identity": identity,
                 "knowledge": matched, "skills": self._rows("SELECT * FROM skills ORDER BY name")}
 
     def _project_origin_reply(self):
@@ -332,6 +349,8 @@ class CognitiveMind(Mind):
                 "recuerdas cuando naci","puedes decirme cuando naci"),
             "operator_name":("who am i","what is my name","what's my name","do you know my name",
                 "do you remember my name","do you remember who i am","can you recall my name",
+                "do you know who i am","can you tell me who i am","tell me who i am",
+                "can you remember who i am","who am i to you","what name do you remember for me",
                 "can you remember my name","can you tell me my name","tell me my name",
                 "do you remember what my name is","do you know what my name is",
                 "can you tell me what my name is","what did i tell you my name was",
@@ -374,10 +393,9 @@ class CognitiveMind(Mind):
         self._language(conversational_language(text,self.language))
         # Read only this profile's explicitly saved operator statements. Parse
         # legacy rows on read; no migration, no hardcoded owner name or birthday.
-        rows=self._rows("SELECT id,text FROM memories ORDER BY id DESC LIMIT 1000") if any(k in ("operator_name","operator_birthday") for k in kinds) else []
-        facts=[fact for row in rows if (fact:=personal_identity_fact(row["text"]))]
+        facts=self._saved_identity() if any(k in ("operator_name","operator_birthday") for k in kinds) else {}
         def values(subject,relation):
-            return list(dict.fromkeys(f.value for f in facts if f.subject==subject and f.relation==relation))
+            return facts.get(relation,[]) if subject=="operator" else []
         replies=[]
         for kind in kinds:
             if kind=="operator_name":
@@ -721,6 +739,20 @@ class CognitiveMind(Mind):
                 return self.say("Please state the exact fact you want me to save.",
                                 "Indica el dato exacto que quieres que guarde.")
             return self._edit_shared(value, False) if shared else self._save_explicit_memory(value)
+        # Natural explicit save requests without a "this:" delimiter are
+        # common in speech. Only accept anchored commands and actual statements.
+        direct_save = re.fullmatch(
+            r"(?:please |can you |could you |would you |i want you to |por favor |puedes )?"
+            r"(?:memorize(?: that)?|hard[- ]memorize(?: that)?|long[- ]term memorize(?: that)?|"
+            r"save to (?:my |your )?(?:hard|long[- ]term|persistent|permanent) memory|"
+            r"memoriza(?: que)?|guarda en (?:tu )?memoria a largo plazo)"
+            r"\s*[:,]?\s+(.+)", natural, re.I)
+        if direct_save and not natural.endswith("?"):
+            value=direct_save[1].strip()
+            if re.match(r"^(?:my |i (?:am|have|live|work|own|prefer|like|was)\b|your |mi |yo |me llamo |soy |tengo |vivo |trabajo |tu )",value,re.I) and not re.search(r"[?¿\r\n]|\b(?:if i|if you|suppose|imagine|pretend|hypothetically|imagina|supongamos)\b",value,re.I):
+                self.awaiting_memory=False
+                self._language(conversational_language(value,self.language))
+                return self._save_explicit_memory(value)
         # Recognize intent from whole phrases, not a single memory keyword.
         # Exact semantic variants can save; uncertain near-matches only ask.
         hard_phrase = (r"(?:place|put|save|store|commit|add|record|keep|log) (?:this|that|it|this information|that information) "
