@@ -1,0 +1,7 @@
+# 0.8.3 update repair
+
+The published 0.8.2 updater rejected files it did not own even when their contents exactly matched a verified release. The extracted 0.8.2 and 0.8.3 source trees contain an identical handheld workflow not in the old ownership table. This can prevent an in-place update after successful online detection. The owner's current precise error has not been independently captured; this repair targets the previous reported conflict.
+
+The one-time repair uses the installed maintenance module, pins both published release commit/tree IDs, verifies the old archive, adds only exact matches to the in-process plan, leaves unknown collisions rejected, and executes the normal transactional update with database backup, integrity verification and rollback. No release tag is moved. The repair asset is attached only after real archive migration tests pass on Windows and Linux. A successful install writes the normal complete ownership manifest. No further manual repair should be needed for ordinary version-to-version updates with an intact manifest.
+
+Future updater hardening: adopt identical verified new-source files before rejecting an unowned path, and verify known predecessor release contents for changed legacy paths. Do not overwrite unknown local files or skip Git tree verification.

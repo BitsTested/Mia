@@ -1,0 +1,34 @@
+name: MIA 0.8.3 updater repair
+on:
+  push:
+    branches: ['mia/0.8.3-updater-repair']
+    paths: ['.github/workflows/updater-repair-0.8.3.yml','Repair-MIA-Update.cmd','evaluate_update_repair_083.py']
+permissions:
+  contents: read
+jobs:
+  migration:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reproduce conflict and verify real published upgrade
+        run: python evaluate_update_repair_083.py
+  publish-repair:
+    needs: migration
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Attach tested repair to existing immutable version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload v0.8.3 Repair-MIA-Update.cmd
