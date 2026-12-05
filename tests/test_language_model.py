@@ -82,10 +82,27 @@ class LanguageIntegrationTests(unittest.TestCase):
                 requests.append(json.loads(factory.return_value.open.call_args.args[0].data))
                 self.assertEqual(model.last_metrics["prompt_mode"],"lean" if mode else "compact")
             self.assertLess(len(json.dumps(requests[1])),len(json.dumps(requests[0])))
-            data=json.loads(requests[1]["messages"][1]["content"])
+            data=json.loads(requests[1]["messages"][1]["content"].rsplit("\n",1)[1])
             self.assertEqual(data["context"]["relevant_memories"][0]["subject"],"operator")
             self.assertEqual(data["context"]["recent_session_turns"][0]["status"],"verified_rule")
             self.assertEqual(requests[0]["options"],requests[1]["options"])
+
+    def test_lean_native_translation_omits_unrelated_private_context(self):
+        adapter=LocalModel(DEFAULT_MODEL,lean_prompt=True)
+        with patch("mia_mind.build_opener") as factory:
+            factory.return_value.open.return_value.__enter__.return_value.read.return_value=b'{"message":{"content":"Hello"}}'
+            adapter.answer("Translate into English: Hola.",{"language":"es","saved_operator_identity":{"personal_name":{"value":"Synthetic Name"}}})
+            payload=json.loads(factory.return_value.open.call_args.args[0].data)
+            self.assertTrue(adapter.native_chat)
+            self.assertTrue(adapter.last_metrics["language_task"])
+            self.assertNotIn("Synthetic Name",json.dumps(payload))
+            self.assertLess(len(payload["messages"][0]["content"]),len(adapter.system_prompt))
+            adapter.answer("How many are left? Answer with the final number only.",{"language":"en"})
+            payload=json.loads(factory.return_value.open.call_args.args[0].data)
+            self.assertEqual(payload["options"]["num_predict"],48)
+            adapter.answer("Explain in detail how memory works.",{"language":"en"})
+            payload=json.loads(factory.return_value.open.call_args.args[0].data)
+            self.assertEqual(payload["options"]["num_predict"],512)
 
     def test_context_fit_matches_previous_serialization_across_budgets(self):
         from mia_context import fit_context
