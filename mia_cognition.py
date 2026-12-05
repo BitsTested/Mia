@@ -220,6 +220,7 @@ class CognitiveMind(Mind):
         """)
         self.language = self._meta("language", "en")
         self.awaiting_memory = False
+        self.awaiting_memory_scope = "profile"
         self.referent = None
         self.turn_number = 0
         self.turn_outcome = None
@@ -228,6 +229,7 @@ class CognitiveMind(Mind):
         super().clear_context()
         self.previous_operator_input = ""
         self.awaiting_memory = False
+        self.awaiting_memory_scope = "profile"
         self.referent = None
 
     def _save_explicit_memory(self, value):
@@ -257,8 +259,8 @@ class CognitiveMind(Mind):
             return result
         if fact and fact.subject.startswith("person:"):
             self.referent = fact.subject, self.turn_number
-        return self.say(f"Saved to my long-term memory (#{match[1]}).",
-                        f"Guardado en mi memoria a largo plazo (#{match[1]}).")
+        return self.say(f"Saved to my long-term memory in the active profile (#{match[1]}).",
+                        f"Guardado en mi memoria a largo plazo del perfil activo (#{match[1]}).")
 
     def _meta(self, key, default):
         row = self.db.execute("SELECT value FROM cognition_meta WHERE key=?", (key,)).fetchone()
@@ -473,7 +475,7 @@ class CognitiveMind(Mind):
         self.clear_context()
         return self._record("shared_memory_edit", "ok", "Explicit Owner instruction for shared scope.",
                             self.say("I deleted that shared memory.", "Eliminé ese recuerdo compartido.") if remove else
-                            self.say("I saved that for all profiles.", "Lo guardé para todos los perfiles."))
+                            self.say("I saved that for all profiles in general memory.", "Lo guardé para todos los perfiles en la memoria general."))
 
     def _teach(self, value, correct=False):
         topic, sep, fact = value.partition("=")
@@ -634,6 +636,8 @@ class CognitiveMind(Mind):
             return self._correct_saved_fact(correction["statement"])
         natural = natural.lstrip("¿¡")
         n = normalize(natural).strip("¿?¡!., ")
+        pending_scope = self.awaiting_memory_scope if self.awaiting_memory else "profile"
+        self.awaiting_memory_scope = "profile"
         if inline_language_task(message):
             self.awaiting_memory = False
             if self.model is not None:
@@ -641,11 +645,48 @@ class CognitiveMind(Mind):
         session_reply = self._session_definition(natural)
         if session_reply is not None:
             return session_reply
+        # Explicit scope commands run before legacy memory aliases. Never infer
+        # permission to expose a private profile statement to all profiles.
+        scoped = re.fullmatch(
+            r"(?:please |can you |could you |por favor |puedes )?"
+            r"(?P<verb>memorize|remember|save|store|memoriza|recuerda|guarda)\s+"
+            r"(?:this|that|it|esto|eso)\s+(?:to|in|into|en)\s+"
+            r"(?:my |the |la |el )?"
+            r"(?P<scope>general memory|shared memory|profile memory|private memory|active profile|"
+            r"memoria general|memoria compartida|memoria privada|memoria del perfil|perfil activo)"
+            r"(?:\s*[:,]\s*(?P<value>.+?))?[?!.]*", natural, re.I)
+        if scoped:
+            self.awaiting_memory = False
+            self.awaiting_memory_scope = "profile"
+            self._language("es" if normalize(scoped["verb"]) in ("memoriza", "recuerda", "guarda") else "en")
+            shared = memory_key(scoped["scope"]) in ("general memory", "shared memory", "memoria general", "memoria compartida")
+            if shared and (self.shared is None or self.profile_id != "owner"):
+                return self.say("Only the Owner profile can edit general memory.",
+                                "Solo el perfil propietario puede editar la memoria general.")
+            value = (scoped["value"] or "").strip()
+            # Keep exact payload punctuation. Trailing punctuation on a scope
+            # command without a payload belongs to the command, not the fact.
+            if value and natural[-1:] in (".", "!") and not value.endswith(natural[-1]):
+                value += natural[-1]
+            if not value:
+                # Require the exact text for an explicit change of storage scope.
+                # Do not silently promote the previous private statement.
+                self.awaiting_memory = True
+                self.awaiting_memory_scope = "general" if shared else "profile"
+                return self.say("What exactly should I save to general memory?" if shared else
+                                "What exactly should I save to your profile?",
+                                "¿Qué debo guardar exactamente en la memoria general?" if shared else
+                                "¿Qué debo guardar exactamente en tu perfil?")
+            if value.endswith("?") or natural.endswith("?"):
+                return self.say("Please state the exact fact you want me to save.",
+                                "Indica el dato exacto que quieres que guarde.")
+            return self._edit_shared(value, False) if shared else self._save_explicit_memory(value)
         # Recognize intent from whole phrases, not a single memory keyword.
         # Exact semantic variants can save; uncertain near-matches only ask.
         hard_phrase = (r"(?:place|put|save|store|commit|add|record|keep|log) (?:this|that|it|this information|that information) "
                        r"(?:to|in|into|as) (?:my |your )?(?:hard|long[- ]term|permanent|persistent) memory|"
                        r"(?:long[- ]term|hard)[- ]memorize (?:this|that)|"
+                       r"(?:memorize|remember) (?:this|that)|"
                        r"(?:memorize|remember|retain) (?:this|that|it) (?:long[- ]term|permanently|forever)|"
                        r"(?:keep|save|remember) (?:this|that|it) (?:for the future|for future conversations|for future reference)|"
                        r"(?:make a permanent note of|don't ever forget|do not ever forget) (?:this|that|it)|"
@@ -672,7 +713,7 @@ class CognitiveMind(Mind):
             prior=getattr(self,"previous_operator_input","")
             # Only the immediately preceding affirmative, declarative user
             # statement is eligible. Never use a generated answer as memory.
-            if re.match(r"^(?:my |i (?:am|have|live|work|own|prefer|like|was|usually|always)|our |your |mi |mis |yo |soy |tengo |vivo |trabajo |me gusta |nuestro |tu )",normalize(prior)) and not re.search(r"[?¿\"“”]|\b(?:if|suppose|imagine|pretend|hypothetically|si|imagina|supongamos)\b",normalize(prior)) and len(prior)<=1000:
+            if re.match(r"^(?:my |i (?:am|have|live|work|own|prefer|like|was|usually|always)|our |your |mi |mis |yo |soy |tengo |vivo |trabajo |me gusta |nuestro |tu )",normalize(prior)) and not re.search(r"[?¿\"“”]|\b(?:if|suppose|imagine|pretend|hypothetically|si|imagina|supongamos)\b",normalize(prior)) and len(prior)<=1000 and not self.db.execute("SELECT 1 FROM memories WHERE text=?", (prior,)).fetchone():
                 self.awaiting_memory=False
                 return self._save_explicit_memory(prior)
             self.awaiting_memory=True
@@ -956,6 +997,8 @@ class CognitiveMind(Mind):
             incidental = re.search(r"\b(?:memorize this|remember this|memoriza esto|recuerda esto|hard memorize)\b", n)
             question_like = re.match(r"^(?:what|why|when|where|who|how|can you|could you|would you|do you|did you|is it|que|cual|cuando|donde|quien|como|puedes|podrias)\b", n)
             if not natural.startswith("/") and not natural.endswith("?") and not other_command and not incidental and not question_like and not requested_language(natural) and n not in ("new chat", "start a new chat", "nueva conversacion", "hello", "hi", "hola", "thanks", "gracias"):
+                if pending_scope == "general":
+                    return self._edit_shared(message, False)
                 return self._save_explicit_memory(message)
         if not natural.startswith("/"):
             requested = requested_language(natural)
@@ -1061,11 +1104,11 @@ class CognitiveMind(Mind):
             self._language("es" if action.startswith(("recuerda", "olvida")) else "en")
             value = match[2].strip().strip('"“”')
             return self._edit_shared(value, action.startswith(("forget", "olvida")))
-        if n in ("show shared memories", "muestra los recuerdos compartidos"):
+        if n in ("show shared memories", "show general memory", "show general memories", "muestra los recuerdos compartidos", "muestra la memoria general"):
             rows = self.shared.records(None) if self.shared else []
             return "\n".join(row["original_statement"] for row in rows) or self.say(
                 "There are no shared memories yet.", "Todavía no hay recuerdos compartidos.")
-        match = re.fullmatch(r"(what do we know about|que sabemos de) (.+)", n)
+        match = re.fullmatch(r"(what do we know about|que sabemos de|what do you remember from general memory about|que recuerdas de la memoria general sobre) (.+)", n)
         if match:
             rows = self.shared.search(match[2]) if self.shared else []
             return "\n".join(row["text"] for row in rows) or self.say(
@@ -1115,8 +1158,8 @@ class CognitiveMind(Mind):
                          "¡Hola! Soy Mia. ¿Qué podemos explorar o aprender juntos?"))
         if t in ("who are you", "quien eres", "what is mia", "que es mia"):
             return self._record("identity", "ok", "Read identity and capability boundaries.",
-                self.say("I'm Mia, Metacognitive Intelligent Architecture. I'm designed to be curious, learn from feedback and recognize my limits. I cannot establish that I am conscious.",
-                         "Soy Mia, una arquitectura inteligente metacognitiva. Estoy diseñada para aprender, explorar y reconocer mis límites. No puedo demostrar que tenga conciencia."))
+                self.say("I'm Mia, Metacognitive Intelligent Architecture. I'm designed to be curious, learn from feedback and recognize my limits. My memory and reasoning are part of my architecture.",
+                         "Soy Mia, una arquitectura inteligente metacognitiva. Estoy diseñada para aprender, explorar y reconocer mis límites. Mi memoria y mi razonamiento forman parte de mi arquitectura."))
         if t in ("how are you", "como estas", "what do you want to learn", "que quieres aprender", "/curiosity"):
             gaps = self._count("gaps")
             return self._record("curiosity", "ok", "Read designed learning objective and gap categories.",
