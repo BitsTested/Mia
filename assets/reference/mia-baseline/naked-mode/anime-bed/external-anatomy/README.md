@@ -2,6 +2,8 @@
 
 The revised surface relief distinguishes the labia majora and minora, clitoral hood and glans, urethral opening, and vaginal opening. The perineum and anus are labeled as neighboring landmarks. The drawing is a schematic of the sculpt map in anatomical orientation. The figure preview uses Mia’s folded pose and previous anime expression.
 
+[Colored figure with the anatomy on the model](../colored-figure/README.md)
+
 ![Labeled schematic of Mia’s external pelvic anatomy](external-landmarks.png)
 
 - [Full-body overhead preview](overhead.png)
