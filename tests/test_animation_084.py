@@ -82,9 +82,11 @@ class Animation084Tests(unittest.TestCase):
             (staged/"mia_cognition.py").write_bytes(b"pass\n")
             (staged/"mia_animation_084.py").write_bytes(b"new shipped module")
             memory=private/"mind.sqlite3"
-            with sqlite3.connect(memory) as db:
+            from contextlib import closing
+            with closing(sqlite3.connect(memory)) as db:
                 db.execute("create table facts (value text)")
                 db.execute("insert into facts values ('preserve')")
+                db.commit()
             olddb=memory.read_bytes()
             # A stale ownership manifest from a prior updater does not claim
             # the new manually installed animation module.
