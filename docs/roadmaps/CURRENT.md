@@ -1,7 +1,7 @@
 # MIA current development roadmap
 Last synchronized: 2026-12-05. Active branch: `mia/0.8.5-updater-reliability`. Installed owner build: 0.8.4 (reported). 0.8.5 is an unpublished development candidate.
 
-Code checkpoint: [ce96a57](https://github.com/BitsTested/Mia/commit/ce96a57d468577b51446310b4f92f7758c5c1620). Codex documentation checkpoint: [46032bb](https://github.com/BitsTested/Mia/commit/46032bb1cd8e75471069acdb4ab454c14cee3605). Always recheck live branch tip and CI before beginning.
+Milestone 3D.1 code is submitted from `mia/3d1-neural-speech-cancellation` for independent review against the active development branch. Recheck the branch tip and CI before another increment. [3D.1 code checkpoint](https://github.com/BitsTested/Mia/commit/9270677a0a1c0f6ca288c8c0b7f166117d40226e)
 
 | Milestone | State |
 |---|---|
@@ -11,8 +11,8 @@ Code checkpoint: [ce96a57](https://github.com/BitsTested/Mia/commit/ce96a57d4685
 | 3B Deterministic acceleration | 100/100 synthetic Windows recall tests; zero neural calls |
 | 3C Retention and prompt caching | Regression passed; real cache reuse unverified |
 | 3D Concurrent text/audio | Independently reviewed; conditionally approved |
-| 3D.1 Sequential speech cancellation | Next corrective assignment; Codex implements, ChatGPT reviews |
-| 3E Vulkan and resource management | Pending |
+| 3D.1 Sequential speech cancellation | Implemented and regression-tested locally. ChatGPT review pending |
+| 3E Vulkan and resource management | Next engineering assignment after 3D.1 review and director approval |
 | 3F Integrated software validation | Pending |
 | 3G Physical Ally acceptance | Pending; owner testing deferred until this gate |
 | 4 Contextual reasoning accuracy | Pending |
@@ -20,8 +20,13 @@ Code checkpoint: [ce96a57](https://github.com/BitsTested/Mia/commit/ce96a57d4685
 | 6 Integrated regression | Pending |
 | 7 Physical acceptance and release | Pending |
 
-## Active Codex assignment — 3D.1
-Review `mia_neural_voice.py`, `mia_desktop_session.py`, `mia_desktop.pyw`, and speech/desktop tests. Make ordinary and cold neural synthesis cancellation responsive; preserve completed written reply, prevent duplicate playback or automatic voice fallback after intentional stop, handle cleanup safely. Regression-test both concurrent and sequential paths including synthesis failures. Commit the correction and report exact test counts and failures; update this roadmap and both handoffs at the milestone checkpoint. Submit to ChatGPT for independent review before proceeding to 3E. Confirm current branch first; no changes to approved art, underlying model weights or private databases. No publication.
+## Submitted for independent review — 3D.1
+
+Codex corrected Stop talking during conventional synthesis in `mia_neural_voice.py` and kept the warm-only overlap limit explicit in `mia_desktop_session.py`. The regression in `tests/test_neural_voice.py` uses real child processes and synthetic PCM to verify cancellation, cleanup, and the next reply across cold, warm, and standalone rendering. `evaluate_desktop.py` exercises concurrent and sequential paths, including synthesis failures. Local Python 3.12 passed 323 tests with one Windows-only skip. The full Linux native smoke suite passed with synthetic speech, browser cognition passed 11 checks, and the deterministic assessment passed 33/33.
+
+## Next engineering assignment — 3E
+
+After ChatGPT reviews 3D.1 and the director approves progression, evaluate Vulkan acceleration, CPU/GPU workload distribution, shared-memory pressure, and battery-powered performance. Keep CPU fallback and external Ollama ownership boundaries. Run integrated software validation in 3F and reserve owner testing on the physical Ally for 3G.
 
 ## Evidence and open gates
 - [3D cognitive](https://github.com/BitsTested/Mia/actions/runs/47572499894): 322 pass, 1 platform-specific skip; 11 browser checks.

@@ -1,6 +1,6 @@
 # MIA development handoff — 2026-12-05
 
-Start here after a conversation expires. The working branch is `mia/0.8.5-updater-reliability` and the milestone 3D code checkpoint is `ce96a57d468577b51446310b4f92f7758c5c1620`. [Word handoff](MIA_Development_Handoff_0.8.5.docx)
+The active development branch is `mia/0.8.5-updater-reliability`. Milestone 3D.1 is submitted for independent review from `mia/3d1-neural-speech-cancellation`. Its code checkpoint is `9270677a0a1c0f6ca288c8c0b7f166117d40226e`. [Current roadmap](roadmaps/CURRENT.md) · [Word handoff](MIA_Development_Handoff_0.8.5.docx)
 
 ## Scope (director decision)
 - 0.8.5: cognitive repair, lean performance, durable memory, updater reliability. Freeze approved animation assets.
@@ -20,10 +20,10 @@ Commits d6c7018 and 268c741: support explicitly saved names with initials and pu
 - Physical Ally acceptance remains unverified.
 
 ## Next
-1. Test identity and explicit saves on the Ally, restart and switch profiles; verify existing saved records are retained, with no hardcoded personal data.
-2. Compare lean/full live accuracy and end-to-end latency. Do not confuse deterministic routing tests with live neural performance or GPU measurements.
-3. Verify release discovery, install, restart and rollback on the extracted Windows installation. If the old 0.8.4 updater fails, a manual bootstrap may be required.
-4. Keep 0.8.5 unreleased until acceptance; defer animations to 0.8.6.
+1. Complete ChatGPT's independent review of 3D.1 and obtain the director's approval to proceed.
+2. In 3E, develop and test Vulkan acceleration, CPU/GPU workload distribution, shared-memory safeguards, and battery-powered performance. In 3F, run integrated software validation, including lean/full accuracy and end-to-end latency.
+3. In 3G, run the first physical Ally acceptance. Verify identity, explicit saves, restart and profile isolation, and test release discovery, installation and rollback on the extracted Windows installation. An older 0.8.4 updater may require a manual bootstrap.
+4. Reserve animation reconciliation for 0.8.6 and publication for the director's release approval after acceptance.
 
 ## Milestone 3 — inference optimization (2026-12-05)
 - Prior four-CPU proxy (run 47560548953, job 145800561006): first reply 69.199 s, subsequent median 34.004 s; prompt median 31.921 s and decode 2.111 s; median prompt 954 tokens. Six passes, four failures, three review cases. Not physical Ally measurements.
@@ -56,4 +56,11 @@ Commits d6c7018 and 268c741: support explicitly saved names with initials and pu
 
   Text source, synthesis time and playback time were simulated. Live latency, audible playback, pronunciation at the split and CPU/RAM impact still need physical Ally measurements.
 
-- Check the latest GitHub branch and CI before the next increment. ChatGPT independently reviews the architecture and benchmarks from that history. On the Ally, compare matched warm Dora and Claude trials with the toggle off and on, verify audible ordering, lip sync and Stop talking, and confirm sequential fallback at 15 W on battery. Then proceed to 3E hardware acceleration and resource management, 3F integrated validation, and 3G human acceptance. Milestone 4 follows the software performance work. GitHub still lists v0.8.3 as the newest published stable release.
+- ChatGPT conditionally approved 3D and requested the conventional synthesis cancellation correction below. At 3G, compare matched warm Dora and Claude trials with the toggle off and on, verify audible ordering, lip sync and Stop talking, and confirm safe behavior at 15 W on battery. The director deferred physical Ally testing until 3G. Milestone 4 follows the software performance work.
+
+## Milestone 3D.1 — cancel conventional neural synthesis
+
+- Stop talking now terminates and reaps the active MIA voice child while it is synthesizing through the cold desktop path, warm desktop path, or standalone renderer. Intentional cancellation keeps the written reply and suppresses automated fallback, wave caching, and viseme events for the interrupted utterance. The next reply can start a fresh child. The stream experiment continues to require an already loaded voice when preparing audio during inference.
+- A regression using real subprocesses and synthetic PCM reproduced the wait on all three conventional routes before the fix. The same test now verifies that synthesis exits before finishing, playback and fallback stay idle, the replay cache is preserved, and the next reply plays. The 3D overlap cases passed again, including first-chunk and continuation failures.
+- Local Python 3.12 passed 323 tests with one Windows-only skip. The full Linux native desktop smoke suite passed with synthetic speech. Browser cognition passed 11 checks, the deterministic assessment passed 33/33, and the Linux recall run returned 100/100 correct answers with zero neural calls. The Windows actual-voice validation and both desktop OS jobs passed for the preceding 3D checkpoint. The live speech and live inference quality failures remain open. [3D voice synthesis](https://github.com/BitsTested/Mia/actions/runs/47572499855) · [Desktop CI](https://github.com/BitsTested/Mia/actions/runs/47572499919) · [Live speech](https://github.com/BitsTested/Mia/actions/runs/47572499886) · [Live inference](https://github.com/BitsTested/Mia/actions/runs/47572499911)
+- Submit this checkpoint to ChatGPT for independent review. The next engineering assignment is 3E, with physical Ally acceptance scheduled for 3G.
