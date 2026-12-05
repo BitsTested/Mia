@@ -596,6 +596,11 @@ class IntegratedPriorityTests(unittest.TestCase):
             loader.return_value.preload.assert_not_called()
             self.assertFalse(runtime._resource_gate.locked())
             self.assertFalse(model.engine_gate.locked())
+            # A deliberate later preload must still be available.
+            self.assertTrue(runtime.warm_owned_async(model,explicit=True))
+            thread.call_args.kwargs["target"]()
+            loader.return_value.preload.assert_called_once_with(options=model.runner_options)
+            self.assertEqual(runtime.preload_status,"completed")
 
     def test_foreground_arriving_during_ram_check_prevents_dispatch(self):
         from mia_mind import LocalModel

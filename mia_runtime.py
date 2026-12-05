@@ -501,7 +501,7 @@ class LocalRuntime:
 
     def warm_owned_async(self, model, *, explicit=False):
         """Opportunistic one-shot preload, never queued behind user inference."""
-        if self._preload_attempted:
+        if self._preload_attempted and not (explicit and self.preload_status=="skipped_foreground"):
             return False
         if not (explicit or (performance_enabled() and os.environ.get("MIA_PRELOAD") == "1")):
             return False

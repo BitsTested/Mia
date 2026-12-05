@@ -198,7 +198,7 @@ def summarize(rows):
     return {"quality": dict(Counter(row["status"] for row in rows)),
             "time":{phase:{key:distribution([r["metrics"][key] for r in rows if r["phase"] == phase
                                              and key in r["metrics"]])
-                           for key in ("wall_seconds", "http_first_text_seconds",
+                           for key in ("wall_seconds", "http_first_text_seconds", "engine_gate_wait_seconds",
                                        "prompt_eval_count", "prompt_eval_duration", "eval_count",
                                        "prompt_eval_tokens_per_second", "eval_tokens_per_second", "load_duration")}
                     for phase in ("cold", "warm", "after_idle", "quality")},
