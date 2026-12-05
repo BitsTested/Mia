@@ -2,6 +2,8 @@
 
 Eight views of adult Mia in the same folded bed pose. The cel-shaded render uses warm skin tones, simplified nude anatomy, chestnut hair resting on the pillow, and lavender bedding. The angle sequence follows the approved white-clay turnaround.
 
+[Revised skin palette and muscle shading](color-study/README.md)
+
 ![Eight views of Mia’s anime bed study](anime-bed-sheet.jpg)
 
 ## Full-size views
