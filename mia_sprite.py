@@ -13,7 +13,7 @@ from mia_atlas_cleanup import clean_atlas
 from mia_character import EXERCISE_INDEX, EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256, GBA_INDEX, automatic_activities
 from mia_character import (GBA_REGISTERED_ASSET, GBA_REGISTERED_INDEX, GBA_REGISTERED_SHA256,
                            GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, REGISTERED_CLIPS, PLAYBACK_CLIPS)
-from mia_character import ARM_INDEX, APPROVED_ARM_CLIPS, approved_arm_data, SQUAT_ANIME_ASSET, SQUAT_ANIME_SHA256, CURL_ANIME_ASSET, CURL_ANIME_SHA256, LATERAL_ANIME_ASSET, LATERAL_ANIME_SHA256, TRICEPS_ANIME_ASSET, TRICEPS_ANIME_SHA256
+from mia_character import ARM_INDEX, APPROVED_ARM_CLIPS, approved_arm_data, SQUAT_ANIME_ASSET, SQUAT_ANIME_SHA256, CURL_ANIME_ASSET, CURL_ANIME_SHA256, LATERAL_ANIME_ASSET, LATERAL_ANIME_SHA256, TRICEPS_ANIME_ASSET, TRICEPS_ANIME_SHA256, CYCLING_ANIME_ASSET, CYCLING_ANIME_SHA256
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS, enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
@@ -113,6 +113,9 @@ class CharacterArt:
         self.original_front_data = verified_illustration(GBA_ASSET, GBA_SHA256)
         self.review_exercises = review_exercises
         self.exercise_data = verified_illustration(EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256)
+        self.cycling_anime_data = (verified_illustration(CYCLING_ANIME_ASSET, CYCLING_ANIME_SHA256)
+                                   if self.exercise_data is not None and not review_exercises
+                                   and os.environ.get("MIA_USE_LEGACY_CYCLING") != "1" else None)
         self.squat_anime_data = (verified_illustration(SQUAT_ANIME_ASSET, SQUAT_ANIME_SHA256)
                                 if self.exercise_data is not None and not review_exercises
                                 and os.environ.get("MIA_USE_LEGACY_SQUATS") != "1" else None)
@@ -155,6 +158,7 @@ class CharacterArt:
             data = {"gym-gba": self.gba_data, "gym-exercises": self.exercise_data,
                     "gym-arm-approved": self.arm_data,
                     "gym-squats-anime": self.squat_anime_data,
+                    "gym-cycling-anime": self.cycling_anime_data,
                     "gym-curls-anime": self.curl_anime_data,
                     "gym-lateral-anime": self.lateral_anime_data,
                     "gym-triceps-anime": self.triceps_anime_data,
@@ -191,6 +195,8 @@ class CharacterArt:
                 return "gym-triceps-anime", index
             if self.arm_available and key in ARM_INDEX and not self.review_exercises:
                 return "gym-arm-approved", ARM_INDEX[key]
+            if clip == "cycling" and self.cycling_anime_data is not None and key in EXERCISE_INDEX:
+                return "gym-cycling-anime", index
             if clip == "squats" and self.squat_anime_data is not None and key in EXERCISE_INDEX:
                 return "gym-squats-anime", index
             if self.exercise_data is not None and key in EXERCISE_INDEX and (
@@ -337,7 +343,8 @@ class WalkingSprite:
         return True
 
     def schedule_frame(self):
-        interval = (150 if self.cycle.direction == "lateral_raises" and getattr(getattr(self,"art",None),"lateral_anime_data",None) is not None else
+        interval = (150 if self.cycle.direction == "cycling" and getattr(getattr(self,"art",None),"cycling_anime_data",None) is not None else
+                    150 if self.cycle.direction == "lateral_raises" and getattr(getattr(self,"art",None),"lateral_anime_data",None) is not None else
                     150 if self.cycle.direction == "triceps" and getattr(getattr(self,"art",None),"triceps_anime_data",None) is not None else
                     150 if self.cycle.direction == "curls" and getattr(getattr(self,"art",None),"curl_anime_data",None) is not None else
                     SQUAT_ANIME_FRAME_MS if self.cycle.direction == "squats" and getattr(getattr(self,"art",None),"squat_anime_data",None) is not None else

@@ -343,6 +343,8 @@ def check_animation_quarantine(app):
                 "gym-gba", GBA_REGISTERED_INDEX["idle", 0])
             if clip in APPROVED_ARM_CLIPS:
                 expected = ("gym-arm-approved", ARM_INDEX[clip, index])
+            if clip == "cycling":
+                expected = ("gym-cycling-anime", index)
             if clip == "squats":
                 expected = ("gym-squats-anime", index)
             if clip == "curls":
@@ -352,7 +354,7 @@ def check_animation_quarantine(app):
             if clip == "triceps":
                 expected = ("gym-triceps-anime", index)
             assert live.source_for_frame("gym", clip, index) == expected
-    print("Approved arm exercises, squats and road cycling use the verified atlases. Jogging and stationary cycling remain review-only.", flush=True)
+    print("All five approved gym exercises use their verified anime atlases. The new stationary-bike art occupies the cycling slot; the old road bike remains a fallback. Other review-only clips remain quarantined.", flush=True)
     # Compare the live front frames to the original independent cell crops.
     from mia_character import GBA_ASSET, GBA_INDEX, WIDTH, HEIGHT, COLUMNS
     import base64
@@ -378,7 +380,23 @@ def check_animation_quarantine(app):
             assert live.source_for_frame("gym",direction,i) == ("gym-gba",GBA_REGISTERED_INDEX[direction,i])
     print("Restored six original front-walk slots match at all four rendering scales; other directions preserved.",flush=True)
 
-    from mia_character import SQUAT_ANIME_ASSET, CURL_ANIME_ASSET, LATERAL_ANIME_ASSET, TRICEPS_ANIME_ASSET
+    from mia_character import SQUAT_ANIME_ASSET, CURL_ANIME_ASSET, LATERAL_ANIME_ASSET, TRICEPS_ANIME_ASSET, CYCLING_ANIME_ASSET
+    assert live.cycling_anime_data == CYCLING_ANIME_ASSET.read_bytes()
+    for i in range(8):
+        assert archive.source_for_frame("gym", "cycling", i) == ("gym-exercises", EXERCISE_INDEX["cycling", i])
+        for divisor in (1, -2, 3, 4):
+            frame = live.frame("gym", "cycling", i, divisor)
+            assert frame.width() == (WIDTH * max(1, -divisor) + max(1, divisor) - 1) // max(1, divisor)
+            assert frame.height() == (HEIGHT * max(1, -divisor) + max(1, divisor) - 1) // max(1, divisor)
+    with patch("mia_sprite.CYCLING_ANIME_SHA256", "invalid"):
+        legacy_cycling = CharacterArt(app.root)
+    assert legacy_cycling.cycling_anime_data is None
+    for i in range(8):
+        assert legacy_cycling.source_for_frame("gym", "cycling", i) == ("gym-exercises", EXERCISE_INDEX["cycling", i])
+    with patch.dict("os.environ", {"MIA_USE_LEGACY_CYCLING": "1"}):
+        forced_legacy = CharacterArt(app.root)
+    assert forced_legacy.cycling_anime_data is None
+    assert forced_legacy.source_for_frame("gym", "cycling", 0) == ("gym-exercises", EXERCISE_INDEX["cycling", 0])
     assert live.lateral_anime_data == LATERAL_ANIME_ASSET.read_bytes()
     with patch("mia_sprite.LATERAL_ANIME_SHA256", "invalid"):
         legacy = CharacterArt(app.root)

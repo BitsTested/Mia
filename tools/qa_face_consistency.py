@@ -103,7 +103,16 @@ def main():
         assert 0<x0<x1<W and 0<y0<y1==170<H
         assert f.getpixel((0,0))[3]==0
     frames[0].save(OUT/"anime-triceps-runtime.gif",save_all=True,append_images=frames[1:],duration=150,loop=0,disposal=2)
-    clips=[("Idle",registered,range(4)),("Speaking",registered,range(4,20)),("Front",front,range(20,26)),("Rear",registered,range(32,44)),("Left",registered,range(44,56)),("Right",registered,range(56,68)),("Curls",curl,range(8)),("Triceps",triceps,range(8)),("Lateral raises",lateral,range(8)),("Squats",squat,range(8)),("Cycling",exercises,range(40,48))]
+    cycling=Image.open(ART/"gym-cycling-anime.png").convert("RGBA")
+    assert sha256((ART/"gym-cycling-anime.png").read_bytes()).hexdigest()=="f39fdc3f92d412547e55810dc1510408309186a3b958b36565c6f7bc7042a12a"
+    assert cycling.size==(896,176)
+    cycling_frames=[cell(cycling,i) for i in range(8)]
+    assert len({f.tobytes() for f in cycling_frames})==8
+    for f in cycling_frames:
+        assert f.getbbox()==(6,12,106,170), f.getbbox()
+        assert f.getpixel((0,0))[3]==0
+    cycling_frames[0].save(OUT/"anime-cycling-runtime.gif",save_all=True,append_images=cycling_frames[1:],duration=150,loop=0,disposal=2)
+    clips=[("Idle",registered,range(4)),("Speaking",registered,range(4,20)),("Front",front,range(20,26)),("Rear",registered,range(32,44)),("Left",registered,range(44,56)),("Right",registered,range(56,68)),("Curls",curl,range(8)),("Triceps",triceps,range(8)),("Lateral raises",lateral,range(8)),("Squats",squat,range(8)),("Cycling",cycling,range(8))]
     rows=sum((len(ids)+7)//8 for _,_,ids in clips)
     sheet=Image.new("RGB",(8*W,rows*(H+18)),"#263041")
     draw=ImageDraw.Draw(sheet); row=0

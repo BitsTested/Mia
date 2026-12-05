@@ -217,14 +217,15 @@ class Awareness:
                 or (artwork == "gym-triceps-anime" and (outfit, clip) != ("gym", "triceps"))
                 or (clip in APPROVED_ARM_CLIPS and (outfit, artwork) != ("gym", "gym-arm-approved")
                     and (outfit, clip, artwork) not in (("gym", "curls", "gym-curls-anime"), ("gym", "lateral_raises", "gym-lateral-anime"), ("gym", "triceps", "gym-triceps-anime")))
+                or (artwork == "gym-cycling-anime" and (outfit, clip) != ("gym", "cycling"))
                 or (artwork == "gym-squats-anime" and (outfit, clip) != ("gym", "squats"))
                 or (clip in APPROVED_EXERCISES and (outfit, artwork) != ("gym", "gym-exercises")
-                    and (outfit, clip, artwork) != ("gym", "squats", "gym-squats-anime"))
+                    and (outfit, clip, artwork) not in (("gym", "squats", "gym-squats-anime"), ("gym", "cycling", "gym-cycling-anime")))
                 or type(index) is not int or not 0<=index<lengths[clip]):
             self.render_state=None
             return
         self.render_state={"outfit":outfit,"clip":clip,"frame":index,
-                           "artwork":artwork if artwork in (outfit,"gym-gba","gym-exercises","gym-arm-approved","gym-original-front","gym-squats-anime","gym-curls-anime","gym-lateral-anime","gym-triceps-anime") else outfit,
+                           "artwork":artwork if artwork in (outfit,"gym-gba","gym-exercises","gym-arm-approved","gym-original-front","gym-squats-anime","gym-curls-anime","gym-lateral-anime","gym-triceps-anime","gym-cycling-anime") else outfit,
                            "source":"desktop renderer snapshot at prompt submission, not pixel vision"}
 
     def configure_host(self, host):
