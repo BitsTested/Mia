@@ -1,0 +1,26 @@
+name: MIA exact 0.8.4 source migration
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'evaluate_084_migration.py'
+      - 'mia_update.py'
+      - 'mia_maintenance.py'
+      - 'mia_release.py'
+      - 'MIA-VERSION.txt'
+      - '.github/workflows/084-migration.yml'
+permissions:
+  contents: read
+jobs:
+  migration:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate exact source migration and preserve unresolved manual installation gate
+        run: python evaluate_084_migration.py
