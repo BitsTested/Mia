@@ -48,7 +48,7 @@ APPROVED_ARM_CLIPS = ("curls", "triceps", "lateral_raises")
 ARM_INDEX = {(clip, frame): row * COLUMNS + frame
              for row, clip in enumerate(APPROVED_ARM_CLIPS) for frame in range(CLIPS[clip])}
 ARM_ASSET = ART / "gym-arm-approved.png"
-ARM_SHA256 = "7d786c172754a04c934fb7fa8179056c2bd956e80986ab28b1ead0405b8f6ef0"
+ARM_SHA256 = "fb948c44602e5a697c64b1786ab9b9566e14b43792810d275e21336d7f87219c"
 APPROVED_EXERCISES = ("squats", "cycling")
 QUARANTINED_ACTIVITIES = frozenset(ACTIVITIES).difference(APPROVED_ARM_CLIPS, APPROVED_EXERCISES)
 

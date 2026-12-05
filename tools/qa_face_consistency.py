@@ -1,4 +1,4 @@
-"""Review-only face consistency candidate: preserve every non-face pixel."""
+"""Owner-approved face promotion: verify live atlas and preserve every non-face pixel."""
 from pathlib import Path
 from hashlib import sha256
 from PIL import Image, ImageDraw
@@ -19,10 +19,12 @@ def cell(sheet,i):
     x,y=i%8*W,i//8*H
     return sheet.crop((x,y,x+W,y+H))
 def main():
-    original=Image.open(ART/"gym-arm-approved.png").convert("RGBA")
+    original=Image.open(OUT/"gym-arm-before.png").convert("RGBA")
     candidate=Image.open(OUT/"gym-arm-face-candidate.png").convert("RGBA")
     donor=cell(Image.open(ART/"gym-registered-exercises.png").convert("RGBA"),8)
-    assert sha256((ART/"gym-arm-approved.png").read_bytes()).hexdigest()=="7d786c172754a04c934fb7fa8179056c2bd956e80986ab28b1ead0405b8f6ef0"
+    assert sha256((OUT/"gym-arm-before.png").read_bytes()).hexdigest()=="7d786c172754a04c934fb7fa8179056c2bd956e80986ab28b1ead0405b8f6ef0"
+    assert (ART/"gym-arm-approved.png").read_bytes()==(OUT/"gym-arm-face-candidate.png").read_bytes(), "Live atlas must match the owner-approved candidate exactly"
+    assert sha256((ART/"gym-arm-approved.png").read_bytes()).hexdigest()=="fb948c44602e5a697c64b1786ab9b9566e14b43792810d275e21336d7f87219c"
     assert original.size==candidate.size==(896,528)
     mask={(x,y) for y in range(35,59) for x in range(50,72) if inside(x+.5,y+.5) and donor.getpixel((x,y))[3]==255}
     assert len(mask)==266

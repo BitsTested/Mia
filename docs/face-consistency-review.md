@@ -8,3 +8,7 @@ Owner request: match shoulder raises, biceps curls and triceps to the original s
 - Full sheet: alternating before/after rows for curls, triceps and lateral raises.
 - This is a visually inspected candidate, not an owner-approved or installed update. QA checks structural preservation, not subjective likeness. No claims of full cross-animation consistency yet; existing issue #11 remains open for side-walk/cycling palette, scale, ready icon and remaining face views.
 - Reproduce validation: `python tools/qa_face_consistency.py` (Pillow). Generates all-active-animations-review.png; current registered front is the published 0.8.2 front, not the separately staged original restoration. 
+
+## Owner-approved promotion — 0.8.3 integration
+
+The owner explicitly selected rows 2, 4 and 6 of the before/after comparison on December 4, 2026. The exact 24-frame candidate is now the runtime `assets/sprites/character/gym-arm-approved.png`, with its verification checksum updated to `fb948c44602e5a697c64b1786ab9b9566e14b43792810d275e21336d7f87219c`. The previous atlas is archived as `gym-arm-before.png` in this evidence directory. Earlier review-only statements above describe the original review stage. The original QA still compares all pixels against the archived baseline and additionally verifies byte-for-byte runtime identity. No new shading or pose edits are included in this promotion; further shading work and physical Ally acceptance remain separate.

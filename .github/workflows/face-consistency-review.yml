@@ -1,7 +1,7 @@
 name: MIA face consistency candidate QA
 on:
   push:
-    branches: [mia/face-consistency-review]
+    branches: [mia/face-consistency-review, mia/integration-0.8.3]
   workflow_dispatch:
 permissions:
   contents: read
