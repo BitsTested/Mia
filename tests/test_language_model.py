@@ -212,6 +212,18 @@ class LanguageIntegrationTests(unittest.TestCase):
         self.assertEqual(summary["decode_tokens_per_second_median"],10)
         self.assertEqual(summary["length_limited"],1)
 
+    def test_prefix_benchmark_reports_observations_not_cache_hits(self):
+        from evaluate_handheld import summarize
+        summary=summarize({"results":[
+            {"status":"pass","metrics":{"same_static_prefix_as_previous_answer":False,"prompt_eval_duration":200000000}},
+            {"status":"pass","metrics":{"same_static_prefix_as_previous_answer":True,"prompt_eval_duration":100000000}},
+            {"status":"pass","metrics":{"same_static_prefix_as_previous_answer":True,"prompt_eval_duration":40000000}},
+        ]})
+        self.assertEqual(summary["same_static_prefix_opportunities"],2)
+        self.assertEqual(summary["same_prefix_median_prompt_ms"],70)
+        self.assertEqual(summary["changed_prefix_median_prompt_ms"],200)
+        self.assertNotIn("cache_hits",summary)
+
     def test_explicit_brief_answer_uses_smaller_budget_and_reports_calls(self):
         from mia_mind import reply_token_budget
         self.assertEqual(reply_token_budget("What is a neutron? One sentence."),96)
