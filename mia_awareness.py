@@ -209,6 +209,14 @@ class Awareness:
             self.last_completed_activity=completed_activity(state["last_completed_activity"])
         outfit,clip,index=state.get("outfit"),state.get("clip"),state.get("frame")
         artwork = state.get("artwork")
+        from mia_animation_084 import SOURCE, valid_state
+        if artwork == SOURCE:
+            if not valid_state(outfit, clip, index):
+                self.render_state = None
+                return
+            self.render_state = {"outfit": outfit, "clip": clip, "frame": index,
+                                 "artwork": SOURCE, "source": "desktop renderer snapshot at prompt submission, not pixel vision"}
+            return
         lengths = REGISTERED_CLIPS if outfit == "gym" and artwork == "gym-gba" else CLIPS
         if (outfit not in OUTFITS or clip not in lengths or clip in QUARANTINED_ACTIVITIES
                 or (artwork == "gym-original-front" and (outfit, clip) != ("gym", "down"))

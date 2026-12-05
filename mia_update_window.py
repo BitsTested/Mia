@@ -37,7 +37,14 @@ def main():
                 changed=install_release(directory,release)
             events.put(("done",changed))
         except Exception as exc:
-            events.put(("error",str(exc)[:600]))
+            detail = f"{type(exc).__name__}: {exc}"
+            try:
+                logfile = Path.home() / ".mia" / "update-last-error.txt"
+                logfile.parent.mkdir(parents=True, exist_ok=True)
+                logfile.write_text(detail, encoding="utf-8")
+            except OSError:
+                pass
+            events.put(("error",detail[:1000]))
     def poll():
         try:
             kind,value=events.get_nowait()
@@ -58,7 +65,15 @@ def main():
         else:
             message.set("Application file operation did not complete.")
             messagebox.showerror("MIA update",value+"\nOpen your existing MIA shortcut after checking recovery if necessary.",parent=root)
-            ttk.Button(panel,text="Close",command=root.destroy).pack(pady=10)
+            def reopen():
+                try:
+                    subprocess.Popen([sys.executable,str(directory/"mia_desktop.pyw")],cwd=str(directory))
+                except OSError as exc:
+                    messagebox.showerror("MIA",str(exc),parent=root)
+                    return
+                root.destroy()
+            ttk.Button(panel,text="Reopen MIA",command=reopen).pack(pady=(10,0))
+            ttk.Button(panel,text="Close",command=root.destroy).pack()
             root.protocol("WM_DELETE_WINDOW",root.destroy)
     threading.Thread(target=work,daemon=False).start()
     root.after(80,poll)

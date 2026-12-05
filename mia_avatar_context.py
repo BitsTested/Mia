@@ -15,6 +15,9 @@ def completed_activity(event):
     clip, source, cycles = event.get("clip"), event.get("artwork"), event.get("cycles")
     if type(cycles) is not int or cycles < 1:
         return None
+    from mia_animation_084 import SOURCE, MOTION_LENGTHS
+    if source == SOURCE and clip in MOTION_LENGTHS:
+        return {"clip": clip, "outfit": "gym", "artwork": source, "cycles": cycles}
     expected = ("gym-gba" if clip in DIRECTIONS else
                 "gym-arm-approved" if clip in APPROVED_ARM_CLIPS else
                 "gym-exercises" if clip in APPROVED_EXERCISES else None)

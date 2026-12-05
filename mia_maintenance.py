@@ -16,14 +16,15 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from urllib.request import Request, build_opener, HTTPRedirectHandler
+from urllib.error import HTTPError, URLError
 
 BASE = Path.home() / ".mia"
 DATABASE = BASE / "mind.sqlite3"
 BACKUPS = BASE / "backups"
 COMMIT_URL = "https://api.github.com/repos/BitsTested/Mia/commits/mia%2Fcognitive-core-v1"
 ARCHIVE_URL = "https://codeload.github.com/BitsTested/Mia/zip/"
-MAX_DOWNLOAD = 40 * 1024 * 1024
-MAX_EXTRACTED = 100 * 1024 * 1024
+MAX_DOWNLOAD = 128 * 1024 * 1024
+MAX_EXTRACTED = 256 * 1024 * 1024
 REQUIRED = {"mia_mind.py", "mia_cognition.py", "Start-MIA.cmd", "README.md"}
 RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"{prefix}{n}" for prefix in ("COM", "LPT") for n in range(1, 10)}
 
@@ -84,11 +85,21 @@ def prune_automatic(backup):
 def request_bytes(url, limit):
     opener = build_opener(NoRedirect())
     request = Request(url, headers={"User-Agent": "MIA-maintenance/1.0", "Accept": "application/json" if url.startswith("https://api.github.com/repos/BitsTested/Mia/") else "application/zip"})
-    with opener.open(request, timeout=30) as response:
-        data = response.read(limit + 1)
-    if len(data) > limit:
-        raise ValueError("Download exceeded size limit.")
-    return data
+    for attempt in range(3):
+        try:
+            with opener.open(request, timeout=60) as response:
+                data = response.read(limit + 1)
+            if len(data) > limit:
+                raise ValueError("Download exceeded size limit.")
+            return data
+        except HTTPError as exc:
+            if attempt == 2 or exc.code not in (408, 429, 500, 502, 503, 504):
+                raise
+        except (URLError, TimeoutError, ConnectionError):
+            if attempt == 2:
+                raise
+        time.sleep(1 + attempt)
+    raise RuntimeError("Download retries exhausted.")
 
 def get_commit():
     sha = json.loads(request_bytes(COMMIT_URL, 2 * 1024 * 1024))["sha"]
@@ -103,7 +114,7 @@ def safe_extract(archive, target, sha):
     total = 0
     with zipfile.ZipFile(archive) as z:
         entries = z.infolist()
-        if len(entries) > 1000:
+        if len(entries) > 4096:
             raise ValueError("Too many archive entries.")
         expected = "Mia-" + sha
         for entry in entries:
@@ -177,6 +188,41 @@ def verify_git_tree(staged, modes, expected):
     if tree_digest(roots).hex() != expected:
         raise ValueError("Downloaded application files do not match the approved Git tree.")
 
+def prior_release_blobs(version, fetch=None):
+    """Only accept exact blob IDs from the installed version's published Git tree.
+
+    Never trust a local manifest claiming arbitrary ownership. This is an online
+    migration aid for a manually extracted or patched official release.
+    """
+    from mia_release import API, version_key
+    version_key(version)
+    if version.endswith("-dev") or version == "0.0.0-dev":
+        return {}
+    fetch = fetch or request_bytes
+    tag = "v" + version
+    release = json.loads(fetch(API + "/releases/tags/" + tag, 2*1024*1024))
+    if release.get("tag_name") != tag or release.get("draft") is not False or release.get("prerelease") is not False:
+        raise ValueError("Installed version has no matching published stable release.")
+    commit = json.loads(fetch(API + "/commits/" + tag, 2*1024*1024))
+    tree = commit["commit"]["tree"]["sha"]
+    if not isinstance(tree, str) or not re.fullmatch(r"[a-f0-9]{40}", tree):
+        raise ValueError("Invalid prior release tree.")
+    payload = json.loads(fetch(API + "/git/trees/" + tree + "?recursive=1", 4*1024*1024))
+    if payload.get("sha") != tree or payload.get("truncated") is not False:
+        raise ValueError("Prior release file inventory is incomplete.")
+    blobs = {}
+    for item in payload["tree"]:
+        if item.get("type") != "blob" or item.get("mode") not in ("100644", "100755"):
+            continue
+        name, sha = item["path"], item["sha"]
+        mia_update.parts_for(name)
+        if name in blobs or not re.fullmatch(r"[a-f0-9]{40}", sha):
+            raise ValueError("Invalid prior release blob inventory.")
+        blobs[name] = sha
+    mia_update.validate_names(blobs)
+    return blobs
+
+
 def stage_update(install_dir, source=DATABASE, backups=BACKUPS, target_sha=None, expected_version=None, expected_tree=None):
     root=Path(install_dir).resolve()
     with mia_update.update_lock(root,"application.lock"):
@@ -210,10 +256,19 @@ def _stage_update(install_dir, source, backups, target_sha, expected_version, ex
                 if not (unpacked/"mia_desktop.pyw").is_file():
                     raise ValueError("Release has no desktop entry point.")
             new = mia_update.source_manifest(unpacked, sha)
-            if not mia_update.plan(install_dir, new) and mia_update.load_manifest(install_dir) == new:
+            known_sources = None
+            try:
+                changes = mia_update.plan(install_dir, new)
+            except mia_update.UnmanagedCollision:
+                if expected_version is None:
+                    raise
+                from mia_release import installed_version
+                known_sources = prior_release_blobs(installed_version(install_dir))
+                changes = mia_update.plan(install_dir, new, known_sources=known_sources)
+            if not changes and mia_update.load_manifest(install_dir) == new:
                 return install_dir, None, False
             backup = backup_profiles(source, Path(backups) / "automatic")
-            created, count = mia_update.apply(install_dir, control, unpacked, sha)
+            created, count = mia_update.apply(install_dir, control, unpacked, sha, known_sources=known_sources)
             print(f"Changed source files: {count}. Unchanged files were not rewritten.")
             if created and backup:
                 prune_automatic(backup)

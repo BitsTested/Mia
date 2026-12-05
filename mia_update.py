@@ -199,7 +199,7 @@ def digest(path):
 
 def validate_names(names):
     names = list(names)
-    if len(names) > 1000 or len({n.casefold() for n in names}) != len(names):
+    if len(names) > 4096 or len({n.casefold() for n in names}) != len(names):
         raise ValueError("Too many or colliding managed paths.")
     for name in names:
         parts_for(name)
@@ -277,7 +277,16 @@ def desktop_lock():
     with update_lock(data, "application.lock"):
         yield
 
-def plan(root, new):
+class UnmanagedCollision(ValueError):
+    """A local path is neither owned nor verified as shipped source."""
+
+def git_blob_matches(path, expected):
+    if not isinstance(expected, str) or not re.fullmatch(r"[a-f0-9]{40}", expected):
+        return False
+    data = path.read_bytes()
+    return hashlib.sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest() == expected
+
+def plan(root, new, known_sources=None):
     old = load_manifest(root)
     owned = set(old["files"]) if old else {n for n in LEGACY if path_for(root,n).is_file()}
     if not old:
@@ -293,7 +302,12 @@ def plan(root, new):
         if dest.exists() and not dest.is_file():
             raise ValueError("Managed path conflicts with directory: " + name)
         if dest.exists() and name not in owned:
-            raise ValueError("New source conflicts with an unmanaged local file: " + name)
+            # An identical incoming file needs no overwrite. A differing file
+            # may be adopted only with exact prior-release Git blob evidence.
+            if name in new["files"] and digest(dest) == new["files"][name]:
+                continue
+            if not git_blob_matches(dest, (known_sources or {}).get(name)):
+                raise UnmanagedCollision("New source conflicts with an unmanaged local file: " + name)
         if name in new["files"]:
             if dest.is_file() and digest(dest) == new["files"][name]:
                 continue
@@ -348,9 +362,9 @@ def finish(root, control):
         restore(root,previous)
         shutil.rmtree(previous)
 
-def apply(root, control, staged, sha, before_write=None):
+def apply(root, control, staged, sha, before_write=None, known_sources=None):
     new = source_manifest(staged,sha)
-    changes = plan(root,new)
+    changes = plan(root,new,known_sources=known_sources)
     old = load_manifest(root)
     if not changes and old == new:
         return False,0
