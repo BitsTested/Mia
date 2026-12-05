@@ -75,3 +75,8 @@ December 2, 2026: v0.7.0-dev starts on base ROG Xbox Ally, Python 3.12. Local AI
 ## Owner release naming direction — 2026-12-05
 - User-facing releases must use plain numeric versions (0.8.3, 0.8.4, etc.), without a development suffix. Internal branches may identify candidates and test status separately. Never equate a numeric version with passing QA.
 - The owner explicitly directed publication of 0.8.3 via the existing in-app update channel and rejected the development suffix. This is a specific early acceptance publication, with unresolved live QA and physical hardware limitations disclosed in release notes. Preserve all regression scoring, backups, pinned tree verification and rollback. Future releases retain mandatory regression and hardware acceptance requirements; do not infer blanket approval to publish unvalidated future builds.
+
+
+## Permanent roadmap and cross-session recovery (owner directive, 2026-12-05)
+- At the start of every recovered or new MIA development task, consult [the permanent main-branch startup index](https://github.com/BitsTested/Mia/blob/main/docs/roadmaps/START_HERE.md), then the active branch's [roadmap startup guide](docs/roadmaps/START_HERE.md) and [current roadmap](docs/roadmaps/CURRENT.md). Read the detailed handoff, verify the branch tip and CI, and generate Codex assignments from the current unresolved milestone, not stale chat history.
+- ChatGPT handles architecture, independent review and assignments; Codex implements/tests/commits; the owner approves progression. Maintain roadmap checkpoints, findings, assignments and blockers after each increment. Keep the main startup pointer current when changing branches. Markdown is authoritative for live coordination; retain Word milestone handoffs.

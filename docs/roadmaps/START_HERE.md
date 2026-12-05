@@ -1,0 +1,17 @@
+# MIA — START HERE (permanent recovery entry point)
+
+Owner directive, 2026-12-05: GitHub is the permanent source of truth for MIA development roadmaps and ChatGPT/Codex handoffs. Every new or recovered ChatGPT/Codex session must first consult `docs/roadmaps/START_HERE.md` on `main` in `BitsTested/Mia` to resolve the active development branch; then read this directory on that branch. Do not rely on expired chat history or an old checkout.
+
+## Read in this order
+1. [Current roadmap and assignments](CURRENT.md).
+2. [Engineering policy](../../AGENTS.md).
+3. [Detailed development handoff](../DEVELOPMENT_HANDOFF.md).
+4. [Master Word handoff](../MIA_Development_Handoff_0.8.5.docx) (versioned checkpoint, not a substitute for current Markdown).
+5. Inspect the actual current branch tip, changed files and CI logs; reconcile any changes newer than the roadmap.
+
+## Coordination protocol
+The owner directs and approves milestone advancement. ChatGPT establishes scope, acceptance criteria, independent review and handoff prompts. Codex implements, debugs, tests and commits. GitHub is the shared communication channel; neither collaborator has direct access to the other's uncommitted workspace. Coordinate assignments before editing. Preserve local uncommitted work, fetch the current branch, and avoid simultaneous edits to the same files. Never force-push or overwrite another collaborator's work.
+
+Before each increment update CURRENT.md with the active assignment, responsible collaborator, relevant files and acceptance gates. After each increment record immutable code checkpoint, CI links/results, blockers, review disposition and next assignment. Preserve old version roadmaps in this directory as numbered archives; keep CURRENT.md authoritative. Update the detailed Markdown handoff after each increment and Word handoff at major checkpoints. When changing branches, update the main-branch START_HERE pointer in a documentation-only commit. Do not merge unvalidated application code into main simply to update the pointer.
+
+For a new Codex prompt, construct the assignment from current repository evidence and unresolved roadmap gates. Do not repeat completed work, invent test outcomes, or promote unvalidated builds. Keep private facts and credentials out of the public repository.
