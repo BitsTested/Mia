@@ -16,6 +16,36 @@ from mia_character import (APPROVED_EXERCISES, GBA_REGISTERED_ASSET, GBA_REGISTE
 
 
 class SpriteTests(unittest.TestCase):
+    def test_approved_side_pack_integrity_and_routing(self):
+        from mia_character import SIDE_INDEX, SIDE_SHA256, SIDE_COLUMNS, approved_side_data
+        from mia_sprite import CharacterArt
+        from mia_avatar_context import completed_activity
+        from unittest.mock import patch
+        data = approved_side_data()
+        self.assertIsNotNone(data)
+        self.assertEqual(hashlib.sha256(data).hexdigest(), SIDE_SHA256)
+        self.assertEqual(struct.unpack(">II", data[16:24]), (1344, 352))
+        self.assertEqual(len(SIDE_INDEX), 24)
+        art = CharacterArt.__new__(CharacterArt)
+        art.side_available = art.gba_runtime_available = art.gba_available = True
+        art.arm_available = art.review_exercises = False
+        art.exercise_data = None
+        for row, clip in enumerate(("left", "right")):
+            for i in range(12):
+                self.assertEqual(art.source_for_frame("gym", clip, i),
+                                 ("gym-side-approved", row * SIDE_COLUMNS + i))
+            self.assertEqual(completed_activity({"clip":clip,"outfit":"gym",
+                "artwork":"gym-side-approved","cycles":1})["clip"], clip)
+        for bad in (-1, 12, 99):
+            self.assertEqual(art.source_for_frame("gym", "left", bad),
+                             art.source_for_frame("gym", "idle", 0))
+        art.side_available = False
+        self.assertEqual(art.activities("gym"), ("down", "up"))
+        self.assertEqual(art.source_for_frame("gym", "right", 0),
+                         art.source_for_frame("gym", "idle", 0))
+        with patch("pathlib.Path.read_bytes", return_value=b"invalid"):
+            self.assertIsNone(approved_side_data())
+
     def test_registered_walks_wrap_and_alternate_after_interruption(self):
         for clip in DIRECTIONS:
             cycle = WalkCycle(lambda _: clip, registered=True)

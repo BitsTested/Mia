@@ -12,7 +12,7 @@ from mia_atlas_cleanup import clean_atlas
 from mia_character import EXERCISE_INDEX, EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256, GBA_INDEX, automatic_activities
 from mia_character import (GBA_REGISTERED_ASSET, GBA_REGISTERED_INDEX, GBA_REGISTERED_SHA256,
                            GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, REGISTERED_CLIPS)
-from mia_character import ARM_INDEX, approved_arm_data
+from mia_character import ARM_INDEX, approved_arm_data, SIDE_CLIPS, SIDE_COLUMNS, SIDE_INDEX, approved_side_data
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS, enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
@@ -93,6 +93,8 @@ class CharacterArt:
         self.gba_available = self.gba_data is not None
         self.arm_data = approved_arm_data()
         self.arm_available = self.arm_data is not None
+        self.side_data = approved_side_data()
+        self.side_available = self.side_data is not None
         # Read each PNG's IHDR before making an outfit available.
         self.available = []
         for outfit in shipped_outfits():
@@ -109,7 +111,7 @@ class CharacterArt:
     def sheet(self, outfit):
         if outfit not in self.sheets:
             data = {"gym-gba": self.gba_data, "gym-exercises": self.exercise_data,
-                    "gym-arm-approved": self.arm_data}.get(outfit)
+                    "gym-arm-approved": self.arm_data, "gym-side-approved": self.side_data}.get(outfit)
             if data is not None:
                 self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(data))
             else:
@@ -121,12 +123,19 @@ class CharacterArt:
         return self.sheets[outfit]
 
     def activities(self, outfit):
-        return automatic_activities(outfit, self.gba_runtime_available, self.arm_available,
-                                    verified_exercises=self.exercise_data is not None)
+        activities = automatic_activities(outfit, self.gba_runtime_available, self.arm_available,
+                                         verified_exercises=self.exercise_data is not None)
+        # Never fall back to the owner-rejected side artwork.
+        return tuple(c for c in activities if c not in SIDE_CLIPS or self.side_available)
 
     def source_for_frame(self, outfit, clip, index):
         key = clip, index
         if outfit == "gym":
+            if clip in SIDE_CLIPS:
+                if self.side_available and self.gba_runtime_available and key in SIDE_INDEX:
+                    return "gym-side-approved", SIDE_INDEX[key]
+                clip, index = "idle", 0
+                key = clip, index
             if self.arm_available and key in ARM_INDEX and not self.review_exercises:
                 return "gym-arm-approved", ARM_INDEX[key]
             if self.exercise_data is not None and key in EXERCISE_INDEX and (
@@ -146,9 +155,19 @@ class CharacterArt:
         key = outfit, clip, index, divisor, bathroom
         if key not in self.frames:
             source, position = self.source_for_frame(outfit, clip, index)
-            x = position % COLUMNS * WIDTH
-            y = position // COLUMNS * HEIGHT
+            columns = SIDE_COLUMNS if source == "gym-side-approved" else COLUMNS
+            x = position % columns * WIDTH
+            y = position // columns * HEIGHT
             sheet = self.sheet(source)
+            if source == "gym-side-approved":
+                # Isolate a single cell before any zoom/subsampling.
+                if x + WIDTH > sheet.width() or y + HEIGHT > sheet.height():
+                    raise ValueError("Approved side-walk cell outside its atlas")
+                isolated = self.tk.PhotoImage(master=self.root, width=WIDTH, height=HEIGHT)
+                isolated.tk.call(str(isolated), "copy", str(sheet), "-from",
+                                 x, y, x + WIDTH, y + HEIGHT, "-to", 0, 0,
+                                 "-compositingrule", "set")
+                sheet, x, y = isolated, 0, 0
             image = self.tk.PhotoImage(master=self.root)
             factor = max(1, -divisor)
             reduction = max(1, divisor)

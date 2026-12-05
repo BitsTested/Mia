@@ -7,6 +7,11 @@ Owner directive: regression testing is mandatory for every change. Fix one subsy
 - Target a verified managed runtime package under the user data directory, with models and voice assets retained across source updates. Existing installed engines remain a compatibility path. Managed binary discovery alone is not a complete standalone installer; validate distribution, licensing, integrity, offline installation and actual inference on clean Windows before claiming standalone support.
 - Missing or damaged prerequisites must be reported accurately; no silent downloads, system changes, or deletion of user memory. Require cold boot and repeated shortcut launches in hardware acceptance.
 
+## Owner-approved side walking (0.8.2)
+- The owner approved the reconciled 24-frame side-walk review on December 4, 2026. Use the exact checksum-verified `gym-side-approved.png` atlas (left row, right row; 12 cells per row). Preserve it unchanged. The older distorted side walks remain archival only.
+- Use the approved arm-training model's 137–141 px height scale and 170-exclusive sole baseline for these frames. Do not stretch limbs or regenerate the approved pixels. Preserve front/rear and exercise art. Missing or corrupt side artwork disables the two side clips rather than reverting to rejected animation.
+- Native render and physical Ally acceptance are required before stable release.
+
 ## Owner-approved exercise animation
 - Use the owner-approved, checksum-verified arm atlas for curls, overhead triceps extensions and lateral raises. Use the separate registered atlas for the owner-approved squats and road-bicycle loop. Preserve the reviewed pixels and all offline evidence. Missing or invalid approved artwork falls back to the illustrated gym walks or idle.
 - Keep jogging and stationary cycling in offline review. Re-enable an individual exercise only after replacement artwork passes visual review and owner approval. Hardware playback, body scale and loop quality still require owner verification.

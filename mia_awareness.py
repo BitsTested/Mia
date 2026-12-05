@@ -209,15 +209,16 @@ class Awareness:
             self.last_completed_activity=completed_activity(state["last_completed_activity"])
         outfit,clip,index=state.get("outfit"),state.get("clip"),state.get("frame")
         artwork = state.get("artwork")
-        lengths = REGISTERED_CLIPS if outfit == "gym" and artwork == "gym-gba" else CLIPS
+        lengths = REGISTERED_CLIPS if outfit == "gym" and artwork in ("gym-gba", "gym-side-approved") else CLIPS
         if (outfit not in OUTFITS or clip not in lengths or clip in QUARANTINED_ACTIVITIES
+                or (artwork == "gym-side-approved" and (outfit != "gym" or clip not in ("left", "right")))
                 or (clip in APPROVED_ARM_CLIPS and (outfit, artwork) != ("gym", "gym-arm-approved"))
                 or (clip in APPROVED_EXERCISES and (outfit, artwork) != ("gym", "gym-exercises"))
                 or type(index) is not int or not 0<=index<lengths[clip]):
             self.render_state=None
             return
         self.render_state={"outfit":outfit,"clip":clip,"frame":index,
-                           "artwork":artwork if artwork in (outfit,"gym-gba","gym-exercises","gym-arm-approved") else outfit,
+                           "artwork":artwork if artwork in (outfit,"gym-gba","gym-exercises","gym-arm-approved","gym-side-approved") else outfit,
                            "source":"desktop renderer snapshot at prompt submission, not pixel vision"}
 
     def configure_host(self, host):

@@ -290,6 +290,30 @@ def check_animation_quarantine(app):
     assert live.exercise_data == EXERCISE_REVIEW_ASSET.read_bytes()
     assert live.gba_data == GBA_REGISTERED_ASSET.read_bytes()
     assert live.activities("gym") == DIRECTIONS + APPROVED_ARM_CLIPS + APPROVED_EXERCISES
+    from mia_character import SIDE_ASSET, SIDE_INDEX, SIDE_COLUMNS, WIDTH, HEIGHT
+    assert live.side_data == SIDE_ASSET.read_bytes()
+    # Compare every live frame at the actual native and reduced display sizes.
+    import tkinter
+    sheet = tkinter.PhotoImage(master=app.root, file=SIDE_ASSET)
+    for (clip, phase), slot in SIDE_INDEX.items():
+        assert live.source_for_frame("gym", clip, phase) == ("gym-side-approved", slot)
+        x, y = slot % SIDE_COLUMNS * WIDTH, slot // SIDE_COLUMNS * HEIGHT
+        isolated = tkinter.PhotoImage(master=app.root, width=WIDTH, height=HEIGHT)
+        isolated.tk.call(str(isolated), "copy", str(sheet), "-from", x, y,
+                         x + WIDTH, y + HEIGHT, "-compositingrule", "set")
+        for divisor in (1, -2, 3, 4):
+            reference = tkinter.PhotoImage(master=app.root)
+            factor, reduction = max(1, -divisor), max(1, divisor)
+            reference.tk.call(str(reference), "copy", str(isolated), "-zoom", factor, factor,
+                              "-subsample", reduction, reduction, "-compositingrule", "overlay")
+            actual = live.frame("gym", clip, phase, divisor)
+            assert (actual.width(), actual.height()) == (reference.width(), reference.height())
+            assert actual.tk.call(str(actual), "data", "-format", "png") == reference.tk.call(str(reference), "data", "-format", "png")
+    print("All 24 owner-approved side walk cells match isolated source pixels at four display scales.", flush=True)
+    with patch("mia_sprite.approved_side_data", return_value=None):
+        missing_side = CharacterArt(app.root)
+    assert not {"left", "right"}.intersection(missing_side.activities("gym"))
+    assert missing_side.source_for_frame("gym", "left", 0) == missing_side.source_for_frame("gym", "idle", 0)
     archive = CharacterArt(app.root, review_exercises=True)
     assert archive.exercise_data == EXERCISE_REVIEW_ASSET.read_bytes()
     assert archive.gba_runtime_available

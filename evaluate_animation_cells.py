@@ -13,23 +13,23 @@ from mia_character import (OUTFITS, FRAMES, GBA_FRAMES, GBA_ASSET, GBA_INDEX,
     APPROVED_EXERCISES, DIRECTIONS, COLUMNS, WIDTH, HEIGHT, sheet_path, QUARANTINED_ACTIVITIES)
 from mia_atlas_cleanup import clean_atlas
 
-def audit_sheet(name, sheet, frames, directory, live=()):
-    rows=(len(frames)+COLUMNS-1)//COLUMNS
-    assert sheet.size==(COLUMNS*WIDTH,rows*HEIGHT), (name,sheet.size)
+def audit_sheet(name, sheet, frames, directory, live=(), columns=COLUMNS):
+    rows=(len(frames)+columns-1)//columns
+    assert sheet.size==(columns*WIDTH,rows*HEIGHT), (name,sheet.size)
     sheet=sheet.convert("RGBA")
     cell_w,cell_h=WIDTH+16,HEIGHT+26
-    board=Image.new("RGB",(COLUMNS*cell_w,rows*cell_h),"#20242a")
+    board=Image.new("RGB",(columns*cell_w,rows*cell_h),"#20242a")
     draw=ImageDraw.Draw(board)
     report=[]
     for n,(clip,index) in enumerate(frames):
-        x,y=n%COLUMNS*WIDTH,n//COLUMNS*HEIGHT
+        x,y=n%columns*WIDTH,n//columns*HEIGHT
         cell=sheet.crop((x,y,x+WIDTH,y+HEIGHT))
         alpha=cell.getchannel("A")
         bounds=alpha.getbbox()
         assert bounds is not None,(name,clip,index,"Blank animation frame")
         touches=[side for side,hit in zip(("left","top","right","bottom"),
                     (bounds[0]==0,bounds[1]==0,bounds[2]==WIDTH,bounds[3]==HEIGHT)) if hit]
-        px,py=n%COLUMNS*cell_w,n//COLUMNS*cell_h
+        px,py=n%columns*cell_w,n//columns*cell_h
         draw.rectangle((px+2,py+2,px+cell_w-3,py+HEIGHT+4),fill="#30343a")
         board.paste(cell,(px+8,py+4),cell)
         eligible = clip in live
@@ -37,8 +37,8 @@ def audit_sheet(name, sheet, frames, directory, live=()):
         draw.text((px+5,py+HEIGHT+9),f"{n:03d} {clip[:14]}:{index}",fill=color)
         report.append({"frame":n,"clip":clip,"index":index,"bbox":bounds,
                        "edge_contact":touches,"automatic_thinking":eligible})
-    for n in range(len(frames),rows*COLUMNS):
-        x,y=n%COLUMNS*WIDTH,n//COLUMNS*HEIGHT
+    for n in range(len(frames),rows*columns):
+        x,y=n%columns*WIDTH,n//columns*HEIGHT
         assert sheet.crop((x,y,x+WIDTH,y+HEIGHT)).getchannel("A").getbbox() is None, (name,n,"Unexpected trailing art")
     board.save(directory/(name+".png"))
     return report
@@ -59,10 +59,13 @@ def main():
         report["sheets"]["gym-exercises"]=audit_sheet("gym-exercises",sheet,EXERCISE_FRAMES,directory)
     with Image.open(GBA_REGISTERED_ASSET) as sheet:
         name = GBA_REGISTERED_ASSET.stem
-        report["sheets"][name] = audit_sheet(name, sheet, GBA_REGISTERED_FRAMES, directory, DIRECTIONS)
+        report["sheets"][name] = audit_sheet(name, sheet, GBA_REGISTERED_FRAMES, directory, ("down","up"))
     with Image.open(EXERCISE_REVIEW_ASSET) as sheet:
         name = EXERCISE_REVIEW_ASSET.stem
         report["sheets"][name] = audit_sheet(name, sheet, EXERCISE_FRAMES, directory, APPROVED_EXERCISES)
+    from mia_character import SIDE_ASSET, SIDE_INDEX, SIDE_COLUMNS, SIDE_CLIPS
+    with Image.open(SIDE_ASSET) as sheet:
+        report["sheets"][SIDE_ASSET.stem]=audit_sheet(SIDE_ASSET.stem,sheet,list(SIDE_INDEX),directory,SIDE_CLIPS,columns=SIDE_COLUMNS)
     report["removed_edge_pixels"]=removed
     report["total_frames"]=sum(map(len,report["sheets"].values()))
     report["edge_contact_count"]=sum(bool(frame["edge_contact"]) for cells in report["sheets"].values() for frame in cells)

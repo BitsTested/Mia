@@ -18,6 +18,9 @@ def completed_activity(event):
     expected = ("gym-gba" if clip in DIRECTIONS else
                 "gym-arm-approved" if clip in APPROVED_ARM_CLIPS else
                 "gym-exercises" if clip in APPROVED_EXERCISES else None)
+    # Legacy renderer snapshots remain readable; live side walks use the approved pack.
+    if clip in ("left", "right") and source == "gym-side-approved":
+        expected = source
     if expected is None or expected != source:
         return None
     return {"clip": clip, "outfit": "gym", "artwork": source, "cycles": cycles}

@@ -49,6 +49,28 @@ ARM_INDEX = {(clip, frame): row * COLUMNS + frame
              for row, clip in enumerate(APPROVED_ARM_CLIPS) for frame in range(CLIPS[clip])}
 ARM_ASSET = ART / "gym-arm-approved.png"
 ARM_SHA256 = "7d786c172754a04c934fb7fa8179056c2bd956e80986ab28b1ead0405b8f6ef0"
+# Owner-approved, height-reconciled side walks. The exact review PNG is immutable.
+SIDE_CLIPS = ("left", "right")
+SIDE_COLUMNS = 12
+SIDE_ASSET = ART / "gym-side-approved.png"
+SIDE_SHA256 = "2c5c8965270f5f1920b2a90d4e91fc0667e4e2c07baff2b8d8fef30c2fab422a"
+SIDE_INDEX = {(clip, i): row * SIDE_COLUMNS + i
+              for row, clip in enumerate(SIDE_CLIPS) for i in range(REGISTERED_CLIPS[clip])}
+
+def approved_side_data():
+    import hashlib
+    try:
+        data = SIDE_ASSET.read_bytes()
+        if (data[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
+                and hashlib.sha256(data).hexdigest() == SIDE_SHA256
+                and int.from_bytes(data[16:20], "big") == WIDTH * SIDE_COLUMNS
+                and int.from_bytes(data[20:24], "big") == HEIGHT * len(SIDE_CLIPS)
+                and data[24:26] == bytes((8, 6))):
+            return data
+    except OSError:
+        pass
+    return None
+
 APPROVED_EXERCISES = ("squats", "cycling")
 QUARANTINED_ACTIVITIES = frozenset(ACTIVITIES).difference(APPROVED_ARM_CLIPS, APPROVED_EXERCISES)
 
