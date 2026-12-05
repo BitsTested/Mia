@@ -81,6 +81,56 @@ class RuntimeTests(unittest.TestCase):
         with patch.dict("os.environ",{"MIA_GPU_LAYERS":"999","MIA_CPU_THREADS":"bad"},clear=True):
             self.assertEqual(performance_model_options(),{})
 
+    def test_adaptive_retention_is_bounded_by_ram_power_and_ownership(self):
+        from mia_runtime import adaptive_retention
+        gib=1024**3
+        for status, owned, expected in (
+            ({},True,"5m"),
+            ({"available_ram_bytes":2*gib,"external_power":True},True,"1m"),
+            ({"available_ram_bytes":8*gib,"external_power":True},True,"20m"),
+            ({"available_ram_bytes":8*gib,"external_power":True},False,"5m"),
+            ({"available_ram_bytes":8*gib,"external_power":False},True,"5m"),
+            ({"available_ram_bytes":8*gib,"external_power":None},True,"5m"),
+        ):
+            self.assertEqual(adaptive_retention(status,owned=owned),expected)
+
+    def test_preload_never_queues_behind_active_inference(self):
+        from mia_mind import LocalModel
+        runtime=LocalRuntime()
+        runtime.status="ready"
+        runtime.owned=Mock()
+        runtime.owned.poll.return_value=None
+        runtime.evidence=Mock()
+        runtime.evidence.listening.return_value=True
+        model=LocalModel(DEFAULT_MODEL)
+        with patch("mia_awareness.device_status",return_value={"available_ram_bytes":8*1024**3}),patch("mia_runtime.Thread") as thread,patch("mia_mind.LocalModel") as loader:
+            self.assertTrue(runtime.warm_owned_async(model,explicit=True))
+            warm=thread.call_args.kwargs["target"]
+            with model.engine_gate:
+                warm()
+            self.assertEqual(runtime.preload_status,"skipped_busy")
+            loader.return_value.preload.assert_not_called()
+
+    def test_preload_uses_matching_options_and_never_external_engine(self):
+        from mia_mind import LocalModel
+        model=LocalModel(DEFAULT_MODEL,cpu_threads=4,gpu_layers=0)
+        model.retention_policy=lambda:"20m"
+        runtime=LocalRuntime()
+        runtime.status="ready"
+        with patch("mia_awareness.device_status",return_value={"available_ram_bytes":8*1024**3}),patch("mia_runtime.Thread") as thread,patch("mia_mind.LocalModel") as loader:
+            self.assertFalse(runtime.warm_owned_async(model,explicit=True))
+            thread.assert_not_called()
+            runtime.owned=Mock()
+            runtime.owned.poll.return_value=None
+            runtime.evidence=Mock()
+            runtime.evidence.listening.return_value=True
+            self.assertTrue(runtime.warm_owned_async(model,explicit=True))
+            thread.call_args.kwargs["target"]()
+            loader.assert_called_once_with(DEFAULT_MODEL,keep_alive="20m")
+            loader.return_value.preload.assert_called_once_with(options=model.runner_options)
+            self.assertEqual(runtime.preload_status,"completed")
+            self.assertFalse(runtime.warm_owned_async(model,explicit=True))
+
     def test_reported_allocation_is_not_requested_offload(self):
         from mia_runtime import model_allocation, observed_allocation
         for gpu,placement in ((0,"cpu"),(30,"hybrid"),(100,"gpu")):
