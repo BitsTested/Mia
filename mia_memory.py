@@ -119,7 +119,13 @@ def personal_identity_fact(text):
     match=re.fullmatch(r"(?:yo )?nac[ií] el (.+)",statement,re.I)
     if match and 1<=len(match[1])<=80 and not re.search(r"[?;!\r\n]",match[1]):
         return Fact("operator","birthday",match[1].strip())
-    match=re.fullmatch(rf"(?:my name is|mi nombre es|me llamo) ({PERSON})",statement,re.I)
+    # Identity names can contain initials, hyphens and apostrophes. Keep
+    # the broader grammar local to explicit name assertions, not preferences.
+    name_part = r"[^\W\d_]+(?:[-'’][^\W\d_]+)*\.?"
+    identity_name = rf"{name_part}(?: +{name_part}){{0,7}}"
+    match=re.fullmatch(rf"(?:my (?:full )?name is|mi nombre (?:completo )?es|me llamo) ({identity_name})",statement,re.I)
+    if match and re.match(r"^(?:not|never|no|nunca)\b",match[1],re.I):
+        return None
     if match:
         return Fact("operator","personal_name",match[1])
     match=re.fullmatch(rf"(?:that['’]s not what i named you[.!,: ]+)?i am ({PERSON})\s*,?\s+your creator(?:\s*,?\s*(?:and )?your full name is metacognitive intelligent architecture)?",statement,re.I)
