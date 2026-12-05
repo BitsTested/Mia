@@ -2,6 +2,7 @@
 import argparse
 from contextlib import contextmanager
 import errno
+import hashlib
 from urllib.error import URLError
 import json
 import re
@@ -337,6 +338,7 @@ class LocalModel:
         if num_batch is not None:
             self.runner_options["num_batch"]=num_batch
         self.last_metrics = {}
+        self._previous_prefix = None
         self.answer_calls=0
         self.recover_runtime=None
         self.ensure_runtime=None
@@ -395,7 +397,14 @@ class LocalModel:
                            "pana or chamo when addressing a friend, chévere for great, or qué nota for enthusiasm.")
             hints = language_hints(source)
             if hints:
-                system += "\nOptional glosses: " + json.dumps(hints, ensure_ascii=False, separators=(",", ":"))
+                glosses = json.dumps(hints, ensure_ascii=False, separators=(",", ":"))
+                if self.lean_prompt:
+                    system += " Optional glosses may follow the source in a separate reference section; do not translate that section."
+                    user += "\n\nOptional glosses (reference only):\n" + glosses
+                else:
+                    system += "\nOptional glosses: " + glosses
+            elif self.lean_prompt:
+                system += " Optional glosses may follow the source in a separate reference section; do not translate that section."
         else:
             context = dict(context)
             context["relevant_memories"] = model_memories(context.get("relevant_memories", []))
@@ -406,7 +415,14 @@ class LocalModel:
             # Clarify the speaker frame without supplying a guessed answer.
             # This also applies to the explicit /chat neural diagnostic route.
             subject = question_subject(message)
-            if subject in ("operator", "mia"):
+            if self.lean_prompt and self.native_chat:
+                # Dynamic subject belongs in current-turn evidence, not the
+                # stable system prefix. The role instruction stays constant.
+                system += ("\nIf question_subject is operator, answer about the user in second person; "
+                           "if mia, answer about MIA in first person. Do not switch roles.")
+                if subject in ("operator", "mia"):
+                    data["question_subject"] = subject
+            elif subject in ("operator", "mia"):
                 system += ("\nFor this request, the subject is the human operator. "
                            "Answer about the user in second person (your/tu), not about yourself."
                            if subject == "operator" else
@@ -448,6 +464,13 @@ class LocalModel:
                 {"role": "user", "content": user},
             ],
         }
+        # Track only a hash of static instructions and runner configuration.
+        # This is a prefix-reuse opportunity, not proof of an Ollama KV cache hit.
+        prefix = hashlib.sha256(json.dumps(
+            [self.model, self.api_port, self.runner_options, system],
+            sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        same_prefix = prefix == self._previous_prefix
+        self._previous_prefix = None  # Failed calls must not imply reuse.
         request = Request(f"http://127.0.0.1:{self.api_port}/api/chat",
                           data=json.dumps(payload).encode(),
                           headers={"Content-Type": "application/json"})
@@ -469,7 +492,10 @@ class LocalModel:
         answer = data["message"]["content"]
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError("Empty or invalid model reply")
+        self._previous_prefix = prefix if self.keep_alive != 0 else None
         self.last_metrics = {"wall_seconds": round(perf_counter() - started, 3),
+                             "same_static_prefix_as_previous_answer": same_prefix,
+                             "requested_keep_alive": self.keep_alive,
                              "reply_token_budget":payload["options"]["num_predict"],
                              "done_reason":data.get("done_reason","unreported"),
                              "prompt_mode":"lean" if self.lean_prompt else "compact" if self.compact_prompt else "full",
@@ -493,6 +519,9 @@ class LocalModel:
 
     def repair_transcript(self, text, language, uncertain, context):
         """Bounded local second opinion, never an executed command or saved memory."""
+        # Repair uses a different system prefix, so the preceding answer
+        # is no longer the last request to the engine.
+        self._previous_prefix = None
         payload = {
             "model": self.model, "stream": False, "format": "json", "keep_alive": self.keep_alive,
             "options": {**self.runner_options, "num_predict": 300, "temperature": 0.0},
