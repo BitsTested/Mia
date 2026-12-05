@@ -1,5 +1,5 @@
 """Matched original regional 0.8.2 versus coda candidate WAVs."""
-import argparse, io, json, sys, wave
+import argparse, io, json, sys, wave, re
 from pathlib import Path
 from time import perf_counter
 from unittest.mock import patch
@@ -20,21 +20,29 @@ def main():
              "Después del descanso, vamos a entrenar los músculos.",
              "Es importante descansar después de hacer ejercicio.",
              "No envíes catorce mensajes antes del viernes.")
+    samples += ("Estamos listos para salir. Las calles están tranquilas.",
+                "¿Cómo están? Todo bien, pana. Qué chévere.",
+                "Las horas pasan, pero las casas siguen aquí.",
+                "No envíes los mensajes hasta mañana. Son catorce.")
+    def previous(phones,supported=None):
+        if supported is not None and "h" not in supported: return phones
+        return re.sub(r"([aeiouáéíóúɐɛɔ])s(?=[ptkbdɡgfmnlɾrɲʎʝx])",r"\1h",phones)
     report=[]
     for v in ("Dora","Claude"):
         engines={}
         for i,text in enumerate(samples):
             for label in ("baseline","candidate"):
-                fn=(lambda phones,supported=None:phones) if label=="baseline" else accent.venezuelan_spanish_phones
+                fn=previous if label=="baseline" else accent.venezuelan_spanish_phones
                 with patch.object(accent,"venezuelan_spanish_phones",fn):
                     start=perf_counter()
                     audio=voice.synthesize(text,v,"es",engines,regional=True)
                     elapsed=perf_counter()-start
+                    phones=voice.regional_phonemes(engines[v],v,text,"es")
                 rate,seconds=inspect_wave(audio)
                 path=args.output/f"{v.lower()}-{i+1}-{label}.wav";path.write_bytes(audio)
                 data,rate=sf.read(io.BytesIO(audio))
                 report.append({"voice":v,"sample":i+1,"mode":label,"text":text,"seconds":seconds,
-                               "synthesis_s":round(elapsed,3),"metrics":measure(data,rate),"wav":path.name})
+                               "synthesis_s":round(elapsed,3),"phones":phones,"metrics":measure(data,rate),"wav":path.name})
     (args.output/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False),flush=True)
 if __name__=="__main__":main()

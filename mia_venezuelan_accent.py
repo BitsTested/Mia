@@ -1,16 +1,26 @@
-"""Conservative Venezuelan Spanish phoneme audition; no voice cloning.
+"""Caracas-informed pronunciation for the two existing offline voice models.
 
-Coda /s/ aspiration is variable in lowland Venezuela. Keep word-final /s/
-and all English unchanged; never delete a phoneme or alter displayed text.
-This is a candidate, not a learned Venezuelan speaker model.
+No text rewriting, phoneme deletion, speaker cloning, or model-weight changes.
+This is a bounded approximation of conversational lowland Venezuelan Spanish,
+not a learned native speaker model. Apply only to explicitly Spanish groups.
 """
 import re
 
-# Only internal coda s after a vowel and before an unambiguously consonantal
-# onset. Exclude word boundaries, stress-bearing vowel onsets and affricates.
-_CODA = re.compile(r"([aeiouáéíóúɐɛɔ])s(?=[ptkbdɡgfmnlɾrɲʎʝx])")
+_VOWEL = r"[aeiouáéíóúɐɛɔəɪʊ]"
+_CONSONANT = r"[ptkbdɡgfmnlɾrɲʎʝxβðɣhŋ]"
+_STRESS = r"[ˈˌ]?"
+# Keep s at vowel onsets and before pauses; permit aspiration before consonants
+# inside a word and across an ordinary space. Never remove the grammatical s.
+_CODA = re.compile(r"(" + _VOWEL + r")s(?=[ \t]*" + _STRESS + _CONSONANT + r")")
+# The word-final nasal is commonly velar in Caracas. Restrict to pause/end
+# rather than interfering with normal place assimilation before consonants or
+# resyllabification before vowels.
+_FINAL_N = re.compile(r"(" + _VOWEL + r")n(?=[ \t]*(?:[,.!?;:…¿¡]|$))")
 
 def venezuelan_spanish_phones(phones, supported=None):
-    if supported is not None and "h" not in supported:
-        return phones
-    return _CODA.sub(r"\1h", phones)
+    """Replace only mapped phones and preserve all stress, spaces and punctuation."""
+    if supported is None or "h" in supported:
+        phones = _CODA.sub(r"\1h", phones)
+    if supported is None or "ŋ" in supported:
+        phones = _FINAL_N.sub(r"\1ŋ", phones)
+    return phones

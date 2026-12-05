@@ -83,10 +83,31 @@ class NeuralVoiceTests(unittest.TestCase):
 
     def test_venezuelan_coda_candidate_is_bounded(self):
         from mia_venezuelan_accent import venezuelan_spanish_phones as adapt
-        self.assertEqual(adapt("estˈoj listo, las casas, kasa, sˈola"), "ehtˈoj lihto, las casas, kasa, sˈola")
+        self.assertEqual(adapt("estˈoj listo, las casas, kasa, sˈola"), "ehtˈoj lihto, lah casas, kasa, sˈola")
         self.assertEqual(adapt("estˈoj", {"s": 1}), "estˈoj")
         self.assertEqual(adapt("estˈoj", {"s": 1, "h": 2}), "ehtˈoj")
         self.assertEqual(adapt("as a persona"), "as a persona")
+
+    def test_caracas_contextual_pronunciation_preserves_boundaries(self):
+        from mia_venezuelan_accent import venezuelan_spanish_phones as adapt
+        self.assertEqual(adapt("esˈtamos ˈlistos."),"ehˈtamoh ˈlihtos.")
+        self.assertEqual(adapt("ˈlas ˈkasas; las ˈolas."),"ˈlah ˈkasas; las ˈolas.")
+        self.assertEqual(adapt("bjen, ˈpan. ˈkon ˈel ˈpan de ˈoj"),"bjeŋ, ˈpaŋ. ˈkon ˈel ˈpan de ˈoj")
+        self.assertEqual(adapt("as a, sˈola, kasa, aɲo"),"as a, sˈola, kasa, aɲo")
+        self.assertEqual(adapt("estˈoj bjen.", {"s":1,"n":2}),"estˈoj bjen.")
+        self.assertEqual(adapt("estˈoj bjen.", {"h":1}),"ehtˈoj bjen.")
+        self.assertEqual(adapt("estˈoj bjen.", {"ŋ":1}),"estˈoj bjeŋ.")
+
+    def test_both_voice_engines_use_supported_caracas_phones(self):
+        phones="estˈoj bjen. las ˈkasas"
+        dora=SimpleNamespace(tokenizer=SimpleNamespace(phonemize=Mock(return_value=phones),vocab={"h":1,"ŋ":2}))
+        claude=SimpleNamespace(phonemize=Mock(return_value=[list(phones)]),
+                               config=SimpleNamespace(phoneme_id_map={"h":[1],"ŋ":[2]}))
+        expected=["ehtˈoj bjeŋ. lah ˈkasas"]
+        self.assertEqual(neural_voice.regional_phonemes(dora,"Dora","Estoy bien. Las casas","es"),expected)
+        self.assertEqual(neural_voice.regional_phonemes(claude,"Claude","Estoy bien. Las casas","es"),expected)
+        dora.tokenizer.vocab={"s":1,"n":2}
+        self.assertEqual(neural_voice.regional_phonemes(dora,"Dora","Estoy bien. Las casas","es"),[phones])
 
     def test_english_accent_profiles_preserve_independent_articulation(self):
         phones="ɹˈɛdi æt wˈɜːk"

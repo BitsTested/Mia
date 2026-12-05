@@ -239,7 +239,9 @@ def regional_phonemes(engine, voice, text, language):
         if voice == "Dora":
             phones = engine.tokenizer.phonemize(phrase, lang="es-419" if locale == "es" else "en-us")
             from mia_venezuelan_accent import venezuelan_spanish_phones
-            groups.append(regional_english_phones(phones,"Dora") if locale == "en" else venezuelan_spanish_phones(phones))
+            # Kokoro drops phones outside its vocabulary. Check it before replacing a sound.
+            supported = getattr(engine.tokenizer, "vocab", None)
+            groups.append(regional_english_phones(phones,"Dora") if locale == "en" else venezuelan_spanish_phones(phones,supported))
         elif locale == "en" and language == "mixed":
             groups.append(CLAUDE_MIXED_ENGLISH_IPA)
         elif locale == "en":

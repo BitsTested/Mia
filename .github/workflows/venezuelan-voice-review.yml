@@ -1,7 +1,14 @@
 name: Venezuelan voice reference and audition
 on:
   push:
-    branches: [mia/venezuelan-voice-reconciliation]
+    branches: [mia/venezuelan-voice-reconciliation, mia/integration-0.8.3]
+    paths:
+      - "mia_venezuelan_accent.py"
+      - "mia_neural_voice.py"
+      - "tests/test_neural_voice.py"
+      - "tools/audition_venezuelan_voice.py"
+      - "tools/analyze_venezuelan_reference.py"
+      - ".github/workflows/venezuelan-voice-review.yml"
   workflow_dispatch:
 permissions:
   contents: read
