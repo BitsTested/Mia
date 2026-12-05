@@ -106,6 +106,31 @@ class TouchInputTests(unittest.TestCase):
         self.assertEqual(controller_actions(0x0200, 0)[1], ["cursor_right"])
         self.assertEqual(controller_actions(0x0100, 0x0100)[1], [])
 
+    def test_controller_second_slot_and_b_x_edges(self):
+        from mia_touch_keyboard import controller_edges
+        from types import SimpleNamespace
+        pad=lambda buttons: SimpleNamespace(buttons=buttons,lx=0,ly=0)
+        masks,actions=controller_edges([(0,pad(0)),(2,pad(0))],{})
+        self.assertEqual(actions,[])
+        masks,actions=controller_edges([(0,pad(0)),(2,pad(0x2000))],masks)
+        self.assertEqual(actions,["backspace"])
+        masks,actions=controller_edges([(0,pad(0)),(2,pad(0x2000))],masks)
+        self.assertEqual(actions,[])
+        masks,actions=controller_edges([(0,pad(0)),(2,pad(0x4000))],masks)
+        self.assertEqual(actions,["space"])
+        masks,actions=controller_edges([(0,pad(0)),(1,pad(0x4000))],masks)
+        self.assertEqual(actions,[])  # Do not replay a held button on hotplug.
+
+    def test_key_geometry_while_popup_has_capture(self):
+        from mia_touch_keyboard import key_at_position
+        from types import SimpleNamespace
+        key=lambda x,y: SimpleNamespace(winfo_rootx=lambda:x,winfo_rooty=lambda:y,
+                                        winfo_width=lambda:20,winfo_height=lambda:20)
+        left,right=key(-100,10),key(-78,10)
+        self.assertIs(key_at_position([left,right],-90,20),left)
+        self.assertIs(key_at_position([left,right],-70,20),right)
+        self.assertIsNone(key_at_position([left,right],-79,20))
+
     def test_prefix_predictions_and_tolerant_swipe(self):
         from mia_touch_keyboard import prefix_candidates, swipe_candidates
         self.assertIn("hello",prefix_candidates("hel"))

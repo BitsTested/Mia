@@ -722,6 +722,21 @@ def main():
                 keyboard.pointer_move(pointer(char))
             keyboard.pointer_up(pointer("o"))
             assert app.entry.get()=="hello ", app.entry.get()
+            # Exercise actual Tk binding dispatch, not just direct handler calls.
+            app.entry.delete(0,"end")
+            start=pointer("h")
+            keys["h"].event_generate("<ButtonPress-1>",rootx=start.x_root,rooty=start.y_root)
+            for char in "elo":
+                point=pointer(char)
+                win.event_generate("<Motion>",rootx=point.x_root,rooty=point.y_root)
+            win.event_generate("<ButtonRelease-1>",rootx=point.x_root,rooty=point.y_root)
+            assert app.entry.get()=="hello ", app.entry.get()
+            assert not keyboard.dragging and keyboard.owned_pointer_grab is None
+            # B and X must act on the composer rather than the selected key.
+            keyboard.navigate("space")
+            assert app.entry.get()=="hello  "
+            keyboard.navigate("backspace")
+            assert app.entry.get()=="hello "
             keyboard.select_key(keys["h"])
             keyboard.navigate("select")
             assert app.entry.get()=="hello h"

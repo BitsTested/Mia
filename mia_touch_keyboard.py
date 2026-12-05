@@ -103,11 +103,12 @@ def xinput_reader():
             read.argtypes = [ctypes.c_uint32, ctypes.POINTER(_State)]
             read.restype = ctypes.c_uint32
             def state():
-                value = _State()
+                connected = []
                 for index in range(4):
+                    value = _State()
                     if read(index, ctypes.byref(value)) == 0:
-                        return value.gamepad
-                return None
+                        connected.append((index, value.gamepad))
+                return tuple(connected)
             return state
         except (OSError, AttributeError):
             continue
@@ -127,6 +128,50 @@ def controller_actions(buttons, previous, lx=0, ly=0):
         (0x1000,"select"), (0x2000,"backspace"), (0x4000,"space"),
         (0x8000,"hide"), (0x0100,"cursor_left"), (0x0200,"cursor_right")) if edges & bit]
     return mask, actions
+
+
+def controller_edges(states, previous):
+    """Track each XInput slot independently; an idle virtual pad must not mask the Ally."""
+    masks, actions = {}, []
+    for index, state in states:
+        mask, edges = controller_actions(state.buttons, previous.get(index, 0), state.lx, state.ly)
+        masks[index] = mask
+        if index in previous:
+            for action in edges:
+                if action not in actions:
+                    actions.append(action)
+    return masks, actions
+
+
+def keyboard_has_focus(root, window):
+    """Accept either foreground MIA window, even when no Tk entry owns focus."""
+    if sys.platform == "win32":
+        try:
+            from ctypes import wintypes
+            user = ctypes.windll.user32
+            foreground = user.GetForegroundWindow
+            foreground.restype = wintypes.HWND
+            ancestor = user.GetAncestor
+            ancestor.argtypes = [wintypes.HWND, wintypes.UINT]
+            ancestor.restype = wintypes.HWND
+            active = foreground()
+            if active:
+                return active in tuple(ancestor(w.winfo_id(), 2) or w.winfo_id() for w in (root, window))
+        except (OSError, AttributeError, ValueError, ctypes.ArgumentError):
+            pass
+    return root.focus_get() is not None
+
+
+def key_at_position(keys, x, y):
+    """Use actual key geometry instead of window hit-testing during pointer capture."""
+    for key in keys:
+        left, top = key.winfo_rootx(), key.winfo_rooty()
+        if left <= x < left + key.winfo_width() and top <= y < top + key.winfo_height():
+            return key
+    return None
+
+
+CONTROLLER_HINT = "A: select • B: backspace • X: space • Y: hide\nLB/RB: cursor • D-pad/stick: keys"
 
 
 def keyboard_is_external(instance_ids, descriptions=()):
@@ -330,11 +375,13 @@ class TouchKeyboard:
         self.selection=(0,0)
         self.trace=[]
         self.dragging=False
+        self.press_key=None
+        self.owned_pointer_grab=None
         self.options=[]
         self.suggestions=[]
         self.controller=xinput_reader()
         self.controller_timer=None
-        self.previous_mask=None
+        self.previous_masks={}
         self.clipboard_preview=None
         self.clipboard_visible=False
         self.clipboard_timer=None
@@ -378,7 +425,7 @@ class TouchKeyboard:
         self.suggestions=[]
         self.options=[]
         self.selection=(0,0)
-        self.previous_mask=None
+        self.previous_masks={}
         self.clipboard_visible=False
         self.option_mode="swipe"
         choices=ttk.Frame(panel)
@@ -424,8 +471,12 @@ class TouchKeyboard:
             key.pack(side="left",fill="x",expand=True,padx=1)
             keys.append(key)
         self.rows.append(keys)
-        self.clipboard_preview=ttk.Label(panel,text="LB/RB: cursor • D-pad/stick: keys • A: select",anchor="center")
+        self.clipboard_preview=ttk.Label(panel,text=CONTROLLER_HINT,anchor="center",justify="center")
         self.clipboard_preview.pack(fill="x",pady=(2,0))
+        # Touch-promoted events may arrive on the popup rather than the pressed key.
+        win.bind("<Motion>", self.pointer_move, add="+")
+        win.bind("<ButtonRelease-1>", self.pointer_up, add="+")
+        win.bind("<Escape>", lambda _: self.cancel_pointer(), add="+")
         self.refresh_predictions()
         self.highlight()
         win.update_idletasks()
@@ -492,7 +543,16 @@ class TouchKeyboard:
             self.clear_options()
             self.pointer_last=(event.x_root,event.y_root)
             self.trace=[self.key_chars[event.widget]]
+            self.press_key=event.widget
             self.dragging=True
+            # Local capture only; never replace an existing profile-dialog grab.
+            import tkinter as tk
+            try:
+                if self.window is not None and self.window.grab_current() is None:
+                    self.window.grab_set()
+                    self.owned_pointer_grab=self.window
+            except tk.TclError:
+                pass
             self.select_key(event.widget)
         return "break"
 
@@ -502,11 +562,11 @@ class TouchKeyboard:
             # Sample a sparse touchscreen motion segment; only accept keys
             # whose inner rectangle is crossed, reducing edge grazes.
             px,py=self.pointer_last
-            steps=1 if self.key_chars.get(self.root.winfo_containing(x,y)) else min(24,max(1,int(max(abs(x-px),abs(y-py))/14)))
+            steps=1 if key_at_position(self.key_chars,x,y) is not None else min(24,max(1,int(max(abs(x-px),abs(y-py))/14)))
             for step in range(1,steps+1):
                 sx=round(px+(x-px)*step/steps)
                 sy=round(py+(y-py)*step/steps)
-                target=self.root.winfo_containing(sx,sy)
+                target=key_at_position(self.key_chars,sx,sy)
                 char=self.key_chars.get(target)
                 if not char or not char.isalpha() or not self.trace[-1].isalpha():
                     continue
@@ -519,18 +579,38 @@ class TouchKeyboard:
                 self.clipboard_preview.configure(text="Swipe: "+" · ".join(self.trace[-12:]))
         return "break"
 
+    def cancel_pointer(self):
+        import tkinter as tk
+        grab,self.owned_pointer_grab=self.owned_pointer_grab,None
+        if grab is not None:
+            try:
+                if grab.grab_current() is grab:
+                    grab.grab_release()
+            except tk.TclError:
+                pass
+        self.trace=[]
+        self.press_key=None
+        self.dragging=False
+
     def pointer_up(self,event):
         if self.dragging:
             self.pointer_move(event)
-            trace,self.trace=self.trace,[]
-            self.dragging=False
+            trace,pressed=self.trace[:],self.press_key
+            self.cancel_pointer()
             self.refresh_clipboard()
             if self.can_edit():
                 if len(trace)==1:
-                    if self.root.winfo_containing(event.x_root,event.y_root) is event.widget:
+                    if key_at_position(self.key_chars,event.x_root,event.y_root) is pressed:
                         self.put(trace[0])
                 elif trace:
-                    self.show_options(swipe_candidates(trace),"swipe")
+                    words=swipe_candidates(trace)
+                    if not words:
+                        # Do not silently discard an unrecognized drag. Offer the literal trace.
+                        self.show_options(["".join(trace)],"swipe")
+                        self.selection=(-1,0)
+                        self.highlight()
+                        return "break"
+                    self.show_options(words,"swipe")
                     # Exact unique paths insert immediately; alternatives remain selectable.
                     exact=[word for word in self.options if _path(word)==_path("".join(trace))]
                     if len(exact)==1:
@@ -596,7 +676,7 @@ class TouchKeyboard:
             value=" ".join(self.clipboard_text().split())
             self.clipboard_preview.configure(text="Clipboard: "+(value[:55]+("…" if len(value)>55 else "") if value else "(empty)"))
         else:
-            self.clipboard_preview.configure(text="LB/RB: cursor • D-pad/stick: keys • A: select")
+            self.clipboard_preview.configure(text=CONTROLLER_HINT)
 
     def poll_clipboard(self):
         self.clipboard_timer=None
@@ -704,21 +784,20 @@ class TouchKeyboard:
         if self.window is None or not self.controller:
             return
         try:
-            state=self.controller()
-            if state is None or self.root.focus_get() is None or not self.can_edit():
-                self.previous_mask=None
+            states=self.controller()
+            if not states or not keyboard_has_focus(self.root,self.window) or not self.can_edit():
+                self.previous_masks={}
             else:
-                mask,actions=controller_actions(state.buttons,self.previous_mask or 0,state.lx,state.ly)
-                if self.previous_mask is not None:
-                    for action in actions:
-                        if self.window is None: break
-                        self.navigate(action)
-                self.previous_mask=mask
+                self.previous_masks,actions=controller_edges(states,self.previous_masks)
+                for action in actions:
+                    if self.window is None: break
+                    self.navigate(action)
         finally:
             if self.window is not None:
                 self.controller_timer=self.root.after(65,self.poll_controller)
 
     def hide(self):
+        self.cancel_pointer()
         if self.clipboard_timer is not None:
             self.root.after_cancel(self.clipboard_timer)
             self.clipboard_timer=None
@@ -739,7 +818,7 @@ class TouchKeyboard:
         self.clipboard_visible=False
         self.trace=[]
         self.dragging=False
-        self.previous_mask=None
+        self.previous_masks={}
 
     def toggle(self):
         if self.window is None:
