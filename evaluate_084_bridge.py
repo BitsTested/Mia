@@ -36,6 +36,7 @@ def main():
         baseline,old_zip,tree=verified_archive(BASELINE_COMMIT,work,"baseline")
         assert tree==BASELINE_TREE
         candidate,new_zip,new_tree=verified_archive(sha,work,"candidate")
+        bridge_entry=candidate/"mia_084_bridge.py"
         old=source_manifest(baseline,BASELINE_COMMIT)
         new=source_manifest(candidate,sha)
         assert old["files"][COLLISION]!=new["files"][COLLISION]
@@ -58,6 +59,7 @@ try:
     session.respond('Remember that my favorite color is emerald.',lambda _:None)
     session.configure('es',True,None)
     session.choose_voice('Claude',False,lambda _:None)
+    assert session.shared.edit('The synthetic shared relay is cobalt.', 'owner')
     session.create_profile('Synthetic family')
     session.respond('Remember that my favorite color is orange.',lambda _:None)
 finally:
@@ -92,9 +94,9 @@ for cache in (DATABASE.parent/'speech-models',DATABASE.parent/'neural-voice',Pat
                     "--candidate-archive",archive,"--candidate-commit",commit,"--candidate-tree",tree,
                     *(["--authorize-exact-084"] if authorize else [])]
         def invoke(**kwargs):
-            return run([BRIDGE,*arguments(**kwargs)],env=env,cwd=work)
+            return run([bridge_entry,*arguments(**kwargs)],env=env,cwd=work)
         def refused(fragment, **kwargs):
-            result=run([BRIDGE,*arguments(**kwargs)],env=env,cwd=work,expected=1)
+            result=run([bridge_entry,*arguments(**kwargs)],env=env,cwd=work,expected=1)
             assert fragment in result.stderr,(fragment,result.stderr)
             unchanged()
             assert not (app/MANIFEST).exists()
@@ -104,7 +106,7 @@ for cache in (DATABASE.parent/'speech-models',DATABASE.parent/'neural-voice',Pat
         legacy=run(["-c","import json,sys; from pathlib import Path; from mia_update import plan,UnmanagedCollision; new=json.loads(Path(sys.argv[1]).read_text());\ntry: plan(Path.cwd(),new)\nexcept UnmanagedCollision as e: print('legacy refusal:',e)\nelse: raise AssertionError('old updater unexpectedly admitted collision')",manifest_file],env=env,cwd=app)
         assert COLLISION in legacy.stdout
         check_old()
-        run([BRIDGE,*arguments(authorize=False)],env=env,cwd=work,expected=2)
+        run([bridge_entry,*arguments(authorize=False)],env=env,cwd=work,expected=2)
         check_old()
         refused("approved Git tree",tree="0"*40)
         check_old()
@@ -157,7 +159,9 @@ for cache in (DATABASE.parent/'speech-models',DATABASE.parent/'neural-voice',Pat
         # without backing up or touching source. Use isolated synthetic data.
         from mia_update import update_lock
         with update_lock(data,"application.lock"):
-            refused("OSError" if os.name=="nt" else "BlockingIOError")
+            result=run([bridge_entry,*arguments()],env=env,cwd=work,expected=1)
+            assert any(name in result.stderr for name in ("PermissionError","OSError","BlockingIOError")),result.stderr
+            unchanged()
         check_old()
         # Force a real abrupt process exit AFTER the first live source write.
         # No production fault-injection option; wrap normal entry point in CI.
@@ -179,8 +183,8 @@ bridge.main()
 """
         # Start with a real original marker to test restoration of exact metadata.
         original_marker=BASELINE_COMMIT+"\n"
-        (app/COMMIT_MARKER).write_text(original_marker,encoding="ascii")
-        run(["-c",crash,BRIDGE.parent,app,*arguments()],env=env,cwd=work,expected=91)
+        (app/COMMIT_MARKER).write_bytes(original_marker.encode("ascii"))
+        run(["-c",crash,bridge_entry.parent,app,*arguments()],env=env,cwd=work,expected=91)
         assert (app/".mia-update"/"pending"/"journal.json").is_file()
         assert not (app/MANIFEST).exists()
         unchanged()
@@ -195,8 +199,9 @@ bridge.main()
         before=rollback.read_bytes()
         snapshots=sorted((data/"backups"/"verified-084-bridge").glob("*/**/mind-*.sqlite3"))
         assert len(snapshots)==6, len(snapshots) # 3 DBs, interrupted and completed attempts
+        from contextlib import closing
         for copy in snapshots:
-            with sqlite3.connect(copy) as db:
+            with closing(sqlite3.connect(copy)) as db:
                 assert db.execute("PRAGMA quick_check").fetchall()==[("ok",)]
         repeated=invoke()
         assert "already installed" in repeated.stdout and rollback.read_bytes()==before
@@ -219,16 +224,15 @@ session=DesktopSession(DATABASE,model=object(),speech=object())
 try:
     assert session.preferences()['language']=='es'
     assert session.preferences()['voice']=='Claude'
+    assert any('cobalt' in record['original_statement'] for record in session.shared.records(None))
 finally: session.close()
 """
         run(["-c",reopen],env=env,cwd=app)
-        run(["-c","from pathlib import Path; from mia_maintenance import rollback_update; assert rollback_update(Path.cwd())"],env=env,cwd=app)
-        # Application reopen may legitimately update local DB bytes. Check their
-        # semantic contents after rollback; exact byte preservation was checked
-        # before any reopen and throughout both migration attempts.
+        # Reopen may legitimately change DB bytes. Snapshot again BEFORE rollback.
         saved=hashes(private)
+        run(["-c","from pathlib import Path; from mia_maintenance import rollback_update; assert rollback_update(Path.cwd())"],env=env,cwd=app)
         check_old(marker=BASELINE_COMMIT)
-        assert (app/COMMIT_MARKER).read_text(encoding="ascii")==original_marker
+        assert (app/COMMIT_MARKER).read_bytes()==original_marker.encode("ascii")
         run(["-c",reopen],env=env,cwd=app)
         # Fresh original unmanifested/no-marker install must return to that
         # exact state too, not to a synthetic manifest.

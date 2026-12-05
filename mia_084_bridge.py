@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 import re
 import stat
+import sqlite3
+from contextlib import closing
 import tempfile
 import zipfile
 
@@ -77,6 +79,14 @@ def private_inventory(data):
             if not re.fullmatch(r"[a-f0-9]{32}\.sqlite3", path.name) or not path.is_file():
                 raise ValueError("Unknown private profile database; migration refused.")
             paths.append(path)
+    if owner in paths:
+        with closing(sqlite3.connect(owner.as_uri()+"?mode=ro",uri=True)) as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='desktop_profiles'").fetchone():
+                for key, in db.execute("SELECT id FROM desktop_profiles"):
+                    if key=="owner":
+                        continue
+                    if not re.fullmatch(r"[a-f0-9]{32}",key) or profiles/(key+".sqlite3") not in paths:
+                        raise ValueError("Registered private profile database missing; migration refused.")
     # SQLite may use WAL/SHM alongside each source. Do not follow private links.
     for path in paths:
         for suffix in ("-wal", "-shm", "-journal"):
@@ -102,6 +112,8 @@ def validate_recovery(root, control, old, new):
         journal = update.checked(tx,["journal.json"])
         # A crash during snapshot creation cannot have touched live source.
         if not journal.exists() and name=="pending":
+            if update.checked(tx,["committed"]).exists():
+                raise ValueError("Committed migration journal missing.")
             update.verify_baseline_files(root,old)
             for item in tx.rglob("*"):
                 safe_absolute(item)
@@ -148,6 +160,12 @@ def bridge(install_dir, baseline_archive, candidate_archive, candidate_commit, c
         old = extract_verified(baseline_archive,scratch/"baseline",BASELINE_COMMIT,BASELINE_TREE)
         staged = scratch/"candidate"
         new = extract_verified(candidate_archive,staged,candidate_commit,candidate_tree)
+        # This is a consistency check, not self-authentication: the operator
+        # must verify the separate distribution before executing any code.
+        for name in ("mia_084_bridge.py","mia_update.py","mia_maintenance.py","mia_memory.py"):
+            actual=update.path_for(trusted,name)
+            if not actual.is_file() or update.digest(actual)!=new["files"].get(name):
+                raise ValueError("Running bridge differs from approved candidate source: "+name)
         data.mkdir(parents=True,exist_ok=True)
         # Coordinate all desktop copies using this private home, then the normal
         # application and updater locks. Existing transaction recovery is retained.
