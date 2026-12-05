@@ -104,6 +104,63 @@ class LanguageIntegrationTests(unittest.TestCase):
             payload=json.loads(factory.return_value.open.call_args.args[0].data)
             self.assertEqual(payload["options"]["num_predict"],512)
 
+    def test_lean_static_prefix_survives_subject_changes_and_fresh_memory(self):
+        adapter=LocalModel(DEFAULT_MODEL,lean_prompt=True)
+        with patch("mia_mind.build_opener") as factory:
+            factory.return_value.open.return_value.__enter__.return_value.read.return_value=b'{"message":{"content":"Synthetic answer"}}'
+            adapter.answer("Which drink do I like most?",{"language":"en","saved_operator_identity":{"personal_name":{"value":"Alex"}}})
+            one=json.loads(factory.return_value.open.call_args.args[0].data)
+            self.assertFalse(adapter.last_metrics["same_static_prefix_as_previous_answer"])
+            adapter.answer("What is your favorite beverage?",{"language":"en","saved_operator_identity":{"personal_name":{"value":"Jordan"}}})
+            two=json.loads(factory.return_value.open.call_args.args[0].data)
+            self.assertEqual(one["messages"][0],two["messages"][0])
+            self.assertTrue(adapter.last_metrics["same_static_prefix_as_previous_answer"])
+            data=json.loads(two["messages"][1]["content"].rsplit("\n",1)[1])
+            self.assertEqual(data["question_subject"],"mia")
+            self.assertEqual(data["context"]["saved_operator_identity"]["personal_name"]["value"],"Jordan")
+            self.assertNotIn("Alex",two["messages"][1]["content"])
+            adapter.runner_options["num_thread"]=4
+            adapter.answer("What is your favorite beverage?",{"language":"en"})
+            self.assertFalse(adapter.last_metrics["same_static_prefix_as_previous_answer"])
+            adapter.keep_alive=0
+            adapter.answer("What is your favorite beverage?",{"language":"en"})
+            adapter.answer("What is your favorite beverage?",{"language":"en"})
+            self.assertFalse(adapter.last_metrics["same_static_prefix_as_previous_answer"])
+
+    def test_lean_translation_glosses_keep_static_prefix(self):
+        adapter=LocalModel(DEFAULT_MODEL,lean_prompt=True)
+        with patch("mia_mind.build_opener") as factory:
+            factory.return_value.open.return_value.__enter__.return_value.read.return_value=b'{"message":{"content":"Hello"}}'
+            adapter.answer("Translate into English: Hola.",{"language":"es"})
+            one=json.loads(factory.return_value.open.call_args.args[0].data)
+            adapter.answer("Translate into English: Epa pana.",{"language":"es"})
+            two=json.loads(factory.return_value.open.call_args.args[0].data)
+            self.assertEqual(one["messages"][0],two["messages"][0])
+            self.assertTrue(adapter.last_metrics["same_static_prefix_as_previous_answer"])
+            self.assertIn("Epa pana.",two["messages"][1]["content"])
+            self.assertIn("Optional glosses (reference only)",two["messages"][1]["content"])
+
+    def test_adaptive_retention_is_neural_only_and_zero_overrides(self):
+        adapter=LocalModel(DEFAULT_MODEL)
+        adapter.retention_policy=lambda:"20m"
+        with patch("mia_mind.build_opener") as factory:
+            factory.return_value.open.return_value.__enter__.return_value.read.return_value=b'{"message":{"content":"Hello"}}'
+            adapter.answer("Hello",{"language":"en"})
+            self.assertEqual(json.loads(factory.return_value.open.call_args.args[0].data)["keep_alive"],"20m")
+            self.assertEqual(adapter.last_metrics["requested_keep_alive"],"20m")
+            adapter.keep_alive=0
+            adapter.answer("Hello",{"language":"en"})
+            self.assertEqual(json.loads(factory.return_value.open.call_args.args[0].data)["keep_alive"],0)
+        with tempfile.TemporaryDirectory() as directory:
+            adapter.retention_policy=lambda: self.fail("Local memory must not probe retention")
+            adapter.keep_alive="5m"
+            mind=CognitiveMind(Path(directory)/"memory.sqlite3",adapter)
+            try:
+                mind.respond("Remember that my name is Alex.")
+                self.assertIn("Alex",mind.respond("Who am I?"))
+            finally:
+                mind.close()
+
     def test_context_fit_matches_previous_serialization_across_budgets(self):
         from mia_context import fit_context
         keys=("recent_session_turns","relevant_memories","shared_memories","knowledge",
