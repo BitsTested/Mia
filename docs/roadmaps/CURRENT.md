@@ -24,6 +24,8 @@ Milestone 3D.1 code is submitted from `mia/3d1-neural-speech-cancellation` for i
 
 Codex corrected Stop talking during conventional synthesis in `mia_neural_voice.py` and kept the warm-only overlap limit explicit in `mia_desktop_session.py`. The regression in `tests/test_neural_voice.py` uses real child processes and synthetic PCM to verify cancellation, cleanup, and the next reply across cold, warm, and standalone rendering. `evaluate_desktop.py` exercises concurrent and sequential paths, including synthesis failures. Local Python 3.12 passed 323 tests with one Windows-only skip. The full Linux native smoke suite passed with synthetic speech, browser cognition passed 11 checks, and the deterministic assessment passed 33/33.
 
+The 3D.1 checkpoints passed pull-request cognitive CI, the Windows Python 3.12 full offline regression step, Linux desktop CI, and actual Dora and Claude synthesis on Windows CI. The Windows desktop job was running at this checkpoint. [Pull request #15](https://github.com/BitsTested/Mia/pull/15) · [Windows regression step](https://github.com/BitsTested/Mia/actions/runs/47576288883/job/145850242235) · [Voice synthesis](https://github.com/BitsTested/Mia/actions/runs/47576288787) · [Desktop CI](https://github.com/BitsTested/Mia/actions/runs/47576288902)
+
 ## Next engineering assignment — 3E
 
 After ChatGPT reviews 3D.1 and the director approves progression, evaluate Vulkan acceleration, CPU/GPU workload distribution, shared-memory pressure, and battery-powered performance. Keep CPU fallback and external Ollama ownership boundaries. Run integrated software validation in 3F and reserve owner testing on the physical Ally for 3G.
