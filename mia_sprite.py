@@ -157,9 +157,16 @@ class CharacterArt:
                     self.bathroom = self.tk.PhotoImage(master=self.root, file=BATHROOM_ASSET)
                 image.tk.call(str(image), "copy", str(self.bathroom),
                               "-zoom", factor, factor, "-subsample", reduction, reduction)
-            image.tk.call(str(image), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
-                          "-zoom", factor, factor, "-subsample", reduction, reduction,
-                          "-compositingrule", "overlay")
+            if outfit == "gym" and clip in DIRECTIONS and source == "gym-gba":
+                cell = self.tk.PhotoImage(master=self.root, width=WIDTH, height=HEIGHT)
+                cell.tk.call(str(cell), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
+                             "-compositingrule", "set")
+                image.tk.call(str(image), "copy", str(cell), "-zoom", factor, factor,
+                              "-subsample", reduction, reduction, "-compositingrule", "overlay")
+            else:
+                image.tk.call(str(image), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
+                              "-zoom", factor, factor, "-subsample", reduction, reduction,
+                              "-compositingrule", "overlay")
             self.frames[key] = image
             if len(self.frames) > 110:
                 self.frames.popitem(last=False)

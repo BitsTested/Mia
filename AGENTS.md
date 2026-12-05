@@ -68,3 +68,6 @@ December 2, 2026: v0.7.0-dev starts on base ROG Xbox Ally, Python 3.12. Local AI
 - Validate the exact currently installed owner build (0.7.2-dev, 2abf2ea) using its unmodified updater. The older 0.7.0 migration needs a verified compatibility bridge for two omitted files; report that separately.
 - Test stable-release discovery, version checks, commit pinning, no-auth downloads, offline refusal, memory/profile backups, reopen and rollback before publication. Simulated publication is not evidence that a public release exists. Keep all personal profile data and tokens off GitHub.
 - Public visibility alone is not an open-source license. Do not assign a license to owner code or redistribute third-party model/artwork without applicable permission and review.
+
+## Owner-approved side walking (2026-12-04)
+- The exact 24-frame measured replacement on `tools/art/side-walk-owner-approved.png` supersedes prior side-walk candidates. Preserve those pixels, 12 frames per direction, and all other approved art. Do not use the procedural side gait or redraw approved pixels. Remaining cross-clip scale and physical playback acceptance are separate.

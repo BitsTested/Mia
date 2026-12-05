@@ -66,7 +66,11 @@ def validate(active, review):
 
 
 def check_walk_contacts(source, active):
+    from tools.approved_side_walk import verify_registered_side_walk
+    verify_registered_side_walk(active)
     for direction in DIRECTIONS:
+        if direction in ('left', 'right'):
+            continue
         length = REGISTERED_CLIPS[direction]
         sole_centers = [[], []]
         for phase, (expected, legs) in enumerate(walk_frames(source, direction, pose_arms)):
@@ -95,7 +99,7 @@ def check_walk_contacts(source, active):
         if direction in ("left", "right"):
             for centers in sole_centers:
                 assert abs(centers[-1] - centers[0]) >= 25, (direction, "Support foot did not travel")
-    print("Both shoes are visible through all 48 walking phases. Each leg supports and swings once per loop.")
+    print("Front/rear gait contact checks passed; all 24 approved side cells verified against their exact source.")
 
 
 def check_cycling_contacts(review):
@@ -222,6 +226,8 @@ def main():
             length = REGISTERED_CLIPS[clip]
             support = {"down": ("L foot", "R foot"), "up": ("R foot", "L foot"),
                        "left": ("near foot", "far foot"), "right": ("near foot", "far foot")}.get(clip)
+            if clip in ("left", "right"):
+                support = None
             rows.append([(f"{clip} {i + 1}" + (f"  {support[i // (length // 2)]}" if support else ""),
                           combined[clip, i]) for i in range(length)])
         sheet_rows = [half for row in rows for half in (row[:6], row[6:])] if name == "walking" else rows

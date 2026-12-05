@@ -114,6 +114,8 @@ def reconcile():
     for direction in ("down", "up", "left", "right"):
         for phase, (frame, _) in enumerate(walk_frames(source, direction, pose_arms)):
             active[direction, phase] = frame
+    from tools.approved_side_walk import load_approved
+    active.update(load_approved())
     # Bring the leading shoulder forward with the opposing knee. The original
     # eight poses provide the contacts and both flight phases.
     for phase, swing in enumerate((2, 3, 1, 0, -2, -3, -1, 0)):
