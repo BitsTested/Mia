@@ -20,8 +20,8 @@ class ReleaseTests(unittest.TestCase):
         calls=[]
         def fetch(url,limit):
             calls.append(url)
-            if url.endswith("/releases/latest"):
-                return json.dumps({"tag_name":tag,"draft":draft,"prerelease":prerelease}).encode()
+            if "/releases?" in url:
+                return json.dumps([{"tag_name":tag,"draft":draft,"prerelease":prerelease}]).encode()
             return json.dumps({"sha":SHA,"commit":{"tree":{"sha":TREE}}}).encode()
         return fetch,calls
 
@@ -41,9 +41,42 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(len(calls),1)
 
     def test_no_published_release(self):
+        self.assertIsNone(check_release(self.root,lambda url,limit:b"[]"))
+
+    def test_release_api_not_found_is_not_up_to_date(self):
         def fetch(url,limit):
             raise HTTPError(url,404,"Not found",{},None)
-        self.assertIsNone(check_release(self.root,fetch))
+        with self.assertRaises(HTTPError):
+            check_release(self.root,fetch)
+
+    def test_stable_channel_compares_versions_across_pages(self):
+        (self.root/"MIA-VERSION.txt").write_text("0.8.4\n")
+        def item(version,draft=False,preview=False):
+            return {"tag_name":"v"+version,"draft":draft,"prerelease":preview}
+        first=[item("0.8.5"),item("1.0.0-dev",preview=True),item("2.0.0",draft=True)]
+        first += [item("0.8.3")]*97
+        calls=[]
+        def fetch(url,limit):
+            calls.append(url)
+            if url.endswith("&page=1"):
+                return json.dumps(first).encode()
+            if url.endswith("&page=2"):
+                return json.dumps([item("0.8.10"),item("0.8.9"),item("0.8.4")]).encode()
+            if url.endswith("/commits/v0.8.10"):
+                return json.dumps({"sha":SHA,"commit":{"tree":{"sha":TREE}}}).encode()
+            raise AssertionError(url)
+        self.assertEqual(check_release(self.root,fetch),Release("0.8.10",SHA,TREE))
+        self.assertEqual(len(calls),3)
+
+    def test_every_check_reads_fresh_release_metadata(self):
+        tag=["v0.8.5"]
+        def fetch(url,limit):
+            if "/releases?" in url:
+                return json.dumps([{"tag_name":tag[0],"draft":False,"prerelease":False}]).encode()
+            return json.dumps({"sha":SHA,"commit":{"tree":{"sha":TREE}}}).encode()
+        self.assertEqual(check_release(self.root,fetch).version,"0.8.5")
+        tag[0]="v0.8.6"
+        self.assertEqual(check_release(self.root,fetch).version,"0.8.6")
 
     def test_offline_does_not_change_version(self):
         def fetch(url,limit):
@@ -54,8 +87,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_invalid_tag_and_sha_rejected(self):
         fetch,_=self.feed("v0.9.0/../../")
-        with self.assertRaises(ValueError):
-            check_release(self.root,fetch)
+        self.assertIsNone(check_release(self.root,fetch))
         with self.assertRaises(ValueError):
             Release("0.9.0","invalid")
 
