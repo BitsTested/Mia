@@ -645,6 +645,17 @@ class CognitiveMind(Mind):
         session_reply = self._session_definition(natural)
         if session_reply is not None:
             return session_reply
+        shared_query = re.fullmatch(
+            r"(what do you remember from general memory about|qu[eé] recuerdas de la memoria general sobre)\s+(.+?)[?!.]*",
+            natural, re.I)
+        if shared_query:
+            self.awaiting_memory = False
+            self._language("es" if normalize(shared_query[1]).startswith("que") else "en")
+            rows = self.shared.search(shared_query[2]) if self.shared else []
+            return self._record("shared_memory_recall", "ok" if rows else "not_found",
+                                "Read explicitly requested general memory.",
+                                "\n".join(row["text"] for row in rows) or self.say(
+                                    "I couldn't find that in general memory.", "No encontré ese dato en la memoria general."))
         # Explicit scope commands run before legacy memory aliases. Never infer
         # permission to expose a private profile statement to all profiles.
         scoped = re.fullmatch(
@@ -993,6 +1004,8 @@ class CognitiveMind(Mind):
             self.awaiting_memory = False
             if n in ("cancel", "never mind", "nevermind", "cancel that", "no thanks", "cancela", "olvidalo"):
                 return self.say("Okay, I didn't save anything.", "De acuerdo, no guardé nada.")
+            if re.match(r"^(?:please )?(?:(?:do not|don't|dont|never)\s+(?:save|remember|memorize|store)|no\s+(?:guardes|recuerdes|memorices)|nunca\s+(?:guardes|recuerdes|memorices))\b", n):
+                return self.say("Okay, I didn't save anything.", "De acuerdo, no guardé nada.")
             other_command = re.match(r"^(?:remember for everyone that|recuerda para todos que|forget|olvida|replace the memory|reemplaza el recuerdo)\b", n)
             incidental = re.search(r"\b(?:memorize this|remember this|memoriza esto|recuerda esto|hard memorize)\b", n)
             question_like = re.match(r"^(?:what|why|when|where|who|how|can you|could you|would you|do you|did you|is it|que|cual|cuando|donde|quien|como|puedes|podrias)\b", n)
@@ -1108,7 +1121,7 @@ class CognitiveMind(Mind):
             rows = self.shared.records(None) if self.shared else []
             return "\n".join(row["original_statement"] for row in rows) or self.say(
                 "There are no shared memories yet.", "Todavía no hay recuerdos compartidos.")
-        match = re.fullmatch(r"(what do we know about|que sabemos de|what do you remember from general memory about|que recuerdas de la memoria general sobre) (.+)", n)
+        match = re.fullmatch(r"(what do we know about|que sabemos de) (.+)", n)
         if match:
             rows = self.shared.search(match[2]) if self.shared else []
             return "\n".join(row["text"] for row in rows) or self.say(

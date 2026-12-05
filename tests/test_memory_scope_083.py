@@ -26,6 +26,11 @@ class ScopedMemoryTests(unittest.TestCase):
                 self.assertIn("private profile", owner.respond("Memorize this to general memory: My favorite color is green."))
                 self.assertEqual(owner.state()["memory_count"], 1)
                 self.assertEqual(len(shared.records(None)), 2)
+                owner.respond("Save this to general memory")
+                self.assertIn("didn't save", owner.respond("Do not save this"))
+                owner.respond("Save this to general memory")
+                self.assertIn("didn't save", owner.respond("Never mind"))
+                self.assertEqual(len(shared.records(None)), 2)
             finally:
                 owner.close()
             owner = CognitiveMind(root / "owner.sqlite3", shared=shared)
@@ -39,6 +44,7 @@ class ScopedMemoryTests(unittest.TestCase):
                 self.assertNotIn("Birch", owner.respond("Show my memories"))
                 self.assertEqual(len(shared.records(None)), 2)
                 self.assertIn("Cedar is a tree.", other.respond("What do you remember from general memory about Cedar?"))
+                self.assertIn("Cedar is a tree.", other.respond("¿Qué recuerdas de la memoria general sobre Cedar?"))
             finally:
                 owner.close()
                 other.close()
