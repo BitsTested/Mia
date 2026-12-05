@@ -2,6 +2,8 @@
 
 The sheet shows the light-brown nipple and areola from the front and side, the separate folds and openings of the vulva, and the anal opening at rest. The brown pigmentation is Mia’s character palette. These drawings are a standalone reference for reviewing placement, contour, and color.
 
+The areola is slightly wider in this revision. [See the change on the refined 3D doll](../refined-doll/README.md)
+
 ![Three labeled studies of the nipple and areola, vulva, and anal opening](anatomy-studies.png)
 
 [Full-resolution PNG](anatomy-studies.png) · [Editable drawing](anatomy-studies.svg)
