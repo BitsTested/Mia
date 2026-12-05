@@ -1,0 +1,3 @@
+# MIA 0.8.3 — approved anime cycling candidate
+
+Owner approved this eight-frame stationary-bike animation on December 4, 2026. It is archived byte-for-byte from the approved generated GIF: 435 × 435 pixels, 150 ms per frame, 1.2 s loop; SHA-256 `6ce93606cf8b277a2e0f0712942911186dad8bddc52a6f1fe0d07aad0c7978fa`. This is a visual candidate, not a production atlas. The current road cycling animation and other approved runtime assets remain untouched. Before activation, isolate the sprites from the opaque background, reconcile scale with the main avatar, verify all eight pedal phases, and test runtime rendering and fallback. Do not replace the current road-cycling clip without explicit approval.
