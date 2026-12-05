@@ -1,0 +1,51 @@
+name: Publish owner-authorized MIA 0.8.2
+on:
+  push:
+    branches: [mia/publish-0.8.2]
+    paths:
+      - '.github/workflows/publish-owner-approved-082.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: owner-release-0-8-2
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'BitsTested/Mia' && github.ref == 'refs/heads/mia/publish-0.8.2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: BitsTested/Mia
+      TARGET: 390e6e571cb9a06b68e568929d5a5cafbed3cc92
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 390e6e571cb9a06b68e568929d5a5cafbed3cc92
+          persist-credentials: false
+      - name: Verify pinned release source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          test "$(tr -d '\r\n' < MIA-VERSION.txt)" = "0.8.2"
+          test -f Launch-MIA-Desktop.cmd
+          test -f mia_desktop.pyw
+          test -f assets/sprites/character/gym-registered.png
+          test "$(git hash-object tools/art/side-walk-owner-approved.png)" = "7ab1151cbc76100f5564f0524806e0b6243d7da7"
+      - name: Publish exact acceptance release without replacing any existing release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v0.8.2 --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to replace it."
+            exit 1
+          fi
+          if gh api "repos/$GH_REPO/git/ref/tags/v0.8.2" >/dev/null 2>&1; then
+            echo "Tag already exists; refusing to overwrite it."
+            exit 1
+          fi
+          gh release create v0.8.2 --repo "$GH_REPO" --target "$TARGET" --title "MIA 0.8.2" --latest --notes-file docs/release-notes-0.8.2.md
+          gh release view v0.8.2 --repo "$GH_REPO" --json url,tagName,isDraft,isPrerelease
+          test "$(gh api "repos/$GH_REPO/commits/v0.8.2" --jq .sha)" = "$TARGET"
