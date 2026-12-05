@@ -1,49 +1,61 @@
 import threading
 import unittest
 
-from mia_stream_speech import EarlySpeech, early_group
+from mia_stream_speech import SpeechPreparation, early_group, overlap_allowed
 
 PREFIX = ("The trail starts near the library and follows the shaded path "
           "along the river until the first crossing.")
 TAIL = " Keep to the marked path and bring water."
 
 
-class EarlySpeechTests(unittest.TestCase):
+class SpeechPreparationTests(unittest.TestCase):
     def test_early_speech_uses_one_suitable_boundary(self):
         self.assertEqual(early_group(PREFIX + TAIL), PREFIX)
         self.assertIsNone(early_group(PREFIX))
         self.assertIsNone(early_group("``` " + PREFIX + TAIL))
         self.assertIsNone(early_group(" ".join(["walking"] * 16) + " Dr. Rivera is here"))
+        self.assertIsNone(early_group(" ".join(["walking"] * 16) + " U.S. history"))
         self.assertIsNone(early_group("A short sentence. Another one."))
         self.assertIsNone(early_group("1. " + PREFIX + TAIL))
 
-    def test_one_prefix_runs_before_final_text_and_is_never_replayed(self):
-        stop, speaking, release = threading.Event(), threading.Event(), threading.Event()
-        played=[]
-        def speak(text, language, on_ready):
-            played.append((text,language))
-            on_ready()
-            return release.wait(2)
-        speech=EarlySpeech(stop,speak,speaking.set,lambda:None)
-        try:
-            speech.offer(PREFIX+" Keep", "en")
-            self.assertTrue(speaking.wait(1))
-            speech.offer(PREFIX+TAIL,"en")
-        finally:
-            release.set()
-        self.assertEqual(speech.remainder(PREFIX+TAIL,"en"),("rest",TAIL.strip()))
-        self.assertEqual(played,[(PREFIX,"en")])
-        self.assertEqual(speech.remainder(PREFIX+TAIL,"es"),("uncertain",""))
+    def test_overlap_requires_known_power_and_memory_headroom(self):
+        threshold = 6 * 1024**3
+        for power, ram, expected in (
+            (True, threshold, True), (True, threshold - 1, False),
+            (True, None, False), (False, threshold * 2, False), (None, threshold, False),
+        ):
+            with self.subTest(power=power, ram=ram):
+                self.assertEqual(overlap_allowed({"external_power": power, "available_ram_bytes": ram}), expected)
 
-    def test_failure_before_playback_allows_whole_reply_after_completion(self):
-        speech=EarlySpeech(threading.Event(),lambda *_:None,lambda:None,lambda:None)
-        speech.offer(PREFIX+TAIL,"en")
-        self.assertEqual(speech.remainder(PREFIX+TAIL,"en"),("whole",PREFIX+TAIL))
+    def test_only_a_complete_matching_final_prefix_can_be_used(self):
+        finished = threading.Event()
+        def prepare(text, language, cancelled):
+            self.assertEqual((text, language), (PREFIX, "en"))
+            self.assertFalse(cancelled())
+            finished.set()
+            return "prepared audio"
 
-    def test_stop_and_uncertain_playback_never_fall_back(self):
+        speech = SpeechPreparation(PREFIX, "en", prepare, threading.Event())
+        self.assertTrue(finished.wait(2))
+        self.assertEqual(speech.finish(), "prepared audio")
+        self.assertIsNotNone(speech.ready_at)
+        self.assertEqual(speech.remainder(PREFIX + TAIL, "en"), TAIL.strip())
+        self.assertEqual(speech.remainder(PREFIX, "en"), "")
+        self.assertIsNone(speech.remainder(PREFIX + TAIL, "es"))
+        self.assertIsNone(speech.remainder(PREFIX + TAIL.lstrip(), "en"))
+        self.assertIsNone(speech.remainder(PREFIX + "\n1. Bring water.", "en"))
+        self.assertIsNone(speech.remainder("The model is unavailable.", "en"))
+
+    def test_failed_or_cancelled_preparation_cannot_produce_playable_audio(self):
+        def fail(*_):
+            raise RuntimeError("No voice renderer")
         stop = threading.Event()
-        speech=EarlySpeech(stop,lambda *_:False,lambda:None,lambda:None)
-        speech.offer(PREFIX+TAIL,"en")
-        self.assertEqual(speech.remainder(PREFIX+TAIL,"en"),("uncertain",""))
+        speech = SpeechPreparation(PREFIX, "en", fail, stop)
+        self.assertIsNone(speech.finish())
+        self.assertIsNone(speech.ready_at)
+        speech = SpeechPreparation(PREFIX, "en", lambda *_: "audio", stop)
+        self.assertIsNone(speech.finish(discard=True))
+        self.assertFalse(stop.is_set())  # A discarded draft leaves the final fallback eligible.
+        speech = SpeechPreparation(PREFIX, "en", lambda *_: "audio", stop)
         stop.set()
-        self.assertEqual(speech.remainder(PREFIX+TAIL,"en"),("stopped",""))
+        self.assertIsNone(speech.finish())

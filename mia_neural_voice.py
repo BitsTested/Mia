@@ -373,9 +373,14 @@ class WarmVoiceRenderer:
             if pipe is not None:
                 pipe.close()
 
-    def render(self,text,engine,language,*,preview=None,regional=False):
+    def is_warm(self, engine):
+        return self.engine == engine and self.process is not None and self.process.poll() is None
+
+    def render(self,text,engine,language,*,preview=None,regional=False,cancelled=None,warm_only=False):
         validate_voice_request(text, engine, language, preview, regional)
-        self.reused=bool(self.process is not None and self.process.poll() is None and self.engine==engine)
+        self.reused=self.is_warm(engine)
+        if (cancelled is not None and cancelled()) or (warm_only and not self.reused):
+            return subprocess.CompletedProcess("voice-worker",3,stdout=b"")
         if not self.reused:
             self.close()
             self.process=subprocess.Popen(
@@ -403,8 +408,22 @@ class WarmVoiceRenderer:
                 outcome.put(exc)
         thread=threading.Thread(target=exchange,daemon=True)
         thread.start()
+        timeout=max(300,len(text)*2+120)
+        deadline=perf_counter()+timeout
         try:
-            data=outcome.get(timeout=max(300,len(text)*2+120))
+            while True:
+                if cancelled is not None and cancelled():
+                    self.close()
+                    return subprocess.CompletedProcess("voice-worker",3,stdout=b"")
+                remaining=deadline-perf_counter()
+                if remaining <= 0:
+                    raise queue.Empty
+                try:
+                    data=outcome.get(timeout=remaining if cancelled is None else min(remaining,.05))
+                    break
+                except queue.Empty:
+                    if cancelled is None:
+                        raise
             if isinstance(data,Exception):
                 raise OSError("Voice worker protocol failed.") from data
             if not data:
@@ -412,7 +431,7 @@ class WarmVoiceRenderer:
             return subprocess.CompletedProcess("voice-worker",0 if data else 3,stdout=data)
         except queue.Empty:
             self.close()
-            raise subprocess.TimeoutExpired("voice-worker",max(300,len(text)*2+120))
+            raise subprocess.TimeoutExpired("voice-worker",timeout)
         except OSError:
             self.close()
             raise
@@ -455,6 +474,21 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
     """
     if stop is not None and stop.is_set():
         return True
+    prepared = prepare_neural(text,voice,language,diagnostic=diagnostic,timings=timings,cache=cache,
+                              renderer=renderer,preview=preview,regional=regional)
+    if stop is not None and stop.is_set():
+        return True
+    if prepared is None:
+        return None
+    return play_prepared(prepared,emit=emit,diagnostic=diagnostic,timings=timings,on_ready=on_ready,
+                         cache=cache if preview is None else None,stop=stop)
+
+
+def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None,renderer=None,
+                   preview=None,regional=False,cancelled=None):
+    """Prepare a WAV and its mouth cues without starting playback."""
+    if cancelled is not None and cancelled():
+        return None
     validate_voice_request(text, voice, language, preview, regional)
     engine=selected_engine(voice,language,regional=regional) if preview is None else voice
     if preview is not None:
@@ -465,7 +499,12 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
     if timings is not None:
         timings["neural_audio_cache_hit"] = bool(cached)
     available_player = sys.platform == "win32" or (sys.platform == "linux" and linux_player() is not None)
-    if not available_player or (not cached and not ready(engine)):
+    # Overlap may reuse the already verified, loaded voice. Rehashing the model
+    # files during inference would add disk and CPU contention for both chunks.
+    available_voice = available_player and (
+        (renderer is not None and renderer.is_warm(engine)) if cancelled is not None else (cached or ready(engine))
+    )
+    if not available_voice:
         report(f"{engine} installation or local audio playback is unavailable.")
         return None
     if cached:
@@ -477,6 +516,8 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
         try:
             render=renderer.render if renderer is not None else render_audio
             options = {"preview":preview} if preview is not None else {"regional":True} if regional else {}
+            if renderer is not None and cancelled is not None:
+                options.update(cancelled=cancelled,warm_only=True)
             result=render(text,engine,language,**options)
             if timings is not None:
                 timings["voice_engine_reused"]=bool(renderer is not None and renderer.reused)
@@ -500,28 +541,35 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
         except (EOFError, ValueError, wave.Error):
             report(f"{engine} synthesis returned invalid audio.")
             return None
+    return {"key":key,"audio":audio,"cues":cues}
+
+
+def play_prepared(prepared,*,emit=None,diagnostic=None,timings=None,on_ready=None,cache=None,stop=None):
+    """Play a prepared WAV with its own viseme timeline."""
     if stop is not None and stop.is_set():
         return True
+    engine=prepared["key"][1]
     # Notify the UI only after the complete WAV and mouth cues are ready.
     if on_ready is not None:
         on_ready()
     started = perf_counter()
     try:
         if emit is not None:
-            emit({"wave_visemes": cues})
+            emit({"wave_visemes": prepared["cues"]})
         if stop is None:
-            play_audio(audio)
-        elif not play_audio(audio,stop):
+            play_audio(prepared["audio"])
+        elif not play_audio(prepared["audio"],stop):
             return True  # User stopped playback; do not replay or cache partial audio.
     except (OSError, RuntimeError):
-        report(f"{engine} waveform was synthesized. Local audio playback failed.")
+        if diagnostic is not None:
+            diagnostic(f"{engine} waveform was synthesized. Local audio playback failed.")
         return False
     finally:
         if timings is not None:
             timings[f"{engine}_playback_ms"] = round((perf_counter() - started) * 1000, 3)
     if cache is not None:
         cache.clear()
-        cache.update(key=key,audio=audio,cues=cues)
+        cache.update(prepared)
     return True
 
 def linux_player():

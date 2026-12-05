@@ -468,72 +468,165 @@ def check_legacy_animation_quarantine(app):
 
 
 
-def check_progressive_speech_worker():
-    prefix=("The trail starts near the library and follows the shaded path "
-            "along the river until the first crossing.")
-    tail=" Keep to the marked path and bring water."
-    for interrupt in (False,True):
-        released=threading.Event()
-        audible_ready=threading.Event()
-        played=[]
+def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False):
+    """Exercise the normal Worker, streamed Ollama adapter and WAV/viseme path."""
+    prefix = ("The trail starts near the library and follows the shaded path "
+              "along the river until the first crossing.")
+    tail = "Keep to the marked path and bring water."
+    full = prefix + " " + tail
+    release_stream = threading.Event()
+    preparation_started = threading.Event()
+    tail_started = threading.Event()
+    prepared, played, seen = [], [], []
 
-        class LocalStream:
-            def __init__(self):
-                self.lines=iter((prefix+" ",tail.lstrip(),None))
+    class LocalStream:
+        def __init__(self):
+            self.lines = iter((prefix + " ", tail, None))
 
-            def __enter__(self):
-                return self
+        def __enter__(self):
+            return self
 
-            def __exit__(self,*_):
-                pass
+        def __exit__(self, *_):
+            pass
 
-            def readline(self,_):
-                value=next(self.lines)
-                if value is not None and value!=prefix+" ":
-                    assert released.wait(8), "The stream never received the final text"
-                return json.dumps({"message":{"content":value or ""},"done":value is None}).encode()+b"\n"
+        def readline(self, _):
+            value = next(self.lines)
+            if value == tail:
+                if timed:
+                    time.sleep(.12)
+                elif enabled and case != "low_ram":
+                    assert release_stream.wait(8), "The stream never received the final text"
+                if case == "interrupted":
+                    return b""
+            return json.dumps({"message":{"content":value or ""}, "done":value is None}).encode() + b"\n"
 
-        with tempfile.TemporaryDirectory(prefix="mia-stream-") as folder, \
-                patch.dict(os.environ,{"MIA_STREAM_SPEECH":"1"}), \
-                patch("mia_desktop_session.speak_neural") as speech:
-            def local_voice(text, engine, language, **kwargs):
-                played.append((text,engine,language))
-                kwargs["on_ready"]()
-                audible_ready.set()
-                return True
-            speech.side_effect=local_voice
-            def factory():
-                model=LocalModel(DEFAULT_MODEL,stream=True)
-                model._connect=lambda *_:LocalStream()
-                session=DesktopSession(Path(folder)/"fixture.sqlite3",model,Speech())
-                session.configure("en",True,None)
-                return session
+    def waveform(level):
+        import io
+        import struct
+        import wave
+        buffer = io.BytesIO()
+        with wave.open(buffer, "wb") as wav:
+            wav.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+            wav.writeframes(struct.pack("<h", level) * 480)
+        return buffer.getvalue()
 
-            worker=ui.Worker(factory)
-            seen=[]
-            try:
-                assert worker.events.get(timeout=10)[0]=="ready"
-                worker.submit("respond","Explain a hiking route along a river.")
-                assert audible_ready.wait(10), "No early speech before completion"
-                assert played==[(prefix,"Dora","en")]
-                if interrupt:
+    waves = {prefix:waveform(800), tail:waveform(4000), full:waveform(600), "diagnostic":waveform(900)}
+    for_audio = {audio:text for text,audio in waves.items()}
+
+    def render(text, engine, language, *, cancelled=None, **_):
+        assert (engine, language) == ("Dora", "en")
+        prepared.append(text)
+        if text == prefix:
+            preparation_started.set()
+        elif text == tail and cancelled is not None:
+            tail_started.set()
+        if timed:
+            time.sleep(.08)
+        if cancelled is not None and ((case == "prefix_failure" and text == prefix) or
+                                      (case == "tail_failure" and text == tail)):
+            return SimpleNamespace(returncode=3, stdout=b"")
+        return SimpleNamespace(returncode=0, stdout=waves.get(text, waves["diagnostic"]))
+
+    def play(audio, stop):
+        text = for_audio[audio]
+        played.append(text)
+        if text == prefix:
+            assert tail_started.wait(5), "The continuation did not prepare during first playback"
+            if case == "play_failure":
+                raise OSError("Synthetic playback failure")
+        if timed:
+            time.sleep(.0008 * len(text))
+        return not stop.is_set()
+
+    def factory():
+        nonlocal session
+        model = LocalModel(DEFAULT_MODEL,stream=True)
+        model._connect = lambda *_: LocalStream()
+        session = DesktopSession(folder / "fixture.sqlite3",model,Speech())
+        session.configure("en",True,None)
+        session.voice_renderer.is_warm = lambda _: True
+        session.voice_renderer.render = render
+        return session
+
+    session = None
+    with patch.dict(os.environ,{"MIA_STREAM_SPEECH":"1" if enabled else "0"}), \
+            patch("mia_neural_voice.ready",return_value=True), \
+            patch("mia_neural_voice.linux_player",return_value="synthetic-player"), \
+            patch("mia_neural_voice.play_audio",side_effect=play), \
+            patch("mia_desktop_session.device_status",return_value={
+                "external_power":True,"available_ram_bytes":(2 if case == "low_ram" else 8)*1024**3}):
+        worker = ui.Worker(factory)
+        try:
+            assert worker.events.get(timeout=10)[0] == "ready"
+            worker.submit("respond","Explain a hiking route along a river.")
+            if enabled and not timed and case != "low_ram":
+                assert preparation_started.wait(5), "Speech did not prepare during inference"
+                assert not played
+                if case == "cancelled":
                     worker.speech_stop.set()
-                released.set()
-                while True:
-                    event=worker.events.get(timeout=10)
-                    seen.append(event)
-                    if event[0]=="idle":
-                        break
-                replies=[value["text"] for kind,value in seen if kind=="reply"]
-                assert replies==[prefix+tail], replies
-                assert played==[(prefix,"Dora","en")]+([] if interrupt else [(tail.strip(),"Dora","en")])
-                assert any(kind=="speech_stopped" for kind,_ in seen)==interrupt
-            finally:
-                released.set()
-                worker.submit("close")
-                worker.thread.join(timeout=10)
-                assert not worker.thread.is_alive()
-    print("Native worker delivered early speech before stream completion and kept text complete after Stop.",flush=True)
+                release_stream.set()
+            while True:
+                event = worker.events.get(timeout=10)
+                seen.append(event)
+                assert event[0] not in ("error", "fatal"), event
+                if event[0] == "idle":
+                    break
+            timings = dict(session.voice_timings)
+        finally:
+            release_stream.set()
+            worker.submit("close")
+            worker.thread.join(timeout=10)
+            assert not worker.thread.is_alive()
+
+    replies = [value["text"] for kind,value in seen if kind == "reply"]
+    assert len(replies) == 1
+    kinds = [kind for kind,_ in seen]
+    if case == "interrupted":
+        assert "unavailable" in replies[0] and prefix not in replies[0], replies
+        assert prepared == [prefix,replies[0]] and played == ["diagnostic"], (prepared, played)
+    else:
+        assert replies == [full], replies
+        if case == "cancelled":
+            assert prepared == [prefix] and not played and "speech_stopped" in kinds
+        elif not enabled or case in ("prefix_failure", "low_ram"):
+            assert played == [full]
+            assert prepared == ([prefix, full] if case == "prefix_failure" else [full]), prepared
+        elif case == "play_failure":
+            assert played == [prefix] and "speech_failed" in kinds
+        else:
+            assert played == [prefix, tail], played
+            assert prepared == ([prefix, tail, tail] if case == "tail_failure" else [prefix, tail]), prepared
+            assert [value["wave_visemes"] for kind,value in seen if kind == "viseme"] == [[(0, 5)],[(0, 1)]]
+    assert kinds.index("reply_partial") < kinds.index("reply")
+    if played:
+        assert kinds.index("reply") < kinds.index("playback_ready") < kinds.index("viseme")
+        assert timings["first_audio_ready_ms"] <= timings["first_playback_ready_ms"] <= timings["total_response_ms"]
+    else:
+        assert "first_audio_ready_ms" not in timings and "viseme" not in kinds
+    return timings
+
+
+def check_progressive_speech_worker():
+    for case in ("success", "cancelled", "interrupted", "prefix_failure", "tail_failure", "play_failure", "low_ram"):
+        with tempfile.TemporaryDirectory(prefix="mia-stream-") as folder:
+            speech_overlap_trial(Path(folder),case=case)
+    print("Desktop worker speech overlap, committed text, cancellation, ordering and fallback passed.",flush=True)
+
+
+def benchmark_speech_overlap():
+    from statistics import median
+    metrics = ("first_text_queued_ms", "first_audio_ready_ms", "first_playback_ready_ms", "total_response_ms")
+    results = {"sequential":[], "concurrent":[]}
+    for _ in range(5):
+        for enabled in (False, True):
+            with tempfile.TemporaryDirectory(prefix="mia-speech-benchmark-") as folder:
+                timings = speech_overlap_trial(Path(folder),enabled=enabled,timed=True)
+                results[timings["audio_pipeline"]].append(timings)
+    assert len(results["sequential"]) == len(results["concurrent"]) == 5
+    print(json.dumps({"note":"Synthetic streamed text, WAV preparation and playback delays. First text is worker-queued, before Tk rendering.",
+        "trials_per_mode":5,
+        "median_ms":{mode:{key:round(median(row[key] for row in rows),3) for key in metrics}
+                     for mode,rows in results.items()}},indent=2))
 
 def check_progressive_reply(root, app):
     initial=app.chat.get("1.0","end")
@@ -838,6 +931,7 @@ def main():
             preparation_release.set()
             wait(root,lambda:speech_started.is_set() and app.status.get()=="MIA is speaking...")
             assert app.chat.get("1.0","end").count("Synthetic desktop response")==before+1
+            assert app.last_visible_text_seconds is not None and app.last_visible_text_seconds > 0
             assert app.busy
             assert app.portrait.available and app.portrait.active, "Speaking portrait unavailable"
             assert app.portrait.index==3, "Viseme cue not reflected in portrait"
@@ -1088,22 +1182,28 @@ def main():
             # Exercise the real update button with a simulated public release.
             # Do not publish or install an actual release from the GUI fixture.
             fake_release=Release("9.0.0","a"*40,"b"*40)
-            with patch.object(ui,"check_release",return_value=fake_release):
+            with patch.object(ui,"check_release",return_value=fake_release) as discovery, \
+                    patch.object(ui.messagebox,"askyesno",return_value=False) as confirm:
                 app.update_button.invoke()
                 wait(root,lambda:not app.update_checking and app.update_target==fake_release)
+                discovery.assert_called_once()
+                confirm.assert_called_once()
             assert "9.0.0" in app.update_button.cget("text")
-            with patch.object(ui.messagebox,"askyesno",return_value=False):
+            assert app.restart_release is None and not app.closing
+            with patch.object(ui,"check_release",return_value=fake_release) as discovery, \
+                    patch.object(ui.messagebox,"askyesno",return_value=True), patch.object(app,"close") as close:
                 app.update_button.invoke()
-                assert app.restart_release is None and not app.closing
-            with patch.object(ui.messagebox,"askyesno",return_value=True), patch.object(app,"close") as close:
-                app.update_button.invoke()
+                wait(root,lambda:close.called)
+                discovery.assert_called_once()
                 close.assert_called_once_with()
                 assert app.restart_release==fake_release
             app.restart_release=None
             app.update_target=None
-            with patch.object(ui,"check_release",side_effect=OSError("offline fixture")):
+            with patch.object(ui,"check_release",side_effect=OSError("offline fixture")), \
+                    patch.object(ui.messagebox,"showerror") as warning:
                 app.update_button.invoke()
                 wait(root,lambda:not app.update_checking)
+                warning.assert_called_once()
             assert "unavailable" in app.update_button.cget("text")
             assert app.restart_release is None
             print("Update button: discovery, decline, approved close dispatch and offline error passed.")
@@ -1125,6 +1225,9 @@ def main():
 if __name__=="__main__":
     if len(sys.argv)==3 and sys.argv[1]=="--scaled-layout" and sys.argv[2] in ("125","150"):
         check_scaled_layout(int(sys.argv[2]))
+    elif sys.argv[1:]==["--speech-overlap"]:
+        check_progressive_speech_worker()
+        benchmark_speech_overlap()
     elif sys.argv[1:]==["--runtime-import"]:
         check_managed_runtime_import()
     else:

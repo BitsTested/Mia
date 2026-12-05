@@ -1,7 +1,7 @@
 """MIA desktop conversation backend. All database and model work stays on one worker."""
 import json
 import sys
-from mia_awareness import host_identity
+from mia_awareness import device_status, host_identity
 import re
 from time import perf_counter
 from pathlib import Path
@@ -12,9 +12,11 @@ from mia_runtime import performance_model_options, performance_enabled
 from mia_memory import GeneralMemory, general_path, prepare_profile_storage
 from mia_character import enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_wardrobe import command as wardrobe_command, normalized
-from mia_neural_voice import VOICES, selected_engine, speak_neural, prepare, ready, WarmVoiceRenderer
+from mia_neural_voice import (VOICES, selected_engine, speak_neural, prepare, ready, WarmVoiceRenderer,
+                              prepare_neural, play_prepared)
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion, repairable_uncertain_words, interface_transcript_suggestion
+from mia_stream_speech import overlap_allowed
 
 class DesktopSession:
     def __init__(self, path=None, model=None, speech=None):
@@ -344,24 +346,26 @@ class DesktopSession:
         return {"text":reply,"speak":False,"language":language,"wardrobe":None,"replayable":False}
 
     def streaming_voice(self, message):
-        """Snapshot this profile's neural voice for both parts of one reply."""
+        """Select a warm voice with enough headroom for overlapping preparation."""
         prefs=self.preferences()
         if not prefs["spoken"] or prefs["voice"]=="Windows":
             return None, None
         task=inline_language_task(message)
-        voice=prefs["voice"]
+        language=task[0] if task else self.mind.language
         regional=prefs["regional_voice"]
+        engine=selected_engine(prefs["voice"],language,regional=regional)
+        renderer=self.voice_renderer
+        if not renderer.is_warm(engine) or not overlap_allowed(device_status()):
+            return None, None
 
-        def language():
-            return task[0] if task else self.mind.language
+        def prepare_chunk(text, spoken_language, cancelled):
+            return prepare_neural(text,engine,spoken_language,renderer=renderer,
+                                  regional=regional,cancelled=cancelled)
 
-        def speak(text, spoken_language, on_ready):
-            engine=selected_engine(voice,spoken_language,regional=regional)
-            return speak_neural(text,engine,spoken_language,emit=self.viseme_sink,
-                                on_ready=on_ready,renderer=self.voice_renderer,
-                                stop=self.speech_stop,**({"regional":True} if regional else {}))
+        return prepare_chunk, language
 
-        return speak, language
+    def play_stream_audio(self, prepared, on_ready):
+        return play_prepared(prepared,emit=self.viseme_sink,on_ready=on_ready,stop=self.speech_stop)
 
     def say(self, reply, on_ready=None):
         stop=getattr(self,"speech_stop",None)

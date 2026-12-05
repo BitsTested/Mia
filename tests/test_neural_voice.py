@@ -314,6 +314,38 @@ class NeuralVoiceTests(unittest.TestCase):
             self.assertIsNone(renderer.process)
             self.assertIsNotNone(child.poll())
 
+    def test_cancelled_warm_preparation_releases_child_and_can_render_again(self):
+        with tempfile.TemporaryDirectory() as folder:
+            script = Path(folder) / "mia_neural_voice.py"
+            marker = Path(folder) / "rendering"
+            script.write_text(
+                "import json, struct, sys, time\n"
+                "from pathlib import Path\n"
+                "for line in sys.stdin.buffer:\n"
+                "    if json.loads(line)['text'] == 'Cancelled':\n"
+                f"        Path({str(marker)!r}).touch()\n"
+                "        time.sleep(15)\n"
+                f"    audio = {self.speech_wave()!r}\n"
+                "    sys.stdout.buffer.write(struct.pack('<I', len(audio)) + audio)\n"
+                "    sys.stdout.buffer.flush()\n",
+                encoding="utf-8",
+            )
+            renderer = neural_voice.WarmVoiceRenderer()
+            with patch.object(neural_voice,"ROOT",Path(folder)), \
+                    patch.object(neural_voice,"env_python",return_value=Path(sys.executable)):
+                try:
+                    self.assertNotEqual(renderer.render("Cold","Dora","en",warm_only=True).returncode,0)
+                    self.assertIsNone(renderer.process)
+                    self.assertEqual(renderer.render("First","Dora","en").returncode,0)
+                    child = renderer.process
+                    cancelled = renderer.render("Cancelled","Dora","en",warm_only=True,cancelled=marker.exists)
+                    self.assertNotEqual(cancelled.returncode,0)
+                    self.assertTrue(marker.exists())
+                    self.assertIsNotNone(child.poll())
+                    self.assertEqual(renderer.render("Next","Dora","en").stdout,self.speech_wave())
+                finally:
+                    renderer.close()
+
     def test_cached_fallback_replay_does_not_retry_dora(self):
         with tempfile.TemporaryDirectory() as folder:
             session=DesktopSession(Path(folder)/"mind.sqlite3",object(),object())

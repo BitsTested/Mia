@@ -1,69 +1,76 @@
-"""One early sentence group for the experimental local speech pipeline."""
+"""Bounded speech preparation for a progressive desktop reply."""
 import re
-from threading import Thread
+from threading import Event, Thread
+from time import perf_counter
 
 _BOUNDARY = re.compile(r'(?P<punct>[.!?])(?:["”’»\)\]]*)\s+')
 _ABBREVIATIONS = frozenset(("mr", "mrs", "ms", "dr", "sr", "sra", "srta", "dra",
                             "st", "prof", "lic", "etc", "vs", "no", "ej", "p.ej"))
+_STRUCTURED = re.compile(r'[`#*|]|(?:^|\n)\s*(?:[-+]|\d+[.)])\s')
+
+
+def overlap_allowed(status):
+    ram = status.get("available_ram_bytes")
+    return status.get("external_power") is True and type(ram) is int and ram >= 6 * 1024**3
 
 
 def early_group(text):
-    """Allow a single natural handoff and leave markup and short replies intact."""
-    if len(text) < 85 or re.search(r'[`#*|]|(?:^|\n)\s*(?:[-+]|\d+[.)])\s', text[:340]):
+    """Choose a complete prose group with a confirmed following space."""
+    if len(text) < 85 or _STRUCTURED.search(text):
         return None
     for boundary in _BOUNDARY.finditer(text, 0, 340):
         end = boundary.start() + len(boundary.group().rstrip())
         before = text[:boundary.start()]
         if boundary["punct"] == ".":
             word = re.search(r"[\w.]+$", before)
-            if not word or len(word[0]) == 1 or word[0].casefold() in _ABBREVIATIONS or before.endswith("."):
+            if not word or len(word[0]) == 1 or word[0].casefold() in _ABBREVIATIONS or "." in word[0]:
                 continue
         if end >= 80:
             return text[:end]
     return None
 
 
-class EarlySpeech:
-    """Sequence one early group and any final remainder without replaying a prefix."""
-    def __init__(self, stop, speak, playback_ready, finished):
-        self.stop = stop
-        self.speak = speak
-        self.playback_ready = playback_ready
-        self.finished = finished
-        self.thread = None
-        self.prefix = None
-        self.language = None
-        self.outcome = None
-
-    def offer(self, text, language):
-        if self.thread is not None or self.stop.is_set():
-            return
-        prefix = early_group(text)
-        if prefix is None:
-            return
-        self.prefix, self.language = prefix, language
-        self.thread = Thread(target=self._play, name="mia-early-speech")
-        self.thread.start()
-
-    def _play(self):
+class SpeechPreparation:
+    """Render a single chunk without playback or access to the active profile."""
+    def __init__(self, text, language, prepare, stop):
+        self.text = text
+        self.language = language
+        self.audio = None
+        self.ready_at = None
+        self._stop = stop
+        self._discarded = Event()
+        thread = Thread(target=self._render, args=(prepare,), name="mia-prepare-speech")
         try:
-            self.outcome = self.speak(self.prefix, self.language, self.playback_ready)
-        except Exception:
-            # Playback could have begun. A whole-response fallback could repeat it.
-            self.outcome = False
-        finally:
-            self.finished()
+            thread.start()
+        except RuntimeError:
+            self.thread = None
+        else:
+            self.thread = thread
 
-    def join(self):
+    def cancelled(self):
+        return self._discarded.is_set() or self._stop.is_set()
+
+    def _render(self, prepare):
+        try:
+            if not self.cancelled():
+                self.audio = prepare(self.text, self.language, self.cancelled)
+        except Exception:
+            # Preparation has no audio side effects. A regular voice attempt is safe.
+            return
+        if self.audio is not None:
+            self.ready_at = perf_counter()
+
+    def finish(self, *, discard=False):
+        if discard:
+            self._discarded.set()
         if self.thread is not None:
             self.thread.join()
+        return None if self.cancelled() else self.audio
 
     def remainder(self, text, language):
-        self.join()
-        if self.stop.is_set():
-            return "stopped", ""
-        if self.outcome is None:
-            return "whole", text
-        if self.outcome is True and language == self.language and text.startswith(self.prefix):
-            return "rest", text[len(self.prefix):].lstrip()
-        return "uncertain", ""
+        if language != self.language or _STRUCTURED.search(text):
+            return None
+        if not text.startswith(self.text):
+            return None
+        remainder = text[len(self.text):]
+        return remainder.lstrip() if not remainder or remainder[0].isspace() else None

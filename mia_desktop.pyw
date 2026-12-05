@@ -23,7 +23,7 @@ from mia_neural_voice import ready as voice_ready, selected_engine
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT, REGIONAL_PREVIEW_TEXT
 from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
-from mia_stream_speech import EarlySpeech
+from mia_stream_speech import SpeechPreparation, early_group
 from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION
 
 BG="#101010"
@@ -53,6 +53,31 @@ class Worker:
         self.speech_stop=threading.Event()
         self.thread=threading.Thread(target=self.loop,args=(factory,),daemon=False)
         self.thread.start()
+
+    def play_reply(self, session, result, prefix, prepare, playback_ready):
+        if prefix is None:
+            return session.say(result,on_ready=playback_ready)
+        tail = (prefix.remainder(result["text"],result["language"])
+                if result.get("model_status")=="responded" else None)
+        audio = prefix.finish(discard=tail is None)
+        if audio is None:
+            return session.say(result,on_ready=playback_ready)
+
+        session.voice_timings["audio_pipeline"]="concurrent"
+        continuation = SpeechPreparation(tail,result["language"],prepare,self.speech_stop) if tail else None
+        played = False
+        try:
+            played = session.play_stream_audio(audio,lambda:playback_ready(prefix.ready_at))
+        finally:
+            self.events.put(("audio_segment_finished",None))
+            if continuation is not None:
+                tail_audio = continuation.finish(discard=not played)
+        if not played or not tail or self.speech_stop.is_set():
+            return played
+        if tail_audio is not None:
+            return session.play_stream_audio(tail_audio,playback_ready)
+        # The first part has played. Recover only the still-unspoken text.
+        return session.say(dict(result,text=tail),on_ready=playback_ready)
 
     def loop(self,factory):
         session=None
@@ -148,7 +173,7 @@ class Worker:
                             if early_voice:
                                 session.model.stream=True
                             setting="enabled" if early_voice else "disabled"
-                            self.events.put(("runtime_detail",f"Early neural speech {setting} for this session."))
+                            self.events.put(("runtime_detail",f"Concurrent speech preparation {setting} for this session. It requires a warm neural voice, external power and 6 GiB of available RAM."))
                         elif job in ("performance_vulkan","performance_cpu_recovery"):
                             if job=="performance_cpu_recovery":
                                 session.model.runner_options={**initial_runner_options,"num_gpu":0}
@@ -191,8 +216,8 @@ class Worker:
                         self.events.put(("review",session.listen(progress,self.record_stop)))
                     elif job in ("respond","confirm","replay","audition"):
                         early=None
+                        prepare_chunk=None
                         requested_at=None
-                        voice_ready_time=[]
                         if job=="audition":
                             language,voice,regional=args
                             text = ("Hola, soy Mia. Estoy lista para conversar contigo. Podemos ir paso a paso." if language == "es"
@@ -207,41 +232,38 @@ class Worker:
                             result=dict(args[0],speak=True,wardrobe=None)
                         else:
                             model=session.model
-                            # Measure the whole response-to-audio interval for both
-                            # streaming and ordinary turns, not just streaming.
                             requested_at=perf_counter() if not args[0].strip().startswith("/") else None
                             if requested_at is not None:
-                                for key in ("first_playback_ready_ms","first_visible_reply_ms"):
+                                for key in ("first_playback_ready_ms","first_audio_ready_ms","first_text_queued_ms","total_response_ms"):
                                     session.voice_timings.pop(key,None)
+                                session.voice_timings["audio_pipeline"]="silent"
                             if isinstance(model,LocalModel) and model.stream and requested_at is not None:
                                 last_emit=0.0
-                                speak_prefix, reply_language=session.streaming_voice(args[0]) if early_voice else (None,None)
-                                if speak_prefix is not None:
-                                    def early_playback_ready():
-                                        voice_ready_time.append(perf_counter())
-                                        self.events.put(("playback_ready",None))
-                                    early=EarlySpeech(self.speech_stop,speak_prefix,
-                                        early_playback_ready,
-                                        lambda:self.events.put(("early_audio_finished",None)))
+                                checked_voice=False
                                 def stream_update(text):
-                                    nonlocal last_emit
+                                    nonlocal last_emit, checked_voice, early, prepare_chunk
                                     now=perf_counter()
                                     if not last_emit or now-last_emit>=.08:
                                         if not last_emit:
-                                            session.voice_timings["first_visible_reply_ms"]=round((now-requested_at)*1000,3)
+                                            session.voice_timings["first_text_queued_ms"]=round((now-requested_at)*1000,3)
                                         last_emit=now
                                         self.events.put(("reply_partial",(text,requested_at)))
-                                    if early is not None:
-                                        early.offer(text,reply_language())
+                                    if early_voice and not checked_voice and not self.speech_stop.is_set():
+                                        prefix=early_group(text)
+                                        if prefix is not None:
+                                            checked_voice=True
+                                            prepare_chunk,language=session.streaming_voice(args[0])
+                                            if prepare_chunk is not None:
+                                                early=SpeechPreparation(prefix,language,prepare_chunk,self.speech_stop)
+                                                self.events.put(("speech_preparing",None))
                                 model.on_text=stream_update
                             try:
                                 result=getattr(session,job)(*args,progress)
                                 if args[0].strip() != "/timings":
                                     self.events.put(("reply_duration",session.voice_timings["reply_generation_ms"]))
                             except Exception:
-                                if early is not None and early.thread is not None:
-                                    self.speech_stop.set()
-                                    early.join()
+                                if early is not None:
+                                    early.finish(discard=True)
                                 raise
                             finally:
                                 if isinstance(model,LocalModel):
@@ -253,41 +275,35 @@ class Worker:
                                 runtime_state=self.runtime.status if self.runtime.status=="missing_model" else "unavailable"
                                 self.events.put(("runtime",runtime_state))
                             result["replayable"]=not args[0].strip().startswith("/")
-                        show_reply = job in ("respond","confirm")
                         published = False
                         def publish():
                             nonlocal published
-                            if not published:
+                            if not published and job in ("respond","confirm"):
                                 published = True
-                                if show_reply:
-                                    if requested_at is not None:
-                                        session.voice_timings.setdefault("first_visible_reply_ms",round((perf_counter()-requested_at)*1000,3))
-                                    self.events.put(("reply",result))
-                        def playback_ready():
-                            if not voice_ready_time:
-                                voice_ready_time.append(perf_counter())
+                                if requested_at is not None:
+                                    session.voice_timings.setdefault("first_text_queued_ms",round((perf_counter()-requested_at)*1000,3))
+                                    result["requested_at"]=requested_at
+                                self.events.put(("reply",result))
+                        def playback_ready(prepared_at=None):
                             publish()
                             if not self.speech_stop.is_set():
+                                if requested_at is not None:
+                                    now=perf_counter()
+                                    session.voice_timings.setdefault("first_audio_ready_ms",
+                                        round(((prepared_at if prepared_at is not None else now)-requested_at)*1000,3))
+                                    session.voice_timings.setdefault("first_playback_ready_ms",round((now-requested_at)*1000,3))
                                 self.events.put(("playback_ready",result.get("audition_voice")))
                         if result["speak"]:
-                            if early is not None and early.thread is not None:
-                                publish()
-                                mode, speech_text=early.remainder(result["text"],result["language"])
-                            else:
-                                mode, speech_text="whole",result["text"]
+                            session.voice_notice=None
+                            if requested_at is not None:
+                                session.voice_timings["audio_pipeline"]="sequential"
                             progress("MIA is preparing her reply...")
-                            try:
-                                if mode=="rest" and speech_text:
-                                    played=speak_prefix(speech_text,result["language"],playback_ready)
-                                elif mode=="whole":
-                                    played=session.say(result,on_ready=playback_ready)
-                                else:
-                                    played=mode!="uncertain"
-                            finally:
-                                # Text remains available even if voice preparation fails.
+                            if early is not None:
                                 publish()
-                            if voice_ready_time and requested_at is not None:
-                                session.voice_timings["first_playback_ready_ms"]=round((voice_ready_time[0]-requested_at)*1000,3)
+                            try:
+                                played=self.play_reply(session,result,early,prepare_chunk,playback_ready)
+                            finally:
+                                publish()
                             if self.speech_stop.is_set():
                                 self.events.put(("speech_stopped",None))
                             elif not played:
@@ -298,7 +314,11 @@ class Worker:
                             if session.voice_notice and job!="audition":
                                 self.events.put(("notice",session.voice_notice))
                         else:
+                            if early is not None:
+                                early.finish(discard=True)
                             publish()
+                        if requested_at is not None:
+                            session.voice_timings["total_response_ms"]=round((perf_counter()-requested_at)*1000,3)
                         self.events.put(("idle",None))
                     elif job=="read_selected_file":
                         self.events.put(("reply",session.read_selected_file(*args,progress)))
@@ -553,7 +573,7 @@ class App:
         self.menu.add_cascade(label="Inference performance",menu=perf_menu)
         perf_menu.add_command(label="GPU and RAM diagnostics",command=lambda:self.performance_action("performance_report"))
         perf_menu.add_command(label="Toggle progressive text (experimental)",command=lambda:self.performance_action("performance_stream"))
-        perf_menu.add_command(label="Toggle early neural speech (experimental)",command=lambda:self.performance_action("performance_early_voice"))
+        perf_menu.add_command(label="Toggle concurrent speech preparation (experimental)",command=lambda:self.performance_action("performance_early_voice"))
         perf_menu.add_command(label="Run local comparison (experimental)",command=lambda:self.performance_action("performance_benchmark"))
         perf_menu.add_separator()
         for label,name in (("Automatic offload","automatic"),("CPU only · 4 threads","cpu-4"),
@@ -1017,6 +1037,8 @@ class App:
         self.set_busy(True)
         self.current_job=job
         if job in ("respond","confirm"):
+            if not args[0].strip().startswith("/"):
+                self.last_visible_text_seconds=None
             self.avatar.start()
             self.worker.submit(job,*args,self.avatar_snapshot())
         else:
@@ -1333,18 +1355,20 @@ class App:
                     self.replay_button.configure(text="Stop talking",command=self.stop_talking,state="normal")
                     if self.chat_frame.winfo_manager():
                         self.portrait.start()
-                elif kind=="early_audio_finished":
+                elif kind=="speech_preparing":
+                    if not self.worker.speech_stop.is_set():
+                        self.replay_button.configure(text="Stop talking",command=self.stop_talking,state="normal")
+                elif kind=="audio_segment_finished":
                     self.portrait.stop()
                 elif kind=="viseme":
                     if not self.worker.speech_stop.is_set():
                         self.portrait.event(value)
                 elif kind=="reply_partial":
                     text,requested_at=value
-                    first="mia_partial" not in self.chat.mark_names()
                     self.replace_stream_reply(text)
-                    if first:
+                    if self.last_visible_text_seconds is None:
                         self.root.update_idletasks()
-                        self.last_visible_text_seconds=round(perf_counter()-requested_at,3)
+                        self.last_visible_text_seconds=perf_counter()-requested_at
                 elif kind=="reply":
                     self.pending_wardrobe=value.get("wardrobe")
                     self.avatar.stop()
@@ -1352,7 +1376,9 @@ class App:
                         self.requested_timings=False
                         try:
                             timing_report=json.loads(value["text"])
-                            timing_report["last_streamed_reply_tk_render_seconds"]=self.last_visible_text_seconds
+                            timing_report["voice"]["first_visible_reply_ms"]=(
+                                round(self.last_visible_text_seconds*1000,3)
+                                if self.last_visible_text_seconds is not None else None)
                             value["text"]=json.dumps(timing_report,ensure_ascii=False,indent=2)
                         except (ValueError,TypeError):
                             pass
@@ -1364,6 +1390,9 @@ class App:
                             self.replace_stream_reply(value["text"],final=True)
                         else:
                             self.append("MIA",value["text"])
+                        if value.get("requested_at") is not None and self.last_visible_text_seconds is None:
+                            self.root.update_idletasks()
+                            self.last_visible_text_seconds=perf_counter()-value["requested_at"]
                         if value.get("replayable"):
                             self.replay_reply={key:value[key] for key in ("text","language")}
                 elif kind=="reply_duration":
