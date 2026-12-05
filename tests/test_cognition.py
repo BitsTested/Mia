@@ -80,6 +80,44 @@ class CognitionTests(unittest.TestCase):
         self.mind.respond("Remember that my birthday is July 15, 1995.")
         self.assertIn("conflicting",self.mind.respond("What is my birthday?"))
 
+    def test_explicit_identity_memory_survives_restart_in_lean_mode(self):
+        from unittest.mock import patch
+        model=RecordingModel()
+        model.lean_prompt=True
+        self.mind.model=model
+        with patch.object(model,"answer",side_effect=AssertionError("Identity must not require neural inference")):
+            self.assertIn("Saved", self.mind.respond("Memorize my full name is Alex J. O'Neil."))
+            self.assertIn("Saved", self.mind.respond("Save to long-term memory: My birthday is June 12, 1994."))
+            self.assertIn("Alex J. O'Neil",self.mind.respond("Who am I?"))
+            self.assertIn("June 12, 1994",self.mind.respond("When was I born?"))
+            self.assertEqual(self.mind.state()["memory_count"],2)
+        self.restart()
+        self.mind.model=model
+        with patch.object(model,"answer",side_effect=AssertionError("Identity must not require neural inference")):
+            self.assertIn("Alex J. O'Neil",self.mind.respond("Do you know who I am?"))
+            self.assertIn("Alex J. O'Neil",self.mind.respond("¿Quién soy?"))
+            self.assertIn("June 12, 1994",self.mind.respond("What is my birthday?"))
+            self.mind.respond("/newchat")
+            self.assertIn("Alex J. O'Neil",self.mind.respond("What is my full name?"))
+        from mia_mind import lean_model_context
+        context=lean_model_context(self.mind.learning_context("unrelated question"))
+        self.assertEqual(context["saved_operator_identity"]["personal_name"]["value"],"Alex J. O'Neil")
+        self.assertEqual(context["saved_operator_identity"]["birthday"]["value"],"June 12, 1994")
+        self.mind.respond("Memorize my name is Jordan.")
+        self.assertEqual(self.mind.learning_context("hello")["saved_operator_identity"]["personal_name"],{"status":"conflicting_saved_values"})
+
+    def test_identity_memory_stays_with_active_profile(self):
+        self.mind.respond("Hard memorize my name is Alex J. O'Neil.")
+        self.mind.respond("Save to long-term memory: I own a fictional Atlas handheld.")
+        self.restart()
+        self.assertIn("Atlas",self.mind.respond("What do you remember about handheld?"))
+        other=CognitiveMind(Path(self.tmp.name)/"other.sqlite3",profile_id="other")
+        try:
+            self.assertNotIn("Alex",other.respond("Who am I?"))
+            self.assertEqual(other.learning_context("hello")["saved_operator_identity"],{})
+        finally:
+            other.close()
+
     def test_model_memory_evidence_preserves_speaker_roles(self):
         from mia_context import model_memories
         records=model_memories([
