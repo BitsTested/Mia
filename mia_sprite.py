@@ -12,13 +12,16 @@ from mia_atlas_cleanup import clean_atlas
 from mia_character import EXERCISE_INDEX, EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256, GBA_INDEX, automatic_activities
 from mia_character import (GBA_REGISTERED_ASSET, GBA_REGISTERED_INDEX, GBA_REGISTERED_SHA256,
                            GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, REGISTERED_CLIPS)
-from mia_character import ARM_INDEX, approved_arm_data
+from mia_character import ARM_INDEX, APPROVED_ARM_CLIPS, approved_arm_data
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS, enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
 
 FRAME_MS = 95
 EXERCISE_FRAME_MS = 140
+PREVIEW_CYCLES = 6
+EXERCISE_LABELS = {"curls":"Biceps curls", "triceps":"Overhead triceps extensions",
+                   "lateral_raises":"Shoulder raises", "squats":"Squats", "cycling":"Cycling"}
 ASSET = Path(__file__).resolve().parent / "assets" / "sprites" / "mia-walk.png.b64"
 
 
@@ -28,6 +31,31 @@ def verified_illustration(path, expected_sha):
     except OSError:
         return None
     return data if hashlib.sha256(data).hexdigest() == expected_sha else None
+
+
+class ExerciseRotation:
+    """Shuffle the verified exercise set, without repeats across a full round."""
+    def __init__(self, shuffle=None):
+        self.shuffle = shuffle or random.shuffle
+        self.available = ()
+        self.remaining = []
+        self.last = None
+
+    def next(self, activities):
+        approved = tuple(clip for clip in (*APPROVED_ARM_CLIPS, *APPROVED_EXERCISES)
+                         if clip in activities)
+        if approved != self.available:
+            self.available = approved
+            self.remaining = []
+        if not approved:
+            return None
+        if not self.remaining:
+            self.remaining = list(approved)
+            self.shuffle(self.remaining)
+            if len(self.remaining) > 1 and self.remaining[-1] == self.last:
+                self.remaining[-1], self.remaining[0] = self.remaining[0], self.remaining[-1]
+        self.last = self.remaining.pop()
+        return self.last
 
 
 class WalkCycle:
@@ -40,9 +68,9 @@ class WalkCycle:
         self.lengths = REGISTERED_CLIPS if registered else CLIPS
         self.next_contact = dict.fromkeys(DIRECTIONS, 0) if registered else {}
 
-    def start(self):
+    def start(self, selected=None):
         if not self.active:
-            selected = self.choose(self.activities)
+            selected = self.choose(self.activities) if selected is None else selected
             self.direction = selected if selected in self.activities else self.activities[0]
             self.phase = self.next_contact.get(self.direction, 0)
             if self.direction in self.next_contact:
@@ -195,6 +223,9 @@ class WalkingSprite:
         self.image = None
         self.activity_ticks = 0
         self.last_completed_activity = None
+        self.exercise_rotation = ExerciseRotation()
+        self.preview_limit = None
+        self.preview_done = None
         if self.available:
             try:
                 self.render()
@@ -229,26 +260,68 @@ class WalkingSprite:
             self.root.after_cancel(self.timer)
             self.timer = None
 
-    def start(self):
-        if not self.available or self.cycle.active or self.wardrobe.active:
-            return
+    @property
+    def preview_active(self):
+        return self.preview_limit is not None and self.cycle.active
+
+    def available_exercises(self):
+        if not self.available or self.wardrobe.active or self.stage:
+            return ()
+        activities = self.art.activities(self.wardrobe.outfit)
+        return tuple(clip for clip in EXERCISE_LABELS if clip in activities)
+
+    def start_exercise_preview(self, on_done=None):
+        if self.cycle.active and not self.preview_active:
+            return None
+        clip = self.exercise_rotation.next(self.available_exercises())
+        if clip is None:
+            return None
+        if self.preview_active:
+            self.stop()
+        if not self.start(clip, preview_cycles=PREVIEW_CYCLES, on_done=on_done):
+            return None
+        return clip
+
+    def start(self, selected=None, *, preview_cycles=None, on_done=None):
+        if not self.available or self.cycle.active or self.wardrobe.active or self.stage:
+            return False
         self.cycle.activities = self.art.activities(self.wardrobe.outfit)
-        self.cycle.start()
+        if selected is not None and selected not in self.cycle.activities:
+            return False
+        if preview_cycles is not None and (selected not in self.available_exercises()
+                or type(preview_cycles) is not int or preview_cycles < 1):
+            return False
+        self.cycle.start(selected)
         self.activity_ticks = 0
+        self.preview_limit = (preview_cycles * self.cycle.lengths[selected]
+                              if preview_cycles is not None else None)
+        self.preview_done = on_done if self.preview_limit is not None else None
         self.render()
         self.schedule_frame()
+        return True
 
     def schedule_frame(self):
         interval = EXERCISE_FRAME_MS if self.cycle.direction in APPROVED_EXERCISES else FRAME_MS
         self.timer = self.root.after(interval, self.tick)
 
     def tick(self):
+        self.timer = None
+        if not self.cycle.active:
+            return
         self.cycle.advance()
         self.render()
         self.activity_ticks += 1
+        if self.preview_limit is not None and self.activity_ticks >= self.preview_limit:
+            done = self.preview_done
+            self.stop()
+            if done is not None:
+                done()
+            return
         self.schedule_frame()
 
     def stop(self):
+        self.preview_limit = None
+        self.preview_done = None
         if self.cycle.active:
             self.clear_timer()
             outfit, clip, index = self.state()

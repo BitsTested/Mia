@@ -16,6 +16,27 @@ from mia_character import (APPROVED_EXERCISES, GBA_REGISTERED_ASSET, GBA_REGISTE
 
 
 class SpriteTests(unittest.TestCase):
+    def test_manual_exercise_rotation_excludes_walks_and_repeats(self):
+        from mia_sprite import ExerciseRotation
+        from mia_character import APPROVED_ARM_CLIPS, APPROVED_EXERCISES
+        approved=APPROVED_ARM_CLIPS+APPROVED_EXERCISES
+        rotation=ExerciseRotation(lambda items: None)
+        available=DIRECTIONS+approved+("jogging","stationary_cycling","kettlebells")
+        first=[rotation.next(available) for _ in approved]
+        second=[rotation.next(available) for _ in approved]
+        self.assertCountEqual(first,approved)
+        self.assertCountEqual(second,approved)
+        self.assertNotEqual(first[-1],second[0])
+        self.assertEqual(rotation.next(("idle","triceps")),"triceps")
+        self.assertIsNone(rotation.next(("idle",)))
+
+    def test_explicit_cycle_does_not_consume_normal_random_choice(self):
+        cycle=WalkCycle(lambda _: "right", ("right","triceps"), registered=True)
+        self.assertEqual(cycle.start("triceps"),("triceps",0))
+        self.assertEqual(cycle.advance(),("triceps",1))
+        cycle.stop()
+        self.assertEqual(cycle.start(),("right",0))
+
     def test_registered_walks_wrap_and_alternate_after_interruption(self):
         for clip in DIRECTIONS:
             cycle = WalkCycle(lambda _: clip, registered=True)

@@ -236,6 +236,9 @@ def check_layout(root,app):
     root.update()
     assert app.composer.winfo_ismapped(), "Composer disappeared"
     assert app.footer.winfo_ismapped(), "Footer disappeared"
+    for widget in (app.exercise_button,app.stop_exercise_button):
+        assert widget.winfo_ismapped(), "Exercise control disappeared"
+        assert widget.winfo_rootx()+widget.winfo_width() <= root.winfo_rootx()+root.winfo_width(), "Exercise control clipped"
     for widget in (app.entry,app.keyboard_button,app.mic_button,app.send_button,app.replay_button):
         assert widget.winfo_ismapped(), "Composer control disappeared"
         assert widget.winfo_rooty()+widget.winfo_height() <= app.composer.winfo_rooty()+app.composer.winfo_height(), "Composer control clipped vertically"
@@ -280,6 +283,43 @@ def check_full_body(app):
     assert label.winfo_rooty() >= app.stage.winfo_rooty()
     assert label.winfo_rooty() + label.winfo_height() <= app.stage.winfo_rooty() + app.stage.winfo_height()
     assert app.portrait.image.height() <= label.winfo_height()
+
+def check_idle_exercise_controls(root,app):
+    assert not app.busy and app.profile_selected
+    assert app.exercise_button.winfo_ismapped() and str(app.exercise_button.cget("state"))=="normal"
+    before=app.chat.get("1.0","end")
+    approved=APPROVED_ARM_CLIPS+APPROVED_EXERCISES
+    seen=[]
+    with patch.object(app.worker,"submit",wraps=app.worker.submit) as submit:
+        for _ in approved:
+            app.exercise_button.invoke()
+            assert app.avatar.preview_active and not app.busy
+            clip,phase=app.avatar.cycle.current()
+            seen.append(clip)
+            assert phase==0 and clip in approved
+            assert app.portrait.image is app.avatar.art.frame("gym",clip,phase,app.portrait.divisor)
+            assert app.exercise_button.cget("text")=="Next exercise"
+        assert set(seen)==set(approved) and len(seen)==len(set(seen))
+        capture(root,"idle-exercise-preview")
+        app.stop_exercise_button.invoke()
+        assert not app.avatar.cycle.active and app.avatar.timer is None
+        assert app.exercise_button.cget("text")=="Exercise"
+        with patch("mia_sprite.PREVIEW_CYCLES",2):
+            app.exercise_button.invoke()
+            clip,_=app.avatar.cycle.current()
+            wait(root,lambda:not app.avatar.preview_active,seconds=5)
+        assert app.avatar.last_completed_activity["clip"]==clip
+        assert app.avatar.last_completed_activity["cycles"]==2
+        assert app.avatar.timer is None
+        app.exercise_button.invoke()
+        app.set_busy(True)
+        assert not app.avatar.preview_active and app.avatar.timer is None
+        assert str(app.exercise_button.cget("state"))=="disabled"
+        app.set_busy(False)
+        submit.assert_not_called()
+    assert app.chat.get("1.0","end")==before
+    print("Idle Exercise/Next/Stop cycles all verified exercises, completes real loops, and yields to chat without inference.",flush=True)
+
 
 def check_animation_quarantine(app):
     end = app.menu.index("end")
@@ -504,6 +544,7 @@ def main():
             assert app.chat.winfo_viewable() and not app.home.winfo_viewable()
             check_layout(root,app)
             capture(root,"03-conversation")
+            check_idle_exercise_controls(root,app)
             original_choice = app.avatar.cycle.choose
             compact_geometry = root.geometry()
             root.geometry("1280x720")

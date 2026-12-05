@@ -377,6 +377,7 @@ class App:
         root.option_add("*TCombobox*Listbox.background",PANEL)
         root.option_add("*TCombobox*Listbox.foreground",TEXT)
         root.option_add("*TCombobox*Listbox.selectBackground","#505050")
+        style.configure("Exercise.TButton",font=("Segoe UI",10),padding=(9,4))
         style.configure("Send.TButton",background="#e6e6e6",foreground="#151515",padding=(14,9))
         style.map("Send.TButton",background=[("disabled","#343434"),("active","#ffffff")],foreground=[("disabled","#808080")])
         style.configure("Vertical.TScrollbar",background="#393939",troughcolor=BG,bordercolor=BG,arrowcolor=MUTED,lightcolor=BG,darkcolor=BG)
@@ -512,8 +513,16 @@ class App:
                                            values=tuple(self.keyboard_modes),state="readonly",width=19)
         self.keyboard_mode_box.pack(side="left")
         self.keyboard_mode_box.bind("<<ComboboxSelected>>",lambda _:self.save_settings())
-        self.footer=ttk.Label(outer,text="Local conversation · "+self.build_version,foreground=MUTED,font=("Segoe UI",9),anchor="center")
-        self.footer.grid(row=6,column=0,sticky="ew",pady=(6,0))
+        footer_row=ttk.Frame(outer)
+        footer_row.grid(row=6,column=0,sticky="ew",pady=(6,0))
+        self.stop_exercise_button=ttk.Button(footer_row,text="Stop",style="Exercise.TButton",
+                                             command=self.stop_exercise,state="disabled")
+        self.stop_exercise_button.pack(side="right")
+        self.exercise_button=ttk.Button(footer_row,text="Exercise",width=13,style="Exercise.TButton",
+                                        command=self.next_exercise,state="disabled")
+        self.exercise_button.pack(side="right",padx=(4,4))
+        self.footer=ttk.Label(footer_row,text="Local conversation · "+self.build_version,foreground=MUTED,font=("Segoe UI",9),anchor="center")
+        self.footer.pack(side="left",fill="x",expand=True)
         self.menu=tk.Menu(root,tearoff=False,bg=PANEL,fg=TEXT,activebackground="#414141",activeforeground=TEXT)
         self.menu.add_command(label="New chat",command=lambda:self.command("/newchat"))
         self.menu.add_command(label="Saved memories",command=lambda:self.command("/memory"))
@@ -922,8 +931,41 @@ class App:
             self.chat.mark_unset("mia_partial")
             self.chat.configure(state="disabled")
 
+    def refresh_exercise_controls(self):
+        active=self.avatar.preview_active
+        enabled=(not self.busy and not self.pending and not self.closing and self.profile_selected
+                 and bool(self.avatar.available_exercises())
+                 and (not self.avatar.cycle.active or active))
+        self.exercise_button.configure(text="Next exercise" if active else "Exercise",
+                                       state="normal" if enabled else "disabled")
+        self.stop_exercise_button.configure(state="normal" if enabled and active else "disabled")
+
+    def next_exercise(self):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
+            return
+        from mia_sprite import EXERCISE_LABELS
+        clip=self.avatar.start_exercise_preview(self.exercise_finished)
+        if clip is not None:
+            # Reveal the full-body portrait even on the welcome screen. No chat turn.
+            self.show_chat()
+            self.status.set("Exercise · "+EXERCISE_LABELS[clip])
+        self.refresh_exercise_controls()
+
+    def exercise_finished(self):
+        if not self.busy and not self.pending and not self.closing:
+            self.status.set("Ready")
+        self.refresh_exercise_controls()
+
+    def stop_exercise(self):
+        if self.avatar.preview_active:
+            self.avatar.stop()
+            self.exercise_finished()
+
     def set_busy(self,busy):
+        if busy and self.avatar.preview_active:
+            self.avatar.stop()  # Record real completed loops; no overlap with a new job.
         self.busy=busy
+        self.refresh_exercise_controls()
         self.update_button.configure(state="disabled" if busy or self.pending or self.update_checking else "normal")
         locked=busy or not self.profile_selected
         self.profile_box.configure(state="disabled" if busy or self.pending else "readonly")
