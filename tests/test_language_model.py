@@ -241,6 +241,21 @@ class LanguageIntegrationTests(unittest.TestCase):
             self.assertEqual(json.loads(user["content"])["message"], original)
             self.assertEqual(json.loads(user["content"])["context"]["language"], "en")
 
+    def test_neural_memory_subject_guidance_in_both_payload_layouts(self):
+        for native in (False, True):
+            adapter = LocalModel(DEFAULT_MODEL, native_chat=native)
+            with patch("mia_mind.build_opener") as factory:
+                response = factory.return_value.open.return_value.__enter__.return_value
+                response.read.return_value = b'{"message":{"content":"Synthetic response"}}'
+                adapter.answer("Which drink do I like most?", {"language": "en"})
+                system = json.loads(factory.return_value.open.call_args.args[0].data)["messages"][0]["content"]
+                self.assertIn("subject is the human operator", system)
+                self.assertIn("not about yourself", system)
+                adapter.answer("What is your favorite beverage?", {"language": "en"})
+                system = json.loads(factory.return_value.open.call_args.args[0].data)["messages"][0]["content"]
+                self.assertIn("subject is MIA", system)
+                self.assertIn("not the operator", system)
+
     def test_repair_dialect_hints_do_not_replace_original(self):
         adapter = LocalModel(DEFAULT_MODEL)
         original = "Epa pana, no quiero ese jawn."
