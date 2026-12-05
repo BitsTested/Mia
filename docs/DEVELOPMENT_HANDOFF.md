@@ -1,6 +1,6 @@
 # MIA development handoff — 2026-12-05
 
-Start here after a conversation expires. Working branch: `mia/0.8.5-updater-reliability`. Code checkpoint: `b2e47e546407eced64c5cc4bbe401702f87a2c11`. [Word handoff](MIA_Development_Handoff_0.8.5.docx).
+Start here after a conversation expires. Working branch: `mia/0.8.5-updater-reliability`. Code checkpoint: `8bd5a068fc14c116a86f30766430c2adbc9d4412`. [Word handoff](MIA_Development_Handoff_0.8.5.docx).
 
 ## Scope (director decision)
 - 0.8.5: cognitive repair, lean performance, durable memory, updater reliability. Freeze approved animation assets.
@@ -24,3 +24,10 @@ Commits d6c7018 and 268c741: support explicitly saved names with initials and pu
 2. Compare lean/full live accuracy and end-to-end latency. Do not confuse deterministic routing tests with live neural performance or GPU measurements.
 3. Verify release discovery, install, restart and rollback on the extracted Windows installation. If the old 0.8.4 updater fails, a manual bootstrap may be required.
 4. Keep 0.8.5 unreleased until acceptance; defer animations to 0.8.6.
+
+## Milestone 3 — inference optimization (2026-12-05)
+- Prior four-CPU proxy (run 47560548953, job 145800561006): first reply 69.199 s, subsequent median 34.004 s; prompt median 31.921 s and decode 2.111 s; median prompt 954 tokens. Six passes, four failures, three review cases. Not physical Ally measurements.
+- Lean system instructions shortened; lean uses native chat layout by default, with explicit legacy fallback. Preserves saved identity and retrieved evidence; full context and model weights unchanged. Explicit standalone translations use dedicated compact native requests without unrelated personal context. Narrow literal/number-only replies use a 48-token cap; detailed output remains unrestricted by this cap.
+- Added evaluate_local_routes.py for separately timed deterministic routes and CI comparison of native/legacy lean. Desktop first-visible-reply and audio-ready telemetry covers ordinary and streaming turns; no GPU configuration forced, no voice or animation assets changed.
+- [Cognitive run 47569039190](https://github.com/BitsTested/Mia/actions/runs/47569039190) passed 315 Python tests and 11 browser checks before final telemetry changes. [Handheld comparison 47569100550](https://github.com/BitsTested/Mia/actions/runs/47569100550), [desktop 47569164590](https://github.com/BitsTested/Mia/actions/runs/47569164590) and [cognitive 47569164608](https://github.com/BitsTested/Mia/actions/runs/47569164608) queued at checkpoint. No verified live speedup claimed yet.
+- Acceptance: verify local recall <0.5 s, basic replies <5 s, moderate reasoning <15 s, transcription <3 s as provisional targets. Measure CPU/GPU/Vulkan placement, warm/cold timings and audio readiness on physical Ally. Lean remains opt-in; retain full fallback. Do not publish 0.8.5 before acceptance.
