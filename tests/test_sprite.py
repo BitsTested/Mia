@@ -105,6 +105,42 @@ class SpriteTests(unittest.TestCase):
             WalkingSprite.schedule_frame(sprite)
             self.assertEqual(calls,[expected])
 
+    def test_anime_lateral_asset_and_cadence(self):
+        from mia_character import LATERAL_ANIME_ASSET, LATERAL_ANIME_SHA256
+        from mia_sprite import WalkingSprite, FRAME_MS
+        from mia_avatar_context import completed_activity
+        from types import SimpleNamespace
+        data=verified_illustration(LATERAL_ANIME_ASSET,LATERAL_ANIME_SHA256)
+        self.assertIsNotNone(data)
+        self.assertEqual(struct.unpack(">II",data[16:24]),(896,176))
+        self.assertEqual(data[25],6)
+        event={"clip":"lateral_raises","outfit":"gym","artwork":"gym-lateral-anime","cycles":1}
+        self.assertEqual(completed_activity(event),event)
+        self.assertIsNone(completed_activity(dict(event,clip="cycling")))
+        for asset,expected in ((data,150),(None,FRAME_MS)):
+            calls=[]
+            sprite=SimpleNamespace(cycle=SimpleNamespace(direction="lateral_raises"),art=SimpleNamespace(lateral_anime_data=asset),root=SimpleNamespace(after=lambda ms,callback:calls.append(ms)),tick=lambda:None)
+            WalkingSprite.schedule_frame(sprite)
+            self.assertEqual(calls,[expected])
+
+    def test_anime_triceps_asset_and_cadence(self):
+        from mia_character import TRICEPS_ANIME_ASSET, TRICEPS_ANIME_SHA256
+        from mia_sprite import WalkingSprite, FRAME_MS
+        from mia_avatar_context import completed_activity
+        from types import SimpleNamespace
+        data=verified_illustration(TRICEPS_ANIME_ASSET,TRICEPS_ANIME_SHA256)
+        self.assertIsNotNone(data)
+        self.assertEqual(struct.unpack(">II",data[16:24]),(896,176))
+        self.assertEqual(data[25],6)
+        event={"clip":"triceps","outfit":"gym","artwork":"gym-triceps-anime","cycles":1}
+        self.assertEqual(completed_activity(event),event)
+        self.assertIsNone(completed_activity(dict(event,clip="cycling")))
+        for asset,expected in ((data,150),(None,FRAME_MS)):
+            calls=[]
+            sprite=SimpleNamespace(cycle=SimpleNamespace(direction="triceps"),art=SimpleNamespace(triceps_anime_data=asset),root=SimpleNamespace(after=lambda ms,callback:calls.append(ms)),tick=lambda:None)
+            WalkingSprite.schedule_frame(sprite)
+            self.assertEqual(calls,[expected])
+
     def test_activity_committed_until_reply(self):
         selected = ("left", "left", "left", "up", "right", "down", *ACTIVITIES, "cycling", "cycling")
         choices = iter(selected)

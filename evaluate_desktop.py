@@ -347,6 +347,10 @@ def check_animation_quarantine(app):
                 expected = ("gym-squats-anime", index)
             if clip == "curls":
                 expected = ("gym-curls-anime", index)
+            if clip == "lateral_raises":
+                expected = ("gym-lateral-anime", index)
+            if clip == "triceps":
+                expected = ("gym-triceps-anime", index)
             assert live.source_for_frame("gym", clip, index) == expected
     print("Approved arm exercises, squats and road cycling use the verified atlases. Jogging and stationary cycling remain review-only.", flush=True)
     # Compare the live front frames to the original independent cell crops.
@@ -374,7 +378,19 @@ def check_animation_quarantine(app):
             assert live.source_for_frame("gym",direction,i) == ("gym-gba",GBA_REGISTERED_INDEX[direction,i])
     print("Restored six original front-walk slots match at all four rendering scales; other directions preserved.",flush=True)
 
-    from mia_character import SQUAT_ANIME_ASSET, CURL_ANIME_ASSET
+    from mia_character import SQUAT_ANIME_ASSET, CURL_ANIME_ASSET, LATERAL_ANIME_ASSET, TRICEPS_ANIME_ASSET
+    assert live.lateral_anime_data == LATERAL_ANIME_ASSET.read_bytes()
+    with patch("mia_sprite.LATERAL_ANIME_SHA256", "invalid"):
+        legacy = CharacterArt(app.root)
+    assert legacy.lateral_anime_data is None
+    for i in range(8):
+        assert legacy.source_for_frame("gym", "lateral_raises", i) == ("gym-arm-approved", ARM_INDEX["lateral_raises", i])
+    assert live.triceps_anime_data == TRICEPS_ANIME_ASSET.read_bytes()
+    with patch("mia_sprite.TRICEPS_ANIME_SHA256", "invalid"):
+        legacy = CharacterArt(app.root)
+    assert legacy.triceps_anime_data is None
+    for i in range(8):
+        assert legacy.source_for_frame("gym", "triceps", i) == ("gym-arm-approved", ARM_INDEX["triceps", i])
     assert live.curl_anime_data == CURL_ANIME_ASSET.read_bytes()
     with patch("mia_sprite.CURL_ANIME_SHA256", "invalid"):
         legacy_curls = CharacterArt(app.root)

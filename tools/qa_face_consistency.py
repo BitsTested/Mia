@@ -83,7 +83,27 @@ def main():
         assert 0<x0<x1<W and 0<y0<y1==170<H
         assert f.getpixel((0,0))[3]==0
     curl_frames[0].save(OUT/"anime-curl-runtime.gif",save_all=True,append_images=curl_frames[1:],duration=150,loop=0,disposal=2)
-    clips=[("Idle",registered,range(4)),("Speaking",registered,range(4,20)),("Front",front,range(20,26)),("Rear",registered,range(32,44)),("Left",registered,range(44,56)),("Right",registered,range(56,68)),("Curls",curl,range(8)),("Triceps",candidate,range(8,16)),("Lateral raises",candidate,range(16,24)),("Squats",squat,range(8)),("Cycling",exercises,range(40,48))]
+    lateral=Image.open(ART/"gym-lateral-anime.png").convert("RGBA")
+    assert sha256((ART/"gym-lateral-anime.png").read_bytes()).hexdigest()=="2b01895081ab2a11306d653ffa4431bc7bec09e2ca6e017eb0398d3417083655"
+    assert lateral.size==(896,176)
+    frames=[cell(lateral,i) for i in range(8)]
+    assert len({f.tobytes() for f in frames})==8
+    for f in frames:
+        x0,y0,x1,y1=f.getbbox()
+        assert 0<x0<x1<W and 0<y0<y1==170<H
+        assert f.getpixel((0,0))[3]==0
+    frames[0].save(OUT/"anime-lateral-runtime.gif",save_all=True,append_images=frames[1:],duration=150,loop=0,disposal=2)
+    triceps=Image.open(ART/"gym-triceps-anime.png").convert("RGBA")
+    assert sha256((ART/"gym-triceps-anime.png").read_bytes()).hexdigest()=="908f298cb58d7f4ea095094976b5d2359ba5fe57fa3cc0f32c476e178e07ea12"
+    assert triceps.size==(896,176)
+    frames=[cell(triceps,i) for i in range(8)]
+    assert len({f.tobytes() for f in frames})==8
+    for f in frames:
+        x0,y0,x1,y1=f.getbbox()
+        assert 0<x0<x1<W and 0<y0<y1==170<H
+        assert f.getpixel((0,0))[3]==0
+    frames[0].save(OUT/"anime-triceps-runtime.gif",save_all=True,append_images=frames[1:],duration=150,loop=0,disposal=2)
+    clips=[("Idle",registered,range(4)),("Speaking",registered,range(4,20)),("Front",front,range(20,26)),("Rear",registered,range(32,44)),("Left",registered,range(44,56)),("Right",registered,range(56,68)),("Curls",curl,range(8)),("Triceps",triceps,range(8)),("Lateral raises",lateral,range(8)),("Squats",squat,range(8)),("Cycling",exercises,range(40,48))]
     rows=sum((len(ids)+7)//8 for _,_,ids in clips)
     sheet=Image.new("RGB",(8*W,rows*(H+18)),"#263041")
     draw=ImageDraw.Draw(sheet); row=0
