@@ -256,6 +256,26 @@ class LanguageIntegrationTests(unittest.TestCase):
                 self.assertIn("subject is MIA", system)
                 self.assertIn("not the operator", system)
 
+    def test_bounded_preference_prompt_keeps_neural_generation_and_evidence(self):
+        for native in (False, True):
+            adapter = LocalModel(DEFAULT_MODEL, native_chat=native)
+            context = {"language": "es", "relevant_memories": [
+                {"id": 7, "text": "My favorite color is violet."}
+            ]}
+            with patch("mia_mind.build_opener") as factory:
+                response = factory.return_value.open.return_value.__enter__.return_value
+                response.read.return_value = b'{"message":{"content":"Synthetic neural reply"}}'
+                self.assertEqual(adapter.answer("¿Cuál es mi color favorito? Responde en español.", context),
+                                 "Synthetic neural reply")
+                payload = json.loads(factory.return_value.open.call_args.args[0].data)
+                system, user = payload["messages"]
+                self.assertIn("using only the saved preference records", system["content"])
+                self.assertIn("subject is the human operator", system["content"])
+                self.assertNotIn("violet", system["content"])
+                self.assertIn("violet", user["content"])
+                self.assertEqual(adapter.answer_calls, 1)
+                self.assertEqual(context["relevant_memories"][0]["text"], "My favorite color is violet.")
+
     def test_repair_dialect_hints_do_not_replace_original(self):
         adapter = LocalModel(DEFAULT_MODEL)
         original = "Epa pana, no quiero ese jawn."

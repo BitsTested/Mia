@@ -1,0 +1,3 @@
+# 0.8.3 focused neural recall candidate
+
+The frozen integration checkpoint 1fe1123 passed offline memory stress. The lean real model scored 12/16; failures included wrong subject in color questions, a denial despite available beverage memory, and extra text in a literal session acknowledgment. This candidate narrows the system prompt only for recognized single-subject preference questions. The actual local model must still generate its answer using supplied records. All live evaluation assertions and /chat semantics remain intact. No changes to database, permissions, default model, voices, animations or keyboard. No release certification until retested; other live cognitive and speech failures remain.
