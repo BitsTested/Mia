@@ -8,6 +8,7 @@ on:
         default: false
   push:
     paths:
+      - 'Launch-MIA-Desktop.cmd'
       - 'mia_desktop.pyw'
       - 'mia_app_icon.py'
       - 'mia_touch_keyboard.py'
