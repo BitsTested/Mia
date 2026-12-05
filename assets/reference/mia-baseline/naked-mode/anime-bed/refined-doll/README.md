@@ -2,6 +2,8 @@
 
 The areola pigment extends slightly farther on the [anatomy drawing](../anatomy-drawings/README.md) and on the model. The sculpt has more defined labial folds and warmer shading around the anal contour. The face has cleaner eyelids and irises, a softer mouth line, and revised lid and lip relief.
 
+[Anatomical correction with neutral front and rear views](../anatomic-correction/README.md)
+
 ![Matching crown-end views of the white-clay and anime-color doll](comparison.jpg)
 
 - [White-clay render](clay.png) · [Anime-color render](color.png)
