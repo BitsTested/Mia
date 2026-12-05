@@ -513,17 +513,17 @@ def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False):
     waves = {prefix:waveform(800), tail:waveform(4000), full:waveform(600), "diagnostic":waveform(900)}
     for_audio = {audio:text for text,audio in waves.items()}
 
-    def render(text, engine, language, *, cancelled=None, **_):
+    def render(text, engine, language, *, warm_only=False, **_):
         assert (engine, language) == ("Dora", "en")
         prepared.append(text)
         if text == prefix:
             preparation_started.set()
-        elif text == tail and cancelled is not None:
+        elif text == tail and warm_only:
             tail_started.set()
         if timed:
             time.sleep(.08)
-        if cancelled is not None and ((case == "prefix_failure" and text == prefix) or
-                                      (case == "tail_failure" and text == tail)):
+        if warm_only and ((case == "prefix_failure" and text == prefix) or
+                          (case == "tail_failure" and text == tail)):
             return SimpleNamespace(returncode=3, stdout=b"")
         return SimpleNamespace(returncode=0, stdout=waves.get(text, waves["diagnostic"]))
 

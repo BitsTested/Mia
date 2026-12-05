@@ -360,7 +360,7 @@ class DesktopSession:
 
         def prepare_chunk(text, spoken_language, cancelled):
             return prepare_neural(text,engine,spoken_language,renderer=renderer,
-                                  regional=regional,cancelled=cancelled)
+                                  regional=regional,cancelled=cancelled,warm_only=True)
 
         return prepare_chunk, language
 
@@ -404,7 +404,8 @@ class DesktopSession:
             if played is None and audition:
                 self.voice_notice = " ".join(notices)
                 return False
-            if played is None and engine == "Dora" and language == "es" and ready("Claude"):
+            cancellation = {"cancelled":stop.is_set} if stop is not None else {}
+            if played is None and engine == "Dora" and language == "es" and ready("Claude",**cancellation):
                 notices.append("Trying the installed Claude backup.")
                 played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=self.audio_cache,renderer=self.voice_renderer,
                                     **preview_options)
