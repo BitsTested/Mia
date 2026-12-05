@@ -14,6 +14,8 @@ CLIPS = {"idle": 4, **{f"talk{i}": 4 for i in range(4)},
          **dict.fromkeys(DIRECTIONS, 6), **dict.fromkeys(ACTIVITIES, 8),
          **dict.fromkeys(ROUTINES, 6), "private": 8}
 REGISTERED_CLIPS = CLIPS | dict.fromkeys(DIRECTIONS, 12)
+# Atlas layout remains pinned; live front playback restores the six original poses.
+PLAYBACK_CLIPS = REGISTERED_CLIPS | {"down": CLIPS["down"]}
 FRAMES = tuple((clip, frame) for clip, length in CLIPS.items() for frame in range(length))
 FRAME_INDEX = {key: index for index, key in enumerate(FRAMES)}
 ROWS = (len(FRAMES) + COLUMNS - 1) // COLUMNS

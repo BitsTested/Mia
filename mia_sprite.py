@@ -11,13 +11,14 @@ from mia_character import (ACTIVITIES, APPROVED_EXERCISES, CLIPS, COLUMNS, ROWS,
 from mia_atlas_cleanup import clean_atlas
 from mia_character import EXERCISE_INDEX, EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256, GBA_INDEX, automatic_activities
 from mia_character import (GBA_REGISTERED_ASSET, GBA_REGISTERED_INDEX, GBA_REGISTERED_SHA256,
-                           GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, REGISTERED_CLIPS)
+                           GBA_RUNTIME_ASSET, GBA_RUNTIME_SHA256, REGISTERED_CLIPS, PLAYBACK_CLIPS)
 from mia_character import ARM_INDEX, APPROVED_ARM_CLIPS, approved_arm_data
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS, enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_lipsync import mouth_frame
 from mia_wardrobe import WardrobeCycle
 
 FRAME_MS = 95
+ORIGINAL_FRONT_FRAME_MS = 140
 EXERCISE_FRAME_MS = 140
 PREVIEW_CYCLES = 6
 EXERCISE_LABELS = {"curls":"Biceps curls", "triceps":"Overhead triceps extensions",
@@ -65,7 +66,7 @@ class WalkCycle:
         self.direction = "down"
         self.phase = 0
         self.active = False
-        self.lengths = REGISTERED_CLIPS if registered else CLIPS
+        self.lengths = PLAYBACK_CLIPS if registered else CLIPS
         self.next_contact = dict.fromkeys(DIRECTIONS, 0) if registered else {}
 
     def start(self, selected=None):
@@ -107,6 +108,7 @@ class CharacterArt:
         self.frames = OrderedDict()
         self.gba_data = verified_illustration(GBA_REGISTERED_ASSET, GBA_REGISTERED_SHA256)
         self.gba_runtime_available = self.gba_data is not None
+        self.original_front_data = verified_illustration(GBA_ASSET, GBA_SHA256)
         self.review_exercises = review_exercises
         self.exercise_data = verified_illustration(EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256)
         if self.gba_data is None:
@@ -137,7 +139,8 @@ class CharacterArt:
     def sheet(self, outfit):
         if outfit not in self.sheets:
             data = {"gym-gba": self.gba_data, "gym-exercises": self.exercise_data,
-                    "gym-arm-approved": self.arm_data}.get(outfit)
+                    "gym-arm-approved": self.arm_data,
+                    "gym-original-front": self.original_front_data}.get(outfit)
             if data is not None:
                 self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(data))
             else:
@@ -149,12 +152,19 @@ class CharacterArt:
         return self.sheets[outfit]
 
     def activities(self, outfit):
-        return automatic_activities(outfit, self.gba_runtime_available, self.arm_available,
-                                    verified_exercises=self.exercise_data is not None)
+        activities = automatic_activities(outfit, self.gba_runtime_available, self.arm_available,
+                                          verified_exercises=self.exercise_data is not None)
+        if outfit == "gym" and self.original_front_data is None:
+            return tuple(clip for clip in activities if clip != "down") or ("idle",)
+        return activities
 
     def source_for_frame(self, outfit, clip, index):
         key = clip, index
         if outfit == "gym":
+            if clip == "down" and self.gba_runtime_available:
+                if self.original_front_data is not None and key in GBA_INDEX:
+                    return "gym-original-front", GBA_INDEX[key]
+                return "gym-gba", GBA_REGISTERED_INDEX["idle", 0]
             if self.arm_available and key in ARM_INDEX and not self.review_exercises:
                 return "gym-arm-approved", ARM_INDEX[key]
             if self.exercise_data is not None and key in EXERCISE_INDEX and (
@@ -185,7 +195,7 @@ class CharacterArt:
                     self.bathroom = self.tk.PhotoImage(master=self.root, file=BATHROOM_ASSET)
                 image.tk.call(str(image), "copy", str(self.bathroom),
                               "-zoom", factor, factor, "-subsample", reduction, reduction)
-            if outfit == "gym" and clip in DIRECTIONS and source == "gym-gba":
+            if outfit == "gym" and clip in DIRECTIONS and source in ("gym-gba", "gym-original-front"):
                 cell = self.tk.PhotoImage(master=self.root, width=WIDTH, height=HEIGHT)
                 cell.tk.call(str(cell), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
                              "-compositingrule", "set")
@@ -301,7 +311,8 @@ class WalkingSprite:
         return True
 
     def schedule_frame(self):
-        interval = EXERCISE_FRAME_MS if self.cycle.direction in APPROVED_EXERCISES else FRAME_MS
+        interval = (ORIGINAL_FRONT_FRAME_MS if self.cycle.direction == "down" else
+                    EXERCISE_FRAME_MS if self.cycle.direction in APPROVED_EXERCISES else FRAME_MS)
         self.timer = self.root.after(interval, self.tick)
 
     def tick(self):

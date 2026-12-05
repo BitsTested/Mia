@@ -52,7 +52,16 @@ def main():
     # Contact sheet covers every active animation with direction-appropriate heads.
     registered=Image.open(ART/"gym-registered.png").convert("RGBA")
     exercises=Image.open(ART/"gym-registered-exercises.png").convert("RGBA")
-    clips=[("Idle",registered,range(4)),("Speaking",registered,range(4,20)),("Front",registered,range(20,32)),("Rear",registered,range(32,44)),("Left",registered,range(44,56)),("Right",registered,range(56,68)),("Curls",candidate,range(8)),("Triceps",candidate,range(8,16)),("Lateral raises",candidate,range(16,24)),("Squats",exercises,range(24,32)),("Cycling",exercises,range(40,48))]
+    front=Image.open(ART/"gym-gba.png").convert("RGBA")
+    assert sha256((ART/"gym-gba.png").read_bytes()).hexdigest()=="586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c"
+    front_frames=[cell(front,i) for i in range(20,26)]
+    assert len({f.tobytes() for f in front_frames})==6
+    preview=Image.new("RGBA",(6*W,H),(0,0,0,0))
+    for i,frame in enumerate(front_frames):
+        preview.paste(frame,(i*W,0))
+    preview.save(OUT/"original-front-walk-0.7.2.png")
+    front_frames[0].save(OUT/"original-front-walk-0.7.2.gif",save_all=True,append_images=front_frames[1:],duration=140,loop=0,disposal=2)
+    clips=[("Idle",registered,range(4)),("Speaking",registered,range(4,20)),("Front",front,range(20,26)),("Rear",registered,range(32,44)),("Left",registered,range(44,56)),("Right",registered,range(56,68)),("Curls",candidate,range(8)),("Triceps",candidate,range(8,16)),("Lateral raises",candidate,range(16,24)),("Squats",exercises,range(24,32)),("Cycling",exercises,range(40,48))]
     rows=sum((len(ids)+7)//8 for _,_,ids in clips)
     sheet=Image.new("RGB",(8*W,rows*(H+18)),"#263041")
     draw=ImageDraw.Draw(sheet); row=0
