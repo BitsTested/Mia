@@ -71,3 +71,7 @@ December 2, 2026: v0.7.0-dev starts on base ROG Xbox Ally, Python 3.12. Local AI
 
 ## Owner-approved side walking (2026-12-04)
 - The exact 24-frame measured replacement on `tools/art/side-walk-owner-approved.png` supersedes prior side-walk candidates. Preserve those pixels, 12 frames per direction, and all other approved art. Do not use the procedural side gait or redraw approved pixels. Remaining cross-clip scale and physical playback acceptance are separate.
+
+## Owner release naming direction — 2026-12-05
+- User-facing releases must use plain numeric versions (0.8.3, 0.8.4, etc.), without a development suffix. Internal branches may identify candidates and test status separately. Never equate a numeric version with passing QA.
+- The owner explicitly directed publication of 0.8.3 via the existing in-app update channel and rejected the development suffix. This is a specific early acceptance publication, with unresolved live QA and physical hardware limitations disclosed in release notes. Preserve all regression scoring, backups, pinned tree verification and rollback. Future releases retain mandatory regression and hardware acceptance requirements; do not infer blanket approval to publish unvalidated future builds.
