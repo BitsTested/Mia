@@ -122,7 +122,7 @@ class Worker:
                                 session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT}[mode]
                                 session.model.lean_prompt=mode=="lean"
                                 session.model.compact_prompt=mode!="full"
-                                session.model.native_chat=initial_prompt[3] if mode!="lean" else False
+                                session.model.native_chat=initial_prompt[3] if mode!="lean" else True
                             else:
                                 raise ValueError("Unknown prompt mode")
                             self.events.put(("runtime_detail","Session prompt mode: "+mode+". Saved memories and model weights unchanged."))
