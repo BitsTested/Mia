@@ -728,7 +728,7 @@ class CognitiveMind(Mind):
                 self.awaiting_memory=False
                 return self._save_explicit_memory(prior)
             self.awaiting_memory=True
-            return self.say("What would you like me to save to long-term memory?","¿Qué quieres guardar en mi memoria?")
+            return self.say("What would you like me to remember in long-term memory?","¿Qué quieres guardar en mi memoria?")
         # Near-sounding ASR/typing variations: conservative full-command
         # similarity, not fuzzy matching arbitrary facts or user names.
         # A possible intent is not authorization; ask for the exact fact.
@@ -1049,7 +1049,7 @@ class CognitiveMind(Mind):
                             "Repite el texto exacto que quieres que guarde.")
         if polite or implied:
             self.awaiting_memory = True
-            return self.say("Of course. What would you like me to save to long-term memory?",
+            return self.say("Of course. What would you like me to remember in long-term memory?",
                             "Claro. ¿Qué quieres que guarde en mi memoria a largo plazo?")
         explicit = re.fullmatch(
             r"(?:can you |could you |would you |please |pls |i want you to |i'd like you to |"
