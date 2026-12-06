@@ -54,3 +54,28 @@ First-round new quality suite 47649759923 completed: Compact native 9/10, Lean n
 - [47650598832](https://github.com/BitsTested/Mia/actions/runs/47650598832): windows = queued; desktop = queued; managed-runtime = skipped.
 - [47650598890](https://github.com/BitsTested/Mia/actions/runs/47650598890): full / legacy = queued; lean / legacy = queued; lean / native = queued; compact / native = queued.
 - [47650598813](https://github.com/BitsTested/Mia/actions/runs/47650598813): baseline = queued.
+
+
+## 4B.1 — recovery after Codex credit exhaustion: exact-digit and regional-address follow-up (2026-12-06)
+Director authorized continued 4B.1 only. Recovered management [PR #19 review 7457624020](https://github.com/BitsTested/Mia/pull/19#issuecomment-7457624020), exact prior code `43837451bb6a7f19110a6066474942ae74ed9b26` and review head `41b3ed8ba7a4afe0dd9a1f2f46947155c3ebc756`. Completed prior [memory/reasoning 47650598823](https://github.com/BitsTested/Mia/actions/runs/47650598823): original 16/16, additional 7/7, held-out 12/12 both modes; offline stress passed. Expanded [47650598890](https://github.com/BitsTested/Mia/actions/runs/47650598890) 10/10 in each of four layouts (40/40). Both desktop OSes and both OS proxies passed; cognitive 375/376 twice, one existing skip, 11 browser. Original [47650598848](https://github.com/BitsTested/Mia/actions/runs/47650598848) four profiles 10/10, Full legacy 8/10, three manual cases per profile and one neural call per case. Full failures: Venezuelan address “¡Ayudita, eso es chévere!”; mixed prohibition “Hey, please don't send twelve messages right now.” (quantity numerically correct but digits not preserved). Completed separate [47650598813](https://github.com/BitsTested/Mia/actions/runs/47650598813) conversation gate failed only Venezuelan address “¡Ayuda! Chévere!”; extended memory passed 16/16. These failures are confirmed, not speculative.
+
+Corrective code `07e3fc1a8ced4d6301f31da8986b7832eb12a7e6` adds source-derived Full legacy fidelity fields: exact digit strings (including leading zeros and time notation), and regional direct-address senses when source contains appropriate lexical terms. Preserve written digits rather than spelling out, and preserve greeting and addressed friend separately; no output reconstruction or hidden retry. Scoped only to explicit Full legacy translation; existing other paths unchanged. New focused test demonstrates novel digit/address input and unchanged incorrect model output. Cognitive 47652538378: 376/377 twice, one existing skip, 11 browser. Separate native baseline failure confirmed after first commit, so follow-up `bc444fa7ef66d96be1b4f0c4b4b396c26d258361` applies the same source-derived regional-address guidance to non-Lean native inline tasks only when source address senses exist; no change to numeric native routes, no sentiment shift or unrelated examples. Eighth focused 4B.1 regression checks novel negative regional source and raw one-call output. Original and all independent graders unchanged; same model, memory, profile isolation, art, updater, hardware and defaults. Lean experimental. Final exact-code reruns below; no acceptance claim while pending. No merge, 4C, physical 3G or publication.
+
+### Completed prior five-profile timing and failure evidence
+| Profile | Graded / manual | First adapter wall s | Subsequent median wall s (12) | Median prompt ms (13) | Median decode ms (13) |
+|---|---:|---:|---:|---:|---:|
+| Compact context | 10/10 + 3 | 114.296 | 9.237 | 8892.463 | 1363.820 |
+| Compact baseline | 10/10 + 3 | 140.451 | 11.578 | 11136.643 | 1536.355 |
+| Lean legacy | 10/10 + 3 | 66.413 | 16.446 | 15133.440 | 1637.745 |
+| Lean native | 10/10 + 3 | 62.693 | 8.935 | 9363.969 | 970.618 |
+| Full legacy | 8/10 + 3 | 152.270 | 23.225 | 21780.693 | 1890.198 |
+All 65 cases made one actual neural call. Full failed regional address and digit representation; no graded arithmetic failure. Separate baseline native address failure confirmed in completed job 146085508280, extended memory passed. Hosted timing variation, not physical benchmarks. No universal translation accuracy claim; some passing standard-English translations omit a distinct friend address. No grader waiver.
+
+### Exact latest-code validation snapshot
+- [47652629186](https://github.com/BitsTested/Mia/actions/runs/47652629186): cognitive-tests = success.
+- [47652629142](https://github.com/BitsTested/Mia/actions/runs/47652629142): Live recall — lean = queued; stress = in_progress; Live recall — compact = queued.
+- [47652629144](https://github.com/BitsTested/Mia/actions/runs/47652629144): Steam Deck OS proxy / Python 3.12 = queued; Four-core CPU proxy — compact-baseline = queued; Ally Z2 A OS proxy / Python 3.12 = queued; Four-core CPU proxy — full-baseline = queued; Four-core CPU proxy — lean-legacy = queued; Four-core CPU proxy — lean-native = queued; Four-core CPU proxy — compact-context = queued.
+- [47652629185](https://github.com/BitsTested/Mia/actions/runs/47652629185): desktop = in_progress; windows = in_progress; managed-runtime = skipped.
+- [47652629149](https://github.com/BitsTested/Mia/actions/runs/47652629149): lean / legacy = in_progress; full / legacy = in_progress; compact / native = queued; lean / native = queued.
+- [47652629199](https://github.com/BitsTested/Mia/actions/runs/47652629199): baseline = queued.
+Inspect all completed exact-code scores/outputs and record remaining failures; do not substitute previous passes. Visual Word rendering not verified because direct repository DNS failed. No 4C, physical 3G, integration or release.
