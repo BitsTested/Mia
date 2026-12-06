@@ -1,7 +1,7 @@
 # MIA current development roadmap
-Last synchronized: 2026-12-06. Active branch: `mia/0.8.5-updater-reliability`. Installed owner build: 0.8.4 (reported). 0.8.5 is an unpublished development candidate.
+Last synchronized: 2026-12-06. Authoritative branch: `mia/0.8.5-updater-reliability`. Active isolated assignment: `mia/5-environmental-awareness`. Installed owner build: 0.8.4 (reported). Release target **0.9 (unpublished)**; historical identifiers retained.
 
-Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5184e0d79ea8433a9834d22a0`. 3E and 3E.1 independently approved and merged via PR #16 at `a48445bdcdc38c7c7909b8e98e778384339bf7d8`. 3F and 3F.1 independently approved and merged via PR #17 at `5d99bcdc5200866e2db0352a845b8fc342c3d646`. Director authorized Milestone 4 before physical 3G; 4A/4A.1 approved and integrated via PR #18 at `6c560163b5c2f15f58ea140d7f5de7ec62f43e24`; current implementation branch `mia/4b-contextual-reasoning`. No 4C, 3G or release authorization.
+Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5184e0d79ea8433a9834d22a0`. 3E and 3E.1 independently approved and merged via PR #16 at `a48445bdcdc38c7c7909b8e98e778384339bf7d8`. 3F and 3F.1 independently approved and merged via PR #17 at `5d99bcdc5200866e2db0352a845b8fc342c3d646`. Director authorized Milestone 4 before physical 3G; 4A/4A.1 approved and integrated via PR #18 at `6c560163b5c2f15f58ea140d7f5de7ec62f43e24`; 4B/4B.1 integrated via PR #19; 4C research completed but not integrated. Milestone 5 authorized; no 3G or release authorization.
 
 | Milestone | State |
 |---|---|
@@ -22,9 +22,9 @@ Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5
 | 4A.1 Final memory grounding corrections | Approved and integrated; original 16/16 and additional 7/7 both modes |
 | 4B Contextual reasoning and instruction following | Integrated via PR #19, conditional exception in 4B.1 |
 | 4B.1 Final contextual and language accuracy corrections | Integrated with explicit Full legacy digit-format FAIL exception for integration only; Milestone 6 reassessment required |
-| 4C Bilingual speech and language | Implemented candidate; actual ASR FAIL (base 5/7 original, 2/7 strict); adaptive experimental/off; independent review required |
-| 5 Device, clock and calendar awareness | Pending |
-| 6 Integrated regression | Pending; reassess explicit Full legacy digit-format failure, retain unchanged grader and release gate |
+| 4C Bilingual speech and language | Research accepted; speech acceptance FAILED, deferred to 6; PR20 isolated; Base retained |
+| 5 Device, clock and calendar awareness | Authorized; implementation and Windows/Linux QA pending |
+| 6 Integrated regression | Pending; reassess Full legacy digit-format failure AND unresolved 4C speech acceptance, retain all failed gates and release blockers |
 | 7 Physical acceptance and release | Pending |
 
 ## Integrated — 3D.1
@@ -227,3 +227,7 @@ Active branch `mia/4c-bilingual-speech`, baseline `3465ab5f53bc95dee6fe0607534e1
 ## 4C actual engineering disposition — 2026-12-06
 Integrated 4B/4B.1 exact merge 3465ab5 verified both Compact/Lean 16/16 original memory, 7/7 quality, 12/12 reasoning; expanded 40/40; all five CPU profiles completed four 10/10 and Full 9/10, sole same authorized integration exception (job 146105765964 exact “Hey, please don't send twelve messages right now.”). Preserve that failure for Milestone 6. Both OS proxies, Windows/Linux desktop, cognitive and offline stress passed. Integrated separate language 47657041971: Conversation step passed; extended recall running.
 Exact 4C application fc23cfaab6e9fbffbfbcafa35172fdadbbd7ea37 cognitive [47657791498](https://github.com/BitsTested/Mia/actions/runs/47657791498) 381/382 twice, existing platform skip, 11 browser and four new focused tests. Actual Windows synthesis [47657791491](https://github.com/BitsTested/Mia/actions/runs/47657791491) passed, both OS proxies and Linux desktop passed. Original ASR and all five text evaluator blobs identical to approved integration. No change to LLM/Whisper defaults, memory DB/schema, approved artwork, hardware settings, playback/cancellation/transcript review. Actual [base ASR 47657791469](https://github.com/BitsTested/Mia/actions/runs/47657791469) completed FAIL: original 5/7 and 0/4 exploratory; both default and experimental independent paired scores 2/7, 0/3 exploratory (same as paired baseline). No supported-language recovery activated on the misclassified Thai/Japanese cases, so its unit-level guard is not established as an actual ASR fix. Adaptive candidate still fails and adds sequential decode cost; remains OFF by default. Existing QA-only [small comparison 47657791448](https://github.com/BitsTested/Mia/actions/runs/47657791448): original 7/7, 0/4 exploratory, paired 3/7 baseline and candidate, 0/3 exploratory. Larger supported QA model improved original synthetic gate but failed strict semantic checks; no default/model change recommended or authorized. No physical microphone, human accent or audible playback verification. Independent 4C review required, **4C speech acceptance FAILED**, no waiver, no merge, no milestone 5, physical 3G or release. Word content retained, visual rendering not independently verified.
+
+
+## Milestone 5 authorization — 2026-12-06
+Director accepted management disposition [PR20 comment 7466295369](https://github.com/BitsTested/Mia/pull/20#issuecomment-7466295369), defers unresolved speech acceptance to Milestone 6 only; PR20 head 981397ae045a6f6d27b15fd67dccbab7017727fb remains isolated and unmerged. Preserve all failed gates and Qwen BF16 research; Whisper Base remains default, no candidate programming integrated. Branch mia/5-environmental-awareness from exact authoritative 09963adc13ef3d309a4a249ff36ef7caa09d7c61. Official release target 0.9, unpublished. Read [Milestone 5 assignment](5_ENVIRONMENTAL_AWARENESS.md). Maintain previous regression, Full legacy integration-only exception, Lean experimental, approved art/hardware/LLM/memory. Stop independent review, no merge or release.
