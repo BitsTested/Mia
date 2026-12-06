@@ -98,7 +98,15 @@ PROTECTED_WORDS = {"no","not","never","none","without","cannot","nunca","jamás"
              "cero","uno","una","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce",
              "thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen",
              "trece","catorce","quince","dieciseis","dieciséis","diecisiete","dieciocho","diecinueve",
-             "twenty","hundred","thousand","veinte","cien","mil","minus","menos"}
+             "twenty","hundred","thousand","veinte","cien","mil","minus","menos",
+             "thirty","forty","fifty","sixty","seventy","eighty","ninety","million","billion","point","half","quarter","plus",
+             "first","second","third","fourth","double","twice","once",
+             "veintiuno","veintiuna","veintiún","veintidos","veintidós","veintitres","veintitrés",
+             "veinticuatro","veinticinco","veintiseis","veintiséis","veintisiete","veintiocho","veintinueve",
+             "treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa","ciento","doscientos","doscientas",
+             "trescientos","trescientas","cuatrocientos","cuatrocientas","quinientos","quinientas","seiscientos","seiscientas",
+             "setecientos","setecientas","ochocientos","ochocientas","novecientos","novecientas","millón","millon","millones",
+             "coma","punto","medio","media","mitad","doble","más","mas","tampoco","ninguno","nadie","nada"}
 
 # Recognized slang is not a spelling error. Keep it in model suggestions.
 # The operator can still explicitly edit the review text.
@@ -128,6 +136,7 @@ def transcript_words(text):
 
 def sensitive_words(sequence):
     return any(word in PROTECTED_WORDS or word.endswith("n't") or any(char.isdigit() for char in word)
+               or any(part in PROTECTED_WORDS for part in word.split("-"))
                for word in sequence)
 
 def repairable_uncertain_words(text, uncertain):
@@ -178,6 +187,7 @@ def decode_quality(segments, transcript):
         return 0.0
     import math
     words=[float(word.probability) for seg in segments
+           if not (getattr(seg,"no_speech_prob",0)>0.6 and getattr(seg,"avg_logprob",0)<-1)
            for word in (getattr(seg,"words",None) or [])
            if math.isfinite(float(word.probability))]
     if not words:
