@@ -1,0 +1,72 @@
+name: MIA 4C.2 Philadelphia regional comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [mia/4c-bilingual-speech]
+    paths: ['evaluate_philadelphia_speech.py', '.github/workflows/philadelphia-speech-validation.yml']
+permissions:
+  contents: read
+jobs:
+  matched-candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      CUDA_VISIBLE_DEVICES: ''
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare isolated QA dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libportaudio2
+          python -m pip install -r requirements-voice.txt num2words==0.5.14 ctranslate2==4.9.2 numpy==2.5.5 pyarrow psutil
+          python -m py_compile evaluate_asr_candidates.py evaluate_philadelphia_speech.py
+          python -m pip freeze > whisper-qa-dependencies.txt
+      - name: Acquire licensed Philadelphia speaker fixtures
+        run: python evaluate_philadelphia_speech.py
+      - name: Qwen preflight and isolated CPU dependency verification
+        run: |
+          python evaluate_asr_candidates.py preflight
+          python -m venv --system-site-packages .qa-qwen
+          .qa-qwen/bin/python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          .qa-qwen/bin/python -m pip download --no-deps --only-binary=:all: qwen-asr==0.0.6 -d qa-wheels
+          echo 'b9c55a38413298f3a990a4475467399daec6e8f4172363053fc42e2166c2dfd3  qa-wheels/qwen_asr-0.0.6-py3-none-any.whl' | sha256sum -c -
+          .qa-qwen/bin/python -m pip install qa-wheels/qwen_asr-0.0.6-py3-none-any.whl
+          .qa-qwen/bin/python -m pip check
+          .qa-qwen/bin/python -m pip freeze > qwen-qa-dependencies.txt
+          .qa-qwen/bin/python evaluate_asr_candidates.py prepare-qwen
+      - name: Matched counterbalanced decoding
+        if: success() || failure()
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          set +e
+          rc=0
+          python evaluate_asr_candidates.py supervise --model base --repeat 0 || rc=1
+          python evaluate_asr_candidates.py supervise --model small --repeat 0 || rc=1
+          if test -f qwen-inventory.json; then
+            .qa-qwen/bin/python evaluate_asr_candidates.py supervise --model qwen --repeat 0 || rc=1
+            if test "$rc" = 0; then .qa-qwen/bin/python evaluate_asr_candidates.py supervise --model qwen --repeat 1 || rc=1; fi
+          else rc=1; fi
+          python evaluate_asr_candidates.py supervise --model small --repeat 1 || rc=1
+          python evaluate_asr_candidates.py supervise --model base --repeat 1 || rc=1
+          python evaluate_asr_candidates.py compare || rc=1
+          exit "$rc"
+      - name: Preserve results and provenance only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4c2-philadelphia-comparison
+          path: |
+            *-candidate.jsonl
+            candidate-fixtures/manifest.json
+            candidate-fixtures/blockers.json
+            qwen-inventory.json
+            *-qa-dependencies.txt
+          if-no-files-found: warn
