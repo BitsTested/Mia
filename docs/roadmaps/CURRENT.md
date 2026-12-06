@@ -1,7 +1,7 @@
 # MIA current development roadmap
 Last synchronized: 2026-12-06. Active branch: `mia/0.8.5-updater-reliability`. Installed owner build: 0.8.4 (reported). 0.8.5 is an unpublished development candidate.
 
-Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5184e0d79ea8433a9834d22a0`. 3E and 3E.1 independently approved and merged via PR #16 at `a48445bdcdc38c7c7909b8e98e778384339bf7d8`. 3F and 3F.1 independently approved and merged via PR #17 at `5d99bcdc5200866e2db0352a845b8fc342c3d646`. Director authorized Milestone 4 before physical 3G; implementation branch `mia/4-cognitive-accuracy`. No 3G or release authorization.
+Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5184e0d79ea8433a9834d22a0`. 3E and 3E.1 independently approved and merged via PR #16 at `a48445bdcdc38c7c7909b8e98e778384339bf7d8`. 3F and 3F.1 independently approved and merged via PR #17 at `5d99bcdc5200866e2db0352a845b8fc342c3d646`. Director authorized Milestone 4 before physical 3G; 4A/4A.1 approved and integrated via PR #18 at `6c560163b5c2f15f58ea140d7f5de7ec62f43e24`; current implementation branch `mia/4b-contextual-reasoning`. No 4C, 3G or release authorization.
 
 | Milestone | State |
 |---|---|
@@ -18,9 +18,9 @@ Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5
 | 3F.1 Verified 0.8.4 migration bridge | Approved and integrated; exact merge Windows bridge passed |
 | 3G Physical Ally acceptance | Blocked; owner testing deferred |
 | 4 Cognitive accuracy and language | Authorized before 3G; staged assignments |
-| 4A Grounded memory and subject resolution | Conditionally approved; 4A.1 required before integration |
-| 4A.1 Final memory grounding corrections | Original 16/16 both; additional 6/7 both; explicit order correction and final review pending |
-| 4B Contextual reasoning and instruction following | Queued; not authorized |
+| 4A Grounded memory and subject resolution | Independently approved and integrated |
+| 4A.1 Final memory grounding corrections | Approved and integrated; original 16/16 and additional 7/7 both modes |
+| 4B Contextual reasoning and instruction following | Authorized; branch established, implementation not committed |
 | 4C Bilingual speech and language | Queued; not authorized |
 | 5 Device, clock and calendar awareness | Pending |
 | 6 Integrated regression | Pending |
@@ -163,3 +163,15 @@ Exact code `cc37bd110ead2f962cd46d7648a47239fcb32ab7` changes only the creator p
 - [47621281497](https://github.com/BitsTested/Mia/actions/runs/47621281497): Four-core CPU proxy — lean-legacy = in_progress; Four-core CPU proxy — compact-baseline = in_progress; Steam Deck OS proxy / Python 3.12 = success; Four-core CPU proxy — lean-native = in_progress; Ally Z2 A OS proxy / Python 3.12 = success; Four-core CPU proxy — full-baseline = in_progress; Four-core CPU proxy — compact-context = in_progress.
 - [47621478099](https://github.com/BitsTested/Mia/actions/runs/47621478099): cognitive-tests = success.
 No waived failures; final independent review required. Word history preserved; local raw download DNS failed, visual rendering unverified. No merge, 4B/4C, physical acceptance or publication.
+
+## 4B management recovery checkpoint — 2026-12-06
+
+[Independent 4A/4A.1 approval](https://github.com/BitsTested/Mia/pull/18#issuecomment-7456930493) and [PR #18 integration](https://github.com/BitsTested/Mia/pull/18) verified at `6c560163b5c2f15f58ea140d7f5de7ec62f43e24`. Complete Git tree `fb865ce64168bce615a0214e46e52bc5f3671ff1` matches approved PR head `49553936f9ea6a53ddb01c703b14e87c6affd874`. Approved final-code [live recall and grounding 47621281511](https://github.com/BitsTested/Mia/actions/runs/47621281511) original Compact 16/16 and Lean 16/16, additional Compact 7/7 and Lean 7/7. Earlier exact-code desktop, offline stress and OS proxies passed. Lean experimental.
+
+Both authoritative and `mia/4b-contextual-reasoning` pointed to the merge at review; no corrective 4B commits or open 4B PR. Engineering reported investigation but no recoverable uncommitted patch found in GitHub or available prior context. Preserve actual local unfinished work if available. Do not restart accepted 4A.
+
+Merged [cognitive 47646625236](https://github.com/BitsTested/Mia/actions/runs/47646625236) 365/366 twice, one existing platform skip, 11 browser; 47646423272 also passed. Latest inspection [desktop 47646625142](https://github.com/BitsTested/Mia/actions/runs/47646625142): Linux passed, Windows running, optional managed-runtime skipped; [memory 47646625185](https://github.com/BitsTested/Mia/actions/runs/47646625185): offline stress passed, live recall and additional quality both modes running; [handheld 47646625150](https://github.com/BitsTested/Mia/actions/runs/47646625150): Deck proxy passed, Ally proxy and five CPU profiles running; [language 47646625156](https://github.com/BitsTested/Mia/actions/runs/47646625156) running; [ASR 47646625182](https://github.com/BitsTested/Mia/actions/runs/47646625182) failed. Recheck completed logs; pending is not passing.
+
+Completed 4A.1 [live CPU 47621281497](https://github.com/BitsTested/Mia/actions/runs/47621281497): all five profiles failed. Session literal acknowledgment passed across five. English final-number-only failed all five (correct arithmetic with unwanted explanation); Spanish final-number-only failed all five (full and lean-legacy incorrect arithmetic, others correct with extra explanation). Regional translation and Spanglish prohibition/number failed full and lean-legacy. Verified-result followup contradictions remain known. Subsequent median hosted adapter wall seconds: full 54.044, compact baseline 26.791, compact context 18.454, lean legacy 20.333, lean native 16.796. Different hosts; no controlled device speed claim.
+
+Next: [4B contextual reasoning](4B_CONTEXTUAL_REASONING.md), authorized isolated implementation only. No 4C, physical 3G, or release. No source change in this checkpoint. Master Word original preserved; remote append attempt disconnected, raw download DNS failed. Append this checkpoint to the existing Word at implementation submission if not already synchronized and render/verify; Markdown authoritative.
