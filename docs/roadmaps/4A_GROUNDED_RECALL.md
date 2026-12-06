@@ -38,3 +38,38 @@ First call load ms respectively 1526.065, 1581.907, 1405.573, 1832.418, 1481.377
 - [47610898404](https://github.com/BitsTested/Mia/actions/runs/47610898404): Live recall — lean = failure; stress = success; Live recall — compact = failure.
 
 Final actual compact and lean recall triggered. Pending/failed results remain blockers; no final candidate live improvement asserted until actual results. 4B/4C queued only, no physical 3G, no release. Local GitHub checkout/raw Word access unavailable, hosted CI used. Historical Word document appended with prior XML preserved; local visual render unverified.
+
+## 4A completed live evidence — independent review pending
+Final code `cff04c8c022af114c216149a00f9df248410e993`, review [PR #18](https://github.com/BitsTested/Mia/pull/18). [Actual live recall 47611705979](https://github.com/BitsTested/Mia/actions/runs/47611705979): Compact **16/16 PASS**, Lean **15/16 FAIL** (literal session acknowledgment only; all eight exact-grounded cases and three direct origin cases passed in both modes). Integrated baseline Compact 15/16, Lean 11/16; initial 4A 12/16, 11/16; second 14/16, 11/16. Lean remains experimental; no default change. [Final cognitive](https://github.com/BitsTested/Mia/actions/runs/47611705994) 358/359 twice, one existing platform skip, 11 browser, eight new focused regressions; [desktop](https://github.com/BitsTested/Mia/actions/runs/47611706003) Windows/Linux passed, managed-runtime optional skip; offline memory stress passed; both OS proxies passed [47611706064](https://github.com/BitsTested/Mia/actions/runs/47611706064). Live CPU quality failures remain and recognition failed 47611134674. Actual hardware and real stable update not tested. Remaining qualitative defects: creator speculation, awkward/contradictory calculation follow-up and Lean instruction compliance. No general reliability or physical speedup claim. Independent 4A review required; no 4B/4C, 3G or release authorization.
+
+### Completed live run details (supersede running snapshots, preserve history)
+All actual runs used existing Qwen3 4B model/digest, original evaluator predicates, 13 neural calls and three direct origin cases per mode in final run. No generated answer replaced by a scripted benchmark response. Final results: [Compact job 145962639154](https://github.com/BitsTested/Mia/actions/runs/47611705979/job/145962639154), [Lean job 145962639332](https://github.com/BitsTested/Mia/actions/runs/47611705979/job/145962639332).
+
+| Run | Compact score | Lean score | Compact subsequent median adapter wall s | Lean subsequent median adapter wall s |
+|---|---:|---:|---:|---:|
+| 3F baseline 47581647705 | 15/16 | 9/16 | 56.198 | 41.173 |
+| Integrated 47609686422 | 15/16 | 11/16 | 68.826 | 53.891 |
+| First 4A 47610898404 | 12/16 | 11/16 | 30.764 | 30.476 |
+| Second 4A 47611134786 | 14/16 | 11/16 | 29.991 | 38.222 |
+| Final 47611705979 | 16/16 | 15/16 | 22.466 | 26.867 |
+
+First implementation compact failed cross-language, Spanish creator, restart and natural correction; Lean additionally failed session setup. Second compact failed restart and natural correction; Lean failed cross-language, session setup, English creator, restart and natural correction. Final only Lean session_setup failed (requested literal acknowledgment, extra unrelated identity text). Final adapter first call wall Compact 5.542s / Lean 6.955s, first load 1385.611 / 1528.043ms; subsequent median across 12 neural calls. Median prompt eval 7623.866 / 10381.924ms; decode 437.610 / 1173.069ms; gate 0.001 / 0.001ms; load 69.806 / 86.288ms. Host-run variation and mixed workload limit comparison; not controlled physical benchmarks.
+
+| Final case | Compact pass / turn s | Lean pass / turn s | Route |
+|---|---|---|---|
+| cross_language_memory | PASS 5.620 | PASS 7.516 | exact |
+| memory_correction | PASS 1.303 | PASS 1.960 | exact |
+| session_setup | PASS 61.223 | FAIL 56.133 | general |
+| older_recall | PASS 36.042 | PASS 41.785 | general |
+| verified_result_followup | PASS 38.670 | PASS 44.455 | general |
+| neural_origin_paraphrase | PASS 24.328 | PASS 29.152 | exact |
+| neural_origin_spanish | PASS 20.609 | PASS 24.597 | exact |
+| direct_origin (three variants) | PASS .003/.002/.002 | PASS .003/.002/.002 | deterministic |
+| operator_beverage_after_restart | PASS 4.118 | PASS 5.418 | exact |
+| mia_beverage_after_new_chat | PASS 1.508 | PASS 1.967 | exact |
+| labeled_operator_and_mia | PASS 70.997 | PASS 61.833 | general |
+| labeled_third_party | PASS 33.573 | PASS 35.928 | general |
+| natural_memory_correction | PASS 4.093 | PASS 7.828 | exact |
+| deleted_memory_not_recalled | PASS 6.104 | PASS 7.899 | exact |
+
+All eight exact-grounded cases passed both modes; five simple saved-value cases in Compact had 99–105 prompt tokens. General and creator turns still expensive. Passing graded names does not eliminate speculation: both English creator outputs unjustifiably suggest saved names might be illustrative placeholders; Lean calculation follow-up contradicts itself before correcting; Compact calculation follow-up inaccurately describes source. These are remaining qualitative concerns, not new passed gates. Keep original grader; independent review to disposition scope and residual defects. No permission to start 4B, 4C, 3G or publish.

@@ -18,7 +18,7 @@ Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5
 | 3F.1 Verified 0.8.4 migration bridge | Approved and integrated; exact merge Windows bridge passed |
 | 3G Physical Ally acceptance | Blocked; owner testing deferred |
 | 4 Cognitive accuracy and language | Authorized before 3G; staged assignments |
-| 4A Grounded memory and subject resolution | Implemented; independent review and live acceptance pending |
+| 4A Grounded memory and subject resolution | Compact 16/16; Lean 15/16; independent review pending |
 | 4B Contextual reasoning and instruction following | Queued; not authorized |
 | 4C Bilingual speech and language | Queued; not authorized |
 | 5 Device, clock and calendar awareness | Pending |
@@ -131,3 +131,7 @@ Final [cognitive CI 47611705994](https://github.com/BitsTested/Mia/actions/runs/
 - 3D synthetic median total playback 321.510 ms sequential vs 242.229 ms concurrent; first audio prepared 206.150 vs 84.020 ms. These are simulated timings, not physical Ally speedups.
 - 3D default overlap requires external power, a warm voice and >=6 GiB free RAM; battery sequential fallback. 3E adds a separate experimental battery opt-in. Vulkan support exists but real GPU use is unverified.
 - Preserve user-approved art: 0.8.5 cognition/software, 0.8.6 visual QA (natural front/rear gait, shoulder lateral raise as canonical reference). Reassess odd/even convention after 0.8.6. Do not publish before owner approval and acceptance.
+
+
+## 4A completed live evidence — independent review pending
+Final code `cff04c8c022af114c216149a00f9df248410e993`, review [PR #18](https://github.com/BitsTested/Mia/pull/18). [Actual live recall 47611705979](https://github.com/BitsTested/Mia/actions/runs/47611705979): Compact **16/16 PASS**, Lean **15/16 FAIL** (literal session acknowledgment only; all eight exact-grounded cases and three direct origin cases passed in both modes). Integrated baseline Compact 15/16, Lean 11/16; initial 4A 12/16, 11/16; second 14/16, 11/16. Lean remains experimental; no default change. [Final cognitive](https://github.com/BitsTested/Mia/actions/runs/47611705994) 358/359 twice, one existing platform skip, 11 browser, eight new focused regressions; [desktop](https://github.com/BitsTested/Mia/actions/runs/47611706003) Windows/Linux passed, managed-runtime optional skip; offline memory stress passed; both OS proxies passed [47611706064](https://github.com/BitsTested/Mia/actions/runs/47611706064). Live CPU quality failures remain and recognition failed 47611134674. Actual hardware and real stable update not tested. Remaining qualitative defects: creator speculation, awkward/contradictory calculation follow-up and Lean instruction compliance. No general reliability or physical speedup claim. Independent 4A review required; no 4B/4C, 3G or release authorization.
