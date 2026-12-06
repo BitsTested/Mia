@@ -417,10 +417,12 @@ class LocalModel:
                       "The subject operator is the person you address (you/your, tú/tu); subject mia is yourself (I/my, yo/mi); "
                       "person:NAME is a separate person. Answer only about the specified subject, not about the other subjects. "
                       "Status saved means the requested evidence exists now: state its value affirmatively, without denial, "
-                      "qualification about not knowing, or follow-up question. Status missing means say you do not know. "
+                      "qualification about not knowing, or follow-up question. Status session means the operator stated it "
+                      "earlier in this chat, not in permanent memory. Status missing means say you do not know. "
                       "Status conflict or ambiguous means describe the uncertainty, do not choose a value. "
                       "For a creator question, include each saved named creator exactly as supplied as reported testimony "
                       "alongside the canonical project history; do not replace names with generic roles. "
+                      "A speaker actor means the profile that saved the testimony, not necessarily the current user. "
                       "For a simple favorite question give one concise sentence or just the value; preserve the supplied spelling. "
                       "Never claim physical experience, external verification or new memory writes.")
             user = json.dumps({"question":message,"evidence":grounding},ensure_ascii=False,separators=(",",":"))
@@ -487,7 +489,7 @@ class LocalModel:
         # A narrowly requested literal/number does not need 256 output tokens.
         # Preserve long-form, translation and code paths without truncation.
         budget = reply_token_budget(message)
-        if grounded and grounding["relation"].startswith("favorite_") and grounding["status"]=="saved":
+        if grounded and grounding["relation"].startswith("favorite_") and grounding["status"] in ("saved","session"):
             budget=min(budget,128)
         if self.lean_prompt and budget == 256 and re.search(
                 r"\b(?:final number only|only the final number|solo con el n[uú]mero final|reply with the code only|reply ok)\s*[.!?]?$",
@@ -812,7 +814,11 @@ class Mind:
                 if self.shared is not None and request[0]!="operator":
                     records += self.shared.records(request[1])
                 origin = context.get("self_model",{}).get("project_origin") if request[1]=="created_by" else None
-                context["grounded_recall"] = scoped_grounding(request,records,context.get("language","en"),origin=origin)
+                evidence = scoped_grounding(request,records,context.get("language","en"),origin=origin,turns=self.session_turns)
+                # Keep the full context bounded, including this non-list field.
+                # Oversized exact evidence stays on the existing general route.
+                if len(json.dumps(evidence,ensure_ascii=False).encode("utf-8")) <= 2000:
+                    context["grounded_recall"] = evidence
         context = fit_context(context)
         self.context_stats = {key: len(context.get(key, [])) for key in ("recent_session_turns", "recalled_session_turns", "relevant_memories", "knowledge", "active_goals", "recent_feedback")}
         self.context_stats["bytes"] = len(json.dumps(context, ensure_ascii=False).encode("utf-8"))

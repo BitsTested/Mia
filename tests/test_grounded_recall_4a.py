@@ -86,3 +86,33 @@ class GroundingTests(unittest.TestCase):
                 self.assertEqual(http.call_count,1)
                 self.assertEqual(adapter.last_metrics["grounding_route"],"exact_saved_evidence")
                 self.assertEqual(adapter.last_metrics["grounding_status"],"saved")
+
+    def test_mixed_subjects_and_explicit_json_format(self):
+        self.mind.respond("/remember My favorite exercise is swimming")
+        self.mind.respond("/remember Your favorite exercise is walking")
+        self.mind.respond("/remember Nerea's favorite exercise is rowing")
+        question="What is my favorite exercise and what is your favorite exercise?"
+        self.assertIsNone(question_subject(question))
+        self.assertIsNone(self.evidence(question))
+        self.assertEqual(len(self.model.context["relevant_memories"]),3)
+        question="What is Nerea's favorite exercise? Reply only with a JSON object whose key is nerea."
+        self.assertEqual(question_subject(question),"person:nerea")
+        self.assertIsNone(self.evidence(question))
+        self.assertEqual(len(self.model.context["relevant_memories"]),1)
+        self.assertIn("rowing",self.model.context["relevant_memories"][0]["text"])
+
+    def test_session_testimony_is_not_persistent_and_new_chat_removes_it(self):
+        self.mind.respond("My favorite food is gnocchi.")
+        evidence=self.evidence("What is my favorite food?")
+        self.assertEqual(evidence["status"],"session")
+        self.assertEqual(evidence["facts"][0]["scope"],"session")
+        self.assertEqual(evidence["facts"][0]["value"],"gnocchi")
+        self.assertEqual(self.mind.state()["memory_count"],0)
+        self.mind.respond("/newchat")
+        self.assertEqual(self.evidence("What is my favorite food?")["status"],"missing")
+
+    def test_oversized_exact_evidence_keeps_context_budget(self):
+        for i in range(4):
+            self.mind.respond("/remember My favorite book is "+str(i)+"é"*800)
+        self.assertIsNone(self.evidence("What is my favorite book?"))
+        self.assertLessEqual(len(json.dumps(self.model.context,ensure_ascii=False).encode("utf-8")),10000)

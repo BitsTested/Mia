@@ -54,17 +54,25 @@ def question_subject(text):
     # A leading inverted Spanish question mark is not a clause boundary.
     question = text.split("?", 1)[0]
     rest = text.partition("?")[2].strip()
-    if rest and re.search(r"\b(?:who|what|which|whose|quien|qué|que|cuál|cual)\b",rest,re.I) and not re.fullmatch(
-            r"(?:if (?:it is|it's) unknown, say you don't know|(?:reply|respond|answer) in (?:english|spanish)|(?:responde|contesta) en (?:ingl[eé]s|espa[nñ]ol))[.!]?",rest,re.I):
+    if rest and not re.fullmatch(
+            r"(?:if (?:it is|it's) unknown, say you don't know|(?:reply|respond|answer) in (?:english|spanish)|"
+            r"(?:responde|contesta) en (?:ingl[eé]s|espa[nñ]ol)|"
+            r"(?:reply|respond|answer) (?:only )?with (?:a |an )?JSON object[^?¿]*)[.!]?",rest,re.I):
         return None
     fact = preference(question, is_query=True)
     if fact:
         return fact.subject
     query = "".join(c for c in unicodedata.normalize("NFKD", text.casefold())
                     if not unicodedata.combining(c))
-    if re.search(r"\b(?:do i (?:like|prefer|drink|own|have)|my favou?rite|mi \w+ favorit[oa]|mis preferencias)\b", query):
+    operator = bool(re.search(r"\b(?:do i (?:like|prefer|drink|own|have)|my favou?rite|mi \w+ favorit[oa]|mis preferencias)\b", query))
+    mia = bool(re.search(r"\b(?:do you (?:like|prefer|drink|own|have)|your favou?rite|tu \w+ favorit[oa]|tus preferencias)\b", query))
+    # A broad multi-part question is not a single-subject filter. Retain
+    # both sets of evidence for the normal model route.
+    if operator and mia or re.search(r"\b(?:and (?:yours|mine|what|which)|y (?:el tuyo|el mio|que|cual))\b",query):
+        return None
+    if operator:
         return "operator"
-    if re.search(r"\b(?:do you (?:like|prefer|drink|own|have)|your favou?rite|tu \w+ favorit[oa]|tus preferencias)\b", query):
+    if mia:
         return "mia"
 
 
@@ -100,7 +108,7 @@ def localize_preference(relation, value, language):
     return localized.get(memory_key(value), value)
 
 
-def scoped_grounding(request, records, language, *, origin=None):
+def scoped_grounding(request, records, language, *, origin=None, turns=()):
     """Resolve exact subject and relation; preserve conflicts, missing and provenance.
 
     Records are read from the active profile and explicitly shared store, not
@@ -120,6 +128,14 @@ def scoped_grounding(request, records, language, *, origin=None):
                                     "verification":"operator_testimony"})
         result["status"] = "saved" if matches else "history_only"
         return result
+    # A clear current-session user assertion may answer an ordinary recall
+    # question if no saved evidence exists. Never use the model's old reply.
+    session_only = not matches
+    if session_only:
+        for turn in reversed(turns):
+            prior = preference(turn["user"])
+            if prior and (prior.subject,prior.relation)==request:
+                matches.append({"value":prior.value,"scope":"session","provenance":"current_session_user_statement"})
     # An explicitly saved negative or compound statement is not necessarily
     # an affirmative favorite. Preserve it as testimony, not a guessed value.
     values = {}
@@ -137,7 +153,7 @@ def scoped_grounding(request, records, language, *, origin=None):
         result["facts"] = list(values.values())
         value = next(iter(values))
         result["status"] = ("ambiguous" if re.search(r"\b(?:not|never|no|nunca|except|unless|pero|but)\b",value)
-                            or re.search(r"[?;\r\n]",value) else "saved")
+                            or re.search(r"[?;\r\n]",value) else "session" if session_only else "saved")
     return result
 
 

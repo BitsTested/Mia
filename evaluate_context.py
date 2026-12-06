@@ -61,6 +61,8 @@ def main():
     args=parser.parse_args()
     sys.addaudithook(restrict_network)
     digest = model_digest(DEFAULT_MODEL)
+    if digest != "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0":
+        raise ValueError("Live recall requires the pinned existing model digest.")
     results = []
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "context.sqlite3"
