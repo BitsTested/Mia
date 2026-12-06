@@ -185,6 +185,22 @@ def contextual_reasoning_evidence(message, turns):
         # A general dictionary question without a prior explicit definition
         # retains ordinary contextual handling rather than inventing evidence.
         return None
+    # A narrow named-entity relation in the current session. Use only the
+    # operator's original declarative statement, not an assistant reply.
+    # Conflicting saved profile/shared evidence is handled by the caller.
+    usage=re.fullmatch(r"what(?: (?:tool|material|instrument|equipment|device))? does (?:the )?"
+                       r"(?P<entity>project|device|workshop|lab|team) (?P<name>[\w-]{1,40}) use[?]?",
+                       natural,re.I)
+    if usage:
+        for turn in reversed(turns):
+            prior=re.fullmatch(r"(?:the )?(?:fictional |test )?"
+                               r"(?P<entity>project|device|workshop|lab|team) (?P<name>[\w-]{1,40}) uses "
+                               r"(?P<value>[^.?!\n]{1,160})[.](?: (?:Reply|Respond|Answer) [\w-]{1,24}[.!]?)?",
+                               turn["user"],re.I)
+            if prior and all(prior[key].casefold()==usage[key].casefold() for key in ("entity","name")):
+                return {"kind":"session_statement","entity":prior["entity"],"name":prior["name"],
+                        "relation":"uses","value":prior["value"],"language":"en",
+                        "source":"operator_statement_in_current_session"}
     if re.fullmatch(r"(?:explain (?:the result of )?(?:the |your )?(?:previous|last) calculation|"
                     r"how did you (?:get|calculate) (?:that|the previous result)|"
                     r"explica (?:el resultado de )?(?:la |tu )?(?:ultima|anterior) (?:operacion|calculo)|"
