@@ -126,7 +126,11 @@ def scoped_grounding(request, records, language, *, origin=None, turns=()):
             result["facts"].append({"value":row["value"],"actor":row["actor"],
                                     "scope":row["scope"],"provenance":row["provenance"],
                                     "verification":"operator_testimony"})
-        result["status"] = "saved" if matches else "history_only"
+        # Different reported accounts are not proof of a contradiction:
+        # several people may have collaborated. Preserve all bounded testimony
+        # and let the reply distinguish it from canonical software history.
+        result["status"] = ("multiple_accounts" if len({(row["actor"],memory_key(row["value"])) for row in matches}) > 1
+                            else "saved" if matches else "history_only")
         return result
     # A clear current-session user assertion may answer an ordinary recall
     # question if no saved evidence exists. Never use the model's old reply.
