@@ -100,9 +100,12 @@ def prepare():
             print(json.dumps({"fixture":row},ensure_ascii=False),flush=True)
     (ROOT/"manifest.json").write_text(json.dumps(fixtures,ensure_ascii=False,indent=2),encoding="utf-8")
     for name,(repo,rev,expected) in MODELS.items():
-        path=Path(snapshot_download(repo_id=repo,revision=rev,cache_dir=str(MODEL_CACHE),
-                        allow_patterns=["model.bin","config.json","tokenizer.json","vocabulary.*","preprocessor_config.json"]))
+        path=Path(snapshot_download(repo_id=repo,revision=rev,cache_dir=str(MODEL_CACHE)))
         assert path.name==rev and sha(path/"model.bin")==expected,(name,path)
+        # Disposable hosted QA cache only: unchanged evaluators resolve model names via main.
+        alias=path.parent.parent/"refs"/"main"
+        alias.parent.mkdir(exist_ok=True)
+        alias.write_text(rev,encoding="utf-8")
         print(json.dumps({"prepared_model":name,"revision":rev,"model_sha256":expected}),flush=True)
 def fixtures():
     manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
