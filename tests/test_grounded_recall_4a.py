@@ -75,10 +75,12 @@ class GroundingTests(unittest.TestCase):
             def respond(request,*args):
                 payload=json.loads(request.data)
                 data=json.loads(payload["messages"][1]["content"])
-                self.assertEqual(data["evidence"],context)
+                self.assertEqual(data["saved_value"],context["facts"][0]["value"])
+                self.assertEqual(data["subject"],"operator")
+                self.assertEqual(data["relation"],"favorite_color")
                 self.assertNotIn("purple",payload["messages"][1]["content"])
-                self.assertIn("Status saved",payload["messages"][0]["content"])
-                self.assertIn("Spanish",payload["messages"][0]["content"])
+                self.assertIn("Return only the saved value",payload["messages"][0]["content"])
+                self.assertEqual(data["saved_value"],"amarillo")
                 return json.dumps({"message":{"content":"Synthetic model wording"},"done_reason":"stop"}).encode()
             with patch.object(adapter,"_read_chat",side_effect=respond) as http:
                 result=adapter.answer("¿Cuál es mi color favorito?",captured)
@@ -116,3 +118,20 @@ class GroundingTests(unittest.TestCase):
             self.mind.respond("/remember My favorite book is "+str(i)+"é"*800)
         self.assertIsNone(self.evidence("What is my favorite book?"))
         self.assertLessEqual(len(json.dumps(self.model.context,ensure_ascii=False).encode("utf-8")),10000)
+
+    def test_creator_neural_payload_distinguishes_named_testimony_and_history(self):
+        self.mind.respond("/remember You were created by Élodie Park and Niko Reed")
+        self.evidence("¿Qué sabes de tus creadores?")
+        context=self.model.context
+        adapter=LocalModel(DEFAULT_MODEL)
+        def reply(request,*args):
+            payload=json.loads(request.data)
+            data=json.loads(payload["messages"][1]["content"])
+            self.assertEqual(data["saved_creator_testimony"],["Élodie Park and Niko Reed"])
+            self.assertIn("canonical_project_history",data)
+            self.assertIn("First identify every name",payload["messages"][0]["content"])
+            self.assertIn("Spanish",payload["messages"][0]["content"])
+            return json.dumps({"message":{"content":"Synthetic model wording"}}).encode()
+        with patch.object(adapter,"_read_chat",side_effect=reply) as http:
+            self.assertEqual(adapter.answer("¿Qué sabes de tus creadores?",context),"Synthetic model wording")
+            self.assertEqual(http.call_count,1)
