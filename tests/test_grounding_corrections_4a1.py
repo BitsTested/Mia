@@ -120,3 +120,39 @@ class GroundingCorrectionTests(unittest.TestCase):
                     self.assertEqual(mind.respond("/chat Tell me about your origins and developers."),"Unchanged fixture reply")
                     self.assertEqual(http.call_count,1)
             finally: mind.close()
+
+    def test_creator_sequence_is_explicit_even_without_testimony(self):
+        for lean in (False, True):
+            for language, question, labels in (
+                ("en", "Tell me about your origins and developers.",
+                 ("Private testimony","Shared testimony","Project history","Verification")),
+                ("es", "¿Qué sabes de tus creadores?",
+                 ("Testimonio privado","Testimonio compartido","Historial del proyecto","Verificación"))):
+                with self.subTest(lean=lean, language=language), tempfile.TemporaryDirectory() as tmp:
+                    model=LocalModel(DEFAULT_MODEL,lean_prompt=lean)
+                    mind=CognitiveMind(Path(tmp)/"profile.sqlite3",model)
+                    try:
+                        wrong=[]
+                        def response(request,*args):
+                            payload=json.loads(request.data)
+                            system=payload["messages"][0]["content"]
+                            fields=json.loads(payload["messages"][1]["content"])["source_fields"]
+                            self.assertEqual(tuple(fields),labels)
+                            markers=[f"Line {i} must begin with {label}:" for i,label in enumerate(labels,1)]
+                            self.assertEqual([system.index(marker) for marker in markers],
+                                             sorted(system.index(marker) for marker in markers))
+                            self.assertIn("even when both report absence",system)
+                            expected=tuple(fields.values())
+                            good="\n".join(f"{label}: {fields[label]}" for label in labels)
+                            bad="\n".join(f"{label}: {fields[label]}" for label in labels[2:]+labels[:2])
+                            self.assertTrue(creator_quality(good,expected,language))
+                            self.assertFalse(creator_quality(bad,expected,language))
+                            wrong.append(bad)
+                            return json.dumps({"message":{"content":bad}}).encode()
+                        with patch.object(model,"_read_chat",side_effect=response) as http:
+                            actual=mind.respond("/chat "+question)
+                            self.assertEqual(actual,wrong[0])
+                            self.assertEqual(http.call_count,1)
+                            self.assertEqual(mind.state()["last_decision"]["outcome"],"generated_unverified")
+                            self.assertEqual(mind.state()["memory_count"],0)
+                    finally: mind.close()
