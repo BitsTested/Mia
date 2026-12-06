@@ -115,19 +115,93 @@ def grouped_subtraction(message):
     text, only_number = NUMBER_ONLY.subn("", text)
     count = r"([0-9]{1,6}|[a-z]+)"
     english = re.fullmatch(
-        rf"a box has {count} packs, each with {count} pencils\. {count} pencils are lost\. how many remain\??", text)
+        rf"(?:a|the) [a-z]+ (?:has|contains) {count} (?P<group>[a-z]+), each (?:with|containing) "
+        rf"{count} (?P<item>[a-z]+)\. {count} (?P=item) (?:are|were) (?:lost|removed|given away|sold|used)\. "
+        r"how many(?: (?P=item))? (?:remain|are left)\??", text)
     spanish = re.fullmatch(
-        rf"hay {count} bolsas con {count} canicas cada una\. se regalan {count} canicas\. ¿?cuantas quedan\?", text)
+        rf"hay {count} (?P<group>[a-z]+) con {count} (?P<item>[a-z]+) cada un[ao]\. "
+        rf"se (?:regalan|pierden|retiran|venden|usan) {count} (?P=item)\. ¿?cuant[oa]s(?: (?P=item))? quedan\?", text)
     match = english or spanish
     if not match:
         return None
     vocabulary = ES_COUNTS if spanish else EN_COUNTS
+    # Named group/item captures do not supply quantities.
     try:
-        groups, per_group, removed = [int(word) if word.isdecimal() else vocabulary[word] for word in match.groups()]
+        groups, per_group, removed = [int(word) if word.isdecimal() else vocabulary[word]
+                                       for word in (match[1],match[3],match[5])]
     except KeyError:
         return None
     remaining = groups * per_group - removed
     return ("es" if spanish else "en", groups, per_group, removed, remaining, bool(only_number))
+
+
+def arithmetic_evidence(message):
+    """Bounded arithmetic evidence; not an answer to an unrestricted word problem.
+
+    Recognize the same explicit grammar as deterministic skills. No inference
+    of hidden quantities, conversions or incompatible units. A neural caller
+    can use this independently computed evidence without bypassing generation.
+    """
+    natural = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message.strip(), count=1, flags=re.I).lstrip("¿¡")
+    grouped = grouped_subtraction(natural)
+    if grouped:
+        language, groups, per_group, removed, remaining, only = grouped
+        return {"kind":"equal_groups_subtraction","language":language,
+                "expression":f"{groups} * {per_group} - {removed}",
+                "groups":groups,"per_group":per_group,"removed":removed,
+                "status":"verified" if remaining>=0 else "inconsistent",
+                "result":str(remaining) if remaining>=0 else None,"number_only":only}
+    expression, only = NUMBER_ONLY.subn("",natural)
+    match = re.fullmatch(r"(?:what is|calculate|(?P<spanish>cu[aá]nto es|calcula))\s+"
+                         r"(?P<expression>[0-9+\-*/(). ×÷−]+)\??",expression,re.I)
+    if not match:
+        return None
+    try:
+        result=format(calculate(match["expression"]),".12g")
+    except (ValueError,SyntaxError,ArithmeticError):
+        result=None
+    return {"kind":"expression","language":"es" if match["spanish"] else "en",
+            "expression":match["expression"].strip(),"status":"verified" if result is not None else "unsupported",
+            "result":result,"number_only":bool(only)}
+
+
+def contextual_reasoning_evidence(message, turns):
+    """Resolve only explicit session definitions and prior verified arithmetic.
+
+    Only original user text and authenticated runtime outcome are sources.
+    Generated assistant assertions cannot become verified calculations.
+    """
+    natural=message.strip().lstrip("¿¡")
+    query=SESSION_DEFINITION_QUERY.fullmatch(natural)
+    if query:
+        key=(query["term"] or query["spanish_term"] or query["recalled_term"]).casefold()
+        for turn in reversed(turns):
+            earlier=SESSION_DEFINITION.fullmatch(turn["user"])
+            if earlier and earlier["term"].casefold()==key:
+                return {"kind":"session_definition","term":earlier["term"],
+                        "definition":earlier["definition"].strip(),
+                        "source":"operator_statement_in_current_session",
+                        "language":"es" if query["spanish"] else "en"}
+        # A general dictionary question without a prior explicit definition
+        # retains ordinary contextual handling rather than inventing evidence.
+        return None
+    if re.fullmatch(r"(?:explain (?:the result of )?(?:the |your )?(?:previous|last) calculation|"
+                    r"how did you (?:get|calculate) (?:that|the previous result)|"
+                    r"explica (?:el resultado de )?(?:la |tu )?(?:ultima|anterior) (?:operacion|calculo)|"
+                    r"como (?:obtuviste|calculaste) (?:ese|el anterior) resultado)",
+                    normalize(natural).strip("?.!")):
+        # The most recent conversational turn must actually be verified math.
+        # Do not select an old result after an unrelated or unverified turn.
+        if turns and turns[-1]["status"]=="verified_rule":
+            prior=turns[-1]
+            evidence=arithmetic_evidence(prior["user"])
+            if evidence and evidence["status"]=="verified" and re.search(
+                    r"(?<![\d.])"+re.escape(evidence["result"])+r"(?![\d])",prior["mia"]):
+                return {"kind":"verified_calculation","calculation":evidence,
+                        "source":"previous_runtime_verified_calculation",
+                        "language":"es" if normalize(natural).startswith(("explica","como")) else "en"}
+        return {"kind":"verified_calculation_missing","language":"es" if normalize(natural).startswith(("explica","como")) else "en"}
+    return None
 
 
 
