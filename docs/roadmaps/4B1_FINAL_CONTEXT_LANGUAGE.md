@@ -42,3 +42,15 @@ Application commit `05583fe7846dd623c7dee6822957b0a4697ea4fb` [cognitive 4764975
 - [47649759922](https://github.com/BitsTested/Mia/actions/runs/47649759922): stress = success; Live recall — compact = in_progress; Live recall — lean = in_progress.
 - [47649833963](https://github.com/BitsTested/Mia/actions/runs/47649833963): baseline = in_progress.
 Read completed logs and record all residual cases before approval. First-round results are not final-code acceptance. Local raw download DNS failed; Word original XML preserved, rendering not verified.
+
+
+## 4B.1 — final legacy source-boundary correction and review snapshot
+First-round new quality suite 47649759923 completed: Compact native 9/10, Lean native 7/10, Lean legacy 9/10, Full legacy 8/10. All four misrendered negative regional sentiment; Lean native also left two untranslated addresses; Full legacy repeated the trailing directive despite separate source metadata. Current-session provenance and quoted-source checks passed in all four. Earlier 4B.1 compact context and lean native original CPU cases also omitted direct friend address. Follow-up 167276c1b9d0be318d1917c0a04a75af3c5fbfad source-sensitive register glosses passed cognitive 47650330250: 375/376 twice, one existing platform skip, 11 browser checks, six new focused tests. Final correction `43837451bb6a7f19110a6066474942ae74ed9b26` removes the separately parsed directive from legacy source-bearing message (retains original complete operator text in RAM session and separate constraint metadata), tightens focused payload assertion, preserves original and added live graders. No response substitution or architecture redesign. Final exact-code cognitive 47650598852, memory/held-out reasoning 47650598823, five original CPU 47650598848, desktop 47650598832, four-layout quality 47650598890, separate language 47650598813. Pending final live results are not passing; do not claim full acceptance until completed. Independent review, no merge, 4C, 3G, release. Lean experimental.
+
+### Final exact-code CI snapshot
+- [47650598852](https://github.com/BitsTested/Mia/actions/runs/47650598852): cognitive-tests = queued.
+- [47650598823](https://github.com/BitsTested/Mia/actions/runs/47650598823): stress = queued; Live recall — lean = queued; Live recall — compact = queued.
+- [47650598848](https://github.com/BitsTested/Mia/actions/runs/47650598848): Ally Z2 A OS proxy / Python 3.12 = queued; Four-core CPU proxy — compact-context = queued; Four-core CPU proxy — compact-baseline = queued; Four-core CPU proxy — lean-legacy = queued; Four-core CPU proxy — lean-native = queued; Steam Deck OS proxy / Python 3.12 = queued; Four-core CPU proxy — full-baseline = queued.
+- [47650598832](https://github.com/BitsTested/Mia/actions/runs/47650598832): windows = queued; desktop = queued; managed-runtime = skipped.
+- [47650598890](https://github.com/BitsTested/Mia/actions/runs/47650598890): full / legacy = queued; lean / legacy = queued; lean / native = queued; compact / native = queued.
+- [47650598813](https://github.com/BitsTested/Mia/actions/runs/47650598813): baseline = queued.
