@@ -1,0 +1,45 @@
+name: MIA 6 release migration and strict speech reassessment
+on:
+  push:
+    branches: ['mia/6-integrated-regression']
+    paths: ['MIA-VERSION.txt','mia_084_bridge.py','evaluate_084_bridge.py','evaluate_090_release.py','evaluate_integrated_speech.py','qa/4c/**','.github/workflows/integrated-6.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  migration:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact verified unmanifested 0.8.4 bridge and rollback
+        run: python evaluate_084_bridge.py
+      - name: Real 0.8.4 updater and canonical 0.9.0 simulated publication
+        if: success() || failure()
+        run: python evaluate_090_release.py
+  strict-base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned speech dependencies and prepare Base
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5
+          python evaluate_integrated_speech.py prepare
+      - name: Run frozen strict grader against unmodified production Base
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python evaluate_integrated_speech.py strict
