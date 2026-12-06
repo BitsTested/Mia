@@ -47,7 +47,7 @@ class EnvironmentalTests(unittest.TestCase):
             self.assertEqual(context["calendar"]["today"]["date"],context["local_time"][:10])
     def test_power_and_dock_independent_and_fresh(self):
         g=2**30
-        power={"battery_percent":60,"external_power":True,"ram_bytes":16*g,"available_ram_bytes":4*g}
+        power={"battery_percent":60,"external_power":True,"charging":False,"ram_bytes":16*g,"available_ram_bytes":4*g}
         with patch("mia_awareness.device_status",return_value=power),patch("mia_awareness.docking_status",side_effect=[{"docked":None},{"docked":False},{"docked":True}]):
             self.assertIn("unknown",self.mind.respond("Are you docked?"))
             self.assertIn("undocked mode",self.mind.respond("Are you docked?"))
@@ -56,6 +56,9 @@ class EnvironmentalTests(unittest.TestCase):
             self.assertIn("20.0 GiB",self.mind.respond("How much free storage do you have?"))
             self.assertIn("4.0 GiB",self.mind.respond("/resources"))
             self.assertIn("connected",self.mind.respond("What is your power status?"))
+            self.assertIn("Battery charging: no",self.mind.respond("Are you charging?"))
+            power["charging"]=True
+            self.assertIn("Battery charging: yes",self.mind.respond("Are you charging?"))
             self.assertIn("Synthetic graphics",self.mind.respond("What GPU do you have?"))
     def test_unknown_is_not_false(self):
         self.mind.awareness.host=None

@@ -934,7 +934,7 @@ class CognitiveMind(Mind):
             "what resources are available":("resources","en"),
             "what are your available system resources":("resources","en"),
             "cuanto espacio libre tienes":("resources","es"),"que recursos tienes disponibles":("resources","es"),
-            "what is your power status":("power","en"),"are you on external power":("power","en"),
+            "what is your power status":("power","en"),"are you charging":("power","en"),"estas cargando":("power","es"),"are you on external power":("power","en"),
             "estas usando bateria":("power","es"),"cual es tu estado de energia":("power","es"),
             "what is your configured location":("location","en"),
             "cual es tu ubicacion configurada":("location","es"),
@@ -973,13 +973,18 @@ class CognitiveMind(Mind):
                 pct=device.get("battery_percent")
                 replies.append(self.say("External power: ","Alimentación externa: ")+(self.say("connected","conectada") if power is True else self.say("disconnected","desconectada") if power is False else self.say("unknown","desconocida"))+".")
                 replies.append(self.say("Battery: ","Batería: ")+(f"{pct}%" if type(pct) is int and 0<=pct<=100 else self.say("unavailable","no disponible"))+".")
+                charging=device.get("charging")
+                replies.append(self.say("Battery charging: ","Cargando batería: ")+(self.say("yes","sí") if charging is True else self.say("no","no") if charging is False else self.say("unknown","desconocido"))+".")
             if kind in ("all","location"):
                 loc=self.awareness.location()
                 replies.append((self.say("Configured operator-reported location: ","Ubicación configurada por el usuario: ")+loc["city"]+" ("+loc["reported_at"]+").") if loc else self.say("No configured location.","No hay ubicación configurada."))
                 replies.append(self.say("Not live GPS.","No es GPS en vivo."))
             if kind=="all":
                 replies.insert(0,self.say("Host: ","Equipo: ")+(device.get("device") or self.say("unidentified","sin identificar"))+". "+
-                    self.say("Processor: ","Procesador: ")+(device.get("processor") or self.say("unknown","desconocido"))+".")
+                    self.say("Processor: ","Procesador: ")+(device.get("processor") or self.say("unknown","desconocido"))+". "+
+                    self.say("Operating system: ","Sistema operativo: ")+(device.get("operating_system") or self.say("unknown","desconocido"))+" "+(device.get("os_release") or "")+". "+
+                    self.say("Architecture: ","Arquitectura: ")+(device.get("architecture") or self.say("unknown","desconocida"))+". "+
+                    self.say("Logical CPU threads: ","Hilos lógicos de CPU: ")+(str(device["logical_cpus"]) if type(device.get("logical_cpus")) is int else self.say("unknown","desconocido"))+".")
             return self._record("environment_awareness","verified_rule","Read OS evidence and separately configured location; unknown is not a negative reading."," ".join(replies))
         # Calendar date and observed holiday questions are bounded; personal
         # appointments are explicitly unavailable, not guessed from memories.

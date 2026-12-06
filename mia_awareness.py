@@ -193,7 +193,7 @@ def environmental_status():
 
 def device_status():
     """Fresh local battery and memory readings; unavailable values stay unknown."""
-    status={"battery_percent":None,"external_power":None,"ram_bytes":None,
+    status={"battery_percent":None,"external_power":None,"charging":None,"ram_bytes":None,
             "available_ram_bytes":None}
     try:
         if platform.system()=="Windows":
@@ -211,6 +211,8 @@ def device_status():
             if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(power)):
                 if power.percent<=100 and not (power.flag!=255 and power.flag & 128):
                     status["battery_percent"]=int(power.percent)
+                    if power.flag!=255:
+                        status["charging"]=bool(power.flag & 8)
                 if power.ac in (0,1):
                     status["external_power"]=bool(power.ac)
             memory=Memory()
@@ -223,6 +225,7 @@ def device_status():
                 if key in ("MemTotal","MemAvailable"):
                     status["ram_bytes" if key=="MemTotal" else "available_ram_bytes"]=int(value.split()[0])*1024
             batteries=[]
+            battery_charging=[]
             supplies=[]
             for path in Path("/sys/class/power_supply").glob("*"):
                 try:
@@ -231,6 +234,11 @@ def device_status():
                         value=int((path/"capacity").read_text().strip())
                         if 0<=value<=100:
                             batteries.append(value)
+                            try:
+                                state=(path/"status").read_text().strip()
+                            except OSError:
+                                state=""
+                            battery_charging.append(True if state=="Charging" else False if state in ("Discharging","Full","Not charging") else None)
                     elif kind in ("Mains","USB","USB_C","USB_PD"):
                         online=(path/"online").read_text().strip()
                         if online in ("0","1"):
@@ -240,6 +248,7 @@ def device_status():
             # Multiple batteries require energy weighting; do not invent a percentage.
             if len(batteries)==1:
                 status["battery_percent"]=batteries[0]
+                status["charging"]=battery_charging[0]
             if supplies:
                 status["external_power"]=any(supplies)
     except (OSError,ValueError,AttributeError,ImportError):
