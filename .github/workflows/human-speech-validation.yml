@@ -1,0 +1,63 @@
+name: MIA 4C.2 human speech validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [mia/4c-bilingual-speech]
+    paths: ['evaluate_human_speech.py', '.github/workflows/human-speech-validation.yml']
+permissions:
+  contents: read
+jobs:
+  human-speech:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install QA dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt num2words==0.5.14 ctranslate2==4.9.2 numpy==2.5.5
+          python -m py_compile evaluate_human_speech.py
+      - name: Acquire licensed public test audio and pinned existing models
+        run: python evaluate_human_speech.py prepare
+      - name: Counterbalanced matched human audio trials
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: |
+          python evaluate_human_speech.py run --model base --repeat 0
+          python evaluate_human_speech.py run --model small --repeat 0
+          python evaluate_human_speech.py run --model small --repeat 1
+          python evaluate_human_speech.py run --model base --repeat 1
+          python evaluate_human_speech.py compare
+      - name: Preserve raw diagnostic reports and source manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4c2-human-speech
+          path: |
+            *-human.json
+            human-fixtures/manifest.json
+          if-no-files-found: warn
+      - name: Unchanged original Base gate
+        if: success() || failure()
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python evaluate_voice.py --model base
+      - name: Unchanged strict Base gate
+        if: success() || failure()
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python evaluate_bilingual_speech.py --model base
+      - name: Unchanged original Small gate (QA only)
+        if: success() || failure()
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python evaluate_voice.py --model small
+      - name: Unchanged strict Small gate (QA only)
+        if: success() || failure()
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python evaluate_bilingual_speech.py --model small
