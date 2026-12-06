@@ -101,3 +101,22 @@ class GroundingCorrectionTests(unittest.TestCase):
         self.assertFalse(creator_quality(good+"\nThe name is likely a placeholder.",expected))
         self.assertFalse(creator_quality(good.replace("Tamsin Calder","Tamsin Calder is a fictional alias"),expected))
         self.assertFalse(creator_quality(good.replace("Private testimony","Shared testimony"),expected))
+
+    def test_creator_wire_uses_readable_labels_not_internal_keys(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model=LocalModel(DEFAULT_MODEL,lean_prompt=True)
+            mind=CognitiveMind(Path(tmp)/"profile.sqlite3",model)
+            try:
+                mind.respond("/remember You were created by Pascale Rivière")
+                def response(request,*args):
+                    payload=json.loads(request.data)
+                    fields=json.loads(payload["messages"][1]["content"])["source_fields"]
+                    self.assertEqual(list(fields),["Private testimony","Shared testimony","Project history","Verification"])
+                    self.assertEqual(fields["Private testimony"],"Pascale Rivière")
+                    self.assertNotIn("private_testimony",fields)
+                    self.assertIn("Copy each label",payload["messages"][0]["content"])
+                    return json.dumps({"message":{"content":"Unchanged fixture reply"}}).encode()
+                with patch.object(model,"_read_chat",side_effect=response) as http:
+                    self.assertEqual(mind.respond("/chat Tell me about your origins and developers."),"Unchanged fixture reply")
+                    self.assertEqual(http.call_count,1)
+            finally: mind.close()
