@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from mia_mind import LocalModel, DEFAULT_MODEL, separate_language_source, language_hints, transformation_hints
+from mia_mind import LocalModel, DEFAULT_MODEL, separate_language_source, language_hints, transformation_hints, full_legacy_translation_fidelity
 from mia_cognition import CognitiveMind, contextual_reasoning_evidence
 
 
@@ -107,3 +107,30 @@ class FinalLanguageTests(unittest.TestCase):
         self.assertIn("translate to friend or buddy",standard["pana"])
         self.assertIn("save",standard["guardes"])
         self.assertLessEqual(len(standard),8)
+
+    def test_full_legacy_fidelity_preserves_source_digits_and_direct_address(self):
+        for prompt in ("Say in casual Venezuelan Spanish: Hey friend, this is awesome!",
+                       "Translate into standard English: Pana, no copies 007 archivos a las 14:30."):
+            for compact,lean in ((False,False),(True,False),(True,True)):
+                model=LocalModel(DEFAULT_MODEL,compact_prompt=compact,lean_prompt=lean,native_chat=False)
+                def reply(request,*args):
+                    payload=json.loads(request.data)
+                    data=json.loads(payload["messages"][1]["content"])
+                    if compact or lean:
+                        self.assertNotIn("source_fidelity",data)
+                    else:
+                        fidelity=data["source_fidelity"]
+                        self.assertIn("source_fidelity requirements",payload["messages"][0]["content"])
+                        if "007" in prompt:
+                            self.assertEqual(fidelity["exact_digit_strings"],["007","14:30"])
+                            self.assertIn("rather than spelling numbers out",fidelity["numeric_instruction"])
+                            self.assertNotIn("address_senses",fidelity)
+                        else:
+                            self.assertEqual(fidelity["address_senses"][0]["term"],"friend")
+                            self.assertIn("pana or chamo",fidelity["address_instruction"])
+                            self.assertNotIn("exact_digit_strings",fidelity)
+                    return b'{"message":{"content":"Unmodified incorrect synthetic output."}}'
+                with patch.object(model,"_read_chat",side_effect=reply) as http:
+                    self.assertEqual(model.answer(prompt,{"language":"en"}),"Unmodified incorrect synthetic output.")
+                    self.assertEqual(http.call_count,1)
+        self.assertEqual(full_legacy_translation_fidelity("The sky is blue.","standard english",[]),{})

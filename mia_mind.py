@@ -360,6 +360,25 @@ def transformation_hints(source,target):
     return selected[:8]
 
 
+def full_legacy_translation_fidelity(source,target,hints):
+    """Explicit source-derived requirements for the long legacy prompt.
+
+    Preserve digit spelling and direct-address sense without computing a
+    translation or changing generated output. Other layouts remain unchanged.
+    """
+    fields={}
+    digits=re.findall(r"\d+(?:[.,:/-]\d+)*",source)
+    if digits:
+        fields["exact_digit_strings"]=digits
+        fields["numeric_instruction"]="Copy every source digit string exactly, in order, using digits rather than spelling numbers out. Do not convert units or numerical notation."
+    if "venezuelan" in target or "venezolano" in target:
+        address=[row for row in hints if row["term"] in ("buddy","friend")]
+        if address:
+            fields["address_senses"]=address
+            fields["address_instruction"]="For a direct address to a friend, use the corresponding regional vocative (pana or chamo/chama as appropriate), not an unrelated word, and retain it separately from a greeting. Do not change a noun outside direct address into a vocative."
+    return fields
+
+
 def translation_constraints(target):
     """Task-specific register guidance; independent of particular source content."""
     rules=("Translate each action verb accurately; preserve command strength, negation, "
@@ -766,6 +785,13 @@ class LocalModel:
                     data["language_hints"]=transformation_hints(source,target)
                 if data["language_hints"] or not self.lean_prompt:
                     user_data["language_hints"] = data["language_hints"]
+                if inline_task and not self.compact_prompt and not self.lean_prompt:
+                    fidelity=full_legacy_translation_fidelity(source,target,data["language_hints"])
+                    if fidelity:
+                        user_data["source_fidelity"]=fidelity
+                        system += ("\nFor the current language_transform task, follow source_fidelity requirements. "
+                                   "Preserve exact written digits and the source's forms of address; "
+                                   "produce only the translation of language_transform.source.")
                 user = json.dumps(user_data, ensure_ascii=False, separators=(",", ":"))
         # A narrowly requested literal/number does not need 256 output tokens.
         # Preserve long-form, translation and code paths without truncation.
