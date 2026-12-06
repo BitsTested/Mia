@@ -17,7 +17,10 @@ Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5
 | 3F Integrated software validation | Approved and integrated; live quality gates remain open |
 | 3F.1 Verified 0.8.4 migration bridge | Approved and integrated; exact merge Windows bridge passed |
 | 3G Physical Ally acceptance | Blocked; owner testing deferred |
-| 4 Contextual reasoning accuracy | Authorized before 3G; branch established, no implementation commits; 4A grounded recall next |
+| 4 Cognitive accuracy and language | Authorized before 3G; staged assignments |
+| 4A Grounded memory and subject resolution | Implemented; independent review and live acceptance pending |
+| 4B Contextual reasoning and instruction following | Queued; not authorized |
+| 4C Bilingual speech and language | Queued; not authorized |
 | 5 Device, clock and calendar awareness | Pending |
 | 6 Integrated regression | Pending |
 | 7 Physical acceptance and release | Pending |
@@ -110,6 +113,14 @@ Next authorized implementation assignment: [Milestone 4 cognitive accuracy](4_CO
 At reinspection both development refs remained at documentation checkpoint `dd5a5c3fb2249f2f50a25eb6ef8aa84bfa94b9f2`; no new Milestone 4 source commit or PR. Exact integrated source `5d99bcdc5200866e2db0352a845b8fc342c3d646` now has [Windows and Linux desktop success](https://github.com/BitsTested/Mia/actions/runs/47609686454), including 351 collected Windows tests, speech cancellation/fallback and stable-fixture rollback, and [offline memory stress success](https://github.com/BitsTested/Mia/actions/runs/47609686422). Both handheld OS proxies passed; all five live inference configurations in [47609686442](https://github.com/BitsTested/Mia/actions/runs/47609686442) completed and failed unchanged quality gates. Repeated failures include exact number-only format in English and Spanish, wrong Spanish arithmetic in full/lean-legacy, session-only acknowledgment, regional translation and mixed-language formatting. Subsequent median wall seconds: full 28.933, compact baseline 43.134, compact context 28.973, lean legacy 31.727, lean native 47.436 (hosted CPU proxies; not physical measurements or comparable speedup proof). Both integrated live recall jobs remain running at inspection; prior completed compact 15/16 and lean 9/16 remain reference. No new cognitive implementation or acceptance. Proceed with existing 4A assignment only. Recheck completed memory logs before choosing fixes. Preserve all tests and private data; no 3G or release authorization.
 
 Word checkpoint unchanged; direct raw repository download from the local rendering environment failed DNS resolution, and no new implementation milestone warrants replacing the existing historical document. Carry this checkpoint and the preceding management entry into the existing master Word at 4A submission, preserving and validating the document. Markdown remains authoritative.
+
+## 4A — Grounded memory and subject resolution (submitted for independent review)
+
+Director authorized 4A on `mia/4-cognitive-accuracy` before 3G; 3F/3F.1 approved and integrated at `5d99bcdc5200866e2db0352a845b8fc342c3d646`. Integrated cognitive, Windows/Linux desktop, migration, offline memory and OS proxies passed. Final 4A code `cff04c8c022af114c216149a00f9df248410e993`. [Detailed 4A evidence](4A_GROUNDED_RECALL.md).
+
+Completed integrated live baseline 47609686422 compact 15/16, lean 11/16 (previous 15/16, 9/16); both fail. Correct retrieved evidence sometimes denied or assigned to wrong subject. Implemented exact subject/relation grounding, named creator provenance, conflict/negation/missing/session distinction, mixed-subject protection and bounded focused neural context. First 4A lean actual run 47610898404 11/16, failed despite lower hosted prompt timings; follow-up requests single known field value from actual model without pronoun paraphrase and separates named-first creator evidence. Existing live evaluator prompts/predicates unchanged; actual /chat calls retained. No model, database schema, approved art, updater or performance-default changes. Lean experimental.
+
+Final [cognitive CI 47611705994](https://github.com/BitsTested/Mia/actions/runs/47611705994): 358/359 passed, one existing skip, twice, 11 browser, eight new focused tests. Previous 4A code desktop 47611134773 both OSes and offline memory 47611134786 passed. [Final actual compact/lean recall](https://github.com/BitsTested/Mia/actions/runs/47611705979), [desktop](https://github.com/BitsTested/Mia/actions/runs/47611706003), [handheld](https://github.com/BitsTested/Mia/actions/runs/47611706064): check completed logs and detailed report before approval. Pending/failed live checks are blockers. 4B/4C and 3G not authorized. No 0.8.5 publication. Independent 4A review gate.
 
 ## Evidence and open gates
 - [3D cognitive](https://github.com/BitsTested/Mia/actions/runs/47572499894): 322 pass, 1 platform-specific skip; 11 browser checks.

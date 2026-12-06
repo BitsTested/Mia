@@ -48,3 +48,6 @@ The exact unmanifested 0.8.4 archive plan refused the unmanaged `.github/workflo
 
 ## 3F.1 software checkpoint (not authorization)
 The [verified 0.8.4 bridge](3F1_MIGRATION_BRIDGE.md) passed Windows CI 47584188393; legacy collision refusal still asserted. Independent corrective review required before any integration or owner execution. Live recall compact 15/16, lean 9/16 and all five live CPU profiles failed; live recognition failed. Do not advance to 3G or publish. Real stable 0.8.5 update remains untested.
+
+## Pre-3G quality sequencing
+3F/3F.1 approved and integrated. 4A submitted before physical acceptance; [4A evidence](4A_GROUNDED_RECALL.md). Integrated compact 15/16 and lean 11/16; first 4A lean 11/16 failed. Final live acceptance unverified. 4B/4C not started; do not begin 3G or publish.
