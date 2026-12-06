@@ -760,6 +760,9 @@ class LocalModel:
                         "constraints":translation_constraints(target)}
                     if trailing_instruction:
                         user_data["language_transform"]["additional_constraint"]=trailing_instruction
+                        # Avoid a second source-bearing copy of the directive.
+                        # Mind.remember_turn retains the original operator text.
+                        user_data["message"]=message[:len(message)-len(raw_source)]+source
                     data["language_hints"]=transformation_hints(source,target)
                 if data["language_hints"] or not self.lean_prompt:
                     user_data["language_hints"] = data["language_hints"]

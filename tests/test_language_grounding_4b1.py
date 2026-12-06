@@ -38,7 +38,8 @@ class FinalLanguageTests(unittest.TestCase):
                         self.assertIn("no muevas 27 carpetas",user["content"])
                     else:
                         data=json.loads(user["content"])
-                        self.assertEqual(data["message"],prompt)
+                        self.assertEqual(data["message"],"Translate into standard English: Pana, no muevas 27 carpetas.")
+                        self.assertNotIn("Preserve the tone",data["message"])
                         transform=data["language_transform"]
                         self.assertEqual(transform["source"],"Pana, no muevas 27 carpetas.")
                         self.assertEqual(transform["additional_constraint"],"Preserve the tone")
@@ -54,6 +55,7 @@ class FinalLanguageTests(unittest.TestCase):
                             self.assertEqual(http.call_count,1)
                             self.assertEqual(mind.state()["last_decision"]["outcome"],"generated_unverified")
                         self.assertEqual(mind.state()["memory_count"],1)
+                        self.assertEqual(mind.session_turns[-1]["user"],prompt)
                     finally: mind.close()
     def test_session_usage_only_matches_original_current_subject(self):
         question="What tool does lab Solstice use?"
