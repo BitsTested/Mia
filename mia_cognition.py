@@ -918,6 +918,108 @@ class CognitiveMind(Mind):
             self.awareness.clear_location()
             return self._record("location_setting","ok","Explicitly cleared private location.",
                 self.say("Cleared the saved device location.","Borré la ubicación guardada del dispositivo."))
+
+        # Narrow local-only environmental queries, distinct from advice,
+        # translation, memory requests and arbitrary geographic inference.
+        environmental_queries={
+            "/environment":("all",None), "/resources":("resources",None),
+            "are you docked":("dock","en"),"is the device docked":("dock","en"),
+            "what is your docking status":("dock","en"),"estas acoplada":("dock","es"),
+            "estas conectada a una base":("dock","es"),"cual es tu estado de acoplamiento":("dock","es"),
+            "what gpu do you have":("graphics","en"),"what is your gpu":("graphics","en"),
+            "what graphics card do you have":("graphics","en"),"que gpu tienes":("graphics","es"),
+            "que tarjeta grafica tienes":("graphics","es"),
+            "how much free storage do you have":("resources","en"),
+            "how much disk space is available":("resources","en"),
+            "what resources are available":("resources","en"),
+            "what are your available system resources":("resources","en"),
+            "cuanto espacio libre tienes":("resources","es"),"que recursos tienes disponibles":("resources","es"),
+            "what is your power status":("power","en"),"are you charging":("power","en"),"estas cargando":("power","es"),"are you on external power":("power","en"),
+            "estas usando bateria":("power","es"),"cual es tu estado de energia":("power","es"),
+            "what is your configured location":("location","en"),
+            "cual es tu ubicacion configurada":("location","es"),
+        }
+        env=environmental_queries.get(n)
+        if env:
+            self.awaiting_memory=False
+            kind,lang=env
+            if lang:self._language(lang)
+            # Do not assume that a non-desktop interface grants host sensing.
+            device=self.awareness.live_device() or {}
+            replies=[]
+            if kind in ("all","resources"):
+                for key,en,es in (("ram_bytes","OS-visible RAM","RAM visible para el sistema"),
+                                   ("available_ram_bytes","Available RAM","RAM disponible")):
+                    value=device.get(key)
+                    replies.append(self.say(en,es)+": "+(f"{value/2**30:.1f} GiB" if type(value) is int and value>=0 else self.say("unavailable","no disponible"))+".")
+                disk=device.get("storage") or {}
+                for key,en,es in (("total_bytes","Application-volume capacity","Capacidad del volumen de la aplicación"),
+                                   ("free_bytes","Application-volume free storage","Espacio libre del volumen de la aplicación")):
+                    value=disk.get(key)
+                    replies.append(self.say(en,es)+": "+(f"{value/2**30:.1f} GiB" if type(value) is int and value>=0 else self.say("unavailable","no disponible"))+".")
+            if kind in ("all","graphics"):
+                graphics=device.get("graphics") or {}
+                adapters=graphics.get("adapters")
+                replies.append(self.say("OS-reported graphics adapters: ","Adaptadores gráficos indicados por el sistema: ")+(", ".join(adapters) if adapters else self.say("unavailable","no disponible"))+". "+
+                    self.say("This does not verify GPU acceleration or available VRAM.","Esto no verifica la aceleración de GPU ni la VRAM disponible."))
+            if kind in ("all","dock"):
+                docking=device.get("docking") or {}
+                state=docking.get("docked")
+                label=self.say("docked mode","modo acoplado") if state is True else self.say("undocked mode","modo no acoplado") if state is False else self.say("unknown","desconocido")
+                replies.append(self.say("OS docking status: ","Estado de acoplamiento del sistema: ")+label+". "+
+                    self.say("A physical USB-C dock may not be reported.","Es posible que el sistema no detecte una base USB-C física."))
+            if kind in ("all","power"):
+                power=device.get("external_power")
+                pct=device.get("battery_percent")
+                replies.append(self.say("External power: ","Alimentación externa: ")+(self.say("connected","conectada") if power is True else self.say("disconnected","desconectada") if power is False else self.say("unknown","desconocida"))+".")
+                replies.append(self.say("Battery: ","Batería: ")+(f"{pct}%" if type(pct) is int and 0<=pct<=100 else self.say("unavailable","no disponible"))+".")
+                charging=device.get("charging")
+                replies.append(self.say("Battery charging: ","Cargando batería: ")+(self.say("yes","sí") if charging is True else self.say("no","no") if charging is False else self.say("unknown","desconocido"))+".")
+            if kind in ("all","location"):
+                loc=self.awareness.location()
+                replies.append((self.say("Configured operator-reported location: ","Ubicación configurada por el usuario: ")+loc["city"]+" ("+loc["reported_at"]+").") if loc else self.say("No configured location.","No hay ubicación configurada."))
+                replies.append(self.say("Not live GPS.","No es GPS en vivo."))
+            if kind=="all":
+                replies.insert(0,self.say("Host: ","Equipo: ")+(device.get("device") or self.say("unidentified","sin identificar"))+". "+
+                    self.say("Processor: ","Procesador: ")+(device.get("processor") or self.say("unknown","desconocido"))+". "+
+                    self.say("Operating system: ","Sistema operativo: ")+(device.get("operating_system") or self.say("unknown","desconocido"))+" "+(device.get("os_release") or "")+". "+
+                    self.say("Architecture: ","Arquitectura: ")+(device.get("architecture") or self.say("unknown","desconocida"))+". "+
+                    self.say("Logical CPU threads: ","Hilos lógicos de CPU: ")+(str(device["logical_cpus"]) if type(device.get("logical_cpus")) is int else self.say("unknown","desconocido"))+".")
+            return self._record("environment_awareness","verified_rule","Read OS evidence and separately configured location; unknown is not a negative reading."," ".join(replies))
+        # Calendar date and observed holiday questions are bounded; personal
+        # appointments are explicitly unavailable, not guessed from memories.
+        calendar_queries={
+            "what day is tomorrow":("tomorrow","en"),"what is tomorrow's date":("tomorrow","en"),
+            "que dia es manana":("tomorrow","es"),"cual es la fecha de manana":("tomorrow","es"),
+            "what is the next federal observed holiday":("next","en"),"what is the next observed holiday":("next","en"),
+            "cual es el proximo feriado federal observado":("next","es"),
+            "is today an observed federal holiday":("today","en"),"hoy es feriado federal observado":("today","es"),
+            "what is on my calendar today":("appointments","en"),"what appointments do i have today":("appointments","en"),
+            "que citas tengo hoy":("appointments","es"),"que tengo en mi calendario hoy":("appointments","es"),
+            "/calendar":("calendar",None),
+        }
+        cq=calendar_queries.get(n)
+        if cq:
+            from datetime import timedelta
+            from mia_avatar_context import calendar_context,observed_context
+            self.awaiting_memory=False
+            kind,lang=cq
+            if lang:self._language(lang)
+            day=datetime.now().astimezone().date()
+            if kind=="appointments":
+                reply=self.say("I do not have access to your personal calendar or appointments.","No tengo acceso a tu calendario personal ni a tus citas.")
+            elif kind=="tomorrow":
+                tomorrow=day+timedelta(days=1)
+                names=("Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday") if self.language=="en" else ("lunes","martes","miércoles","jueves","viernes","sábado","domingo")
+                reply=self.say("Tomorrow is ","Mañana es ")+names[tomorrow.weekday()]+", "+tomorrow.isoformat()+"."
+            elif kind=="calendar":
+                return self._record("calendar","verified_rule","OS local date and offline holiday rules.",json.dumps({"date":day.isoformat(),"holidays":calendar_context(day),"observed_federal":observed_context(day)},ensure_ascii=False))
+            else:
+                row=observed_context(day)[kind]
+                reply=(self.say("US federal observed holiday: ","Feriado federal observado de EE. UU.: ")+row[self.language]+" ("+row["date"]+").") if row else self.say("No usual US federal observed holiday today.","Hoy no hay feriado federal observado habitual de EE. UU.")
+                reply+=" "+self.say("Usual Monday-Friday schedule, not your employer's calendar.","Horario habitual de lunes a viernes, no el calendario de tu empleador.")
+            return self._record("calendar","verified_rule","OS local date and offline calendar evidence.",reply)
+
         # Recognize bounded first-person device questions; no model or network.
         host_question=bool(re.match(r"^(?:do you know |can you tell me |tell me |please tell me )?(?:what|which|where|how much|are you|is your|que|cual|donde|cuanta|cuanto|sabes|dime)",n))
         battery=bool(re.search(r"\b(?:battery|bateria|charge level|nivel de carga|plugged in|charging|cargando|enchufad[oa])\b",n))
@@ -1128,6 +1230,8 @@ class CognitiveMind(Mind):
             weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday") if language == "en" else ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
             date = weekdays[now.weekday()] + ", " + now.date().isoformat()
             time = now.strftime("%I:%M %p").lstrip("0") + " " + (now.tzname() or "local")
+            offset=now.strftime("%z")
+            if offset:time+=" (UTC"+offset[:3]+":"+offset[3:]+")"
             answer = {"date": date, "time": time, "both": date + " — " + time}[kind]
             return self._record("local_clock", "verified_rule", "Read current operating system clock.",
                                 self.say("My device clock: ", "El reloj de mi dispositivo: ") + answer)
@@ -1410,7 +1514,7 @@ class CognitiveMind(Mind):
                 self._language(language)
             return super().respond(value)
         if cmd == "/help":
-            return super().respond(message) + "\n/en /es /learn TOPIC = FACT /correct TOPIC = FACT /ask TOPIC /knowledge /forgetknowledge TOPIC /calculate EXPRESSION /order TASKS /ordenar TAREAS /plan GOAL /curiosity /study /autostudy on|off /chat QUESTION"
+            return super().respond(message) + "\n/en /es /learn TOPIC = FACT /correct TOPIC = FACT /ask TOPIC /knowledge /forgetknowledge TOPIC /calculate EXPRESSION /order TASKS /ordenar TAREAS /plan GOAL /curiosity /study /autostudy on|off /chat QUESTION /device /environment /resources /calendar /location CITY /location clear"
         if not cmd.startswith("/") and self.model is None:
             self._gap("open_conversation")
             return self._record("conversation", "limited", "No model; record generic gap only.",

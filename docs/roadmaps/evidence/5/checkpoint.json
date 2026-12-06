@@ -1,0 +1,49 @@
+{
+  "validated_code": "276d891f5a90810529c47afbc391007ed3b60aa4",
+  "windows": {
+    "run": 47714922885,
+    "job": 146288845029,
+    "focused": 8,
+    "full": 386,
+    "browser": 11,
+    "observed_queries": 11,
+    "minimum_ms": 16.067500000005452,
+    "maximum_ms": 33.68260000000589,
+    "conclusion": "success"
+  },
+  "linux_initial": {
+    "code": "94f885ef435140a0d8dbddcfadee9fc78ef7f148",
+    "run": 47714800586,
+    "job": 146288443151,
+    "focused": 8,
+    "full_passed": 385,
+    "full_collected": 386,
+    "existing_skip": 1,
+    "browser": 11,
+    "observed_queries": 11,
+    "conclusion": "success"
+  },
+  "linux_final_cognitive": {
+    "run": 47714922965,
+    "job": 146288845494,
+    "full_passed": 385,
+    "full_collected": 386,
+    "existing_skip": 1,
+    "conclusion": "success"
+  },
+  "steam_deck_proxy": {
+    "run": 47714922880,
+    "job": 146288845146,
+    "conclusion": "success"
+  },
+  "pending": {
+    "linux_environment": 146288845342,
+    "desktop_linux": 146288844933,
+    "desktop_windows": 146288845141,
+    "ally_proxy": 146288845348,
+    "handheld_live_run": 47714922880,
+    "language_grounding_run": 47714922878,
+    "live_baseline_run": 47714922892
+  },
+  "physical_target": false
+}

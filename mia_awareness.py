@@ -79,6 +79,7 @@ def host_identity():
                         break
         except OSError:
             pass
+    host["graphics"]=graphics_adapters(system)
     return host
 
 
@@ -114,9 +115,85 @@ def describe_host(system,manufacturer,product,source,machine,cores):
             "source":source}
 
 
+
+def graphics_adapters(system=None):
+    """Bounded OS enumeration; adapter presence is not GPU compute support."""
+    system=system or platform.system()
+    if system=="Windows":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            class Display(ctypes.Structure):
+                _fields_=[("cb",wintypes.DWORD),("name",wintypes.WCHAR*32),
+                          ("description",wintypes.WCHAR*128),("flags",wintypes.DWORD),
+                          ("id",wintypes.WCHAR*128),("key",wintypes.WCHAR*128)]
+            rows=[]
+            for i in range(32):
+                d=Display();d.cb=ctypes.sizeof(d)
+                if not ctypes.windll.user32.EnumDisplayDevicesW(None,i,ctypes.byref(d),0):
+                    break
+                # Only non-unique description, no PnP instance IDs or keys.
+                desc=d.description.strip()
+                if d.flags&1 and re.fullmatch(r"[\w .(),+/-]{1,127}",desc) and desc not in rows:
+                    rows.append(desc)
+            return {"adapters":rows or None,"source":"Windows attached desktop display adapters"}
+        except (OSError,AttributeError,ImportError,ValueError):
+            pass
+    elif system=="Linux":
+        try:
+            rows=[]
+            for p in sorted(Path("/sys/class/drm").glob("card*"))[:64]:
+                if not re.fullmatch(r"card[0-9]+",p.name):continue
+                try:
+                    vendor=(p/"device/vendor").read_text().strip()
+                    device=(p/"device/device").read_text().strip()
+                    if re.fullmatch(r"0x[0-9a-fA-F]{4}",vendor) and re.fullmatch(r"0x[0-9a-fA-F]{4}",device):
+                        label=f"PCI {vendor[2:]}:{device[2:]}"
+                        if label not in rows:rows.append(label)
+                except OSError:continue
+            return {"adapters":rows or None,"source":"Linux DRM PCI vendor/device classes"}
+        except OSError:pass
+    return {"adapters":None,"source":"unavailable"}
+
+def docking_status(system=None):
+    """OS docking indication only, not proof of a physical USB-C dock."""
+    system=system or platform.system()
+    if system=="Windows":
+        try:
+            import ctypes
+            value=ctypes.windll.user32.GetSystemMetrics(0x2004)
+            return {"docked":bool(value),"source":"Windows docking mode (SM_SYSTEMDOCKED)"}
+        except (OSError,AttributeError,ImportError):pass
+    elif system=="Linux":
+        try:
+            values=[]
+            for p in sorted(Path("/sys/devices/platform").glob("dock.*"))[:32]:
+                try:
+                    value=(p/"docked").read_text().strip()
+                    if value not in ("0","1"):return {"docked":None,"source":"unavailable"}
+                    values.append(value=="1")
+                except OSError:return {"docked":None,"source":"unavailable"}
+            if values:return {"docked":any(values),"source":"Linux ACPI dock state"}
+        except OSError:pass
+    return {"docked":None,"source":"unavailable"}
+
+def storage_status():
+    """Application-volume capacity; never disclose a path or another volume."""
+    try:
+        import shutil
+        total,_,free=shutil.disk_usage(Path(__file__).resolve().parent)
+        if 0<=free<=total and total>0:
+            return {"total_bytes":total,"free_bytes":free,"source":"OS application volume"}
+    except (OSError,ValueError):pass
+    return {"total_bytes":None,"free_bytes":None,"source":"unavailable"}
+
+def environmental_status():
+    return {"docking":docking_status(),"storage":storage_status()}
+
+
 def device_status():
     """Fresh local battery and memory readings; unavailable values stay unknown."""
-    status={"battery_percent":None,"external_power":None,"ram_bytes":None,
+    status={"battery_percent":None,"external_power":None,"charging":None,"ram_bytes":None,
             "available_ram_bytes":None}
     try:
         if platform.system()=="Windows":
@@ -134,6 +211,8 @@ def device_status():
             if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(power)):
                 if power.percent<=100 and not (power.flag!=255 and power.flag & 128):
                     status["battery_percent"]=int(power.percent)
+                    if power.flag!=255:
+                        status["charging"]=bool(power.flag & 8)
                 if power.ac in (0,1):
                     status["external_power"]=bool(power.ac)
             memory=Memory()
@@ -146,6 +225,7 @@ def device_status():
                 if key in ("MemTotal","MemAvailable"):
                     status["ram_bytes" if key=="MemTotal" else "available_ram_bytes"]=int(value.split()[0])*1024
             batteries=[]
+            battery_charging=[]
             supplies=[]
             for path in Path("/sys/class/power_supply").glob("*"):
                 try:
@@ -154,13 +234,21 @@ def device_status():
                         value=int((path/"capacity").read_text().strip())
                         if 0<=value<=100:
                             batteries.append(value)
+                            try:
+                                state=(path/"status").read_text().strip()
+                            except OSError:
+                                state=""
+                            battery_charging.append(True if state=="Charging" else False if state in ("Discharging","Full","Not charging") else None)
                     elif kind in ("Mains","USB","USB_C","USB_PD"):
-                        supplies.append((path/"online").read_text().strip()=="1")
+                        online=(path/"online").read_text().strip()
+                        if online in ("0","1"):
+                            supplies.append(online=="1")
                 except (OSError,ValueError):
                     continue
             # Multiple batteries require energy weighting; do not invent a percentage.
             if len(batteries)==1:
                 status["battery_percent"]=batteries[0]
+                status["charging"]=battery_charging[0]
             if supplies:
                 status["external_power"]=any(supplies)
     except (OSError,ValueError,AttributeError,ImportError):
@@ -240,7 +328,7 @@ class Awareness:
         self.host=dict(host)
 
     def live_device(self):
-        return {**self.host,**device_status()} if self.host else None
+        return {**self.host,**device_status(),**environmental_status()} if self.host else None
 
     def location(self):
         row=self.db.execute("SELECT city,reported_at FROM host_location WHERE id=1").fetchone()
@@ -308,9 +396,10 @@ class Awareness:
 
     def context(self):
         from mia_avatar_context import calendar_context
-        return {"local_time":datetime.now().astimezone().isoformat(timespec="seconds"),
+        now=datetime.now().astimezone()
+        return {"local_time":now.isoformat(timespec="seconds"),
                 "clock_source":"Operating system local clock",
-                "calendar":calendar_context(datetime.now().astimezone().date()),
+                "calendar":calendar_context(now.date()),
                 "model_status":self.model_status, "input_mode":self.input_mode,
                 "voice_setup_checked":self.voice_ready, "visual_interface":dict(self.visual_interface),
                 "character_identity":dict(CHARACTER_IDENTITY),

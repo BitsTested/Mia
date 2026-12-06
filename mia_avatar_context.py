@@ -55,9 +55,10 @@ def holidays(year):
         nth(1,0,3):("Martin Luther King Jr. Day","Día de Martin Luther King Jr."),
         nth(2,0,3):("Presidents' Day","Día de los Presidentes"),
         may31-timedelta(days=may31.weekday()):("Memorial Day","Día de los Caídos"),
-        date(year,6,19):("Juneteenth","Juneteenth"),
+        **({date(year,6,19):("Juneteenth","Juneteenth")} if year>=2021 else {}),
         date(year,7,4):("Independence Day","Día de la Independencia de EE. UU."),
         nth(9,0,1):("Labor Day","Día del Trabajo"),
+        nth(10,0,2):("Columbus Day","Día de Colón"),
         date(year,11,11):("Veterans Day","Día de los Veteranos"),
         nth(11,3,4):("Thanksgiving","Día de Acción de Gracias"),
         date(year,12,24):("Christmas Eve","Nochebuena"),
@@ -74,3 +75,18 @@ def calendar_context(today):
     return {"today":item(today) if today in days else None,
             "next":item(next_day),"region":"US selected built-in holidays",
             "source":"OS local date and offline holiday rules; no personal calendar access"}
+
+
+def federal_observed(year):
+    """Usual Mon-Fri US federal schedule, not employer or local closure dates."""
+    rows={}
+    for d,names in holidays(year).items():
+        if d.month==12 and d.day in (24,31):continue
+        observed=d-timedelta(days=1) if d.weekday()==5 else d+timedelta(days=1) if d.weekday()==6 else d
+        rows[observed]={"date":observed.isoformat(),"actual_date":d.isoformat(),"en":names[0],"es":names[1]}
+    return rows
+
+def observed_context(today):
+    rows=federal_observed(today.year-1)|federal_observed(today.year)|federal_observed(today.year+1)
+    return {"today":rows.get(today),"next":rows[min(d for d in rows if d>today)],
+            "source":"usual US federal Monday-Friday schedule; not employer calendar"}

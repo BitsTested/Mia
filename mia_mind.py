@@ -1200,6 +1200,8 @@ def main(mind_class=Mind):
     mind = mind_class(args.db, LocalModel(model_name) if model_name else None, shared=shared)
     try:
         from mia_voice import VoiceSession
+        from mia_awareness import host_identity
+        mind.awareness.configure_host(host_identity())
         voice = VoiceSession(mind)
         mind.awareness.voice_ready = args.voice_ready
         if args.voice_ready:
