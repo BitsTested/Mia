@@ -1,0 +1,19 @@
+name: MIA 4C.2 preserved candidate evidence audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [mia/4c-bilingual-speech]
+    paths: ['audit_asr_candidate_evidence.py', 'docs/roadmaps/evidence/4c2/*-candidate-evidence.jsonl', '.github/workflows/asr-candidate-evidence-audit.yml']
+permissions:
+  contents: read
+jobs:
+  resource-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate preserved PCM matches and actual high-water resource ceiling (no models)
+        run: python audit_asr_candidate_evidence.py docs/roadmaps/evidence/4c2/*-candidate-evidence.jsonl
