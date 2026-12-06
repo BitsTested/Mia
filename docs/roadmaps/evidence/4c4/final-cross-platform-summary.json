@@ -1,0 +1,27 @@
+{
+  "linux": {
+    "n": 43,
+    "median_ms": 2334.5873460000066,
+    "p95_ms": 3332.6454269999886,
+    "max_ms": 4158.998288000021,
+    "peak_rss_mib": 2548.8359375
+  },
+  "linux_warm": {
+    "n": 42,
+    "median_ms": 2345.7844714999965,
+    "p95_ms": 3332.6454269999886,
+    "max_ms": 4158.998288000021,
+    "peak_rss_mib": 2548.8359375
+  },
+  "coexist": {
+    "n": 6,
+    "median_ms": 28508.842794000033,
+    "p95_ms": 35279.354746000026,
+    "max_ms": 35279.354746000026,
+    "peak_rss_mib": 2433.625
+  },
+  "pcm_match": 43,
+  "decode_count": 43,
+  "transcript_match": 37,
+  "coexist_gate": "FAIL: actual LLM decision model_unavailable; workflow success is execution only"
+}

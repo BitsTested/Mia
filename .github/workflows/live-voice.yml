@@ -6,6 +6,8 @@ on:
       - 'MIA-VERSION.txt'
       - '.github/workflows/live-voice.yml'
       - 'evaluate_voice.py'
+      - 'evaluate_bilingual_speech.py'
+      - 'tests/test_bilingual_speech_4c.py'
       - 'mia_context.py'
       - 'mia_desktop_session.py'
       - 'mia_voice.py'
@@ -37,3 +39,13 @@ jobs:
         env:
           HF_HUB_OFFLINE: '1'
         run: python evaluate_voice.py
+      - name: Independent paired acoustic quality and semantic checks
+        if: success() || failure()
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python evaluate_bilingual_speech.py
+      - name: Experimental same-model adaptive comparison (not a production default)
+        if: success() || failure()
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python evaluate_bilingual_speech.py --experimental-adaptive

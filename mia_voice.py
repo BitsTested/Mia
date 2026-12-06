@@ -98,7 +98,15 @@ PROTECTED_WORDS = {"no","not","never","none","without","cannot","nunca","jamás"
              "cero","uno","una","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce",
              "thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen",
              "trece","catorce","quince","dieciseis","dieciséis","diecisiete","dieciocho","diecinueve",
-             "twenty","hundred","thousand","veinte","cien","mil","minus","menos"}
+             "twenty","hundred","thousand","veinte","cien","mil","minus","menos",
+             "thirty","forty","fifty","sixty","seventy","eighty","ninety","million","billion","point","half","quarter","plus",
+             "first","second","third","fourth","double","twice","once",
+             "veintiuno","veintiuna","veintiún","veintidos","veintidós","veintitres","veintitrés",
+             "veinticuatro","veinticinco","veintiseis","veintiséis","veintisiete","veintiocho","veintinueve",
+             "treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa","ciento","doscientos","doscientas",
+             "trescientos","trescientas","cuatrocientos","cuatrocientas","quinientos","quinientas","seiscientos","seiscientas",
+             "setecientos","setecientas","ochocientos","ochocientas","novecientos","novecientas","millón","millon","millones",
+             "coma","punto","medio","media","mitad","doble","más","mas","tampoco","ninguno","nadie","nada"}
 
 # Recognized slang is not a spelling error. Keep it in model suggestions.
 # The operator can still explicitly edit the review text.
@@ -128,6 +136,7 @@ def transcript_words(text):
 
 def sensitive_words(sequence):
     return any(word in PROTECTED_WORDS or word.endswith("n't") or any(char.isdigit() for char in word)
+               or any(part in PROTECTED_WORDS for part in word.split("-"))
                for word in sequence)
 
 def repairable_uncertain_words(text, uncertain):
@@ -171,6 +180,71 @@ def summarize_segments(segments, info):
                 uncertain.append(word.word.strip())
     return Transcript(" ".join(chunks).strip(), info.language,
                       float(info.language_probability), tuple(uncertain[:20]))
+
+def supported_language_candidate(info):
+    """Return an acoustically plausible supported language, not a guessed one."""
+    import math
+    scores={}
+    for code,probability in (getattr(info,"all_language_probs",None) or ()):
+        p=float(probability)
+        if math.isfinite(p) and 0<=p<=1:
+            scores[code]=max(scores.get(code,0),p)
+    if not scores:
+        return None
+    ranked=sorted(((code,scores.get(code,0)) for code in ("en","es")),
+                  key=lambda item:item[1],reverse=True)
+    code,p=ranked[0]
+    # Require nontrivial absolute evidence and a margin over the other
+    # supported language; reject confident unsupported-language speech.
+    if p<0.12 or p<max(scores.values())*0.45 or p-ranked[1][1]<0.04:
+        return None
+    return code,p
+
+
+def decode_quality(segments, transcript):
+    """Uncalibrated acoustic hypothesis ranking; not a confidence guarantee."""
+    if not transcript.text:
+        return 0.0
+    import math
+    words=[float(word.probability) for seg in segments
+           if not (getattr(seg,"no_speech_prob",0)>0.6 and getattr(seg,"avg_logprob",0)<-1)
+           for word in (getattr(seg,"words",None) or [])
+           if math.isfinite(float(word.probability))]
+    if not words:
+        return 0.0
+    # Penalize low word probability and silence likelihood, never use
+    # expected vocabulary, text language or reference transcript.
+    mean=sum(words)/len(words)
+    low=sum(p<WORD_THRESHOLD for p in words)/len(words)
+    return max(0.0,min(1.0,mean-0.15*low))
+
+
+def interior_pause(audio):
+    """Return one conservative acoustic boundary, with speech on both sides."""
+    import numpy as np
+    frame=320
+    n=len(audio)//frame
+    if n<100:
+        return None
+    rms=np.sqrt(np.mean(audio[:n*frame].reshape(n,frame)**2,axis=1))
+    peak=float(np.percentile(rms,90))
+    if peak<MIN_RMS:
+        return None
+    quiet=rms<max(0.001,peak*0.06)
+    runs=[]
+    start=None
+    for i,value in enumerate(quiet):
+        if value and start is None:
+            start=i
+        elif not value and start is not None:
+            if i-start>=10 and start>=40 and n-i>=40:
+                runs.append((i-start,start,i))
+            start=None
+    if not runs:
+        return None
+    _,a,b=max(runs)
+    return ((a+b)//2)*frame
+
 
 def recording_cue_wave(*, ending=False):
     """Generate a high start tone or a short descending confirmation boop."""
@@ -255,10 +329,13 @@ def capture_input(stream, rate, seconds, report, stop=None, cue=recording_tone, 
     return chunks
 
 class LocalSpeech:
-    def __init__(self, model_name=MODEL_NAME):
+    def __init__(self, model_name=MODEL_NAME, *, experimental_adaptive=False):
         if model_name not in QA_MODEL_NAMES:
             raise ValueError("Choose a supported multilingual Whisper model.")
         self.model_name = model_name
+        # Higher-cost decoding is evaluation-only until paired acoustic
+        # evidence and owner hardware review justify a new default.
+        self.experimental_adaptive = bool(experimental_adaptive)
         self.model = None
         self.device = None
 
@@ -305,15 +382,83 @@ class LocalSpeech:
             audio = resample_poly(audio, 16000 // factor, rate // factor).astype(np.float32)
         return audio
 
+    def _decode(self, audio, language, *, vad=True, multilingual=None, beam=5):
+        segments, info = self.model.transcribe(audio, task="transcribe",
+            language=None if language == "auto" else language, beam_size=beam,
+            vad_filter=vad, vad_parameters={"speech_pad_ms":400,"min_silence_duration_ms":500},
+            word_timestamps=True, condition_on_previous_text=False,
+            multilingual=(language == "auto" if multilingual is None else multilingual))
+        segments=list(segments)
+        transcript=summarize_segments(segments,info)
+        return transcript,info,decode_quality(segments,transcript)
+
     def transcribe(self, audio, language="auto"):
         if self.model is None:
             self.load(download=False)
-        segments, info = self.model.transcribe(audio, task="transcribe",
-            language=None if language == "auto" else language, beam_size=5,
-            vad_filter=True, vad_parameters={"speech_pad_ms":400,"min_silence_duration_ms":500},
-            word_timestamps=True, condition_on_previous_text=False,
-            multilingual=language == "auto")
-        return summarize_segments(segments, info)
+        self.last_recognition={"decodes":0,"route":"baseline"}
+        def decode(*args,**kwargs):
+            self.last_recognition["decodes"]+=1
+            return self._decode(*args,**kwargs)
+        # Retain the exact baseline call as the first hypothesis, including
+        # the explicitly selected language and no supplied vocabulary.
+        original,info,score=decode(audio,language)
+        # Real in-memory 16 kHz PCM only. File/path and compatibility callers
+        # retain baseline decoding. No additional model, cloud, or raw storage.
+        if not (getattr(audio,"ndim",None)==1 and getattr(audio,"dtype",None) is not None):
+            return original
+        import numpy as np
+        if len(audio)==0 or len(audio)>MAX_SECONDS*16000 or not np.isfinite(audio).all():
+            return original
+        duration=len(audio)/16000
+        if float(np.sqrt(np.mean(audio**2)))<MIN_RMS:
+            return Transcript("",original.language,0.0)
+        result=original
+        # Automatic language selection is intended for English and Spanish.
+        # If the acoustic detector chooses another language, use its ranked
+        # probabilities rather than the previous conversation's language.
+        # Abstain when neither supported language has credible evidence.
+        if language=="auto" and original.language not in ("en","es") and duration<=6:
+            choice=supported_language_candidate(info)
+            if choice:
+                selected,probability=choice
+                retry,_,retry_score=decode(audio,selected,vad=False,multilingual=False)
+                if retry.text and retry_score>=0.45:
+                    self.last_recognition["route"]="supported_language_recovery"
+                    return Transcript(retry.text,selected,probability,
+                                      tuple(dict.fromkeys(retry.uncertain+tuple(transcript_words(retry.text))))[:20])
+            return original
+        if not self.experimental_adaptive:
+            return original
+        # On short/low-quality auto speech, force only the model's own
+        # supported detected language, bypass VAD that may clip short words.
+        # Never supply expected phrases, choose by acoustic scores only.
+        if language=="auto" and original.language in ("en","es") and duration<=6 and (
+                not original.text or score<0.72 or original.language_probability<0.75):
+            retry,_,retry_score=decode(audio,original.language,vad=False,multilingual=False)
+            if retry.text and retry_score>score+0.035:
+                result=Transcript(retry.text,original.language,original.language_probability,
+                                  retry.uncertain)
+                score=retry_score
+                self.last_recognition["route"]="short_language_candidate"
+        # A clear interior pause can separate languages. Keep the whole-clip
+        # baseline unless each independently decoded region has supported,
+        # different language evidence and usable speech. At most two extra
+        # sequential decodes, with the same resident model.
+        if language=="auto" and duration<=12 and duration>=2.0:
+            split=interior_pause(audio)
+            if split is not None and self.last_recognition["decodes"]<=2:
+                left,l_info,l_score=decode(audio[:split],"auto")
+                right,r_info,r_score=decode(audio[split:],"auto")
+                if (left.text and right.text and left.language in ("en","es") and right.language in ("en","es")
+                        and left.language!=right.language and min(left.language_probability,right.language_probability)>=0.60
+                        and min(l_score,r_score)>=0.45 and (l_score+r_score)/2>=score-0.04):
+                    result=Transcript(left.text+" "+right.text,left.language,
+                                      min(left.language_probability,right.language_probability),
+                                      tuple((left.uncertain+right.uncertain)[:20]))
+                    self.last_recognition["route"]="bilingual_pause_regions"
+        # Keep uncertainty visible; candidates are real ASR text, not a
+        # correction of numbers, polarity, words or operator meaning.
+        return result
 
 # Fixed PowerShell script; reply text is supplied as JSON on stdin, never executable code.
 TTS_SCRIPT = r"""
