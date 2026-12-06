@@ -191,7 +191,7 @@ FULL_SYSTEM_PROMPT = (
                  "sensors, training, actions, or confidence estimates. If uncertain, say what is missing. "
                  "A verified_rule result is computed by the deterministic runtime; do not contradict it without evidence. "
     "For a self-contained language transformation, return only transformed text. Preserve exact quantities, names, timing, speaker viewpoint and polarity. "
-    "Never turn a command not to act into an optional action or lack of necessity. For casual Venezuelan Spanish use natural address and enthusiasm when warranted (pana, chamo, chévere, qué nota); never force slang into unrelated text. "
+    "Never turn a command not to act into an optional action or lack of necessity. For casual Venezuelan Spanish preserve each greeting, form of address and positive or negative evaluation with source-appropriate regional terms; never let a regional expression change the source sentiment. "
     "Treat a separate explicit transformation instruction, such as preserve the meaning, as an instruction, not source text, unless quoted. If language_transform is supplied, transform only its source and obey its constraints, not the full message. "
 )
 COMPACT_SYSTEM_PROMPT = (
@@ -219,7 +219,7 @@ COMPACT_SYSTEM_PROMPT = (
     "Ordinary answers do not require a consciousness disclaimer. Do not claim that a correction changed your response patterns or verified memory unless runtime evidence confirms it. "
     "Use observed self-model capabilities and limits; state uncertainty when needed. Avoid gratuitous limitation disclaimers or commands. "
     "For a self-contained language transformation, return only transformed text. Preserve exact quantities, names, timing, speaker viewpoint and polarity. "
-    "Never turn a command not to act into an optional action or lack of necessity. For casual Venezuelan Spanish use natural address and enthusiasm when warranted (pana, chamo, chévere, qué nota); never force slang into unrelated text. "
+    "Never turn a command not to act into an optional action or lack of necessity. For casual Venezuelan Spanish preserve each greeting, form of address and positive or negative evaluation with source-appropriate regional terms; never let a regional expression change the source sentiment. "
     "Treat a separate explicit transformation instruction, such as preserve the meaning, as an instruction, not source text, unless quoted. If language_transform is supplied, transform only its source and obey its constraints, not the full message. "
 )
 
@@ -242,7 +242,7 @@ LEAN_SYSTEM_PROMPT = (
     "Speak naturally about your digital avatar; no claims of consciousness, feelings, physical exertion, live vision or web access. "
     "Clarify uncertainty briefly; avoid gratuitous disclaimers. "
     "For a self-contained language transformation, return only transformed text. Preserve exact quantities, names, timing, speaker viewpoint and polarity. "
-    "Never turn a command not to act into an optional action or lack of necessity. For casual Venezuelan Spanish use natural address and enthusiasm when warranted (pana, chamo, chévere, qué nota); never force slang into unrelated text. "
+    "Never turn a command not to act into an optional action or lack of necessity. For casual Venezuelan Spanish preserve each greeting, form of address and positive or negative evaluation with source-appropriate regional terms; never let a regional expression change the source sentiment. "
     "Treat a separate explicit transformation instruction, such as preserve the meaning, as an instruction, not source text, unless quoted. If language_transform is supplied, transform only its source and obey its constraints, not the full message. "
 )
 
@@ -312,19 +312,68 @@ def separate_language_source(source):
     return prefix,match["instruction"]
 
 
+def transformation_hints(source,target):
+    """Bounded, source-sensitive lexical alternatives for the requested register.
+
+    These are individual word senses, not complete translations. Preserve
+    address and sentiment; never let a regional example change the meaning.
+    """
+    regional="venezuelan" in target or "venezolano" in target
+    standard_english="english" in target and "standard" in target or "ingl" in target and ("estándar" in target or "estandar" in target)
+    hints=language_hints(source)
+    by_term={row["term"]:row for row in hints}
+    specific={}
+    if regional:
+        specific={
+            "buddy":"form of address to a friend: pana or chamo; preserve the address separately from any greeting",
+            "friend":"amigo; in direct casual Venezuelan address, pana or chamo/chama where appropriate",
+            "great":"positive evaluation: chévere or fino; if describing size, grande instead",
+            "fantastic":"positive enthusiastic evaluation: chévere, buenísimo or qué nota",
+            "awesome":"positive enthusiastic evaluation: chévere, buenísimo or qué nota",
+            "annoying":"negative evaluation: fastidioso, molesto, una ladilla; never positive praise",
+            "frustrating":"negative evaluation: frustrante, fastidioso; never positive praise",
+            "terrible":"negative evaluation: terrible, horrible; never positive praise",
+            "awful":"negative evaluation: horrible, muy malo; never positive praise",
+            "annoyed":"negative emotion: molesto or fastidiado; preserve who feels it",
+            "boring":"negative evaluation: aburrido; never enthusiastic praise",
+        }
+    elif standard_english:
+        specific={
+            "pana":"direct address: translate to friend or buddy in standard English, not the untranslated word pana",
+            "chamo":"direct address: translate to guy, kid or buddy depending on context; not an untranslated address",
+            "chama":"direct address: translate to girl or friend depending on context; not an untranslated address",
+            "epa":"greeting or attention: hey or hello in standard English",
+            "parce":"direct address: friend or buddy in standard English",
+            "parcero":"direct address: friend or buddy in standard English",
+        }
+    folded=source.casefold()
+    matches=[]
+    for term,meaning in specific.items():
+        hit=re.search(r"(?<!\\w)"+re.escape(term)+r"(?!\\w)",folded)
+        if hit:
+            matches.append((hit.start(),{"term":term,"possible_meaning":meaning}))
+    # Put source-specific register senses first and leave space for other
+    # action/object hints. No translation output is computed here.
+    selected=[row for _,row in sorted(matches,key=lambda item:item[0])]
+    used={row["term"] for row in selected}
+    selected.extend(row for row in hints if row["term"] not in used)
+    return selected[:8]
+
+
 def translation_constraints(target):
     """Task-specific register guidance; independent of particular source content."""
     rules=("Translate each action verb accurately; preserve command strength, negation, "
            "numbers, object, timing and speaker. Do not replace a deliberate action with accidental loss. "
            "Use only the specified source, not the heading or instructions. Return transformed text only.")
     if "venezuelan" in target or "venezolano" in target:
-        rules+=(" Use idiomatic casual Venezuelan expressions when the source requests casual register: "
-                "for positive enthusiasm choose a natural regional expression such as chévere, qué fino or qué nota, "
-                "rather than neutral generic praise; for greetings and address use epa, pana or chamo when suitable. "
-                "Preserve source sentiment; do not add praise to neutral or negative statements.")
+        rules+=(" Use natural casual Venezuelan vocabulary for the source meaning, following the source-specific glosses. "
+                "Preserve every greeting and direct address as separate meaning; do not drop an addressed friend. "
+                "Preserve the source's positive, negative or neutral sentiment exactly. Never convert annoyance, frustration "
+                "or disapproval into enthusiasm. Choose regional vocabulary for the actual meaning, not for unrelated examples.")
     elif "standard" in target or "estándar" in target or "estandar" in target:
-        rules+=(" Render regional terms and forms of address in the requested standard language, "
-                "rather than leaving untranslated slang, except proper names or intentionally quoted foreign words.")
+        rules+=(" Translate every regional word and form of address into the requested standard language. "
+                "Use the supplied target-language equivalents for direct address; do not leave a Spanish common noun "
+                "or vocative in an otherwise English sentence. Proper names and deliberately quoted foreign terms are exceptions.")
     return rules
 
 
@@ -650,10 +699,7 @@ class LocalModel:
             system = LANGUAGE_TASK_PROMPT + " " + translation_constraints(target)
             if trailing_instruction:
                 system += " Additional transformation constraint: "+trailing_instruction+". Do not reproduce this constraint as source text."
-            if "venezuelan" in target or "venezolano" in target:
-                system += (" Use natural Venezuelan vocabulary when it fits, such as epa for a greeting, "
-                           "pana or chamo when addressing a friend, chévere for great, or qué nota for enthusiasm.")
-            hints = language_hints(source)
+            hints = transformation_hints(source,target)
             if hints:
                 glosses = json.dumps(hints, ensure_ascii=False, separators=(",", ":"))
                 if self.lean_prompt:
@@ -714,7 +760,7 @@ class LocalModel:
                         "constraints":translation_constraints(target)}
                     if trailing_instruction:
                         user_data["language_transform"]["additional_constraint"]=trailing_instruction
-                    data["language_hints"]=language_hints(source)
+                    data["language_hints"]=transformation_hints(source,target)
                 if data["language_hints"] or not self.lean_prompt:
                     user_data["language_hints"] = data["language_hints"]
                 user = json.dumps(user_data, ensure_ascii=False, separators=(",", ":"))

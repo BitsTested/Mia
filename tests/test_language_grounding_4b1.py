@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from mia_mind import LocalModel, DEFAULT_MODEL, separate_language_source, language_hints
+from mia_mind import LocalModel, DEFAULT_MODEL, separate_language_source, language_hints, transformation_hints
 from mia_cognition import CognitiveMind, contextual_reasoning_evidence
 
 
@@ -90,3 +90,18 @@ class FinalLanguageTests(unittest.TestCase):
                 mind.respond("/newchat")
                 self.assertEqual(mind.session_turns,[])
             finally: mind.close()
+
+    def test_register_hints_preserve_actual_sentiment_and_address(self):
+        positive={x["term"]:x["possible_meaning"] for x in transformation_hints(
+            "Hey buddy, this is awesome!","casual venezuelan spanish")}
+        negative={x["term"]:x["possible_meaning"] for x in transformation_hints(
+            "Hey buddy, this is frustrating.","casual venezuelan spanish")}
+        self.assertIn("preserve the address",positive["buddy"])
+        self.assertIn("positive",positive["awesome"])
+        self.assertIn("negative",negative["frustrating"])
+        self.assertNotIn("awesome",negative)
+        standard={x["term"]:x["possible_meaning"] for x in transformation_hints(
+            "Pana, no guardes 32 archivos.","standard english")}
+        self.assertIn("translate to friend or buddy",standard["pana"])
+        self.assertIn("save",standard["guardes"])
+        self.assertLessEqual(len(standard),8)
