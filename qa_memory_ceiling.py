@@ -90,15 +90,18 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("mode",choices=["probe","run"])
     parser.add_argument("--label",default="probe")
-    parser.add_argument("command",nargs=argparse.REMAINDER)
-    args=parser.parse_args()
+    # Split the worker argv explicitly: argparse REMAINDER would swallow --label.
+    argv=sys.argv[1:]
+    if "--" in argv:
+        split=argv.index("--"); command=argv[split+1:]; argv=argv[:split]
+    else: command=[]
+    args=parser.parse_args(argv)
     if args.mode=="probe":
         # Parent and descendant both attach; the descendant's allocation must
         # be charged to the same group, and kernel must terminate on pressure.
         test="import subprocess,sys; from qa_memory_ceiling import attest; attest(); subprocess.run([sys.executable,'-c','from qa_memory_ceiling import attest; attest(); a=bytearray(256*1024*1024)'],check=True)"
         run([sys.executable,"-c",test],128*MIB,30,"descendant_oom_probe",True)
     else:
-        cmd=args.command
-        if cmd and cmd[0]=="--":cmd=cmd[1:]
+        cmd=command
         if not cmd:raise RuntimeError("Missing command")
         run(cmd,LIMIT,720,args.label)
