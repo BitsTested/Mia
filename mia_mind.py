@@ -719,6 +719,13 @@ class LocalModel:
             if trailing_instruction:
                 system += " Additional transformation constraint: "+trailing_instruction+". Do not reproduce this constraint as source text."
             hints = transformation_hints(source,target)
+            if not self.lean_prompt:
+                fidelity=full_legacy_translation_fidelity(source,target,hints)
+                if fidelity.get("address_senses"):
+                    # The separate native language baseline also exposed a
+                    # mistranslated direct address. Use the same source-derived
+                    # instruction, without altering successful numeric routes.
+                    system += " "+fidelity["address_instruction"]
             if hints:
                 glosses = json.dumps(hints, ensure_ascii=False, separators=(",", ":"))
                 if self.lean_prompt:

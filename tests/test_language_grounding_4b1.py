@@ -134,3 +134,19 @@ class FinalLanguageTests(unittest.TestCase):
                     self.assertEqual(model.answer(prompt,{"language":"en"}),"Unmodified incorrect synthetic output.")
                     self.assertEqual(http.call_count,1)
         self.assertEqual(full_legacy_translation_fidelity("The sky is blue.","standard english",[]),{})
+
+    def test_native_regional_address_requirement_uses_source_only(self):
+        model=LocalModel(DEFAULT_MODEL,native_chat=True)
+        prompt="Say in casual Venezuelan Spanish: Hey friend, this is frustrating."
+        def reply(request,*args):
+            payload=json.loads(request.data)
+            system,user=payload["messages"]
+            self.assertEqual(user["content"],prompt)
+            self.assertIn("corresponding regional vocative",system["content"])
+            self.assertIn("pana or chamo",system["content"])
+            self.assertIn("negative evaluation",system["content"])
+            self.assertNotIn("positive evaluation",system["content"])
+            return b'{"message":{"content":"Incorrect fixture."}}'
+        with patch.object(model,"_read_chat",side_effect=reply) as http:
+            self.assertEqual(model.answer(prompt,{"language":"en"}),"Incorrect fixture.")
+            self.assertEqual(http.call_count,1)
