@@ -1,0 +1,50 @@
+name: MIA 4C.4 targeted coexistence retry
+on:
+  workflow_dispatch:
+  push:
+    branches: [mia/4c-bilingual-speech]
+    paths: ['evaluate_asr_coexist_retry.py','.github/workflows/asr-coexist-retry.yml']
+permissions:
+  contents: read
+env:
+  OMP_NUM_THREADS: '4'
+  MKL_NUM_THREADS: '4'
+  CUDA_VISIBLE_DEVICES: ''
+  HF_HUB_DISABLE_TELEMETRY: '1'
+jobs:
+  retry-coexist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Kernel limit probe and exact QA dependencies
+        run: |
+          sudo env MIA_QA_HOME="$HOME" "$(which python)" qa_memory_ceiling.py probe
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install psutil -r requirements-voice.txt numpy==2.5.5 num2words==0.5.14
+          python evaluate_asr_final.py fixtures
+          python -m venv --system-site-packages .qa-qwen
+          .qa-qwen/bin/python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          .qa-qwen/bin/python -m pip download --no-deps --only-binary=:all: qwen-asr==0.0.6 -d qa-wheels
+          echo 'b9c55a38413298f3a990a4475467399daec6e8f4172363053fc42e2166c2dfd3  qa-wheels/qwen_asr-0.0.6-py3-none-any.whl' | sha256sum -c -
+          .qa-qwen/bin/python -m pip install qa-wheels/qwen_asr-0.0.6-py3-none-any.whl
+          .qa-qwen/bin/python -m pip check
+          .qa-qwen/bin/python -c 'import torch,sys; print(sys.executable,sys.prefix,torch.__version__); assert sys.prefix!=sys.base_prefix'
+          .qa-qwen/bin/python evaluate_asr_final.py prepare
+      - name: Existing unchanged LLM
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=8g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Run exact virtualenv under guard and concurrent production LLM
+        run: python evaluate_asr_coexist_retry.py
+      - name: Cleanup
+        if: always()
+        run: docker rm -f mia-ollama || true
