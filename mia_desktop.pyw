@@ -395,6 +395,13 @@ class Worker:
                 self.events.put(("closed",None))
 
     def submit(self,job,*args):
+        # Notify before enqueue: a queued foreground action must beat optional
+        # startup preload even before its model answer begins.
+        if self.runtime is not None and job in ("respond","confirm","listen","read_selected_file",
+                                                 "replay","audition","close","switch_profile",
+                                                 "create_profile","rename_profile","performance_benchmark",
+                                                 "performance_vulkan","performance_cpu_recovery"):
+            self.runtime.note_foreground_request()
         if job in ("respond","confirm","replay","audition"):
             self.speech_stop.clear()
         self.jobs.put((job,args))

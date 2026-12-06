@@ -44,6 +44,7 @@ def summarize(report):
             "first_turn_seconds":first.get("wall_seconds"),
             "first_turn_http_first_text_seconds":first.get("http_first_text_seconds"),
             "subsequent_turn_median_seconds":med("wall_seconds",True),
+            "subsequent_turn_median_engine_gate_wait_seconds":med("engine_gate_wait_seconds",True),
             "subsequent_turn_median_http_first_text_seconds":med("http_first_text_seconds",True),
             "subsequent_turn_median_prompt_ms":median_ms("prompt_eval_duration",True),
             "subsequent_turn_median_decode_ms":median_ms("eval_duration",True),
