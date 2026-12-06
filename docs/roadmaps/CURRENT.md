@@ -1,5 +1,5 @@
 # MIA current development roadmap
-Last synchronized: 2026-12-05. Active branch: `mia/0.8.5-updater-reliability`. Installed owner build: 0.8.4 (reported). 0.8.5 is an unpublished development candidate.
+Last synchronized: 2026-12-06. Active branch: `mia/0.8.5-updater-reliability`. Installed owner build: 0.8.4 (reported). 0.8.5 is an unpublished development candidate.
 
 Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5184e0d79ea8433a9834d22a0`. 3E and 3E.1 independently approved and merged via PR #16 at `a48445bdcdc38c7c7909b8e98e778384339bf7d8`. 3F and 3F.1 independently approved and merged via PR #17 at `5d99bcdc5200866e2db0352a845b8fc342c3d646`. Director authorized Milestone 4 before physical 3G; implementation branch `mia/4-cognitive-accuracy`. No 3G or release authorization.
 
@@ -18,7 +18,8 @@ Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5
 | 3F.1 Verified 0.8.4 migration bridge | Approved and integrated; exact merge Windows bridge passed |
 | 3G Physical Ally acceptance | Blocked; owner testing deferred |
 | 4 Cognitive accuracy and language | Authorized before 3G; staged assignments |
-| 4A Grounded memory and subject resolution | Compact 16/16; Lean 15/16; independent review pending |
+| 4A Grounded memory and subject resolution | Conditionally approved; 4A.1 required before integration |
+| 4A.1 Final memory grounding corrections | Implemented; regression passed, live acceptance and independent review pending |
 | 4B Contextual reasoning and instruction following | Queued; not authorized |
 | 4C Bilingual speech and language | Queued; not authorized |
 | 5 Device, clock and calendar awareness | Pending |
@@ -135,3 +136,13 @@ Final [cognitive CI 47611705994](https://github.com/BitsTested/Mia/actions/runs/
 
 ## 4A completed live evidence — independent review pending
 Final code `cff04c8c022af114c216149a00f9df248410e993`, review [PR #18](https://github.com/BitsTested/Mia/pull/18). [Actual live recall 47611705979](https://github.com/BitsTested/Mia/actions/runs/47611705979): Compact **16/16 PASS**, Lean **15/16 FAIL** (literal session acknowledgment only; all eight exact-grounded cases and three direct origin cases passed in both modes). Integrated baseline Compact 15/16, Lean 11/16; initial 4A 12/16, 11/16; second 14/16, 11/16. Lean remains experimental; no default change. [Final cognitive](https://github.com/BitsTested/Mia/actions/runs/47611705994) 358/359 twice, one existing platform skip, 11 browser, eight new focused regressions; [desktop](https://github.com/BitsTested/Mia/actions/runs/47611706003) Windows/Linux passed, managed-runtime optional skip; offline memory stress passed; both OS proxies passed [47611706064](https://github.com/BitsTested/Mia/actions/runs/47611706064). Live CPU quality failures remain and recognition failed 47611134674. Actual hardware and real stable update not tested. Remaining qualitative defects: creator speculation, awkward/contradictory calculation follow-up and Lean instruction compliance. No general reliability or physical speedup claim. Independent 4A review required; no 4B/4C, 3G or release authorization.
+
+
+## 4A.1 — active corrective assignment (2026-12-06)
+Management conditionally approved 4A in [PR #18 review](https://github.com/BitsTested/Mia/pull/18#issuecomment-7452625141). Engineering on `mia/4-cognitive-accuracy` at `964974155c9553f890b41a91b5a108576b8baea6`; do not merge. Narrow creator testimony/provenance and literal acknowledgment corrections in mia_mind.py, mia_context.py, focused tests and separate live qualitative checks. Preserve all original 16 cases and model digest, hardware defaults, private DBs and artwork; target 16/16 both modes and report residual failure. Lean experimental. No general arithmetic/translation/ASR repair, 4B/4C, physical 3G or publication. Stop at independent 4A.1 review.
+
+
+## 4A.1 — Final memory grounding corrections (engineering checkpoint)
+4A conditionally approved by independent management [PR #18 comment 7452625141](https://github.com/BitsTested/Mia/pull/18#issuecomment-7452625141). 4A.1 implemented on isolated branch `mia/4-cognitive-accuracy`, code `700ee95a034fd2a30e4822fab50407d1e1c4de49`, pending independent review. Creator output now requests exactly four evidence-attributed lines (private testimony, shared testimony, canonical history, verification); report distinct accounts without assuming contradiction or inferring authenticity. Missing evidence is explicit; speaker attribution remains neutral. Narrow terminal literal-acknowledgment instructions use a focused neural prompt without old persona/retrieved facts; original full statement remains in the current session, no persistent write. No hidden retries, response replacement or hardcoded benchmark answers. Original live evaluator blob `1ac65b1c34286bc6bb1e2dfdbeb4ec9d7f939164` is identical. Additional live qualitative suite independently scores seven new cases, rejecting extra unsupported creator assertions or scope changes and requiring one actual neural call plus no persistent write.
+
+Final code [cognitive 47619332750](https://github.com/BitsTested/Mia/actions/runs/47619332750) 363/364 passed twice, one existing platform-specific skip, 11 browser checks, five new focused regressions. Windows offline memory stress, Linux desktop and both OS proxies passed. Actual original Compact/Lean recall and additional qualitative checks [47619332675](https://github.com/BitsTested/Mia/actions/runs/47619332675) pending at checkpoint; inspect completed logs before acceptance. All five prior live CPU profiles 47611706064 failed; ASR remains failed. No change to underlying pinned model, artwork, database schema, updater, hardware or performance defaults. Lean remains experimental. See [4A.1 evidence](4A1_FINAL_GROUNDING.md). No 4B/4C, physical 3G, merge or publication authorized.
