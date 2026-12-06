@@ -1,0 +1,52 @@
+name: MIA 4C.4 Linux original-gate reference
+on:
+  workflow_dispatch:
+  push:
+    branches: [mia/4c-bilingual-speech]
+    paths: ['.github/workflows/asr-final-linux-gates.yml']
+permissions:
+  contents: read
+env:
+  OMP_NUM_THREADS: '4'
+  MKL_NUM_THREADS: '4'
+  CUDA_VISIBLE_DEVICES: ''
+  HF_HUB_DISABLE_TELEMETRY: '1'
+jobs:
+  linux-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prove hard ceiling and prepare exact QA dependencies
+        run: |
+          sudo env MIA_QA_HOME="$HOME" "$(which python)" qa_memory_ceiling.py probe
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install psutil -r requirements-voice.txt numpy==2.5.5 num2words==0.5.14
+          python evaluate_asr_final.py fixtures
+          python -m venv --system-site-packages .qa-qwen
+          .qa-qwen/bin/python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          .qa-qwen/bin/python -m pip download --no-deps --only-binary=:all: qwen-asr==0.0.6 -d qa-wheels
+          echo 'b9c55a38413298f3a990a4475467399daec6e8f4172363053fc42e2166c2dfd3  qa-wheels/qwen_asr-0.0.6-py3-none-any.whl' | sha256sum -c -
+          .qa-qwen/bin/python -m pip install qa-wheels/qwen_asr-0.0.6-py3-none-any.whl
+          .qa-qwen/bin/python -m pip check
+          .qa-qwen/bin/python -m pip freeze > linux-4c4-dependencies.txt
+          .qa-qwen/bin/python evaluate_asr_final.py prepare
+      - name: Unchanged original and strict gate reference on native BF16 hosted CPU
+        run: |
+          sudo env MIA_QA_HOME="$HOME" OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 CUDA_VISIBLE_DEVICES="" "$(which python)" qa_memory_ceiling.py run --label linux-gates -- "$PWD/.qa-qwen/bin/python" evaluate_asr_final.py grade
+      - name: Preserve unchanged acceptance disposition
+        run: python -c 'import json,sys; d=json.load(open("4c4-gates.json")); print(d); sys.exit(int(d["original_exit"]!=0 or d["strict_exit"]!=0))'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 4c4-linux-reference
+          path: |
+            4c4-gates.json
+            4c4-fixtures/manifest.json
+            linux-4c4-dependencies.txt
+            qwen-inventory.json
+          if-no-files-found: warn
