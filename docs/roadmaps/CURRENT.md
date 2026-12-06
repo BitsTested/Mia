@@ -1,7 +1,7 @@
 # MIA current development roadmap
 Last synchronized: 2026-12-05. Active branch: `mia/0.8.5-updater-reliability`. Installed owner build: 0.8.4 (reported). 0.8.5 is an unpublished development candidate.
 
-Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5184e0d79ea8433a9834d22a0`. 3E and 3E.1 independently approved and merged via PR #16 at `a48445bdcdc38c7c7909b8e98e778384339bf7d8`. 3F conditionally approved; 3F.1 verified migration bridge submitted for independent corrective review. No 3G or release authorization.
+Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5184e0d79ea8433a9834d22a0`. 3E and 3E.1 independently approved and merged via PR #16 at `a48445bdcdc38c7c7909b8e98e778384339bf7d8`. 3F and 3F.1 independently approved and merged via PR #17 at `5d99bcdc5200866e2db0352a845b8fc342c3d646`. Director authorized Milestone 4 before physical 3G; implementation branch `mia/4-cognitive-accuracy`. No 3G or release authorization.
 
 | Milestone | State |
 |---|---|
@@ -14,10 +14,10 @@ Milestone 3D.1 independently approved and merged via PR #15 at `4d05a598751002f5
 | 3D.1 Sequential speech cancellation | Independent review passed; merged; cognitive/desktop/voice passed; live quality failures open |
 | 3E Vulkan and resource management | Independently approved; integrated; experimental only |
 | 3E.1 Targeted resource corrections | Independently approved and integrated |
-| 3F Integrated software validation | Conditionally approved; 3F.1 review required; live quality gates failed |
-| 3F.1 Verified 0.8.4 migration bridge | Windows bridge passed; corrective review pending |
+| 3F Integrated software validation | Approved and integrated; live quality gates remain open |
+| 3F.1 Verified 0.8.4 migration bridge | Approved and integrated; exact merge Windows bridge passed |
 | 3G Physical Ally acceptance | Blocked; owner testing deferred |
-| 4 Contextual reasoning accuracy | Pending; live recall/reasoning and speech remediation recommended before final acceptance |
+| 4 Contextual reasoning accuracy | Authorized before 3G; branch established, no implementation commits; 4A grounded recall next |
 | 5 Device, clock and calendar awareness | Pending |
 | 6 Integrated regression | Pending |
 | 7 Physical acceptance and release | Pending |
@@ -96,6 +96,14 @@ No release, model/art/database schema or performance default changes. Same-versi
 Repeated English number-only and Spanish arithmetic failures and exact session-context setup failure occur in every profile. Legacy profiles also fail regional translation; full baseline also fails mixed-language negation/number. Model load medians 0.190–0.244 s, minimum sampled host available RAM approximately 10.58–11.16 GiB (not physical device RAM). Hosted CPU proxy only, no demonstrated physical speedup or Vulkan acceleration.
 
 [3F live memory 47581647705](https://github.com/BitsTested/Mia/actions/runs/47581647705) completed: compact **15/16**, lean **9/16**, both failed unchanged acceptance; Windows offline memory stress passed. Contradictory denial despite correct stored evidence, subject confusion and missing named facts remain live reasoning defects. Actual neural synthesis passed earlier integrated 3E/3E.1, but live recognition remains failed (Spanish noisy/short utterances, regional and mixed-language exploratory weaknesses). Schedule explicitly authorized reasoning/recall and speech-quality remediation at milestone 4 or a dedicated quality checkpoint before final acceptance. No quality failure waived; limited non-release diagnostics require explicit disposition.
+
+## Milestone 4 management checkpoint — 2026-12-05 (local)
+
+Director authorized cognitive accuracy before 3G. Independent [3F/3F.1 approval](https://github.com/BitsTested/Mia/pull/17#issuecomment-7450353407) integrated via PR #17 at `5d99bcdc5200866e2db0352a845b8fc342c3d646`. At inspection both the authoritative integration branch and implementation branch `mia/4-cognitive-accuracy` pointed to that merge. No Milestone 4 implementation commits or new candidate PR verified; investigation reported by engineering but uncommitted work is not recoverable from GitHub. Do not restart approved 3F work.
+
+Integrated exact-commit [cognitive CI 47609704661](https://github.com/BitsTested/Mia/actions/runs/47609704661) passed 350/351 (one platform-specific skip), twice, and 11 browser checks; [47609686436](https://github.com/BitsTested/Mia/actions/runs/47609686436) also succeeded. [Windows migration 47609686491](https://github.com/BitsTested/Mia/actions/runs/47609686491) passed exact unmanifested migration, refusal, crash recovery, repeat, restart, private snapshots and true metadata rollback (41 changed source files). At review [desktop 47609686454](https://github.com/BitsTested/Mia/actions/runs/47609686454): Linux passed, Windows running, optional managed-runtime skipped; [memory 47609686422](https://github.com/BitsTested/Mia/actions/runs/47609686422): offline stress and both live recall jobs running; [handheld 47609686442](https://github.com/BitsTested/Mia/actions/runs/47609686442): Deck OS proxy passed, Ally OS proxy and five live CPU profiles running. Recheck before review; pending is not passing. Previous live recall compact 15/16 and lean 9/16, five CPU profiles failed and live recognition failed. No actual physical speedup or stable 0.8.5 update verified.
+
+Next authorized implementation assignment: [Milestone 4 cognitive accuracy](4_COGNITIVE_ASSIGNMENT.md). The subdivision 4A/4B/4C is a management planning choice to isolate fixes, not extra release scope. Maintain original model and digest, persistent data, approved art, all regression gates and experimental Lean. Physical 3G and publication remain blocked. Master Word is a versioned checkpoint: refresh it from its existing complete contents at the next reviewed implementation increment (do not replace with a short summary). Current Markdown checkpoint supersedes stale pre-merge status in historical Word and earlier sections. No source code change or hardware testing authorized by this documentation checkpoint.
 
 ## Evidence and open gates
 - [3D cognitive](https://github.com/BitsTested/Mia/actions/runs/47572499894): 322 pass, 1 platform-specific skip; 11 browser checks.
