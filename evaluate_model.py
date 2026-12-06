@@ -124,13 +124,15 @@ def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=
                     before=snapshot()
                 # Explicit /chat bypasses deterministic offline arithmetic and greeting rules.
                 started = perf_counter()
+                calls_before=adapter.answer_calls
                 reply = mind.respond("/chat " + prompt)
                 turn_seconds = round(perf_counter() - started, 3)
                 decision = mind.state()["last_decision"]
                 generated = decision["outcome"] == "generated_unverified"
                 status = ("review" if manual else "pass" if verify(reply) else "fail") if generated else "error"
                 record = {"name": name, "status": status, "prompt": prompt,
-                          "answer": reply, "turn_seconds": turn_seconds, "metrics": dict(adapter.last_metrics)}
+                          "answer": reply, "turn_seconds": turn_seconds, "metrics": dict(adapter.last_metrics),
+                          "neural_calls":adapter.answer_calls-calls_before,"route":decision["outcome"]}
                 if not generated:
                     record["runtime_outcome"] = decision["outcome"]
                 if snapshot is not None:

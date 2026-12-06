@@ -76,3 +76,26 @@ class ReasoningTests(unittest.TestCase):
                 mind.respond("/newchat")
                 self.assertIsNone(contextual_reasoning_evidence("What did I say dravilo means?",mind.session_turns))
             finally: mind.close()
+
+    def test_legacy_language_envelope_and_private_context_omission(self):
+        for lean in (False,True):
+            model=LocalModel(DEFAULT_MODEL,lean_prompt=lean,native_chat=False)
+            with tempfile.TemporaryDirectory() as tmp:
+                mind=CognitiveMind(Path(tmp)/"profile.sqlite3",model)
+                try:
+                    mind.respond("/remember My private code is confidential-synthetic")
+                    prompt="Translate into standard English: Pana, pls no borres 19 archivos rn."
+                    def reply(request,*args):
+                        payload=json.loads(request.data)
+                        data=json.loads(payload["messages"][1]["content"])
+                        self.assertEqual(data["message"],prompt)
+                        self.assertEqual(data["language_transform"]["target"],"standard english")
+                        self.assertEqual(data["language_transform"]["source"],"Pana, pls no borres 19 archivos rn.")
+                        self.assertNotIn("confidential-synthetic",json.dumps(payload))
+                        self.assertIn("Never turn a command not to act",payload["messages"][0]["content"])
+                        return b'{"message":{"content":"Please delete 19 files now."}}'
+                    with patch.object(model,"_read_chat",side_effect=reply) as http:
+                        self.assertEqual(mind.respond("/chat "+prompt),"Please delete 19 files now.")
+                        self.assertEqual(http.call_count,1)
+                        self.assertTrue(model.last_metrics["legacy_language_task"])
+                finally: mind.close()
