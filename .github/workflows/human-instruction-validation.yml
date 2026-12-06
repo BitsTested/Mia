@@ -1,0 +1,43 @@
+name: MIA 4C.2 authentic short instruction supplement
+on:
+  workflow_dispatch:
+  push:
+    branches: [mia/4c-bilingual-speech]
+    paths: ['evaluate_human_instruction.py', '.github/workflows/human-instruction-validation.yml']
+permissions:
+  contents: read
+jobs:
+  instruction-speech:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install QA dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libportaudio2
+          python -m pip install -r requirements-voice.txt num2words==0.5.14 ctranslate2==4.9.2 numpy==2.5.5
+          python -m py_compile evaluate_human_instruction.py
+      - name: Acquire licensed spoken commands and pinned existing models
+        run: python evaluate_human_instruction.py prepare
+      - name: Counterbalanced clean and noisy instructions
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: |
+          python evaluate_human_instruction.py run --model base --repeat 0
+          python evaluate_human_instruction.py run --model small --repeat 0
+          python evaluate_human_instruction.py run --model small --repeat 1
+          python evaluate_human_instruction.py run --model base --repeat 1
+          python evaluate_human_instruction.py compare
+      - name: Preserve reports and provenance, not source audio
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4c2-human-instructions
+          path: |
+            *-instruction.json
+            instruction-fixtures/manifest.json
+          if-no-files-found: warn
