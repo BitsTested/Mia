@@ -1,7 +1,6 @@
 """Hosted coexistence diagnostic with MIA's unchanged local LLM, no owner data."""
 import json,os,subprocess,sys,time
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor
 import psutil
 from mia_mind import LocalModel,DEFAULT_MODEL
 from evaluate_model import model_inventory_entry,local_runtime_json
@@ -41,17 +40,20 @@ def main():
                     emit("llm_concurrent_end",{"epoch":time.time(),"seconds":time.time()-start,"answer":answer,
                                                "metrics":adapter.last_metrics,"decision":mind.state()["last_decision"]})
                     return answer
-                with ThreadPoolExecutor(max_workers=1) as pool:
-                    future=pool.submit(llm)
-                    Path("4c4-coexist-start").write_text("start")
-                    min_available=psutil.virtual_memory().available
-                    while proc.poll() is None:
-                        min_available=min(min_available,psutil.virtual_memory().available)
-                        if min_available<2048*1048576:raise RuntimeError("Host floor breached")
-                        time.sleep(.1)
-                    assert proc.returncode==0
-                    answer=future.result(timeout=180)
-                emit("coexist_result",{"asr_exit":proc.returncode,"llm_answer":answer,"minimum_sampled_available_mib":min_available/1048576,
+                # Keep SQLite-backed CognitiveMind on its creating thread.
+                # ASR runs in a separate guarded process; the kernel guard
+                # continues monitoring host RAM during the concurrent request.
+                Path("4c4-coexist-start").write_text("start")
+                min_available=psutil.virtual_memory().available
+                answer=llm()
+                while proc.poll() is None:
+                    min_available=min(min_available,psutil.virtual_memory().available)
+                    if min_available<2048*1048576:raise RuntimeError("Host floor breached")
+                    time.sleep(.1)
+                assert proc.returncode==0
+                min_available=min(min_available,psutil.virtual_memory().available)
+                if min_available<2048*1048576:raise RuntimeError("Host floor breached")
+                emit("coexist_result",{"asr_exit":proc.returncode,"llm_answer":answer,"controller_sampled_available_mib":min_available/1048576,
                     "llm_resident_after":local_runtime_json("/api/ps"),"memory_count":mind.state()["memory_count"]})
             finally:
                 # Guard self-terminates its process tree at the hard cap or timeout.
