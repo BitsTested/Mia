@@ -1,0 +1,62 @@
+name: MIA 4C.3 enforced BF16 speech feasibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [mia/4c-bilingual-speech]
+    paths: ['qa_memory_ceiling.py', 'evaluate_asr_bf16.py', '.github/workflows/asr-bf16-feasibility.yml']
+permissions:
+  contents: read
+jobs:
+  bounded-bf16:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      CUDA_VISIBLE_DEVICES: ''
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prove OS enforced process tree ceiling before acquisition or inference
+        run: |
+          python -m py_compile qa_memory_ceiling.py evaluate_asr_bf16.py
+          sudo env MIA_QA_HOME="$HOME" "$(which python)" qa_memory_ceiling.py probe
+      - name: Isolated QA dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libportaudio2
+          python -m pip install -r requirements-voice.txt num2words==0.5.14 ctranslate2==4.9.2 numpy==2.5.5 pyarrow==26.0.1 psutil==7.2.2
+          python -m pip freeze > whisper-4c3-dependencies.txt
+          python -m venv --system-site-packages .qa-qwen
+          .qa-qwen/bin/python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          .qa-qwen/bin/python -m pip download --no-deps --only-binary=:all: qwen-asr==0.0.6 -d qa-wheels
+          echo 'b9c55a38413298f3a990a4475467399daec6e8f4172363053fc42e2166c2dfd3  qa-wheels/qwen_asr-0.0.6-py3-none-any.whl' | sha256sum -c -
+          .qa-qwen/bin/python -m pip install qa-wheels/qwen_asr-0.0.6-py3-none-any.whl
+          .qa-qwen/bin/python -m pip check
+          .qa-qwen/bin/python -m pip freeze > qwen-4c3-dependencies.txt
+      - name: Recover exact frozen public PCM and pinned models
+        run: .qa-qwen/bin/python evaluate_asr_bf16.py prepare
+      - name: Enforced matched comparison
+        run: |
+          guard() { sudo env MIA_QA_HOME="$HOME" OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 CUDA_VISIBLE_DEVICES="" "$(which python)" qa_memory_ceiling.py run --label "$1-$2" -- "$3" evaluate_asr_bf16.py run --model "$1" --repeat "$2"; }
+          guard base 0 "$(which python)"
+          guard small 0 "$(which python)"
+          guard qwen_bf16 0 "$PWD/.qa-qwen/bin/python"
+          guard qwen_bf16 1 "$PWD/.qa-qwen/bin/python"
+          guard small 1 "$(which python)"
+          guard base 1 "$(which python)"
+          python evaluate_asr_bf16.py compare
+      - name: Preserve results and manifests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4c3-bf16-evidence
+          path: |
+            *-4c3.jsonl
+            *-4c3-dependencies.txt
+            candidate-fixtures/manifest.json
+            qwen-inventory.json
+          if-no-files-found: warn
