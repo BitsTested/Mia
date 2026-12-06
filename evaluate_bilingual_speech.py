@@ -28,9 +28,9 @@ def wer(reference, hypothesis):
         row=following
     return row[-1]/max(1,len(a))
 
-def main():
+def main(model_name=MODEL_NAME,experimental=False):
     sys.addaudithook(reject_network)
-    speech=LocalSpeech(MODEL_NAME)
+    speech=LocalSpeech(model_name,experimental_adaptive=experimental)
     speech.load(download=False)
     results=[]
     with tempfile.TemporaryDirectory() as tmp:
@@ -91,7 +91,7 @@ def main():
         # No-speech negative control must not hallucinate words or inject hints.
         check("silence",np.zeros(32000,dtype=np.float32),"",None,[],[r"\w"])
     graded=[x for x in results if not x["exploratory"]]
-    print(json.dumps({"suite":"4C paired same-model acoustic quality","model":MODEL_NAME,
+    print(json.dumps({"suite":"4C paired same-model acoustic quality","model":model_name,"experimental_adaptive":experimental,
                       "baseline_passed":sum(x["baseline_pass"] for x in graded),
                       "passed":sum(x["pass"] for x in graded),"total":len(graded),
                       "exploratory_passed":sum(x["pass"] for x in results if x["exploratory"]),
@@ -99,4 +99,10 @@ def main():
     return 0 if all(x["pass"] for x in graded) else 1
 
 if __name__=="__main__":
-    sys.exit(main())
+    import argparse
+    from mia_voice import QA_MODEL_NAMES
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model",choices=QA_MODEL_NAMES,default=MODEL_NAME)
+    parser.add_argument("--experimental-adaptive",action="store_true")
+    args=parser.parse_args()
+    sys.exit(main(args.model,args.experimental_adaptive))

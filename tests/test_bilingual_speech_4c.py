@@ -3,7 +3,7 @@ import unittest
 from types import SimpleNamespace as NS
 from unittest.mock import Mock
 from mia_voice import (LocalSpeech, Transcript, decode_quality,
-                       safe_transcript_suggestion, repairable_uncertain_words)
+                       safe_transcript_suggestion, repairable_uncertain_words, supported_language_candidate)
 
 class BilingualRecognitionTests(unittest.TestCase):
     def test_acoustic_ranking_excludes_rejected_silence_and_uses_no_expected_words(self):
@@ -35,3 +35,13 @@ class BilingualRecognitionTests(unittest.TestCase):
             with self.subTest(original=original):
                 self.assertFalse(safe_transcript_suggestion(original,changed,uncertain))
                 self.assertEqual(repairable_uncertain_words(original,uncertain),())
+
+    def test_supported_language_recovery_uses_acoustic_evidence_not_chat_language(self):
+        self.assertEqual(supported_language_candidate(NS(all_language_probs=[("ja",.35),("es",.28),("en",.13)])),("es",.28))
+        self.assertEqual(supported_language_candidate(NS(all_language_probs=[("th",.3),("en",.26),("es",.11)])),("en",.26))
+        for scores in ([("ja",.95),("en",.03),("es",.01)],
+                       [("th",.3),("en",.2),("es",.19)],
+                       [("es",.09),("en",.02)],[]):
+            self.assertIsNone(supported_language_candidate(NS(all_language_probs=scores)))
+        self.assertFalse(LocalSpeech().experimental_adaptive)
+        self.assertTrue(LocalSpeech(experimental_adaptive=True).experimental_adaptive)

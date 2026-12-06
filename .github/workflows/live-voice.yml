@@ -44,3 +44,8 @@ jobs:
         env:
           HF_HUB_OFFLINE: '1'
         run: python evaluate_bilingual_speech.py
+      - name: Experimental same-model adaptive comparison (not a production default)
+        if: success() || failure()
+        env:
+          HF_HUB_OFFLINE: '1'
+        run: python evaluate_bilingual_speech.py --experimental-adaptive

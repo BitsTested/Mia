@@ -181,6 +181,26 @@ def summarize_segments(segments, info):
     return Transcript(" ".join(chunks).strip(), info.language,
                       float(info.language_probability), tuple(uncertain[:20]))
 
+def supported_language_candidate(info):
+    """Return an acoustically plausible supported language, not a guessed one."""
+    import math
+    scores={}
+    for code,probability in (getattr(info,"all_language_probs",None) or ()):
+        p=float(probability)
+        if math.isfinite(p) and 0<=p<=1:
+            scores[code]=max(scores.get(code,0),p)
+    if not scores:
+        return None
+    ranked=sorted(((code,scores.get(code,0)) for code in ("en","es")),
+                  key=lambda item:item[1],reverse=True)
+    code,p=ranked[0]
+    # Require nontrivial absolute evidence and a margin over the other
+    # supported language; reject confident unsupported-language speech.
+    if p<0.12 or p<max(scores.values())*0.45 or p-ranked[1][1]<0.04:
+        return None
+    return code,p
+
+
 def decode_quality(segments, transcript):
     """Uncalibrated acoustic hypothesis ranking; not a confidence guarantee."""
     if not transcript.text:
@@ -309,10 +329,13 @@ def capture_input(stream, rate, seconds, report, stop=None, cue=recording_tone, 
     return chunks
 
 class LocalSpeech:
-    def __init__(self, model_name=MODEL_NAME):
+    def __init__(self, model_name=MODEL_NAME, *, experimental_adaptive=False):
         if model_name not in QA_MODEL_NAMES:
             raise ValueError("Choose a supported multilingual Whisper model.")
         self.model_name = model_name
+        # Higher-cost decoding is evaluation-only until paired acoustic
+        # evidence and owner hardware review justify a new default.
+        self.experimental_adaptive = bool(experimental_adaptive)
         self.model = None
         self.device = None
 
@@ -390,6 +413,22 @@ class LocalSpeech:
         if float(np.sqrt(np.mean(audio**2)))<MIN_RMS:
             return Transcript("",original.language,0.0)
         result=original
+        # Automatic language selection is intended for English and Spanish.
+        # If the acoustic detector chooses another language, use its ranked
+        # probabilities rather than the previous conversation's language.
+        # Abstain when neither supported language has credible evidence.
+        if language=="auto" and original.language not in ("en","es") and duration<=6:
+            choice=supported_language_candidate(info)
+            if choice:
+                selected,probability=choice
+                retry,_,retry_score=decode(audio,selected,vad=False,multilingual=False)
+                if retry.text and retry_score>=0.45:
+                    self.last_recognition["route"]="supported_language_recovery"
+                    return Transcript(retry.text,selected,probability,
+                                      tuple(dict.fromkeys(retry.uncertain+tuple(transcript_words(retry.text))))[:20])
+            return original
+        if not self.experimental_adaptive:
+            return original
         # On short/low-quality auto speech, force only the model's own
         # supported detected language, bypass VAD that may clip short words.
         # Never supply expected phrases, choose by acoustic scores only.
