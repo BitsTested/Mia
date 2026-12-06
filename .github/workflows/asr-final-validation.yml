@@ -1,0 +1,130 @@
+name: MIA 4C.4 final speech candidate validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [mia/4c-bilingual-speech]
+    paths: ['qa_windows_job.py','evaluate_asr_final.py','evaluate_asr_coexist.py','.github/workflows/asr-final-validation.yml']
+permissions:
+  contents: read
+env:
+  OMP_NUM_THREADS: '4'
+  MKL_NUM_THREADS: '4'
+  CUDA_VISIBLE_DEVICES: ''
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  PYTHONUTF8: '1'
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt numpy==2.5.5 num2words==0.5.14
+          espeak-ng --version
+          python evaluate_asr_final.py fixtures
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 4c4-frozen-original-fixtures
+          path: 4c4-fixtures/
+  windows-gates:
+    needs: fixtures
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: 4c4-frozen-original-fixtures
+          path: 4c4-fixtures
+      - name: Isolated Windows CPU dependencies and memory guard probe
+        shell: pwsh
+        run: |
+          python -m venv .qa-qwen
+          $p = ".qa-qwen/Scripts/python.exe"
+          & $p -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $p -m pip install -r requirements-voice.txt numpy==2.5.5 num2words==0.5.14 pywin32 psutil
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $p -m pip download --no-deps --only-binary=:all: qwen-asr==0.0.6 -d qa-wheels
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $wheel = "qa-wheels/qwen_asr-0.0.6-py3-none-any.whl"
+          if ((Get-FileHash $wheel -Algorithm SHA256).Hash.ToLower() -ne "b9c55a38413298f3a990a4475467399daec6e8f4172363053fc42e2166c2dfd3") { throw "Wheel checksum mismatch" }
+          & $p -m pip install $wheel
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $p -m pip check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $p -m pip freeze | Out-File -Encoding utf8 windows-4c4-dependencies.txt
+          & $p qa_windows_job.py probe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Explicitly prepare pinned model
+        run: .qa-qwen/Scripts/python.exe evaluate_asr_final.py prepare
+      - name: Actual offline BF16 original and strict speech gates under Windows Job Object
+        env:
+          ATEN_CPU_CAPABILITY: avx2
+          ONEDNN_MAX_CPU_ISA: AVX2
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors | ConvertTo-Json
+          & .qa-qwen/Scripts/python.exe qa_windows_job.py run final-gates -- .qa-qwen/Scripts/python.exe evaluate_asr_final.py grade
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Original acceptance disposition
+        shell: pwsh
+        run: |
+          $g = Get-Content 4c4-gates.json | ConvertFrom-Json
+          if ($null -eq $g.original_exit -or $null -eq $g.strict_exit -or $g.original_exit -ne 0 -or $g.strict_exit -ne 0) { throw "Unchanged speech acceptance FAILED" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 4c4-windows-evidence
+          path: |
+            4c4-gates.json
+            windows-4c4-dependencies.txt
+            qwen-inventory.json
+          if-no-files-found: warn
+  linux-coexist:
+    needs: fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: 4c4-frozen-original-fixtures
+          path: 4c4-fixtures
+      - name: Kernel enforcement and isolated dependency preparation
+        run: |
+          sudo env MIA_QA_HOME="$HOME" "$(which python)" qa_memory_ceiling.py probe
+          sudo apt-get update
+          sudo apt-get install -y libportaudio2
+          python -m pip install psutil -r requirements-voice.txt numpy==2.5.5 num2words==0.5.14
+          python -m venv --system-site-packages .qa-qwen
+          .qa-qwen/bin/python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          .qa-qwen/bin/python -m pip download --no-deps --only-binary=:all: qwen-asr==0.0.6 -d qa-wheels
+          echo 'b9c55a38413298f3a990a4475467399daec6e8f4172363053fc42e2166c2dfd3  qa-wheels/qwen_asr-0.0.6-py3-none-any.whl' | sha256sum -c -
+          .qa-qwen/bin/python -m pip install qa-wheels/qwen_asr-0.0.6-py3-none-any.whl
+          .qa-qwen/bin/python -m pip check
+          .qa-qwen/bin/python evaluate_asr_final.py prepare
+      - name: Start existing pinned local LLM
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=8g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Actual guarded ASR and production LLM coexistence
+        run: python evaluate_asr_coexist.py
+      - name: Cleanup
+        if: always()
+        run: docker rm -f mia-ollama || true
