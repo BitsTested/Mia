@@ -2,6 +2,8 @@
 
 **Owner directive (2026-12-05):** Every new or recovered ChatGPT and Codex development session must start here. This stable path on the default branch is the canonical locator for active MIA roadmaps and handoffs.
 
+**Director release naming directive (2026-12-06):** The significant update previously planned as 0.8.5 will be released as **0.9** instead, subject to all existing acceptance gates and explicit publication authorization. Existing 0.8.5 branch names, candidate identifiers, historical evidence, and migration baselines remain valid; do not rename branches, rewrite history, or change runtime version/update metadata merely to record this decision. Carry the new release target into the active roadmap and both master handoffs at the next engineering checkpoint. Before release, validate version comparison, manifests, updater and rollback for the new version. The subsequent artwork/animation release will be assigned a version separately by the director.
+
 Active development branch: `mia/0.8.5-updater-reliability` (verify current tip before editing).
 
 - [Active startup and coordination guide](https://github.com/BitsTested/Mia/blob/mia/0.8.5-updater-reliability/docs/roadmaps/START_HERE.md)
