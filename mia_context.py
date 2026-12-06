@@ -5,7 +5,7 @@ import unicodedata
 from collections import Counter
 from heapq import nlargest
 from math import log
-from mia_memory import interpret_fact, preference
+from mia_memory import interpret_fact, preference, memory_key
 
 RECENT_TURNS = 3
 SESSION_LIMIT = 24
@@ -50,7 +50,13 @@ def possessive_subject(text):
 
 def question_subject(text):
     """Resolve who a preference or factual question is asking about."""
+    # Do not apply the subject of the first clause to a multi-question turn.
+    # A leading inverted Spanish question mark is not a clause boundary.
     question = text.split("?", 1)[0]
+    rest = text.partition("?")[2].strip()
+    if rest and re.search(r"\b(?:who|what|which|whose|quien|qué|que|cuál|cual)\b",rest,re.I) and not re.fullmatch(
+            r"(?:if (?:it is|it's) unknown, say you don't know|(?:reply|respond|answer) in (?:english|spanish)|(?:responde|contesta) en (?:ingl[eé]s|espa[nñ]ol))[.!]?",rest,re.I):
+        return None
     fact = preference(question, is_query=True)
     if fact:
         return fact.subject
@@ -60,6 +66,80 @@ def question_subject(text):
         return "operator"
     if re.search(r"\b(?:do you (?:like|prefer|drink|own|have)|your favou?rite|tu \w+ favorit[oa]|tus preferencias)\b", query):
         return "mia"
+
+
+# A whole-question grounding route, not a general intent classifier.
+# Keep mixed questions, format transformations, hypotheticals and open-ended
+# dialogue on the ordinary neural path. Explicit /chat still invokes the model.
+def grounding_request(message):
+    clean = message.strip()
+    # A conditional instruction for missing evidence is not a second subject.
+    clean = re.sub(r"\?\s*If (?:it is|it's) unknown, say you don't know[.!]?$", "?", clean, flags=re.I)
+    fact = preference(clean, is_query=True)
+    if fact and fact.subject != "third_party":
+        return fact.subject, fact.relation
+    n = unicodedata.normalize("NFKD", clean.casefold())
+    n = "".join(c for c in n if not unicodedata.combining(c)).strip(" ¿?¡!.")
+    if re.fullmatch(
+            r"(?:who (?:created|made|developed|programmed) you|who (?:is|are) your (?:creator|creators|developer|developers|programmer|programmers)|"
+            r"tell me about your origins?(?: and (?:creators|developers|programmers))?|"
+            r"what (?:do you know about|is) your (?:origin|origins|creation|creator)|"
+            r"quien te (?:creo|programo|desarrollo)|quienes son tus creadores|que sabes de tus creadores|"
+            r"cual es tu origen|quien colaboro en tu creacion)", n):
+        return "mia", "created_by"
+    return None
+
+
+def localize_preference(relation, value, language):
+    if relation != "favorite_color":
+        return value
+    colors = {"blue":"azul","green":"verde","red":"rojo","yellow":"amarillo","black":"negro",
+              "white":"blanco","purple":"morado","orange":"naranja","pink":"rosado",
+              "gray":"gris","brown":"marrón"}
+    localized = colors if language == "es" else {memory_key(v):k for k,v in colors.items()}
+    return localized.get(memory_key(value), value)
+
+
+def scoped_grounding(request, records, language, *, origin=None):
+    """Resolve exact subject and relation; preserve conflicts, missing and provenance.
+
+    Records are read from the active profile and explicitly shared store, not
+    inferred from lexical matches or prior assistant output. Values are data.
+    """
+    subject, relation = request
+    matches = [row for row in records if row["subject"] == subject and row["relationship"] == relation]
+    result = {"subject":subject,"relation":relation,"status":"missing","facts":[]}
+    if relation == "created_by":
+        if origin:
+            result["project_history"] = origin
+        # Canonical history and testimony complement one another; never
+        # replace names with generic project roles.
+        for row in matches[:5]:
+            result["facts"].append({"value":row["value"],"actor":row["actor"],
+                                    "scope":row["scope"],"provenance":row["provenance"],
+                                    "verification":"operator_testimony"})
+        result["status"] = "saved" if matches else "history_only"
+        return result
+    # An explicitly saved negative or compound statement is not necessarily
+    # an affirmative favorite. Preserve it as testimony, not a guessed value.
+    values = {}
+    for row in matches:
+        value = row["value"]
+        key = memory_key(value)
+        values.setdefault(key, {"value":localize_preference(relation,value,language),
+                                 "scope":row["scope"],"provenance":row["provenance"],
+                                 "verification":"operator_testimony"})
+    if len(values) > 1:
+        result["status"] = "conflict"
+        # Bounded evidence for conflict, not an arbitrary winner.
+        result["facts"] = list(values.values())[:5]
+    elif values:
+        result["facts"] = list(values.values())
+        value = next(iter(values))
+        result["status"] = ("ambiguous" if re.search(r"\b(?:not|never|no|nunca|except|unless|pero|but)\b",value)
+                            or re.search(r"[?;\r\n]",value) else "saved")
+    return result
+
 
 def memory_subject(text):
     fact = interpret_fact(text)

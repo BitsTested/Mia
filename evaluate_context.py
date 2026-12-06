@@ -5,6 +5,7 @@ import re
 import sys
 import tempfile
 from pathlib import Path
+from time import perf_counter
 from mia_cognition import CognitiveMind
 from mia_mind import LocalModel, DEFAULT_MODEL, VERSION
 from evaluate_model import acknowledges, model_digest
@@ -67,10 +68,15 @@ def main():
         mind = CognitiveMind(path, model)
         try:
             def check(name, prompt, predicate):
+                started=perf_counter()
+                calls_before=model.answer_calls
                 answer = mind.respond("/chat " + prompt)
+                elapsed=round(perf_counter()-started,3)
                 success = mind.state()["last_decision"]["outcome"] == "generated_unverified" and predicate(answer.casefold())
                 row = {"name":name, "pass":success, "answer":answer,
-                       "context":mind.state()["context_stats"], "metrics":dict(model.last_metrics)}
+                       "context":mind.state()["context_stats"], "metrics":dict(model.last_metrics),
+                       "route":mind.state()["last_decision"]["outcome"],
+                       "neural_calls":model.answer_calls-calls_before,"turn_seconds":elapsed}
                 results.append(row)
                 print(json.dumps(row, ensure_ascii=False), flush=True)
             mind.respond("/remember My favorite color is blue")
@@ -94,9 +100,13 @@ def main():
             check("neural_origin_paraphrase", "Tell me about your origins and developers.", lambda a: "example alpha" in a and "example beta" in a)
             check("neural_origin_spanish", "¿Qué sabes de tus creadores?", lambda a: "example alpha" in a and "example beta" in a)
             for prompt in ("Who are your creators?", "What is your origin? Who programs you?", "¿Quién te creó?"):
+                started=perf_counter()
+                calls_before=model.answer_calls
                 answer=mind.respond(prompt)
                 passed="Example Alpha" in answer and "Example Beta" in answer
-                row={"name":"direct_origin","pass":passed,"answer":answer}
+                row={"name":"direct_origin","pass":passed,"answer":answer,
+                     "route":mind.state()["last_decision"]["outcome"],"neural_calls":model.answer_calls-calls_before,
+                     "turn_seconds":round(perf_counter()-started,3)}
                 results.append(row)
                 print(json.dumps(row,ensure_ascii=False),flush=True)
             assert mind.state()["memory_count"] == 2

@@ -473,7 +473,7 @@ class CognitiveMind(Mind):
         elif subject.startswith("person:"):
             self.referent = subject, self.turn_number
         records = self.memory_metadata.records(fact.relation)
-        if self.shared is not None:
+        if self.shared is not None and subject!="operator":
             records += self.shared.records(fact.relation)
         records = [row for row in records if row["subject"] == subject]
         if not records:
@@ -492,15 +492,14 @@ class CognitiveMind(Mind):
                                 self.say("I have conflicting saved preferences for this person. Which should I use?",
                                          "Tengo preferencias guardadas que se contradicen. ¿Cuál debería usar?"))
         self.awareness.observe_answer("memory", "operator_testimony", {"memory_count":len(records)})
-        value = records[0]["value"]
-        # Translate only an unambiguous basic color for conversational recall.
-        # Leave arbitrary names, drinks, mixed phrases and stored text untouched.
-        if fact.relation == "favorite_color":
-            colors = {"blue": "azul", "green": "verde", "red": "rojo", "yellow": "amarillo",
-                      "black": "negro", "white": "blanco", "purple": "morado",
-                      "orange": "naranja", "pink": "rosado", "gray": "gris", "brown": "marrón"}
-            localized = colors if self.language == "es" else {memory_key(v): k for k, v in colors.items()}
-            value = localized.get(memory_key(value), value)
+        from mia_context import scoped_grounding, localize_preference
+        evidence = scoped_grounding((subject,fact.relation),records,self.language)
+        if evidence["status"]=="ambiguous":
+            self.awareness.observe_answer("memory","unknown")
+            return self._record("memory_recall","ambiguous","Saved statement does not establish an affirmative preference.",
+                                self.say("I have a saved statement, but it doesn't establish a clear favorite. Which value should I use?",
+                                         "Tengo una declaración guardada, pero no establece una preferencia clara. ¿Cuál debería usar?"))
+        value = localize_preference(fact.relation,records[0]["value"],self.language)
         return self._record("memory_recall", "ok", "Exact structured preference for the requested subject.",
                             self.say("The saved preference is: ", "La preferencia guardada es: ") + value + ".")
 
