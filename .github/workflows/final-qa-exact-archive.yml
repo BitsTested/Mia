@@ -1,0 +1,56 @@
+name: Final 0.9 QA exact archive revalidation
+on:
+  push:
+    branches: ['mia/090-final-adversarial-qa']
+    paths: ['.github/workflows/final-qa-exact-archive.yml']
+permissions:
+  contents: read
+jobs:
+  pinned-migration:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify pinned source archives and record hashes
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne '14fe24cec741d90cbcc8287147a38636b91f7b3c') { throw 'Wrong checkout' }
+          if ((git rev-parse 'HEAD^{tree}').Trim() -ne 'f6fc722c3d60ae5a0aaf843b807aed19e5cee108') { throw 'Wrong checkout tree' }
+          @'
+          import hashlib, tempfile
+          from pathlib import Path
+          from evaluate_084_migration import verified_archive
+          for label, sha, tree, version in (
+              ("baseline", "08441afccd627faaa3e6209f36dbea621dd88674", "1274367e4a16bca0838be810cd1c01f12f330ec0", "0.8.4"),
+              ("candidate", "14fe24cec741d90cbcc8287147a38636b91f7b3c", "f6fc722c3d60ae5a0aaf843b807aed19e5cee108", "0.9.0"),
+          ):
+              with tempfile.TemporaryDirectory() as d:
+                  root, archive, actual = verified_archive(sha, Path(d), label)
+                  assert actual == tree
+                  assert (root / "MIA-VERSION.txt").read_text().strip() == version
+                  digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+                  assert digest == {"baseline":"fe54a4db86e8c2ed681277c018fceea8c57a0aa8c7f2e2bc2210ae405086b21a","candidate":"a27bf530558f3dc4215286983ab0ac06e4c61a5d0eb853ab872d31f2a47860ec"}[label]
+                  print(label, sha, tree, version, "archive_sha256", digest, flush=True)
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retest exact candidate external bridge and rollback
+        shell: pwsh
+        run: |
+          $env:GITHUB_SHA = '14fe24cec741d90cbcc8287147a38636b91f7b3c'
+          python evaluate_084_bridge.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retest managed migration and version gates (simulated publication only)
+        shell: pwsh
+        if: success() || failure()
+        run: |
+          $env:GITHUB_SHA = '14fe24cec741d90cbcc8287147a38636b91f7b3c'
+          python evaluate_090_release.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
