@@ -1,0 +1,28 @@
+name: Final 0.9 QA approved face pixel audit
+on:
+  push:
+    branches: ['mia/090-final-adversarial-qa']
+    paths: ['.github/workflows/final-qa-face.yml']
+permissions:
+  contents: read
+jobs:
+  face-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - name: Verify exact candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          test "$(git rev-parse HEAD^{tree})" = "f6fc722c3d60ae5a0aaf843b807aed19e5cee108"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow
+      - run: python tools/qa_face_consistency.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mia-face-review-all-animations
+          path: docs/visual-evidence/face-consistency/
