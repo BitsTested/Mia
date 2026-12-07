@@ -299,7 +299,7 @@ jobs:
         if: always()
         run: docker rm -f mia-ollama || true
 
-  084-migration-migration:
+  migration-084-migration:
     runs-on: windows-latest
     timeout-minutes: 15
     env:
