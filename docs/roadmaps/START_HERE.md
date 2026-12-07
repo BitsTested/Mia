@@ -1,3 +1,9 @@
+# Active 0.9.2 engineering recovery
+
+Branch `mia/092-performance-recovery`. Read [0.9.2 recovery roadmap](092_RECOVERY_ROADMAP.md), [1A report](092_1A_PERFORMANCE_DIAGNOSIS.md), [CURRENT](CURRENT.md), AGENTS, both master handoffs and latest PR22 disposition. Stop at independent 1A review.
+
+---
+
 # MIA — START HERE (permanent recovery entry point)
 
 Owner directive, 2026-12-05: GitHub is the permanent source of truth for MIA development roadmaps and ChatGPT/Codex handoffs. Every new or recovered ChatGPT/Codex session must first consult `docs/roadmaps/START_HERE.md` on `main` in `BitsTested/Mia` to resolve the active development branch; then read this directory on that branch. Do not rely on expired chat history or an old checkout.

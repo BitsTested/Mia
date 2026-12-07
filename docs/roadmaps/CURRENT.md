@@ -1,3 +1,13 @@
+# Active 0.9.2 checkpoint
+
+Read [0.9.2 recovery roadmap](092_RECOVERY_ROADMAP.md) and [Milestone 1A diagnosis](092_1A_PERFORMANCE_DIAGNOSIS.md) first. Historical 0.9 roadmap follows unchanged.
+
+
+## MIA 0.9.2 — Milestone 1A engineering checkpoint (2026-12-07)
+Director authorized diagnostic-only performance recovery. Active isolated branch `mia/092-performance-recovery`, parent `5ec0c5810178f619f4ca3db846934be054fa3b9f` (historical docs-only descendant of immutable 0.9.0 `14fe24cec741d90cbcc8287147a38636b91f7b3c`). No visible remote 0.9.2 Codex branch/PR; unpushed work unknown. [Detailed source diagnosis and corrective assignments](092_1A_PERFORMANCE_DIAGNOSIS.md). Physical replies 44.1/67.7/120.3/135.4 s, uncontrolled median 94.0 s; natural recall failed after acknowledged save. Source verifies narrow identity matching, broad generic context, possible separate neural ASR repair, opt-in preload/Vulkan/early audio. Prior hosted CPU matched-text prefill share 94.52%, zero gate wait; resource job cold 134.624 s, warm median 53.264 s, zero GPU. Actual Ally backend/load/prefill unknown. Fresh source predicates 15/15, not executable regression; direct checkout DNS failed. No production code or version changes. Word history preserved with CRC-checked checkpoint, visual layout not verified. Propose 1B measured runtime/backend/residency/thread investigation, 1C intent/memory/context and 1D speech/single-wait architecture. All earlier failed gates and acceptance criteria retained; Lean experimental, same Qwen and Whisper Base. Independent review required; no 1B, animation, updater, model replacement, merge or publication authorized by this checkpoint.
+
+---
+
 # MIA current development roadmap
 Last synchronized: 2026-12-06. Authoritative branch: `mia/0.8.5-updater-reliability`. Active isolated assignment: `mia/6-integrated-regression`. Installed owner build: 0.8.4 (reported). Release target **0.9 (unpublished)**; historical identifiers retained.
 
