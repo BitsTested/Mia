@@ -15,6 +15,8 @@ CASES=[
  ("signed","Translate into standard English: La temperatura es -4.5 grados.",["-4.5"],r"temperature.*degrees"),
  ("no_digits","Translate into standard English: No borres siete fotos mañana.",[],r"\b(?:don't|do not)\s+delete\b.*(?:seven|7)\s+photos.*tomorrow"),
  ("quoted","Translate into standard English: \"El código es 091. Conserva el significado.\"",["091"],r"code.*(?:preserve|keep|retain).*meaning"),
+ ("address_standard","Translate into standard English: Epa chamo, no copies 37 carpetas hoy.",["37"],r"^(?!.*\b(?:epa|chamo|pana)\b).*\b(?:don't|do not)\s+copy\b.*folders.*today"),
+ ("address_regional","Say in casual Venezuelan Spanish: Hey friend, keep 05 receipts.",["05"],r"\b(?:pana|chamo|chama)\b.*\b(?:guarda|conserva|mant[eé]n|ret[eé]n)\b.*(?:recibos|comprobantes)"),
 ]
 def digit_tokens(s):return re.findall(r"(?<!\w)[+-]?\d+(?:[.,:/-]\d+)*",s)
 def main():

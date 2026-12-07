@@ -46,3 +46,21 @@ class NumericTransformTests(unittest.TestCase):
             return b'{"message":{"content":"Raw fixture."}}'
         with patch.object(model,"_read_chat",side_effect=reply):
             self.assertEqual(model.answer("Translate into standard English: 38 cajas.",{"language":"en","selected_file":{"name":"example.txt","text":"file content"}}),"Raw fixture.")
+
+    def test_target_register_constraints_in_instruction_role(self):
+        model=LocalModel(DEFAULT_MODEL,compact_prompt=False,native_chat=False)
+        for prompt,check in (
+            ("Translate into standard English: Epa chamo, no copies 37 carpetas hoy.","do not leave a Spanish common noun"),
+            ("Say in casual Venezuelan Spanish: Hey friend, keep 05 receipts.","corresponding regional vocative"),
+        ):
+            def reply(request,*args):
+                system,user=json.loads(request.data)["messages"]
+                data=json.loads(user["content"])
+                self.assertIn(check,system["content"])
+                self.assertIn("Use language_hints as reference",system["content"])
+                self.assertIn("never spell those digits out",system["content"])
+                self.assertTrue(data["language_hints"])
+                return b'{"message":{"content":"Incorrect raw fixture."}}'
+            with patch.object(model,"_read_chat",side_effect=reply) as http:
+                self.assertEqual(model.answer(prompt,{"language":"en"}),"Incorrect raw fixture.")
+                self.assertEqual(http.call_count,1)
