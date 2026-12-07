@@ -1,3 +1,9 @@
+# 1B authorized — active recovery checkpoint
+
+PR #23 branch mia/092-performance-recovery, documentation correction head `6cd74f3078c58997818ba2405e86ade1372f384d`. [Recovery roadmap](https://github.com/BitsTested/Mia/blob/6cd74f3078c58997818ba2405e86ade1372f384d/docs/roadmaps/092_RECOVERY_ROADMAP.md) and [1A corrected diagnosis](https://github.com/BitsTested/Mia/blob/6cd74f3078c58997818ba2405e86ade1372f384d/docs/roadmaps/092_1A_PERFORMANCE_DIAGNOSIS.md). Both handoffs at same head. 1C prompt/context, 1D memory/conversation, 1E integration. Physical baseline required before tuning; no merge or release.
+
+---
+
 # Active 0.9.2 engineering assignment — December 7, 2026
 
 Current isolated branch: [mia/092-performance-recovery](https://github.com/BitsTested/Mia/tree/mia/092-performance-recovery). Milestone 1A diagnostic submission [PR #23](https://github.com/BitsTested/Mia/pull/23); exact review head `fafe16aece9784e9343f3afa956c8c7b752cc921`. [Recovery roadmap](https://github.com/BitsTested/Mia/blob/fafe16aece9784e9343f3afa956c8c7b752cc921/docs/roadmaps/092_RECOVERY_ROADMAP.md) · [1A report](https://github.com/BitsTested/Mia/blob/fafe16aece9784e9343f3afa956c8c7b752cc921/docs/roadmaps/092_1A_PERFORMANCE_DIAGNOSIS.md) · [Markdown handoff](https://github.com/BitsTested/Mia/blob/fafe16aece9784e9343f3afa956c8c7b752cc921/docs/DEVELOPMENT_HANDOFF.md) · [Word handoff](https://github.com/BitsTested/Mia/blob/fafe16aece9784e9343f3afa956c8c7b752cc921/docs/MIA_Development_Handoff_0.8.5.docx). Stop at independent review; no programming, 1B, merge or publication authorized. Historical 0.9 index follows unchanged; its older active-branch references are superseded for new recovery work.
