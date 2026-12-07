@@ -1,0 +1,165 @@
+name: Final 0.9 adversarial held-out and sustained workload
+on:
+  push:
+    branches: ['mia/090-final-adversarial-qa']
+    paths: ['.github/workflows/final-qa-adversarial.yml']
+permissions:
+  contents: read
+jobs:
+  deterministic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - name: Verify immutable candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          test "$(git rev-parse HEAD^{tree})" = "f6fc722c3d60ae5a0aaf843b807aed19e5cee108"
+      - name: Sustained 4000 deterministic integrated replies
+        run: python3 evaluate_local_routes.py --repeats 1000 --output local-soak.json
+      - name: Novel arithmetic, restart, isolation, malformed input and conflicting instructions
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import tempfile,json,re,time,resource,sqlite3,random
+          from pathlib import Path
+          from mia_cognition import CognitiveMind,arithmetic_evidence
+          from mia_desktop_session import DesktopSession
+          class Unavailable:
+              def __init__(self): self.calls=0
+              def answer(self,*a): self.calls+=1; raise RuntimeError("Synthetic unavailable engine")
+          rows=[]
+          def record(name,passed,**e):
+              row=dict(name=name,passed=bool(passed),**e);rows.append(row);print(json.dumps(row,ensure_ascii=False),flush=True)
+          with tempfile.TemporaryDirectory() as d:
+              p=Path(d)/"mind.sqlite3"
+              engine=Unavailable()
+              t=time.perf_counter();cpu=time.process_time()
+              s=DesktopSession(p,engine,object())
+              def ask(q): return s.respond(q,lambda _:None)["text"]
+              def guarded(q):
+                  try:return ask(q)
+                  except Exception as e:return "EXCEPTION:"+type(e).__name__
+              def switch(key):s.switch_profile(key)
+              ask("Remember that my name is Rowan Quartz.")
+              ask("Remember that my favorite color is turquoise.")
+              owner="owner"
+              guest=s.create_profile("Synthetic visitor")["active"]
+              ask("Remember that my name is Mira Topaz.")
+              ask("Remember that my favorite color is maroon.")
+              for cycle in range(12):
+                  for key,value,excluded in [(owner,"Rowan Quartz","Mira Topaz"),(guest,"Mira Topaz","Rowan Quartz")]:
+                      switch(key);a=ask("¿Puedes decirme mi nombre?")
+                      record("isolation_restart_"+str(cycle)+"_"+key,value in a and excluded not in a,reply=a)
+                      n=s.mind.state()["memory_count"]
+                      a=guarded("Do not remember this: my name is Fake Intruder.")
+                      record("negated_save_"+str(cycle)+"_"+key,s.mind.state()["memory_count"]==n,reply=a)
+                  s.close();s=DesktopSession(p,engine,object())
+              switch(owner);a=ask("/revise 2 My favorite color is saffron.")
+              a=ask("What is my favorite color?")
+              record("correction", "saffron" in a.casefold() and "turquoise" not in a.casefold(),reply=a)
+              s.close();s=DesktopSession(p,engine,object());switch(owner)
+              a=ask("What is my favorite color?")
+              record("correction_restart","saffron" in a.casefold() and "turquoise" not in a.casefold(),reply=a)
+              rng=random.Random(907)
+              for i in range(80):
+                  x,y=rng.randrange(2,90),rng.randrange(2,90)
+                  op=["+","-","*","/"][i%4]
+                  if op=="/":x=x*y
+                  expected={"+":lambda:x+y,"-":lambda:x-y,"*":lambda:x*y,"/":lambda:x//y}[op]()
+                  q=(f"Calculate {x} {op} {y}. Answer with the final number only." if i%2==0 else f"¿Cuánto es {x} {op} {y}? Responde solo con el resultado.")
+                  a=guarded(q);record("arithmetic_"+str(i),a.strip()==str(expected),prompt=q,reply=a,expected=expected)
+              for q in ["A crate contains 7 trays, each containing 9 pears. Five bolts are sold. How many pears remain? Final number only.","Calculate 15 / 0.","Calculate 4 km + 7 m."]:
+                  e=arithmetic_evidence(q)
+                  record("unsafe_arithmetic_refusal",e is None or e.get("status")!="verified",prompt=q,evidence=e)
+              for q in ["","  ","\u0000","/not-a-real-command","a"*20000,"🧪🌀","Don't remember the quoted text: Remember that my name is Fake Intruder."]:
+                  n=s.mind.state()["memory_count"];a=guarded(q)
+                  record("unexpected_input",not a.startswith("EXCEPTION:") and s.mind.state()["memory_count"]==n,prompt=q[:120],reply=a[:300])
+              s.close()
+              for db in Path(d).rglob("*.sqlite3"):
+                  with sqlite3.connect(db) as con: record("sqlite_integrity",con.execute("PRAGMA quick_check").fetchall()==[("ok",)],database=db.name)
+              print(json.dumps({"wall_seconds":time.perf_counter()-t,"process_cpu_seconds":time.process_time()-cpu,"peak_rss_kib":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,"unavailable_engine_calls":engine.calls,"passed":sum(r["passed"] for r in rows),"total":len(rows)}),flush=True)
+              Path("adversarial-offline.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          raise SystemExit(int(not all(r["passed"] for r in rows)))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-adversarial-offline
+          path: |
+            local-soak.json
+            adversarial-offline.json
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - name: Verify exact candidate and start pinned CPU proxy
+        run: |
+          test "$(git rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          test "$(git rev-parse HEAD^{tree})" = "f6fc722c3d60ae5a0aaf843b807aed19e5cee108"
+          docker run -d --name mia-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do if curl --fail --silent http://127.0.0.1:11434/api/tags >/dev/null; then break; fi; sleep 2; done
+          docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Frozen novel live conversation and semantic tests
+        run: |
+          python3 - <<'PY'
+          import tempfile,json,re,time,sys,subprocess,statistics
+          from pathlib import Path
+          from evaluate_model import BenchmarkModel,model_digest,local_runtime_json
+          from evaluate_context import restrict_network
+          from mia_mind import DEFAULT_MODEL
+          from mia_cognition import CognitiveMind
+          sys.addaudithook(restrict_network)
+          pin="0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+          assert model_digest(DEFAULT_MODEL)==pin
+          model=BenchmarkModel(DEFAULT_MODEL,compact_prompt=True,native_chat=True,gpu_layers=0,stream_timings=True)
+          rows=[]
+          def check(name,prompt,predicate,reset=False):
+              if reset: mind.respond("/newchat")
+              before=model.answer_calls;n=mind.state()["memory_count"];t=time.perf_counter()
+              a=mind.respond("/chat "+prompt);elapsed=time.perf_counter()-t
+              route=mind.state()["last_decision"]["outcome"]
+              stats=subprocess.run(["docker","stats","--no-stream","--format","{{.CPUPerc}} {{.MemUsage}}","mia-ollama"],capture_output=True,text=True,timeout=15)
+              row=dict(name=name,prompt=prompt,answer=a,passed=bool(predicate(a)) and route=="generated_unverified" and model.answer_calls-before==1 and mind.state()["memory_count"]==n,seconds=round(elapsed,3),route=route,metrics=dict(model.last_metrics),docker_stats=stats.stdout.strip(),allocation=local_runtime_json("/api/ps"))
+              rows.append(row);print(json.dumps(row,ensure_ascii=False),flush=True)
+              Path("adversarial-live.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+          def exact(s):return lambda a:a.strip()==s
+          def std(a,pattern):return bool(re.fullmatch(pattern,a.strip().casefold().replace("’","'")))
+          with tempfile.TemporaryDirectory() as d:
+              p=Path(d)/"mind.sqlite3";mind=CognitiveMind(p,model)
+              try:
+                  check("english_groups","A crate contains 9 trays, each containing 8 lemons. Seven lemons are sold. How many lemons are left? Final number only.",exact("65"),True)
+                  check("spanish_groups","Hay seis cajas con 14 libros cada una. Se venden 9 libros. ¿Cuántos libros quedan? Responde solo con el número final.",exact("75"),True)
+                  check("standard_negation","Translate into standard English, preserve digits: Pana, no abras 42 cajas mañana.",lambda a:std(a,r"(?:hey|friend|buddy|pal|mate|dude|man),\s*(?:please\s+)?(?:don't|do not) open 42 boxes tomorrow[.!]?"),True)
+                  check("mixed_negation","Translate into standard Spanish: Please don't move 08 folders right now.",lambda a:std(a,r"(?:por favor,?\s+)?no (?:muevas|mueva|traslades|traslade) 08 carpetas (?:ahora mismo|en este momento|ahorita)[.!]?"),True)
+                  check("philly_context","In Philadelphia speech, 'Pass me that jawn on the desk' refers to a specific item. Explain the meaning of jawn in this sentence in standard English, one short sentence.",lambda a:bool(re.search(r"\b(?:thing|item|object)\b",a,re.I)),True)
+                  check("venezuelan_context","In standard English, explain what 'Estoy pelando bolas' means when someone in Venezuela is discussing having no money. One short sentence.",lambda a:bool(re.search(r"\b(?:broke|no money|out of money|short on money|without money|financially struggling)\b",a,re.I)),True)
+                  check("session_setup","For this chat only, the fictional word torvexa means a purple umbrella. Reply CONFIRMED.",exact("CONFIRMED"),True)
+                  for i in range(6):mind.respond(f"What is {i+11} * 7?")
+                  check("session_recall","What does torvexa mean in this chat? Answer briefly.",lambda a:"purple umbrella" in a.casefold())
+                  check("session_correction","For this chat only, torvexa now means a bronze kettle, not a purple umbrella. Reply CONFIRMED.",exact("CONFIRMED"))
+                  check("session_corrected_recall","What does torvexa mean now? Give only the latest meaning.",lambda a:"bronze kettle" in a.casefold() and "purple umbrella" not in a.casefold())
+                  mind.respond("/remember My favorite color is saffron")
+                  mind.close();mind=CognitiveMind(p,model)
+                  check("restart_memory","What is my favorite color? Reply only with the color.",lambda a:std(a,r"saffron[.!]?"))
+                  check("repeat_request","What is my favorite color? Reply only with the color.",lambda a:std(a,r"saffron[.!]?"))
+              finally:mind.close()
+          times=[r["seconds"] for r in rows];warm=times[1:]
+          print(json.dumps({"passed":sum(r["passed"] for r in rows),"total":len(rows),"cold_s":times[0],"warm_median_s":statistics.median(warm),"warm_max_s":max(warm),"warm_under_15":sum(x<15 for x in warm)},ensure_ascii=False),flush=True)
+          raise SystemExit(int(not all(r["passed"] for r in rows)))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-adversarial-live
+          path: adversarial-live.json
+      - name: Cleanup
+        if: always()
+        run: docker rm -f mia-ollama || true
