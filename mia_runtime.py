@@ -40,7 +40,7 @@ PERFORMANCE_PRESETS = {
 BENCHMARK_PRESETS = {**PERFORMANCE_PRESETS, "compact-auto":{"num_ctx":4096}}
 
 def _local_json(endpoint, port=11434, *, timeout=2):
-    if endpoint not in ("ps","version"):
+    if endpoint not in ("ps","version","tags"):
         raise ValueError("Unsupported diagnostic endpoint")
     opener=build_opener(ProxyHandler({}),NoRedirect())
     with opener.open(Request(f"http://127.0.0.1:{port}/api/"+endpoint),timeout=timeout) as response:

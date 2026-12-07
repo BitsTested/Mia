@@ -5,7 +5,8 @@ from time import perf_counter
 import subprocess
 from pathlib import Path
 from mia_release import check_release, installed_version
-from mia_runtime import LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS
+from mia_runtime import LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS, _local_json
+from mia_runtime_probe import RuntimeBaselineProbe
 from mia_mind import LocalModel, LEAN_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT, FULL_SYSTEM_PROMPT
 import json
 from mia_update import desktop_lock, update_lock, finish, rollback_available
@@ -85,6 +86,7 @@ class Worker:
             runtime_state="unchecked"
             early_voice=os.environ.get("MIA_STREAM_SPEECH")=="1"
             battery_voice=False  # separate explicit, per-session experiment
+            baseline_probe=RuntimeBaselineProbe()
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
             initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat) if initial_runner_options is not None else None
             def recover():
@@ -121,9 +123,14 @@ class Worker:
                         detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
                         self.events.put(("runtime_detail",detail))
                         self.events.put(("idle",None))
-                    elif job in ("performance_report","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_stream","performance_early_voice","performance_battery_voice","performance_retention","performance_preload"):
+                    elif job in ("performance_report","performance_baseline","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_stream","performance_early_voice","performance_battery_voice","performance_retention","performance_preload"):
                         if self.runtime is None or initial_runner_options is None:
                             self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
+                        elif job=="performance_baseline":
+                            from mia_awareness import device_status
+                            report=baseline_probe.capture(self.runtime,session.model.model,
+                                session.model.runner_options,lambda endpoint:_local_json(endpoint,timeout=.5),device_status)
+                            self.events.put(("runtime_detail",json.dumps(report,indent=2)))
                         elif job=="performance_report":
                             report=self.runtime.performance_snapshot(session.model.model,
                                 requested_layers=session.model.runner_options.get("num_gpu"))
@@ -613,6 +620,7 @@ class App:
         perf_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Inference performance",menu=perf_menu)
         perf_menu.add_command(label="GPU and RAM diagnostics",command=lambda:self.performance_action("performance_report"))
+        perf_menu.add_command(label="Read-only runtime baseline",command=lambda:self.performance_action("performance_baseline"))
         perf_menu.add_command(label="Toggle progressive text (experimental)",command=lambda:self.performance_action("performance_stream"))
         perf_menu.add_command(label="Toggle concurrent speech preparation (experimental)",command=lambda:self.performance_action("performance_early_voice"))
         perf_menu.add_command(label="Toggle Z2 A battery speech trial (experimental)",command=lambda:self.performance_action("performance_battery_voice"))
