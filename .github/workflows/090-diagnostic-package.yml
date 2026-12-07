@@ -1,0 +1,63 @@
+name: MIA 0.9 diagnostic installation package (not release)
+on:
+  push:
+    branches: ['mia/090-physical-readiness-qa']
+    paths: ['.github/workflows/090-diagnostic-package.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f8f9cef97082b02f37c9b2a52676dfdee3c41609
+          path: instructions
+          persist-credentials: false
+      - name: Assemble unchanged approved source ZIPs and instructions
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = New-Item -ItemType Directory -Path package
+          $base = Join-Path $out.FullName 'MIA-0.8.4-baseline.zip'
+          $candidate = Join-Path $out.FullName 'MIA-0.9.0-candidate.zip'
+          Invoke-WebRequest -Uri 'https://codeload.github.com/BitsTested/Mia/zip/08441afccd627faaa3e6209f36dbea621dd88674' -OutFile $base
+          Invoke-WebRequest -Uri 'https://codeload.github.com/BitsTested/Mia/zip/14fe24cec741d90cbcc8287147a38636b91f7b3c' -OutFile $candidate
+          $bh = (Get-FileHash $base -Algorithm SHA256).Hash.ToLowerInvariant()
+          $ch = (Get-FileHash $candidate -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($bh -ne 'fe54a4db86e8c2ed681277c018fceea8c57a0aa8c7f2e2bc2210ae405086b21a') { throw 'Baseline bytes mismatch' }
+          if ($ch -ne 'a27bf530558f3dc4215286983ab0ac06e4c61a5d0eb853ab872d31f2a47860ec') { throw 'Candidate bytes mismatch' }
+          Copy-Item instructions/docs/roadmaps/090_INSTALL_PACKAGE.md package/START-HERE.md
+          @("$bh  MIA-0.8.4-baseline.zip", "$ch  MIA-0.9.0-candidate.zip") | Set-Content -Encoding ascii package/SHA256SUMS.txt
+          Write-Output "Baseline SHA256 $bh"
+          Write-Output "Candidate SHA256 $ch"
+          Expand-Archive -LiteralPath $base -DestinationPath "$env:RUNNER_TEMP/mia-base-verify"
+          Expand-Archive -LiteralPath $candidate -DestinationPath "$env:RUNNER_TEMP/mia-candidate-verify"
+          $b = Join-Path "$env:RUNNER_TEMP/mia-base-verify" 'Mia-08441afccd627faaa3e6209f36dbea621dd88674'
+          $c = Join-Path "$env:RUNNER_TEMP/mia-candidate-verify" 'Mia-14fe24cec741d90cbcc8287147a38636b91f7b3c'
+          if ((Get-Content "$b/MIA-VERSION.txt" -Raw).Trim() -ne '0.8.4') { throw 'Wrong baseline' }
+          if ((Get-Content "$c/MIA-VERSION.txt" -Raw).Trim() -ne '0.9.0') { throw 'Wrong candidate' }
+          if (-not (Test-Path "$c/mia_084_bridge.py")) { throw 'Missing bridge' }
+          Get-ChildItem package | Select-Object Name,Length | Format-Table
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify extracted archive trees and reproduce guide read-only preflight
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = (Resolve-Path package/MIA-0.8.4-baseline.zip).Path
+          $candidate = (Resolve-Path package/MIA-0.9.0-candidate.zip).Path
+          $b = Join-Path "$env:RUNNER_TEMP/mia-base-verify" 'Mia-08441afccd627faaa3e6209f36dbea621dd88674'
+          $c = Join-Path "$env:RUNNER_TEMP/mia-candidate-verify" 'Mia-14fe24cec741d90cbcc8287147a38636b91f7b3c'
+          Set-Location $c
+          python -B -c "import sys,tempfile; from pathlib import Path; from mia_084_bridge import extract_verified; from mia_update import source_manifest,plan; b,c,old,new=map(Path,sys.argv[1:]); t=tempfile.TemporaryDirectory(); w=Path(t.name); ob=extract_verified(b,w/'baseline','08441afccd627faaa3e6209f36dbea621dd88674','1274367e4a16bca0838be810cd1c01f12f330ec0'); nc=extract_verified(c,w/'candidate','14fe24cec741d90cbcc8287147a38636b91f7b3c','f6fc722c3d60ae5a0aaf843b807aed19e5cee108',candidate=True); assert source_manifest(old,ob['commit'])==ob; assert source_manifest(new,nc['commit'])==nc; changes=plan(old,nc,verified_baseline=ob); assert len(changes)==120; print('Package tree, extracted-byte inventory and guide preflight PASS:',len(changes),'changes'); t.cleanup()" "$base" "$candidate" "$b" "$c"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MIA-0.9-diagnostic-installation-package
+          path: package/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 90
