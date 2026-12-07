@@ -1,0 +1,424 @@
+name: Final 0.9 QA core live and OS
+on:
+  push:
+    branches: ['mia/090-final-adversarial-qa']
+    paths: ['.github/workflows/final-qa-core.yml']
+permissions:
+  contents: read
+jobs:
+  cognition-cognitive-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - name: Confirm exact candidate identity
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          test "$(git rev-parse HEAD^{tree})" = "f6fc722c3d60ae5a0aaf843b807aed19e5cee108"
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+      - name: Python mind functional tests
+        run: python3 mia_cognition.py --self-test
+      - name: Full Python regression suite
+        run: python3 -m unittest discover -s tests
+      - name: Browser core regression tests
+        run: node tests/core.test.js
+      - name: Run the deterministic Cognitive Refresh battery
+        run: python3 evaluate_cognitive_refresh.py --output cognition-assessment.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-cognitive-refresh-assessment
+          path: cognition-assessment.json
+          if-no-files-found: warn
+
+  desktop-desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - name: Confirm exact candidate identity
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          test "$(git rev-parse HEAD^{tree})" = "f6fc722c3d60ae5a0aaf843b807aed19e5cee108"
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+      - name: Install virtual display and Tk
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk python3-pil xvfb xauth imagemagick
+      - name: Audit every animation cell and export review sheets
+        run: |
+          /usr/bin/python3 evaluate_animation_cells.py animation-audit
+          /usr/bin/python3 tools/review_gym_art.py animation-audit/registered-review
+      - name: Save all animation review sheets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mia-animation-cell-audit
+          path: animation-audit/
+          if-no-files-found: error
+      - name: Exercise native window
+        env:
+          MIA_TEST_SCREENSHOTS: screenshots
+        run: xvfb-run -a /usr/bin/python3 evaluate_desktop.py
+      - name: Save actual test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mia-desktop-test-screenshots
+          path: screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
+  desktop-windows:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - name: Confirm exact candidate identity
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          test "$(git rev-parse HEAD^{tree})" = "f6fc722c3d60ae5a0aaf843b807aed19e5cee108"
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exercise real Windows filesystem and cognition
+        run: python mia_cognition.py --self-test
+      - name: Exercise Windows desktop with synthetic voice and model
+        run: python evaluate_desktop.py
+      - name: Exercise exact currently installed Ally archive, public release discovery and rollback
+        run: python evaluate_installed_update.py
+      - name: Exercise original 0.7.0 archive with verified compatibility bridge
+        run: python evaluate_legacy_update.py
+      - name: Create and verify real desktop shortcut on clean Windows runner
+        run: |
+          python -c "from mia_maintenance import create_shortcuts; print(create_shortcuts(desktop_only=True,refresh_mia=True))"
+          python -c "from mia_maintenance import create_shortcuts; print(create_shortcuts(desktop_only=True,refresh_mia=True))"
+      - name: Launch the versioned app through its real Windows shortcut
+        shell: pwsh
+        run: |
+          $shortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Project Mia.lnk'
+          $version = (Get-Content -Raw -LiteralPath 'MIA-VERSION.txt').Trim()
+          $app = Start-Process -FilePath $shortcut -PassThru
+          if (-not $app) { throw "The shortcut did not start a process." }
+          try {
+            $deadline = (Get-Date).AddSeconds(35)
+            do {
+              Start-Sleep -Milliseconds 250
+              $app.Refresh()
+              if ($app.HasExited) { throw "Project Mia exited before showing a window." }
+              if ($app.MainWindowTitle -like "Project Mia *$version") { break }
+            } while ((Get-Date) -lt $deadline)
+            if ($app.MainWindowTitle -notlike "Project Mia *$version") {
+              throw "Expected the versioned Project Mia window. Observed: $($app.MainWindowTitle)"
+            }
+            Write-Output "Shortcut opened $($app.MainWindowTitle)"
+          } finally {
+            if (-not $app.HasExited) {
+              $null = $app.CloseMainWindow()
+              if (-not $app.WaitForExit(10000)) { Stop-Process -Id $app.Id }
+            }
+          }
+
+  handheld-shared-core:
+    name: ${{ matrix.target }} OS proxy / Python 3.12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: Ally Z2 A
+            os: windows-latest
+          - target: Steam Deck
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - name: Confirm exact candidate identity
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          test "$(git rev-parse HEAD^{tree})" = "f6fc722c3d60ae5a0aaf843b807aed19e5cee108"
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Full offline Python regression
+        run: python -m unittest discover -s tests
+      - name: Cognitive runtime self-test
+        run: python mia_cognition.py --self-test
+      - name: Browser cognitive core
+        run: node tests/core.test.js
+      - name: Benchmark interface
+        run: |
+          python evaluate_handheld.py --help
+          python evaluate_gpu.py --help
+      - name: Integrated local-route performance (no model)
+        run: python evaluate_local_routes.py --output local-routes.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-routes-${{ matrix.os }}
+          path: local-routes.json
+  handheld-limited-cpu:
+    name: Four-core CPU proxy — ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: full-baseline
+            profile: full-4
+            prompt: full
+            layout: legacy
+          - label: compact-baseline
+            profile: full-4
+            prompt: compact
+            layout: native
+          - label: compact-context
+            profile: compact-4
+            prompt: compact
+            layout: native
+          - label: lean-legacy
+            profile: full-4
+            prompt: lean
+            layout: legacy
+          - label: lean-native
+            profile: full-4
+            prompt: lean
+            layout: native
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - name: Confirm exact candidate identity
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          test "$(git rev-parse HEAD^{tree})" = "f6fc722c3d60ae5a0aaf843b807aed19e5cee108"
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+      - name: Start pinned local Ollama with a four-CPU quota
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker logs mia-ollama
+          exit 1
+      - name: Pull exact baseline model
+        run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Live quality and latency
+        run: python3 evaluate_handheld.py --profile ${{ matrix.profile }} --prompt ${{ matrix.prompt }} --layout ${{ matrix.layout }} --gpu-layers 0 --stream-timings --output benchmark.json
+      - name: Archive real benchmark report even on quality failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: handheld-cpu-${{ matrix.label }}
+          path: benchmark.json
+          if-no-files-found: warn
+      - name: Clean up model server
+        if: always()
+        run: docker rm -f mia-ollama || true
+
+  environment-5-environment:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - name: Confirm exact candidate identity
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          test "$(git rev-parse HEAD^{tree})" = "f6fc722c3d60ae5a0aaf843b807aed19e5cee108"
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Focused environmental regression
+        run: python -m unittest discover -s tests -p test_environment_5.py -v
+      - name: Real hosted OS evidence and deterministic response timing
+        run: python evaluate_environment.py
+      - name: Full Python regression
+        run: python -m unittest discover -s tests
+      - name: Browser regression
+        run: node tests/core.test.js
+
+  integrated-6-migration:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+      GITHUB_SHA: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - name: Confirm exact candidate identity
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          test "$(git rev-parse HEAD^{tree})" = "f6fc722c3d60ae5a0aaf843b807aed19e5cee108"
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact verified unmanifested 0.8.4 bridge and rollback
+        run: python evaluate_084_bridge.py
+      - name: Real 0.8.4 updater and canonical 0.9.0 simulated publication
+        if: success() || failure()
+        run: python evaluate_090_release.py
+  integrated-6-strict-base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+      GITHUB_SHA: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - name: Confirm exact candidate identity
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          test "$(git rev-parse HEAD^{tree})" = "f6fc722c3d60ae5a0aaf843b807aed19e5cee108"
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned speech dependencies and prepare Base
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5
+          python evaluate_integrated_speech.py prepare
+      - name: Run frozen strict grader against unmodified production Base
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python evaluate_integrated_speech.py strict
+
+  language-grounding-quality:
+    name: ${{ matrix.prompt }} / ${{ matrix.layout }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - prompt: compact
+            layout: native
+          - prompt: lean
+            layout: native
+          - prompt: full
+            layout: legacy
+          - prompt: lean
+            layout: legacy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - name: Confirm exact candidate identity
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          test "$(git rev-parse HEAD^{tree})" = "f6fc722c3d60ae5a0aaf843b807aed19e5cee108"
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+      - name: Start pinned local model
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Independent actual language and provenance
+        run: python3 evaluate_contextual_language_quality.py --prompt ${{ matrix.prompt }} --layout ${{ matrix.layout }}
+      - name: Cleanup
+        if: always()
+        run: docker rm -f mia-ollama || true
+
+  live-model-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          persist-credentials: false
+      - name: Confirm exact candidate identity
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          test "$(git rev-parse HEAD^{tree})" = "f6fc722c3d60ae5a0aaf843b807aed19e5cee108"
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+      - name: Start Ollama locally
+        run: |
+          docker run -d --name mia-ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker logs mia-ollama
+          exit 1
+      - name: Download selected open-weight model
+        run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Run actual neural conversation benchmark
+        run: python3 evaluate_model.py --output mia-baseline.json
+      - name: Run extended neurocontext benchmark
+        if: success() || failure()
+        run: python3 evaluate_context.py
+      - name: Preserve synthetic evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mia-stage2-baseline
+          path: mia-baseline.json
+          if-no-files-found: warn
+      - name: Stop model server
+        if: always()
+        run: docker rm -f mia-ollama || true
+
