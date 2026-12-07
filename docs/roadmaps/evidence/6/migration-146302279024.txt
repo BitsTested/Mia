@@ -1,0 +1,11 @@
+2026-12-06T23:56:42.8955423Z legacy refusal: New source conflicts with an unmanaged local file: .github/workflows/handheld.yml
+2026-12-06T23:56:59.0400007Z Verified 0.8.4 source migration: 76 changed files; rollback retained.
+2026-12-06T23:57:00.5248422Z Verified candidate already installed; rollback retained.
+2026-12-06T23:57:04.4467160Z Verified 0.8.4 source migration: 76 changed files; rollback retained.
+2026-12-06T23:57:05.1400118Z 3F.1 PASS: exact unmanifested migration, refusal, crash recovery, repeat, restart, private snapshots and true original metadata rollback.
+2026-12-06T23:57:05.1401224Z Verified exact 0.8.4 -> 0.9.0 bridge; no publication or real owner installation.
+2026-12-06T23:57:11.2990808Z Unmodified 0.8.4 automatic install refused unmanifested source: HTTPError
+2026-12-06T23:57:13.0067078Z Changed source files: 76. Unchanged files were not rewritten.
+2026-12-06T23:57:13.0068052Z Original 0.8.4 discovered canonical v0.9.0; managed update verified, old unmanifested refusal preserved.
+2026-12-06T23:57:13.8171069Z Candidate 0.9.0 reopen, profile/location isolation, no downgrade/reinstall and exact managed rollback PASS.
+2026-12-06T23:57:14.0606370Z Restored 0.8.4 reopened both original profiles.

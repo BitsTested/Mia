@@ -36,6 +36,9 @@ def main():
         baseline,old_zip,tree=verified_archive(BASELINE_COMMIT,work,"baseline")
         assert tree==BASELINE_TREE
         candidate,new_zip,new_tree=verified_archive(sha,work,"candidate")
+        candidate_version=(candidate/"MIA-VERSION.txt").read_text().strip()
+        assert candidate_version in ("0.8.4","0.9.0")
+        assert (baseline/"MIA-VERSION.txt").read_text().strip()=="0.8.4"
         bridge_entry=candidate/"mia_084_bridge.py"
         old=source_manifest(baseline,BASELINE_COMMIT)
         new=source_manifest(candidate,sha)
@@ -84,6 +87,7 @@ for cache in (DATABASE.parent/'speech-models',DATABASE.parent/'neural-voice',Pat
             assert hashes(private)==saved
             assert (app/"local-notes.txt").read_text(encoding="utf-8")=="unrelated file"
         def check_old(*, marker=None):
+            assert (app/"MIA-VERSION.txt").read_text().strip()=="0.8.4"
             assert not (app/MANIFEST).exists()
             assert not (app/COMMIT_MARKER).exists() if marker is None else (app/COMMIT_MARKER).read_text().strip()==marker
             assert all(hashlib.sha256((app/n).read_bytes()).hexdigest()==h for n,h in old["files"].items())
@@ -190,6 +194,7 @@ bridge.main()
         unchanged()
         # Actual command recovers the interrupted install and retries transaction.
         invoke()
+        assert (app/"MIA-VERSION.txt").read_text().strip()==candidate_version
         assert json.loads((app/MANIFEST).read_text())==new
         assert (app/COMMIT_MARKER).read_text().strip()==sha
         assert all(hashlib.sha256((app/n).read_bytes()).hexdigest()==h for n,h in new["files"].items())
@@ -244,7 +249,7 @@ finally: session.close()
         check_old()
         run(["-c",reopen],env=env,cwd=app)
         print("3F.1 PASS: exact unmanifested migration, refusal, crash recovery, repeat, restart, private snapshots and true original metadata rollback.",flush=True)
-        print("Same-version development bridge only; real 0.8.5 stable discovery remains untested.",flush=True)
+        print(f"Verified exact 0.8.4 -> {candidate_version} bridge; no publication or real owner installation.",flush=True)
     return 0
 
 if __name__=="__main__":

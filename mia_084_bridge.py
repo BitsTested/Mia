@@ -1,4 +1,4 @@
-"""Explicit, same-version bridge for the exact manually extracted MIA 0.8.4.
+"""Explicit verified bridge from the exact manually extracted MIA 0.8.4.
 Run from a separately verified candidate distribution, not the old installation.
 No network, no release discovery, no model downloads, no synthesized old manifest.
 """
@@ -39,7 +39,7 @@ def disjoint(first, second):
         raise ValueError("Migration source, trusted bridge and private storage must be separate.")
 
 
-def extract_verified(archive, destination, sha, tree):
+def extract_verified(archive, destination, sha, tree, *, candidate=False):
     archive = safe_absolute(archive)
     if not archive.is_file() or archive.stat().st_size > MAX_DOWNLOAD:
         raise ValueError("Missing or oversized source archive.")
@@ -53,8 +53,10 @@ def extract_verified(archive, destination, sha, tree):
     inventory = update.source_manifest(destination, sha)
     if set(modes) != set(inventory["files"]):
         raise ValueError("Incomplete verified source inventory.")
-    if (destination / "MIA-VERSION.txt").read_text(encoding="ascii").strip() != "0.8.4":
-        raise ValueError("Bridge supports only the exact 0.8.4 development migration.")
+    version=(destination / "MIA-VERSION.txt").read_text(encoding="ascii").strip()
+    allowed=("0.8.4","0.9.0") if candidate else ("0.8.4",)
+    if version not in allowed:
+        raise ValueError("Bridge supports only exact 0.8.4 baseline and authorized 0.8.4 or 0.9.0 candidate.")
     if "mia_desktop.pyw" not in inventory["files"]:
         raise ValueError("Missing candidate desktop entry point.")
     return inventory
@@ -159,7 +161,7 @@ def bridge(install_dir, baseline_archive, candidate_archive, candidate_commit, c
         scratch = Path(folder)
         old = extract_verified(baseline_archive,scratch/"baseline",BASELINE_COMMIT,BASELINE_TREE)
         staged = scratch/"candidate"
-        new = extract_verified(candidate_archive,staged,candidate_commit,candidate_tree)
+        new = extract_verified(candidate_archive,staged,candidate_commit,candidate_tree,candidate=True)
         # This is a consistency check, not self-authentication: the operator
         # must verify the separate distribution before executing any code.
         for name in ("mia_084_bridge.py","mia_update.py","mia_maintenance.py","mia_memory.py"):

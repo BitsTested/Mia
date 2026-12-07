@@ -1,0 +1,201 @@
+{
+  "final_code": "29d8837e09d68ea62c36599a20fae3b2bf307de8",
+  "held_out": {
+    "suite": "6.1 held-out numeric fidelity",
+    "passed": 8,
+    "total": 9
+  },
+  "matched": {
+    "verified": 4,
+    "recognized": 0,
+    "clarifications": 4,
+    "each_arm": 4
+  },
+  "ci": [
+    {
+      "run_id": 47735681504,
+      "jobs": [
+        {
+          "id": 146355056616,
+          "name": "full / legacy",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Independent actual language and provenance"
+          ]
+        },
+        {
+          "id": 146355056816,
+          "name": "compact / native",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146355056947,
+          "name": "lean / legacy",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146355056965,
+          "name": "lean / native",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        }
+      ]
+    },
+    {
+      "run_id": 47735681569,
+      "jobs": [
+        {
+          "id": 146355056886,
+          "name": "Steam Deck OS proxy / Python 3.12",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146355057192,
+          "name": "Four-core CPU proxy — full-baseline",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Live quality and latency"
+          ]
+        },
+        {
+          "id": 146355057206,
+          "name": "Four-core CPU proxy — lean-native",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Live quality and latency"
+          ]
+        },
+        {
+          "id": 146355057214,
+          "name": "Four-core CPU proxy — compact-context",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Live quality and latency"
+          ]
+        },
+        {
+          "id": 146355057297,
+          "name": "Four-core CPU proxy — compact-baseline",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Live quality and latency"
+          ]
+        },
+        {
+          "id": 146355057369,
+          "name": "Ally Z2 A OS proxy / Python 3.12",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146355057583,
+          "name": "Four-core CPU proxy — lean-legacy",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Live quality and latency"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47735681508,
+      "jobs": [
+        {
+          "id": 146355056644,
+          "name": "Live recall — compact",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Additional live grounding quality (independent score)"
+          ]
+        },
+        {
+          "id": 146355057016,
+          "name": "stress",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146355057116,
+          "name": "Live recall — lean",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Independent held-out live reasoning"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47735681679,
+      "jobs": [
+        {
+          "id": 146355057178,
+          "name": "baseline",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Run extended neurocontext benchmark"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47735681620,
+      "jobs": [
+        {
+          "id": 146355057175,
+          "name": "windows",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146355057560,
+          "name": "desktop",
+          "status": "completed",
+          "conclusion": "success",
+          "active": []
+        },
+        {
+          "id": 146355058803,
+          "name": "managed-runtime",
+          "status": "completed",
+          "conclusion": "skipped",
+          "active": []
+        }
+      ]
+    },
+    {
+      "run_id": 47734851964,
+      "jobs": [
+        {
+          "id": 146352397267,
+          "name": "baseline",
+          "status": "in_progress",
+          "conclusion": null,
+          "active": [
+            "Run extended neurocontext benchmark"
+          ]
+        }
+      ]
+    }
+  ],
+  "release_acceptance": false,
+  "physical_acceptance": false
+}
