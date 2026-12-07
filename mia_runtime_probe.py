@@ -13,7 +13,7 @@ from time import perf_counter
 
 PINNED_TAG = "qwen3:4b-instruct-2507-q4_K_M"
 PINNED_DIGEST = "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
-SCHEMA = "mia-runtime-baseline-v1"
+SCHEMA = "mia-runtime-baseline-v2"
 READ_ERRORS = (OSError, HTTPException, ValueError, TypeError, KeyError, AttributeError)
 
 
@@ -33,13 +33,17 @@ def _digest_status(value):
 
 
 def _version(value):
-    return value if isinstance(value, str) and re.fullmatch(r"[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}(?:[-+][a-zA-Z0-9.-]{1,32})?", value) else None
+    # Only the numeric version core is exported; arbitrary suffix text is omitted.
+    match = re.fullmatch(r"([0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4})(?:[-+][a-zA-Z0-9.-]{1,32})?", value) if isinstance(value, str) else None
+    return match[1] if match else None
 
 
 def _rows(payload, model):
     """Reject malformed inventory and ambiguous matching rows."""
     rows = payload.get("models") if isinstance(payload, dict) else None
     if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        return "unknown", None, None
+    if any(not any(isinstance(row.get(k), str) and row[k].strip() for k in ("name", "model")) for row in rows):
         return "unknown", None, None
     matches = [row for row in rows if model in (row.get("name"), row.get("model"))]
     if len(matches) > 1:
@@ -89,15 +93,25 @@ def _ownership(runtime):
     return "owned_listener_observed", child, evidence, evidence.active_generation()
 
 
-def _runner_fields(observed):
-    fields = {}
-    for key in ("runner_threads", "runner_batch", "offloaded_layers", "total_layers"):
-        fields[key] = _int(observed.get(key), 0, 1000000)
-    layers, total = fields["offloaded_layers"], fields["total_layers"]
-    if total is None or total == 0 or layers is None or layers > total:
-        fields["offloaded_layers"] = fields["total_layers"] = None
-    fields["radeon_vulkan_discovered"] = observed.get("radeon_vulkan_discovered") is True
-    return fields
+def _resident_validity(sample):
+    state = sample["state"]
+    if state == "absent":
+        return "valid_absence"
+    if state != "present":
+        return "ambiguous" if state == "ambiguous" else "invalid"
+    if sample.get("digest") is None or sample.get("placement") == "unknown":
+        return "invalid"
+    return "valid" if sample["digest"] == PINNED_DIGEST else "digest_mismatch"
+
+
+def _installed_validity(state, digest):
+    if state == "absent":
+        return "valid_absence"
+    if state != "present":
+        return "ambiguous" if state == "ambiguous" else "invalid"
+    if digest is None:
+        return "invalid"
+    return "valid" if digest == PINNED_DIGEST else "digest_mismatch"
 
 
 def collect(runtime, model, options, read, host_status):
@@ -110,10 +124,8 @@ def collect(runtime, model, options, read, host_status):
     def get(endpoint, label):
         try:
             value = read(endpoint)
-            if not isinstance(value, dict):
-                raise ValueError("invalid response")
             endpoints[label] = "received"
-            return value
+            return value if isinstance(value, dict) else {}
         except READ_ERRORS:
             endpoints[label] = "unavailable"
             return {}
@@ -135,29 +147,36 @@ def collect(runtime, model, options, read, host_status):
                           and first.get("digest") is not None
                           and first.get("placement") in ("cpu", "gpu", "hybrid"))
     digest_ok = installed == PINNED_DIGEST and first.get("digest") == PINNED_DIGEST
+    validity = {"version": "valid" if version is not None else "invalid",
+                "resident_before": _resident_validity(first),
+                "installed": _installed_validity(tags_state, installed),
+                "resident_after": _resident_validity(second)}
+    for label in validity:
+        if endpoints[label] != "received":
+            validity[label] = "unavailable"
     backend, basis = "unknown", None
-    runner = {}
-    # Never attach old runner logs to unowned, changing or ambiguous residency.
-    if matching_residency and digest_ok and same_owner:
-        if second["placement"] == "cpu":
-            backend, basis = "cpu_allocation_reported", "zero_gpu_bytes_in_both_samples"
-        if (last_owner[0] == "owned_listener_observed" and type(last_owner[3]) is int
-                and last_owner[3] > 0 and second["resident_count"] == 1):
-            evidence = last_owner[2]
-            observed = evidence.diagnostics(second, requested_layers=options.get("num_gpu"),
-                                            single_resident=True)
-            final_owner = _ownership(runtime)
-            if (final_owner[0] == last_owner[0] and final_owner[1] is last_owner[1]
-                    and final_owner[2] is evidence and final_owner[3] == last_owner[3]
-                    and observed.get("runner_generation") == last_owner[3]):
-                runner = _runner_fields(observed)
-                if (second["placement"] in ("gpu", "hybrid")
-                        and observed.get("backend") in ("vulkan", "rocm", "cuda", "metal")):
-                    backend = observed["backend"] + "_observed"
-                    basis = "owned_runner_logs_and_matching_reported_allocation"
-            else:
-                same_owner = False
-                backend, basis = "unknown", None
+    # A matching /ps snapshot proves reported allocation, not a runner identity.
+    # Existing EngineEvidence captures the latest runner, without model binding.
+    # Never attach those model-specific fields to this report.
+    if matching_residency and digest_ok and same_owner and second["placement"] == "cpu":
+        backend, basis = "cpu_allocation_reported", "zero_gpu_bytes_in_both_samples"
+    discovery = None
+    if same_owner and last_owner[0] == "owned_listener_observed":
+        evidence = last_owner[2]
+        observed = evidence.server_discovery()
+        final_owner = _ownership(runtime)
+        if (final_owner[0] == last_owner[0] and final_owner[1] is last_owner[1]
+                and final_owner[2] is evidence and final_owner[3] == last_owner[3]):
+            discovery = {"backends": sorted(set(observed.get("backends", ())) &
+                          {"cpu", "vulkan", "rocm", "cuda", "metal"}),
+                         "radeon_vulkan_discovered": observed.get("radeon_vulkan_discovered") is True}
+        else:
+            same_owner = False
+            backend, basis = "unknown", None
+    valid_states = {"valid", "valid_absence"}
+    consistent = (first == second and same_owner
+                  and not (tags_state == "absent" and second["state"] == "present"))
+    status = "observed" if consistent and all(v in valid_states for v in validity.values()) else "partial"
     requested = {key: _int(options.get(key), 0, 8192) for key in
                  ("num_ctx", "num_thread", "num_gpu", "num_batch")}
     launch = runtime.launched_vulkan if same_owner and last_owner[0] == "owned_listener_observed" else None
@@ -166,21 +185,22 @@ def collect(runtime, model, options, read, host_status):
                         else None)
     power = host.get("external_power")
     return {"schema": SCHEMA,
-            "status": "observed" if all(v == "received" for v in endpoints.values()) else "partial",
+            "status": status,
             "captured_utc": datetime.now(timezone.utc).isoformat(),
             "elapsed_ms": round((perf_counter()-started)*1000, 3),
-            "endpoint_status": endpoints, "ollama_version": version,
+            "endpoint_status": endpoints, "endpoint_validity": validity, "ollama_version": version,
             "model_tag": PINNED_TAG, "installed_state": tags_state,
             "installed_digest_status": _digest_status(installed),
             "resident_before": first, "resident_after": second,
             "resident_digest_status": _digest_status(second.get("digest")),
             "matching_residency_samples": matching_residency,
             "ownership": last_owner[0] if same_owner else "changed_during_capture",
-            "owned_runner_generation": last_owner[3] if same_owner else None,
+            "server_latest_runner_generation": last_owner[3] if same_owner else None,
+            "model_runner_binding": "unverified",
             "requested_runner_options": requested,
             "owned_launch_vulkan_requested": requested_vulkan,
             "backend_observation": backend, "backend_basis": basis,
-            "runner_log_fields": runner,
+            "runner_log_fields": {}, "server_discovery": discovery,
             "logical_cpus": _int(os.cpu_count(), 1, 65536),
             "os_visible_ram_bytes": _int(host.get("ram_bytes")),
             "available_ram_bytes": _int(host.get("available_ram_bytes")),
@@ -189,7 +209,8 @@ def collect(runtime, model, options, read, host_status):
             "cpu_utilization_percent": None, "gpu_utilization_percent": None,
             "tuning_allowed": False,
             "limits": "Two snapshots are not continuous residency or per-turn backend proof. "
-                      "Runner threads are logged settings, not CPU utilization. GPU allocation is not utilization. "
+                      "Current logs do not bind a runner to the pinned model; discovery is server-level only. "
+                      "GPU allocation is not utilization. "
                       "No inference or configuration changes; collect /timings and OS process/GPU samples separately."}
 
 
@@ -199,11 +220,11 @@ class RuntimeBaselineProbe:
         self._gate = Lock()
 
     def capture(self, runtime, model, options, read, host_status, *, wait_seconds=2.5):
+        options = dict(options)
         if not self._gate.acquire(blocking=False):
             return {"schema": SCHEMA, "status": "busy", "tuning_allowed": False}
         done = Event()
         result = {}
-        options = dict(options)
         def run():
             try:
                 result.update(collect(runtime, model, options, read, host_status))

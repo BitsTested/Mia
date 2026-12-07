@@ -676,8 +676,113 @@ def check_progressive_reply(root, app):
     assert initial=="\n"
     print("Progressive text updated one native chat reply and discarded abandoned text.",flush=True)
 
+def check_runtime_baseline_menu():
+    """Native Tk menu -> real worker -> real probe, with synthetic read-only I/O."""
+    from mia_runtime import LocalRuntime
+    from mia_runtime_probe import PINNED_TAG, PINNED_DIGEST, RuntimeBaselineProbe
+    with tempfile.TemporaryDirectory(prefix="mia-baseline-ui-") as folder:
+        runtime=LocalRuntime()
+        runtime.prepare=Mock(return_value="ready")
+        runtime.warm_owned_async=Mock(return_value=False)
+        probe=RuntimeBaselineProbe()
+        release=threading.Event()
+        entered=threading.Event()
+        speaking=threading.Event()
+        blocked={"value":False}
+        calls=[]
+        model=LocalModel(DEFAULT_MODEL)
+        model.answer=Mock(return_value="Synthetic baseline follow-up")
+        options=dict(model.runner_options)
+        row={"name":PINNED_TAG,"digest":PINNED_DIGEST,"size":4000,"size_vram":2000,
+             "context_length":8192,"expires_at":"2026-12-07T23:00:00Z",
+             "private_path":"private-fixture-not-for-output"}
+        def read(endpoint, **kwargs):
+            calls.append(endpoint)
+            assert kwargs=={"timeout":.5}
+            if blocked["value"] and endpoint=="version":
+                entered.set()
+                assert release.wait(12)
+            return {"version":"0.12.11"} if endpoint=="version" else {"models":[row]}
+        def factory():
+            session=DesktopSession(Path(folder)/"test.sqlite3",model,Speech())
+            def say(reply,on_ready=None):
+                if on_ready:
+                    on_ready()
+                speaking.set()
+                return session.speech_stop.wait(8)
+            session.say=say
+            return session
+        original=ui.Worker
+        ui.Worker=lambda:original(factory,runtime)
+        root=tk.Tk()
+        app=None
+        try:
+            with patch.object(ui,"_local_json",side_effect=read), \
+                    patch.object(ui,"RuntimeBaselineProbe",return_value=probe), \
+                    patch("mia_awareness.device_status",return_value={"available_ram_bytes":8*1024**3,
+                          "ram_bytes":16*1024**3,"external_power":True,"private_path":"private-fixture-not-for-output"}):
+                app=ui.App(root,check_on_start=False)
+                wait(root,lambda:not app.busy and "Owner" in app.profile_names,seconds=30)
+                app.profile.set("Owner")
+                app.choose_profile()
+                wait(root,lambda:not app.busy and "5: Synthetic microphone" in app.devices,seconds=30)
+                menu=app.menu.nametowidget(app.menu.entrycget("Inference performance","menu"))
+                label="Read-only runtime baseline"
+                def invoke():
+                    menu.invoke(label)
+                    wait(root,lambda:not app.busy,seconds=15)
+                    return app.chat.get("1.0","end")
+                out=invoke()
+                assert '"status": "observed"' in out and '"backend_observation": "unknown"' in out
+                assert "private-fixture-not-for-output" not in out
+                assert calls==["version","ps","tags","ps"]
+                model.answer.assert_not_called()
+                blocked["value"]=True
+                out=invoke()
+                assert entered.is_set() and '"status": "timeout"' in out
+                count=len(calls)
+                out=invoke()
+                assert '"status": "busy"' in out and len(calls)==count
+                release.set()
+                assert probe._gate.acquire(timeout=10)
+                probe._gate.release()
+                root.update()
+                assert app.chat.get("1.0","end")==out, "Late probe altered visible output"
+                blocked["value"]=False
+                out=invoke()
+                assert out.count('"status": "observed"')==2
+                model.answer.assert_not_called()
+                assert model.runner_options==options
+                runtime.prepare.assert_called_once()
+                # Actual typed and reviewed speech path after diagnostics.
+                app.command("/chat Explain a river")
+                wait(root,lambda:not app.busy)
+                assert "Synthetic baseline follow-up" in app.chat.get("1.0","end")
+                app.listen()
+                wait(root,lambda:app.recording and app.mic_button.cget("text")=="Done")
+                app.mic_button.invoke()
+                wait(root,lambda:app.pending and not app.busy)
+                assert app.entry.get()=="Hola"
+                app.send()
+                wait(root,lambda:speaking.is_set() and app.busy)
+                app.replay_button.invoke()
+                wait(root,lambda:not app.busy)
+                assert app.worker.speech_stop.is_set()
+                assert model.runner_options==options
+                print("Runtime baseline native menu/worker: success, timeout, busy, no late report, privacy, typed/reviewed voice and cancel passed.",flush=True)
+        finally:
+            release.set()
+            if app is not None:
+                app.worker.speech_stop.set()
+                app.worker.submit("close")
+                app.worker.thread.join(timeout=10)
+                assert not app.worker.thread.is_alive()
+            root.destroy()
+            ui.Worker=original
+
 def main():
     check_managed_runtime_import()
+    subprocess.run([sys.executable, str(ROOT/'evaluate_desktop.py'), '--runtime-baseline'], check=True, timeout=120)
     check_progressive_speech_worker()
     benchmark_speech_overlap()
     with tempfile.TemporaryDirectory() as folder:
@@ -1262,5 +1367,7 @@ if __name__=="__main__":
         benchmark_speech_overlap()
     elif sys.argv[1:]==["--runtime-import"]:
         check_managed_runtime_import()
+    elif sys.argv[1:]==["--runtime-baseline"]:
+        check_runtime_baseline_menu()
     else:
         main()
