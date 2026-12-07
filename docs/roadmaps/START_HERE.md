@@ -1,3 +1,9 @@
+# 1B review checkpoint — December 7, 2026
+
+PR #23, branch mia/092-performance-recovery; code `f0dea96692e56b1951b46e01e1ddeea40c6469a2`, documentation review head `f330cca472ade23a3384696a6450be4b008447f7`. [Runtime baseline protocol and evidence](https://github.com/BitsTested/Mia/blob/f330cca472ade23a3384696a6450be4b008447f7/docs/roadmaps/092_1B_RUNTIME_DIAGNOSTICS.md) · [Recovery roadmap](https://github.com/BitsTested/Mia/blob/f330cca472ade23a3384696a6450be4b008447f7/docs/roadmaps/092_RECOVERY_ROADMAP.md) · [Markdown handoff](https://github.com/BitsTested/Mia/blob/f330cca472ade23a3384696a6450be4b008447f7/docs/DEVELOPMENT_HANDOFF.md) · [Word handoff](https://github.com/BitsTested/Mia/blob/f330cca472ade23a3384696a6450be4b008447f7/docs/MIA_Development_Handoff_0.8.5.docx). Read-only instrumentation submitted; cognitive and Linux OS proxy pass, Windows/native/live jobs pending at checkpoint. Physical baseline unavailable, tuning and acceptance deferred. Stop for independent review. No 1C, merge or publication.
+
+---
+
 # 1B authorized — active recovery checkpoint
 
 PR #23 branch mia/092-performance-recovery, documentation correction head `6cd74f3078c58997818ba2405e86ade1372f384d`. [Recovery roadmap](https://github.com/BitsTested/Mia/blob/6cd74f3078c58997818ba2405e86ade1372f384d/docs/roadmaps/092_RECOVERY_ROADMAP.md) and [1A corrected diagnosis](https://github.com/BitsTested/Mia/blob/6cd74f3078c58997818ba2405e86ade1372f384d/docs/roadmaps/092_1A_PERFORMANCE_DIAGNOSIS.md). Both handoffs at same head. 1C prompt/context, 1D memory/conversation, 1E integration. Physical baseline required before tuning; no merge or release.
