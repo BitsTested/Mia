@@ -1,3 +1,9 @@
+# Active 0.9.2 engineering assignment — December 7, 2026
+
+Current isolated branch: [mia/092-performance-recovery](https://github.com/BitsTested/Mia/tree/mia/092-performance-recovery). Milestone 1A diagnostic submission [PR #23](https://github.com/BitsTested/Mia/pull/23); exact review head `fafe16aece9784e9343f3afa956c8c7b752cc921`. [Recovery roadmap](https://github.com/BitsTested/Mia/blob/fafe16aece9784e9343f3afa956c8c7b752cc921/docs/roadmaps/092_RECOVERY_ROADMAP.md) · [1A report](https://github.com/BitsTested/Mia/blob/fafe16aece9784e9343f3afa956c8c7b752cc921/docs/roadmaps/092_1A_PERFORMANCE_DIAGNOSIS.md) · [Markdown handoff](https://github.com/BitsTested/Mia/blob/fafe16aece9784e9343f3afa956c8c7b752cc921/docs/DEVELOPMENT_HANDOFF.md) · [Word handoff](https://github.com/BitsTested/Mia/blob/fafe16aece9784e9343f3afa956c8c7b752cc921/docs/MIA_Development_Handoff_0.8.5.docx). Stop at independent review; no programming, 1B, merge or publication authorized. Historical 0.9 index follows unchanged; its older active-branch references are superseded for new recovery work.
+
+---
+
 # MIA — permanent development startup index
 
 **Owner directive (2026-12-05):** Every new or recovered ChatGPT and Codex development session must start here. This stable path on the default branch is the canonical locator for active MIA roadmaps and handoffs.
