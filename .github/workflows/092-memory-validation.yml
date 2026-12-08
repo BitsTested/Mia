@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'mia_cognition.py'
       - 'evaluate_1d1_validation.py'
       - '.github/workflows/092-memory-validation.yml'
 permissions:

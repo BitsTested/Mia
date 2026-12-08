@@ -381,7 +381,7 @@ def session_color_statement(text, entity):
     # quoted speech, questions, commands or inferred colors.
     n=normalize(text).strip(" .!")
     m=re.fullmatch(r"(?:the |el |la )?"+re.escape(entity)+
-        r"(?: (?:in|en) (?:the |el |la )?[\w -]{1,50})? (?:is|was|es|era) "
+        r"(?: (?:in|en|on|sobre) (?:the |el |la )?[\w -]{1,50})? (?:is|was|es|era) "
         r"(?P<color>[\w-]+(?: [\w-]+){0,2})",n)
     if not m or re.search(r"\b(?:not|no|never|nunca|maybe|quizas|and|or|y|o)\b",m["color"]):
         return None

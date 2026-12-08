@@ -110,7 +110,7 @@ class NaturalRecall1DTests(unittest.TestCase):
         self.model.answer.assert_called_once()
 
     def test_forced_session_color_uses_only_operator_evidence(self):
-        self.mind.remember_turn("The bowl in the lab is teal.","The bowl is pink.")
+        self.mind.remember_turn("The bowl on the shelf is teal.","The bowl is pink.")
         self.mind.respond("/chat What color was the bowl I mentioned earlier?")
         self.model.answer.assert_called_once()
         evidence=self.model.answer.call_args.args[1]["reasoning_evidence"]
