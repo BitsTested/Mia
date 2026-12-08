@@ -1,3 +1,9 @@
+# 1D.3 final regression closure checkpoint — December 7, 2026
+
+PR #23 branch mia/092-performance-recovery. Production `a1a14018bc95f0e40eb3edcf439db371344667a0` unchanged; QA `791689dd3d99d03799204df24b63c8322e5b9a6c`. [Closure report](092_1D3_FINAL_REGRESSION.md) · [Roadmap](092_RECOVERY_ROADMAP.md) · [Markdown](../DEVELOPMENT_HANDOFF.md) · [Word](../MIA_Development_Handoff_0.8.5.docx). Full held-out default restored; five novel cases appended, workflow 47980384409 pending at checkpoint. Date localization investigated and deferred; predecessor provenance success, prior failure retained. No acceptance, 1E, promotion, tuning, merge or publication.
+
+---
+
 # 1D.2 terminal targeted corrective checkpoint — December 7, 2026
 
 PR #23 branch mia/092-performance-recovery. Engineering `a1a14018bc95f0e40eb3edcf439db371344667a0`; retest raw evidence `6605f759b4075a80bfffbf57fdd8b2ce7b7e8dbe`. [1D.2 report](092_1D2_FUNCTIONAL_VALIDATION.md) · [Recovery roadmap](092_RECOVERY_ROADMAP.md) · [Markdown](../DEVELOPMENT_HANDOFF.md) · [Word](../MIA_Development_Handoff_0.8.5.docx). Cognitive 431/432 one skip; forced retest 4/4 actual neural answers correct in English/Spanish 7.253–10.120s. Prior failed held-out rows preserved; general latency and speech still fail. Remaining terminal/pending CI in report. Stop for separate management review, no 1E, promotion, tuning, merge or publication.
