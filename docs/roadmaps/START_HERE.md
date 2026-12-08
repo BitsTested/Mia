@@ -1,3 +1,9 @@
+# 1D.5 final bounded conflict-policy engineering checkpoint — December 7, 2026
+
+Production `656fbfd34330a27ca71e94f62590f09058550b7e`. [Report and raw evidence](092_1D5_CONFLICT_POLICY.md). Initial complete live failed 24/29 Compact, 27/29 Scoped; final localized contract and stricter diagnostics submitted, latest CI/actual evidence status in report. All original failures preserved. No final acceptance, 1E, promotion, tuning, merge or publication.
+
+---
+
 # 1D.5 cognitive conflict policy checkpoint — December 7, 2026
 
 Production `be09423f70e57fcaf85d3f2b64923e10a8b13b78`, [report](092_1D5_CONFLICT_POLICY.md). Shared deterministic/real neural policy, initial regression failure preserved and fallback compatibility restored. Prior matched evidence recovered. Latest terminal/pending CI in report; no final acceptance, 1E, promotion, tuning, merge or publication.
