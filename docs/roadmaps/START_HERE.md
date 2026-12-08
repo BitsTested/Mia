@@ -1,3 +1,9 @@
+# 1D.6 replacement-worker validation checkpoint — December 8, 2026
+
+Production `7170a486043235531da7e004d759dcc107687a3c`: cognitive449/450 one skip; focused34/34 mechanical; original+expanded live pending, no acceptance. [Report and raw evidence](092_1D6_CONFLICT_VALIDATION_CLOSURE.md). No 1E, promotion, tuning, merge or publication.
+
+---
+
 # 1D.6 replacement-worker corrective checkpoint — December 8, 2026
 
 Production `7170a486043235531da7e004d759dcc107687a3c`. [Closure report and CI](092_1D6_CONFLICT_VALIDATION_CLOSURE.md). New referent-target and scoped-absence projection, strengthened raw diagnostics, original and expanded live fixtures unchanged. Exact CI pending; predecessor full failed. **Resumable engineering checkpoint only; closure blocked.** No 1E, promotion, tuning, merge or publication.
