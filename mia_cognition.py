@@ -462,6 +462,7 @@ def attribution_request(text):
         (rf"what (?P<a>{_ATTR}) is (?:the )?(?P<s>[\w -]{{1,80}}?) now", "current", "en"),
         (rf"what is the (?P<a>{_ATTR}) of (?:the )?(?P<s>[\w -]{{1,80}}?) now", "current", "en"),
         (rf"de que (?P<a>{_ATTR}) es (?:el |la )?(?P<s>[\w -]{{1,80}}?) ahora", "current", "es"),
+        (rf"cual es el (?P<a>{_ATTR}) (?:de (?:el |la )?|del )(?P<s>[\w -]{{1,80}}?) ahora", "current", "es"),
         (rf"what (?P<a>{_ATTR}) was (?P<s>it|that|this)", "said", "en"),
         (rf"de que (?P<a>{_ATTR}) era (?P<s>eso|esto|ese|esa)", "said", "es"),
     )
@@ -567,7 +568,7 @@ def attributed_evidence(message, turns, saved=()):
                     records.append({"scope":row.get("scope","persistent"),"value":fact[1]})
         result["persistent_testimony"]=records[:6]
         combined=set(result["values"])|{r["value"] for r in records}
-        if len(combined)>1:
+        if len(combined)>1 and result["status"]!="ambiguous":
             result["status"]="conflict"
         elif combined and result["status"] not in ("ambiguous","conflict"):
             result["status"]="testimony_only"
@@ -576,6 +577,106 @@ def attributed_evidence(message, turns, saved=()):
             return None
         result["source"]="separate_operator_testimony_scopes"
     return result
+
+
+def conflict_policy(evidence):
+    """Single decision policy for supported attributed questions.
+
+    Testimony is not independent verification. A session correction only
+    supersedes the matching session assertion, not a persistent record.
+    """
+    if not evidence:
+        return None
+    status=evidence["status"]
+    actions={"conflict":"clarify_conflict","ambiguous":"clarify_subject",
+             "missing":"report_missing","unresolved":"interpret_or_clarify",
+             "testimony_only":"qualify_testimony","saved":"report_testimony"}
+    action=actions[status]
+    groups=[]
+    if evidence.get("values"):
+        groups.append({"source":"current_session","values":list(evidence["values"])})
+    for row in evidence.get("persistent_testimony",[]):
+        source={"profile":"saved_profile","general":"saved_general"}.get(row["scope"],"saved_memory")
+        group=next((g for g in groups if g["source"]==source),None)
+        if group is None:
+            group={"source":source,"values":[]}
+            groups.append(group)
+        if row["value"] not in group["values"]:
+            group["values"].append(row["value"])
+    return {"action":action,"intent":evidence.get("intent","said"),
+            "language":evidence["language"],"entity":evidence["entity"],
+            "attribute":evidence.get("attribute","color"),"sources":groups,
+            **({"operator_candidates":evidence["operator_candidates"]} if evidence.get("operator_candidates") else {})}
+
+
+def policy_source_text(policy):
+    labels={"en":{"current_session":"this chat","saved_profile":"saved profile",
+                  "saved_general":"shared memory","saved_memory":"saved memory"},
+            "es":{"current_session":"esta conversación","saved_profile":"perfil guardado",
+                  "saved_general":"memoria compartida","saved_memory":"memoria guardada"}}
+    return "; ".join(labels[policy["language"]][g["source"]]+": "+", ".join(g["values"])
+                     for g in policy["sources"])
+
+
+def direct_policy_reply(policy):
+    es=policy["language"]=="es"
+    action=policy["action"]
+    if action=="clarify_conflict":
+        if policy["intent"]=="said":
+            return ("Tengo información contradictoria. ¿A qué valor te refieres?" if es else
+                    "I have conflicting information. Which value do you mean?")
+        return (("Tengo testimonios contradictorios (" if es else "I have conflicting testimony (")
+                +policy_source_text(policy)+("). ¿Cuál es correcto ahora?" if es else "). Which is correct now?"))
+    if action=="clarify_subject":
+        return "¿A qué sujeto o descripción te refieres?" if es else "Which subject or description do you mean?"
+    if action=="report_missing":
+        return ("No tengo ese dato de esta conversación." if es else "I don't have that detail from this conversation.")
+    if action=="qualify_testimony":
+        return (("Según el testimonio (" if es else "According to testimony (")+policy_source_text(policy)
+                +("), pero no puedo verificar el dato actual." if es else "), but I cannot verify the current fact."))
+    if action=="report_testimony":
+        return ("Me dijiste: " if es else "You told me: ")+policy["sources"][0]["values"][0]+"."
+    return None
+
+
+def validate_policy_output(policy, answer, done_reason=None):
+    """Conservative diagnostics on original model text, never rewriting it.
+
+    Mechanical checks cannot establish all semantic correctness. The caller
+    records this result alongside raw output; independent review is required.
+    """
+    action=policy["action"]
+    n=normalize(answer)
+    if done_reason=="length":
+        return False
+    if len(answer)>640 or len(answer.split())>85:
+        return False
+    # The person who asked the question is not MIA. Reject copied first-person
+    # testimony references while allowing first-person uncertainty statements.
+    if re.search(r"\b(?:i (?:said|mentioned|described|told you)|(?:yo )?(?:mencione|describi|te dije))\b",n):
+        return False
+    if action in ("clarify_conflict","clarify_subject"):
+        if not answer.strip().endswith("?") or answer.count("?")!=1:
+            return False
+        if not re.search(r"\b(?:which|what|could you|can you|clarify|cual|que|puedes|aclara)\b",n):
+            return False
+        if action=="clarify_conflict" and policy["intent"]=="current":
+            # Require relevant alternatives, not a chosen final answer or
+            # a long rationale followed by a token question.
+            if re.search(r"\b(?:final answer|therefore|thus|most relevant|respuesta final|por lo tanto|por ello)\b",n):
+                return False
+            return all(normalize(v) in n for g in policy["sources"] for v in g["values"])
+        return True
+    if action=="report_testimony":
+        if re.search(r"\b(?:don.t (?:know|recall|remember|have)|do not (?:know|recall|remember|have)|cannot (?:say|confirm|recall)|no (?:record|information|recuerdo|tengo|se|puedo))\b",n):
+            return False
+        return all(normalize(v) in n for g in policy["sources"] for v in g["values"])
+    if action=="report_missing":
+        return bool(re.search(r"\b(?:don.t|do not|cannot|no tengo|no recuerdo|no hay|not available|not have|no information)\b",n))
+    if action=="qualify_testimony":
+        return (all(normalize(v) in n for g in policy["sources"] for v in g["values"])
+                and bool(re.search(r"\b(?:cannot verify|not verified|unverified|no puedo verificar|no verificado|sin verificar)\b",n)))
+    return None
 
 
 class CognitiveMind(Mind):
@@ -818,7 +919,7 @@ class CognitiveMind(Mind):
     def _direct_conversation_recall(self, text):
         role=relationship_query(text)
         request=attribution_request(text)
-        entity=request["entity"] if request and request["intent"]=="said" else None
+        entity=request["entity"] if request else None
         n=recall_question(text)
         # Whole-turn identity/capability request, no claim of live sensors.
         persona = bool(re.fullmatch(
@@ -832,7 +933,7 @@ class CognitiveMind(Mind):
         self.awaiting_memory=False
         # Whole-question grammar already establishes the language. Do not
         # lose Spanish after the desktop strips inverted punctuation.
-        self._language(recognized_recall_language(text))
+        self._language(request["language"] if request else recognized_recall_language(text))
         started=perf_counter()
         if persona:
             has_host=self.awareness.host is not None
@@ -870,9 +971,21 @@ class CognitiveMind(Mind):
                     uncertain_role=True
             route="direct_relationship"
         else:
-            evidence=attributed_evidence(text,self.session_turns)
-            values=evidence["values"] if evidence and evidence["status"] in ("saved","conflict") else []
-            route="direct_session_attribute"
+            saved=[]
+            if request["intent"]=="current":
+                saved=[dict(row,scope="profile") for row in self.retrieve(text)]
+                if self.shared is not None:
+                    saved += [dict(row,scope="general") for row in self.shared.search(text)]
+            evidence=attributed_evidence(text,self.session_turns,saved)
+            policy=conflict_policy(evidence)
+            reply=direct_policy_reply(policy) if policy else None
+            if reply is None:
+                return None
+            self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),
+                                "route":"direct_session_attribute","conflict_policy":policy["action"]}
+            self.awareness.observe_answer("working_memory","operator_testimony")
+            return self._record("working_memory",evidence["status"],
+                                "Applied bounded source attribution policy without inference.",reply)
         self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),"route":route}
         if len(values)>1:
             self.awareness.observe_answer("memory","conflict")

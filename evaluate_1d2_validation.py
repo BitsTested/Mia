@@ -39,9 +39,12 @@ def main():
                   and all(v.casefold() in answer.casefold() for v in required)
                   and not any(v.casefold() in answer.casefold() for v in excluded))
         semantic_pass = semantic(answer) if semantic else None
-        passed = passed and semantic_pass is not False
+        policy_pass = model.last_metrics.get("conflict_policy_pass") if used else None
+        passed = passed and semantic_pass is not False and policy_pass is not False
+        if not used:
+            passed = passed and elapsed < 1000
         row = dict(case=case, mode=args.mode, prompt=prompt, answer=answer,
-                   semantic_guard_pass=semantic_pass,
+                   semantic_guard_pass=semantic_pass, conflict_policy_pass=policy_pass,
                    expected_language=language, runtime_language=mind.language,
                    mechanical_pass=passed, manual_review_required=True,
                    neural_calls=used, turn_ms=elapsed, context_stats=dict(mind.context_stats),
@@ -56,6 +59,7 @@ def main():
         denial = re.compile(r"\b(?:don.t (?:know|recall|remember|have)|do not (?:know|recall|remember|have)|cannot (?:say|confirm|recall)|can.t (?:say|confirm|recall)|no (?:record|information|memory)|no (?:se|sé|recuerdo|tengo|puedo)|sin (?:registro|informaci[oó]n))\b",re.I)
         return lambda a: (all(v.casefold() in a.casefold() for v in values)
                           and not denial.search(a)
+                          and not re.search(r"\b(?:i (?:said|mentioned|described|told you)|(?:yo )?(?:mencion[eé]|describ[ií]|te dije))\b",a,re.I)
                           and not any(v.casefold() in a.casefold() for v in forbidden))
     def clarification(a):
         return ("?" in a and bool(re.search(r"clarif|which|what .*refer|cu[aá]l|qu[eé] |aclar",a,re.I))
@@ -164,6 +168,10 @@ def main():
                     calls=1, required=("6", "kilos"), semantic=affirmation("6","kilos", forbidden=("3 kilos","8 kilos","9 kilos","7 kilos")))
                 ask(mind, "current_weight_conflict", "/chat What is the weight of the maleta now?", "en", calls=1,
                     required=("3","6"), semantic=lambda a: "?" in a and "3" in a and "6" in a and "9 kilos" not in a and "7 kilos" not in a)
+                ask(mind, "current_weight_direct", "What is the weight of the maleta now?", "en",
+                    required=("3","6","Which"), excluded=("9 kilos","7 kilos"))
+                ask(mind, "current_weight_es", "/chat Cual es el peso de la maleta ahora", "es", calls=1,
+                    required=("3","6"), semantic=lambda a: a.strip().endswith("?") and "9 kilos" not in a and "7 kilos" not in a)
                 mind.clear_context()
                 ask(mind, "unknown_material", "/chat What material was the sextant I mentioned earlier?", "en", calls=1, semantic=missing)
         finally:
