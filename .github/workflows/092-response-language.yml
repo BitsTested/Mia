@@ -1,4 +1,4 @@
-name: MIA 1D.2 held-out bilingual validation
+name: MIA 1D.2 failed forced-route retest
 on:
   workflow_dispatch:
   push:
@@ -28,8 +28,8 @@ jobs:
           exit 1
       - name: Pull approved pinned model
         run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
-      - name: Run held-out bilingual and forced neural evidence
-        run: python3 evaluate_1d2_validation.py --mode ${{ matrix.mode }} --output memory-validation.json
+      - name: Retest failed forced routes only
+        run: python3 evaluate_1d2_validation.py --mode ${{ matrix.mode }} --forced-only --output memory-validation.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

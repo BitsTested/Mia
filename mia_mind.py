@@ -1248,9 +1248,23 @@ class Mind:
         if not inline_language_task(message) and not context.get("grounded_recall") and not context.get("selected_file"):
             from mia_cognition import contextual_reasoning_evidence
             reasoning = contextual_reasoning_evidence(message,self.session_turns)
-            if reasoning and (reasoning.get("kind") not in ("session_statement","session_color") or
-                              not (context.get("relevant_memories") or context.get("shared_memories"))):
-                context["reasoning_evidence"]=reasoning
+            if reasoning:
+                kind = reasoning.get("kind")
+                saved = (context.get("relevant_memories") or []) + (context.get("shared_memories") or [])
+                competing = bool(saved)
+                if kind == "session_color":
+                    # The user explicitly asks about their earlier description.
+                    # An unrelated saved preference matching "color" is not
+                    # competing evidence for that object. Preserve the general
+                    # path if any retrieved saved/shared statement names it.
+                    from mia_cognition import normalize
+                    entity = reasoning["entity"]
+                    subject = re.compile(r"(?<!\w)" + re.escape(entity) + r"(?!\w)")
+                    competing = any(subject.search(normalize(str(row.get("text") or
+                                              row.get("original_statement") or "")))
+                                    for row in saved)
+                if kind not in ("session_statement", "session_color") or not competing:
+                    context["reasoning_evidence"] = reasoning
         context = fit_context(context)
         self.context_stats = {key: len(context.get(key, [])) for key in ("recent_session_turns", "recalled_session_turns", "relevant_memories", "knowledge", "active_goals", "recent_feedback")}
         self.context_stats["bytes"] = len(json.dumps(context, ensure_ascii=False).encode("utf-8"))

@@ -86,6 +86,34 @@ class ResponseLanguage1D2Tests(unittest.TestCase):
             guest.close()
         self.model.answer.assert_not_called()
 
+    def test_forced_session_ignores_unrelated_color_preference(self):
+        # Retrieval matches the word color in a saved preference. This is not
+        # a competing statement about the explicitly named session object.
+        self.mind.remember_turn("The lantern in the attic is amber.", "The lantern is red.")
+        a = self.mind.respond("/chat What color was the lantern I mentioned earlier?")
+        self.assertEqual(a, "Synthetic neural output")
+        evidence = self.model.answer.call_args.args[1]["reasoning_evidence"]
+        self.assertEqual(evidence["values"], ["amber"])
+        self.mind.clear_context()
+        self.mind.respond("/en")
+        self.mind.remember_turn("El farol es amarillo.", "El farol es negro.")
+        a = self.mind.respond("/chat De que color era el farol que te describi antes")
+        self.assertEqual(a, "Synthetic neural output")
+        self.assertEqual(self.mind.language, "es")
+        evidence = self.model.answer.call_args.args[1]["reasoning_evidence"]
+        self.assertEqual(evidence["values"], ["amarillo"])
+        self.assertEqual(evidence["language"], "es")
+        self.assertEqual(self.model.answer.call_count, 2)
+
+    def test_forced_session_preserves_competing_named_evidence(self):
+        self.mind.respond("/remember The lantern color is blue.")
+        self.mind.remember_turn("The lantern in the attic is amber.", "The lantern is red.")
+        self.mind.respond("/chat What color was the lantern I mentioned earlier?")
+        context = self.model.answer.call_args.args[1]
+        self.assertTrue(any("lantern" in row["text"].lower() for row in context["relevant_memories"]))
+        self.assertNotIn("reasoning_evidence", context)
+        self.model.answer.assert_called_once()
+
     def test_unknown_topic_and_forced_neural(self):
         self.check("Que recuerdas de zeppelin", "No tengo un recuerdo correspondiente")
         self.check("What do you remember about zeppelin?", "I don't have a matching memory", prior="/es")

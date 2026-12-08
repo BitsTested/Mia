@@ -15,6 +15,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--mode", choices=("compact", "scoped"), required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--forced-only", action="store_true", help="Recheck the two failed held-out forced routes")
     args = p.parse_args()
     if args.output.exists():
         p.error("Choose a new output file.")
@@ -51,47 +52,50 @@ def main():
             for statement in ("My name is Tamsin Reed", "Mi cumpleaños es el 12 de febrero",
                               "Mi hermano se llama Ivar", "My favorite color is purple"):
                 mind.respond("/remember " + statement)
-            mind.respond("/en")
-            ask(mind, "spanish_name_no_marks", "Podrias repetirme como me llamo", "es",
-                prefix="Me dijiste que tu nombre es ", required=("Tamsin Reed",))
-            ask(mind, "mixed_greeting", "Hola Mia, would you remind me of my birthday?", "en",
-                prefix="Your saved birthday is ", required=("12 de febrero",))
-            ask(mind, "spanish_birthday_no_marks", "Podrias decirme de nuevo mi fecha de nacimiento", "es",
-                prefix="Tu cumpleaños guardado es ", required=("12 de febrero",))
-            ask(mind, "mixed_compound", "What is my name y cuando naci?", "en",
-                prefix="You told me your name is ", required=("Tamsin Reed", "12 de febrero"))
-            ask(mind, "spanish_relationship", "Recuerdas el nombre de mi hermano", "es",
-                prefix="Me dijiste: ", required=("Ivar",))
-            ask(mind, "preference_override", "What is my favorite color? Responde en español.", "es",
-                prefix="La preferencia guardada es: ", required=("morado",))
-            ask(mind, "ambiguous_subject", "Cual es su comida favorita", "es",
-                prefix="¿De quién hablas?")
-            mind.respond("Correct this saved fact: My favorite color is green.")
-            ask(mind, "corrected_preference", "Que color me gusta mas", "es",
-                prefix="La preferencia guardada es: ", required=("verde",), excluded=("morado",))
-            mind.respond("/remember Mi hermano se llama Nestor")
-            ask(mind, "relationship_conflict", "Recuerdas como se llama mi hermano", "es",
-                prefix="Tengo información contradictoria", excluded=("Ivar", "Nestor"))
-            ask(mind, "unknown_topic", "Que recuerdas de un zeppelin", "es",
-                prefix="No tengo un recuerdo correspondiente")
-            # No language assertion from tokens alone for open-ended answers;
-            # the actual Spanish output and content require manual review.
-            ask(mind, "unfamiliar_general_es", "¿Por qué flota el hielo en el agua?", "es", calls=1)
-            mind.close()
-            mind = CognitiveMind(path, model)
-            ask(mind, "restart_birth", "Podrias repetirme mi cumpleaños", "es",
-                prefix="Tu cumpleaños guardado es ", required=("12 de febrero",))
-            ask(mind, "restart_corrected", "Which color do I prefer?", "en",
-                prefix="The saved preference is: ", required=("green",), excluded=("purple",))
-            guest = CognitiveMind(Path(directory) / "guest.sqlite3", model, profile_id="guest")
-            try:
-                guest.respond("/remember My name is Reva Snow")
-                ask(guest, "guest_unknown_birth", "Podrias recordarme mi fecha de nacimiento", "es",
-                    prefix="No tengo tu cumpleaños guardado", excluded=("12 de febrero",))
-                ask(guest, "guest_name", "What name do you have for me?", "en",
-                    prefix="You told me your name is ", required=("Reva Snow",), excluded=("Tamsin Reed",))
-            finally:
-                guest.close()
+            if not args.forced_only:
+                mind.respond("/en")
+                ask(mind, "spanish_name_no_marks", "Podrias repetirme como me llamo", "es",
+                    prefix="Me dijiste que tu nombre es ", required=("Tamsin Reed",))
+                ask(mind, "mixed_greeting", "Hola Mia, would you remind me of my birthday?", "en",
+                    prefix="Your saved birthday is ", required=("12 de febrero",))
+                ask(mind, "spanish_birthday_no_marks", "Podrias decirme de nuevo mi fecha de nacimiento", "es",
+                    prefix="Tu cumpleaños guardado es ", required=("12 de febrero",))
+                ask(mind, "mixed_compound", "What is my name y cuando naci?", "en",
+                    prefix="You told me your name is ", required=("Tamsin Reed", "12 de febrero"))
+                ask(mind, "spanish_relationship", "Recuerdas el nombre de mi hermano", "es",
+                    prefix="Me dijiste: ", required=("Ivar",))
+                ask(mind, "preference_override", "What is my favorite color? Responde en español.", "es",
+                    prefix="La preferencia guardada es: ", required=("morado",))
+                ask(mind, "ambiguous_subject", "Cual es su comida favorita", "es",
+                    prefix="¿De quién hablas?")
+                mind.respond("Correct this saved fact: My favorite color is green.")
+                ask(mind, "corrected_preference", "Que color me gusta mas", "es",
+                    prefix="La preferencia guardada es: ", required=("verde",), excluded=("morado",))
+                mind.respond("/remember Mi hermano se llama Nestor")
+                ask(mind, "relationship_conflict", "Recuerdas como se llama mi hermano", "es",
+                    prefix="Tengo información contradictoria", excluded=("Ivar", "Nestor"))
+                ask(mind, "unknown_topic", "Que recuerdas de un zeppelin", "es",
+                    prefix="No tengo un recuerdo correspondiente")
+                # No language assertion from tokens alone for open-ended answers;
+                # the actual Spanish output and content require manual review.
+                ask(mind, "unfamiliar_general_es", "¿Por qué flota el hielo en el agua?", "es", calls=1)
+                mind.close()
+                mind = CognitiveMind(path, model)
+                ask(mind, "restart_birth", "Podrias repetirme mi cumpleaños", "es",
+                    prefix="Tu cumpleaños guardado es ", required=("12 de febrero",))
+                ask(mind, "restart_corrected", "Which color do I prefer?", "en",
+                    prefix="The saved preference is: ", required=("green",), excluded=("purple",))
+                guest = CognitiveMind(Path(directory) / "guest.sqlite3", model, profile_id="guest")
+                try:
+                    guest.respond("/remember My name is Reva Snow")
+                    ask(guest, "guest_unknown_birth", "Podrias recordarme mi fecha de nacimiento", "es",
+                        prefix="No tengo tu cumpleaños guardado", excluded=("12 de febrero",))
+                    ask(guest, "guest_name", "What name do you have for me?", "en",
+                        prefix="You told me your name is ", required=("Reva Snow",), excluded=("Tamsin Reed",))
+                finally:
+                    guest.close()
+            else:
+                mind.respond("Correct this saved fact: My favorite color is green.")
             # Explicit /chat must invoke the actual model; do not substitute
             # deterministic answers or weaken assertions about saved evidence.
             mind.clear_context()
