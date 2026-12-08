@@ -978,6 +978,12 @@ class CognitiveMind(Mind):
                     saved += [dict(row,scope="general") for row in self.shared.search(text)]
             evidence=attributed_evidence(text,self.session_turns,saved)
             policy=conflict_policy(evidence)
+            # Preserve the established neural fallback for missing named
+            # testimony and unresolved corrections to a named subject. The
+            # neural path still receives the same policy, not broad context.
+            if policy and (policy["action"]=="report_missing" or
+                           (policy["action"]=="clarify_subject" and entity not in _PRONOUN_SUBJECT)):
+                return None
             reply=direct_policy_reply(policy) if policy else None
             if reply is None:
                 return None

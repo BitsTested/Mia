@@ -50,9 +50,11 @@ class ConflictPolicyTests(unittest.TestCase):
         self.assertTrue(validate_policy_output(p,"You told me the spindle was made of oak.","stop"))
         self.assertFalse(validate_policy_output(p,"The operator said the spindle I mentioned was oak.","stop"))
         self.assertFalse(validate_policy_output(p,"I don't recall, but oak.","stop"))
-        self.assertIn("don't have",self.mind.respond("What material was the sextant I mentioned earlier?"))
         self.assertTrue(self.mind.respond("What color was it?").endswith("?"))
         self.model.answer.assert_not_called()
+        self.assertEqual(self.mind.respond("What material was the sextant I mentioned earlier?"),"Raw model output")
+        self.assertEqual(self.model.answer.call_args.args[1]["reasoning_evidence"]["status"],"missing")
+        self.model.answer.assert_called_once()
 
     def test_current_single_value_qualified_and_unresolved_correction(self):
         self.mind.remember_turn("The parcel weighs 4 kilos.","It weighs 9 kilos.")
@@ -60,6 +62,8 @@ class ConflictPolicyTests(unittest.TestCase):
         self.assertIn("4 kilos",a)
         self.assertIn("cannot verify",a)
         self.mind.remember_turn("Correction: it was not 4 kilos.","Understood.")
-        a=self.mind.respond("What weight was the parcel I mentioned earlier?")
-        self.assertTrue(a.endswith("?"))
         self.model.answer.assert_not_called()
+        a=self.mind.respond("What weight was the parcel I mentioned earlier?")
+        self.assertEqual(a,"Raw model output")
+        self.assertEqual(self.model.answer.call_args.args[1]["reasoning_evidence"]["status"],"ambiguous")
+        self.model.answer.assert_called_once()
