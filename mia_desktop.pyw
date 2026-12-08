@@ -88,7 +88,7 @@ class Worker:
             battery_voice=False  # separate explicit, per-session experiment
             baseline_probe=RuntimeBaselineProbe()
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
-            initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat) if initial_runner_options is not None else None
+            initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt) if initial_runner_options is not None else None
             def recover():
                 nonlocal runtime_state
                 if self.runtime is None:
@@ -141,7 +141,7 @@ class Worker:
                             report["progressive_text"]=session.model.stream
                             report["early_neural_speech"]=early_voice
                             report["experimental_battery_speech"]=battery_voice
-                            report["prompt_mode"]="lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
+                            report["prompt_mode"]="scoped candidate" if session.model.scoped_prompt else "lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
                             self.events.put(("runtime_detail",json.dumps(report,indent=2)))
                         elif job=="performance_preset":
                             name,=args
@@ -170,12 +170,13 @@ class Worker:
                             mode,=args
                             if mode=="restore":
                                 (session.model.system_prompt, session.model.lean_prompt, session.model.compact_prompt,
-                                 session.model.native_chat)=initial_prompt
-                            elif mode in ("lean","compact","full"):
-                                session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT}[mode]
+                                 session.model.native_chat, session.model.scoped_prompt)=initial_prompt
+                            elif mode in ("lean","compact","full","scoped"):
+                                session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT,"scoped":COMPACT_SYSTEM_PROMPT}[mode]
+                                session.model.scoped_prompt=mode=="scoped"
                                 session.model.lean_prompt=mode=="lean"
                                 session.model.compact_prompt=mode!="full"
-                                session.model.native_chat=initial_prompt[3] if mode!="lean" else True
+                                session.model.native_chat=True if mode in ("lean","scoped") else initial_prompt[3]
                             else:
                                 raise ValueError("Unknown prompt mode")
                             self.events.put(("runtime_detail","Session prompt mode: "+mode+". Saved memories and model weights unchanged."))
@@ -632,6 +633,7 @@ class App:
                            ("Restore startup settings","restore")):
             perf_menu.add_command(label=label,command=lambda name=name:self.performance_action("performance_preset",name))
         perf_menu.add_separator()
+        perf_menu.add_command(label="Scoped context (experimental)",command=lambda:self.performance_action("performance_prompt","scoped"))
         perf_menu.add_command(label="Lean instructions (experimental)",command=lambda:self.performance_action("performance_prompt","lean"))
         perf_menu.add_command(label="Restore startup instructions",command=lambda:self.performance_action("performance_prompt","restore"))
         perf_menu.add_separator()

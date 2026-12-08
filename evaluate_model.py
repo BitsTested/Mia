@@ -106,12 +106,12 @@ class BenchmarkModel(LocalModel):
 
 def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=True, gpu_layers=None,
              native_chat=None, stream_timings=False, cold_turns=False, measure_allocation=False, lean_prompt=False, api_port=11434,
-             num_batch=None, keep_alive="5m", snapshot=None, record_result=None):
+             num_batch=None, keep_alive="5m", snapshot=None, record_result=None, scoped_prompt=False):
     inventory = model_inventory_entry(model_name, port=api_port)
     layout = {} if native_chat is None else {"native_chat": native_chat}
     adapter = BenchmarkModel(model_name, context_size=context_size, cpu_threads=cpu_threads,
                              compact_prompt=compact_prompt, gpu_layers=gpu_layers,
-                             stream_timings=stream_timings, cold_turns=cold_turns, lean_prompt=lean_prompt, api_port=api_port, num_batch=num_batch, keep_alive=keep_alive, **layout)
+                             stream_timings=stream_timings, cold_turns=cold_turns, lean_prompt=lean_prompt, api_port=api_port, num_batch=num_batch, keep_alive=keep_alive, scoped_prompt=scoped_prompt, **layout)
     if measure_allocation and snapshot is None:
         from mia_runtime import performance_snapshot
         snapshot = lambda: performance_snapshot(model_name, port=api_port)
@@ -190,7 +190,7 @@ def evaluate(model_name, *, context_size=8192, cpu_threads=None, compact_prompt=
     return {"mia_version": VERSION, "model": model_name, "digest": inventory["digest"],
             "model_details": inventory.get("details", {}), "model_file_bytes": inventory.get("size"),
             "results": results, "runner_options":dict(adapter.runner_options),
-            "prompt_mode":"lean" if lean_prompt else "compact" if compact_prompt else "full",
+            "prompt_mode":"scoped_candidate" if scoped_prompt else "lean" if lean_prompt else "compact" if compact_prompt else "full",
             "message_layout": "native" if getattr(adapter, "native_chat", False) else "legacy",
             "stream_timings": stream_timings, "unload_after_each_turn": cold_turns,
             "manual_review_required": True,
