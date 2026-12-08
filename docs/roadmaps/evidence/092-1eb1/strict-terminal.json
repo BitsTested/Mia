@@ -1,0 +1,288 @@
+{
+  "run": 48168425174,
+  "job": 147839517042,
+  "conclusion": "failure",
+  "records": [
+    {
+      "pinned_base": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+      "sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9"
+    },
+    {
+      "grader_sha256": "45f1d9dfd9a17c979e372f5d20882ba0bf12305bcafae71f4f5346098a0c1df1",
+      "adapter": "production Base only; no candidate source or grading change"
+    },
+    {
+      "case": "english_short",
+      "reference": "Close the door.",
+      "baseline": "Close the door.",
+      "baseline_language": "en",
+      "baseline_pass": true,
+      "baseline_wer": 0,
+      "baseline_ms": 1476.643,
+      "candidate": "Close the door.",
+      "candidate_language": "en",
+      "pass": true,
+      "candidate_wer": 0,
+      "candidate_ms": 1388.573,
+      "uncertain": [
+        "Close"
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 1.489,
+      "exploratory": false
+    },
+    {
+      "case": "spanish_short",
+      "reference": "Abre la ventana.",
+      "baseline": "คอริคลาวินภาษา",
+      "baseline_language": "th",
+      "baseline_pass": false,
+      "baseline_wer": 1,
+      "baseline_ms": 7098.188,
+      "candidate": "กล้าวิรักวินขอถ้า",
+      "candidate_language": "th",
+      "pass": false,
+      "candidate_wer": 1.3333,
+      "candidate_ms": 7970.232,
+      "uncertain": [
+        "ก",
+        "ล",
+        "้",
+        "า",
+        "ว",
+        "ิ",
+        "ร",
+        "ั",
+        "ว",
+        "ข",
+        "อ",
+        "ถ",
+        "้"
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 1.41,
+      "exploratory": false
+    },
+    {
+      "case": "english_negative_quantity",
+      "reference": "Do not delete forty seven files.",
+      "baseline": "Do not delete 407 files.",
+      "baseline_language": "en",
+      "baseline_pass": false,
+      "baseline_wer": 0.3333,
+      "baseline_ms": 1352.252,
+      "candidate": "Do not delete 407 files.",
+      "candidate_language": "en",
+      "pass": false,
+      "candidate_wer": 0.3333,
+      "candidate_ms": 1343.392,
+      "uncertain": [
+        "Do",
+        "407"
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2.762,
+      "exploratory": false
+    },
+    {
+      "case": "spanish_noisy_negative_quantity",
+      "reference": "No cierres treinta ventanas.",
+      "baseline": "y no cierres 30 ventadas.",
+      "baseline_language": "es",
+      "baseline_pass": false,
+      "baseline_wer": 0.75,
+      "baseline_ms": 1381.919,
+      "candidate": "y no cierres 30 ventadas.",
+      "candidate_language": "es",
+      "pass": false,
+      "candidate_wer": 0.75,
+      "candidate_ms": 1360.934,
+      "uncertain": [
+        "y",
+        "cierres"
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2.224,
+      "exploratory": false
+    },
+    {
+      "case": "quiet_quantity",
+      "reference": "Please keep nine folders.",
+      "baseline": "Please keep dying for all this.",
+      "baseline_language": "en",
+      "baseline_pass": false,
+      "baseline_wer": 1,
+      "baseline_ms": 1354.015,
+      "candidate": "Please keep dying for all this.",
+      "candidate_language": "en",
+      "pass": false,
+      "candidate_wer": 1,
+      "candidate_ms": 1352.91,
+      "uncertain": [
+        "Please",
+        "dying",
+        "all",
+        "this."
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2.341,
+      "exploratory": false
+    },
+    {
+      "case": "spanish_quantity",
+      "reference": "Guarda veintitrés fotos.",
+      "baseline": "Guarda 20x4tos.",
+      "baseline_language": "es",
+      "baseline_pass": false,
+      "baseline_wer": 0.6667,
+      "baseline_ms": 3269.682,
+      "candidate": "Guarda 20x4tos.",
+      "candidate_language": "es",
+      "pass": false,
+      "candidate_wer": 0.6667,
+      "candidate_ms": 3961.314,
+      "uncertain": [
+        "Guarda",
+        "20x4tos."
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2.103,
+      "exploratory": false
+    },
+    {
+      "case": "mixed_pause",
+      "reference": "Keep the lights on. No cierres la puerta.",
+      "baseline": "Keep the lights on. No fear is upward.",
+      "baseline_language": "en",
+      "baseline_pass": false,
+      "baseline_wer": 0.375,
+      "baseline_ms": 1541.138,
+      "candidate": "Keep the lights on. No fear is upward.",
+      "candidate_language": "en",
+      "pass": false,
+      "candidate_wer": 0.375,
+      "candidate_ms": 1465.981,
+      "uncertain": [
+        "Keep",
+        "lights",
+        "No",
+        "fear",
+        "upward."
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 3.951,
+      "exploratory": true
+    },
+    {
+      "case": "venezuelan_vocabulary",
+      "reference": "Pana, esa vaina está chévere.",
+      "baseline": "パラ、エサバイアスターチェウェイ",
+      "baseline_language": "ja",
+      "baseline_pass": false,
+      "baseline_wer": 1,
+      "baseline_ms": 3481.153,
+      "candidate": "パラ、エサバイアスターチェウェイ",
+      "candidate_language": "ja",
+      "pass": false,
+      "candidate_wer": 1,
+      "candidate_ms": 3111.07,
+      "uncertain": [
+        "パ",
+        "ラ、",
+        "エ",
+        "サ",
+        "バイ",
+        "ス",
+        "ター",
+        "チ",
+        "ウ",
+        "ェ",
+        "イ"
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2.522,
+      "exploratory": true
+    },
+    {
+      "case": "philly_vocabulary",
+      "reference": "Youse are drawlin with that jawn.",
+      "baseline": "Y'all start drawing with that drawing.",
+      "baseline_language": "en",
+      "baseline_pass": false,
+      "baseline_wer": 0.6667,
+      "baseline_ms": 1381.17,
+      "candidate": "Y'all start drawing with that drawing.",
+      "candidate_language": "en",
+      "pass": false,
+      "candidate_wer": 0.6667,
+      "candidate_ms": 1706.533,
+      "uncertain": [
+        "Y",
+        "start",
+        "that",
+        "drawing."
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2.339,
+      "exploratory": true
+    },
+    {
+      "case": "silence",
+      "reference": "",
+      "baseline": "",
+      "baseline_language": "en",
+      "baseline_pass": true,
+      "baseline_wer": 0,
+      "baseline_ms": 540.973,
+      "candidate": "",
+      "candidate_language": "en",
+      "pass": true,
+      "candidate_wer": 0,
+      "candidate_ms": 550.094,
+      "uncertain": [],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2,
+      "exploratory": false
+    },
+    {
+      "suite": "4C paired same-model acoustic quality",
+      "model": "base",
+      "experimental_adaptive": false,
+      "baseline_passed": 2,
+      "passed": 2,
+      "total": 7,
+      "exploratory_passed": 0,
+      "exploratory_total": 3
+    }
+  ]
+}
