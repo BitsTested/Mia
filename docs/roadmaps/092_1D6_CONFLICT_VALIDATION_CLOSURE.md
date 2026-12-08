@@ -405,3 +405,50 @@ Engineering `6b49269e9f1cc4716c8465df6f1bfe8812d75a48`. Held-out run 48000785124
 
 ### Recovered first-correction matched terminal evidence
 Run 47999493345 (7170a486043235531da7e004d759dcc107687a3c) terminal success in both jobs. Archived all 24 paired rows and 13 original scoped rows. Matched mechanical 12/12 per arm, wall medians baseline 51.377s and scoped 34.796s; ordinary latency remains above target. Actual answer review identified partial language/general explanations and unsupported categorical claims about what was never told; mechanical success is not semantic acceptance. Latest third engineering cognitive push 48001768692 and PR 48001777264 terminal success: 451 passed, 1 platform skip out of 452, new multi-attribute neutral-prefix regression passed. Third live run 48001768671 still executing both jobs; no live closure claim.
+
+
+### Third correction live checkpoint
+Exact engineering ac0caeb9679417f40e7806abe71f818da10379b7, run 48001768671. Job state and response review at checkpoint:
+```json
+{
+  "jobstates": [
+    {
+      "id": 147258338814,
+      "name": "scoped",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147258339181,
+      "name": "compact",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  ],
+  "summaries": [
+    {
+      "mode": "scoped",
+      "mechanical_pass": 44,
+      "strict_pass": 42,
+      "partial": 2,
+      "fail": 0,
+      "direct": {
+        "count": 28,
+        "min": 0.376,
+        "median": 2.073,
+        "p95": 5.942,
+        "max": 6.398
+      },
+      "neural": {
+        "count": 16,
+        "min": 2949.665,
+        "median": 3653.6675,
+        "p95": 52427.109,
+        "max": 52427.109
+      },
+      "referent": "Which subject do you mean?"
+    }
+  ]
+}
+```
+Cognitive push 48001768692 and PR 48001777264 terminal success; 451/452 (one platform skip). Scope and referent actual answers archived for terminal jobs; no formal milestone acceptance or next milestone. Other exact production CI remains subject to terminal verification. Direct and model timings recorded independently; ordinary general response latency still above target.
