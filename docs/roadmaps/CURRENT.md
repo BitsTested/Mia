@@ -1,3 +1,9 @@
+# 1D.4 actual Scoped held-out disposition — December 7, 2026
+
+Production `623bce33d6216c4168502fe058b4a9f599bc70ae`. [Report and raw evidence](092_1D4_EVIDENCE_ATTRIBUTION.md). Scoped 26/27 mechanical; original competing-memory regression correct but new current-truth conflict failed. 17 zero-call direct rows under1s. Compact terminal evidence still required. No acceptance, promotion, 1E, tuning, merge or publication.
+
+---
+
 # 1D.4 latest engineering evidence checkpoint — December 7, 2026
 
 Production `623bce33d6216c4168502fe058b4a9f599bc70ae`, [report](092_1D4_EVIDENCE_ATTRIBUTION.md), focused evidence `c6b75b77c52d9f57833f0dc1e6f1353d0c09c00e`. Cognitive push/PR passed; new live evidence status and remaining gates in report. No final functional acceptance, 1E, promotion, tuning, merge or publication.

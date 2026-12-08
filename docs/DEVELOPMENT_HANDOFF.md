@@ -410,3 +410,7 @@ Director authorized generic source attribution; production 623bce33d6216c4168502
 
 ### 1D.4 latest evidence checkpoint
 Exact production 623bce33d6216c4168502fe058b4a9f599bc70ae. New cognitive push/PR success; focused Scoped actual rows preserved at c6b75b77c52d9f57833f0dc1e6f1353d0c09c00e, 17/17 mechanical, 13 zero-call direct under1s, real recall correctly attributes testimony, ordinary 89.813s fails. Full new held-out and other CI statuses in [report](roadmaps/092_1D4_EVIDENCE_ATTRIBUTION.md); no full acceptance or missing live answer claims. No 1E, promotion, tuning, merge or publication.
+
+
+### 1D.4 actual Scoped semantic result
+Scoped147194548126 FAILED 26/27 mechanical; strict 24 pass/2 partial/1 fail. Original competing testimony, unknown subjects, ambiguity, material correction and Spanish weight all actual pass, 17 direct zero calls max9.056ms. New current-truth conflict recognizes 6kg current and 3kg saved, but selects 6kg without clarification, 41.392s; actual failure retained. General92.501s fails latency. [Raw and semantic disposition](roadmaps/092_1D4_EVIDENCE_ATTRIBUTION.md); Compact and remaining CI require terminal evidence. No further patches, independent review required.
