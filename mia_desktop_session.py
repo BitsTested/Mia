@@ -94,6 +94,11 @@ class DesktopSession:
         self.mind = new_mind
         self.corrections = corrections
         self.active_profile = key
+        if isinstance(self.model,LocalModel):
+            self.model._previous_prefix=None
+            self.model.last_metrics={}
+            if self.model.request_policy is not None:
+                self.model.request_policy.last={}
         self.audio_cache.clear()
         self.voice_renderer.close()
         self.pending = None
@@ -311,7 +316,8 @@ class DesktopSession:
         if text == "/timings":
             reply = json.dumps({"voice":self.voice_timings,"pipeline":self.pipeline_timings,"context":self.mind.context_stats,
                                 "performance_mode":performance_enabled(),"runner_options":getattr(self.model,"runner_options",{}),
-                                "model":getattr(self.model,"last_metrics",{}) if self.voice_timings.get("neural_answer_calls") != 0 else {}}, ensure_ascii=False, indent=2)
+                                "model":getattr(self.model,"last_metrics",{}) if self.voice_timings.get("neural_answer_calls") != 0 else {},
+                                "last_experimental_request":dict(self.model.request_policy.last) if getattr(self.model,"request_policy",None) is not None else None}, ensure_ascii=False, indent=2)
         elif link:
             self.mind._language("es" if link[1].casefold().startswith("confirmo") else "en")
             if self.active_profile != "owner":

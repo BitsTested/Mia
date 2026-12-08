@@ -586,14 +586,43 @@ class LocalModel:
         self.answer_calls=0
         self.recover_runtime=None
         self.ensure_runtime=None
+        self.request_policy=None  # desktop opt-in only; deterministic paths never call it
 
     @contextmanager
     def _open_chat(self, request, timeout):
         started=perf_counter()
         with self.engine_gate:
             self._engine_gate_wait_seconds=perf_counter()-started
-            with self._connect(request, timeout) as stream:
-                yield stream
+            policy=self.request_policy
+            if policy is None:
+                with self._connect(request, timeout) as stream:
+                    yield stream
+                return
+            # Construct the actual payload under the engine gate, after a fresh
+            # eligibility observation. Preserve all non-runner options.
+            payload=json.loads(request.data)
+            if not isinstance(payload.get("options"),dict):
+                raise ValueError("Missing experimental request options")
+            completed=False
+            try:
+                effective=policy.before(self.runner_options)
+                if effective!=self.runner_options:
+                    self._previous_prefix=None
+                self.runner_options=dict(effective)
+                payload["options"]={**{k:v for k,v in payload["options"].items()
+                                       if k not in ("num_ctx","num_thread","num_gpu","num_batch")},
+                                    **effective}
+                request=Request(request.full_url,data=json.dumps(payload).encode(),
+                                headers=dict(request.header_items()),method=request.get_method())
+                with self._connect(request, timeout) as stream:
+                    yield stream
+                completed=True
+            finally:
+                policy.after(completed)
+                if not policy.active:
+                    from mia_acceleration import CPU_FALLBACK
+                    self.runner_options=dict(CPU_FALLBACK)
+                    self._previous_prefix=None
 
     def _connect(self, request, timeout):
         # Desktop startup may have failed while Windows was still logging in.
@@ -609,7 +638,7 @@ class LocalModel:
             reason=exc.reason
             refused=isinstance(reason,ConnectionRefusedError) or (
                 isinstance(reason,OSError) and (reason.errno==errno.ECONNREFUSED or getattr(reason,"winerror",None)==10061))
-            if not refused or self.recover_runtime is None or self.recover_runtime()!="ready":
+            if self.request_policy is not None or not refused or self.recover_runtime is None or self.recover_runtime()!="ready":
                 raise
             response=opener.open(request,timeout=timeout)
         return response
@@ -638,6 +667,17 @@ class LocalModel:
         return loaded.get("load_duration")
 
     def answer(self, message, context):
+        try:
+            return self._answer(message,context)
+        except Exception:
+            if self.request_policy is not None:
+                self.request_policy.failed()
+                from mia_acceleration import CPU_FALLBACK
+                self.runner_options=dict(CPU_FALLBACK)
+                self._previous_prefix=None
+            raise
+
+    def _answer(self, message, context):
         self.last_metrics = {}
         self._engine_gate_wait_seconds=0.0
         self.answer_calls+=1
@@ -1029,7 +1069,13 @@ class LocalModel:
         answer = data["message"]["content"]
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError("Empty or invalid model reply")
-        self._previous_prefix = prefix if payload["keep_alive"] != 0 else None
+        # Policy may have changed actual runner options or latched fallback.
+        if self.request_policy is not None and (not self.request_policy.active or
+                self.request_policy.last.get("effective_options")!={k:v for k,v in payload["options"].items() if k in self.runner_options}):
+            same_prefix=False
+            self._previous_prefix=None
+        else:
+            self._previous_prefix = prefix if payload["keep_alive"] != 0 else None
         policy_pass=None
         if policy is not None:
             from mia_cognition import validate_policy_output
@@ -1074,11 +1120,24 @@ class LocalModel:
             duration = self.last_metrics.get(prefix + "_duration", 0)
             if count and duration:
                 self.last_metrics[prefix + "_tokens_per_second"] = round(count * 1e9 / duration, 2)
+        if self.request_policy is not None:
+            self.last_metrics["acceleration"]=dict(self.request_policy.last)
         return answer.strip()[:8000]
 
 
     def repair_transcript(self, text, language, uncertain, context):
         """Bounded local second opinion, never an executed command or saved memory."""
+        try:
+            return self._repair_transcript(text,language,uncertain,context)
+        except Exception:
+            if self.request_policy is not None:
+                self.request_policy.failed()
+                from mia_acceleration import CPU_FALLBACK
+                self.runner_options=dict(CPU_FALLBACK)
+                self._previous_prefix=None
+            raise
+
+    def _repair_transcript(self, text, language, uncertain, context):
         # Repair uses a different system prefix, so the preceding answer
         # is no longer the last request to the engine.
         self._previous_prefix = None

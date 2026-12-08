@@ -5,6 +5,7 @@ GIB=1024**3
 GPU_TRIALS={
     "gpu-first": {"num_ctx":8192,"num_gpu":37,"num_thread":4},
     "gpu-first-parallel": {"num_ctx":8192,"num_gpu":37,"num_thread":2},
+    "hybrid-16": {"num_ctx":8192,"num_gpu":16,"num_thread":4},
 }
 CPU_FALLBACK={"num_ctx":8192,"num_gpu":0,"num_thread":4}
 
@@ -59,3 +60,81 @@ def placement_observation(before,after):
         return "unverified"
     if gpu==0:return "cpu_allocation"
     return "gpu_dominant_allocation" if gpu/size>=.9 else "partial_gpu_allocation"
+
+
+class ExperimentalRequestPolicy:
+    """One session's explicit experiment; recheck before each actual request.
+
+    Called under the adapter's existing engine gate. No retries, no restarts,
+    no profile reads. Once disqualified, latch CPU until explicit reselection.
+    Post-request allocation is a sample, never proof of model-bound execution.
+    """
+    def __init__(self,name,host,options,observe,notify=lambda _report:None):
+        self.name=name
+        self.host=dict(host)
+        self.desired=dict(options)
+        self.observe=observe
+        self.notify=notify
+        self.active=True
+        self.reason=None
+        self.last={}
+    def latch(self,reason):
+        self.active=False
+        if self.reason is None:self.reason=reason
+    def before(self,options):
+        self.last={"trial":self.name,"requested_options":dict(options),
+                   "effective_options":None,"model_backend_binding":"unverified",
+                   "actual_execution_backend":"unknown","allocation_after":None,
+                   "gpu_utilization_percent":None}
+        try:
+            report,inventory=self.observe()
+        except Exception:
+            self.latch("runtime_evidence_unavailable")
+            self.last["fallback_reason"]=self.reason
+            self.notify(dict(self.last))
+            raise ConnectionError("Experimental runtime evidence unavailable; request not sent.")
+        if installed_digest(inventory)!=PINNED_DIGEST:
+            self.latch("pinned_inventory_unverified")
+            self.last["fallback_reason"]=self.reason
+            self.notify(dict(self.last))
+            raise ConnectionError("Approved neural model identity could not be verified; request not sent.")
+        if self.active and gpu_trial_options(self.name,self.host,report,inventory) is None:
+            reason=("undocked_or_power_unknown" if report.get("external_power") is not True else
+                    "insufficient_or_unknown_memory" if type(report.get("available_ram_bytes")) is not int or report["available_ram_bytes"]<6*GIB else
+                    "runtime_eligibility_lost")
+            self.latch(reason)
+        effective=dict(self.desired if self.active else CPU_FALLBACK)
+        self.last.update(effective_options=effective,eligible_for_gpu_request=self.active,
+                         fallback_reason=self.reason,
+                         before_allocation=(report.get("allocation") or {}).copy(),
+                         runner_generation_before=report.get("runner_generation"))
+        return effective
+    def after(self,completed):
+        if self.last.get("effective_options") is None:
+            return
+        sent=dict(self.last["effective_options"])
+        if not completed:self.latch("request_failed")
+        try:
+            report,inventory=self.observe()
+            pinned=installed_digest(inventory)==PINNED_DIGEST
+            placement=placement_observation({},report) if pinned else "unverified"
+            alloc=(report.get("allocation") or {}).copy()
+            self.last.update(allocation_after=alloc,allocation_observation=placement,
+                             runner_generation_after=report.get("runner_generation"),
+                             sampled_runner_backend=report.get("backend"),
+                             runtime_reported_layers=report.get("offloaded_layers"),
+                             observation_scope="post-request sample; not proof of actual turn backend")
+            if sent.get("num_gpu",0)>0 and self.active:
+                if placement=="cpu_allocation":self.latch("cpu_allocation_observed")
+                elif placement=="unverified":self.latch("accelerator_allocation_unverified")
+                elif gpu_trial_options(self.name,self.host,report,inventory) is None:self.latch("post_request_eligibility_lost")
+        except Exception:
+            self.last["allocation_observation"]="unverified"
+            self.latch("post_request_evidence_unavailable")
+        self.last.update(request_transport_completed=bool(completed),fallback_reason=self.reason,
+                         next_request_options=dict(self.desired if self.active else CPU_FALLBACK))
+        self.notify(dict(self.last))
+    def failed(self):
+        self.latch("request_failed")
+        self.last.update(request_failed=True,fallback_reason=self.reason,next_request_options=dict(CPU_FALLBACK))
+        self.notify(dict(self.last))

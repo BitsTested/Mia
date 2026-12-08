@@ -16,7 +16,7 @@ from urllib.error import URLError
 from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
 from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
-from mia_acceleration import gpu_trial_options
+from mia_acceleration import gpu_trial_options, ExperimentalRequestPolicy
 
 def local_models():
     opener=build_opener(ProxyHandler({}),NoRedirect())
@@ -378,6 +378,18 @@ class LocalRuntime:
             return {}
         return result
 
+    def experimental_request_policy(self,name,host,model,options,notify):
+        def observe():
+            # Request policy executes under model.engine_gate; never reacquire it.
+            # Use fresh power/RAM and ownership after the loopback reads.
+            from mia_awareness import device_status
+            report=self.performance_snapshot(model.model,requested_layers=model.runner_options.get("num_gpu"))
+            inventory=_local_json("tags",timeout=.5)
+            report.update(device_status())
+            report["runtime_verified_owned"]=self.verified_owned()
+            return report,inventory
+        return ExperimentalRequestPolicy(name,host,options,observe,notify)
+
     def gpu_first_trial(self, name, host, model):
         # Selection is explicit, idle and read-only. Never restart an external engine.
         if not self._resource_gate.acquire(blocking=False):
@@ -521,6 +533,9 @@ class LocalRuntime:
 
     def warm_owned_async(self, model, *, explicit=False):
         """Opportunistic one-shot preload, never queued behind user inference."""
+        if getattr(model,"request_policy",None) is not None:
+            self.preload_status="skipped_experimental_request_policy"
+            return False
         if self._preload_attempted and not (explicit and self.preload_status=="skipped_foreground"):
             return False
         if not (explicit or (performance_enabled() and os.environ.get("MIA_PRELOAD") == "1")):

@@ -162,6 +162,10 @@ class Worker:
                             report["early_neural_speech"]=early_voice
                             report["single_wait_candidate"]=single_wait
                             report["gpu_trial_candidate"]=gpu_trial
+                            policy=session.model.request_policy
+                            report["experimental_request_policy"]=dict(policy.last) if policy is not None else None
+                            report["experimental_gpu_eligible"]=policy.active if policy is not None else None
+                            report["model_backend_binding"]="unverified; allocation and runner discovery are observations only"
                             report["experimental_battery_speech"]=battery_voice
                             report["prompt_mode"]="scoped candidate" if session.model.scoped_prompt else "lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
                             self.events.put(("runtime_detail",json.dumps(report,indent=2)))
@@ -180,7 +184,13 @@ class Worker:
                                 self.events.put(("runtime_detail","No evidence-backed handheld candidate available. Current runner settings retained."))
                             else:
                                 session.model.runner_options=dict(options)
-                                gpu_trial=name if name in GPU_TRIALS else None
+                                gpu_trial=name if name in GPU_TRIALS else ("hybrid-16" if name=="hardware-aware" and options.get("num_gpu",0)>0 else None)
+                                if gpu_trial is not None:
+                                    session.model.request_policy=self.runtime.experimental_request_policy(
+                                        gpu_trial,session.host,session.model,options,
+                                        lambda report:self.events.put(("acceleration_observation",report)))
+                                else:
+                                    session.model.request_policy=None
                                 self.events.put(("runtime_detail","Experimental session preset: "+name+". Applies to next neural request; not a measured speedup. "+json.dumps(options)))
                         elif job=="performance_retention":
                             mode,=args
@@ -233,6 +243,7 @@ class Worker:
                         elif job in ("performance_vulkan","performance_cpu_recovery"):
                             if job=="performance_cpu_recovery":
                                 gpu_trial=None
+                                session.model.request_policy=None
                                 session.model.runner_options={**initial_runner_options,"num_gpu":0}
                                 detail=self.runtime.request_vulkan(False,progress)
                                 detail+=" CPU-only inference is set for the next request in this MIA session."
@@ -350,10 +361,8 @@ class Worker:
                             elif self.runtime is not None and result.get("model_status")=="last_call_failed" and session.voice_timings.get("neural_answer_calls",0):
                                 runtime_state=self.runtime.status if self.runtime.status=="missing_model" else "unavailable"
                                 self.events.put(("runtime",runtime_state))
-                                if gpu_trial is not None:
-                                    session.model.runner_options=dict(CPU_FALLBACK)
-                                    gpu_trial=None
-                                    self.events.put(("runtime_detail","GPU trial answer failed. CPU-only requested for next turn; no duplicate answer generation."))
+                                if session.model.request_policy is not None:
+                                    self.events.put(("notice","Experimental answer failed. CPU-only requested for next turn; no duplicate answer generation."))
                             result["replayable"]=not args[0].strip().startswith("/")
                         published = False
                         speech_started = None
@@ -1478,6 +1487,9 @@ class App:
                     if self.last_visible_text_seconds is None:
                         self.root.update_idletasks()
                         self.last_visible_text_seconds=perf_counter()-requested_at
+                elif kind=="acceleration_observation":
+                    # The detailed nonprivate record is available in /timings and diagnostics.
+                    self.last_acceleration_observation=value
                 elif kind=="reply":
                     self.pending_wardrobe=value.get("wardrobe")
                     self.avatar.stop()
