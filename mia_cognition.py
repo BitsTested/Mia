@@ -246,7 +246,7 @@ def conversational_language(text, fallback="en"):
     if explicit:
         return "es" if (explicit[1] or explicit[2]) in ("spanish", "espanol") else "en"
     words=set(re.findall(r"\w+",n))
-    es=set("hola buenos buenas gracias dime puedes quiero necesito donde quien cual cuales como estas somos estoy para contigo conmigo eres tienes hablas entiendo espanol castellano explicar explica porque nosotros ustedes vamos hablar puedo ayudame".split())
+    es=set("hola buenos buenas gracias dime puedes quiero necesito donde quien cual cuales como estas somos estoy para contigo conmigo eres tienes hablas entiendo espanol castellano explicar explica porque nosotros ustedes vamos hablar puedo ayudame podrias recordarme repetirme decirme recuerdas recuerdo cumpleanos naci nacimiento".split())
     en=set("hello thanks please what which where who why would could should can tell explain help think want need understand english speak are about with your my you the and".split())
     # High-signal regional greetings and colloquial markers supplement, not
     # override, explicit language requests and ordinary grammatical evidence.
@@ -326,6 +326,24 @@ def recall_question(text):
     n = re.sub(r"^(?:please|por favor)[, ]+", "", n, count=1)
     n = re.sub(r"[, ]+(?:please|por favor|porfa)$", "", n, count=1)
     return n.strip("¿?¡!., ")
+
+
+def recognized_recall_language(text):
+    """Language of an already recognized recall clause, independent of history.
+
+    Use the grammatical question, not a saved name/value or greeting. For
+    compound identity requests the first recognized clause selects the reply
+    language. An explicit final language instruction (where the route accepts
+    one) takes precedence. This never admits a new intent.
+    """
+    n = normalize(text)
+    explicit = re.search(r"[?!.;,]\s*(?:(?:reply|respond|answer) in (english|spanish)|(?:responde|contesta) en (ingles|espanol))[.!]?\s*$", n)
+    if explicit:
+        return "es" if (explicit[1] or explicit[2]) in ("spanish", "espanol") else "en"
+    return "es" if re.match(
+        r"^(?:de que color|describe tu|donde|cuando|cual|que|quien|como|con quien|"
+        r"recuerdas|recuerdame|sabes|dime|puedes|podrias)\b", recall_question(text)
+    ) else "en"
 
 
 def relationship_query(text):
@@ -618,7 +636,7 @@ class CognitiveMind(Mind):
         if len(parts)==1 and kinds[0] in ("mia_name","creator"):
             return None
         self.awaiting_memory=False
-        self._language(conversational_language(text,self.language))
+        self._language(recognized_recall_language(text))
         # Read only this profile's explicitly saved operator statements. Parse
         # legacy rows on read; no migration, no hardcoded owner name or birthday.
         started=perf_counter()
@@ -677,11 +695,7 @@ class CognitiveMind(Mind):
         self.awaiting_memory=False
         # Whole-question grammar already establishes the language. Do not
         # lose Spanish after the desktop strips inverted punctuation.
-        lang=("es" if n.startswith(("de que color","cual es el nombre de","como se llama",
-                                    "recuerdas el nombre de","recuerdas como se llama",
-                                    "dime el nombre de","describe tu personaje"))
-              else "en")
-        self._language(lang)
+        self._language(recognized_recall_language(text))
         started=perf_counter()
         if persona:
             has_host=self.awareness.host is not None
@@ -1514,7 +1528,7 @@ class CognitiveMind(Mind):
                 self._language(requested)
                 return self._record("language","ok","Explicit conversational language request.",
                     self.say("Of course. Let's speak English.","Claro. Hablemos en español."))
-            detected=conversational_language(natural,self.language)
+            detected=conversational_language(message,self.language)
             if detected!=self.language:
                 self._language(detected)
         # Polite requests are consent to save an identified statement, not consent
@@ -1568,6 +1582,7 @@ class CognitiveMind(Mind):
                 return self._save_explicit_memory(statement)
         if n in ("what did i ask you to remember", "what was the last thing i asked you to remember",
                  "what did you last save", "que te pedi recordar", "que fue lo ultimo que guardaste"):
+            self._language(recognized_recall_language(natural))
             row = self.db.execute("SELECT text FROM memories ORDER BY id DESC LIMIT 1").fetchone()
             return self._record("memory_recall", "ok" if row else "not_found", "Read latest saved private memory.",
                                 (self.say("Your latest saved memory is: ", "Tu último recuerdo guardado es: ") + row[0])
@@ -1577,6 +1592,7 @@ class CognitiveMind(Mind):
             r"what do you remember about|recuerdas lo que te dije sobre|que te dije sobre|"
             r"que recuerdas de)\s+(.+)", n)
         if recalled_topic and n != "what do you remember about me":
+            self._language(recognized_recall_language(natural))
             rows = self.retrieve(recalled_topic[1])
             if rows:
                 return self._record("memory_recall", "ok", "Read matching saved private memory.",
@@ -1684,8 +1700,7 @@ class CognitiveMind(Mind):
             return self._save_explicit_memory(match[2])
         fact = preference(natural, is_query=True)
         if fact:
-            question_language = "es" if n.startswith(("cual", "que ", "recuerdame")) else "en"
-            self._language(conversational_language(natural, question_language))
+            self._language(recognized_recall_language(natural))
             return self._recall_preference(fact)
         fact = preference(natural)
         if fact and not natural.endswith("?"):
