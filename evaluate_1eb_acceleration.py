@@ -7,7 +7,7 @@ from contextlib import nullcontext
 from evaluate_gpu import Experiment,private_server,sensor_paths,sample_sensors,sensor_summary,memory_headroom
 from evaluate_model import local_runtime_json
 from evaluate_context import restrict_network
-from mia_acceleration import placement_observation,installed_digest
+from mia_acceleration import placement_observation,installed_digest,ExperimentalRequestPolicy,GPU_TRIALS
 from mia_awareness import host_identity,device_status
 from mia_runtime import locate_ollama,performance_snapshot
 from mia_runtime_probe import PINNED_DIGEST,PINNED_TAG
@@ -62,8 +62,8 @@ def run_case(model,port,evidence,name,lang,prompt,phase,config,speech,parallel,e
     if type(ram) is not int or ram<3*1024**3:
         row.update(status="blocked",error="Unknown or insufficient available RAM")
         emit(row);return False
-    if config.vulkan and device_status().get("external_power") is not True:
-        row.update(status="blocked",error="GPU trial requires known external power")
+    if config.vulkan and (not overlap_allowed(device_status()) or ram<6*1024**3):
+        row.update(status="blocked",error="GPU trial requires known external power and at least 6 GiB available memory")
         emit(row);return False
     with tempfile.TemporaryDirectory(prefix="mia-1eb-synthetic-") as folder:
         mind=CognitiveMind(Path(folder)/"test.sqlite3",model)
@@ -132,10 +132,70 @@ def run_case(model,port,evidence,name,lang,prompt,phase,config,speech,parallel,e
         # Existing bounded runner logs are evidence of an isolated runner, but
         # not a cryptographically bound model/backend or per-process utilization.
         row["model_backend_binding"]="unverified"
+        if model.request_policy is not None and row.get("answer_calls",0):
+            row["acceleration"]=dict(model.request_policy.last)
+            if not model.request_policy.active:
+                row["status"]="fallback"
+                row["error"]="GPU eligibility lost; preserve actual result and stop GPU comparison arm"
         row["cpu_utilization_percent"]=None
         row["gpu_utilization_percent"]=None
         emit(row)
-        return row["status"] not in ("blocked","error","fail")
+        return row["status"] not in ("blocked","error","fail","fallback")
+
+def run_continuity(model,port,evidence,config,record):
+    """A separate, fixed same-session battery; no replay of the earlier CPU study."""
+    fixtures=(
+        ("en","My fictional travel plan is to bring a copper thermos. Briefly acknowledge my plan.",
+         "What did I say I would bring on my fictional trip?","copper thermos"),
+        ("es","En mi viaje ficticio voy a llevar una manta verde. Confirma brevemente mi plan.",
+         "¿Qué dije que iba a llevar en mi viaje ficticio?","manta verde"),
+    )
+    ok=True
+    for lang,opening,followup,expected in fixtures:
+        cold(port)
+        with tempfile.TemporaryDirectory(prefix="mia-1eb-continuity-") as folder:
+            mind=CognitiveMind(Path(folder)/"synthetic.sqlite3",model)
+            try:
+                mind.respond("/remember My name is Synthetic Linden.")
+                mind.respond("/es" if lang=="es" else "/en")
+                mind.clear_context()
+                prompts=(("cold_opening",opening,None),("warm_followup",followup,expected),
+                         ("warm_repeated_followup",followup,expected))
+                for index,(phase,prompt,expect) in enumerate(prompts):
+                    if config.vulkan and not overlap_allowed(device_status()):
+                        record({"event":"continuity_blocked","language":lang,"phase":phase,"reason":"GPU eligibility lost"})
+                        return False
+                    before=performance_snapshot(PINNED_TAG,port=port,evidence=evidence,requested_vulkan=config.vulkan,requested_layers=config.layers)
+                    calls=model.answer_calls
+                    model.last_metrics={}
+                    started=time.perf_counter()
+                    status="review"
+                    answer=None
+                    error=None
+                    try:
+                        answer=mind.respond("/chat "+prompt)
+                        if model.answer_calls-calls!=1 or not model.last_metrics or mind.state()["last_decision"].get("outcome")!="generated_unverified":
+                            status="error"
+                            error="No successful neural generation"
+                    except Exception as exc:
+                        status="error";error=type(exc).__name__
+                    elapsed=time.perf_counter()-started
+                    after=performance_snapshot(PINNED_TAG,port=port,evidence=evidence,requested_vulkan=config.vulkan,requested_layers=config.layers)
+                    acceleration=dict(model.request_policy.last) if model.request_policy is not None else None
+                    if model.request_policy is not None and not model.request_policy.active:
+                        status="fallback";error="GPU eligibility lost"
+                    record({"event":"continuity_turn","language":lang,"turn_index":index,"phase":phase,
+                            "same_session":True,"repeated_prompt":index==2,"prompt":prompt,"answer":answer,
+                            "expected_testimony":expect,"expected_phrase_present":expect.casefold() in (answer or "").casefold() if expect else None,
+                            "manual_semantic_review_required":True,"status":status,"error":error,"reply_seconds":elapsed,
+                            "answer_calls":model.answer_calls-calls,"metrics":dict(model.last_metrics),"context":dict(mind.context_stats),
+                            "before":before,"after":after,"allocation_observation":placement_observation(before,after),
+                            "acceleration":acceleration,"model_backend_binding":"unverified"})
+                    if status in ("error","fallback"):
+                        return False
+            finally:
+                mind.close()
+    return ok
 
 def run(args,emit):
     if args.hosted_port:
@@ -156,7 +216,7 @@ def run(args,emit):
         raise ValueError("Parallel speech arm requires --speech and approved installed voices")
     emit({"event":"run","host":host,"scope":"hosted CPU proxy" if args.hosted_port else "physical declared/OS-identified Ally; manual review required",
           "digest":PINNED_DIGEST,"runtime":"0.12.11","trials":args.trials,"warm_repeats":args.warm,"speech":args.speech,
-          "power_label":args.power,"hosted_port":args.hosted_port})
+          "power_label":args.power,"hosted_port":args.hosted_port,"continuity":args.continuity,"continuity_only":args.continuity_only})
     all_ok=True
     for trial in range(args.trials):
         for arm in (selected if trial%2==0 else list(reversed(selected))):
@@ -173,16 +233,30 @@ def run(args,emit):
                           "settings":vars(config),"inventory":verified,"scoped":scoped,"parallel":parallel})
                     model=LocalModel(PINNED_TAG,api_port=port,context_size=8192,cpu_threads=threads,gpu_layers=layers,
                                      scoped_prompt=scoped,native_chat=True,stream=True)
+                    if vulkan:
+                        trial_name="hybrid-16" if layers==16 else "gpu-first-parallel" if threads==2 else "gpu-first"
+                        def observe():
+                            report=performance_snapshot(PINNED_TAG,port=port,evidence=evidence,requested_vulkan=True,requested_layers=model.runner_options.get("num_gpu"))
+                            inv=local_runtime_json("/api/tags",port=port)
+                            report.update(device_status(),runtime_verified_owned=evidence is not None and evidence.listening(port),
+                                          owned_launch_vulkan_setting="1")
+                            return report,inv
+                        model.request_policy=ExperimentalRequestPolicy(trial_name,host,GPU_TRIALS[trial_name],observe)
                     def record(row):emit({"arm":arm,"trial":trial,**row})
                     with sample_sensors(sensor_paths()) as readings:
-                        all_ok=run_case(model,port,evidence,"identity","en","What is my name?","direct",config,False,False,record) and all_ok
-                        for name,lang,prompt in CASES[:args.cases]:
-                            cold(port)
-                            for rep in range(args.warm+1):
-                                ok=run_case(model,port,evidence,name,lang,prompt,"cold" if rep==0 else "warm",
+                        arm_ok=True
+                        if not args.continuity_only:
+                            arm_ok=run_case(model,port,evidence,"identity","en","What is my name?","direct",config,False,False,record)
+                            for name,lang,prompt in CASES[:args.cases]:
+                                if not arm_ok:break
+                                cold(port)
+                                for rep in range(args.warm+1):
+                                    arm_ok=run_case(model,port,evidence,name,lang,prompt,"cold" if rep==0 else "warm",
                                             config,args.speech,parallel,record)
-                                all_ok=ok and all_ok
-                                if not ok:break
+                                    if not arm_ok:break
+                        if arm_ok and (args.continuity or args.continuity_only):
+                            arm_ok=run_continuity(model,port,evidence,config,record)
+                        all_ok=all_ok and arm_ok
                     emit({"event":"telemetry","arm":arm,"trial":trial,"observed_device_wide":sensor_summary(readings)})
             except Exception as exc:
                 emit({"event":"error","arm":arm,"trial":trial,"error":type(exc).__name__,"message":str(exc)})
@@ -201,6 +275,8 @@ def main():
     p.add_argument("--warm",type=int,choices=range(1,11),default=1)
     p.add_argument("--cases",type=int,choices=(2,3),default=3)
     p.add_argument("--speech",action="store_true")
+    p.add_argument("--continuity",action="store_true",help="Also test same-session follow-ups and repeated prompts")
+    p.add_argument("--continuity-only",action="store_true",help="Only new same-session battery; do not repeat earlier CPU study")
     p.add_argument("--power",default="unrecorded")
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
