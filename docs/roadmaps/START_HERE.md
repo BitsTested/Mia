@@ -1,3 +1,9 @@
+# 1D.6 cognitive conflict validation — December 8, 2026
+
+Production `8ba38b0943ae27b16d4a7035b9b7eb406b44d51f`. [Closure report and evidence](092_1D6_CONFLICT_VALIDATION_CLOSURE.md). Prior final and initial 1D.6 failures recovered; final bounded correction, original+expanded live and exact CI in progress. **Resumable engineering checkpoint, not acceptance or formal independent-review submission.** No 1E, promotion, tuning, merge or publication.
+
+---
+
 # 1D.5 final independent-review checkpoint — December 7, 2026
 
 Production `656fbfd34330a27ca71e94f62590f09058550b7e`. [Report](092_1D5_CONFLICT_POLICY.md). Intermediate cognitive 440/441 one skip; initial live failures preserved; final exact CI queued at bounded submission. No final acceptance, 1E, promotion, tuning, merge or publication.
