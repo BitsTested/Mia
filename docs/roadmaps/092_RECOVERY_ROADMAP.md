@@ -314,3 +314,11 @@ Production `ac0caeb9679417f40e7806abe71f818da10379b7` unchanged; [1D.7 audit, ex
 
 ---
 
+
+
+## 1E-A authorized — initial runtime and speech diagnostic checkpoint
+
+Director conditionally accepted bounded 1D.7 and authorized 1E-A only. Production ac0caeb9679417f40e7806abe71f818da10379b7 unchanged at this checkpoint. [Integrated diagnostics](092_1EA_INTEGRATED_PERFORMANCE_DIAGNOSTICS.md): recovered exact hosted phase evidence and inspected current runtime/ASR/TTS/worker architecture. Next: bounded diagnostic instrumentation, matched synthetic evaluation, exact regression and both master handoffs; no 1E-B or hardware tuning. Physical backend unknown; prior quality/speech/latency gates retained.
+
+---
+
