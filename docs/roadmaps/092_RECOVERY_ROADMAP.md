@@ -141,3 +141,99 @@ Production 7170a486043235531da7e004d759dcc107687a3c full47999493459 terminal fai
 ## 1D.6 second replacement-worker corrective checkpoint
 
 First recovery production 7170a486043235531da7e004d759dcc107687a3c full47999493459 failed both43/44 mechanical, strict37 pass/2 partial/5 fail each (semantic regression). All 88 actual raw rows and individual judgments archived 87189a50185820ba964e93583094c71516852f74. Second bounded evidence-led production 6b49269e9f1cc4716c8465df6f1bfe8812d75a48 replaces internal-label projection with direct generic action instruction for neutral referent; explicitly distinguishes requested detail noun from conversation source; requires neutral category and genuine second-person clarification, information noun before scoped source phrase. Observed English/Spanish false greens now rejected; new positive/negative unit method, prior valid unit behavior preserved. No full response supplied or substituted, no benchmark values, no evaluator/fixture changes. Full 48000785124, focused48000785149, cognitive48000785170, matched48000784960 and all standard CI triggered; terminal evidence not yet claimed. Recovered predecessor exact 8ba38b0 matched47996353690 both jobs success, 24 actual matched rows and 13 original scoped rows archived. Wall medians98.890/63.4255s vs 1D.5 97.288/60.5825s; both miss ordinary latency target. Same-host arm comparison, not physical Ally or causal cross-run improvement. Actual scoped eclipse answer includes unsupported month claim, baseline recall contradictory, scoped persona framing partial; no semantic acceptance from green mechanical. No 1E, promotion, physical tuning, merge or publication. Closure blocked pending exact full terminal and strict review.
+
+
+### Second recovery live terminal checkpoint (2026-12-08 UTC)
+Engineering `6b49269e9f1cc4716c8465df6f1bfe8812d75a48`. Held-out run 48000785124 completed failure in both modes, 43/44 mechanical; independent response review 41 pass, 2 partial, 1 fail per mode. All three scoped absence cases now correctly deny missing detail rather than the conversation; Spanish pronoun question correct. English ambiguity still generates `Which emotion do you mean?` in both modes; policy and original grader correctly reject. Focused run 48000785149 terminal success both modes, 17/17 each; cognitive run 48000785170 terminal success 450/451 with one platform skip. All raw rows and review judgments archived in `evidence/092-1d/*-1d6-recovery2-*.json`. No acceptance. Timing summaries:
+```json
+[
+  {
+    "suite": "heldout",
+    "mode": "compact",
+    "mechanical_pass": 43,
+    "strict_pass": 41,
+    "partial": 2,
+    "fail": 1,
+    "direct": {
+      "count": 28,
+      "min": 0.506,
+      "median": 1.9875,
+      "p95": 7.688,
+      "max": 12.011
+    },
+    "neural": {
+      "count": 16,
+      "min": 2848.895,
+      "median": 3775.8765000000003,
+      "p95": 74013.828,
+      "max": 74013.828
+    }
+  },
+  {
+    "suite": "heldout",
+    "mode": "scoped",
+    "mechanical_pass": 43,
+    "strict_pass": 41,
+    "partial": 2,
+    "fail": 1,
+    "direct": {
+      "count": 28,
+      "min": 0.863,
+      "median": 3.08,
+      "p95": 10.907,
+      "max": 11.774
+    },
+    "neural": {
+      "count": 16,
+      "min": 4647.06,
+      "median": 5935.118,
+      "p95": 94285.702,
+      "max": 94285.702
+    }
+  },
+  {
+    "suite": "focused",
+    "mode": "compact",
+    "mechanical_pass": 17,
+    "strict_pass": 15,
+    "partial": 2,
+    "fail": 0,
+    "direct": {
+      "count": 13,
+      "min": 1.27,
+      "median": 3.833,
+      "p95": 12.239,
+      "max": 12.239
+    },
+    "neural": {
+      "count": 4,
+      "min": 5284.69,
+      "median": 6288.907999999999,
+      "p95": 134429.411,
+      "max": 134429.411
+    }
+  },
+  {
+    "suite": "focused",
+    "mode": "scoped",
+    "mechanical_pass": 17,
+    "strict_pass": 15,
+    "partial": 2,
+    "fail": 0,
+    "direct": {
+      "count": 13,
+      "min": 1.544,
+      "median": 2.965,
+      "p95": 196.09,
+      "max": 196.09
+    },
+    "neural": {
+      "count": 4,
+      "min": 3851.121,
+      "median": 5063.343,
+      "p95": 73082.047,
+      "max": 73082.047
+    }
+  }
+]
+```
