@@ -35,7 +35,7 @@ class ScopedPromptTests(unittest.TestCase):
     def test_fresh_public_explanation_omits_private_and_dynamic_data(self):
         original=fixture()
         frozen=json.dumps(original,sort_keys=True)
-        out,scope=scoped_model_context("Explain why bridges require expansion joints.",original)
+        out,scope=scoped_model_context("For general knowledge only, explain why bridges require expansion joints.",original)
         self.assertEqual(scope,"fresh_explanation")
         self.assertNotIn("saved_operator_identity",out)
         self.assertNotIn("active_operator_profile",out)
@@ -62,14 +62,14 @@ class ScopedPromptTests(unittest.TestCase):
                           ("relevant_memories",[{"text":"Saved"}]),("selected_file",{"text":"File"})):
             with self.subTest(key=key):
                 ctx=fixture(); ctx[key]=value
-                out,scope=scoped_model_context("Explain why bridges require expansion joints.",ctx)
+                out,scope=scoped_model_context("For general knowledge only, explain why bridges require expansion joints.",ctx)
                 self.assertEqual(scope,"evidence_retained")
                 self.assertEqual(out[key],value)
 
     def test_scoped_prompt_smaller_and_options_unchanged(self):
         a=LocalModel(DEFAULT_MODEL)
         b=LocalModel(DEFAULT_MODEL,scoped_prompt=True)
-        q="Explain how rain forms."
+        q="For general knowledge only, explain how rain forms."
         p1,p2=capture(a,q,fixture()),capture(b,q,fixture())
         self.assertEqual(a.system_prompt,COMPACT_SYSTEM_PROMPT)
         self.assertEqual(p1["options"],p2["options"])
@@ -126,6 +126,54 @@ class ScopedPromptTests(unittest.TestCase):
             finally:
                 mind.close()
 
+    def test_implicit_context_dependencies_and_unqualified_public_prompts(self):
+        ctx=fixture()
+        ctx["self_model"].update(
+            host_device={"battery_percent":17,"external_power":False},
+            visual_interface={"avatar_available":True},
+            animation_snapshot={"activity":"synthetic walking"},
+            last_completed_activity={"activity":"synthetic cycling"},
+            calendar={"holiday":"Synthetic holiday"})
+        original=json.dumps(ctx,sort_keys=True)
+        # These first examples passed the old exclusion-only classifier.
+        # Do not infer independent intent merely because pronouns are absent.
+        for q in ("Explain why battery is low.", "Explain why charging stopped.",
+                  "Explain why age stays fixed.", "Explain why animation stopped.",
+                  "Explain why holidays matter.", "Explain why location matters.",
+                  "Explica por qué falta batería.", "Explica por qué cambia fecha.",
+                  "Explica cómo saber edad.", "Explain why bridges need expansion joints in two sentences.",
+                  "Explica por qué ocurren eclipses solares.",
+                  "Explain why battery is low, for general knowledge only.",
+                  "For general knowledge only, explain why my battery is low.",
+                  "Sin contexto personal ni del dispositivo, explica por qué mi nombre importa."):
+            with self.subTest(q=q):
+                out,scope=scoped_model_context(q,ctx)
+                self.assertEqual(scope,"evidence_retained")
+                self.assertEqual(out["saved_operator_identity"],ctx["saved_operator_identity"])
+                self.assertEqual(out["active_operator_profile"],ctx["active_operator_profile"])
+                for field in ("host_device","visual_interface","animation_snapshot",
+                              "last_completed_activity","calendar","local_time","last_reported_location"):
+                    self.assertEqual(out["self_model"][field],ctx["self_model"][field])
+                model=LocalModel(DEFAULT_MODEL,scoped_prompt=True)
+                payload=capture(model,q,ctx)
+                self.assertEqual(model.last_metrics["context_scope"],"evidence_retained")
+                self.assertEqual(data(payload)["context"]["self_model"]["host_device"],ctx["self_model"]["host_device"])
+        self.assertEqual(json.dumps(ctx,sort_keys=True),original)
+
+    def test_explicit_scope_variants_and_nonempty_evidence(self):
+        for q in ("Without personal or device context, explain why rain forms.",
+                  "Sin contexto personal ni del dispositivo, explica por qué ocurren eclipses."):
+            with self.subTest(q=q):
+                out,scope=scoped_model_context(q,fixture())
+                self.assertEqual(scope,"fresh_explanation")
+                self.assertNotIn("saved_operator_identity",out)
+                self.assertNotIn("host_device",out["self_model"])
+                ctx=fixture()
+                ctx["relevant_memories"]=[{"id":1,"text":"Synthetic relevant evidence"}]
+                out,scope=scoped_model_context(q,ctx)
+                self.assertEqual(scope,"evidence_retained")
+                self.assertEqual(out["relevant_memories"],ctx["relevant_memories"])
+
     def test_actual_profile_context_and_correction_do_not_reuse_private_data(self):
         from mia_memory import GeneralMemory
         with tempfile.TemporaryDirectory() as folder:
@@ -160,7 +208,7 @@ class ScopedPromptTests(unittest.TestCase):
 
     def test_spanish_explanation_and_unknown_configuration(self):
         ctx=fixture(); ctx["language"]="es"
-        out,scope=scoped_model_context("Explica por qué ocurren eclipses.",ctx)
+        out,scope=scoped_model_context("Solo como conocimiento general, explica por qué ocurren eclipses.",ctx)
         self.assertEqual(scope,"fresh_explanation")
         self.assertEqual(out["language"],"es")
         m=LocalModel(DEFAULT_MODEL,scoped_prompt=True)

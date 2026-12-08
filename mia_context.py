@@ -269,6 +269,13 @@ _SCOPED_DEPENDENCY = re.compile(
     r"anterior|antes|otra vez|recuerda|guardado|hoy|ayer|manana|actual|ahora|"
     r"memoria|recuerdo|perfil|identidad|dispositivo|cumpleanos|nombre|creador|ubicacion)\b",
     re.I)
+# Only an explicit request to exclude personal/device context authorizes
+# dropping observed state. Absence of dependency words is not evidence of
+# independence: elliptical questions ("Explain why battery is low") may
+# refer to the active device or speaker even in a fresh chat.
+_PUBLIC_ONLY_PREFIX = re.compile(
+    r"(?:for general knowledge only|without personal or device context|"
+    r"solo como conocimiento general|sin contexto personal ni del dispositivo),\s*", re.I)
 _EXPLANATION = re.compile(
     r"(?:in english,\s*|in spanish,\s*|en ingles,\s*|en espanol,\s*)?"
     r"(?:explain (?:why|how|what)\s+|explica (?:por que|como|que)\s+)"
@@ -305,14 +312,18 @@ def scoped_model_context(message, context):
     folded = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
                      if not unicodedata.combining(c)).strip()
     # A fresh chat with no retrieved record is necessary, not sufficient.
-    # Keep context for personal, referential, compound or ambiguous requests.
+    # Require explicit general-only scope; otherwise retain the evidence.
+    # Even explicit scope does not override relevant records or dependencies.
     blockers = ("relevant_memories", "shared_memories", "knowledge", "recent_session_turns",
                 "recalled_session_turns", "active_goals", "recent_feedback",
                 "grounded_recall", "reasoning_evidence", "selected_file")
-    independent = (not any(out.get(k) for k in blockers)
-                   and bool(_EXPLANATION.fullmatch(folded))
-                   and not _SCOPED_DEPENDENCY.search(folded)
-                   and not any(c in folded for c in ('"', "'", "“", "”", "«", "»")))
+    public_only = _PUBLIC_ONLY_PREFIX.match(folded)
+    request = folded[public_only.end():] if public_only else folded
+    independent = (public_only is not None
+                   and not any(out.get(k) for k in blockers)
+                   and bool(_EXPLANATION.fullmatch(request))
+                   and not _SCOPED_DEPENDENCY.search(request)
+                   and not any(c in request for c in ('"', "'", "“", "”", "«", "»")))
     if not independent:
         return out, "evidence_retained"
     # Preserve the actual persona and unknown/future data. Exclude known
