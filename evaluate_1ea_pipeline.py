@@ -32,6 +32,24 @@ CASES = [
     ("reasoning", "A box has four packs of six pencils. Three are lost. How many remain?", (("en-us","A box has four packs of six pencils. Three are lost. How many remain?"),)),
 ]
 class SyntheticCapture(LocalSpeech):
+    def load(self, download=False):
+        # QA preparation downloads an immutable revision, not the mutable
+        # alias/main ref that production LocalSpeech normally resolves.
+        # Keep cold initialization inside the measured production listen path.
+        # Only the diagnostic fixture's model locator is adapted.
+        assert not download, "Diagnostic must use the prepared offline snapshot"
+        import hashlib
+        from huggingface_hub import snapshot_download
+        from faster_whisper import WhisperModel
+        from evaluate_integrated_speech import PIN as SPEECH_PIN, SHA, MODEL_CACHE
+        root = Path(snapshot_download(repo_id="Systran/faster-whisper-base",
+                    revision=SPEECH_PIN, cache_dir=str(MODEL_CACHE), local_files_only=True))
+        assert root.name == SPEECH_PIN
+        assert hashlib.sha256((root / "model.bin").read_bytes()).hexdigest() == SHA
+        self.model = WhisperModel(str(root), device="cpu", compute_type="int8",
+                                  cpu_threads=4, local_files_only=True)
+        return self.model
+
     def record(self, seconds=20, progress=None, stop=None):
         self.last_record_metrics = {}  # Do not call this microphone timing.
         return self.audio
