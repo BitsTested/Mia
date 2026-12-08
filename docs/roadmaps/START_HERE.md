@@ -1,3 +1,9 @@
+# 1D.4 evidence attribution checkpoint — December 7, 2026
+
+Production `623bce33d6216c4168502fe058b4a9f599bc70ae`, original 44 raw responses `dedc8826b8c7bf91aee23b91bf33c9994cd71bbc`, recovered prior matched evidence `5e3c60e8573ead6466cdb272bdc245d8ed6bf35f`. [1D.4 report](092_1D4_EVIDENCE_ATTRIBUTION.md). Generic scope/attribution resolver and stronger live guards; cognitive 436/437 one skip. Complete 54-row live run 47982387869 terminal evidence required. General latency/speech/physical gates unresolved; independent acceptance withheld. No 1E, promotion, tuning, merge or publication.
+
+---
+
 # 1D.3 current validation checkpoint — December 7, 2026
 
 Production `a1a14018bc95f0e40eb3edcf439db371344667a0`, QA `791689dd3d99d03799204df24b63c8322e5b9a6c`, recovered focused raw evidence `ab3af72153c92699dbb4ab6177e60ba83ed549a1`. [Closure report](092_1D3_FINAL_REGRESSION.md). Full held-out restored, optional targeted diagnostic retained. Final engineering focused 34/34 mechanical, direct 26/26 under1s zero calls, general latency still failed. New complete held-out 47980384409 and remaining matched run status in report; independent acceptance withheld. No 1E, promotion, tuning, merge or publication.
