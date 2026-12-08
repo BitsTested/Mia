@@ -1,3 +1,9 @@
+# 1C authorized — prompt/context recovery (December 7, 2026)
+
+PR #23, branch mia/092-performance-recovery; 1B conditionally approved per director, exact code b6660f511bedbe44d666dae0d184cdaf4654dcc5, reviewed docs 7f09425186e6b53a6428000a65651506948e5139; active 1C authorization `bc2548a10ee0c8e3fc456f8f6503922d5a855d79`. [Recovery roadmap](https://github.com/BitsTested/Mia/blob/bc2548a10ee0c8e3fc456f8f6503922d5a855d79/docs/roadmaps/092_RECOVERY_ROADMAP.md). Reversible scoped native Compact candidate and matched hosted QA only. No 1D, physical tuning, merge or publication. Separate manager retains review authority.
+
+---
+
 # Renewed 1B worker checkpoint — December 7, 2026
 
 PR #23, branch mia/092-performance-recovery; code `b6660f511bedbe44d666dae0d184cdaf4654dcc5`, docs `7f09425186e6b53a6428000a65651506948e5139`. [Corrective report and CI evidence](https://github.com/BitsTested/Mia/blob/7f09425186e6b53a6428000a65651506948e5139/docs/roadmaps/092_1B_DIAGNOSTIC_CORRECTIONS.md) · [Recovery roadmap](https://github.com/BitsTested/Mia/blob/7f09425186e6b53a6428000a65651506948e5139/docs/roadmaps/092_RECOVERY_ROADMAP.md) · [Markdown handoff](https://github.com/BitsTested/Mia/blob/7f09425186e6b53a6428000a65651506948e5139/docs/DEVELOPMENT_HANDOFF.md) · [Word handoff](https://github.com/BitsTested/Mia/blob/7f09425186e6b53a6428000a65651506948e5139/docs/MIA_Development_Handoff_0.8.5.docx). Earlier self-review 7499855825 was not independent management approval. Renewed director 1B authorization only; bounded corrective code submitted, exact terminal CI and separate independent review required. No physical acceptance, tuning, 1C, merge or publication.
