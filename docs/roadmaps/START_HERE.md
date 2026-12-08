@@ -1,3 +1,9 @@
+# 1D.5 cognitive conflict policy checkpoint — December 7, 2026
+
+Production `be09423f70e57fcaf85d3f2b64923e10a8b13b78`, [report](092_1D5_CONFLICT_POLICY.md). Shared deterministic/real neural policy, initial regression failure preserved and fallback compatibility restored. Prior matched evidence recovered. Latest terminal/pending CI in report; no final acceptance, 1E, promotion, tuning, merge or publication.
+
+---
+
 # 1D.4 terminal live engineering checkpoint — December 7, 2026
 
 Production `623bce33d6216c4168502fe058b4a9f599bc70ae`. [Report and 54 raw live responses](092_1D4_EVIDENCE_ATTRIBUTION.md). Both held-out modes 26/27, current-truth conflict failure, residual Compact pronoun partial. 34 direct zero calls under1s. Focused 34/34 mechanical; ordinary latency/speech/physical gates remain. Independent acceptance withheld. No 1E, promotion, tuning, merge or publication.
