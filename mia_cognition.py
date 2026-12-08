@@ -186,6 +186,9 @@ def contextual_reasoning_evidence(message, turns):
         # A general dictionary question without a prior explicit definition
         # retains ordinary contextual handling rather than inventing evidence.
         return None
+    color=session_color_evidence(message,turns)
+    if color is not None:
+        return color
     # A narrow named-entity relation in the current session. Use only the
     # operator's original declarative statement, not an assistant reply.
     # Conflicting saved profile/shared evidence is handled by the caller.
@@ -300,13 +303,13 @@ def clock_question(text):
 # Bounded read-only grammar. Never interpret arbitrary words as a saved name,
 # infer relationships, or use generated assistant text as operator testimony.
 _RELATIONSHIPS = {
-    "cat": "cat", "gato": "cat", "gata": "cat",
-    "dog": "dog", "perro": "dog", "perra": "dog",
+    "cat": "cat", "gato": "cat_m", "gata": "cat_f",
+    "dog": "dog", "perro": "dog_m", "perra": "dog_f",
     "son": "son", "hijo": "son", "daughter": "daughter", "hija": "daughter",
     "wife": "wife", "esposa": "wife", "husband": "husband", "esposo": "husband",
     "mother": "mother", "madre": "mother", "father": "father", "padre": "father",
     "brother": "brother", "hermano": "brother", "sister": "sister", "hermana": "sister",
-    "friend": "friend", "amigo": "friend", "amiga": "friend",
+    "friend": "friend", "amigo": "friend_m", "amiga": "friend_f",
 }
 _ROLE = "|".join(_RELATIONSHIPS)
 _NAME_PART = r"[^\W\d_]+(?:[-'’][^\W\d_]+)*\.?"
@@ -386,6 +389,39 @@ def session_color_statement(text, entity):
     value=m["color"].removesuffix("-colored").removesuffix("-coloured")
     palette={"red","blue","green","yellow","black","white","orange","purple","pink","gray","grey","brown","copper","silver","gold","teal","violet","amber","rojo","roja","azul","verde","amarillo","amarilla","negro","negra","blanco","blanca","naranja","morado","morada","rosado","rosa","gris","marron","cobre","plateado","dorado"}
     return value if value in palette else None
+
+
+def session_color_evidence(message, turns):
+    """Bounded testimony from the operator, never earlier assistant replies."""
+    entity=session_color_query(message)
+    if entity is None:
+        return None
+    values={}
+    # Explicit correction is recognized only for the same exact subject
+    # description; a different location or unresolved pronoun is ambiguous.
+    for turn in turns:
+        n=normalize(turn["user"]).strip(" .!")
+        correction=re.match(r"^(?:actually|correction|en realidad|correccion)[,: ]+",n)
+        body=n[correction.end():] if correction else n
+        value=session_color_statement(body,entity)
+        if value:
+            subject=re.split(r" (?:is|was|es|era) ",body,maxsplit=1)[0]
+            subject=re.sub(r"^(?:the|el|la) ","",subject)
+            current=values.setdefault(subject,set())
+            if correction:
+                current.clear()
+            current.add(value)
+        elif correction and (re.search(r"\b"+re.escape(entity)+r"\b",body) or
+                             re.match(r"(?:it|its|eso|esa|ese|su)\b",body)):
+            # An unresolved later correction could invalidate the old answer.
+            return None
+    distinct=sorted(set().union(*values.values())) if values else []
+    if not distinct:
+        return None
+    return {"kind":"session_color","entity":entity,
+            "status":"saved" if len(distinct)==1 else "conflict",
+            "values":distinct,"source":"operator_statement_in_current_session",
+            "language":"es" if recall_question(message).startswith("de que color") else "en"}
 
 
 class CognitiveMind(Mind):
@@ -659,21 +695,26 @@ class CognitiveMind(Mind):
             self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),"route":"direct_character"}
             return self._record("character_identity","verified_rule","Read canonical identity and configured capabilities.",first+" "+observations)
         values=[]
+        uncertain_role=False
         if role is not None:
-            # Bounded existing private records; no shared/profile-label or
-            # assistant-generated evidence. Revisions/deletions visible immediately.
+            # Generic English queries can match explicitly gendered records.
+            # A gendered question never substitutes a different gender or
+            # assumes a generic English record establishes that gender.
+            base=role.removesuffix("_m").removesuffix("_f")
             for row in self.db.execute("SELECT text FROM memories ORDER BY id DESC LIMIT 1000"):
                 fact=relationship_statement(row[0])
-                if fact and fact[0]==role and not any(memory_key(v)==memory_key(fact[1]) for v in values):
-                    values.append(fact[1])
+                if not fact:
+                    continue
+                same_base=fact[0].removesuffix("_m").removesuffix("_f")==base
+                if fact[0]==role or (role==base and same_base):
+                    if not any(memory_key(v)==memory_key(fact[1]) for v in values):
+                        values.append(fact[1])
+                elif same_base:
+                    uncertain_role=True
             route="direct_relationship"
         else:
-            # All statements must agree; an unresolved correction is not
-            # authorization to choose a contradictory value by recency alone.
-            for turn in reversed(self.session_turns):
-                value=session_color_statement(turn["user"],entity)
-                if value and value not in values:
-                    values.append(value)
+            evidence=session_color_evidence(text,self.session_turns)
+            values=evidence["values"] if evidence else []
             route="direct_session_attribute"
         self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),"route":route}
         if len(values)>1:
@@ -682,6 +723,11 @@ class CognitiveMind(Mind):
                 self.say("I have conflicting information. Which value do you mean?",
                          "Tengo información contradictoria. ¿A qué valor te refieres?"))
         if not values:
+            if role is not None and uncertain_role:
+                self.awareness.observe_answer("memory","unknown")
+                return self._record("memory_recall","ambiguous","Saved relationship does not establish requested subject.",
+                    self.say("I have a related memory, but I'm not sure which person or animal you mean. Could you clarify?",
+                             "Tengo un recuerdo relacionado, pero no sé a quién te refieres. ¿Me lo aclaras?"))
             # Do not fabricate or prematurely deny a fact that might be in
             # a more complex record. Let normal contextual handling try.
             return None
