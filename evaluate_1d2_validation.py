@@ -2,6 +2,8 @@
 import argparse
 import json
 import re
+import math
+import statistics
 from pathlib import Path
 import tempfile
 from time import perf_counter
@@ -29,6 +31,10 @@ def main():
     rows = []
 
     def ask(mind, case, prompt, language, calls=0, prefix=None, required=(), excluded=(), semantic=None):
+        # Synthetic QA fixtures only; record the actual pre-turn evidence
+        # separately from the generated answer. Do not time evidence logging.
+        evidence_before = {"session": [dict(t) for t in mind.session_turns],
+                           "profile": [r[0] for r in mind.db.execute("SELECT text FROM memories ORDER BY id")]}
         before = model.answer_calls
         start = perf_counter()
         answer = mind.respond(prompt)
@@ -43,7 +49,10 @@ def main():
         passed = passed and semantic_pass is not False and policy_pass is not False
         if not used:
             passed = passed and elapsed < 1000
-        row = dict(case=case, mode=args.mode, prompt=prompt, answer=answer,
+        row = dict(case=case, suite="expanded_1d6" if case.startswith("heldout_1d6_") else "original",
+                   mode=args.mode, prompt=prompt, answer=answer, evidence_before=evidence_before,
+                   expected_calls=calls, required_values=list(required), excluded_values=list(excluded),
+                   expected_prefix=prefix,
                    semantic_guard_pass=semantic_pass, conflict_policy_pass=policy_pass,
                    expected_language=language, runtime_language=mind.language,
                    mechanical_pass=passed, manual_review_required=True,
@@ -174,10 +183,88 @@ def main():
                     required=("3","6"), semantic=lambda a: a.strip().endswith("?") and "9 kilos" not in a and "7 kilos" not in a)
                 mind.clear_context()
                 ask(mind, "unknown_material", "/chat What material was the sextant I mentioned earlier?", "en", calls=1, semantic=missing)
+
+                # Independent fixture family: previously unseen names, attributes,
+                # locations and source scopes. No production code knows these values.
+                fresh = CognitiveMind(Path(directory) / "heldout_1d6.sqlite3", model, profile_id="heldout")
+                try:
+                    fresh.respond("/remember My name is Rowan Pike.")
+                    fresh.respond("/remember My birthday is October 9.")
+                    fresh.respond("/remember My birthday is March 21.")
+                    ask(fresh, "heldout_1d6_personal_conflict_en", "Could you remind me of my birthday?", "en",
+                        prefix="There are conflicting saved dates", excluded=("October 9","March 21"))
+                    ask(fresh, "heldout_1d6_personal_conflict_es", "¿Podrías recordarme cuándo nací?", "es",
+                        prefix="Hay fechas guardadas contradictorias", excluded=("October 9","March 21"))
+                    # Explicit correction of both competing records using the
+                    # existing revision/forget operations; no silent latest-wins.
+                    fresh.respond("/forget 3")
+                    fresh.respond("/revise 2 My birthday is November 14.")
+                    ask(fresh, "heldout_1d6_personal_corrected", "When was I born?", "en",
+                        prefix="Your saved birthday is ", required=("November 14",), excluded=("October 9","March 21"))
+                    fresh.respond("/remember Mi amigo se llama Omar.")
+                    fresh.respond("/remember Mi amiga se llama Amalia.")
+                    ask(fresh, "heldout_1d6_named_person_es", "¿Cómo se llama mi amiga?", "es",
+                        prefix="Me dijiste: ", required=("Amalia",), excluded=("Omar",))
+                    ask(fresh, "heldout_1d6_person_ambiguity_en", "What is my friend's name?", "en",
+                        prefix="I have conflicting information", excluded=("Omar","Amalia"))
+                    fresh.clear_context()
+                    fresh.remember_turn("The sculpture in the foyer is made of granite.", "It is glass.")
+                    fresh.remember_turn("The sculpture in the garden is made of marble.", "It is plastic.")
+                    ask(fresh, "heldout_1d6_retrospective_conflict_en", "Could you remind me what material was the sculpture I described earlier?", "en",
+                        prefix="I have conflicting information", excluded=("granite","marble","glass","plastic"))
+                    fresh.remember_turn("Correction: the sculpture in the garden is made of granite.", "It is steel.")
+                    ask(fresh, "heldout_1d6_retrospective_correction_en", "Could you remind me what material was the sculpture I described earlier?", "en",
+                        prefix="You told me: ", required=("granite",), excluded=("marble","glass","plastic","steel"))
+                    fresh.clear_context()
+                    fresh.remember_turn("Lina pesa 52 kilos.", "Lina pesa 61 kilos.")
+                    fresh.remember_turn("Linda pesa 54 kilos.", "Linda pesa 64 kilos.")
+                    ask(fresh, "heldout_1d6_similar_subjects_es", "¿Podrías recordarme cuál era el peso de Lina que te mencioné antes?", "es",
+                        prefix="Me dijiste: ", required=("52 kilos",), excluded=("54 kilos","61 kilos","64 kilos"))
+                    ask(fresh, "heldout_1d6_pronoun_es", "/chat ¿De qué color era eso?", "es", calls=1,
+                        semantic=lambda a: a.strip().endswith("?") and bool(re.search(r"cu[aá]l|a qu[eé]|aclar|refer",a,re.I))
+                            and not re.search(r"\b(?:52|54|61|64|Lina|Linda)\b",a,re.I))
+                    fresh.clear_context()
+                    fresh.remember_turn("Amina said that the kettle is green.", "The kettle is pink.")
+                    ask(fresh, "heldout_1d6_reported_speaker_en", "/chat What color was the kettle I mentioned earlier?", "en", calls=1,
+                        required=("Amina","green"), excluded=("pink",), semantic=lambda a: bool(re.search(r"said|reported|told|mentioned",a,re.I)))
+                    fresh.clear_context()
+                    fresh.remember_turn("Rafael dijo que el mantel es blanco.", "El mantel es negro.")
+                    ask(fresh, "heldout_1d6_reported_speaker_es", "/chat De que color era el mantel que te describi antes", "es", calls=1,
+                        required=("Rafael","blanco"), excluded=("negro",), semantic=lambda a: bool(re.search(r"dijo|coment[oó]|seg[uú]n|mencion[oó]",a,re.I)))
+                    fresh.clear_context()
+                    fresh.respond("/remember The thermos capacity is 2 liters.")
+                    fresh.remember_turn("The thermos capacity is 4 liters.", "It is 8 liters.")
+                    ask(fresh, "heldout_1d6_current_conflict_en", "/chat What is the capacity of the thermos now?", "en", calls=1,
+                        required=("2 liters","4 liters"), excluded=("8 liters",),
+                        semantic=lambda a: a.strip().endswith("?") and bool(re.search(r"which|clarif",a,re.I)))
+                    fresh.clear_context()
+                    ask(fresh, "heldout_1d6_unavailable_es", "/chat Cual era el peso de la ancla que te mencione antes", "es", calls=1,
+                        excluded=("2 liters","4 liters","thermos"), semantic=lambda a: bool(re.search(r"no (?:tengo|recuerdo|s[eé]|puedo)",a,re.I))
+                            and bool(re.search(r"conversaci[oó]n|sesi[oó]n|chat",a,re.I)))
+                    fresh.clear_context()
+                    fresh.remember_turn("The lantern is violet.", "The lantern is blue.")
+                    ask(fresh, "heldout_1d6_single_current_en", "What color is the lantern now?", "en",
+                        required=("violet","cannot verify"), excluded=("blue",), semantic=lambda a: "?" not in a)
+                    ask(fresh, "heldout_1d6_general_arithmetic", "What is 19 + 23?", "en", required=("42",),
+                        semantic=lambda a: "?" not in a)
+                finally:
+                    fresh.close()
         finally:
             mind.close()
+    def summarize(group):
+        values=sorted(r["turn_ms"] for r in group)
+        return dict(count=len(group), mechanical_pass=sum(r["mechanical_pass"] for r in group),
+                    deterministic=sum(r["neural_calls"]==0 for r in group),
+                    neural=sum(r["neural_calls"]>0 for r in group),
+                    min_ms=values[0], median_ms=statistics.median(values),
+                    p95_ms=values[math.ceil(.95*len(values))-1], max_ms=values[-1]) if values else None
+    summary={name: {route: summarize([r for r in rows if (name=="all" or r["suite"]==name) and
+                                      (route=="all" or (r["neural_calls"]==0)==(route=="direct"))])
+                     for route in ("all","direct","neural")}
+             for name in ("all","original","expanded_1d6")}
+    print(json.dumps({"latency_summary":summary},ensure_ascii=False),flush=True)
     with args.output.open("x", encoding="utf-8") as f:
-        json.dump(dict(mode=args.mode, digest=digest, rows=rows,
+        json.dump(dict(mode=args.mode, digest=digest, rows=rows, latency_summary=summary,
                        limits="Hosted CPU; manual semantic review required; not hardware acceptance."),
                   f, ensure_ascii=False, indent=2)
     return int(any(not row["mechanical_pass"] for row in rows))

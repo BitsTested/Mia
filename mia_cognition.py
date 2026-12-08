@@ -453,6 +453,7 @@ _ATTR = "|".join(_ATTRIBUTE_NAMES)
 _PRONOUN_SUBJECT = {"it","that","this","eso","esto","ese","esa","el","ella"}
 def attribution_request(text):
     n = recall_question(text)
+    n = re.sub(r"^(?:(?:can|could|would) you (?:remind me|tell me)(?: of)? |(?:puedes|podrias) (?:recordarme|decirme) )", "", n, count=1)
     # A named subject plus explicit temporal/speaker scope is required.
     patterns = (
         (rf"what (?P<a>{_ATTR}) was (?:the )?(?P<s>[\w -]{{1,80}}?) i (?:described|mentioned|told you about) earlier", "said", "en"),
@@ -681,7 +682,10 @@ def validate_policy_output(policy, answer, done_reason=None):
     if action=="report_missing":
         frame=(r"^(?:i (?:don.t|do not|cannot|can.t|have no)|i.m (?:not sure|unable))\b" if policy["language"]=="en" else
                r"^(?:no (?:tengo|recuerdo|se|puedo)|lo siento,? no (?:tengo|recuerdo|se|puedo))\b")
-        return bool(re.match(frame,n)) and len(answer.split())<=24
+        # A bounded negative answer must state the actual missing source,
+        # rather than imply global ignorance. Keep the original speaker gate.
+        scope=r"\b(?:this conversation|this chat|this session)\b" if policy["language"]=="en" else r"\b(?:esta conversacion|este chat|esta sesion)\b"
+        return bool(re.match(frame,n)) and len(answer.split())<=24 and bool(re.search(scope,n))
     if action=="qualify_testimony":
         return (all(normalize(v) in n for g in policy["sources"] for v in g["values"])
                 and bool(re.search(r"\b(?:cannot verify|not verified|unverified|no puedo verificar|no verificado|sin verificar)\b",n)))
