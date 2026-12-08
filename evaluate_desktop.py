@@ -754,7 +754,21 @@ def check_runtime_baseline_menu():
                 model.answer.assert_not_called()
                 assert model.runner_options==options
                 runtime.prepare.assert_called_once()
-                # Actual typed and reviewed speech path after diagnostics.
+                # Exercise the opt-in 1C prompt mode through the native menu.
+                menu.invoke("Scoped context (experimental)")
+                wait(root,lambda:not app.busy)
+                assert model.scoped_prompt and model.compact_prompt and model.native_chat and not model.lean_prompt
+                assert model.runner_options==options
+                model.answer.assert_not_called()
+                menu.invoke("Restore startup instructions")
+                wait(root,lambda:not app.busy)
+                assert not model.scoped_prompt and model.compact_prompt and model.native_chat and not model.lean_prompt
+                assert model.runner_options==options
+                menu.invoke("Scoped context (experimental)")
+                wait(root,lambda:not app.busy)
+                assert model.scoped_prompt
+                print("Scoped context native menu, restore, and unchanged inference settings passed.",flush=True)
+                # Actual typed and reviewed speech path after diagnostics and mode switch.
                 app.command("/chat Explain a river")
                 wait(root,lambda:not app.busy)
                 assert "Synthetic baseline follow-up" in app.chat.get("1.0","end")

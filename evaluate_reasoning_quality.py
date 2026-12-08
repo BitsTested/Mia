@@ -17,12 +17,15 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--prompt",choices=("full","compact","lean"),default="compact")
     parser.add_argument("--layout",choices=("native","legacy"),default="native")
+    parser.add_argument("--scoped-candidate",action="store_true",help="Evaluate the opt-in 1C native Compact candidate with the unchanged grader")
     args=parser.parse_args()
+    if args.scoped_candidate and (args.prompt!="compact" or getattr(args,"layout","native")!="native"):
+        parser.error("Scoped candidate requires native Compact")
     sys.addaudithook(restrict_network)
     if model_digest(DEFAULT_MODEL)!=PIN:
         raise ValueError("Unexpected model digest")
     model=BenchmarkModel(DEFAULT_MODEL,compact_prompt=args.prompt!="full",lean_prompt=args.prompt=="lean",
-                         native_chat=args.layout=="native",stream_timings=True)
+                         native_chat=args.layout=="native",stream_timings=True,scoped_prompt=args.scoped_candidate)
     results=[]
     with tempfile.TemporaryDirectory() as directory:
         mind=CognitiveMind(Path(directory)/"qa.sqlite3",model)

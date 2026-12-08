@@ -126,6 +126,38 @@ class ScopedPromptTests(unittest.TestCase):
             finally:
                 mind.close()
 
+    def test_actual_profile_context_and_correction_do_not_reuse_private_data(self):
+        from mia_memory import GeneralMemory
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            shared=GeneralMemory(root/"general.sqlite3")
+            model=LocalModel(DEFAULT_MODEL,scoped_prompt=True)
+            owner=CognitiveMind(root/"owner.sqlite3",model,shared=shared)
+            other=CognitiveMind(root/"other.sqlite3",model,profile_id="other",shared=shared)
+            try:
+                owner.respond("/remember My favorite beverage is synthetic orchid tea")
+                other.respond("/remember My favorite beverage is synthetic maple juice")
+                with patch.object(model,"_read_chat",return_value=b'{"message":{"content":"Synthetic reply"}}') as read:
+                    owner.respond("/chat Describe the beverage I prefer.")
+                    a=json.loads(read.call_args.args[0].data)
+                    self.assertIn("synthetic orchid tea",json.dumps(a))
+                    self.assertNotIn("synthetic maple juice",json.dumps(a))
+                    other.respond("/chat Describe the beverage I prefer.")
+                    b=json.loads(read.call_args.args[0].data)
+                    self.assertIn("synthetic maple juice",json.dumps(b))
+                    self.assertNotIn("synthetic orchid tea",json.dumps(b))
+                    owner.respond("/revise 1 My favorite beverage is synthetic ginger water")
+                    owner.respond("/chat Describe the beverage I prefer.")
+                    c=json.loads(read.call_args.args[0].data)
+                    self.assertIn("synthetic ginger water",json.dumps(c))
+                    self.assertNotIn("synthetic orchid tea",json.dumps(c))
+                    self.assertNotIn("synthetic maple juice",json.dumps(c))
+                self.assertEqual(owner.state()["memory_count"],1)
+                self.assertEqual(other.state()["memory_count"],1)
+            finally:
+                owner.close()
+                other.close()
+
     def test_spanish_explanation_and_unknown_configuration(self):
         ctx=fixture(); ctx["language"]="es"
         out,scope=scoped_model_context("Explica por qué ocurren eclipses.",ctx)
