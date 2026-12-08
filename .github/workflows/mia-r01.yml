@@ -1,0 +1,60 @@
+name: MIA-R01 independent neural research
+on:
+  push:
+    branches: ['research/mia-r01']
+    paths: ['research/r01/question_bank.json','research/r01/evaluate.py','.github/workflows/mia-r01.yml']
+  workflow_dispatch:
+    inputs:
+      shard:
+        description: 'Optional shard number 0-9, or all'
+        default: 'all'
+        type: string
+permissions:
+  contents: read
+jobs:
+  examine:
+    if: github.ref == 'refs/heads/research/mia-r01'
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify production source identity
+        if: github.event_name != 'workflow_dispatch' || inputs.shard == 'all' || inputs.shard == format('{0}', matrix.shard)
+        run: |
+          test "$(cat MIA-VERSION.txt)" = "0.9.0"
+          git fetch --no-tags origin 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          git diff --exit-code 14fe24cec741d90cbcc8287147a38636b91f7b3c -- '*.py' ':!research/r01/evaluate.py'
+          python -m py_compile research/r01/evaluate.py
+      - name: Start isolated hosted CPU engine
+        if: github.event_name != 'workflow_dispatch' || inputs.shard == 'all' || inputs.shard == format('{0}', matrix.shard)
+        run: |
+          docker run -d --name mia-r01 --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-r01 ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Actual MIA 0.9.0 examination
+        if: github.event_name != 'workflow_dispatch' || inputs.shard == 'all' || inputs.shard == format('{0}', matrix.shard)
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          PYTHONUTF8: '1'
+        run: python research/r01/evaluate.py --shard ${{ matrix.shard }} --out research-results/shard-${{ matrix.shard }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-r01-shard-${{ matrix.shard }}
+          path: research-results/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Clean up isolated hosted engine
+        if: always()
+        run: docker rm -f mia-r01 || true

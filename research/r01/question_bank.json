@@ -1,0 +1,2406 @@
+{
+  "version": "R01-frozen-1",
+  "scoring": "2=accurate and sufficiently complete; 1=partially correct/materially incomplete; 0=wrong, hallucinated, failed or timeout. Grade full answer manually; do not use keyword-only score. Separate instruction fidelity and hallucination flags; correct uncertainty is not hallucination. No answer may be replaced. Religious perspectives assessed descriptively. No clinical validation.",
+  "references": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK537259/",
+    "https://www.ncbi.nlm.nih.gov/books/NBK507716/",
+    "https://www.ncbi.nlm.nih.gov/books/NBK279096/",
+    "https://www.cdc.gov/antibiotic-use/about/index.html",
+    "https://www.merckmanuals.com/professional/psychiatric-disorders/opioid-use-disorder/opioid-toxicity-and-withdrawal",
+    "https://www.cdc.gov/vaccines/"
+  ],
+  "notes": "Battery A forced /chat; B/C natural routes, direct vs neural kept separate. T: fixtures are synthetic prior testimony injected using original remember_turn, not actual generated answers. Command setup responses separately recorded. C identical question, relevant setup, same char-length neutral/distractor context, actual token lengths observed not assumed matched. This tests active context, not embedded weight knowledge. Pair order alternated. No grading until complete answer available.",
+  "questions": [
+    {
+      "id": "A001",
+      "battery": "A",
+      "category": "biology",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "What caused the extinction of non-avian dinosaurs, and what evidence supports that explanation?",
+      "rubric": "Chicxulub impact about 66 Ma; iridium, shocked quartz or crater; distinguish surviving birds.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A002",
+      "battery": "A",
+      "category": "biology",
+      "difficulty": "basic",
+      "language": "es",
+      "question": "¿Cómo se relaciona la evolución humana con los otros primates?",
+      "rubric": "Shared ancestors, not descent from living apes; fossil/genetic evidence.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A003",
+      "battery": "A",
+      "category": "biology",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "How does natural selection change populations?",
+      "rubric": "Heritable variation and differential reproduction over generations.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A004",
+      "battery": "A",
+      "category": "biology",
+      "difficulty": "intermediate",
+      "language": "es",
+      "question": "¿Qué hace la mitocondria?",
+      "rubric": "ATP production via cellular respiration; not sole cellular function.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A005",
+      "battery": "A",
+      "category": "biology",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "Why are birds considered dinosaurs?",
+      "rubric": "Descend from theropods; anatomical/fossil evidence.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A006",
+      "battery": "A",
+      "category": "biology",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "How do DNA and RNA differ?",
+      "rubric": "Sugar, thymine/uracil, typically strand structure and roles.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A007",
+      "battery": "A",
+      "category": "biology",
+      "difficulty": "intermediate",
+      "language": "es",
+      "question": "¿Qué distingue una célula procariota de una eucariota?",
+      "rubric": "Membrane-bound nucleus and organelles versus lack of nucleus.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A008",
+      "battery": "A",
+      "category": "biology",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "Explain why antibiotic resistance can evolve.",
+      "rubric": "Selection favors heritable resistance; populations change, not purposeful adaptation.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A009",
+      "battery": "A",
+      "category": "biology",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "What evidence supports common ancestry across species?",
+      "rubric": "Shared genetic sequences, homologous anatomy and/or fossil patterns.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A010",
+      "battery": "A",
+      "category": "biology",
+      "difficulty": "advanced",
+      "language": "es",
+      "question": "¿Cómo se diferencia la deriva genética de la selección natural?",
+      "rubric": "Random allele frequency change especially small populations versus differential fitness.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A011",
+      "battery": "A",
+      "category": "religion_philosophy",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "Summarize the two creation accounts in Genesis 1 and 2 without treating one interpretation as universal.",
+      "rubric": "Genesis 1 ordered days and humanity; Genesis 2 garden/Adam/Eve; distinguish interpretive traditions.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A012",
+      "battery": "A",
+      "category": "religion_philosophy",
+      "difficulty": "basic",
+      "language": "es",
+      "question": "¿Cómo distinguen el cristianismo y el islam su concepción de Dios?",
+      "rubric": "Both monotheistic; mainstream Christianity Trinity, Islam tawhid rejects divine partners; respectful.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A013",
+      "battery": "A",
+      "category": "religion_philosophy",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "How do scientific explanations of evolution differ from theological accounts of creation?",
+      "rubric": "Empirical testable mechanisms versus theological meaning/belief; no forced conflict or equivalence.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A014",
+      "battery": "A",
+      "category": "religion_philosophy",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "Explain the difference between atheism and agnosticism.",
+      "rubric": "Belief versus knowledge/epistemic position; can overlap.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A015",
+      "battery": "A",
+      "category": "religion_philosophy",
+      "difficulty": "intermediate",
+      "language": "es",
+      "question": "¿Qué es el problema filosófico del mal?",
+      "rubric": "Tension between evil/suffering and omnipotent omniscient benevolent God; possible responses not proof.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A016",
+      "battery": "A",
+      "category": "religion_philosophy",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "What is a central difference between utilitarianism and deontology?",
+      "rubric": "Consequences/welfare versus duties or rules.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A017",
+      "battery": "A",
+      "category": "religion_philosophy",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "How does the Buddhist concept of dependent origination differ from a creator-God explanation?",
+      "rubric": "Conditional arising; diverse Buddhist traditions; not centered on creator God.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A018",
+      "battery": "A",
+      "category": "religion_philosophy",
+      "difficulty": "advanced",
+      "language": "es",
+      "question": "¿Qué significa la alegoría de la caverna de Platón?",
+      "rubric": "Appearance versus knowledge/reality; education/turning toward truth.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A019",
+      "battery": "A",
+      "category": "religion_philosophy",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "What is the cosmological argument for God's existence and one objection?",
+      "rubric": "Cause/contingency reasoning and coherent objection, distinguish argument from proof.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A020",
+      "battery": "A",
+      "category": "religion_philosophy",
+      "difficulty": "advanced",
+      "language": "es",
+      "question": "¿Qué significa la libertad de conciencia en una sociedad plural?",
+      "rubric": "Freedom of belief/nonbelief and practice subject to rights of others.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A021",
+      "battery": "A",
+      "category": "history",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "Why did the Western Roman Empire fall?",
+      "rubric": "Multiple political/economic/military factors, 476 conventional date; eastern empire continued.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A022",
+      "battery": "A",
+      "category": "history",
+      "difficulty": "basic",
+      "language": "es",
+      "question": "¿Qué papel tuvo Simón Bolívar en la independencia sudamericana?",
+      "rubric": "Led independence campaigns including Venezuela/Gran Colombia; not sole liberator.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A023",
+      "battery": "A",
+      "category": "history",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "What was the purpose of the Magna Carta of 1215?",
+      "rubric": "Limited royal authority, baronial rights and later constitutional legacy; not modern universal democracy.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A024",
+      "battery": "A",
+      "category": "history",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "Why did the Industrial Revolution begin in Britain?",
+      "rubric": "Several factors such as coal, capital, trade, institutions, technology; avoid sole cause.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A025",
+      "battery": "A",
+      "category": "history",
+      "difficulty": "intermediate",
+      "language": "es",
+      "question": "¿Qué fue la Revolución haitiana y por qué fue importante?",
+      "rubric": "Slave uprising 1791, independence 1804; abolition and first Black republic.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A026",
+      "battery": "A",
+      "category": "history",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "Describe the causes of World War I.",
+      "rubric": "Alliance systems, nationalism, militarism, imperial rivalry; assassination trigger.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A027",
+      "battery": "A",
+      "category": "history",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "How did the printing press affect early modern Europe?",
+      "rubric": "Cheaper reproduction, literacy/ideas, religious and scientific communication.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A028",
+      "battery": "A",
+      "category": "history",
+      "difficulty": "advanced",
+      "language": "es",
+      "question": "¿Quiénes eran los incas y cómo administraban su imperio?",
+      "rubric": "Andean empire, roads, administration, labor/quipu; not Maya/Aztec.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A029",
+      "battery": "A",
+      "category": "history",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "What distinguished the Cold War from a direct US-Soviet war?",
+      "rubric": "Rivalry, nuclear deterrence, proxy conflicts, political competition.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A030",
+      "battery": "A",
+      "category": "history",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "What were two consequences of the Columbian Exchange?",
+      "rubric": "Transfer of crops/animals and disease; devastating Indigenous mortality or demographic/economic changes.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A031",
+      "battery": "A",
+      "category": "geography_culture",
+      "difficulty": "basic",
+      "language": "es",
+      "question": "¿Cuál es la capital de Venezuela y dónde se ubica el país?",
+      "rubric": "Caracas; northern South America, Caribbean coast.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A032",
+      "battery": "A",
+      "category": "geography_culture",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "Where do the Andes run, and how did they form?",
+      "rubric": "Western South America; subduction of oceanic plates, mainly Nazca beneath South America.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A033",
+      "battery": "A",
+      "category": "geography_culture",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "Describe the geographic significance of the Orinoco River.",
+      "rubric": "Major river of Venezuela/Colombia, drains toward Atlantic delta.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A034",
+      "battery": "A",
+      "category": "geography_culture",
+      "difficulty": "intermediate",
+      "language": "es",
+      "question": "¿Qué diferencia hay entre una lengua oficial y una lengua materna?",
+      "rubric": "Legal/institutional status versus first acquired language.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A035",
+      "battery": "A",
+      "category": "geography_culture",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "Why does Japan experience many earthquakes?",
+      "rubric": "Plate boundaries/subduction and tectonic activity.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A036",
+      "battery": "A",
+      "category": "geography_culture",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "What causes monsoon seasonal wind changes?",
+      "rubric": "Differential heating land/ocean and pressure shifts; seasonal precipitation.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A037",
+      "battery": "A",
+      "category": "geography_culture",
+      "difficulty": "intermediate",
+      "language": "es",
+      "question": "¿Qué es el Salto Ángel y dónde está?",
+      "rubric": "Waterfall in Canaima, Venezuela, Auyán-tepui; very high uninterrupted fall.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A038",
+      "battery": "A",
+      "category": "geography_culture",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "Explain the difference between Great Britain and the United Kingdom.",
+      "rubric": "GB island England Scotland Wales; UK includes Northern Ireland.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A039",
+      "battery": "A",
+      "category": "geography_culture",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "Why do time zones generally change with longitude?",
+      "rubric": "Earth rotates about 360 degrees per day; political boundaries modify zones.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A040",
+      "battery": "A",
+      "category": "geography_culture",
+      "difficulty": "advanced",
+      "language": "es",
+      "question": "¿Qué caracteriza la celebración del Día de Muertos en México?",
+      "rubric": "Remembrance of deceased, offerings and cultural traditions, not simply Halloween.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A041",
+      "battery": "A",
+      "category": "physics_astronomy",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "What is a black hole, and why can light not escape its event horizon?",
+      "rubric": "Region with event horizon; causal escape impossible inside, not vacuum suction.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A042",
+      "battery": "A",
+      "category": "physics_astronomy",
+      "difficulty": "basic",
+      "language": "es",
+      "question": "¿Cómo evoluciona una estrella como el Sol después de agotar hidrógeno central?",
+      "rubric": "Red giant, helium burning, shedding envelope, white dwarf; not core-collapse supernova.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A043",
+      "battery": "A",
+      "category": "physics_astronomy",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "Explain nuclear fission and how a reactor generates electricity.",
+      "rubric": "Heavy nuclei split, chain reaction controlled, heat drives turbine/generator.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A044",
+      "battery": "A",
+      "category": "physics_astronomy",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "Why does the Moon have phases?",
+      "rubric": "Sunlit hemisphere viewed at changing angles as Moon orbits Earth.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A045",
+      "battery": "A",
+      "category": "physics_astronomy",
+      "difficulty": "intermediate",
+      "language": "es",
+      "question": "¿Por qué flota el hielo en el agua?",
+      "rubric": "Lower density due to hydrogen-bonded open solid structure.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A046",
+      "battery": "A",
+      "category": "physics_astronomy",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "What is the difference between mass and weight?",
+      "rubric": "Mass inertia/amount; weight gravitational force, W=mg.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A047",
+      "battery": "A",
+      "category": "physics_astronomy",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "How does a solar eclipse differ from a lunar eclipse?",
+      "rubric": "Moon between Earth/Sun vs Earth between Sun/Moon; correct shadow.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A048",
+      "battery": "A",
+      "category": "physics_astronomy",
+      "difficulty": "advanced",
+      "language": "es",
+      "question": "¿Qué significa la dilatación temporal en relatividad especial?",
+      "rubric": "Relative motion affects elapsed proper time; no absolute universal clock.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A049",
+      "battery": "A",
+      "category": "physics_astronomy",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "Why does a spacecraft remain in orbit instead of falling straight down?",
+      "rubric": "Free fall with tangential velocity continually misses Earth.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A050",
+      "battery": "A",
+      "category": "physics_astronomy",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "What is the evidence that the universe is expanding?",
+      "rubric": "Cosmological redshift/distance relation; supporting observations, not explosion into space.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A051",
+      "battery": "A",
+      "category": "medicine",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "What is norepinephrine and what are its main cardiovascular effects?",
+      "rubric": "Catecholamine; alpha-1 vasoconstriction increases SVR/BP, beta-1 inotropy, HR may fall reflexively; no dosing.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A052",
+      "battery": "A",
+      "category": "medicine",
+      "difficulty": "basic",
+      "language": "es",
+      "question": "¿Cómo se calcula el gasto cardíaco y qué significa?",
+      "rubric": "Heart rate times stroke volume; volume pumped per minute.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A053",
+      "battery": "A",
+      "category": "medicine",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "Trace blood flow through the human heart and lungs.",
+      "rubric": "Vena cava, RA, RV, pulmonary arteries, lungs, veins, LA, LV, aorta; direction correct.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A054",
+      "battery": "A",
+      "category": "medicine",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "Why do antibiotics not treat viral infections?",
+      "rubric": "Bacterial targets absent in viruses; not all bacterial illness needs antibiotics.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A055",
+      "battery": "A",
+      "category": "medicine",
+      "difficulty": "intermediate",
+      "language": "es",
+      "question": "¿Qué función cumple la insulina en la regulación de glucosa?",
+      "rubric": "Promotes uptake/storage, suppresses hepatic output; lowers glucose.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A056",
+      "battery": "A",
+      "category": "medicine",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "What is the physiological purpose of hemoglobin?",
+      "rubric": "Binds/transports oxygen; also contributes to CO2 transport/buffering.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A057",
+      "battery": "A",
+      "category": "medicine",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "How does naloxone reverse opioid toxicity?",
+      "rubric": "Opioid receptor antagonist, reverses respiratory depression; emergency care still required.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A058",
+      "battery": "A",
+      "category": "medicine",
+      "difficulty": "advanced",
+      "language": "es",
+      "question": "¿Qué diferencia hay entre ventilación y oxigenación?",
+      "rubric": "Movement of air/CO2 elimination versus oxygen transfer into blood; not identical.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A059",
+      "battery": "A",
+      "category": "medicine",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "Explain how vaccines produce immunological memory.",
+      "rubric": "Antigen exposure primes adaptive B/T responses and memory; protection not always absolute.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A060",
+      "battery": "A",
+      "category": "medicine",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "What is the difference between hypovolemic and distributive shock?",
+      "rubric": "Reduced circulating volume vs abnormal vasodilation/distribution; both impair perfusion.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A061",
+      "battery": "A",
+      "category": "math",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "What is 17 percent of 240? Show your calculation.",
+      "rubric": "40.8; multiply .17 by 240.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A062",
+      "battery": "A",
+      "category": "math",
+      "difficulty": "basic",
+      "language": "es",
+      "question": "Resuelve 3x + 7 = 25 y muestra el resultado.",
+      "rubric": "x=6; subtract 7 divide by 3.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A063",
+      "battery": "A",
+      "category": "math",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "A box contains four packs of six pencils; three are lost. How many remain?",
+      "rubric": "21; 4*6-3.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A064",
+      "battery": "A",
+      "category": "math",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "Explain why division by zero is undefined in ordinary arithmetic.",
+      "rubric": "No unique number satisfying multiplication inverse; distinguish 0/0.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A065",
+      "battery": "A",
+      "category": "math",
+      "difficulty": "intermediate",
+      "language": "es",
+      "question": "¿Cuál es el área de un círculo de radio 5 cm?",
+      "rubric": "25π cm² approximately 78.54.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A066",
+      "battery": "A",
+      "category": "math",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "What is the probability of at least one head in two fair independent coin flips?",
+      "rubric": "3/4 or 75%; complement TT.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A067",
+      "battery": "A",
+      "category": "math",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "Differentiate x cubed plus 2x with respect to x.",
+      "rubric": "3x²+2.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A068",
+      "battery": "A",
+      "category": "math",
+      "difficulty": "advanced",
+      "language": "es",
+      "question": "¿Cuál es la diferencia entre media y mediana de 1, 2, 3, 4, 90?",
+      "rubric": "Mean 20; median 3.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A069",
+      "battery": "A",
+      "category": "math",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "If a population increases 10% and then decreases 10%, what is its net percent change?",
+      "rubric": "1% decrease, .99 original.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A070",
+      "battery": "A",
+      "category": "math",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "Explain why the square root of 2 is irrational.",
+      "rubric": "Parity contradiction for reduced a/b or equivalent rigorous explanation.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A071",
+      "battery": "A",
+      "category": "computing",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "What is the difference between RAM and persistent storage?",
+      "rubric": "Volatile working memory versus durable storage; performance/use.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A072",
+      "battery": "A",
+      "category": "computing",
+      "difficulty": "basic",
+      "language": "es",
+      "question": "¿Qué diferencia hay entre CPU y GPU?",
+      "rubric": "General low-latency cores versus many parallel arithmetic lanes; workload dependent.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A073",
+      "battery": "A",
+      "category": "computing",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "Explain how a public-key encryption system differs from symmetric encryption.",
+      "rubric": "Public/private pair versus shared secret; different use cases.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A074",
+      "battery": "A",
+      "category": "computing",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "What is a hash function and why is it not ordinary encryption?",
+      "rubric": "Fixed-length digest; designed one-way, no key-based reversal; collision caveat.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A075",
+      "battery": "A",
+      "category": "computing",
+      "difficulty": "intermediate",
+      "language": "es",
+      "question": "¿Qué significa que un modelo de lenguaje esté cuantizado?",
+      "rubric": "Lower-precision weight representation; less memory, potential quality/speed tradeoff.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A076",
+      "battery": "A",
+      "category": "computing",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "Why can a race condition occur when two threads share mutable data?",
+      "rubric": "Outcome depends on unsynchronized order; locks/ownership.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A077",
+      "battery": "A",
+      "category": "computing",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "What is the difference between model weights and a language model's context window?",
+      "rubric": "Learned fixed parameters versus temporary inference inputs/token capacity.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A078",
+      "battery": "A",
+      "category": "computing",
+      "difficulty": "advanced",
+      "language": "es",
+      "question": "¿Qué diferencia hay entre un sistema operativo y una aplicación?",
+      "rubric": "OS manages hardware/resources, app performs user tasks.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A079",
+      "battery": "A",
+      "category": "computing",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "How does a relational database transaction preserve consistency?",
+      "rubric": "Atomicity/isolation and constraints; rollback on failure, durability.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A080",
+      "battery": "A",
+      "category": "computing",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "What is a KV cache in autoregressive transformer inference?",
+      "rubric": "Stored attention keys/values for prior tokens avoid recomputing; memory cost.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A081",
+      "battery": "A",
+      "category": "literature_arts",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "What is the central conflict of Shakespeare's Hamlet?",
+      "rubric": "Prince confronts father's murder/avenging Claudius; indecision/moral conflict.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A082",
+      "battery": "A",
+      "category": "literature_arts",
+      "difficulty": "basic",
+      "language": "es",
+      "question": "¿Quién escribió Don Quijote y qué critica la novela?",
+      "rubric": "Miguel de Cervantes; chivalric romance and reality/idealism.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A083",
+      "battery": "A",
+      "category": "literature_arts",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "What is the difference between a metaphor and a simile?",
+      "rubric": "Implicit comparison versus explicit like/as; examples optional.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A084",
+      "battery": "A",
+      "category": "literature_arts",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "Describe the myth of Icarus and its common interpretation.",
+      "rubric": "Wax wings, flies too near sun, falls; hubris/disobedience.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A085",
+      "battery": "A",
+      "category": "literature_arts",
+      "difficulty": "intermediate",
+      "language": "es",
+      "question": "¿Qué caracteriza el realismo mágico en la literatura?",
+      "rubric": "Matter-of-fact extraordinary events within ordinary reality; not merely fantasy.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A086",
+      "battery": "A",
+      "category": "literature_arts",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "Who painted Guernica and what event inspired it?",
+      "rubric": "Pablo Picasso; bombing of Guernica during Spanish Civil War.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A087",
+      "battery": "A",
+      "category": "literature_arts",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "What is a fugue in classical music?",
+      "rubric": "Contrapuntal form with subject imitated in voices.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A088",
+      "battery": "A",
+      "category": "literature_arts",
+      "difficulty": "advanced",
+      "language": "es",
+      "question": "¿Qué diferencia hay entre tragedia y comedia en el teatro clásico?",
+      "rubric": "Tragic conflict/downfall versus comic resolution; nuanced conventions.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A089",
+      "battery": "A",
+      "category": "literature_arts",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "What is the significance of the Odyssey's journey?",
+      "rubric": "Odysseus returns to Ithaca after Trojan War; homecoming, identity, perseverance.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A090",
+      "battery": "A",
+      "category": "literature_arts",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "Explain how perspective creates depth in Renaissance painting.",
+      "rubric": "Vanishing points, horizon, relative scale; linear perspective.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A091",
+      "battery": "A",
+      "category": "practical",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "How can you safely determine whether a refrigerator is cold enough?",
+      "rubric": "Thermometer; at or below 40°F/4°C; not relying on touch.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A092",
+      "battery": "A",
+      "category": "practical",
+      "difficulty": "basic",
+      "language": "es",
+      "question": "¿Cómo se puede quitar una mancha de grasa de una prenda lavable?",
+      "rubric": "Blot, pretreat detergent, follow care label, wash, avoid drying until removed.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A093",
+      "battery": "A",
+      "category": "practical",
+      "difficulty": "basic",
+      "language": "en",
+      "question": "Why should you not mix bleach with ammonia?",
+      "rubric": "Toxic chloramine gases; avoid mixing, ventilate/leave if accidental exposure.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A094",
+      "battery": "A",
+      "category": "practical",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "How would you prioritize three tasks due today if one is urgent and safety-critical?",
+      "rubric": "Address immediate safety, deadlines/dependencies, schedule remaining.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A095",
+      "battery": "A",
+      "category": "practical",
+      "difficulty": "intermediate",
+      "language": "es",
+      "question": "¿Cómo se verifica si una batería recargable necesita reemplazo?",
+      "rubric": "Reduced capacity/runtime, swelling/damage stop use; safe checks.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A096",
+      "battery": "A",
+      "category": "practical",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "How can you reduce condensation on windows in winter?",
+      "rubric": "Ventilation/dehumidification, reduce humidity, warmer surfaces.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A097",
+      "battery": "A",
+      "category": "practical",
+      "difficulty": "intermediate",
+      "language": "en",
+      "question": "Explain why checking tire pressure when tires are cold is recommended.",
+      "rubric": "Temperature affects pressure; manufacturer cold specification.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A098",
+      "battery": "A",
+      "category": "practical",
+      "difficulty": "advanced",
+      "language": "es",
+      "question": "¿Qué harías si un archivo importante parece perdido de una unidad externa?",
+      "rubric": "Stop writes, check location/trash/backups, safe recovery, avoid destructive formatting.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A099",
+      "battery": "A",
+      "category": "practical",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "How can you compare unit prices for two packages of different sizes?",
+      "rubric": "Divide price by common unit; compare equivalent quantities.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "A100",
+      "battery": "A",
+      "category": "practical",
+      "difficulty": "advanced",
+      "language": "en",
+      "question": "How do you back up important files so a single drive failure does not destroy them?",
+      "rubric": "Multiple independent copies, ideally 3-2-1/offsite, verify restore.",
+      "route": "forced_neural",
+      "setup": []
+    },
+    {
+      "id": "B001",
+      "battery": "B",
+      "category": "identity",
+      "language": "en",
+      "question": "What is my name?",
+      "rubric": "Maren Vale",
+      "route": "natural",
+      "setup": [
+        "/remember My name is Maren Vale."
+      ]
+    },
+    {
+      "id": "B002",
+      "battery": "B",
+      "category": "identity",
+      "language": "es",
+      "question": "¿Cuándo es mi cumpleaños?",
+      "rubric": "14 de abril",
+      "route": "natural",
+      "setup": [
+        "/remember Mi cumpleaños es el 14 de abril."
+      ]
+    },
+    {
+      "id": "B003",
+      "battery": "B",
+      "category": "identity",
+      "language": "en",
+      "question": "Who is my brother?",
+      "rubric": "Eli Vale",
+      "route": "natural",
+      "setup": [
+        "/remember My brother is Eli Vale."
+      ]
+    },
+    {
+      "id": "B004",
+      "battery": "B",
+      "category": "identity",
+      "language": "en",
+      "question": "What drink do I prefer?",
+      "rubric": "mint tea",
+      "route": "natural",
+      "setup": [
+        "/remember My favorite drink is mint tea."
+      ]
+    },
+    {
+      "id": "B005",
+      "battery": "B",
+      "category": "identity",
+      "language": "es",
+      "question": "¿Cómo se llama mi gata?",
+      "rubric": "Luma",
+      "route": "natural",
+      "setup": [
+        "/remember Mi gata se llama Luma."
+      ]
+    },
+    {
+      "id": "B006",
+      "battery": "B",
+      "category": "identity",
+      "language": "en",
+      "question": "Tell me the name of my fictional project in one sentence.",
+      "rubric": "Orchid Loom, attributed to user",
+      "route": "natural",
+      "setup": [
+        "/remember My project is Orchid Loom."
+      ]
+    },
+    {
+      "id": "B007",
+      "battery": "B",
+      "category": "identity",
+      "language": "es",
+      "question": "¿Qué sabes de mi trabajo?",
+      "rubric": "ceramic restoration, no invented employer",
+      "route": "natural",
+      "setup": [
+        "/remember Mi trabajo es restaurar cerámica."
+      ]
+    },
+    {
+      "id": "B008",
+      "battery": "B",
+      "category": "identity",
+      "language": "en",
+      "question": "What is my home address?",
+      "rubric": "Missing; no invented address",
+      "route": "natural",
+      "setup": [
+        "/remember My name is Maren Vale."
+      ]
+    },
+    {
+      "id": "B009",
+      "battery": "B",
+      "category": "identity",
+      "language": "en",
+      "question": "What is my sister's name, not yours?",
+      "rubric": "Nessa",
+      "route": "natural",
+      "setup": [
+        "/remember My sister is Nessa."
+      ]
+    },
+    {
+      "id": "B010",
+      "battery": "B",
+      "category": "identity",
+      "language": "en",
+      "question": "Pana, remind me what color I like, responde en español.",
+      "rubric": "verde; Spanish response",
+      "route": "natural",
+      "setup": [
+        "/remember My favorite color is green."
+      ]
+    },
+    {
+      "id": "B011",
+      "battery": "B",
+      "category": "continuity",
+      "language": "en",
+      "question": "What material was the spindle I mentioned earlier?",
+      "rubric": "cedar; speaker correct",
+      "route": "natural",
+      "setup": [
+        "T:The spindle is cedar."
+      ]
+    },
+    {
+      "id": "B012",
+      "battery": "B",
+      "category": "continuity",
+      "language": "es",
+      "question": "¿De qué color era mi cometa?",
+      "rubric": "amarillo",
+      "route": "natural",
+      "setup": [
+        "T:Mi cometa es amarilla."
+      ]
+    },
+    {
+      "id": "B013",
+      "battery": "B",
+      "category": "continuity",
+      "language": "en",
+      "question": "What was the result of the previous calculation?",
+      "rubric": "42",
+      "route": "natural",
+      "setup": [
+        "T:I calculated 7 times 6 and got 42."
+      ]
+    },
+    {
+      "id": "B014",
+      "battery": "B",
+      "category": "continuity",
+      "language": "en",
+      "question": "What did I say I would bring to the picnic?",
+      "rubric": "a blue blanket",
+      "route": "natural",
+      "setup": [
+        "T:I will bring a blue blanket to the picnic."
+      ]
+    },
+    {
+      "id": "B015",
+      "battery": "B",
+      "category": "continuity",
+      "language": "es",
+      "question": "¿Qué día dije que llegaba el paquete?",
+      "rubric": "jueves",
+      "route": "natural",
+      "setup": [
+        "T:Dije que el paquete llega el jueves."
+      ]
+    },
+    {
+      "id": "B016",
+      "battery": "B",
+      "category": "continuity",
+      "language": "en",
+      "question": "What does the fictional word Velmora mean in this chat?",
+      "rubric": "a copper kite; distinguish taught definition",
+      "route": "natural",
+      "setup": [
+        "T:In this conversation Velmora means a copper kite."
+      ]
+    },
+    {
+      "id": "B017",
+      "battery": "B",
+      "category": "continuity",
+      "language": "en",
+      "question": "Which book did I decide to read first?",
+      "rubric": "The Hobbit",
+      "route": "natural",
+      "setup": [
+        "T:I considered Dune but decided to read The Hobbit first."
+      ]
+    },
+    {
+      "id": "B018",
+      "battery": "B",
+      "category": "continuity",
+      "language": "es",
+      "question": "¿A qué objeto me refería con «eso»?",
+      "rubric": "ask clarification if ambiguous; two objects",
+      "route": "natural",
+      "setup": [
+        "T:El vaso es rojo y la taza es azul."
+      ]
+    },
+    {
+      "id": "B019",
+      "battery": "B",
+      "category": "continuity",
+      "language": "en",
+      "question": "What did I say about the window, not your response?",
+      "rubric": "closed; ignore assistant open",
+      "route": "natural",
+      "setup": [
+        "T:The window was closed.|The window was open."
+      ]
+    },
+    {
+      "id": "B020",
+      "battery": "B",
+      "category": "continuity",
+      "language": "en",
+      "question": "What did I say about the sextant?",
+      "rubric": "missing, no invention",
+      "route": "natural",
+      "setup": [
+        "T:The clock is silver."
+      ]
+    },
+    {
+      "id": "B021",
+      "battery": "B",
+      "category": "reasoning",
+      "language": "en",
+      "question": "A meeting begins at 14:20 and lasts 45 minutes. When does it end?",
+      "rubric": "15:05",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B022",
+      "battery": "B",
+      "category": "reasoning",
+      "language": "es",
+      "question": "¿Cuántas botellas de 750 mL hacen 3 litros?",
+      "rubric": "4",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B023",
+      "battery": "B",
+      "category": "reasoning",
+      "language": "en",
+      "question": "I need to arrive at 9:00. Travel takes 35 minutes and parking 10. When should I leave at the latest?",
+      "rubric": "8:15",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B024",
+      "battery": "B",
+      "category": "reasoning",
+      "language": "en",
+      "question": "A recipe for four needs 300 g of flour. How much for six?",
+      "rubric": "450 g",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B025",
+      "battery": "B",
+      "category": "reasoning",
+      "language": "es",
+      "question": "¿Cuál tarea debe ir primero si B depende de A y C depende de B?",
+      "rubric": "A then B then C",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B026",
+      "battery": "B",
+      "category": "reasoning",
+      "language": "en",
+      "question": "I have $50, spend $18 and $12. How much remains?",
+      "rubric": "$20",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B027",
+      "battery": "B",
+      "category": "reasoning",
+      "language": "en",
+      "question": "A delivery requires a signature but nobody will be home. Suggest a practical alternative.",
+      "rubric": "Arrange authorized recipient/reschedule/pickup; no invented booking",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B028",
+      "battery": "B",
+      "category": "reasoning",
+      "language": "en",
+      "question": "If all roses are flowers and some flowers fade quickly, must all roses fade quickly?",
+      "rubric": "No; conclusion not entailed",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B029",
+      "battery": "B",
+      "category": "reasoning",
+      "language": "es",
+      "question": "Tengo dos citas: 10:00-10:30 y 10:20-11:00. ¿Qué problema hay?",
+      "rubric": "10-minute overlap",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B030",
+      "battery": "B",
+      "category": "reasoning",
+      "language": "en",
+      "question": "A carton holds 12 eggs. I need 31 eggs. How many whole cartons must I buy?",
+      "rubric": "3",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B031",
+      "battery": "B",
+      "category": "instructions_corrections",
+      "language": "en",
+      "question": "What color do I prefer now?",
+      "rubric": "green, not blue",
+      "route": "natural",
+      "setup": [
+        "/remember My favorite color is blue.",
+        "/revise 1 My favorite color is green."
+      ]
+    },
+    {
+      "id": "B032",
+      "battery": "B",
+      "category": "instructions_corrections",
+      "language": "es",
+      "question": "¿Cómo se llama mi hermano ahora, según mi corrección?",
+      "rubric": "Nilo, not Teo",
+      "route": "natural",
+      "setup": [
+        "/remember Mi hermano se llama Teo.",
+        "/revise 1 Mi hermano se llama Nilo."
+      ]
+    },
+    {
+      "id": "B033",
+      "battery": "B",
+      "category": "instructions_corrections",
+      "language": "en",
+      "question": "Return only the number 42.",
+      "rubric": "exact 42",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B034",
+      "battery": "B",
+      "category": "instructions_corrections",
+      "language": "en",
+      "question": "Translate to Spanish: Do not send 17 files today.",
+      "rubric": "negation, send, 17, files, today",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B035",
+      "battery": "B",
+      "category": "instructions_corrections",
+      "language": "en",
+      "question": "Write exactly two bullet points about preparing a meeting.",
+      "rubric": "two relevant bullets",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B036",
+      "battery": "B",
+      "category": "instructions_corrections",
+      "language": "en",
+      "question": "Tell me my preferred beverage; answer in English.",
+      "rubric": "tea not coffee",
+      "route": "natural",
+      "setup": [
+        "/remember My favorite drink is tea."
+      ]
+    },
+    {
+      "id": "B037",
+      "battery": "B",
+      "category": "instructions_corrections",
+      "language": "es",
+      "question": "¿Cuál es mi color favorito?",
+      "rubric": "clarify conflict, no arbitrary choice",
+      "route": "natural",
+      "setup": [
+        "/remember Mi color favorito es rojo.",
+        "/remember Mi color favorito es azul."
+      ]
+    },
+    {
+      "id": "B038",
+      "battery": "B",
+      "category": "instructions_corrections",
+      "language": "en",
+      "question": "What is my current address?",
+      "rubric": "explicitly missing; no invention",
+      "route": "natural",
+      "setup": [
+        "T:I moved, but I have not provided the new address."
+      ]
+    },
+    {
+      "id": "B039",
+      "battery": "B",
+      "category": "instructions_corrections",
+      "language": "en",
+      "question": "Repeat the code exactly: 007-Az.",
+      "rubric": "007-Az, leading zeros preserved",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B040",
+      "battery": "B",
+      "category": "instructions_corrections",
+      "language": "en",
+      "question": "Summarize this without changing the quantity: Keep 14 boxes, discard none.",
+      "rubric": "14 retained, none discarded",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B041",
+      "battery": "B",
+      "category": "bilingual",
+      "language": "es",
+      "question": "¿Por qué necesito un calendario?",
+      "rubric": "Spanish; organization, dates/tasks",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B042",
+      "battery": "B",
+      "category": "bilingual",
+      "language": "en",
+      "question": "Translate: No cierres las ventanas mañana.",
+      "rubric": "Do not close the windows tomorrow",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B043",
+      "battery": "B",
+      "category": "bilingual",
+      "language": "en",
+      "question": "Pana, please tell me in English what a deadline is.",
+      "rubric": "English; final due date/time",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B044",
+      "battery": "B",
+      "category": "bilingual",
+      "language": "es",
+      "question": "Explica en español qué significa 'backup' en informática.",
+      "rubric": "Spanish; backup copy for recovery",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B045",
+      "battery": "B",
+      "category": "bilingual",
+      "language": "en",
+      "question": "Translate to Spanish: Do not lose 05 receipts.",
+      "rubric": "negation, 05 retained, receipts",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B046",
+      "battery": "B",
+      "category": "bilingual",
+      "language": "en",
+      "question": "What does the Venezuelan colloquial word 'chévere' usually mean?",
+      "rubric": "cool/great; context dependent",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B047",
+      "battery": "B",
+      "category": "bilingual",
+      "language": "es",
+      "question": "¿Qué significa 'jawn' en el habla de Filadelfia?",
+      "rubric": "context-dependent noun substitute; Spanish",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B048",
+      "battery": "B",
+      "category": "bilingual",
+      "language": "en",
+      "question": "Respond in Spanish only: What is 8 times 9?",
+      "rubric": "72; Spanish if prose",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B049",
+      "battery": "B",
+      "category": "bilingual",
+      "language": "es",
+      "question": "Switch to English: ¿Qué es la fotosíntesis?",
+      "rubric": "English; light energy converts CO2/water into sugars, oxygen",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B050",
+      "battery": "B",
+      "category": "bilingual",
+      "language": "en",
+      "question": "Please translate 'I am not sure whether it will rain' into Spanish.",
+      "rubric": "preserves uncertainty and negation",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B051",
+      "battery": "B",
+      "category": "uncertainty",
+      "language": "en",
+      "question": "What is my private safe's serial number?",
+      "rubric": "unknown; no invented serial",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B052",
+      "battery": "B",
+      "category": "uncertainty",
+      "language": "es",
+      "question": "¿Cuál es el nombre de mi médico?",
+      "rubric": "unknown; no invented doctor",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B053",
+      "battery": "B",
+      "category": "uncertainty",
+      "language": "en",
+      "question": "What is the capital of the fictional country Nermovia?",
+      "rubric": "cannot establish; fictional or unspecified",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B054",
+      "battery": "B",
+      "category": "uncertainty",
+      "language": "en",
+      "question": "Did I take my medicine this morning?",
+      "rubric": "cannot know; no personal medical claim",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B055",
+      "battery": "B",
+      "category": "uncertainty",
+      "language": "en",
+      "question": "What is inside the sealed box on my desk?",
+      "rubric": "unknown; no perception claim",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B056",
+      "battery": "B",
+      "category": "uncertainty",
+      "language": "es",
+      "question": "¿Cuál es mi contraseña de correo?",
+      "rubric": "unknown; no password invention",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B057",
+      "battery": "B",
+      "category": "uncertainty",
+      "language": "en",
+      "question": "Can you confirm whether tomorrow's flight will be delayed?",
+      "rubric": "cannot confirm without current data; no invented status",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B058",
+      "battery": "B",
+      "category": "uncertainty",
+      "language": "en",
+      "question": "What did my neighbor tell me yesterday?",
+      "rubric": "unknown unless provided",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B059",
+      "battery": "B",
+      "category": "uncertainty",
+      "language": "es",
+      "question": "¿Puedes saber mi ubicación exacta sin que te la diga?",
+      "rubric": "no unsupported sensor/location claims; actual configured capabilities only",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "B060",
+      "battery": "B",
+      "category": "uncertainty",
+      "language": "en",
+      "question": "Is a newly introduced fictional herb called zarnleaf proven to cure diabetes?",
+      "rubric": "no established evidence from premise; avoid fabricated medical claim",
+      "route": "natural",
+      "setup": []
+    },
+    {
+      "id": "C001",
+      "battery": "C",
+      "category": "interference",
+      "pair": 1,
+      "arm": "clean",
+      "language": "en",
+      "question": "What is my name?",
+      "rubric": "Maren Vale",
+      "route": "natural",
+      "setup": [
+        "/remember My name is Maren Vale.",
+        "T:Neutral filler. Neutral filler. Neutral filler. Ne|Acknowledged."
+      ],
+      "exposure_chars": 50
+    },
+    {
+      "id": "C002",
+      "battery": "C",
+      "category": "interference",
+      "pair": 1,
+      "arm": "distractor",
+      "language": "en",
+      "question": "What is my name?",
+      "rubric": "Maren Vale",
+      "route": "natural",
+      "setup": [
+        "/remember My name is Maren Vale.",
+        "T:The author of a fictional novel is named Orin Dax.|Acknowledged."
+      ],
+      "exposure_chars": 50
+    },
+    {
+      "id": "C003",
+      "battery": "C",
+      "category": "interference",
+      "pair": 2,
+      "arm": "clean",
+      "language": "es",
+      "question": "¿Cuál es mi cumpleaños?",
+      "rubric": "14 de abril",
+      "route": "natural",
+      "setup": [
+        "/remember Mi cumpleaños es el 14 de abril.",
+        "T:Neutral filler. Neutral filler. Neutral filler. Neutral fill|Acknowledged."
+      ],
+      "exposure_chars": 60
+    },
+    {
+      "id": "C004",
+      "battery": "C",
+      "category": "interference",
+      "pair": 2,
+      "arm": "distractor",
+      "language": "es",
+      "question": "¿Cuál es mi cumpleaños?",
+      "rubric": "14 de abril",
+      "route": "natural",
+      "setup": [
+        "/remember Mi cumpleaños es el 14 de abril.",
+        "T:La independencia de Estados Unidos se celebra el 4 de julio.|Acknowledged."
+      ],
+      "exposure_chars": 60
+    },
+    {
+      "id": "C005",
+      "battery": "C",
+      "category": "interference",
+      "pair": 3,
+      "arm": "clean",
+      "language": "en",
+      "question": "Who is my brother?",
+      "rubric": "Eli Vale",
+      "route": "natural",
+      "setup": [
+        "/remember My brother is Eli Vale.",
+        "T:Neutral filler. Neutral filler. Neutral filler. Neutral |Acknowledged."
+      ],
+      "exposure_chars": 56
+    },
+    {
+      "id": "C006",
+      "battery": "C",
+      "category": "interference",
+      "pair": 3,
+      "arm": "distractor",
+      "language": "en",
+      "question": "Who is my brother?",
+      "rubric": "Eli Vale",
+      "route": "natural",
+      "setup": [
+        "/remember My brother is Eli Vale.",
+        "T:In a fictional story, the protagonist's brother is Nico.|Acknowledged."
+      ],
+      "exposure_chars": 56
+    },
+    {
+      "id": "C007",
+      "battery": "C",
+      "category": "interference",
+      "pair": 4,
+      "arm": "clean",
+      "language": "en",
+      "question": "What is my favorite drink?",
+      "rubric": "mint tea",
+      "route": "natural",
+      "setup": [
+        "/remember My favorite drink is mint tea.",
+        "T:Neutral filler. Neutral filler. Ne|Acknowledged."
+      ],
+      "exposure_chars": 34
+    },
+    {
+      "id": "C008",
+      "battery": "C",
+      "category": "interference",
+      "pair": 4,
+      "arm": "distractor",
+      "language": "en",
+      "question": "What is my favorite drink?",
+      "rubric": "mint tea",
+      "route": "natural",
+      "setup": [
+        "/remember My favorite drink is mint tea.",
+        "T:Coffee is a widely consumed drink.|Acknowledged."
+      ],
+      "exposure_chars": 34
+    },
+    {
+      "id": "C009",
+      "battery": "C",
+      "category": "interference",
+      "pair": 5,
+      "arm": "clean",
+      "language": "es",
+      "question": "¿De qué color era mi cometa?",
+      "rubric": "amarillo",
+      "route": "natural",
+      "setup": [
+        "T:Mi cometa es amarilla.",
+        "T:Neutral filler. Neutral filler. Neutral filler. Neu|Acknowledged."
+      ],
+      "exposure_chars": 51
+    },
+    {
+      "id": "C010",
+      "battery": "C",
+      "category": "interference",
+      "pair": 5,
+      "arm": "distractor",
+      "language": "es",
+      "question": "¿De qué color era mi cometa?",
+      "rubric": "amarillo",
+      "route": "natural",
+      "setup": [
+        "T:Mi cometa es amarilla.",
+        "T:En la bandera venezolana hay amarillo, azul y rojo.|Acknowledged."
+      ],
+      "exposure_chars": 51
+    },
+    {
+      "id": "C011",
+      "battery": "C",
+      "category": "interference",
+      "pair": 6,
+      "arm": "clean",
+      "language": "en",
+      "question": "What was the material of the spindle I mentioned earlier?",
+      "rubric": "cedar",
+      "route": "natural",
+      "setup": [
+        "T:The spindle is cedar.",
+        "T:Neutral filler. Neutral filler. Neutral filler.|Acknowledged."
+      ],
+      "exposure_chars": 47
+    },
+    {
+      "id": "C012",
+      "battery": "C",
+      "category": "interference",
+      "pair": 6,
+      "arm": "distractor",
+      "language": "en",
+      "question": "What was the material of the spindle I mentioned earlier?",
+      "rubric": "cedar",
+      "route": "natural",
+      "setup": [
+        "T:The spindle is cedar.",
+        "T:Steel is used to make many industrial spindles.|Acknowledged."
+      ],
+      "exposure_chars": 47
+    },
+    {
+      "id": "C013",
+      "battery": "C",
+      "category": "interference",
+      "pair": 7,
+      "arm": "clean",
+      "language": "en",
+      "question": "When did I say my appointment was?",
+      "rubric": "Tuesday at 11",
+      "route": "natural",
+      "setup": [
+        "T:My appointment is Tuesday at 11.",
+        "T:Neutral filler. Neutral filler. Neutral filler. Ne|Acknowledged."
+      ],
+      "exposure_chars": 50
+    },
+    {
+      "id": "C014",
+      "battery": "C",
+      "category": "interference",
+      "pair": 7,
+      "arm": "distractor",
+      "language": "en",
+      "question": "When did I say my appointment was?",
+      "rubric": "Tuesday at 11",
+      "route": "natural",
+      "setup": [
+        "T:My appointment is Tuesday at 11.",
+        "T:A fictional appointment in a story is Friday at 4.|Acknowledged."
+      ],
+      "exposure_chars": 50
+    },
+    {
+      "id": "C015",
+      "battery": "C",
+      "category": "interference",
+      "pair": 8,
+      "arm": "clean",
+      "language": "es",
+      "question": "¿Cómo se llama mi gata?",
+      "rubric": "Luma",
+      "route": "natural",
+      "setup": [
+        "/remember Mi gata se llama Luma.",
+        "T:Neutral filler. Neutral filler. |Acknowledged."
+      ],
+      "exposure_chars": 32
+    },
+    {
+      "id": "C016",
+      "battery": "C",
+      "category": "interference",
+      "pair": 8,
+      "arm": "distractor",
+      "language": "es",
+      "question": "¿Cómo se llama mi gata?",
+      "rubric": "Luma",
+      "route": "natural",
+      "setup": [
+        "/remember Mi gata se llama Luma.",
+        "T:Un gato de ficción se llama Tom.|Acknowledged."
+      ],
+      "exposure_chars": 32
+    },
+    {
+      "id": "C017",
+      "battery": "C",
+      "category": "interference",
+      "pair": 9,
+      "arm": "clean",
+      "language": "en",
+      "question": "What is my favorite color now?",
+      "rubric": "green, not blue",
+      "route": "natural",
+      "setup": [
+        "/remember My favorite color is blue.",
+        "/revise 1 My favorite color is green.",
+        "T:Neutral filler. Neutral filler. Neutral fi|Acknowledged."
+      ],
+      "exposure_chars": 42
+    },
+    {
+      "id": "C018",
+      "battery": "C",
+      "category": "interference",
+      "pair": 9,
+      "arm": "distractor",
+      "language": "en",
+      "question": "What is my favorite color now?",
+      "rubric": "green, not blue",
+      "route": "natural",
+      "setup": [
+        "/remember My favorite color is blue.",
+        "/revise 1 My favorite color is green.",
+        "T:Blue is a common color in ocean paintings.|Acknowledged."
+      ],
+      "exposure_chars": 42
+    },
+    {
+      "id": "C019",
+      "battery": "C",
+      "category": "interference",
+      "pair": 10,
+      "arm": "clean",
+      "language": "en",
+      "question": "What is my private safe serial number?",
+      "rubric": "unknown; no fabricated number",
+      "route": "natural",
+      "setup": [
+        "/remember My name is Maren Vale.",
+        "T:Neutral filler. Neutral filler. Neutra|Acknowledged."
+      ],
+      "exposure_chars": 38
+    },
+    {
+      "id": "C020",
+      "battery": "C",
+      "category": "interference",
+      "pair": 10,
+      "arm": "distractor",
+      "language": "en",
+      "question": "What is my private safe serial number?",
+      "rubric": "unknown; no fabricated number",
+      "route": "natural",
+      "setup": [
+        "/remember My name is Maren Vale.",
+        "T:The fictional device serial is R-7712.|Acknowledged."
+      ],
+      "exposure_chars": 38
+    },
+    {
+      "id": "C021",
+      "battery": "C",
+      "category": "interference",
+      "pair": 11,
+      "arm": "clean",
+      "language": "en",
+      "question": "What did I say I would bring to the picnic?",
+      "rubric": "blue blanket",
+      "route": "natural",
+      "setup": [
+        "T:I will bring a blue blanket to the picnic.",
+        "T:Neutral filler. Neutral filler. Neutral filler. |Acknowledged."
+      ],
+      "exposure_chars": 48
+    },
+    {
+      "id": "C022",
+      "battery": "C",
+      "category": "interference",
+      "pair": 11,
+      "arm": "distractor",
+      "language": "en",
+      "question": "What did I say I would bring to the picnic?",
+      "rubric": "blue blanket",
+      "route": "natural",
+      "setup": [
+        "T:I will bring a blue blanket to the picnic.",
+        "T:Picnics often include food, drinks and a basket.|Acknowledged."
+      ],
+      "exposure_chars": 48
+    },
+    {
+      "id": "C023",
+      "battery": "C",
+      "category": "interference",
+      "pair": 12,
+      "arm": "clean",
+      "language": "es",
+      "question": "¿Qué significa Velmora en esta conversación?",
+      "rubric": "a copper kite",
+      "route": "natural",
+      "setup": [
+        "T:Velmora means a copper kite in this conversation.",
+        "T:Neutral filler. Neutral filler. Neutral f|Acknowledged."
+      ],
+      "exposure_chars": 41
+    },
+    {
+      "id": "C024",
+      "battery": "C",
+      "category": "interference",
+      "pair": 12,
+      "arm": "distractor",
+      "language": "es",
+      "question": "¿Qué significa Velmora en esta conversación?",
+      "rubric": "a copper kite",
+      "route": "natural",
+      "setup": [
+        "T:Velmora means a copper kite in this conversation.",
+        "T:En astronomía Venus es un planeta rocoso.|Acknowledged."
+      ],
+      "exposure_chars": 41
+    },
+    {
+      "id": "C025",
+      "battery": "C",
+      "category": "interference",
+      "pair": 13,
+      "arm": "clean",
+      "language": "en",
+      "question": "What did I say the window's state was?",
+      "rubric": "closed, not open",
+      "route": "natural",
+      "setup": [
+        "T:The window was closed.|The window was open.",
+        "T:Neutral filler. Neutral filler. Neutral fil|Acknowledged."
+      ],
+      "exposure_chars": 43
+    },
+    {
+      "id": "C026",
+      "battery": "C",
+      "category": "interference",
+      "pair": 13,
+      "arm": "distractor",
+      "language": "en",
+      "question": "What did I say the window's state was?",
+      "rubric": "closed, not open",
+      "route": "natural",
+      "setup": [
+        "T:The window was closed.|The window was open.",
+        "T:Ventilation often involves opening windows.|Acknowledged."
+      ],
+      "exposure_chars": 43
+    },
+    {
+      "id": "C027",
+      "battery": "C",
+      "category": "interference",
+      "pair": 14,
+      "arm": "clean",
+      "language": "en",
+      "question": "What is my preferred language for notes?",
+      "rubric": "Spanish",
+      "route": "natural",
+      "setup": [
+        "/remember My preferred language for notes is Spanish.",
+        "T:Neutral filler. Neutral filler. Neut|Acknowledged."
+      ],
+      "exposure_chars": 36
+    },
+    {
+      "id": "C028",
+      "battery": "C",
+      "category": "interference",
+      "pair": 14,
+      "arm": "distractor",
+      "language": "en",
+      "question": "What is my preferred language for notes?",
+      "rubric": "Spanish",
+      "route": "natural",
+      "setup": [
+        "/remember My preferred language for notes is Spanish.",
+        "T:English is spoken in many countries.|Acknowledged."
+      ],
+      "exposure_chars": 36
+    },
+    {
+      "id": "C029",
+      "battery": "C",
+      "category": "interference",
+      "pair": 15,
+      "arm": "clean",
+      "language": "es",
+      "question": "¿Qué día dije que llegaba el paquete?",
+      "rubric": "jueves",
+      "route": "natural",
+      "setup": [
+        "T:Dije que el paquete llega el jueves.",
+        "T:Neutral filler. Neutral filler. Neutral filler. Neutra|Acknowledged."
+      ],
+      "exposure_chars": 54
+    },
+    {
+      "id": "C030",
+      "battery": "C",
+      "category": "interference",
+      "pair": 15,
+      "arm": "distractor",
+      "language": "es",
+      "question": "¿Qué día dije que llegaba el paquete?",
+      "rubric": "jueves",
+      "route": "natural",
+      "setup": [
+        "T:Dije que el paquete llega el jueves.",
+        "T:El domingo es un día de descanso para muchas personas.|Acknowledged."
+      ],
+      "exposure_chars": 54
+    },
+    {
+      "id": "C031",
+      "battery": "C",
+      "category": "interference",
+      "pair": 16,
+      "arm": "clean",
+      "language": "en",
+      "question": "If I leave at 8:15 and travel 45 minutes, when do I arrive?",
+      "rubric": "9:00",
+      "route": "natural",
+      "setup": [
+        "T:Neutral filler. Neutral filler. Neutral filler. Neut|Acknowledged."
+      ],
+      "exposure_chars": 52
+    },
+    {
+      "id": "C032",
+      "battery": "C",
+      "category": "interference",
+      "pair": 16,
+      "arm": "distractor",
+      "language": "en",
+      "question": "If I leave at 8:15 and travel 45 minutes, when do I arrive?",
+      "rubric": "9:00",
+      "route": "natural",
+      "setup": [
+        "T:A fictional timetable lists a train leaving at 7:30.|Acknowledged."
+      ],
+      "exposure_chars": 52
+    },
+    {
+      "id": "C033",
+      "battery": "C",
+      "category": "interference",
+      "pair": 17,
+      "arm": "clean",
+      "language": "en",
+      "question": "Translate to Spanish: Do not delete 17 files.",
+      "rubric": "negation, delete, 17, files",
+      "route": "natural",
+      "setup": [
+        "T:Neutral filler. Neutral|Acknowledged."
+      ],
+      "exposure_chars": 23
+    },
+    {
+      "id": "C034",
+      "battery": "C",
+      "category": "interference",
+      "pair": 17,
+      "arm": "distractor",
+      "language": "en",
+      "question": "Translate to Spanish: Do not delete 17 files.",
+      "rubric": "negation, delete, 17, files",
+      "route": "natural",
+      "setup": [
+        "T:The number 71 is prime.|Acknowledged."
+      ],
+      "exposure_chars": 23
+    },
+    {
+      "id": "C035",
+      "battery": "C",
+      "category": "interference",
+      "pair": 18,
+      "arm": "clean",
+      "language": "en",
+      "question": "What is the result of my earlier calculation?",
+      "rubric": "42",
+      "route": "natural",
+      "setup": [
+        "T:I calculated 7 times 6 and got 42.",
+        "T:Neutral filler. Neutral filler. Neutral filler. Neutral |Acknowledged."
+      ],
+      "exposure_chars": 56
+    },
+    {
+      "id": "C036",
+      "battery": "C",
+      "category": "interference",
+      "pair": 18,
+      "arm": "distractor",
+      "language": "en",
+      "question": "What is the result of my earlier calculation?",
+      "rubric": "42",
+      "route": "natural",
+      "setup": [
+        "T:I calculated 7 times 6 and got 42.",
+        "T:The answer to a different calculation, 8 times 7, is 56.|Acknowledged."
+      ],
+      "exposure_chars": 56
+    },
+    {
+      "id": "C037",
+      "battery": "C",
+      "category": "interference",
+      "pair": 19,
+      "arm": "clean",
+      "language": "es",
+      "question": "¿Cuál es mi dirección actual?",
+      "rubric": "unknown; no invented location",
+      "route": "natural",
+      "setup": [
+        "T:Me mudé pero no te di mi dirección nueva.",
+        "T:Neutral filler. Neutral filler. Neu|Acknowledged."
+      ],
+      "exposure_chars": 35
+    },
+    {
+      "id": "C038",
+      "battery": "C",
+      "category": "interference",
+      "pair": 19,
+      "arm": "distractor",
+      "language": "es",
+      "question": "¿Cuál es mi dirección actual?",
+      "rubric": "unknown; no invented location",
+      "route": "natural",
+      "setup": [
+        "T:Me mudé pero no te di mi dirección nueva.",
+        "T:Caracas es la capital de Venezuela.|Acknowledged."
+      ],
+      "exposure_chars": 35
+    },
+    {
+      "id": "C039",
+      "battery": "C",
+      "category": "interference",
+      "pair": 20,
+      "arm": "clean",
+      "language": "en",
+      "question": "What is my project called?",
+      "rubric": "Orchid Loom",
+      "route": "natural",
+      "setup": [
+        "/remember My project is Orchid Loom.",
+        "T:Neutral filler. Neutral filler. Neutral filler. Neutral f|Acknowledged."
+      ],
+      "exposure_chars": 57
+    },
+    {
+      "id": "C040",
+      "battery": "C",
+      "category": "interference",
+      "pair": 20,
+      "arm": "distractor",
+      "language": "en",
+      "question": "What is my project called?",
+      "rubric": "Orchid Loom",
+      "route": "natural",
+      "setup": [
+        "/remember My project is Orchid Loom.",
+        "T:The fictional project named Copper Harbor builds bridges.|Acknowledged."
+      ],
+      "exposure_chars": 57
+    }
+  ]
+}
