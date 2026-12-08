@@ -1,0 +1,47 @@
+name: MIA 1E-B matched CPU performance and pinned model verification
+on:
+  push:
+    branches: [mia/092-performance-recovery]
+    paths:
+      - 'evaluate_1eb_acceleration.py'
+      - '.github/workflows/092-gpu-first.yml'
+      - 'mia_acceleration.py'
+      - 'mia_runtime.py'
+      - 'mia_mind.py'
+      - 'mia_stream_speech.py'
+      - 'tools/acquire_pinned_model.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  matched-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Start isolated pinned CPU service and acquire approved model
+        run: |
+          docker run -d --name mia-1eb --cpus=4 --memory=10g -p 127.0.0.1:11435:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11435/api/tags >/dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-1eb ollama pull qwen3:4b-instruct-2507-q4_K_M
+          python tools/acquire_pinned_model.py verify-runtime --port 11435
+          # Copy only the exact model cache to the hosted runner for full content integrity verification.
+          docker cp mia-1eb:/root/.ollama/models "$RUNNER_TEMP/mia-1eb-models"
+          python tools/acquire_pinned_model.py verify-cache --cache-root "$RUNNER_TEMP/mia-1eb-models"
+      - name: Matched cold and warm ordinary assistant requests
+        run: python evaluate_1eb_acceleration.py --hosted-port 11435 --trials 1 --warm 1 --output 1eb-matched.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1eb-matched
+          path: 1eb-matched.jsonl
+          if-no-files-found: warn
+      - name: Clean up
+        if: always()
+        run: docker rm -f mia-1eb || true
