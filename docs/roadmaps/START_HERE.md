@@ -1,3 +1,9 @@
+# 1C engineering submission — December 7, 2026
+
+PR #23, branch mia/092-performance-recovery; production runtime `03f7243ab9e40c42ee6b8f81882e58ad844dbb99`, engineering/QA `48fd8034ccd935ad120ce20b11d351cf588ef98e`, documentation `162a9cf4938ca5f509f6397d4fea49606f255da0`. [Scoped prompt/context report](https://github.com/BitsTested/Mia/blob/162a9cf4938ca5f509f6397d4fea49606f255da0/docs/roadmaps/092_1C_PROMPT_CONTEXT_OPTIMIZATION.md) · [Recovery roadmap](https://github.com/BitsTested/Mia/blob/162a9cf4938ca5f509f6397d4fea49606f255da0/docs/roadmaps/092_RECOVERY_ROADMAP.md) · [Markdown handoff](https://github.com/BitsTested/Mia/blob/162a9cf4938ca5f509f6397d4fea49606f255da0/docs/DEVELOPMENT_HANDOFF.md) · [Word handoff](https://github.com/BitsTested/Mia/blob/162a9cf4938ca5f509f6397d4fea49606f255da0/docs/MIA_Development_Handoff_0.8.5.docx). Reversible scoped candidate, original live 10/10 plus 3 manual, actual separate hosted prompt reduction; same-host and historical quality status in report. No default promotion or physical performance claim. Stop for separate independent management review. No 1D, merge or publication.
+
+---
+
 # 1C authorized — prompt/context recovery (December 7, 2026)
 
 PR #23, branch mia/092-performance-recovery; 1B conditionally approved per director, exact code b6660f511bedbe44d666dae0d184cdaf4654dcc5, reviewed docs 7f09425186e6b53a6428000a65651506948e5139; active 1C authorization `bc2548a10ee0c8e3fc456f8f6503922d5a855d79`. [Recovery roadmap](https://github.com/BitsTested/Mia/blob/bc2548a10ee0c8e3fc456f8f6503922d5a855d79/docs/roadmaps/092_RECOVERY_ROADMAP.md). Reversible scoped native Compact candidate and matched hosted QA only. No 1D, physical tuning, merge or publication. Separate manager retains review authority.
