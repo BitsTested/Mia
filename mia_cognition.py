@@ -662,6 +662,8 @@ def validate_policy_output(policy, answer, done_reason=None):
         # A question-shaped suffix is not sufficient: require a brief,
         # standalone clarification, not invented testimony before the question.
         if action=="clarify_subject":
+            if re.search(r"\b(?:the phrase|la frase|the word|la palabra|what does|que significa|json)\b",n):
+                return False
             return (len(answer.split())<=24 and bool(re.match(
                 r"^(?:which|what|could you|can you|please clarify|[¿ ]*(?:a que|de que|cual|que|puedes|podrias))\b",n)))
         if not re.search(r"\b(?:which|what|could you|can you|clarify|cual|que|puedes|aclara)\b",n):
@@ -673,7 +675,12 @@ def validate_policy_output(policy, answer, done_reason=None):
                 return False
             frame=r"^which is correct now:" if policy["language"]=="en" else r"^¿?cual es correcto ahora:"
             return bool(re.match(frame,n)) and normalize(policy_source_text(policy)) in n
-        return True
+        # Retrospective conflict also requires a choice between the actual
+        # separate descriptions, not a question about evidence serialization.
+        if re.search(r"\b(?:the phrase|la frase|what does|que significa|json|final answer|respuesta final)\b",n):
+            return False
+        choice=r"\b(?:which|what)\b" if policy["language"]=="en" else r"\bcual\b"
+        return bool(re.search(choice,n)) and all(normalize(v) in n for g in policy["sources"] for v in g["values"])
     if action=="report_testimony":
         if re.search(r"\b(?:don.t (?:know|recall|remember|have)|do not (?:know|recall|remember|have)|cannot (?:say|confirm|recall)|no (?:record|information|recuerdo|tengo|se|puedo))\b",n):
             return False

@@ -44,6 +44,12 @@ def main():
         passed=(all(s.casefold() in folded for s in required)
                 and not any(s.casefold() in folded for s in excluded)
                 and (calls is None or used==calls))
+        # Preserve every old assertion and include the raw runtime policy
+        # verdict; a question-shaped schema explanation is not clarification.
+        if used:
+            passed=passed and model.last_metrics.get("conflict_policy_pass") is not False
+        else:
+            passed=passed and elapsed<1000
         row={"case":case,"mode":args.mode,"prompt":q,"answer":answer,
              "mechanical_pass":passed,"manual_review_required":manual or used>0,
              "neural_calls":used,"turn_ms":elapsed,"retrieval_ms":mind.context_stats.get("retrieval_ms"),

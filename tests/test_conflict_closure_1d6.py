@@ -1,5 +1,8 @@
 """1D.6: validate unchanged source policy and bounded conversational wrappers."""
+import json
 import unittest
+from unittest.mock import patch
+from mia_mind import LocalModel, DEFAULT_MODEL
 from mia_cognition import attribution_request, attributed_evidence, conflict_policy, validate_policy_output
 
 class ConflictClosureTests(unittest.TestCase):
@@ -38,3 +41,29 @@ class ConflictClosureTests(unittest.TestCase):
         turns.append({"user":"Correction: the sculpture in the garden is made of granite."})
         self.assertEqual(attributed_evidence(q,turns)["values"],["granite"])
         self.assertEqual(conflict_policy(attributed_evidence(q,turns))["action"],"report_testimony")
+
+    def test_absence_and_ambiguity_use_natural_question_not_empty_packet(self):
+        for q,raw in [("What color was the kettle I mentioned earlier?",
+                       "I don't have that information in this conversation."),
+                      ("¿De qué color era eso?", "¿A qué objeto te refieres?")]:
+            evidence=attributed_evidence(q,[])
+            model=LocalModel(DEFAULT_MODEL)
+            wire=json.dumps({"message":{"content":raw},"done_reason":"stop"}).encode()
+            with patch.object(model,"_read_chat",return_value=wire) as transport:
+                self.assertEqual(model.answer(q,{"language":evidence["language"],"reasoning_evidence":evidence}),raw)
+                request=json.loads(transport.call_args.args[0].data)
+                self.assertEqual(request["messages"][1]["content"],q)
+                self.assertEqual(model.answer_calls,1)
+                self.assertTrue(model.last_metrics["conflict_policy_pass"])
+
+    def test_retrospective_conflict_requires_choice_not_schema_explanation(self):
+        q="De que color era la cortina que te describi antes"
+        e=attributed_evidence(q,[{"user":"La cortina es roja."},
+                                 {"user":"La cortina en la oficina es verde."}])
+        p=conflict_policy(e)
+        self.assertEqual(p["action"],"clarify_conflict")
+        self.assertTrue(validate_policy_output(p,"¿A cuál de estas descripciones te refieres: roja, verde?","stop"))
+        self.assertFalse(validate_policy_output(p,"¿Qué significa la frase roja, verde?","stop"))
+        self.assertFalse(validate_policy_output(p,"¿A cuál descripción te refieres: roja?","stop"))
+        a=conflict_policy(attributed_evidence("De que color era eso",[]))
+        self.assertFalse(validate_policy_output(a,"¿A qué persona se refiere la frase?","stop"))
