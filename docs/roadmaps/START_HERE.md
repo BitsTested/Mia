@@ -1,3 +1,9 @@
+# 1D.5 final independent-review checkpoint — December 7, 2026
+
+Production `656fbfd34330a27ca71e94f62590f09058550b7e`. [Report](092_1D5_CONFLICT_POLICY.md). Intermediate cognitive 440/441 one skip; initial live failures preserved; final exact CI queued at bounded submission. No final acceptance, 1E, promotion, tuning, merge or publication.
+
+---
+
 # 1D.5 final bounded conflict-policy engineering checkpoint — December 7, 2026
 
 Production `656fbfd34330a27ca71e94f62590f09058550b7e`. [Report and raw evidence](092_1D5_CONFLICT_POLICY.md). Initial complete live failed 24/29 Compact, 27/29 Scoped; final localized contract and stricter diagnostics submitted, latest CI/actual evidence status in report. All original failures preserved. No final acceptance, 1E, promotion, tuning, merge or publication.
