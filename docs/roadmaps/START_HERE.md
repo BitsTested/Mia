@@ -1,3 +1,9 @@
+# 1D.2 terminal targeted corrective checkpoint — December 7, 2026
+
+PR #23 branch mia/092-performance-recovery. Engineering `a1a14018bc95f0e40eb3edcf439db371344667a0`; retest raw evidence `6605f759b4075a80bfffbf57fdd8b2ce7b7e8dbe`. [1D.2 report](092_1D2_FUNCTIONAL_VALIDATION.md) · [Recovery roadmap](092_RECOVERY_ROADMAP.md) · [Markdown](../DEVELOPMENT_HANDOFF.md) · [Word](../MIA_Development_Handoff_0.8.5.docx). Cognitive 431/432 one skip; forced retest 4/4 actual neural answers correct in English/Spanish 7.253–10.120s. Prior failed held-out rows preserved; general latency and speech still fail. Remaining terminal/pending CI in report. Stop for separate management review, no 1E, promotion, tuning, merge or publication.
+
+---
+
 # 1D.2 held-out failure and corrective checkpoint — December 7, 2026
 
 PR #23 branch mia/092-performance-recovery. Latest engineering `a1a14018bc95f0e40eb3edcf439db371344667a0`; failed held-out raw evidence `27f86a1560d6f9a20941e66c7081e8e91aff2f7d`. [1D.2 report](092_1D2_FUNCTIONAL_VALIDATION.md) · [Recovery roadmap](092_RECOVERY_ROADMAP.md) · [Markdown](../DEVELOPMENT_HANDOFF.md) · [Word](../MIA_Development_Handoff_0.8.5.docx). Original birthday sentence correction verified on predecessor; new held-out forced recall failed both modes. Second bounded corrective candidate and retest 47978623747 pending; no final acceptance. General neural latency, speech and physical gates remain failed. Separate independent review; no 1E, promotion, tuning, merge or publication.
