@@ -675,7 +675,13 @@ class CognitiveMind(Mind):
         if role is None and entity is None and not persona:
             return None
         self.awaiting_memory=False
-        self._language(conversational_language(text,self.language))
+        # Whole-question grammar already establishes the language. Do not
+        # lose Spanish after the desktop strips inverted punctuation.
+        lang=("es" if n.startswith(("de que color","cual es el nombre de","como se llama",
+                                    "recuerdas el nombre de","recuerdas como se llama",
+                                    "dime el nombre de","describe tu personaje"))
+              else "en")
+        self._language(lang)
         started=perf_counter()
         if persona:
             has_host=self.awareness.host is not None
