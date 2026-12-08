@@ -1,3 +1,9 @@
+# 1D.2 corrected focused live checkpoint — December 7, 2026
+
+PR #23. Corrected engineering `8e653d220e046364c34ad38c4ad220d633304daf`, QA `1042e1bd56a16acd663a10db61738025cb88498e`, corrected focused raw evidence `610acc1bdda7628717b4946800f01c725d9386e5`. [Report](092_1D2_FUNCTIONAL_VALIDATION.md) · [Roadmap](092_RECOVERY_ROADMAP.md) · [Markdown](../DEVELOPMENT_HANDOFF.md) · [Word](../MIA_Development_Handoff_0.8.5.docx). Original Spanish birthday sentence fixed in both modes, saved date verbatim; 26/26 direct zero calls under1s, forced recall correct, general neural latency still failed. Held-out and remaining exact CI statuses in report. No release acceptance, 1E, promotion, merge or publication. Independent review required.
+
+---
+
 # 1D.2 engineering recovery checkpoint — December 7, 2026
 
 PR #23 branch mia/092-performance-recovery; engineering `8e653d220e046364c34ad38c4ad220d633304daf`, QA `1042e1bd56a16acd663a10db61738025cb88498e`. [1D.2 report](092_1D2_FUNCTIONAL_VALIDATION.md) · [Recovery roadmap](092_RECOVERY_ROADMAP.md) · [Markdown handoff](../DEVELOPMENT_HANDOFF.md) · [Word handoff](../MIA_Development_Handoff_0.8.5.docx). Prior focused live 34 rows recovered; Spanish birthday language failure confirmed; 429/430 corrected cognitive (one skip), exact corrected/held-out live evidence pending. General neural latency and speech remain blockers. No 1E, promotion, merge or publication; separate management review required.
