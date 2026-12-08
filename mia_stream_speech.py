@@ -122,3 +122,18 @@ def complete_audio_segments(prefix,result,prepare,stop):
     if second is None or stop.is_set():
         return None
     return (first,second)
+
+
+class SpeechTurn:
+    """Cancellation belongs to a queued utterance, not a reusable global flag."""
+    def __init__(self):
+        self.stop=Event()
+        self.invalidated=Event()
+        self.cancelled_at=None
+
+    def cancel(self, *, invalidate=False):
+        if invalidate:
+            self.invalidated.set()
+        if self.cancelled_at is None:
+            self.cancelled_at=perf_counter()
+        self.stop.set()

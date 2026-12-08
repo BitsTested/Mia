@@ -468,7 +468,7 @@ def check_legacy_animation_quarantine(app):
 
 
 
-def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False):
+def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False, coordinated=False):
     battery_trial=case=="battery_tail_rejected"
     """Exercise the normal Worker, streamed Ollama adapter and WAV/viseme path."""
     prefix = ("The trail starts near the library and follows the shaded path "
@@ -554,7 +554,7 @@ def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False):
         return session
 
     runtime=None
-    if battery_trial:
+    if battery_trial or coordinated:
         from mia_runtime import LocalRuntime
         runtime=LocalRuntime()
         runtime.prepare=lambda _: "ready"
@@ -580,8 +580,8 @@ def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False):
                 assert event[0] not in ("error","fatal"),event
                 if event[0]=="ready":
                     break
-            if battery_trial:
-                worker.submit("performance_battery_voice")
+            if battery_trial or coordinated:
+                worker.submit("performance_single_wait" if coordinated else "performance_battery_voice")
                 while True:
                     event=worker.events.get(timeout=10)
                     assert event[0] not in ("error","fatal"),event
@@ -620,6 +620,8 @@ def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False):
         elif not enabled or case in ("prefix_failure", "low_ram"):
             assert played == [full]
             assert prepared == ([prefix, full] if case == "prefix_failure" else [full]), prepared
+        elif coordinated and case=="tail_failure":
+            assert played == [full] and prepared == [prefix,tail,full], (played,prepared)
         elif case == "play_failure":
             assert played == [prefix] and "speech_failed" in kinds
         else:
@@ -628,7 +630,10 @@ def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False):
             if battery_trial:
                 assert not tail_started.is_set(), "Rejected tail must be synthesized sequentially"
             assert [value["wave_visemes"] for kind,value in seen if kind == "viseme"] == [[(0, 5)],[(0, 1)]]
-    assert kinds.index("reply_partial") < kinds.index("reply")
+    if coordinated:
+        assert "reply_partial" not in kinds, kinds
+    else:
+        assert kinds.index("reply_partial") < kinds.index("reply")
     if played:
         assert kinds.index("reply") < kinds.index("playback_ready") < kinds.index("viseme")
         assert timings["first_audio_ready_ms"] <= timings["first_playback_ready_ms"] <= timings["total_response_ms"]
@@ -641,7 +646,10 @@ def check_progressive_speech_worker():
     for case in ("success", "cancelled", "interrupted", "prefix_failure", "tail_failure", "play_failure", "low_ram", "battery_tail_rejected"):
         with tempfile.TemporaryDirectory(prefix="mia-stream-") as folder:
             speech_overlap_trial(Path(folder),case=case)
-    print("Desktop worker speech overlap, committed text, cancellation, ordering and fallback passed.",flush=True)
+    for case in ("success","cancelled","interrupted","prefix_failure","tail_failure","play_failure","low_ram"):
+        with tempfile.TemporaryDirectory(prefix="mia-coordinated-") as folder:
+            speech_overlap_trial(Path(folder),case=case,coordinated=True)
+    print("Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.",flush=True)
 
 
 def benchmark_speech_overlap():

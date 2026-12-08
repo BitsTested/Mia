@@ -51,3 +51,91 @@ class TrialTests(unittest.TestCase):
         stop=Event();stop.set()
         prefix=SpeechPreparation("First sentence.","en",lambda *a:"prefix",stop)
         self.assertIsNone(complete_audio_segments(prefix,{"text":"First sentence.","language":"en","model_status":"responded"},lambda *a:"tail",stop))
+
+
+class RequestBoundaryTests(unittest.TestCase):
+    fixture=TrialTests.fixture
+    # Exercise real request serialization with synthetic transport.
+    def setup_model(self):
+        import json,io
+        from mia_mind import LocalModel
+        from mia_acceleration import ExperimentalRequestPolicy
+        h,r,i=self.fixture()
+        r.update(resident_models_count=1,allocation={"digest":PINNED_DIGEST,"placement":"gpu","model_bytes":100,"gpu_bytes":95})
+        model=LocalModel(PINNED_TAG,gpu_layers=37,cpu_threads=4)
+        notices=[];sent=[]
+        state={"report":r,"inventory":i,"fail":False}
+        def observe():return dict(state["report"]),state["inventory"]
+        policy=ExperimentalRequestPolicy("gpu-first",h,GPU_TRIALS["gpu-first"],observe,notices.append)
+        model.request_policy=policy
+        def connect(request,timeout):
+            payload=json.loads(request.data)
+            sent.append(payload)
+            if state["fail"]:raise OSError("simulated failure")
+            answer='{"corrected":"hello"}' if payload.get("format")=="json" else "Hello."
+            return io.BytesIO(json.dumps({"message":{"content":answer},"done":True}).encode())
+        model._connect=connect
+        return model,state,sent,notices,policy
+
+    def test_next_request_after_undocking_is_cpu_including_repair(self):
+        model,state,sent,notices,policy=self.setup_model()
+        self.assertEqual(model.answer("Hello",{"language":"en"}),"Hello.")
+        self.assertEqual(sent[-1]["options"]["num_gpu"],37)
+        state["report"]["external_power"]=False
+        self.assertEqual(model.repair_transcript("hello","en",[],{}),"hello")
+        self.assertEqual(sent[-1]["options"]["num_gpu"],0)
+        self.assertEqual(policy.reason,"undocked_or_power_unknown")
+        state["report"]["external_power"]=True
+        model.answer("Hello",{"language":"en"})
+        self.assertEqual([x["options"]["num_gpu"] for x in sent],[37,0,0])
+        self.assertEqual(policy.last["actual_execution_backend"],"unknown")
+
+    def test_low_memory_and_unknown_inventory_fail_closed(self):
+        model,state,sent,notices,policy=self.setup_model()
+        state["report"]["available_ram_bytes"]=1
+        model.answer("Hello",{"language":"en"})
+        self.assertEqual(sent[-1]["options"]["num_gpu"],0)
+        state["inventory"]={"models":[]}
+        with self.assertRaises(ConnectionError):model.answer("Hello",{"language":"en"})
+        self.assertEqual(len(sent),1)
+
+    def test_failed_gpu_call_never_retries_and_next_uses_cpu(self):
+        model,state,sent,notices,policy=self.setup_model()
+        state["fail"]=True
+        with self.assertRaises(OSError):model.answer("Hello",{"language":"en"})
+        self.assertEqual(len(sent),1)
+        state["fail"]=False
+        model.answer("Hello",{"language":"en"})
+        self.assertEqual([x["options"]["num_gpu"] for x in sent],[37,0])
+        self.assertFalse(policy.active)
+
+    def test_reported_cpu_allocation_latches_fallback(self):
+        model,state,sent,notices,policy=self.setup_model()
+        state["report"]["allocation"].update(placement="cpu",gpu_bytes=0)
+        model.answer("Hello",{"language":"en"})
+        self.assertEqual(policy.reason,"cpu_allocation_observed")
+        self.assertEqual(policy.last["actual_execution_backend"],"unknown")
+        model.answer("Hello",{"language":"en"})
+        self.assertEqual([x["options"]["num_gpu"] for x in sent],[37,0])
+
+    def test_direct_identity_does_not_probe_or_infer(self):
+        import tempfile
+        from pathlib import Path
+        from mia_cognition import CognitiveMind
+        model,state,sent,notices,policy=self.setup_model()
+        policy.observe=lambda: self.fail("Direct identity performed GPU probe")
+        with tempfile.TemporaryDirectory() as folder:
+            mind=CognitiveMind(Path(folder)/"synthetic.sqlite3",model)
+            try:
+                mind.respond("/remember My name is Synthetic Mira.")
+                self.assertIn("Synthetic Mira",mind.respond("What is my name?"))
+                self.assertEqual(sent,[])
+                self.assertEqual(model.answer_calls,0)
+            finally:mind.close()
+
+    def test_new_utterance_never_clears_previous_stop(self):
+        from mia_stream_speech import SpeechTurn
+        a,b=SpeechTurn(),SpeechTurn()
+        a.cancel(invalidate=True)
+        self.assertTrue(a.stop.is_set() and a.invalidated.is_set())
+        self.assertFalse(b.stop.is_set() or b.invalidated.is_set())

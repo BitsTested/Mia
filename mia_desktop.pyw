@@ -23,7 +23,7 @@ from mia_neural_voice import ready as voice_ready, selected_engine
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT, REGIONAL_PREVIEW_TEXT
 from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
-from mia_stream_speech import SpeechPreparation, early_group, complete_audio_segments
+from mia_stream_speech import SpeechPreparation, early_group, complete_audio_segments, SpeechTurn
 from mia_acceleration import GPU_TRIALS, CPU_FALLBACK
 from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION
 
@@ -53,22 +53,27 @@ class Worker:
         self.record_stop=threading.Event()
         self.speech_stop=threading.Event()
         self.speech_stop_requested_at=None
+        self._speech_lock=threading.Lock()
+        self._speech_turns=set()
+        self._latest_speech_turn=None
         self.thread=threading.Thread(target=self.loop,args=(factory,),daemon=False)
         self.thread.start()
 
-    def play_reply(self, session, result, prefix, prepare, playback_ready, *, coordinated=False):
+    def play_reply(self, session, result, prefix, prepare, playback_ready, *, coordinated=False, stop=None):
+        if stop is None:
+            stop=self.speech_stop
         if prefix is None:
             return session.say(result,on_ready=playback_ready)
         if coordinated:
-            segments=complete_audio_segments(prefix,result,prepare,self.speech_stop)
-            if self.speech_stop.is_set():
+            segments=complete_audio_segments(prefix,result,prepare,stop)
+            if stop.is_set():
                 return True
             if segments is None:
                 return session.say(result,on_ready=playback_ready)
             session.voice_timings["audio_pipeline"]="coordinated"
             # The complete final text and all approved WAVs are ready before playback.
             for index,audio in enumerate(segments):
-                if self.speech_stop.is_set():return True
+                if stop.is_set():return True
                 if not session.play_stream_audio(audio,playback_ready if index==0 else lambda:None):
                     return False
                 self.events.put(("audio_segment_finished",None))
@@ -80,7 +85,7 @@ class Worker:
             return session.say(result,on_ready=playback_ready)
 
         session.voice_timings["audio_pipeline"]="concurrent"
-        continuation = SpeechPreparation(tail,result["language"],prepare,self.speech_stop) if tail else None
+        continuation = SpeechPreparation(tail,result["language"],prepare,stop) if tail else None
         played = False
         try:
             played = session.play_stream_audio(audio,lambda:playback_ready(prefix.ready_at))
@@ -88,7 +93,7 @@ class Worker:
             self.events.put(("audio_segment_finished",None))
             if continuation is not None:
                 tail_audio = continuation.finish(discard=not played)
-        if not played or not tail or self.speech_stop.is_set():
+        if not played or not tail or stop.is_set():
             return played
         if tail_audio is not None:
             return session.play_stream_audio(tail_audio,playback_ready)
@@ -123,14 +128,18 @@ class Worker:
                 if isinstance(session.model,LocalModel):
                     self.runtime.warm_owned_async(session.model)
             session.speech_stop=self.speech_stop
-            session.viseme_sink=lambda event:self.events.put(("viseme",event)) if not self.speech_stop.is_set() else None
+            session.viseme_sink=lambda event:self.events.put(("viseme",event)) if not session.speech_stop.is_set() else None
             self.events.put(("ready",session.profile_info()))
             while True:
-                job,args,submitted_at=self.jobs.get()
+                job,args,submitted_at,turn=self.jobs.get()
                 if job=="close":
                     break
                 priority=boost_process() if job in ("listen","respond","confirm","replay","audition","read_selected_file","performance_benchmark") else None
                 try:
+                    if turn is not None:
+                        session.speech_stop=turn.stop
+                        if turn.invalidated.is_set():
+                            continue
                     progress=lambda text:self.events.put(("status",text))
                     if job in ("listen","respond","confirm"):
                         session._submission_at=submitted_at
@@ -326,12 +335,12 @@ class Worker:
                                 def stream_update(text):
                                     nonlocal last_emit, checked_voice, early, prepare_chunk
                                     now=perf_counter()
-                                    if not coordinated and (not last_emit or now-last_emit>=.08):
+                                    if not coordinated and not turn.invalidated.is_set() and (not last_emit or now-last_emit>=.08):
                                         if not last_emit:
                                             session.voice_timings["first_text_queued_ms"]=round((now-requested_at)*1000,3)
                                         last_emit=now
                                         self.events.put(("reply_partial",(text,requested_at)))
-                                    if early_voice and not checked_voice and not self.speech_stop.is_set():
+                                    if early_voice and not checked_voice and not turn.stop.is_set():
                                         prefix=early_group(text)
                                         if prefix is not None:
                                             checked_voice=True
@@ -341,7 +350,7 @@ class Worker:
                                             else:
                                                 prepare_chunk,language=session.streaming_voice(args[0])
                                             if prepare_chunk is not None:
-                                                early=SpeechPreparation(prefix,language,prepare_chunk,self.speech_stop)
+                                                early=SpeechPreparation(prefix,language,prepare_chunk,turn.stop)
                                                 self.events.put(("speech_preparing",None))
                                 model.on_text=stream_update
                             try:
@@ -368,7 +377,7 @@ class Worker:
                         speech_started = None
                         def publish():
                             nonlocal published
-                            if not published and job in ("respond","confirm"):
+                            if not published and not turn.invalidated.is_set() and job in ("respond","confirm"):
                                 published = True
                                 if requested_at is not None:
                                     session.voice_timings.setdefault("first_text_queued_ms",round((perf_counter()-requested_at)*1000,3))
@@ -376,7 +385,7 @@ class Worker:
                                 self.events.put(("reply",result))
                         def playback_ready(prepared_at=None):
                             publish()
-                            if not self.speech_stop.is_set():
+                            if not turn.stop.is_set():
                                 if requested_at is not None:
                                     now=perf_counter()
                                     session.voice_timings.setdefault("first_audio_ready_ms",
@@ -396,10 +405,10 @@ class Worker:
                             if early is not None and not coordinated:
                                 publish()
                             try:
-                                played=self.play_reply(session,result,early,prepare_chunk,playback_ready,coordinated=coordinated)
+                                played=self.play_reply(session,result,early,prepare_chunk,playback_ready,coordinated=coordinated,stop=turn.stop)
                             finally:
                                 publish()
-                            if self.speech_stop.is_set():
+                            if turn.stop.is_set():
                                 self.events.put(("speech_stopped",None))
                             elif not played:
                                 if job=="audition":
@@ -419,9 +428,9 @@ class Worker:
                             trace["worker_complete_from_input_ms"]=round((completed_at-session._pipeline_origin)*1000,3)
                             if speech_started is not None:
                                 trace["speech_prepare_and_play_ms"]=round((completed_at-speech_started)*1000,3)
-                            trace["speech_cancelled"]=self.speech_stop.is_set()
-                            if self.speech_stop_requested_at is not None:
-                                trace["cancel_request_to_worker_complete_ms"]=round((completed_at-self.speech_stop_requested_at)*1000,3)
+                            trace["speech_cancelled"]=turn.stop.is_set()
+                            if turn.cancelled_at is not None:
+                                trace["cancel_request_to_worker_complete_ms"]=round((completed_at-turn.cancelled_at)*1000,3)
                         self.events.put(("idle",None))
                     elif job=="read_selected_file":
                         self.events.put(("reply",session.read_selected_file(*args,progress)))
@@ -451,6 +460,9 @@ class Worker:
                 except Exception as exc:
                     self.events.put(("error",str(exc)[:350] or type(exc).__name__))
                 finally:
+                    if turn is not None:
+                        with self._speech_lock:
+                            self._speech_turns.discard(turn)
                     restore_process(priority)
         except Exception as exc:
             self.events.put(("fatal",str(exc)[:350]))
@@ -471,10 +483,25 @@ class Worker:
                                                  "create_profile","rename_profile","performance_benchmark",
                                                  "performance_vulkan","performance_cpu_recovery"):
             self.runtime.note_foreground_request()
-        if job in ("respond","confirm","replay","audition"):
-            self.speech_stop_requested_at=None
-            self.speech_stop.clear()
-        self.jobs.put((job,args,perf_counter()))
+        turn=None
+        with self._speech_lock:
+            if job in ("switch_profile","create_profile","rename_profile","close"):
+                for pending in self._speech_turns:
+                    pending.cancel(invalidate=True)
+            if job in ("respond","confirm","replay","audition"):
+                turn=SpeechTurn()
+                self._speech_turns.add(turn)
+                self._latest_speech_turn=turn
+                self.speech_stop=turn.stop
+                self.speech_stop_requested_at=None
+            self.jobs.put((job,args,perf_counter(),turn))
+
+    def cancel_speech(self):
+        with self._speech_lock:
+            for turn in self._speech_turns:
+                turn.cancel()
+            self.speech_stop.set()
+            self.speech_stop_requested_at=perf_counter()
 
 class App:
     def __init__(self,root,check_on_start=True):
@@ -1253,8 +1280,7 @@ class App:
 
     def stop_talking(self):
         if self.busy and self.current_job in ("respond","confirm","replay","audition"):
-            self.worker.speech_stop_requested_at=perf_counter()
-            self.worker.speech_stop.set()
+            self.worker.cancel_speech()
             self.replay_button.configure(state="disabled")
             self.portrait.stop()
             self.status.set("Stopping speech...")
@@ -1490,6 +1516,8 @@ class App:
                 elif kind=="acceleration_observation":
                     # The detailed nonprivate record is available in /timings and diagnostics.
                     self.last_acceleration_observation=value
+                    if value.get("fallback_reason"):
+                        self.status.set("Experimental GPU request: CPU fallback or blocked. See performance diagnostics.")
                 elif kind=="reply":
                     self.pending_wardrobe=value.get("wardrobe")
                     self.avatar.stop()

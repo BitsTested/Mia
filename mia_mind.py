@@ -627,7 +627,7 @@ class LocalModel:
     def _connect(self, request, timeout):
         # Desktop startup may have failed while Windows was still logging in.
         # Recheck only before actual neural work, not fast local memory queries.
-        if self.ensure_runtime is not None and self.ensure_runtime()!="ready":
+        if self.request_policy is None and self.ensure_runtime is not None and self.ensure_runtime()!="ready":
             raise ConnectionError("Local engine is not ready.")
         opener=build_opener(ProxyHandler({}),NoRedirect())
         try:
