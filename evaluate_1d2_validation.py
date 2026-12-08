@@ -106,6 +106,30 @@ def main():
             mind.remember_turn("El farol es amarillo.", "El farol es negro.")
             ask(mind, "forced_session_es", "/chat De que color era el farol que te describi antes", "es",
                 calls=1, required=("amarillo",), excluded=("negro", "no sé", "no puedo confirmar"))
+            if not args.forced_only:
+                # Separate novel subjects and competing evidence from the
+                # original 17 rows: no changes to their fixtures or assertions.
+                mind.clear_context()
+                mind.remember_turn("La cometa es verde.", "La cometa es roja.")
+                mind.remember_turn("Corrección: la cometa es azul.", "La cometa es amarilla.")
+                ask(mind, "novel_session_correction", "De que color era la cometa que te describi antes", "es",
+                    prefix="Me dijiste: ", required=("azul",), excluded=("verde", "roja", "amarilla"))
+                mind.remember_turn("La cometa en la tienda es blanca.", "La cometa es negra.")
+                ask(mind, "novel_session_conflict", "De que color era la cometa que te describi antes", "es",
+                    prefix="Tengo información contradictoria", excluded=("azul", "blanca", "negra"))
+                mind.clear_context()
+                mind.respond("/remember The compass color is blue.")
+                mind.remember_turn("The compass on the shelf is copper-colored.", "The compass is red.")
+                ask(mind, "named_competing_session", "/chat What color was the compass I mentioned earlier?", "en",
+                    calls=1, required=("copper",), excluded=("don't know", "cannot confirm"))
+                mind.clear_context()
+                mind.remember_turn("The vase is violet.", "Understood.")
+                mind.remember_turn("The bowl is orange.", "Understood.")
+                # These questions require a real answer and manual review;
+                # mechanical checks cannot establish whether it clarifies.
+                ask(mind, "ambiguous_conversation_reference", "/chat What color was it?", "en", calls=1)
+                mind.clear_context()
+                ask(mind, "unknown_session_subject", "/chat What color was the sextant I mentioned earlier?", "en", calls=1)
         finally:
             mind.close()
     with args.output.open("x", encoding="utf-8") as f:

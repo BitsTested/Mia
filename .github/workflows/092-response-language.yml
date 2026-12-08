@@ -1,8 +1,17 @@
-name: MIA 1D.2 failed forced-route retest
+name: MIA 1D.3 complete held-out bilingual validation
 on:
   workflow_dispatch:
+    inputs:
+      forced_only:
+        description: 'Optional diagnostic: retest only the two original forced routes'
+        type: boolean
+        default: false
   push:
     paths:
+      - 'mia_cognition.py'
+      - 'mia_mind.py'
+      - 'mia_context.py'
+      - 'mia_memory.py'
       - 'evaluate_1d2_validation.py'
       - '.github/workflows/092-response-language.yml'
 permissions:
@@ -28,8 +37,13 @@ jobs:
           exit 1
       - name: Pull approved pinned model
         run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
-      - name: Retest failed forced routes only
-        run: python3 evaluate_1d2_validation.py --mode ${{ matrix.mode }} --forced-only --output memory-validation.json
+      - name: Complete held-out evaluation (targeted only on explicit manual request)
+        env:
+          FORCED_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.forced_only }}
+        run: |
+          args=()
+          if [ "$FORCED_ONLY" = "true" ]; then args+=(--forced-only); fi
+          python3 evaluate_1d2_validation.py --mode ${{ matrix.mode }} "${args[@]}" --output memory-validation.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
