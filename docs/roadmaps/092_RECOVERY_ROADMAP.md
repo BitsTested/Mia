@@ -322,3 +322,13 @@ Director conditionally accepted bounded 1D.7 and authorized 1E-A only. Productio
 
 ---
 
+
+
+## 1E-A — integrated diagnostics resumable checkpoint
+
+1E-A diagnostic checkpoint. Director closed bounded 1D.7; no cognitive reopening. Production e6f87f3843b8376915f763fdc44b9437202c0772; QA d9bebbaa49678abe334f656ac5d250d574a958ec. Source and exact prior 24 matched rows identify hosted ordinary prefill as dominant (95.851/61.139s; 0/8 ordinary under15 each). New timings for worker enqueue, ASR load/record/preprocess/individual passes/repair/review, request build/first and last visible content/validation, voice readiness/visemes/playback-ready/worker completion and speech cancellation; actual audible onset null. Two added unit tests: exact cognitive 453/454 one platform skip, original speech failed 6/7 +0/4 exploratory with numeric corruption, hosted synthesis passed. New matched pipeline 48049428796 and remaining exact regression nonterminal; no acceptance yet. Physical Ally Z2 A/16GB unavailable, actual Vulkan/backend/layers unknown. No tuning, 1E-B, merge or release. First incomplete objective: recover terminal exact CI and inspect/archive all new matched and bilingual raw responses. See 092_1EA_INTEGRATED_PERFORMANCE_DIAGNOSTICS.md for stage semantics, evidence, physical commands and proposed 1E-B.
+
+[Integrated performance diagnostics](092_1EA_INTEGRATED_PERFORMANCE_DIAGNOSTICS.md).
+
+---
+
