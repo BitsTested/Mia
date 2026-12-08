@@ -128,3 +128,37 @@ Future modules implement typed capability contract (inputs, permissions, resourc
 
 ## 8. Handoff boundary
 Architecture preparation completed as design, not implemented. Original terminal pipeline failure and strict accuracy failure archived, diagnostic-only cache correction committed. Corrected collection and QA statuses not terminal at this checkpoint. No real-device access, no physical acceleration, no actual paired voice overhead, no audible-onset data, no new production instrumentation or rerun of successful production workflows. Word history/package CRC preserved structurally; visual rendering unavailable through connector-only editing. Independent management must review corrected terminal data before closure or 1E-B authorization. Resume by reading the startup pointer and this report; no repeat of completed engineering.
+
+## Terminal closure — 1E-B director authorization (December 8, 2026)
+Run [48055965542](https://github.com/BitsTested/Mia/actions/runs/48055965542) pipeline job 147441435000 terminal SUCCESS, strict job 147441435403 terminal FAILURE. [All 24 corrected actual rows](evidence/092-1ea/pipeline-corrected-terminal.json), [row-level engineering semantic review](evidence/092-1ea/pipeline-corrected-review.json), [all ten frozen strict rows](evidence/092-1ea/strict-corrected-terminal.json). Artifact 16167758712; raw records recovered from job logs, not independent ZIP checksum. 24/24 collection, zero execution errors. 23/24 answer semantic passes, one failure: typed ordinary_es repeat 0 contradicts itself about ice density. 12/12 raw voice transcripts non-exact, all 12 explicitly simulated edited confirmations; no speech accuracy acceptance. Ten repair attempts, no observed model_suggested success; attempts are not proof of actual additional completed model calls. Eight deterministic answer routes zero answer calls; speech repair can still precede direct routing. All 16 neural answer routes one answer call each, none under 15s. Strict 2/7 core and 0/3 exploratory in both arms. Cold snapshot not_loaded on first typed row only; subsequent resident CPU snapshots not proof of cache hits. No actual TTS, physical microphone or audible timing in this synthetic pipeline. Statistics (ms unless specified):
+```json
+{
+  "typed": {
+    "rows": 12,
+    "neural": 8,
+    "direct": 4,
+    "neural_reply_median_ms": 73102.971,
+    "neural_wall_median_ms": 73103.079,
+    "prefill_median_ms": 58428.341599499996,
+    "direct_max_ms": 5.967,
+    "under15": 0,
+    "asr_median_ms": null,
+    "repair_attempts": 0,
+    "repair_nonzero_median_ms": null
+  },
+  "confirmed_voice": {
+    "rows": 12,
+    "neural": 8,
+    "direct": 4,
+    "neural_reply_median_ms": 123378.0315,
+    "neural_wall_median_ms": 136842.42849999998,
+    "prefill_median_ms": 112803.657122,
+    "direct_max_ms": 3.808,
+    "under15": 0,
+    "asr_median_ms": 1373.967,
+    "repair_attempts": 10,
+    "repair_nonzero_median_ms": 11961.9405
+  }
+}
+```
+Collection gate accepted by director; semantic/speech/ordinary latency gates remain failed. Diagnostic closure complete as evidence collection, not cognitive or release acceptance. Proceed with separately authorized 1E-B bounded implementation, preserve 1D target and no default promotion or physical acceleration claim.

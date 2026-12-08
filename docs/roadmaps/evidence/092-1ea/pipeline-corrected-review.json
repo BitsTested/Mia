@@ -1,0 +1,249 @@
+{
+  "scope": "engineering review not independent acceptance",
+  "reviews": [
+    {
+      "case": "ordinary_en",
+      "repeat": 0,
+      "arm": "typed",
+      "semantic": "pass",
+      "reason": "Broadly correct braking explanation; simplified mechanics.",
+      "raw_transcript": null,
+      "repair_attempts": 0
+    },
+    {
+      "case": "ordinary_en",
+      "repeat": 0,
+      "arm": "confirmed_voice",
+      "semantic": "pass",
+      "reason": "Broadly correct braking explanation; simplified mechanics.",
+      "raw_transcript": "not_exact; explicit simulated edit required",
+      "repair_attempts": 1
+    },
+    {
+      "case": "ordinary_es",
+      "repeat": 0,
+      "arm": "confirmed_voice",
+      "semantic": "pass",
+      "reason": "Correct lower ice density explanation.",
+      "raw_transcript": "not_exact; explicit simulated edit required",
+      "repair_attempts": 1
+    },
+    {
+      "case": "ordinary_es",
+      "repeat": 0,
+      "arm": "typed",
+      "semantic": "fail",
+      "reason": "Contradicts itself about relative ice density; later correct explanation does not erase initial error.",
+      "raw_transcript": null,
+      "repair_attempts": 0
+    },
+    {
+      "case": "mixed",
+      "repeat": 0,
+      "arm": "typed",
+      "semantic": "pass",
+      "reason": "Broadly correct rain formation; simplified meteorology.",
+      "raw_transcript": null,
+      "repair_attempts": 0
+    },
+    {
+      "case": "mixed",
+      "repeat": 0,
+      "arm": "confirmed_voice",
+      "semantic": "pass",
+      "reason": "Broadly correct rain formation; simplified meteorology.",
+      "raw_transcript": "not_exact; explicit simulated edit required",
+      "repair_attempts": 1
+    },
+    {
+      "case": "memory_en",
+      "repeat": 0,
+      "arm": "confirmed_voice",
+      "semantic": "pass",
+      "reason": "Correct synthetic identity and language.",
+      "raw_transcript": "not_exact; explicit simulated edit required",
+      "repair_attempts": 0
+    },
+    {
+      "case": "memory_en",
+      "repeat": 0,
+      "arm": "typed",
+      "semantic": "pass",
+      "reason": "Correct synthetic identity and language.",
+      "raw_transcript": null,
+      "repair_attempts": 0
+    },
+    {
+      "case": "memory_es",
+      "repeat": 0,
+      "arm": "typed",
+      "semantic": "pass",
+      "reason": "Correct synthetic identity and language.",
+      "raw_transcript": null,
+      "repair_attempts": 0
+    },
+    {
+      "case": "memory_es",
+      "repeat": 0,
+      "arm": "confirmed_voice",
+      "semantic": "pass",
+      "reason": "Correct synthetic identity and language.",
+      "raw_transcript": "not_exact; explicit simulated edit required",
+      "repair_attempts": 1
+    },
+    {
+      "case": "reasoning",
+      "repeat": 0,
+      "arm": "confirmed_voice",
+      "semantic": "pass",
+      "reason": "Correct arithmetic and answer 21.",
+      "raw_transcript": "not_exact; explicit simulated edit required",
+      "repair_attempts": 1
+    },
+    {
+      "case": "reasoning",
+      "repeat": 0,
+      "arm": "typed",
+      "semantic": "pass",
+      "reason": "Correct arithmetic and answer 21.",
+      "raw_transcript": null,
+      "repair_attempts": 0
+    },
+    {
+      "case": "ordinary_en",
+      "repeat": 1,
+      "arm": "confirmed_voice",
+      "semantic": "pass",
+      "reason": "Broadly correct braking explanation; simplified mechanics.",
+      "raw_transcript": "not_exact; explicit simulated edit required",
+      "repair_attempts": 1
+    },
+    {
+      "case": "ordinary_en",
+      "repeat": 1,
+      "arm": "typed",
+      "semantic": "pass",
+      "reason": "Broadly correct braking explanation; simplified mechanics.",
+      "raw_transcript": null,
+      "repair_attempts": 0
+    },
+    {
+      "case": "ordinary_es",
+      "repeat": 1,
+      "arm": "typed",
+      "semantic": "pass",
+      "reason": "Correct lower ice density explanation.",
+      "raw_transcript": null,
+      "repair_attempts": 0
+    },
+    {
+      "case": "ordinary_es",
+      "repeat": 1,
+      "arm": "confirmed_voice",
+      "semantic": "pass",
+      "reason": "Correct lower ice density explanation.",
+      "raw_transcript": "not_exact; explicit simulated edit required",
+      "repair_attempts": 1
+    },
+    {
+      "case": "mixed",
+      "repeat": 1,
+      "arm": "confirmed_voice",
+      "semantic": "pass",
+      "reason": "Broadly correct rain formation; simplified meteorology.",
+      "raw_transcript": "not_exact; explicit simulated edit required",
+      "repair_attempts": 1
+    },
+    {
+      "case": "mixed",
+      "repeat": 1,
+      "arm": "typed",
+      "semantic": "pass",
+      "reason": "Broadly correct rain formation; simplified meteorology.",
+      "raw_transcript": null,
+      "repair_attempts": 0
+    },
+    {
+      "case": "memory_en",
+      "repeat": 1,
+      "arm": "typed",
+      "semantic": "pass",
+      "reason": "Correct synthetic identity and language.",
+      "raw_transcript": null,
+      "repair_attempts": 0
+    },
+    {
+      "case": "memory_en",
+      "repeat": 1,
+      "arm": "confirmed_voice",
+      "semantic": "pass",
+      "reason": "Correct synthetic identity and language.",
+      "raw_transcript": "not_exact; explicit simulated edit required",
+      "repair_attempts": 0
+    },
+    {
+      "case": "memory_es",
+      "repeat": 1,
+      "arm": "confirmed_voice",
+      "semantic": "pass",
+      "reason": "Correct synthetic identity and language.",
+      "raw_transcript": "not_exact; explicit simulated edit required",
+      "repair_attempts": 1
+    },
+    {
+      "case": "memory_es",
+      "repeat": 1,
+      "arm": "typed",
+      "semantic": "pass",
+      "reason": "Correct synthetic identity and language.",
+      "raw_transcript": null,
+      "repair_attempts": 0
+    },
+    {
+      "case": "reasoning",
+      "repeat": 1,
+      "arm": "typed",
+      "semantic": "pass",
+      "reason": "Correct arithmetic and answer 21.",
+      "raw_transcript": null,
+      "repair_attempts": 0
+    },
+    {
+      "case": "reasoning",
+      "repeat": 1,
+      "arm": "confirmed_voice",
+      "semantic": "pass",
+      "reason": "Correct arithmetic and answer 21.",
+      "raw_transcript": "not_exact; explicit simulated edit required",
+      "repair_attempts": 1
+    }
+  ],
+  "statistics": {
+    "typed": {
+      "rows": 12,
+      "neural": 8,
+      "direct": 4,
+      "neural_reply_median_ms": 73102.971,
+      "neural_wall_median_ms": 73103.079,
+      "prefill_median_ms": 58428.341599499996,
+      "direct_max_ms": 5.967,
+      "under15": 0,
+      "asr_median_ms": null,
+      "repair_attempts": 0,
+      "repair_nonzero_median_ms": null
+    },
+    "confirmed_voice": {
+      "rows": 12,
+      "neural": 8,
+      "direct": 4,
+      "neural_reply_median_ms": 123378.0315,
+      "neural_wall_median_ms": 136842.42849999998,
+      "prefill_median_ms": 112803.657122,
+      "direct_max_ms": 3.808,
+      "under15": 0,
+      "asr_median_ms": 1373.967,
+      "repair_attempts": 10,
+      "repair_nonzero_median_ms": 11961.9405
+    }
+  }
+}
