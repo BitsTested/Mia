@@ -1,3 +1,9 @@
+# 1D.6 second replacement-worker correction — December 8, 2026
+
+Production `6b49269e9f1cc4716c8465df6f1bfe8812d75a48`. First recovery full43/44 mechanical each, strict37/2/5; all failures preserved. Second correction targets neutral referent and missing information vs scope; exact live CI pending. [Report and raw evidence](092_1D6_CONFLICT_VALIDATION_CLOSURE.md). **Closure blocked; no acceptance, 1E, promotion, tuning, merge or publication.**
+
+---
+
 # 1D.6 replacement-worker validation checkpoint — December 8, 2026
 
 Production `7170a486043235531da7e004d759dcc107687a3c`: cognitive449/450 one skip; focused34/34 mechanical; original+expanded live pending, no acceptance. [Report and raw evidence](092_1D6_CONFLICT_VALIDATION_CLOSURE.md). No 1E, promotion, tuning, merge or publication.
