@@ -1,0 +1,115 @@
+"""1D.2 held-out bilingual live evidence, no replay of 1D.1 matched cases."""
+import argparse
+import json
+from pathlib import Path
+import tempfile
+from time import perf_counter
+
+from mia_cognition import CognitiveMind
+from mia_mind import LocalModel, DEFAULT_MODEL
+from mia_runtime_probe import PINNED_DIGEST
+from evaluate_model import model_inventory_entry
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--mode", choices=("compact", "scoped"), required=True)
+    p.add_argument("--output", type=Path, required=True)
+    args = p.parse_args()
+    if args.output.exists():
+        p.error("Choose a new output file.")
+    digest = model_inventory_entry(DEFAULT_MODEL)["digest"].removeprefix("sha256:").lower()
+    if digest != PINNED_DIGEST:
+        raise RuntimeError("Pinned model mismatch")
+    model = LocalModel(DEFAULT_MODEL, context_size=8192, cpu_threads=4,
+                       gpu_layers=0, native_chat=True, stream=True,
+                       scoped_prompt=args.mode == "scoped")
+    rows = []
+
+    def ask(mind, case, prompt, language, calls=0, prefix=None, required=(), excluded=()):
+        before = model.answer_calls
+        start = perf_counter()
+        answer = mind.respond(prompt)
+        elapsed = round((perf_counter() - start) * 1000, 3)
+        used = model.answer_calls - before
+        passed = (used == calls and mind.language == language
+                  and (prefix is None or answer.startswith(prefix))
+                  and all(v.casefold() in answer.casefold() for v in required)
+                  and not any(v.casefold() in answer.casefold() for v in excluded))
+        row = dict(case=case, mode=args.mode, prompt=prompt, answer=answer,
+                   expected_language=language, runtime_language=mind.language,
+                   mechanical_pass=passed, manual_review_required=True,
+                   neural_calls=used, turn_ms=elapsed, context_stats=dict(mind.context_stats),
+                   metrics=dict(model.last_metrics) if used else {}, digest=digest)
+        rows.append(row)
+        print(json.dumps(row, ensure_ascii=False), flush=True)
+
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "owner.sqlite3"
+        mind = CognitiveMind(path, model)
+        try:
+            for statement in ("My name is Tamsin Reed", "Mi cumpleaños es el 12 de febrero",
+                              "Mi hermano se llama Ivar", "My favorite color is purple"):
+                mind.respond("/remember " + statement)
+            mind.respond("/en")
+            ask(mind, "spanish_name_no_marks", "Podrias repetirme como me llamo", "es",
+                prefix="Me dijiste que tu nombre es ", required=("Tamsin Reed",))
+            ask(mind, "mixed_greeting", "Hola Mia, would you remind me of my birthday?", "en",
+                prefix="Your saved birthday is ", required=("12 de febrero",))
+            ask(mind, "spanish_birthday_no_marks", "Podrias decirme de nuevo mi fecha de nacimiento", "es",
+                prefix="Tu cumpleaños guardado es ", required=("12 de febrero",))
+            ask(mind, "mixed_compound", "What is my name y cuando naci?", "en",
+                prefix="You told me your name is ", required=("Tamsin Reed", "12 de febrero"))
+            ask(mind, "spanish_relationship", "Recuerdas el nombre de mi hermano", "es",
+                prefix="Me dijiste: ", required=("Ivar",))
+            ask(mind, "preference_override", "What is my favorite color? Responde en español.", "es",
+                prefix="La preferencia guardada es: ", required=("morado",))
+            ask(mind, "ambiguous_subject", "Cual es su comida favorita", "es",
+                prefix="¿De quién hablas?")
+            mind.respond("Correct this saved fact: My favorite color is green.")
+            ask(mind, "corrected_preference", "Que color me gusta mas", "es",
+                prefix="La preferencia guardada es: ", required=("verde",), excluded=("morado",))
+            mind.respond("/remember Mi hermano se llama Nestor")
+            ask(mind, "relationship_conflict", "Recuerdas como se llama mi hermano", "es",
+                prefix="Tengo información contradictoria", excluded=("Ivar", "Nestor"))
+            ask(mind, "unknown_topic", "Que recuerdas de un zeppelin", "es",
+                prefix="No tengo un recuerdo correspondiente")
+            # No language assertion from tokens alone for open-ended answers;
+            # the actual Spanish output and content require manual review.
+            ask(mind, "unfamiliar_general_es", "¿Por qué flota el hielo en el agua?", "es", calls=1)
+            mind.close()
+            mind = CognitiveMind(path, model)
+            ask(mind, "restart_birth", "Podrias repetirme mi cumpleaños", "es",
+                prefix="Tu cumpleaños guardado es ", required=("12 de febrero",))
+            ask(mind, "restart_corrected", "Which color do I prefer?", "en",
+                prefix="The saved preference is: ", required=("green",), excluded=("purple",))
+            guest = CognitiveMind(Path(directory) / "guest.sqlite3", model, profile_id="guest")
+            try:
+                guest.respond("/remember My name is Reva Snow")
+                ask(guest, "guest_unknown_birth", "Podrias recordarme mi fecha de nacimiento", "es",
+                    prefix="No tengo tu cumpleaños guardado", excluded=("12 de febrero",))
+                ask(guest, "guest_name", "What name do you have for me?", "en",
+                    prefix="You told me your name is ", required=("Reva Snow",), excluded=("Tamsin Reed",))
+            finally:
+                guest.close()
+            # Explicit /chat must invoke the actual model; do not substitute
+            # deterministic answers or weaken assertions about saved evidence.
+            mind.clear_context()
+            mind.remember_turn("The lantern in the attic is amber.", "The lantern is red.")
+            ask(mind, "forced_session_en", "/chat What color was the lantern I mentioned earlier?", "en",
+                calls=1, required=("amber",), excluded=("red", "don't know", "cannot confirm"))
+            mind.clear_context()
+            mind.remember_turn("El farol es amarillo.", "El farol es negro.")
+            ask(mind, "forced_session_es", "/chat De que color era el farol que te describi antes", "es",
+                calls=1, required=("amarillo",), excluded=("negro", "no sé", "no puedo confirmar"))
+        finally:
+            mind.close()
+    with args.output.open("x", encoding="utf-8") as f:
+        json.dump(dict(mode=args.mode, digest=digest, rows=rows,
+                       limits="Hosted CPU; manual semantic review required; not hardware acceptance."),
+                  f, ensure_ascii=False, indent=2)
+    return int(any(not row["mechanical_pass"] for row in rows))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
