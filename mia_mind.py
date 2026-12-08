@@ -766,8 +766,8 @@ class LocalModel:
                     system=("Escribe únicamente una pregunta breve en español dirigida al usuario. Empieza con '¿A qué' "
                             "y termina con 'te refieres?'. Entre ambos usa un sustantivo neutro como cosa u objeto; "
                             "no presupongas una persona, no preguntes por una propiedad ni menciones términos internos." if es else
-                            "Write only one short English question to the user. Start with 'Which' and end with 'do you mean?'. "
-                            "Between them use a neutral noun such as thing or subject. Do not assume a person, ask for "
+                            "Write only one short English question addressed to the user. Start with the words 'Which subject' "
+                            "and complete the question by asking what they mean. Do not assume a category, ask for "
                             "a property value, or mention technical terms.")
                 elif action=="clarify_subject":
                     system=("El referente de la pregunta del usuario no está identificado. Responde directamente al usuario en español, "

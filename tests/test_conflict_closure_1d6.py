@@ -105,6 +105,22 @@ class ConflictClosureTests(unittest.TestCase):
         self.assertEqual(policy["action"],"clarify_subject")
         self.assertIsNone(policy_realization_projection(policy))
 
+    def test_english_neutral_referent_realization_prefix(self):
+        # Different unsupported attributes use the same generic obligation.
+        for q in ("What color was it?", "What material was it?", "What weight was it?"):
+            evidence=attributed_evidence(q,[])
+            policy=conflict_policy(evidence)
+            self.assertEqual(policy["action"],"clarify_subject")
+            self.assertFalse(validate_policy_output(policy,"Which emotion do you mean?","stop"))
+            model=LocalModel(DEFAULT_MODEL)
+            raw="Which subject are you referring to?"
+            wire=json.dumps({"message":{"content":raw},"done_reason":"stop"}).encode()
+            with patch.object(model,"_read_chat",return_value=wire) as transport:
+                self.assertEqual(model.answer(q,{"language":evidence["language"],"reasoning_evidence":evidence}),raw)
+                request=json.loads(transport.call_args.args[0].data)
+                self.assertIn("Start with the words 'Which subject'",request["messages"][0]["content"])
+                self.assertEqual(model.answer_calls,1)
+
     def test_projection_false_greens_are_rejected(self):
         for q,invalid in [
             ("What color was it?", "Which person are you referring to?"),
