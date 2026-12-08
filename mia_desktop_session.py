@@ -98,6 +98,10 @@ class DesktopSession:
         self.voice_renderer.close()
         self.pending = None
         self.voice_timings = {}
+        self.pipeline_timings = {}
+        self._pipeline_origin = None
+        self._review_ready = None
+        self._submission_at = None
         return self.profile_info()
 
     def preferences(self):
@@ -171,6 +175,12 @@ class DesktopSession:
         return {f"{i}: {name}":i for i,name in self.microphones()}
 
     def listen(self, progress, stop=None):
+        started = perf_counter()
+        self._pipeline_origin = self._submission_at if self._submission_at is not None else started
+        self._submission_at = None
+        self._review_ready = None
+        self.pipeline_timings = {"input":"voice","submission_to_worker_ms":round((started-self._pipeline_origin)*1000,3),
+                                 "asr_passes_ms":[],"repair_attempts":0,"first_audible_ms":None}
         self.pending = None
         prefs = self.preferences()
         if prefs["microphone"] is not None:
@@ -180,25 +190,41 @@ class DesktopSession:
             self.speech.device = devices[prefs["microphone"]]
         else:
             self.speech.device = None
-        if getattr(self.speech,"model",None) is None:
+        self.pipeline_timings["asr_model_cold"] = getattr(self.speech,"model",None) is None
+        load_started = perf_counter()
+        if self.pipeline_timings["asr_model_cold"]:
             progress("Preparing local speech model...")
             self.speech.load(download=False)
+        self.pipeline_timings["asr_init_ms"] = round((perf_counter()-load_started)*1000,3)
+        record_started = perf_counter()
         audio = self.speech.record(20, progress=progress, stop=stop)
+        recorded_at = perf_counter()
+        self.pipeline_timings["record_return_ms"] = round((recorded_at-self._pipeline_origin)*1000,3)
+        self.pipeline_timings["record_total_ms"] = round((recorded_at-record_started)*1000,3)
+        record_metrics = getattr(self.speech,"last_record_metrics",{})
+        for key in ("microphone_setup_ms","capture_including_cues_ms","audio_preprocess_ms"):
+            if key in record_metrics:
+                self.pipeline_timings[key] = record_metrics[key]
         progress("Transcribing locally...")
         transcribe_started = perf_counter()
         transcript = self.speech.transcribe(audio,prefs["language"])
+        self.pipeline_timings["asr_passes_ms"].append(round((perf_counter()-transcribe_started)*1000,3))
         first_pass = transcript.text
         # If auto-detection misidentifies short speech, retry the same in-memory
         # audio once in the last conversational language. Never silently send it.
         if prefs["language"]=="auto" and (not transcript.text or transcript.language not in ("en","es")):
             progress("Language uncertain — retrying local recognition...")
+            retry_started = perf_counter()
             retry = self.speech.transcribe(audio,self.mind.language)
+            self.pipeline_timings["asr_passes_ms"].append(round((perf_counter()-retry_started)*1000,3))
             if retry.text and retry.language in ("en","es"):
                 from mia_voice import Transcript
                 transcript=Transcript(retry.text,retry.language,0.0,retry.uncertain)
         if not transcript.text or transcript.language not in ("en","es"):
             raise ValueError("No supported speech recognized. Try again or select English/Spanish in Settings.")
         self.voice_timings = {"transcription_ms":round((perf_counter() - transcribe_started) * 1000, 3)}
+        self.pipeline_timings["asr_total_ms"] = self.voice_timings["transcription_ms"]
+        suggestion_started = perf_counter()
         suggestion = self.corrections.suggest(transcript.text)
         contextual=interface_transcript_suggestion(suggestion)
         interface_corrected=contextual!=suggestion
@@ -206,10 +232,12 @@ class DesktopSession:
         repaired=False
         repair=getattr(self.model,"repair_transcript",None)
         eligible = repairable_uncertain_words(suggestion, transcript.uncertain)
+        self.pipeline_timings["transcript_suggestion_ms"] = round((perf_counter()-suggestion_started)*1000,3)
         self.voice_timings["transcript_repair_attempted"] = False
         self.voice_timings["transcript_repair_ms"] = 0.0
         if callable(repair) and eligible:
             self.voice_timings["transcript_repair_attempted"] = True
+            self.pipeline_timings["repair_attempts"] = 1
             progress("Checking possible transcription errors locally...")
             repair_started = perf_counter()
             context={"recent_user_statements":[t["user"][:300] for t in self.mind.session_turns[-3:]],
@@ -223,6 +251,9 @@ class DesktopSession:
                 pass  # The original and deterministic suggestion remain reviewable.
             self.voice_timings["transcript_repair_ms"] = round((perf_counter() - repair_started) * 1000, 3)
         self.pending = (transcript,suggestion)
+        self.pipeline_timings["transcript_repair_ms"] = self.voice_timings["transcript_repair_ms"]
+        self._review_ready = perf_counter()
+        self.pipeline_timings["review_backend_ready_ms"] = round((self._review_ready-self._pipeline_origin)*1000,3)
         return {"original":first_pass or transcript.text,"recognition_retry":first_pass != transcript.text,
                 "suggestion":suggestion,"uncertain":list(transcript.uncertain),
                 "language":transcript.language,"language_probability":transcript.language_probability,
@@ -231,12 +262,22 @@ class DesktopSession:
 
     def discard(self):
         self.pending = None
+        self._review_ready = None
+        self._submission_at = None
+        self.pipeline_timings = {}
 
     def confirm(self, text, progress):
         if self.pending is None:
             raise ValueError("No recording to confirm.")
         transcript,suggestion = self.pending
         self.pending = None
+        confirmed = perf_counter()
+        submitted = self._submission_at if self._submission_at is not None else confirmed
+        self._submission_at = None
+        self.pipeline_timings["confirmation_queue_ms"] = round((confirmed-submitted)*1000,3)
+        if self._review_ready is not None:
+            self.pipeline_timings["backend_review_to_confirmation_submit_ms"] = round((submitted-self._review_ready)*1000,3)
+        self._review_ready = None
         if not text.strip():
             raise ValueError("Nothing to send.")
         accepted = select_transcript(transcript.text,suggestion,text)
@@ -250,6 +291,13 @@ class DesktopSession:
         if not text or len(text)>4000:
             raise ValueError("Enter 1–4,000 characters.")
         if text != "/timings":
+            if not voice_language:
+                started_turn = perf_counter()
+                self._pipeline_origin = self._submission_at if self._submission_at is not None else started_turn
+                self._review_ready = None
+                self.pipeline_timings = {"input":"typed","submission_to_worker_ms":round((started_turn-self._pipeline_origin)*1000,3),
+                                         "repair_attempts":0,"first_audible_ms":None}
+            self._submission_at = None
             self.audio_cache.clear()  # New turn replaces the previous replay.
         self.mind.awareness.observe_input("confirmed_voice" if voice_language else "typed")
         if voice_language:
@@ -261,7 +309,7 @@ class DesktopSession:
         link = re.fullmatch(r'(confirm that profiles|confirmo que los perfiles) ["“](.+?)["”] (?:and|y) ["“](.+?)["”] (?:belong to the same person|pertenecen a la misma persona)[.!]?', text, re.I)
         wardrobe=wardrobe_command(text)
         if text == "/timings":
-            reply = json.dumps({"voice":self.voice_timings,"context":self.mind.context_stats,
+            reply = json.dumps({"voice":self.voice_timings,"pipeline":self.pipeline_timings,"context":self.mind.context_stats,
                                 "performance_mode":performance_enabled(),"runner_options":getattr(self.model,"runner_options",{}),
                                 "model":getattr(self.model,"last_metrics",{}) if self.voice_timings.get("neural_answer_calls") != 0 else {}}, ensure_ascii=False, indent=2)
         elif link:
@@ -287,8 +335,11 @@ class DesktopSession:
             reply = self.mind.respond(text)
         if text != "/timings":
             self.voice_timings["reply_generation_ms"]=round((perf_counter()-started)*1000,3)
+            self.pipeline_timings["routing_context_and_reply_ms"] = self.voice_timings["reply_generation_ms"]
             calls_after=getattr(self.model,"answer_calls",None)
             self.voice_timings["neural_answer_calls"]=(calls_after-calls_before if type(calls_before) is int and type(calls_after) is int else None)
+            self.pipeline_timings["neural_answer_attempts"] = self.voice_timings["neural_answer_calls"]
+            self.pipeline_timings["reply_ready_from_input_ms"] = round((perf_counter()-self._pipeline_origin)*1000,3) if self._pipeline_origin is not None else None
             if self.voice_timings["neural_answer_calls"]==0:
                 self.voice_timings["reply_route"]="local_runtime"
             elif self.voice_timings["neural_answer_calls"] is not None:

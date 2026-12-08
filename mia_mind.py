@@ -1003,12 +1003,15 @@ class LocalModel:
         request = Request(f"http://127.0.0.1:{self.api_port}/api/chat",
                           data=json.dumps(payload).encode(),
                           headers={"Content-Type": "application/json"})
+        request_ready = perf_counter()
         first_text = None
+        last_text = None
         if self.stream:
             def accept_text(text):
-                nonlocal first_text
+                nonlocal first_text, last_text
+                last_text = perf_counter() - started
                 if first_text is None:
-                    first_text = round(perf_counter() - started, 3)
+                    first_text = round(last_text, 3)
                 if self.on_text is not None:
                     self.on_text(text)
             with self._open_chat(request, 180) as response:
@@ -1018,6 +1021,7 @@ class LocalModel:
             if len(raw) > 1024 * 1024:
                 raise ValueError("Model response too large")
             data = json.loads(raw)
+        response_complete = perf_counter()
         answer = data["message"]["content"]
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError("Empty or invalid model reply")
@@ -1027,6 +1031,9 @@ class LocalModel:
             from mia_cognition import validate_policy_output
             policy_pass=validate_policy_output(policy,answer,data.get("done_reason"))
         self.last_metrics = {"wall_seconds": round(perf_counter() - started, 3),
+                             "request_build_ms": round((request_ready-started)*1000,3),
+                             "request_to_response_complete_ms": round((response_complete-request_ready)*1000,3),
+                             "response_validation_ms": round((perf_counter()-response_complete)*1000,3),
                              "conflict_policy":policy["action"] if policy else None,
                              "conflict_policy_pass":policy_pass,
                              "engine_gate_wait_seconds":round(self._engine_gate_wait_seconds,6),
@@ -1053,6 +1060,8 @@ class LocalModel:
                              "request_bytes":len(request.data)}
         if first_text is not None:
             self.last_metrics["http_first_text_seconds"] = first_text
+            # Last delivered visible text update, not an exact token timestamp.
+            self.last_metrics["http_last_visible_text_seconds"] = round(last_text,3)
         for key in ("eval_count", "eval_duration", "prompt_eval_count", "prompt_eval_duration", "load_duration", "total_duration"):
             if type(data.get(key)) is int and data[key] >= 0:
                 self.last_metrics[key] = data[key]

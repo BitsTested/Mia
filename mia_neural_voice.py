@@ -539,9 +539,12 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
     # Overlap may reuse the already verified, loaded voice. Rehashing the model
     # files during inference would add disk and CPU contention for both chunks.
     cancellation = {"cancelled": cancelled} if cancelled is not None else {}
+    readiness_started = perf_counter()
     available_voice = available_player and (
         (renderer is not None and renderer.is_warm(engine)) if warm_only else (cached or ready(engine,**cancellation))
     )
+    if timings is not None:
+        timings[f"{engine}_readiness_check_ms"] = round((perf_counter()-readiness_started)*1000,3)
     if cancelled is not None and cancelled():
         return None
     if not available_voice:
@@ -578,7 +581,10 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
             return None
         try:
             audio = result.stdout
+            cues_started = perf_counter()
             cues = wave_visemes(audio,**cancellation)
+            if timings is not None:
+                timings[f"{engine}_viseme_ms"] = round((perf_counter()-cues_started)*1000,3)
             if cues is None:
                 return None
             if not cues:

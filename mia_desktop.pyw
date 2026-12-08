@@ -51,6 +51,7 @@ class Worker:
         self.events=queue.Queue()
         self.record_stop=threading.Event()
         self.speech_stop=threading.Event()
+        self.speech_stop_requested_at=None
         self.thread=threading.Thread(target=self.loop,args=(factory,),daemon=False)
         self.thread.start()
 
@@ -108,12 +109,14 @@ class Worker:
             session.viseme_sink=lambda event:self.events.put(("viseme",event)) if not self.speech_stop.is_set() else None
             self.events.put(("ready",session.profile_info()))
             while True:
-                job,args=self.jobs.get()
+                job,args,submitted_at=self.jobs.get()
                 if job=="close":
                     break
                 priority=boost_process() if job in ("listen","respond","confirm","replay","audition","read_selected_file","performance_benchmark") else None
                 try:
                     progress=lambda text:self.events.put(("status",text))
+                    if job in ("listen","respond","confirm"):
+                        session._submission_at=submitted_at
                     if job in ("respond","confirm") and len(args)==2:
                         text,render_state=args
                         session.mind.awareness.observe_render_state(render_state)
@@ -318,6 +321,7 @@ class Worker:
                                 self.events.put(("runtime",runtime_state))
                             result["replayable"]=not args[0].strip().startswith("/")
                         published = False
+                        speech_started = None
                         def publish():
                             nonlocal published
                             if not published and job in ("respond","confirm"):
@@ -334,8 +338,13 @@ class Worker:
                                     session.voice_timings.setdefault("first_audio_ready_ms",
                                         round(((prepared_at if prepared_at is not None else now)-requested_at)*1000,3))
                                     session.voice_timings.setdefault("first_playback_ready_ms",round((now-requested_at)*1000,3))
+                                    session.pipeline_timings.setdefault("playback_ready_from_input_ms",
+                                        round((now-session._pipeline_origin)*1000,3))
+                                    if speech_started is not None:
+                                        session.pipeline_timings.setdefault("reply_to_playback_ready_ms",round((now-speech_started)*1000,3))
                                 self.events.put(("playback_ready",result.get("audition_voice")))
                         if result["speak"]:
+                            speech_started=perf_counter()
                             session.voice_notice=None
                             if requested_at is not None:
                                 session.voice_timings["audio_pipeline"]="sequential"
@@ -360,7 +369,15 @@ class Worker:
                                 early.finish(discard=True)
                             publish()
                         if requested_at is not None:
-                            session.voice_timings["total_response_ms"]=round((perf_counter()-requested_at)*1000,3)
+                            completed_at=perf_counter()
+                            session.voice_timings["total_response_ms"]=round((completed_at-requested_at)*1000,3)
+                            trace=session.pipeline_timings
+                            trace["worker_complete_from_input_ms"]=round((completed_at-session._pipeline_origin)*1000,3)
+                            if speech_started is not None:
+                                trace["speech_prepare_and_play_ms"]=round((completed_at-speech_started)*1000,3)
+                            trace["speech_cancelled"]=self.speech_stop.is_set()
+                            if self.speech_stop_requested_at is not None:
+                                trace["cancel_request_to_worker_complete_ms"]=round((completed_at-self.speech_stop_requested_at)*1000,3)
                         self.events.put(("idle",None))
                     elif job=="read_selected_file":
                         self.events.put(("reply",session.read_selected_file(*args,progress)))
@@ -411,8 +428,9 @@ class Worker:
                                                  "performance_vulkan","performance_cpu_recovery"):
             self.runtime.note_foreground_request()
         if job in ("respond","confirm","replay","audition"):
+            self.speech_stop_requested_at=None
             self.speech_stop.clear()
-        self.jobs.put((job,args))
+        self.jobs.put((job,args,perf_counter()))
 
 class App:
     def __init__(self,root,check_on_start=True):
@@ -1189,6 +1207,7 @@ class App:
 
     def stop_talking(self):
         if self.busy and self.current_job in ("respond","confirm","replay","audition"):
+            self.worker.speech_stop_requested_at=perf_counter()
             self.worker.speech_stop.set()
             self.replay_button.configure(state="disabled")
             self.portrait.stop()

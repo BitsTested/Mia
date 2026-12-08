@@ -9,6 +9,7 @@ import unicodedata
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
+from time import perf_counter
 
 MODEL_NAME = "base"  # multilingual Whisper, not base.en
 QA_MODEL_NAMES = (MODEL_NAME, "small")
@@ -261,6 +262,7 @@ class LocalSpeech:
         self.model_name = model_name
         self.model = None
         self.device = None
+        self.last_record_metrics = {}
 
     def load(self, download=False):
         from faster_whisper import WhisperModel
@@ -275,6 +277,8 @@ class LocalSpeech:
                 if d["max_input_channels"] > 0]
 
     def record(self, seconds=8, progress=None, stop=None):
+        self.last_record_metrics = {}
+        started = perf_counter()
         import sounddevice as sd
         import numpy as np
         if not 2 <= seconds <= MAX_SECONDS:
@@ -287,7 +291,13 @@ class LocalSpeech:
         report = progress or (lambda value: print(value, flush=True))
         report("Opening microphone...")
         stream=sd.InputStream(samplerate=rate, channels=1, dtype="float32", device=self.device)
+        capture_started = perf_counter()
         chunks=capture_input(stream,rate,seconds,report,stop=stop)
+        capture_returned = perf_counter()
+        self.last_record_metrics = {
+            "microphone_setup_ms": round((capture_started-started)*1000,3),
+            "capture_including_cues_ms": round((capture_returned-capture_started)*1000,3),
+        }
         if not chunks:
             raise ValueError("Recording ended before speech was captured. Try again.")
         audio=np.concatenate([chunk.reshape(-1) for chunk in chunks])
@@ -303,6 +313,7 @@ class LocalSpeech:
             from math import gcd
             factor = gcd(rate, 16000)
             audio = resample_poly(audio, 16000 // factor, rate // factor).astype(np.float32)
+        self.last_record_metrics["audio_preprocess_ms"] = round((perf_counter()-capture_returned)*1000,3)
         return audio
 
     def transcribe(self, audio, language="auto"):
