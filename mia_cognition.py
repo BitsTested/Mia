@@ -610,6 +610,22 @@ def conflict_policy(evidence):
             **({"operator_candidates":evidence["operator_candidates"]} if evidence.get("operator_candidates") else {})}
 
 
+def policy_realization_projection(policy):
+    """Project the response obligation rather than repeat the original query.
+
+    The unresolved referent is not the requested property. Missing testimony
+    is scoped to the current conversation. Preserve named correction routing.
+    """
+    es=policy["language"]=="es"
+    if policy["action"]=="clarify_subject" and policy["entity"] in _PRONOUN_SUBJECT:
+        return ("Referente sin identificar. Falta identificar el objeto o la persona."
+                if es else "Unidentified referent. Missing slot: the referenced object or person.")
+    if policy["action"]=="report_missing":
+        return ("Dato solicitado no disponible. Alcance: esta conversación."
+                if es else "Requested detail unavailable. Scope: this conversation.")
+    return None
+
+
 def policy_source_text(policy):
     labels={"en":{"current_session":"this chat","saved_profile":"saved profile",
                   "saved_general":"shared memory","saved_memory":"saved memory"},
@@ -664,8 +680,20 @@ def validate_policy_output(policy, answer, done_reason=None):
         if action=="clarify_subject":
             if re.search(r"\b(?:the phrase|la frase|the word|la palabra|what does|que significa|json)\b",n):
                 return False
-            return (len(answer.split())<=24 and bool(re.match(
-                r"^(?:which|what|could you|can you|please clarify|[¿ ]*(?:a que|de que|cual|que|puedes|podrias))\b",n)))
+            brief=bool(re.match(
+                r"^(?:which|what|could you|can you|please clarify|[¿ ]*(?:a que|de que|cual|que|puedes|podrias))\b",n))
+            if not brief or len(answer.split())>24:
+                return False
+            if policy["entity"] in _PRONOUN_SUBJECT:
+                # A valid question targets the referent, not its property.
+                if policy["language"]=="en":
+                    target=r"\b(?:which|what) (?:previously mentioned |earlier mentioned |specific |particular |referenced |exact )?(?:object|person|subject|thing|item|description|referent|entity|one)\b"
+                    speaker=r"\b(?:you|your)\b"
+                else:
+                    target=r"\b(?:que|cual) (?:objeto|persona|sujeto|cosa|elemento|descripcion|referente|entidad|de los objetos|de las personas)\b"
+                    speaker=r"\b(?:te|tu|usted)\b"
+                return bool(re.search(target,n) and re.search(speaker,n))
+            return True
         if not re.search(r"\b(?:which|what|could you|can you|clarify|cual|que|puedes|aclara)\b",n):
             return False
         if action=="clarify_conflict" and policy["intent"]=="current":

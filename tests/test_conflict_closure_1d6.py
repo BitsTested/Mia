@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import patch
 from mia_mind import LocalModel, DEFAULT_MODEL
-from mia_cognition import attribution_request, attributed_evidence, conflict_policy, validate_policy_output
+from mia_cognition import attribution_request, attributed_evidence, conflict_policy, validate_policy_output, policy_realization_projection
 
 class ConflictClosureTests(unittest.TestCase):
     def test_polite_wrapper_and_exact_subject(self):
@@ -42,7 +42,7 @@ class ConflictClosureTests(unittest.TestCase):
         self.assertEqual(attributed_evidence(q,turns)["values"],["granite"])
         self.assertEqual(conflict_policy(attributed_evidence(q,turns))["action"],"report_testimony")
 
-    def test_absence_and_ambiguity_use_natural_question_not_empty_packet(self):
+    def test_absence_and_ambiguity_use_resolved_action_not_empty_packet(self):
         for q,raw in [("What color was the kettle I mentioned earlier?",
                        "I don't have that information in this conversation."),
                       ("¿De qué color era eso?", "¿A qué objeto te refieres?")]:
@@ -52,7 +52,13 @@ class ConflictClosureTests(unittest.TestCase):
             with patch.object(model,"_read_chat",return_value=wire) as transport:
                 self.assertEqual(model.answer(q,{"language":evidence["language"],"reasoning_evidence":evidence}),raw)
                 request=json.loads(transport.call_args.args[0].data)
-                self.assertEqual(request["messages"][1]["content"],q)
+                projection=policy_realization_projection(conflict_policy(evidence))
+                self.assertEqual(request["messages"][1]["content"],projection)
+                self.assertNotEqual(projection,q)
+                self.assertTrue(projection.strip())
+                self.assertNotIn("{}",projection)
+                self.assertNotIn("kettle",projection.lower())
+                self.assertNotIn("color",projection.lower())
                 self.assertEqual(model.answer_calls,1)
                 self.assertTrue(model.last_metrics["conflict_policy_pass"])
 
@@ -67,3 +73,34 @@ class ConflictClosureTests(unittest.TestCase):
         self.assertFalse(validate_policy_output(p,"¿A cuál descripción te refieres: roja?","stop"))
         a=conflict_policy(attributed_evidence("De que color era eso",[]))
         self.assertFalse(validate_policy_output(a,"¿A qué persona se refiere la frase?","stop"))
+
+    def test_referent_target_is_not_requested_attribute(self):
+        for q,good,bad in [
+            ("What color was it?", "Which object do you mean?", "Which color were you referring to?"),
+            ("What weight was it?", "Which person are you referring to?", "Which weight are you referring to?"),
+            ("¿De qué color era eso?", "¿A qué objeto te refieres?", "¿De qué color era eso para ti?")]:
+            evidence=attributed_evidence(q,[])
+            self.assertIsNotNone(evidence,q)
+            policy=conflict_policy(evidence)
+            self.assertEqual(policy["action"],"clarify_subject")
+            self.assertTrue(validate_policy_output(policy,good,"stop"))
+            self.assertFalse(validate_policy_output(policy,bad,"stop"))
+
+    def test_missing_projection_is_scoped_and_language_specific(self):
+        for q,scope,good,bad in [
+            ("What material was the spool I mentioned earlier?", "this conversation",
+             "I don't have that detail in this conversation.", "I don't have that detail."),
+            ("Cual era el peso de la maleta que te mencione antes", "esta conversación",
+             "No tengo ese dato en esta conversación.", "No tengo ese dato del peso.")]:
+            policy=conflict_policy(attributed_evidence(q,[]))
+            self.assertEqual(policy["action"],"report_missing")
+            self.assertIn(scope,policy_realization_projection(policy))
+            self.assertTrue(validate_policy_output(policy,good,"stop"))
+            self.assertFalse(validate_policy_output(policy,bad,"stop"))
+
+    def test_named_unresolved_correction_retains_previous_path(self):
+        evidence=attributed_evidence("What material was the spindle I mentioned earlier?",
+            [{"user":"The spindle is made of oak."},{"user":"Correction: it was not oak."}])
+        policy=conflict_policy(evidence)
+        self.assertEqual(policy["action"],"clarify_subject")
+        self.assertIsNone(policy_realization_projection(policy))
