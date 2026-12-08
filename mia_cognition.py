@@ -186,9 +186,9 @@ def contextual_reasoning_evidence(message, turns):
         # A general dictionary question without a prior explicit definition
         # retains ordinary contextual handling rather than inventing evidence.
         return None
-    color=session_color_evidence(message,turns)
-    if color is not None:
-        return color
+    evidence=attributed_evidence(message,turns)
+    if evidence is not None:
+        return evidence
     # A narrow named-entity relation in the current session. Use only the
     # operator's original declarative statement, not an assistant reply.
     # Conflicting saved profile/shared evidence is handled by the caller.
@@ -341,7 +341,7 @@ def recognized_recall_language(text):
     if explicit:
         return "es" if (explicit[1] or explicit[2]) in ("spanish", "espanol") else "en"
     return "es" if re.match(
-        r"^(?:de que color|describe tu|donde|cuando|cual|que|quien|como|con quien|"
+        r"^(?:de que (?:color|material)|describe tu|donde|cuando|cual|que|quien|como|con quien|"
         r"recuerdas|recuerdame|sabes|dime|puedes|podrias)\b", recall_question(text)
     ) else "en"
 
@@ -440,6 +440,142 @@ def session_color_evidence(message, turns):
             "status":"saved" if len(distinct)==1 else "conflict",
             "values":distinct,"source":"operator_statement_in_current_session",
             "language":"es" if recall_question(message).startswith("de que color") else "en"}
+
+
+# Evidence attribution is independent of lexical retrieval rank. An explicit
+# retrospective question addresses what this operator said in this session,
+# not independent truth, persistent storage or previous assistant output.
+_ATTRIBUTE_NAMES = {"color":"color","colour":"color","material":"material",
+                    "weight":"weight","peso":"weight","length":"length",
+                    "longitud":"length","capacity":"capacity","capacidad":"capacity",
+                    "size":"size","tamano":"size"}
+_ATTR = "|".join(_ATTRIBUTE_NAMES)
+_PRONOUN_SUBJECT = {"it","that","this","eso","esto","ese","esa","el","ella"}
+def attribution_request(text):
+    n = recall_question(text)
+    # A named subject plus explicit temporal/speaker scope is required.
+    patterns = (
+        (rf"what (?P<a>{_ATTR}) was (?:the )?(?P<s>[\w -]{{1,80}}?) i (?:described|mentioned|told you about) earlier", "said", "en"),
+        (rf"what was the (?P<a>{_ATTR}) of (?:the )?(?P<s>[\w -]{{1,80}}?) i (?:described|mentioned|told you about) earlier", "said", "en"),
+        (rf"de que (?P<a>{_ATTR}) era (?:el |la )?(?P<s>[\w -]{{1,80}}?) que te (?:describi|mencione) antes", "said", "es"),
+        (rf"cual era el (?P<a>{_ATTR}) de (?:el |la )?(?P<s>[\w -]{{1,80}}?) que te (?:describi|mencione) antes", "said", "es"),
+        (rf"what (?P<a>{_ATTR}) is (?:the )?(?P<s>[\w -]{{1,80}}?) now", "current", "en"),
+        (rf"what is the (?P<a>{_ATTR}) of (?:the )?(?P<s>[\w -]{{1,80}}?) now", "current", "en"),
+        (rf"de que (?P<a>{_ATTR}) es (?:el |la )?(?P<s>[\w -]{{1,80}}?) ahora", "current", "es"),
+        (rf"what (?P<a>{_ATTR}) was (?P<s>it|that|this)", "said", "en"),
+        (rf"de que (?P<a>{_ATTR}) era (?P<s>eso|esto|ese|esa)", "said", "es"),
+    )
+    for pattern,intent,language in patterns:
+        match=re.fullmatch(pattern,n)
+        if match:
+            return {"entity":match["s"],"attribute":_ATTRIBUTE_NAMES[match["a"]],
+                    "intent":intent,"language":language}
+    return None
+
+def _attribute_statement(text, request):
+    entity=request["entity"]
+    attribute=request["attribute"]
+    n=normalize(text).strip(" .!")
+    if attribute=="color":
+        value=session_color_statement(n,entity)
+        if value:
+            subject=re.split(r" (?:is|was|es|era) ",n,maxsplit=1)[0]
+            return re.sub(r"^(?:the|el|la) ","",subject),value
+    # Bounded literal attribute grammar; no inference from generic adjectives.
+    subject=r"(?:the |el |la )?"+re.escape(entity)+r"(?: (?:in|en|on|sobre) (?:the |el |la )?[\w -]{1,50}?)?"
+    aliases="|".join(a for a,v in _ATTRIBUTE_NAMES.items() if v==attribute)
+    patterns=[rf"(?P<s>{subject})(?:'s|) (?:{aliases}) (?:is|was|es|era) (?P<v>[^.!?;\n]{{1,80}})",
+              rf"(?:the |el |la )?(?:{aliases}) (?:of|de) (?P<s>{subject}) (?:is|was|es|era) (?P<v>[^.!?;\n]{{1,80}})"]
+    if attribute=="material":
+        patterns.append(rf"(?P<s>{subject}) (?:is made of|was made of|esta hech[oa] de|era de|es de) (?P<v>[^.!?;\n]{{1,80}})")
+    if attribute=="weight":
+        patterns.append(rf"(?P<s>{subject}) (?:weighs|weighed|pesa|pesaba) (?P<v>[^.!?;\n]{{1,80}})")
+    for pattern in patterns:
+        match=re.fullmatch(pattern,n)
+        if not match:
+            continue
+        value=match["v"].strip()
+        if re.search(r"\b(?:not|no|never|nunca|maybe|perhaps|quizas|if|si|or|o|and|y|but|pero)\b",value):
+            continue
+        if attribute=="color":
+            value=session_color_statement(entity+" is "+value,entity)
+            if not value:
+                continue
+        return re.sub(r"^(?:the|el|la) ","",match["s"]),value
+    return None
+
+def attributed_evidence(message, turns, saved=()):
+    """Resolve explicit question scope before selecting evidence.
+
+    Saved rows are separate testimony, never proof of present world state.
+    No assistant message enters this packet. Only current operator text can
+    answer what the operator said earlier in this session. Unsupported named
+    statements remain candidates for neural interpretation; no fabricated value.
+    """
+    request=attribution_request(message)
+    if request is None:
+        return None
+    result={"kind":"session_color" if request["attribute"]=="color" else "attributed_attribute",
+            **request,"source":"operator_statement_in_current_session",
+            "status":"missing","values":[]}
+    entity=request["entity"]
+    if entity in _PRONOUN_SUBJECT:
+        result["status"]="ambiguous"
+        return result
+    named=re.compile(r"(?<!\w)"+re.escape(entity)+r"(?!\w)")
+    values={}
+    candidates=[]
+    unresolved=False
+    for turn in turns:
+        raw=turn["user"]
+        n=normalize(raw).strip(" .!")
+        correction=re.match(r"^(?:actually|correction|en realidad|correccion)[,: ]+",n)
+        body=n[correction.end():] if correction else n
+        fact=_attribute_statement(body,request)
+        if fact:
+            subject,value=fact
+            current=values.setdefault(subject,set())
+            if correction:
+                current.clear()
+            current.add(value)
+        elif correction and (named.search(body) or re.match(r"(?:it|its|eso|esa|ese|su)\b",body)):
+            unresolved=True
+        elif named.search(n) and not raw.lstrip().startswith("/") and len(raw)<=240:
+            # Raw testimony only, not the assistant's interpretation. A
+            # complex statement may not fit the literal grammar.
+            candidates.append(raw)
+    result["values"]=sorted(set().union(*values.values())) if values else []
+    if unresolved:
+        result["status"]="ambiguous"
+        result["values"]=[]
+    elif len(result["values"])>1:
+        result["status"]="conflict"
+    elif len(result["values"])==1:
+        result["status"]="saved"  # historical metric label, source is session
+    elif candidates:
+        result["status"]="unresolved"
+        result["operator_candidates"]=candidates[-3:]
+    if request["intent"]=="current":
+        # Current factual truth is NOT established by any testimony. Keep
+        # scopes explicit and ask to resolve competing or uncertain accounts.
+        records=[]
+        for row in saved:
+            raw=str(row.get("text") or row.get("original_statement") or "")
+            if named.search(normalize(raw)) and len(raw)<=240:
+                fact=_attribute_statement(raw,request)
+                if fact:
+                    records.append({"scope":row.get("scope","persistent"),"value":fact[1]})
+        result["persistent_testimony"]=records[:6]
+        combined=set(result["values"])|{r["value"] for r in records}
+        if len(combined)>1:
+            result["status"]="conflict"
+        elif combined and result["status"] not in ("ambiguous","conflict"):
+            result["status"]="testimony_only"
+        elif not combined and result["status"]=="missing":
+            # Do not capture ordinary current-world questions with no local data.
+            return None
+        result["source"]="separate_operator_testimony_scopes"
+    return result
 
 
 class CognitiveMind(Mind):
@@ -681,7 +817,8 @@ class CognitiveMind(Mind):
 
     def _direct_conversation_recall(self, text):
         role=relationship_query(text)
-        entity=session_color_query(text)
+        request=attribution_request(text)
+        entity=request["entity"] if request and request["intent"]=="said" else None
         n=recall_question(text)
         # Whole-turn identity/capability request, no claim of live sensors.
         persona = bool(re.fullmatch(
@@ -733,8 +870,8 @@ class CognitiveMind(Mind):
                     uncertain_role=True
             route="direct_relationship"
         else:
-            evidence=session_color_evidence(text,self.session_turns)
-            values=evidence["values"] if evidence else []
+            evidence=attributed_evidence(text,self.session_turns)
+            values=evidence["values"] if evidence and evidence["status"] in ("saved","conflict") else []
             route="direct_session_attribute"
         self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),"route":route}
         if len(values)>1:
@@ -1765,7 +1902,7 @@ class CognitiveMind(Mind):
         if cmd == "/chat":
             if not value or value.startswith("/"):
                 return self.say("Use /chat followed by a natural-language question.", "Usa /chat seguido de una pregunta.")
-            language = (recognized_recall_language(value) if session_color_query(value)
+            language = (attribution_request(value)["language"] if attribution_request(value)
                         else conversational_language(value, self.language))
             if language != self.language:
                 self._language(language)

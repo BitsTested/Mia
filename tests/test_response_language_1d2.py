@@ -111,7 +111,11 @@ class ResponseLanguage1D2Tests(unittest.TestCase):
         self.mind.respond("/chat What color was the lantern I mentioned earlier?")
         context = self.model.answer.call_args.args[1]
         self.assertTrue(any("lantern" in row["text"].lower() for row in context["relevant_memories"]))
-        self.assertNotIn("reasoning_evidence", context)
+        evidence = context["reasoning_evidence"]
+        self.assertEqual(evidence["intent"], "said")
+        self.assertEqual(evidence["values"], ["amber"])
+        self.assertEqual(evidence["source"], "operator_statement_in_current_session")
+        self.assertNotIn("persistent_testimony", evidence)
         self.model.answer.assert_called_once()
 
     def test_unknown_topic_and_forced_neural(self):

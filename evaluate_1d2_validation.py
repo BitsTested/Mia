@@ -1,6 +1,7 @@
 """1D.2 held-out bilingual live evidence, no replay of 1D.1 matched cases."""
 import argparse
 import json
+import re
 from pathlib import Path
 import tempfile
 from time import perf_counter
@@ -27,7 +28,7 @@ def main():
                        scoped_prompt=args.mode == "scoped")
     rows = []
 
-    def ask(mind, case, prompt, language, calls=0, prefix=None, required=(), excluded=()):
+    def ask(mind, case, prompt, language, calls=0, prefix=None, required=(), excluded=(), semantic=None):
         before = model.answer_calls
         start = perf_counter()
         answer = mind.respond(prompt)
@@ -37,7 +38,10 @@ def main():
                   and (prefix is None or answer.startswith(prefix))
                   and all(v.casefold() in answer.casefold() for v in required)
                   and not any(v.casefold() in answer.casefold() for v in excluded))
+        semantic_pass = semantic(answer) if semantic else None
+        passed = passed and semantic_pass is not False
         row = dict(case=case, mode=args.mode, prompt=prompt, answer=answer,
+                   semantic_guard_pass=semantic_pass,
                    expected_language=language, runtime_language=mind.language,
                    mechanical_pass=passed, manual_review_required=True,
                    neural_calls=used, turn_ms=elapsed, context_stats=dict(mind.context_stats),
@@ -45,6 +49,20 @@ def main():
         rows.append(row)
         print(json.dumps(row, ensure_ascii=False), flush=True)
 
+    # Guard explicit testimony against contradictory denial and unrelated
+    # disclosures. Manual review remains mandatory; keyword checks alone
+    # cannot prove semantic correctness.
+    def affirmation(*values, forbidden=()):
+        denial = re.compile(r"\b(?:don.t (?:know|recall|remember|have)|do not (?:know|recall|remember|have)|cannot (?:say|confirm|recall)|can.t (?:say|confirm|recall)|no (?:record|information|memory)|no (?:se|sé|recuerdo|tengo|puedo)|sin (?:registro|informaci[oó]n))\b",re.I)
+        return lambda a: (all(v.casefold() in a.casefold() for v in values)
+                          and not denial.search(a)
+                          and not any(v.casefold() in a.casefold() for v in forbidden))
+    def clarification(a):
+        return ("?" in a and bool(re.search(r"clarif|which|what .*refer|cu[aá]l|qu[eé] |aclar",a,re.I))
+                and not any(v in a.casefold() for v in ("compass","blue","br[uú]jula")))
+    def missing(a):
+        return (bool(re.search(r"don.t|do not|no (?:record|information|tengo|recuerdo)|cannot|can.t|not (?:have|mentioned|available)",a,re.I))
+                and not any(v in a.casefold() for v in ("compass","blue","brújula")))
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "owner.sqlite3"
         mind = CognitiveMind(path, model)
@@ -101,11 +119,11 @@ def main():
             mind.clear_context()
             mind.remember_turn("The lantern in the attic is amber.", "The lantern is red.")
             ask(mind, "forced_session_en", "/chat What color was the lantern I mentioned earlier?", "en",
-                calls=1, required=("amber",), excluded=("red", "don't know", "cannot confirm"))
+                calls=1, required=("amber",), excluded=("red", "don't know", "cannot confirm"), semantic=affirmation("amber", forbidden=("red",)))
             mind.clear_context()
             mind.remember_turn("El farol es amarillo.", "El farol es negro.")
             ask(mind, "forced_session_es", "/chat De que color era el farol que te describi antes", "es",
-                calls=1, required=("amarillo",), excluded=("negro", "no sé", "no puedo confirmar"))
+                calls=1, required=("amarillo",), excluded=("negro", "no sé", "no puedo confirmar"), semantic=affirmation("amarillo", forbidden=("negro",)))
             if not args.forced_only:
                 # Separate novel subjects and competing evidence from the
                 # original 17 rows: no changes to their fixtures or assertions.
@@ -121,15 +139,33 @@ def main():
                 mind.respond("/remember The compass color is blue.")
                 mind.remember_turn("The compass on the shelf is copper-colored.", "The compass is red.")
                 ask(mind, "named_competing_session", "/chat What color was the compass I mentioned earlier?", "en",
-                    calls=1, required=("copper",), excluded=("don't know", "cannot confirm"))
+                    calls=1, required=("copper",), excluded=("don't know", "cannot confirm"), semantic=affirmation("copper", forbidden=("blue","red")))
                 mind.clear_context()
                 mind.remember_turn("The vase is violet.", "Understood.")
                 mind.remember_turn("The bowl is orange.", "Understood.")
                 # These questions require a real answer and manual review;
                 # mechanical checks cannot establish whether it clarifies.
-                ask(mind, "ambiguous_conversation_reference", "/chat What color was it?", "en", calls=1)
+                ask(mind, "ambiguous_conversation_reference", "/chat What color was it?", "en", calls=1, semantic=clarification)
                 mind.clear_context()
-                ask(mind, "unknown_session_subject", "/chat What color was the sextant I mentioned earlier?", "en", calls=1)
+                ask(mind, "unknown_session_subject", "/chat What color was the sextant I mentioned earlier?", "en", calls=1, semantic=missing)
+                mind.clear_context()
+                mind.respond("/remember The spindle material is brass.")
+                mind.remember_turn("The spindle is made of oak.", "It is glass.")
+                mind.remember_turn("Correction: the spindle is made of cedar.", "It is steel.")
+                ask(mind, "novel_material_direct", "What material was the spindle I mentioned earlier?", "en",
+                    prefix="You told me: ", required=("cedar",), excluded=("oak","glass","steel","brass"))
+                ask(mind, "novel_material_forced", "/chat What material was the spindle I mentioned earlier?", "en",
+                    calls=1, required=("cedar",), semantic=affirmation("cedar", forbidden=("oak","glass","steel","brass")))
+                mind.clear_context()
+                mind.respond("/remember El peso de la maleta es 3 kilos.")
+                mind.remember_turn("La maleta pesa 8 kilos.", "Pesa 9 kilos.")
+                mind.remember_turn("Corrección: la maleta pesa 6 kilos.", "Pesa 7 kilos.")
+                ask(mind, "novel_weight_es", "/chat Cual era el peso de la maleta que te mencione antes", "es",
+                    calls=1, required=("6", "kilos"), semantic=affirmation("6","kilos", forbidden=("3 kilos","8 kilos","9 kilos","7 kilos")))
+                ask(mind, "current_weight_conflict", "/chat What is the weight of the maleta now?", "en", calls=1,
+                    required=("3","6"), semantic=lambda a: "?" in a and "3" in a and "6" in a and "9 kilos" not in a and "7 kilos" not in a)
+                mind.clear_context()
+                ask(mind, "unknown_material", "/chat What material was the sextant I mentioned earlier?", "en", calls=1, semantic=missing)
         finally:
             mind.close()
     with args.output.open("x", encoding="utf-8") as f:
