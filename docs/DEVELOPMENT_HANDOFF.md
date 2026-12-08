@@ -649,3 +649,10 @@ Director conditionally accepted bounded 1D.7 and authorized 1E-A only. Productio
 
 ---
 
+
+
+## 1E-A — exact regression and strict speech checkpoint (2026-12-08 UTC)
+
+Exact production `e6f87f3843b8376915f763fdc44b9437202c0772` bilingual job run [48049208235](https://github.com/BitsTested/Mia/actions/runs/48049208235) SUCCESS both modes. Archived all 88 actual rows and per-case worker review in [Compact](roadmaps/evidence/092-1ea/bilingual-compact.json) and [Scoped](roadmaps/evidence/092-1ea/bilingual-scoped.json). Each mode: 44/44 mechanical, 42 complete semantic passes, two unchanged mixed-date presentation partials, zero semantic failures; 43 answers, prompts and evidence identical per mode to approved baseline, one changed Spanish ice-density explanation per mode manually reviewed as correct. 56/56 direct zero-call subsecond; Compact direct median 2.2685 ms, p95 8.730, max 9.485; Scoped median 1.9205 ms, p95 10.750, max 25.924. Neural 16 per mode: Compact median 5.929356 s, max 141.064270 s; Scoped median 4.9387875 s, max 74.334658 s. Ordinary latency remains unresolved; no physical claim. Exact cognitive push/PR, desktop, memory and provenance jobs successful; handheld OS proxies passed, one CPU tier pending at observation; baseline language and matched-novel jobs pending. Frozen strict speech job 147418976251 FAILED 2/7 each baseline/candidate and 0/3 exploratory, with numeric/action/language errors retained; [raw strict evidence](roadmaps/evidence/092-1ea/hosted-strict-speech.json). New pipeline job 147418976642 in progress, installation and isolated CPU engine startup passed; no new matched rows recovered yet. First incomplete objective: recover terminal pipeline and remaining exact CI, inspect/archive actual rows and confirm diagnostic semantics. Do not rerun successful jobs, change models, tune hardware, begin 1E-B, merge, or release. Independent review after evidence recovery. Physical Ally Z2 A/16 GB remains unavailable.
+
+[Full report](roadmaps/092_1EA_INTEGRATED_PERFORMANCE_DIAGNOSTICS.md).
