@@ -83,10 +83,18 @@ class MemoryStressTests(unittest.TestCase):
                 mind.respond("MIA, memorize this: My dog is named Example Nova.")
                 self.assertEqual(mind.state()["memory_count"],1)
                 for _ in range(30):
-                    mind.respond("What is my dog's name?")
+                    # Preserve the original actual model-context assertion on
+                    # the explicit diagnostic path, and separately exercise the
+                    # new natural read-only path with zero additional calls.
+                    self.assertIn("Example Nova",mind.respond("What is my dog's name?"))
+                    mind.respond("/chat What is my dog's name?")
                     self.assertIn("Example Nova",model.context["relevant_memories"][0]["text"])
+                    captured=model.context
+                    self.assertIn("Example Nova",mind.respond("What is my dog's name?"))
+                    self.assertIs(model.context,captured)
                 mind.respond("/forget 1")
-                mind.respond("What is my dog's name?")
+                self.assertNotIn("Example Nova",mind.respond("What is my dog's name?"))
+                mind.respond("/chat What is my dog's name?")
                 self.assertNotIn("Example Nova",json.dumps(model.context))
                 self.assertEqual(mind.state()["memory_count"],0)
             finally:

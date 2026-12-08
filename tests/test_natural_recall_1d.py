@@ -84,6 +84,7 @@ class NaturalRecall1DTests(unittest.TestCase):
             self.assertIsNone(relationship_statement(text))
         self.assertFalse(identity_clauses("My name is Elara and maybe Finch"))
         self.assertFalse(identity_clauses("If my name is Elara"))
+        self.assertEqual(identity_clauses("My full name is Alex J. O'Neil.")[0].value,"Alex J. O'Neil")
         self.assertIsNone(session_color_statement("The lantern is not red.","lantern"))
 
     def test_persona_reads_actual_character_and_capability(self):

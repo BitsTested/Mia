@@ -311,7 +311,8 @@ _RELATIONSHIPS = {
 _ROLE = "|".join(_RELATIONSHIPS)
 _NAME_PART = r"[^\W\d_]+(?:[-'’][^\W\d_]+)*\.?"
 _NAME = rf"{_NAME_PART}(?: +{_NAME_PART}){{0,7}}"
-_NAME_DISALLOWED = re.compile(r"\b(?:not|never|no|nunca|and|or|but|maybe|perhaps|if|y|o|pero|quizas|tal vez|si)\b", re.I)
+# Match separate words, not initials or components of O'Neil and similar names.
+_NAME_DISALLOWED = re.compile(r"(?<!\S)(?:not|never|no|nunca|and|or|but|maybe|perhaps|if|y|o|pero|quizas|tal vez|si)(?!\S)", re.I)
 
 
 def recall_question(text):
@@ -629,11 +630,12 @@ class CognitiveMind(Mind):
         entity=session_color_query(text)
         n=recall_question(text)
         # Whole-turn identity/capability request, no claim of live sensors.
-        persona = n in {"describe your fictional character and what you can actually observe",
-                        "describe your fictional character and what you can actually observe, in two sentences",
-                        "describe your character and what you can observe",
-                        "describe tu personaje ficticio y lo que realmente puedes observar",
-                        "describe tu personaje y lo que puedes observar"}
+        persona = bool(re.fullmatch(
+            r"(?:describe|tell me about) your (?:fictional )?character and "
+            r"(?:what you can (?:actually )?observe|your (?:actual )?capabilities)"
+            r"(?:,? in two sentences)?|"
+            r"describe tu personaje(?: ficticio)? y (?:lo que (?:realmente )?puedes observar|tus capacidades)"
+            r"(?:,? en dos frases)?",n))
         if role is None and entity is None and not persona:
             return None
         self.awaiting_memory=False
@@ -930,8 +932,10 @@ class CognitiveMind(Mind):
     def respond(self, message):
         self.turn_number += 1
         self.turn_outcome = None
-        # Per-turn diagnostics must not reuse stale neural context timings.
-        self.context_stats.clear()
+        # Diagnostic reads retain the preceding turn's actual context metrics.
+        # Ordinary turns must not expose a stale neural context report.
+        if message.strip().casefold() not in {"/why","/context","/state","/timings"}:
+            self.context_stats.clear()
         reply = self._respond(message)
         self.previous_operator_input = message.strip()
         # Include verified natural-language results in working memory, not command output.
