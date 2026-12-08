@@ -1,3 +1,9 @@
+# 1D.6 terminal full live disposition — December 8, 2026
+
+Production `8ba38b0943ae27b16d4a7035b9b7eb406b44d51f`. [Closure report and all actual evidence](092_1D6_CONFLICT_VALIDATION_CLOSURE.md). Both final modes42/44 mechanical, strict39 pass/2 partial/3 fail; cognitive446/447 one skip; focused34/34 and actual retrospective conflict fixed. Bilingual subject-target and Spanish scope defects remain; other exact CI/matched pending. **Closure blocked; resumable status only, not independent acceptance submission.** No 1E, promotion, tuning, merge or publication.
+
+---
+
 # 1D.6 cognitive conflict validation — December 8, 2026
 
 Production `8ba38b0943ae27b16d4a7035b9b7eb406b44d51f`. [Closure report and evidence](092_1D6_CONFLICT_VALIDATION_CLOSURE.md). Prior final and initial 1D.6 failures recovered; final bounded correction, original+expanded live and exact CI in progress. **Resumable engineering checkpoint, not acceptance or formal independent-review submission.** No 1E, promotion, tuning, merge or publication.
