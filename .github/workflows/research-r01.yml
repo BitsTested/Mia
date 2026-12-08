@@ -1,0 +1,69 @@
+name: MIA-R01 isolated neural research
+on:
+  push:
+    branches: ['research/mia-r01-090-neural']
+    paths: ['.github/workflows/research-r01.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  r01:
+    if: github.ref == 'refs/heads/research/mia-r01-090-neural'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: research-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 14fe24cec741d90cbcc8287147a38636b91f7b3c
+          path: original
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify unchanged source and stage research-only harness
+        run: |
+          test "$(git -C original rev-parse HEAD)" = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+          mkdir -p original/research
+          cp -r research-source/research/MIA-R01 original/research/
+          git -C original diff --exit-code
+          python -m py_compile original/research/MIA-R01/run.py
+          mkdir -p evidence
+      - name: Start pinned historical Ollama runtime
+        run: |
+          docker run -d --name mia-r01-ollama -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_MAX_LOADED_MODELS=1 -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/tags; then exit 0; fi
+            sleep 2
+          done
+          docker logs mia-r01-ollama
+          exit 1
+      - name: Pull exact model and record inventory
+        run: |
+          docker exec mia-r01-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+          curl -fsS http://127.0.0.1:11434/api/tags > evidence/model-inventory.json
+          curl -fsS http://127.0.0.1:11434/api/version > evidence/ollama-version.json
+      - name: Execute actual MIA questions
+        working-directory: original
+        run: |
+          export HOME="$(mktemp -d)"
+          python -u research/MIA-R01/run.py --shard ${{ matrix.shard }} --out ../evidence
+      - name: Preserve evidence even after partial failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mia-r01-shard-${{ matrix.shard }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Stop isolated server
+        if: always()
+        run: docker rm -f mia-r01-ollama || true
