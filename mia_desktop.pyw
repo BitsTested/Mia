@@ -23,7 +23,8 @@ from mia_neural_voice import ready as voice_ready, selected_engine
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT, REGIONAL_PREVIEW_TEXT
 from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
-from mia_stream_speech import SpeechPreparation, early_group
+from mia_stream_speech import SpeechPreparation, early_group, complete_audio_segments
+from mia_acceleration import GPU_TRIALS, CPU_FALLBACK
 from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION
 
 BG="#101010"
@@ -55,9 +56,23 @@ class Worker:
         self.thread=threading.Thread(target=self.loop,args=(factory,),daemon=False)
         self.thread.start()
 
-    def play_reply(self, session, result, prefix, prepare, playback_ready):
+    def play_reply(self, session, result, prefix, prepare, playback_ready, *, coordinated=False):
         if prefix is None:
             return session.say(result,on_ready=playback_ready)
+        if coordinated:
+            segments=complete_audio_segments(prefix,result,prepare,self.speech_stop)
+            if self.speech_stop.is_set():
+                return True
+            if segments is None:
+                return session.say(result,on_ready=playback_ready)
+            session.voice_timings["audio_pipeline"]="coordinated"
+            # The complete final text and all approved WAVs are ready before playback.
+            for index,audio in enumerate(segments):
+                if self.speech_stop.is_set():return True
+                if not session.play_stream_audio(audio,playback_ready if index==0 else lambda:None):
+                    return False
+                self.events.put(("audio_segment_finished",None))
+            return True
         tail = (prefix.remainder(result["text"],result["language"])
                 if result.get("model_status")=="responded" else None)
         audio = prefix.finish(discard=tail is None)
@@ -87,6 +102,8 @@ class Worker:
             runtime_state="unchecked"
             early_voice=os.environ.get("MIA_STREAM_SPEECH")=="1"
             battery_voice=False  # separate explicit, per-session experiment
+            single_wait=False  # opt-in until physical latency and UI acceptance
+            gpu_trial=None
             baseline_probe=RuntimeBaselineProbe()
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
             initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt) if initial_runner_options is not None else None
@@ -126,7 +143,7 @@ class Worker:
                         detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
                         self.events.put(("runtime_detail",detail))
                         self.events.put(("idle",None))
-                    elif job in ("performance_report","performance_baseline","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_stream","performance_early_voice","performance_battery_voice","performance_retention","performance_preload"):
+                    elif job in ("performance_report","performance_baseline","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_stream","performance_early_voice","performance_battery_voice","performance_retention","performance_preload","performance_single_wait"):
                         if self.runtime is None or initial_runner_options is None:
                             self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
                         elif job=="performance_baseline":
@@ -143,12 +160,16 @@ class Worker:
                             report["next_requested_keep_alive"]=session.model.effective_keep_alive()
                             report["progressive_text"]=session.model.stream
                             report["early_neural_speech"]=early_voice
+                            report["single_wait_candidate"]=single_wait
+                            report["gpu_trial_candidate"]=gpu_trial
                             report["experimental_battery_speech"]=battery_voice
                             report["prompt_mode"]="scoped candidate" if session.model.scoped_prompt else "lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
                             self.events.put(("runtime_detail",json.dumps(report,indent=2)))
                         elif job=="performance_preset":
                             name,=args
-                            if name=="hardware-aware":
+                            if name in GPU_TRIALS:
+                                options=self.runtime.gpu_first_trial(name,session.host,session.model)
+                            elif name=="hardware-aware":
                                 from mia_runtime import hardware_candidate
                                 observed=self.runtime.performance_snapshot(session.model.model,
                                     requested_layers=session.model.runner_options.get("num_gpu"))
@@ -159,6 +180,7 @@ class Worker:
                                 self.events.put(("runtime_detail","No evidence-backed handheld candidate available. Current runner settings retained."))
                             else:
                                 session.model.runner_options=dict(options)
+                                gpu_trial=name if name in GPU_TRIALS else None
                                 self.events.put(("runtime_detail","Experimental session preset: "+name+". Applies to next neural request; not a measured speedup. "+json.dumps(options)))
                         elif job=="performance_retention":
                             mode,=args
@@ -189,6 +211,12 @@ class Worker:
                                 early_voice=False
                             setting="enabled" if session.model.stream else "disabled"
                             self.events.put(("runtime_detail",f"Progressive text {setting} for this session."))
+                        elif job=="performance_single_wait":
+                            single_wait=not single_wait
+                            if single_wait:
+                                early_voice=True
+                                session.model.stream=True
+                            self.events.put(("runtime_detail","Coordinated single-wait candidate "+("enabled" if single_wait else "disabled")+". Speech overlap remains resource-gated; no provisional spoken text in this mode."))
                         elif job=="performance_early_voice":
                             early_voice=not early_voice
                             if early_voice:
@@ -204,6 +232,7 @@ class Worker:
                             self.events.put(("runtime_detail",f"Experimental battery speech preparation {setting}. Requires verified Z2 A, owned Vulkan runner, at most 4 verified CPU threads, 6 GiB free RAM and at least 40% battery. Unknown evidence uses sequential speech. No measured battery speedup."))
                         elif job in ("performance_vulkan","performance_cpu_recovery"):
                             if job=="performance_cpu_recovery":
+                                gpu_trial=None
                                 session.model.runner_options={**initial_runner_options,"num_gpu":0}
                                 detail=self.runtime.request_vulkan(False,progress)
                                 detail+=" CPU-only inference is set for the next request in this MIA session."
@@ -259,6 +288,7 @@ class Worker:
                         early=None
                         prepare_chunk=None
                         requested_at=None
+                        coordinated=False
                         if job=="audition":
                             language,voice,regional=args
                             text = ("Hola, soy Mia. Estoy lista para conversar contigo. Podemos ir paso a paso." if language == "es"
@@ -273,6 +303,7 @@ class Worker:
                             result=dict(args[0],speak=True,wardrobe=None)
                         else:
                             model=session.model
+                            coordinated=single_wait and bool(session.preferences()["spoken"])
                             requested_at=perf_counter() if not args[0].strip().startswith("/") else None
                             if requested_at is not None:
                                 for key in ("first_playback_ready_ms","first_audio_ready_ms","first_text_queued_ms","total_response_ms"):
@@ -284,7 +315,7 @@ class Worker:
                                 def stream_update(text):
                                     nonlocal last_emit, checked_voice, early, prepare_chunk
                                     now=perf_counter()
-                                    if not last_emit or now-last_emit>=.08:
+                                    if not coordinated and (not last_emit or now-last_emit>=.08):
                                         if not last_emit:
                                             session.voice_timings["first_text_queued_ms"]=round((now-requested_at)*1000,3)
                                         last_emit=now
@@ -319,6 +350,10 @@ class Worker:
                             elif self.runtime is not None and result.get("model_status")=="last_call_failed" and session.voice_timings.get("neural_answer_calls",0):
                                 runtime_state=self.runtime.status if self.runtime.status=="missing_model" else "unavailable"
                                 self.events.put(("runtime",runtime_state))
+                                if gpu_trial is not None:
+                                    session.model.runner_options=dict(CPU_FALLBACK)
+                                    gpu_trial=None
+                                    self.events.put(("runtime_detail","GPU trial answer failed. CPU-only requested for next turn; no duplicate answer generation."))
                             result["replayable"]=not args[0].strip().startswith("/")
                         published = False
                         speech_started = None
@@ -349,10 +384,10 @@ class Worker:
                             if requested_at is not None:
                                 session.voice_timings["audio_pipeline"]="sequential"
                             progress("MIA is preparing her reply...")
-                            if early is not None:
+                            if early is not None and not coordinated:
                                 publish()
                             try:
-                                played=self.play_reply(session,result,early,prepare_chunk,playback_ready)
+                                played=self.play_reply(session,result,early,prepare_chunk,playback_ready,coordinated=coordinated)
                             finally:
                                 publish()
                             if self.speech_stop.is_set():
@@ -642,11 +677,13 @@ class App:
         perf_menu.add_command(label="Read-only runtime baseline",command=lambda:self.performance_action("performance_baseline"))
         perf_menu.add_command(label="Toggle progressive text (experimental)",command=lambda:self.performance_action("performance_stream"))
         perf_menu.add_command(label="Toggle concurrent speech preparation (experimental)",command=lambda:self.performance_action("performance_early_voice"))
+        perf_menu.add_command(label="Coordinated single wait (experimental)",command=lambda:self.performance_action("performance_single_wait"))
         perf_menu.add_command(label="Toggle Z2 A battery speech trial (experimental)",command=lambda:self.performance_action("performance_battery_voice"))
         perf_menu.add_command(label="Run local comparison (experimental)",command=lambda:self.performance_action("performance_benchmark"))
         perf_menu.add_separator()
         for label,name in (("Automatic offload","automatic"),("CPU only · 4 threads","cpu-4"),
                            ("CPU only · 8 threads","cpu-8"),("Hybrid request · 16 layers","hybrid-16"),
+                           ("GPU-first request · docked Z2 A","gpu-first"),("GPU-first + CPU headroom request","gpu-first-parallel"),
                            ("Hardware-aware candidate (experimental)","hardware-aware"),
                            ("Restore startup settings","restore")):
             perf_menu.add_command(label=label,command=lambda name=name:self.performance_action("performance_preset",name))

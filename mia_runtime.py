@@ -16,6 +16,7 @@ from urllib.error import URLError
 from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
 from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
+from mia_acceleration import gpu_trial_options
 
 def local_models():
     opener=build_opener(ProxyHandler({}),NoRedirect())
@@ -376,6 +377,25 @@ class LocalRuntime:
                 or not self.verified_owned() or evidence.active_generation()!=identity[2]):
             return {}
         return result
+
+    def gpu_first_trial(self, name, host, model):
+        # Selection is explicit, idle and read-only. Never restart an external engine.
+        if not self._resource_gate.acquire(blocking=False):
+            return None
+        try:
+            if not model.engine_gate.acquire(blocking=False):
+                return None
+            try:
+                if not self.verified_owned():
+                    return None
+                report=self.performance_snapshot(model.model)
+                return gpu_trial_options(name,host,report,_local_json("tags"))
+            except (OSError,HTTPException,ValueError,TypeError,KeyError,AttributeError):
+                return None
+            finally:
+                model.engine_gate.release()
+        finally:
+            self._resource_gate.release()
 
     def comparison(self, model, progress):
         """Serialize optional comparison against preload and interactive model I/O."""

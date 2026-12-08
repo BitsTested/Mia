@@ -901,6 +901,10 @@ class LocalModel:
             if self.lean_prompt:
                 context = lean_model_context(context)
             data = {"context": context, "language_hints": language_hints(message)}
+            # Scoped native candidate only: omit an empty optional hint list.
+            # Nonempty hints, all evidence and all default routes remain unchanged.
+            if scoped_route and not data["language_hints"]:
+                data.pop("language_hints")
             # Clarify the speaker frame without supplying a guessed answer.
             # This also applies to the explicit /chat neural diagnostic route.
             subject = question_subject(message)
