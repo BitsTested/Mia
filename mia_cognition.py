@@ -658,6 +658,11 @@ def validate_policy_output(policy, answer, done_reason=None):
     if action in ("clarify_conflict","clarify_subject"):
         if not answer.strip().endswith("?") or answer.count("?")!=1:
             return False
+        # A question-shaped suffix is not sufficient: require a brief,
+        # standalone clarification, not invented testimony before the question.
+        if action=="clarify_subject":
+            return (len(answer.split())<=24 and bool(re.match(
+                r"^(?:which|what|could you|can you|please clarify|[¿ ]*(?:a que|de que|cual|que|puedes|podrias))\b",n)))
         if not re.search(r"\b(?:which|what|could you|can you|clarify|cual|que|puedes|aclara)\b",n):
             return False
         if action=="clarify_conflict" and policy["intent"]=="current":
@@ -665,14 +670,18 @@ def validate_policy_output(policy, answer, done_reason=None):
             # a long rationale followed by a token question.
             if re.search(r"\b(?:final answer|therefore|thus|most relevant|respuesta final|por lo tanto|por ello)\b",n):
                 return False
-            return all(normalize(v) in n for g in policy["sources"] for v in g["values"])
+            frame=r"^which is correct now:" if policy["language"]=="en" else r"^¿?cual es correcto ahora:"
+            return bool(re.match(frame,n)) and normalize(policy_source_text(policy)) in n
         return True
     if action=="report_testimony":
         if re.search(r"\b(?:don.t (?:know|recall|remember|have)|do not (?:know|recall|remember|have)|cannot (?:say|confirm|recall)|no (?:record|information|recuerdo|tengo|se|puedo))\b",n):
             return False
-        return all(normalize(v) in n for g in policy["sources"] for v in g["values"])
+        frame=r"^you told me:" if policy["language"]=="en" else r"^me dijiste:"
+        return bool(re.match(frame,n)) and all(normalize(v) in n for g in policy["sources"] for v in g["values"])
     if action=="report_missing":
-        return bool(re.search(r"\b(?:don.t|do not|cannot|no tengo|no recuerdo|no hay|not available|not have|no information)\b",n))
+        frame=(r"^(?:i (?:don.t|do not|cannot|can.t|have no)|i.m (?:not sure|unable))\b" if policy["language"]=="en" else
+               r"^(?:no (?:tengo|recuerdo|se|puedo)|lo siento,? no (?:tengo|recuerdo|se|puedo))\b")
+        return bool(re.match(frame,n)) and len(answer.split())<=24
     if action=="qualify_testimony":
         return (all(normalize(v) in n for g in policy["sources"] for v in g["values"])
                 and bool(re.search(r"\b(?:cannot verify|not verified|unverified|no puedo verificar|no verificado|sin verificar)\b",n)))

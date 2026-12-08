@@ -38,7 +38,8 @@ class ConflictPolicyTests(unittest.TestCase):
                                {"text":"The spindle material is steel.","scope":"general"}])
         p=conflict_policy(e)
         self.assertEqual(p["action"],"clarify_conflict")
-        self.assertTrue(validate_policy_output(p,"Which is correct now: oak from this chat, brass from the saved profile, or steel from shared memory?","stop"))
+        self.assertTrue(validate_policy_output(p,"Which is correct now: this chat: oak; saved profile: brass; shared memory: steel?","stop"))
+        self.assertFalse(validate_policy_output(p,"Which is correct now: oak, brass or steel?","stop"))
         self.assertFalse(validate_policy_output(p,"The answer is oak, not brass or steel.","stop"))
         self.assertFalse(validate_policy_output(p,"Which is correct: oak, brass or steel?","length"))
         self.assertFalse(validate_policy_output(p,"Final answer: oak. Which is correct: oak, brass or steel?","stop"))
@@ -47,13 +48,17 @@ class ConflictPolicyTests(unittest.TestCase):
     def test_speaker_and_unavailable_and_ambiguous_policy(self):
         p=conflict_policy(attributed_evidence("What material was the spindle I mentioned earlier?",
                             [{"user":"The spindle is made of oak."}]))
-        self.assertTrue(validate_policy_output(p,"You told me the spindle was made of oak.","stop"))
+        self.assertTrue(validate_policy_output(p,"You told me: oak.","stop"))
+        self.assertFalse(validate_policy_output(p,"Me dijiste: oak.","stop"))
         self.assertFalse(validate_policy_output(p,"The operator said the spindle I mentioned was oak.","stop"))
         self.assertFalse(validate_policy_output(p,"I don't recall, but oak.","stop"))
         self.assertTrue(self.mind.respond("What color was it?").endswith("?"))
         self.model.answer.assert_not_called()
         self.assertEqual(self.mind.respond("What material was the sextant I mentioned earlier?"),"Raw model output")
-        self.assertEqual(self.model.answer.call_args.args[1]["reasoning_evidence"]["status"],"missing")
+        e=self.model.answer.call_args.args[1]["reasoning_evidence"]
+        self.assertEqual(e["status"],"missing")
+        self.assertTrue(validate_policy_output(conflict_policy(e),"I don't have that detail from this conversation.","stop"))
+        self.assertFalse(validate_policy_output(conflict_policy(e),"You do not have that detail from this conversation.","stop"))
         self.model.answer.assert_called_once()
 
     def test_current_single_value_qualified_and_unresolved_correction(self):
