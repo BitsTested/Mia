@@ -1,3 +1,9 @@
+# 1D.4 terminal live engineering checkpoint — December 7, 2026
+
+Production `623bce33d6216c4168502fe058b4a9f599bc70ae`. [Report and 54 raw live responses](092_1D4_EVIDENCE_ATTRIBUTION.md). Both held-out modes 26/27, current-truth conflict failure, residual Compact pronoun partial. 34 direct zero calls under1s. Focused 34/34 mechanical; ordinary latency/speech/physical gates remain. Independent acceptance withheld. No 1E, promotion, tuning, merge or publication.
+
+---
+
 # 1D.4 actual Scoped held-out disposition — December 7, 2026
 
 Production `623bce33d6216c4168502fe058b4a9f599bc70ae`. [Report and raw evidence](092_1D4_EVIDENCE_ATTRIBUTION.md). Scoped 26/27 mechanical; original competing-memory regression correct but new current-truth conflict failed. 17 zero-call direct rows under1s. Compact terminal evidence still required. No acceptance, promotion, 1E, tuning, merge or publication.

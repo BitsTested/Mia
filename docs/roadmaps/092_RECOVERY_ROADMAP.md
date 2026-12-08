@@ -97,3 +97,7 @@ Exact production 623bce33d6216c4168502fe058b4a9f599bc70ae. New cognitive push/PR
 
 ### 1D.4 actual Scoped semantic result
 Scoped147194548126 FAILED 26/27 mechanical; strict 24 pass/2 partial/1 fail. Original competing testimony, unknown subjects, ambiguity, material correction and Spanish weight all actual pass, 17 direct zero calls max9.056ms. New current-truth conflict recognizes 6kg current and 3kg saved, but selects 6kg without clarification, 41.392s; actual failure retained. General92.501s fails latency. [Raw and semantic disposition](092_1D4_EVIDENCE_ATTRIBUTION.md); Compact and remaining CI require terminal evidence. No further patches, independent review required.
+
+
+### 1D.4 terminal both-mode disposition
+Full run 47982387869 FAILED both 26/27 mechanical, strict Compact23 pass/3 partial/1 fail and Scoped24 pass/2 partial/1 fail. All 54 raw and row-level reviews preserved. 34 direct zero calls under1s; 20 genuine neural calls. Original retrospective denial fixed in both; residual Compact speaker pronoun partial. Both current-truth conflict cases fail clarification (34.490/41.392s); Compact qualifies uncertainty, Scoped selects 6kg. No further speculative patch. Focused 34/34 mechanical, 26 zero-call direct; ordinary latency and speech/physical remain failed/unresolved. [Full report](092_1D4_EVIDENCE_ATTRIBUTION.md). Separate independent review, no 1E, promotion, tuning, merge or publication.
