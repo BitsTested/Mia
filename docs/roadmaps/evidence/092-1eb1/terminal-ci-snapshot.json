@@ -4,22 +4,10 @@
   "candidate": "5c2c98e7bd0c011255c29582e358579583ae3cd6",
   "production_push": [
     {
-      "id": 48168424948,
-      "name": "MIA live language baseline",
-      "status": "in_progress",
-      "conclusion": null
-    },
-    {
       "id": 48168424935,
       "name": "MIA cognitive tests",
       "status": "completed",
       "conclusion": "success"
-    },
-    {
-      "id": 48168424999,
-      "name": "MIA 1E-B matched CPU performance and pinned model verification",
-      "status": "in_progress",
-      "conclusion": null
     },
     {
       "id": 48168425174,
@@ -40,12 +28,6 @@
       "conclusion": "success"
     },
     {
-      "id": 48168425112,
-      "name": "MIA handheld cognitive tiers",
-      "status": "in_progress",
-      "conclusion": null
-    },
-    {
       "id": 48168424974,
       "name": "MIA 1D.6 original and independent held-out conflict validation",
       "status": "completed",
@@ -62,6 +44,24 @@
       "name": "MIA memory stress and real recall",
       "status": "completed",
       "conclusion": "success"
+    },
+    {
+      "id": 48168424999,
+      "name": "MIA 1E-B matched CPU performance and pinned model verification",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 48168424948,
+      "name": "MIA live language baseline",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 48168425112,
+      "name": "MIA handheld cognitive tiers",
+      "status": "completed",
+      "conclusion": "success"
     }
   ],
   "qa_push": [
@@ -74,26 +74,19 @@
     {
       "id": 48168796664,
       "name": "MIA 1E-B.1 continuity performance and pinned model verification",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     }
   ],
-  "known_terminal": {
-    "pr_cognitive": 48168436262,
-    "package_cognitive": 48170640313,
-    "package_run": 48170640517,
-    "strict_speech": {
-      "job": 147839517042,
-      "conclusion": "failure"
-    },
-    "bilingual": {
-      "run": 48168424974,
-      "conclusion": "success"
-    },
-    "desktop": {
-      "run": 48168425430,
-      "conclusion": "success"
-    }
+  "strict": {
+    "job": 147839517042,
+    "conclusion": "failure"
   },
-  "note": "Nonterminal jobs remain blockers; no inference from missing logs."
+  "newly_recovered": [
+    {
+      "job": 147839514949,
+      "records": 13
+    }
+  ],
+  "note": "Final acceptance pending outstanding job results/manual review; do not infer success."
 }

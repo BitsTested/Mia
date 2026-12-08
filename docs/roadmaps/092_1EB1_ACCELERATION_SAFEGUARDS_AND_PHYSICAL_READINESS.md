@@ -91,3 +91,35 @@ QA:
 - [48168796651](https://github.com/BitsTested/Mia/actions/runs/48168796651) MIA cognitive tests: completed/success
 - [48168796664](https://github.com/BitsTested/Mia/actions/runs/48168796664) MIA 1E-B.1 continuity performance and pinned model verification: in_progress/pending
 Original PR cognitive48168436262 success; package cognitive48170640313 success. Both performance workflow integrity/setup steps succeeded; actual new timing rows not yet available (active job logs returned BlobNotFound/404 at attempted retrieval). Existing archived run48077101829 remains authoritative prior matched evidence; no duplicate evaluation initiated. No new comparative latency claim. Do not infer terminal conclusions for incomplete jobs. No changes to production, models, graders, assets or research; only packaging launcher/workflow and evidence/docs. Remaining acceptance blocker: terminal exact CI and actual continuity/matched/pipeline results, review and archive. Physical GPU, power/thermal, audible onset and actual launch/rollback unverified. Strict speech failed, ordinary latency target still unmet in predecessor study. Word history and CRC structurally verified, visual rendering not performed. Submit to independent management; **not final 1E-B.1 acceptance**. No 1E-B.2, 1E-C, merge, release or promotion.
+
+
+## 8. Terminal matched CPU and continuity results (subsequent recovery)
+[Exact matched CPU records and manual review](evidence/092-1eb1/matched-cpu-terminal.json), run48168424999 job147839511722 SUCCESS; [continuity actual records and manual review](evidence/092-1eb1/continuity-terminal.json), run48168796664 job147840816162 SUCCESS. Each setup verified Ollama0.12.11, pinned manifest 0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0 and all declared blobs; integrity log excerpts retained. No new GPU evidence. No reruns of completed jobs initiated.
+| Matched CPU (seconds, n=3 per neural condition) | Compact | Scoped |
+|---|---:|---:|
+| Cold reply median |102.767|65.941|
+| Warm reply median |45.086|31.749|
+| Cold prefill median |93.572|58.839|
+| Warm prefill median |37.108|25.768|
+Cold prefill reduction37.1%, warm30.6%; all 14 actual answers substantively correct, both direct zero-call identities (29.780ms/2.991ms), all 12 neural one call, all neural GPU allocation zero, only 1/6 warm <15s (Scoped public-only rain6.827s). Fresh session study not equivalent to conversational continuity; no inference of KV hit. Prior 48077101829 results preserved; do not compare cross-run host speed as code acceleration.
+
+| Continuity CPU (seconds, n=2 per condition) | Compact | Scoped |
+|---|---:|---:|
+| Cold opening median |69.061|48.357|
+| Warm followup median |33.078|27.553|
+| Warm repeated followup median |30.959|25.769|
+All 12 actual neural turns complete, one answer call each, zero GPU bytes; 0/8 warm <15s. Both languages retrieve the intended item 8/8 followups, but every followup incorrectly adopts first-person user testimony. Example actual English: "I said I would bring a copper thermos on my fictional trip." Correct referent would be "You said you would bring a copper thermos." Spanish likewise "En mi viaje ficticio voy a llevar una manta verde." Both English openings embellish copper conductivity as thermal retention (unsupported, since insulation/design matters) and exceed brief acknowledgment; both Spanish openings accurately acknowledge the user's plan despite mild verbosity. Engineering semantic grades2 full/10 partial; phrase-presence and successful execution are not complete provenance passes. No previously comparable identical continuity test establishing a new regression; existing bounded 1D baseline preserved. No production changes under terminal-only authorization. Management should decide separately whether this broader limitation blocks physical trial; no automatic advancement.
+
+[Memory, language and provenance terminal logs](evidence/092-1eb1/memory-language-provenance-terminal.json) include actual parsed records and selected excerpts; runs48168424951,48168424948,48168425058 successful. Recall lean and compact each16/16, qualitative7/7; language baseline10 pass/3 review, zero fail/error, memory16/16. Broader review-labelled cases remain review-labelled, not automatic semantic passes. Latest exact production push status:
+- [48168424935](https://github.com/BitsTested/Mia/actions/runs/48168424935) MIA cognitive tests: completed/success
+- [48168425174](https://github.com/BitsTested/Mia/actions/runs/48168425174) MIA 1E-A integrated pipeline diagnostics: in_progress/pending
+- [48168424924](https://github.com/BitsTested/Mia/actions/runs/48168424924) MIA 0.9.2 scoped prompt matched evaluation: in_progress/pending
+- [48168425430](https://github.com/BitsTested/Mia/actions/runs/48168425430) MIA desktop smoke test: completed/success
+- [48168424974](https://github.com/BitsTested/Mia/actions/runs/48168424974) MIA 1D.6 original and independent held-out conflict validation: completed/success
+- [48168425058](https://github.com/BitsTested/Mia/actions/runs/48168425058) MIA 4B.1 language and provenance: completed/success
+- [48168424951](https://github.com/BitsTested/Mia/actions/runs/48168424951) MIA memory stress and real recall: completed/success
+- [48168424999](https://github.com/BitsTested/Mia/actions/runs/48168424999) MIA 1E-B matched CPU performance and pinned model verification: completed/success
+- [48168424948](https://github.com/BitsTested/Mia/actions/runs/48168424948) MIA live language baseline: completed/success
+- [48168425112](https://github.com/BitsTested/Mia/actions/runs/48168425112) MIA handheld cognitive tiers: completed/success
+QA: 48168796651 completed/success; 48168796664 completed/success.
+Additional newly available job log records archived: 147839514949 (13 records, manual review outstanding). Outstanding pipeline/other nonterminal evidence remains a blocker to final acceptance; exact strict failure retained. Candidate identity unchanged and separately verified. No further production edits, release, stable/default promotion, hardware execution or research interference. Independent management submission at this checkpoint; no 1E-B.2 or 1E-C.
