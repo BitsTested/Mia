@@ -119,3 +119,175 @@ Production 7170a486043235531da7e004d759dcc107687a3c: exact cognitive 47999493367
 Exact workflow snapshot: 47999493328 MIA handheld cognitive tiers: in_progress; 47999493322 MIA desktop smoke test: in_progress; 47999493345 MIA 0.9.2 scoped prompt matched evaluation: in_progress; 47999493301 MIA live language baseline: in_progress; 47999493367 MIA cognitive tests: success; 47999493376 MIA memory stress and real recall: in_progress; 47999493305 MIA 1D.1 focused live validation: success; 47999493299 MIA 4B.1 language and provenance: in_progress; 47999493459 MIA 1D.6 original and independent held-out conflict validation: failure; 47999501300 MIA cognitive tests: success
 
 Raw focused: [Compact](evidence/092-1d/focused-1d6-recovery-compact.json) · [Scoped](evidence/092-1d/focused-1d6-recovery-scoped.json).
+
+
+## 13. Replacement worker first correction — terminal full live failure
+
+Exact production 7170a486043235531da7e004d759dcc107687a3c; full run 47999493459 both terminal FAILURE, artifacts compact 16139754716 / scoped 16140033317. All 88 actual answers and pre-turn evidence archived [Compact](evidence/092-1d/heldout-1d6-recovery-compact.json), [Scoped](evidence/092-1d/heldout-1d6-recovery-scoped.json). Each 43/44 mechanical (29/29 original,14/15 expanded), strict 37 pass/2 partial/5 fail. This is a semantic regression from predecessor 39/2/3 even though mechanical score improved; do not accept it. All direct 56/56 zero calls subsecond; 32 genuine neural answers. No grader was relaxed.
+
+Actual failures identical in both modes: English ambiguous reference asks “Which person are you referring to?” despite no established person (prior object descriptions), both English missing routes answer “I don't have this conversation.” and Spanish missing answers “No tengo esta conversación.” (all false mechanical greens), Spanish ambiguous asks “¿A qué objeto o persona se refiere el término \"referente sin identificar\"?” (mechanical failure). The neutral missing-slot projection removed the requested property but exposed a meta label; absence prompt supplied a scope phrase without requiring the unavailable information as the grammatical object. Root issue remains response realization, not evidence retrieval. Future correction must explicitly distinguish the missing detail noun from its source scope and avoid asking about internal labels or assuming a subject category. Preserve raw generation, no benchmark values or fixture changes.
+
+Cohort metrics (milliseconds, nearest rank p95):
+
+```json
+[
+  {
+    "mode": "compact",
+    "all": {
+      "mechanical_pass": 43,
+      "total": 44,
+      "all": {
+        "count": 44,
+        "min": 0.395,
+        "median": 5.234,
+        "p95": 7147.748,
+        "max": 129791.019
+      },
+      "direct": {
+        "count": 28,
+        "min": 0.395,
+        "median": 3.153,
+        "p95": 17.979,
+        "max": 22.431
+      },
+      "neural": {
+        "count": 16,
+        "min": 4491.237,
+        "median": 5724.123,
+        "p95": 129791.019,
+        "max": 129791.019
+      }
+    },
+    "original": {
+      "mechanical_pass": 29,
+      "total": 29,
+      "all": {
+        "count": 29,
+        "min": 0.395,
+        "median": 4.102,
+        "p95": 8633.082,
+        "max": 129791.019
+      },
+      "direct": {
+        "count": 18,
+        "min": 0.395,
+        "median": 2.8565,
+        "p95": 22.431,
+        "max": 22.431
+      },
+      "neural": {
+        "count": 11,
+        "min": 4491.237,
+        "median": 5238.126,
+        "p95": 129791.019,
+        "max": 129791.019
+      }
+    },
+    "expanded": {
+      "mechanical_pass": 14,
+      "total": 15,
+      "all": {
+        "count": 15,
+        "min": 1.554,
+        "median": 6.852,
+        "p95": 6972.017,
+        "max": 6972.017
+      },
+      "direct": {
+        "count": 10,
+        "min": 1.554,
+        "median": 3.891,
+        "p95": 17.979,
+        "max": 17.979
+      },
+      "neural": {
+        "count": 5,
+        "min": 5743.465,
+        "median": 6770.901,
+        "p95": 6972.017,
+        "max": 6972.017
+      }
+    }
+  },
+  {
+    "mode": "scoped",
+    "all": {
+      "mechanical_pass": 43,
+      "total": 44,
+      "all": {
+        "count": 44,
+        "min": 0.42,
+        "median": 5.6365,
+        "p95": 6880.931,
+        "max": 89583.826
+      },
+      "direct": {
+        "count": 28,
+        "min": 0.42,
+        "median": 1.496,
+        "p95": 8.541,
+        "max": 11.745
+      },
+      "neural": {
+        "count": 16,
+        "min": 4215.881,
+        "median": 5508.844,
+        "p95": 89583.826,
+        "max": 89583.826
+      }
+    },
+    "original": {
+      "mechanical_pass": 29,
+      "total": 29,
+      "all": {
+        "count": 29,
+        "min": 0.42,
+        "median": 5.436,
+        "p95": 8441.998,
+        "max": 89583.826
+      },
+      "direct": {
+        "count": 18,
+        "min": 0.42,
+        "median": 1.6695,
+        "p95": 11.745,
+        "max": 11.745
+      },
+      "neural": {
+        "count": 11,
+        "min": 4215.881,
+        "median": 5067.973,
+        "p95": 89583.826,
+        "max": 89583.826
+      }
+    },
+    "expanded": {
+      "mechanical_pass": 14,
+      "total": 15,
+      "all": {
+        "count": 15,
+        "min": 0.554,
+        "median": 5.93,
+        "p95": 6861.507,
+        "max": 6861.507
+      },
+      "direct": {
+        "count": 10,
+        "min": 0.554,
+        "median": 1.3085,
+        "p95": 8.541,
+        "max": 8.541
+      },
+      "neural": {
+        "count": 5,
+        "min": 5451.786,
+        "median": 6482.149,
+        "p95": 6861.507,
+        "max": 6861.507
+      }
+    }
+  }
+]
+```
+
+Prior focused and cognitive success remain; ordinary general Spanish 129791.019/89583.826ms fail latency target. Other exact workflows: 47999493328 MIA handheld cognitive tiers: in_progress; 47999493345 MIA 0.9.2 scoped prompt matched evaluation: in_progress; 47999493301 MIA live language baseline: in_progress; 47999493367 MIA cognitive tests: success; 47999493376 MIA memory stress and real recall: in_progress; 47999493305 MIA 1D.1 focused live validation: success; 47999493299 MIA 4B.1 language and provenance: in_progress; 47999493459 MIA 1D.6 original and independent held-out conflict validation: failure; 47999493322 MIA desktop smoke test: success. No acceptance, 1E, merge, publication, promotion or physical tuning.
