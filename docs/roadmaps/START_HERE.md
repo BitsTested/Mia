@@ -1,3 +1,9 @@
+# 1D.2 engineering recovery checkpoint — December 7, 2026
+
+PR #23 branch mia/092-performance-recovery; engineering `8e653d220e046364c34ad38c4ad220d633304daf`, QA `1042e1bd56a16acd663a10db61738025cb88498e`. [1D.2 report](092_1D2_FUNCTIONAL_VALIDATION.md) · [Recovery roadmap](092_RECOVERY_ROADMAP.md) · [Markdown handoff](../DEVELOPMENT_HANDOFF.md) · [Word handoff](../MIA_Development_Handoff_0.8.5.docx). Prior focused live 34 rows recovered; Spanish birthday language failure confirmed; 429/430 corrected cognitive (one skip), exact corrected/held-out live evidence pending. General neural latency and speech remain blockers. No 1E, promotion, merge or publication; separate management review required.
+
+---
+
 # Active 0.9.2 engineering recovery
 
 Branch `mia/092-performance-recovery`. Read [0.9.2 recovery roadmap](092_RECOVERY_ROADMAP.md), [1A report](092_1A_PERFORMANCE_DIAGNOSIS.md), [CURRENT](CURRENT.md), AGENTS, both master handoffs and latest PR22 disposition. Stop at independent 1A review.
