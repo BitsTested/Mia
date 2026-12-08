@@ -763,10 +763,12 @@ class LocalModel:
                     # Do not expose the requested attribute to the decoder:
                     # the missing slot is the referent, not its property.
                     policy_input=policy_realization_projection(policy)
-                    system=("Escribe una sola pregunta breve en español dirigida al usuario. Empieza con '¿A qué' y pregunta por "
-                            "el objeto o la persona a la que se refiere. No pidas el valor de una propiedad ni expliques los datos." if es else
-                            "Write one short English question addressed to the user. Start with 'Which' and ask for "
-                            "the object or person they mean. Do not ask for a property value or explain the data.")
+                    system=("Escribe únicamente una pregunta breve en español dirigida al usuario. Empieza con '¿A qué' "
+                            "y termina con 'te refieres?'. Entre ambos usa un sustantivo neutro como cosa u objeto; "
+                            "no presupongas una persona, no preguntes por una propiedad ni menciones términos internos." if es else
+                            "Write only one short English question to the user. Start with 'Which' and end with 'do you mean?'. "
+                            "Between them use a neutral noun such as thing or subject. Do not assume a person, ask for "
+                            "a property value, or mention technical terms.")
                 elif action=="clarify_subject":
                     system=("El referente de la pregunta del usuario no está identificado. Responde directamente al usuario en español, "
                             "con una sola pregunta breve en segunda persona, para aclarar a qué sujeto u objeto se refiere. "
@@ -778,12 +780,12 @@ class LocalModel:
                     # conversation evidence does not prove that a fact is false
                     # or that no persistent memory exists.
                     policy_input=policy_realization_projection(policy)
-                    system=("Escribe una sola frase breve en español, en primera persona. Empieza con 'No tengo' e incluye "
-                            "las palabras 'esta conversación' para delimitar la ausencia. No atribuyas la ausencia al usuario "
-                            "ni a toda la memoria. No expliques los datos." if es else
-                            "Write one short English sentence in the first person. Start with 'I don't have' and include "
-                            "the words 'this conversation' to limit the scope of the absence. Do not attribute the absence "
-                            "to the user or all memory. Do not explain the data.")
+                    system=("Escribe solo una frase breve en primera persona y en español. Empieza con 'No tengo'. "
+                            "El complemento directo debe ser el dato o la información solicitada; después indica el origen "
+                            "con 'en esta conversación'. No digas que no tienes la conversación misma ni toda la memoria." if es else
+                            "Write only one short first-person English sentence. Start with 'I don't have'. "
+                            "The direct object must be the requested detail or information; then give the scope "
+                            "with 'in this conversation'. Do not say that you lack the conversation itself or all memory.")
                 elif action=="interpret_or_clarify":
                     policy_input={"statements":policy.get("operator_candidates",[])}
                     system=("En español, informa solo lo que la persona dijo explícitamente. Si relató el testimonio de otra persona, "

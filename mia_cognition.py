@@ -618,11 +618,15 @@ def policy_realization_projection(policy):
     """
     es=policy["language"]=="es"
     if policy["action"]=="clarify_subject" and policy["entity"] in _PRONOUN_SUBJECT:
-        return ("Referente sin identificar. Falta identificar el objeto o la persona."
-                if es else "Unidentified referent. Missing slot: the referenced object or person.")
+        # Use an action instruction, not a technical label the decoder may
+        # mistake for a quoted term the operator wants defined.
+        return ("Pide al usuario que aclare de qué estaba hablando, sin suponer la categoría."
+                if es else "Ask the user to specify what they meant, without assuming its category.")
     if policy["action"]=="report_missing":
-        return ("Dato solicitado no disponible. Alcance: esta conversación."
-                if es else "Requested detail unavailable. Scope: this conversation.")
+        # State the whole source proposition rather than adjacent labels:
+        # the missing thing is information, not the conversation itself.
+        return ("El dato solicitado no está disponible en esta conversación."
+                if es else "The requested detail is unavailable in this conversation.")
     return None
 
 
@@ -687,12 +691,15 @@ def validate_policy_output(policy, answer, done_reason=None):
             if policy["entity"] in _PRONOUN_SUBJECT:
                 # A valid question targets the referent, not its property.
                 if policy["language"]=="en":
-                    target=r"\b(?:which|what) (?:previously mentioned |earlier mentioned |specific |particular |referenced |exact )?(?:object|person|subject|thing|item|description|referent|entity|one)\b"
-                    speaker=r"\b(?:you|your)\b"
+                    target=r"\b(?:which|what) (?:previously mentioned |earlier mentioned |specific |particular |referenced |exact )?(?:object|subject|thing|item|description|referent|entity|one|person or (?:object|thing))\b"
+                    speaker=r"\b(?:do you mean|did you mean|are you referring to|were you referring to|you mean|you meant)\b"
                 else:
-                    target=r"\b(?:que|cual) (?:objeto|persona|sujeto|cosa|elemento|descripcion|referente|entidad|de los objetos|de las personas)\b"
-                    speaker=r"\b(?:te|tu|usted)\b"
-                return bool(re.search(target,n) and re.search(speaker,n))
+                    target=r"\b(?:que|cual) (?:objeto|sujeto|cosa|elemento|descripcion|referente|entidad|de los objetos|persona (?:u|o) objeto)\b"
+                    speaker=r"\b(?:te refieres|te referias|quieres decir|querias decir)\b"
+                # Do not assume a person from a neutral pronoun or ask
+                # about the meaning of a technical term.
+                meta=r"\b(?:the term|el termino|la expresion|technical label|etiqueta tecnica)\b"
+                return bool(re.search(target,n) and re.search(speaker,n) and not re.search(meta,n))
             return True
         if not re.search(r"\b(?:which|what|could you|can you|clarify|cual|que|puedes|aclara)\b",n):
             return False
@@ -719,8 +726,17 @@ def validate_policy_output(policy, answer, done_reason=None):
                r"^(?:no (?:tengo|recuerdo|se|puedo)|lo siento,? no (?:tengo|recuerdo|se|puedo))\b")
         # A bounded negative answer must state the actual missing source,
         # rather than imply global ignorance. Keep the original speaker gate.
-        scope=r"\b(?:this conversation|this chat|this session)\b" if policy["language"]=="en" else r"\b(?:esta conversacion|este chat|esta sesion)\b"
-        return bool(re.match(frame,n)) and len(answer.split())<=24 and bool(re.search(scope,n))
+        if policy["language"]=="en":
+            scope=r"\b(?:in|from|within|during) (?:this conversation|this chat|this session)\b"
+            information=r"\b(?:details?|information|answer|facts?|records?|testimony|evidence|data)\b"
+        else:
+            scope=r"\b(?:en|de|durante|dentro de) (?:esta conversacion|este chat|esta sesion)\b"
+            information=r"\b(?:datos?|informacion|respuesta|detalles?|hechos?|registros?|testimonios?|evidencia)\b"
+        # Require the missing information before the source phrase. Merely
+        # naming the conversation after a denial is not a scoped absence.
+        source=re.search(scope,n)
+        return (bool(re.match(frame,n)) and len(answer.split())<=24 and
+                source is not None and bool(re.search(information,n[:source.start()])))
     if action=="qualify_testimony":
         return (all(normalize(v) in n for g in policy["sources"] for v in g["values"])
                 and bool(re.search(r"\b(?:cannot verify|not verified|unverified|no puedo verificar|no verificado|sin verificar)\b",n)))

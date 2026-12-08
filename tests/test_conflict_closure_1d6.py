@@ -77,7 +77,7 @@ class ConflictClosureTests(unittest.TestCase):
     def test_referent_target_is_not_requested_attribute(self):
         for q,good,bad in [
             ("What color was it?", "Which object do you mean?", "Which color were you referring to?"),
-            ("What weight was it?", "Which person are you referring to?", "Which weight are you referring to?"),
+            ("What weight was it?", "Which thing are you referring to?", "Which weight are you referring to?"),
             ("¿De qué color era eso?", "¿A qué objeto te refieres?", "¿De qué color era eso para ti?")]:
             evidence=attributed_evidence(q,[])
             self.assertIsNotNone(evidence,q)
@@ -104,3 +104,20 @@ class ConflictClosureTests(unittest.TestCase):
         policy=conflict_policy(evidence)
         self.assertEqual(policy["action"],"clarify_subject")
         self.assertIsNone(policy_realization_projection(policy))
+
+    def test_projection_false_greens_are_rejected(self):
+        for q,invalid in [
+            ("What color was it?", "Which person are you referring to?"),
+            ("¿De qué color era eso?", '¿A qué objeto o persona se refiere el término "referente sin identificar"?'),
+            ("What color was the kettle I mentioned earlier?", "I don't have this conversation."),
+            ("What material was the spool I mentioned earlier?", "I don't have this conversation."),
+            ("Cual era el peso de la maleta que te mencione antes", "No tengo esta conversación.")]:
+            policy=conflict_policy(attributed_evidence(q,[]))
+            self.assertFalse(validate_policy_output(policy,invalid,"stop"),invalid)
+        for q,valid in [
+            ("What material was it?", "Which subject do you mean?"),
+            ("¿De qué color era eso?", "¿A qué cosa te refieres?"),
+            ("What weight was the parcel I mentioned earlier?", "I don't have the requested detail in this conversation."),
+            ("Cual era el peso de la maleta que te mencione antes", "No tengo el dato solicitado en esta conversación.")]:
+            policy=conflict_policy(attributed_evidence(q,[]))
+            self.assertTrue(validate_policy_output(policy,valid,"stop"),valid)
