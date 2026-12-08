@@ -27,3 +27,17 @@ Prior exact production a1a1401 run 47978623840 terminal success: original-suite-
 47982387813 MIA memory stress and real recall: queued; 47982387762 MIA 0.9.2 scoped prompt matched evaluation: in_progress; 47982387800 MIA live language baseline: in_progress; 47982387807 MIA desktop smoke test: in_progress; 47982387811 MIA handheld cognitive tiers: in_progress; 47982387764 MIA cognitive tests: success; 47982387766 MIA 4B.1 language and provenance: in_progress; 47982387900 MIA 1D.1 focused live validation: in_progress; 47982387869 MIA 1D.4 complete evidence attribution validation: in_progress; 47982395692 MIA cognitive tests: success.
 
 Full new live answer and regression evidence must be collected after terminal availability; do not infer passing semantics from unit tests. All historical failed gates retained, speech/physical and ordinary neural latency remain unresolved. No 1E, promotion, physical tuning, merge, publication or future assistant modules. Word document appended through connector, original bytes/XML history and CRC verified; visual layout not rendered. Separate management review required.
+
+
+## Latest bounded checkpoint and recovered exact-production evidence
+heldout scoped 147194548126: failure, 26/27 mechanical, 17 zero-call rows, max direct 9.056ms. Raw preserved; independent manual assessment required.
+
+compact 147194548484: in_progress; actual log not yet available.
+
+Scoped focused147194548195: terminal success, raw c6b75b77c52d9f57833f0dc1e6f1353d0c09c00e; 17/17 mechanical, 13 direct zero calls under1s, max10.870ms. Forced recall actual 'The operator said the scarf was teal.' 9.079s, 'El operador dijo que la bufanda era azul.' 10.186s, conflict clarification 9.650s. General English 89.813s fails target. Mixed date partial; oxide explanation overbroad, partial; other 15 actual rows pass worker semantics.
+
+compact 147194548542: in_progress; actual log not yet available.
+
+Exact new CI: 47982387762 MIA 0.9.2 scoped prompt matched evaluation: in_progress; 47982387800 MIA live language baseline: in_progress; 47982387807 MIA desktop smoke test: in_progress; 47982387811 MIA handheld cognitive tiers: in_progress; 47982387764 MIA cognitive tests: success; 47982387766 MIA 4B.1 language and provenance: in_progress; 47982387900 MIA 1D.1 focused live validation: in_progress; 47982387869 MIA 1D.4 complete evidence attribution validation: in_progress; 47982387813 MIA memory stress and real recall: in_progress; 47982395692 MIA cognitive tests: success.
+
+Cognitive push and PR success. Full validation execution initiated, no claim of terminal actual rows until available. Explicit current-now question with no matching evidence can still use the ordinary general path; unknown-topic isolation is demonstrated only for bounded retrospective attributes, not universal. Attribute values are normalized, not an arbitrary exact-text transcription layer. No additional speculative optimization or case-specific patches. General neural latency/speech/physical validation remain failed or unresolved. Separate management review required. No 1E, default promotion, physical tuning, merge or publication.

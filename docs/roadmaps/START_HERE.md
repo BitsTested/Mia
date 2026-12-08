@@ -1,3 +1,9 @@
+# 1D.4 latest engineering evidence checkpoint — December 7, 2026
+
+Production `623bce33d6216c4168502fe058b4a9f599bc70ae`, [report](092_1D4_EVIDENCE_ATTRIBUTION.md), focused evidence `c6b75b77c52d9f57833f0dc1e6f1353d0c09c00e`. Cognitive push/PR passed; new live evidence status and remaining gates in report. No final functional acceptance, 1E, promotion, tuning, merge or publication.
+
+---
+
 # 1D.4 evidence attribution checkpoint — December 7, 2026
 
 Production `623bce33d6216c4168502fe058b4a9f599bc70ae`, original 44 raw responses `dedc8826b8c7bf91aee23b91bf33c9994cd71bbc`, recovered prior matched evidence `5e3c60e8573ead6466cdb272bdc245d8ed6bf35f`. [1D.4 report](092_1D4_EVIDENCE_ATTRIBUTION.md). Generic scope/attribution resolver and stronger live guards; cognitive 436/437 one skip. Complete 54-row live run 47982387869 terminal evidence required. General latency/speech/physical gates unresolved; independent acceptance withheld. No 1E, promotion, tuning, merge or publication.
