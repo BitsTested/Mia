@@ -27,3 +27,30 @@ QA:
 
 ## 4. Acceptance and recovery
 Do not infer successful execution from queued or running CI. First incomplete objective: recover exact-production offline suite and actual original/held-out bilingual replies; inspect every changed answer, grade semantic attribution and correction/ambiguity, verify zero calls/subsecond natural route and one call for forced /chat, compare warm/cold/repeat prefill and full latency against predecessor with hosted cross-run caveat. Recover 88-case baseline (88 mechanical,84 full,4 historical partial,0 failures,56 direct zero-call subsecond) on exact new code; preserve all historical failures incl strict speech and unresolved <15s ordinary target. If demonstrated new defects, narrow corrective changes only within authorization. No new measured speedup or final functional acceptance at this snapshot. No physical AMD/Vulkan validation, no 1E-C, no release/merge/default promotion/model replacement/MIA-R01 interference. Remote-first directive remains controlling, 1E-D hardware-representative simulation is future separate assignment. Word handoff structural check only, visual layout not rendered. Submit to independent management after terminal evidence; this is resumable engineering checkpoint, not completed acceptance.
+
+
+## 5. Original continuity and exact offline terminal evidence
+[All 12 actual original continuity answers, raw timings and semantic review](evidence/092-1eb2/original-continuity-terminal.json), exact production 27450218c09c3e25a79e42e7785ba2082ad19e78, run48194153595/job147929403263 SUCCESS. No substitute output: each /chat uses one genuine pinned neural call. All12 full semantic passes, all8 follow-ups correctly attribute user's words; previous0/8. Examples: "You told me: a copper thermos" and "Me dijiste: una manta verde". All four openings concise and accurate, no invented heat-retention embellishment. Model integrity checks succeeded. All 8 warm follow-ups under15s. No GPU bytes. Actual hosted response medians (seconds, two languages per condition):
+| Condition | Previous Compact | Corrected Compact | Previous Scoped | Corrected Scoped |
+|---|---:|---:|---:|---:|
+| Cold opening |69.061|6.124|48.357|6.061|
+| Warm follow-up |33.078|3.900|27.553|3.808|
+| Warm repeated follow-up |30.959|1.035|25.769|1.031|
+Corrected median prefill Compact3.737/2.960/0.109s, Scoped3.731/2.903/0.126s. Cross-run hosted comparisons, no controlled hardware speedup or KV hit proof. Focused system prompt219/213 bytes English,236/232 Spanish; actual content supplied as data. Scoped/Compact focused path shares same narrow prompt. No claim ordinary broad neural target fixed.
+Exact production cognitive run48194153669/job147929405900 SUCCESS, both offline suites ran473 tests,472 passed/one existing platform skip. Six new PlanTestimonyTests passed. [Offline log excerpts and CI snapshot](evidence/092-1eb2/ci-snapshot.json). Natural zero-call unit behavior confirmed; live independent held-out pending. Exact 88-case baseline not yet recovered for this new production. All historical failures retained.
+Current push:
+- [48194153677](https://github.com/BitsTested/Mia/actions/runs/48194153677) MIA 0.9.2 scoped prompt matched evaluation: in_progress/pending
+- [48194153561](https://github.com/BitsTested/Mia/actions/runs/48194153561) MIA 1E-A integrated pipeline diagnostics: in_progress/pending
+- [48194153564](https://github.com/BitsTested/Mia/actions/runs/48194153564) MIA live language baseline: in_progress/pending
+- [48194153540](https://github.com/BitsTested/Mia/actions/runs/48194153540) MIA 4B.1 language and provenance: in_progress/pending
+- [48194153578](https://github.com/BitsTested/Mia/actions/runs/48194153578) MIA handheld cognitive tiers: in_progress/pending
+- [48194153594](https://github.com/BitsTested/Mia/actions/runs/48194153594) MIA 1D.1 focused live validation: in_progress/pending
+- [48194153606](https://github.com/BitsTested/Mia/actions/runs/48194153606) MIA desktop smoke test: in_progress/pending
+- [48194153595](https://github.com/BitsTested/Mia/actions/runs/48194153595) MIA 1E-B.1 continuity performance and pinned model verification: completed/success
+- [48194153669](https://github.com/BitsTested/Mia/actions/runs/48194153669) MIA cognitive tests: completed/success
+- [48194153703](https://github.com/BitsTested/Mia/actions/runs/48194153703) MIA memory stress and real recall: in_progress/pending
+- [48194153602](https://github.com/BitsTested/Mia/actions/runs/48194153602) MIA 1D.6 original and independent held-out conflict validation: completed/success
+QA:
+- [48194334590](https://github.com/BitsTested/Mia/actions/runs/48194334590) MIA 1E-B.2 independent held-out attribution: in_progress/pending
+- [48194334489](https://github.com/BitsTested/Mia/actions/runs/48194334489) MIA cognitive tests: completed/success
+First incomplete objective: actual held-out and 88-case live answers and all applicable exact CI, manual semantic review, archive and independent management disposition. No completed predecessor rerun, no further production changes. Word XML history/CRC checked, visual layout not rendered. No final readiness for 1E-C until terminal validation.
