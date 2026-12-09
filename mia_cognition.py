@@ -12,6 +12,7 @@ from mia_mind import Mind, VERSION, inline_language_task, main
 from mia_awareness import CHARACTER_IDENTITY, PROJECT_ORIGIN
 from mia_memory import interpret_fact, memory_key, preference, personal_identity_fact
 from mia_context import rank_records, possessive_subject
+from mia_plan_testimony import plan_evidence, direct_plan_reply, plan_question
 
 PERSONALITY = {
     "traits": ["curious", "patient", "analytical", "honest about uncertainty"],
@@ -1474,6 +1475,19 @@ class CognitiveMind(Mind):
         direct_reply=self._direct_conversation_recall(natural)
         if direct_reply is not None:
             return direct_reply
+        # Bounded current-session plan testimony, never assistant output or persistent facts.
+        if not message.startswith("/"):
+            started=perf_counter()
+            plan=plan_evidence(message,self.session_turns)
+            if plan is not None:
+                self.awaiting_memory=False
+                self._language(plan["language"])
+                reply=direct_plan_reply(plan)
+                if plan["action"]=="acknowledge":
+                    self.remember_turn(message,reply,status="operator_statement")
+                self.context_stats={"route":"direct_plan_testimony","retrieval_ms":round((perf_counter()-started)*1000,3)}
+                self.awareness.observe_answer("working_memory","operator_testimony" if plan["action"] in ("recall","acknowledge") else plan["action"])
+                return self._record("working_memory",plan["action"],"Bounded current-session plan testimony; no model call or persistent write.",reply)
         # Explicit local location declaration; never infer geography from IP,
         # timezone, a profile name, or model weights. Preserve original spelling.
         location_set=re.fullmatch(r"(?:/location\s+|(?:please )?(?:remember|record|set) (?:that )?(?:your|our|the device's) (?:current )?location (?:is |to )|(?:recuerda|registra) (?:que )?(?:tu|nuestra) ubicaci[oó]n (?:es |en ))(.+?)\s*[.!]?",natural,re.I)
@@ -2085,8 +2099,8 @@ class CognitiveMind(Mind):
         if cmd == "/chat":
             if not value or value.startswith("/"):
                 return self.say("Use /chat followed by a natural-language question.", "Usa /chat seguido de una pregunta.")
-            language = (attribution_request(value)["language"] if attribution_request(value)
-                        else conversational_language(value, self.language))
+            request=attribution_request(value) or plan_question(value) or plan_evidence(value, self.session_turns)
+            language = request["language"] if request else conversational_language(value, self.language)
             if language != self.language:
                 self._language(language)
             return super().respond(value)
