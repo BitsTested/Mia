@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'mia_cognition.py'
+      - 'mia_plan_testimony.py'
       - 'evaluate_1d1_validation.py'
       - '.github/workflows/092-memory-validation.yml'
 permissions:
