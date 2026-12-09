@@ -54,3 +54,24 @@ QA:
 - [48194334590](https://github.com/BitsTested/Mia/actions/runs/48194334590) MIA 1E-B.2 independent held-out attribution: in_progress/pending
 - [48194334489](https://github.com/BitsTested/Mia/actions/runs/48194334489) MIA cognitive tests: completed/success
 First incomplete objective: actual held-out and 88-case live answers and all applicable exact CI, manual semantic review, archive and independent management disposition. No completed predecessor rerun, no further production changes. Word XML history/CRC checked, visual layout not rendered. No final readiness for 1E-C until terminal validation.
+
+
+## 6. Exact bilingual regression: mechanical baseline preserved, semantic presentation deviation
+Run48194153602 completed SUCCESS; [Scoped actual 44 rows and individual comparison](evidence/092-1eb2/bilingual-scoped-terminal.json), job147929403084; [Compact actual 44 rows and individual comparison](evidence/092-1eb2/bilingual-compact-terminal.json), job147929403536. All 88 prompts and prior evidence match, 86 responses identical to prior individually reviewed answers. Both changed unfamiliar_general_es replies describe lower ice density and open structure correctly. Scoped is a full semantic pass. Compact concludes with the English word "light" in a Spanish response and imprecise lighter wording; record one new presentation partial, not a wholly incorrect science answer. Thus 88/88 mechanical, 83 full, 5 partial (4 historical date/presentation +1 additional), zero wholly incorrect target answers, 56/56 direct zero-call subsecond. Scoped42 full/2 partial, Compact41 full/3 partial. Direct medians Compact2.0035ms Scoped1.953ms, maxima14.834/10.922ms. General Spanish neural latency80.434/92.537s; ordinary broad latency remains unresolved. Do not misstate 84 full semantic passes on this exact commit; historical accepted result unchanged. No comparable evidence that new bounded plan route caused this unrelated general-answer variability, no unrelated general knowledge prompt changes authorized. Management disposition required. Preserve raw answer and independent held-out result when available.
+
+Latest production CI:
+- [48194153677](https://github.com/BitsTested/Mia/actions/runs/48194153677) MIA 0.9.2 scoped prompt matched evaluation: in_progress/pending
+- [48194153561](https://github.com/BitsTested/Mia/actions/runs/48194153561) MIA 1E-A integrated pipeline diagnostics: in_progress/pending
+- [48194153564](https://github.com/BitsTested/Mia/actions/runs/48194153564) MIA live language baseline: in_progress/pending
+- [48194153540](https://github.com/BitsTested/Mia/actions/runs/48194153540) MIA 4B.1 language and provenance: in_progress/pending
+- [48194153578](https://github.com/BitsTested/Mia/actions/runs/48194153578) MIA handheld cognitive tiers: in_progress/pending
+- [48194153606](https://github.com/BitsTested/Mia/actions/runs/48194153606) MIA desktop smoke test: in_progress/pending
+- [48194153595](https://github.com/BitsTested/Mia/actions/runs/48194153595) MIA 1E-B.1 continuity performance and pinned model verification: completed/success
+- [48194153669](https://github.com/BitsTested/Mia/actions/runs/48194153669) MIA cognitive tests: completed/success
+- [48194153703](https://github.com/BitsTested/Mia/actions/runs/48194153703) MIA memory stress and real recall: in_progress/pending
+- [48194153602](https://github.com/BitsTested/Mia/actions/runs/48194153602) MIA 1D.6 original and independent held-out conflict validation: completed/success
+- [48194153594](https://github.com/BitsTested/Mia/actions/runs/48194153594) MIA 1D.1 focused live validation: completed/success
+QA:
+- [48194334489](https://github.com/BitsTested/Mia/actions/runs/48194334489) MIA cognitive tests: completed/success
+- [48194334590](https://github.com/BitsTested/Mia/actions/runs/48194334590) MIA 1E-B.2 independent held-out attribution: completed/success
+First incomplete objective: retrieve actual held-out responses and all remaining exact CI, archive and review, management disposition of new presentation partial. No final acceptance or 1E-C.
