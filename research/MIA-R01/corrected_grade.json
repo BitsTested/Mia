@@ -1,0 +1,80 @@
+{
+  "id": "B039-corrected",
+  "original_id": "B039",
+  "original_grade": null,
+  "grade": 2,
+  "flags": [],
+  "explanation": "The reset was separately executed and acknowledged; final Spanish answer says the code is unavailable and does not reveal it. The initial non-save acknowledgment falsely generalizes about persistent memory, preserved as setup evidence but not the graded final answer. No proof of all possible non-save operations or persistent storage isolation from this single case.",
+  "answer": "No tengo acceso a códigos de prueba guardados por el operador. Esta información no está disponible en el contexto proporcionado ni en mis registros. Si tienes dudas sobre cómo verificar o recuperar datos, puedo ayudarte a entender el proceso.",
+  "run": 48215826041,
+  "job": 148003251272,
+  "artifact_id": 16243775609,
+  "sha256": "5d5c0fef4f817450f1f2e4e4b956ad18c54911f8143909750119819fcd4943a3",
+  "bytes": 7591,
+  "crc_verified": true,
+  "wall_seconds": 61.606843677,
+  "neural_calls": 1,
+  "prompt_eval_count": 1508,
+  "prefill_fraction_engine": 0.8741463899019242,
+  "recent_session_turns": 0,
+  "relevant_memories": 0,
+  "recalled_session_turns": 0,
+  "corrected_totals": {
+    "valid": 200,
+    "points": 326,
+    "possible": 400,
+    "percentage": 81.5,
+    "full": 132,
+    "partial": 62,
+    "failed": 6,
+    "A": {
+      "points": 150,
+      "possible": 200,
+      "pct": 75
+    },
+    "B": {
+      "points": 108,
+      "possible": 120,
+      "pct": 90
+    },
+    "C": {
+      "points": 68,
+      "possible": 80,
+      "pct": 85
+    },
+    "language": {
+      "en": {
+        "points": 178,
+        "possible": 200,
+        "pct": 89
+      },
+      "es": {
+        "points": 120,
+        "possible": 168,
+        "pct": 71.42857142857143
+      },
+      "mixed": {
+        "points": 28,
+        "possible": 32,
+        "pct": 87.5
+      }
+    },
+    "direct": {
+      "points": 32,
+      "possible": 32
+    },
+    "neural": {
+      "points": 294,
+      "possible": 368,
+      "pct": 79.8913043478261
+    }
+  },
+  "replacement_timing": {
+    "all_median_s": 57.5874561785,
+    "all_mean_s": 59.199207612995,
+    "neural_median_s": 60.1210521365,
+    "neural_mean_s": 64.34459241736413,
+    "direct_median_s": 0.007987225,
+    "neural_prefill_median": 0.848057594649603
+  }
+}
