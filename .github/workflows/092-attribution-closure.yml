@@ -1,0 +1,44 @@
+name: MIA 1E-B.2A final bidirectional attribution
+on:
+  push:
+    branches: [mia/092-performance-recovery]
+    paths: ['evaluate_1eb2a_bidirectional.py','.github/workflows/092-attribution-closure.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  heldout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Start isolated pinned model
+        run: |
+          docker run -d --name mia-1eb2 --cpus=4 --memory=10g -p 127.0.0.1:11435:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11435/api/tags >/dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-1eb2 ollama pull qwen3:4b-instruct-2507-q4_K_M
+          python tools/acquire_pinned_model.py verify-runtime --port 11435
+          docker cp mia-1eb2:/root/.ollama/models "$RUNNER_TEMP/mia-1eb2-models"
+          python tools/acquire_pinned_model.py verify-cache --cache-root "$RUNNER_TEMP/mia-1eb2-models"
+      - name: Original continuity exact-production regression
+        run: python evaluate_1eb_acceleration.py --hosted-port 11435 --trials 1 --continuity-only --output 1eb2a-original.jsonl
+      - name: Actual independent bidirectional conversations
+        if: success() || failure()
+        run: python evaluate_1eb2a_bidirectional.py --port 11435 --output 1eb2a-bidirectional.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1eb2a-attribution
+          path: |
+            1eb2a-original.jsonl
+            1eb2a-bidirectional.jsonl
+          if-no-files-found: warn
+      - name: Clean up
+        if: always()
+        run: docker rm -f mia-1eb2 || true
