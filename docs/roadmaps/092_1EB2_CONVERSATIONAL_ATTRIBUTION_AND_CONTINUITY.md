@@ -97,3 +97,11 @@ QA:
 - [48194334489](https://github.com/BitsTested/Mia/actions/runs/48194334489) MIA cognitive tests: completed/success
 - [48194334590](https://github.com/BitsTested/Mia/actions/runs/48194334590) MIA 1E-B.2 independent held-out attribution: completed/success
 Strict speech failure and ordinary general latency remain. Existing remote-first directive governs; no intermediate physical trial. No new model, GPU, voice, artwork, updater or defaults changes. All prior failures preserved. First incomplete objective: recover remaining exact CI and review actual results; management disposition of two held-out ambiguity partials and one new bilingual presentation partial. No further code changes, no automatic 1E-C advancement, no final semantic acceptance. No paid compute, merge, release, promotion or MIA-R01 interference. Word XML/CRC structural integrity checked, visual layout not rendered. Independent management review required.
+
+
+# 1E-B.2A — Final attribution closure checkpoint
+
+Production 0f1025de11a8986e01dab32e1fe29de9e9adef19; QA 89c91394aecdaff69dc45bd41de7e293c5395ebb. Bidirectional literal source selection, scoped corrections, quotation/output-request exclusion, generic clarification without invented labels. Initial quote-only regression failure retained; Final offline run48198492921 job147944402419 success: 2026-12-09T00:44:56.1665139Z Ran 479 tests in 13.467s; 2026-12-09T00:44:56.1665385Z OK (skipped=1); 2026-12-09T00:45:09.3833745Z Ran 479 tests in 13.039s; 2026-12-09T00:45:09.3834072Z OK (skipped=1) Prior 12/12,8/8 and 88 mechanical/83 full/5 partial/56 direct are historical until exact new validation. Spanish presentation partial retained. Original/independent bidirectional run48198492953 and exact new live regressions require terminal review. [Report](092_1EB2A_FINAL_ATTRIBUTION_CLOSURE.md). No intermediate physical testing, no 1E-C, no paid compute, model/default changes, merge, release or research interference.
+
+---
+
