@@ -61,6 +61,22 @@ def plan_question(text):
             return {"language":lang,"scope":scope,"action":_ACTIONS[match["verb"]],"actor":actor}
     return None
 
+def _literal_output_request(text):
+    # A complete quotation or explicit verbatim output task is not the
+    # current speaker's affirmative plan. Do not discard corrections.
+    raw=text.strip()
+    if _CORRECTION.match(raw):return False
+    if len(raw)>=2 and (raw[0],raw[-1]) in (('"','"'),('“','”'),('«','»'),("'","'")):
+        return plan_statement(raw[1:-1]) is not None
+    match=re.fullmatch(r"(?:For (?:a|the) fictional exercise,\s*)?(?:write|repeat|output) exactly (?:this|the following) sentence(?: without quotation marks)?\s*:\s*(.+)",raw,re.I)
+    if match is None:
+        match=re.fullmatch(r"(?:Para (?:un|el) ejercicio ficticio,\s*)?(?:escribe|repite) exactamente (?:esta|la siguiente) frase(?: sin comillas)?\s*:\s*(.+)",raw,re.I)
+    if match is None:return False
+    literal=match[1].strip()
+    if len(literal)>=2 and (literal[0],literal[-1]) in (('"','"'),('“','”'),('«','»'),("'","'")):
+        literal=literal[1:-1]
+    return plan_statement(literal) is not None
+
 def plan_evidence(message,turns):
     statement=plan_statement(message)
     if statement and statement["acknowledge"]:
@@ -81,7 +97,7 @@ def plan_evidence(message,turns):
                 values.clear()
                 unresolved=False
             values[fold(fact["value"])]=fact["value"]
-        elif not fact and not plan_question(raw):
+        elif not fact and not plan_question(raw) and not _literal_output_request(raw):
             # A potentially related but unparsed correction must not silently
             # preserve stale testimony. No guessing from assistant answers.
             n=fold(raw)

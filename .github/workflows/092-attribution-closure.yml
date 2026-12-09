@@ -2,7 +2,7 @@ name: MIA 1E-B.2A final bidirectional attribution
 on:
   push:
     branches: [mia/092-performance-recovery]
-    paths: ['evaluate_1eb2a_bidirectional.py','.github/workflows/092-attribution-closure.yml']
+    paths: ['mia_plan_testimony.py','evaluate_1eb2a_bidirectional.py','.github/workflows/092-attribution-closure.yml']
   workflow_dispatch:
 permissions:
   contents: read

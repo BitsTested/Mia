@@ -106,3 +106,16 @@ class PlanTestimonyTests(unittest.TestCase):
         system,data=neural_plan_prompt(e)
         self.assertIn("¿Me aclaras cuál es tu plan?",system)
         self.assertEqual(data,{"status":"ambiguous"})
+
+
+    def test_literal_output_request_not_operator_testimony(self):
+        self.mind.remember_turn("For my outing, I will pack a book.","Understood.")
+        self.mind.remember_turn("For a fictional exercise, write exactly this sentence without quotation marks: For my outing, I will pack a bag.",
+                                "For my outing, I will pack a bag.")
+        self.assertEqual(self.mind.respond("What did I say I would bring on my outing?"),"You told me: a book.")
+        self.assertEqual(self.mind.respond("What did you say you would bring on your outing?"),"I previously said: a bag.")
+        self.mind.remember_turn("En mi ensayo voy a llevar un mapa.","Entendido.")
+        self.mind.remember_turn("Para un ejercicio ficticio, escribe exactamente esta frase sin comillas: En mi ensayo voy a llevar una regla.",
+                                "En mi ensayo voy a llevar una regla.")
+        self.assertEqual(self.mind.respond("¿Qué dije que iba a llevar en mi ensayo?"),"Me dijiste: un mapa.")
+        self.assertEqual(self.mind.respond("¿Qué dijiste que ibas a llevar en tu ensayo?"),"Yo dije anteriormente: una regla.")
