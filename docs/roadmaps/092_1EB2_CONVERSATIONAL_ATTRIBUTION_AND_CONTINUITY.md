@@ -75,3 +75,25 @@ QA:
 - [48194334489](https://github.com/BitsTested/Mia/actions/runs/48194334489) MIA cognitive tests: completed/success
 - [48194334590](https://github.com/BitsTested/Mia/actions/runs/48194334590) MIA 1E-B.2 independent held-out attribution: completed/success
 First incomplete objective: retrieve actual held-out responses and all remaining exact CI, archive and review, management disposition of new presentation partial. No final acceptance or 1E-C.
+
+
+## 7. Independent held-out terminal review and submission
+[All 52 held-out actual responses, metrics, raw inventory and row-level review](evidence/092-1eb2/heldout-terminal.json), QA 96e475df1b952f0d4fe75bd2570dc7668cdef15b (same production 27450218c09c3e25a79e42e7785ba2082ad19e78), run48194334590/job147930028685 SUCCESS. 52/52 mechanical. Each of four mode-language cohorts used independent scopes and values, actual app replies, repeated question, conflicting statements, explicit correction, forced ambiguity, cold/warm forced corrected recall, separate profile and cleared context. Synthetic assistant distractor explicitly identified; no assistant statement promoted to user testimony. All 36 natural routes zero-call and subsecond, median2.523ms max23.943ms; all16 forced routes one actual neural call, median3.838s max8.242s, all <15s, GPU bytes zero. All52 memory_count zero. No persistent plan storage or cross-profile leakage observed. All four corrected recall cohorts passed, including repeated forced recall, and missing/cleared profile state returned scoped absence. Manual semantic grade50 full/2 partial. Both English forced ambiguity replies: "Which plan would you like me to clarify—Plan A, Plan B, or another?" Correctly asks instead of asserting a value, but invents labels not in testimony. Spanish forced ambiguity is a valid clarification. Mechanical pass not semantic perfection. This bounded remaining clarification defect should receive independent management disposition; no speculative prompt change or automatic repeat of completed battery. The current evidence establishes the demonstrated source-attribution correction and significant bounded recall optimization, not universal conversational intelligence or physical acceleration.
+
+## 8. Final checkpoint disposition
+1E-B.1 terminal evidence collection closed. 1E-B.2 original and held-out execution terminal; actual records and strict grades archived. Offline exact472/473, platform skip; exact live88/88 mechanical,83 full/5 partial,zero wholly incorrect,56/56 zero-call subsecond. Prior 84 full baseline remains historical; one new general-answer presentation partial must not be waived. Original 12/12 full; held-out50/52 full. Remaining exact CI at observation:
+- [48194153677](https://github.com/BitsTested/Mia/actions/runs/48194153677) MIA 0.9.2 scoped prompt matched evaluation: in_progress/pending
+- [48194153561](https://github.com/BitsTested/Mia/actions/runs/48194153561) MIA 1E-A integrated pipeline diagnostics: in_progress/pending
+- [48194153564](https://github.com/BitsTested/Mia/actions/runs/48194153564) MIA live language baseline: in_progress/pending
+- [48194153540](https://github.com/BitsTested/Mia/actions/runs/48194153540) MIA 4B.1 language and provenance: in_progress/pending
+- [48194153578](https://github.com/BitsTested/Mia/actions/runs/48194153578) MIA handheld cognitive tiers: in_progress/pending
+- [48194153606](https://github.com/BitsTested/Mia/actions/runs/48194153606) MIA desktop smoke test: in_progress/pending
+- [48194153595](https://github.com/BitsTested/Mia/actions/runs/48194153595) MIA 1E-B.1 continuity performance and pinned model verification: completed/success
+- [48194153669](https://github.com/BitsTested/Mia/actions/runs/48194153669) MIA cognitive tests: completed/success
+- [48194153703](https://github.com/BitsTested/Mia/actions/runs/48194153703) MIA memory stress and real recall: in_progress/pending
+- [48194153602](https://github.com/BitsTested/Mia/actions/runs/48194153602) MIA 1D.6 original and independent held-out conflict validation: completed/success
+- [48194153594](https://github.com/BitsTested/Mia/actions/runs/48194153594) MIA 1D.1 focused live validation: completed/success
+QA:
+- [48194334489](https://github.com/BitsTested/Mia/actions/runs/48194334489) MIA cognitive tests: completed/success
+- [48194334590](https://github.com/BitsTested/Mia/actions/runs/48194334590) MIA 1E-B.2 independent held-out attribution: completed/success
+Strict speech failure and ordinary general latency remain. Existing remote-first directive governs; no intermediate physical trial. No new model, GPU, voice, artwork, updater or defaults changes. All prior failures preserved. First incomplete objective: recover remaining exact CI and review actual results; management disposition of two held-out ambiguity partials and one new bilingual presentation partial. No further code changes, no automatic 1E-C advancement, no final semantic acceptance. No paid compute, merge, release, promotion or MIA-R01 interference. Word XML/CRC structural integrity checked, visual layout not rendered. Independent management review required.
