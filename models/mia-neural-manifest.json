@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "tag": "qwen3:4b-instruct-2507-q4_K_M",
+  "manifest_sha256": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "upstream_reference_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "upstream_conversion_revision_verified": false,
+  "parameter_count": 4022468096,
+  "transformer_layers": 36,
+  "quantization": "Q4_K_M",
+  "license": "Apache-2.0",
+  "runtime": "0.12.11",
+  "context": 8192,
+  "registry": "https://ollama.com/library/qwen3:4b-instruct-2507-q4_K_M",
+  "upstream": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+  "runtime_source": "https://github.com/ollama/ollama/releases/tag/v0.12.11",
+  "cache_default": "~/.ollama/models",
+  "cache_override": "OLLAMA_MODELS",
+  "verification": "exact manifest SHA256, all manifest config/layer blob SHA256 and declared sizes; runtime inventory digest independently checked; upstream revision is reference, not proven conversion source"
+}

@@ -1,0 +1,103 @@
+{
+  "production": "27450218c09c3e25a79e42e7785ba2082ad19e78",
+  "qa": "96e475df1b952f0d4fe75bd2570dc7668cdef15b",
+  "offline": {
+    "run": 48194153669,
+    "job": 147929405900,
+    "conclusion": "success",
+    "excerpts": [
+      "2026-12-09T00:16:35.8906984Z test_conflict_and_unresolved_correction (test_plan_testimony.PlanTestimonyTests.test_conflict_and_unresolved_correction) ... ok",
+      "2026-12-09T00:16:35.9046974Z test_english_repeat_and_assistant_distractor (test_plan_testimony.PlanTestimonyTests.test_english_repeat_and_assistant_distractor) ... ok",
+      "2026-12-09T00:16:35.9155534Z test_explicit_ack_and_focused_neural_payload (test_plan_testimony.PlanTestimonyTests.test_explicit_ack_and_focused_neural_payload) ... ok",
+      "2026-12-09T00:16:35.9369721Z test_profile_isolation_and_clear (test_plan_testimony.PlanTestimonyTests.test_profile_isolation_and_clear) ... ok",
+      "2026-12-09T00:16:35.9484065Z test_spanish_correction (test_plan_testimony.PlanTestimonyTests.test_spanish_correction) ... ok",
+      "2026-12-09T00:16:35.9583097Z test_untrusted_quotes_and_negative_not_admitted (test_plan_testimony.PlanTestimonyTests.test_untrusted_quotes_and_negative_not_admitted) ... ok",
+      "2026-12-09T00:16:38.4757604Z Ran 473 tests in 13.351s",
+      "2026-12-09T00:16:38.4767748Z OK (skipped=1)",
+      "2026-12-09T00:16:51.4180096Z Ran 473 tests in 12.761s",
+      "2026-12-09T00:16:51.4180417Z OK (skipped=1)"
+    ]
+  },
+  "production_push": [
+    {
+      "id": 48194153677,
+      "name": "MIA 0.9.2 scoped prompt matched evaluation",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 48194153561,
+      "name": "MIA 1E-A integrated pipeline diagnostics",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 48194153564,
+      "name": "MIA live language baseline",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 48194153540,
+      "name": "MIA 4B.1 language and provenance",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 48194153578,
+      "name": "MIA handheld cognitive tiers",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 48194153594,
+      "name": "MIA 1D.1 focused live validation",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 48194153606,
+      "name": "MIA desktop smoke test",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 48194153595,
+      "name": "MIA 1E-B.1 continuity performance and pinned model verification",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 48194153669,
+      "name": "MIA cognitive tests",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 48194153703,
+      "name": "MIA memory stress and real recall",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 48194153602,
+      "name": "MIA 1D.6 original and independent held-out conflict validation",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "qa_push": [
+    {
+      "id": 48194334590,
+      "name": "MIA 1E-B.2 independent held-out attribution",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 48194334489,
+      "name": "MIA cognitive tests",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}

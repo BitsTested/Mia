@@ -1,0 +1,15 @@
+{
+  "production": "6e3ff5c2a5da32390010ada27b68b38e685146eb",
+  "run": 48198152113,
+  "job": 147943238183,
+  "conclusion": "failure",
+  "excerpt": [
+    "2026-12-09T00:40:58.9023559Z test_assistant_quotation_and_user_only_never_admitted_as_own (test_plan_testimony.PlanTestimonyTests.test_assistant_quotation_and_user_only_never_admitted_as_own) ... FAIL",
+    "2026-12-09T00:41:01.5539331Z FAIL: test_assistant_quotation_and_user_only_never_admitted_as_own (test_plan_testimony.PlanTestimonyTests.test_assistant_quotation_and_user_only_never_admitted_as_own)",
+    "2026-12-09T00:41:01.5542495Z   File \"/home/runner/work/Mia/Mia/tests/test_plan_testimony.py\", line 96, in test_assistant_quotation_and_user_only_never_admitted_as_own",
+    "2026-12-09T00:41:01.5544516Z AssertionError: \"don't have\" not found in 'Which of my earlier statements do you mean?'",
+    "2026-12-09T00:41:01.5545643Z Ran 478 tests in 13.482s",
+    "2026-12-09T00:41:01.5546003Z FAILED (failures=1, skipped=1)"
+  ],
+  "correction": "0f1025de11a8986e01dab32e1fe29de9e9adef19"
+}

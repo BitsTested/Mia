@@ -1,0 +1,296 @@
+{
+  "run": 48049428796,
+  "job": 147418976251,
+  "source": "terminal job log JSON; all ten rows, unchanged",
+  "metadata": [
+    {
+      "pinned_base": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+      "sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9"
+    },
+    {
+      "grader_sha256": "45f1d9dfd9a17c979e372f5d20882ba0bf12305bcafae71f4f5346098a0c1df1",
+      "adapter": "production Base only; no candidate source or grading change"
+    },
+    {
+      "suite": "4C paired same-model acoustic quality",
+      "model": "base",
+      "experimental_adaptive": false,
+      "baseline_passed": 2,
+      "passed": 2,
+      "total": 7,
+      "exploratory_passed": 0,
+      "exploratory_total": 3
+    }
+  ],
+  "rows": [
+    {
+      "case": "english_short",
+      "reference": "Close the door.",
+      "baseline": "Close the door.",
+      "baseline_language": "en",
+      "baseline_pass": true,
+      "baseline_wer": 0,
+      "baseline_ms": 1452.584,
+      "candidate": "Close the door.",
+      "candidate_language": "en",
+      "pass": true,
+      "candidate_wer": 0,
+      "candidate_ms": 1374.854,
+      "uncertain": [
+        "Close"
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 1.489,
+      "exploratory": false
+    },
+    {
+      "case": "spanish_short",
+      "reference": "Abre la ventana.",
+      "baseline": "ขอรู้ด้วยรับวินภาษา",
+      "baseline_language": "th",
+      "baseline_pass": false,
+      "baseline_wer": 1,
+      "baseline_ms": 2336.427,
+      "candidate": "Schönรอประ anytime ตอนงั้น ถูกว่าใชรับตอนช Ministry",
+      "candidate_language": "th",
+      "pass": false,
+      "candidate_wer": 2.3333,
+      "candidate_ms": 10724.368,
+      "uncertain": [
+        "Schön",
+        "ร",
+        "อ",
+        "ป",
+        "ระ",
+        "anytime",
+        "ต",
+        "อน",
+        "ง",
+        "ั้",
+        "ถ",
+        "ู",
+        "ว",
+        "ใ",
+        "ช",
+        "ร",
+        "ั",
+        "บ",
+        "ต",
+        "อน"
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 1.41,
+      "exploratory": false
+    },
+    {
+      "case": "english_negative_quantity",
+      "reference": "Do not delete forty seven files.",
+      "baseline": "Do not delete 407 files.",
+      "baseline_language": "en",
+      "baseline_pass": false,
+      "baseline_wer": 0.3333,
+      "baseline_ms": 1332.963,
+      "candidate": "Do not delete 407 files.",
+      "candidate_language": "en",
+      "pass": false,
+      "candidate_wer": 0.3333,
+      "candidate_ms": 1348.783,
+      "uncertain": [
+        "Do",
+        "407"
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2.762,
+      "exploratory": false
+    },
+    {
+      "case": "spanish_noisy_negative_quantity",
+      "reference": "No cierres treinta ventanas.",
+      "baseline": "y no cierres 30 ventadas.",
+      "baseline_language": "es",
+      "baseline_pass": false,
+      "baseline_wer": 0.75,
+      "baseline_ms": 1568.097,
+      "candidate": "y no cierres 30 ventadas.",
+      "candidate_language": "es",
+      "pass": false,
+      "candidate_wer": 0.75,
+      "candidate_ms": 1467.675,
+      "uncertain": [
+        "y",
+        "cierres"
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2.224,
+      "exploratory": false
+    },
+    {
+      "case": "quiet_quantity",
+      "reference": "Please keep nine folders.",
+      "baseline": "Please keep dying for all this.",
+      "baseline_language": "en",
+      "baseline_pass": false,
+      "baseline_wer": 1,
+      "baseline_ms": 1387.129,
+      "candidate": "Please keep dying for all this.",
+      "candidate_language": "en",
+      "pass": false,
+      "candidate_wer": 1,
+      "candidate_ms": 1356.344,
+      "uncertain": [
+        "Please",
+        "dying",
+        "all",
+        "this."
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2.341,
+      "exploratory": false
+    },
+    {
+      "case": "spanish_quantity",
+      "reference": "Guarda veintitrés fotos.",
+      "baseline": "Guarda 20x4tos.",
+      "baseline_language": "es",
+      "baseline_pass": false,
+      "baseline_wer": 0.6667,
+      "baseline_ms": 2540.631,
+      "candidate": "Guarda 20x4tos.",
+      "candidate_language": "es",
+      "pass": false,
+      "candidate_wer": 0.6667,
+      "candidate_ms": 3123.168,
+      "uncertain": [
+        "Guarda",
+        "20x4tos."
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2.103,
+      "exploratory": false
+    },
+    {
+      "case": "mixed_pause",
+      "reference": "Keep the lights on. No cierres la puerta.",
+      "baseline": "Keep the lights on. No fear is upward.",
+      "baseline_language": "en",
+      "baseline_pass": false,
+      "baseline_wer": 0.375,
+      "baseline_ms": 1466.959,
+      "candidate": "Keep the lights on. No fear is upward.",
+      "candidate_language": "en",
+      "pass": false,
+      "candidate_wer": 0.375,
+      "candidate_ms": 1467.885,
+      "uncertain": [
+        "Keep",
+        "lights",
+        "No",
+        "fear",
+        "upward."
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 3.951,
+      "exploratory": true
+    },
+    {
+      "case": "venezuelan_vocabulary",
+      "reference": "Pana, esa vaina está chévere.",
+      "baseline": "パターンエスパイアスターチェウェイ",
+      "baseline_language": "ja",
+      "baseline_pass": false,
+      "baseline_wer": 1,
+      "baseline_ms": 6599.636,
+      "candidate": "パターンエスバイアスターチェウェイ",
+      "candidate_language": "ja",
+      "pass": false,
+      "candidate_wer": 1,
+      "candidate_ms": 6654.255,
+      "uncertain": [
+        "パ",
+        "ター",
+        "ン",
+        "エ",
+        "ス",
+        "バイ",
+        "チ",
+        "ウ",
+        "ェ",
+        "イ"
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2.522,
+      "exploratory": true
+    },
+    {
+      "case": "philly_vocabulary",
+      "reference": "Youse are drawlin with that jawn.",
+      "baseline": "Y'all start drawing with that drawing.",
+      "baseline_language": "en",
+      "baseline_pass": false,
+      "baseline_wer": 0.6667,
+      "baseline_ms": 1352.855,
+      "candidate": "Y'all start drawing with that drawing.",
+      "candidate_language": "en",
+      "pass": false,
+      "candidate_wer": 0.6667,
+      "candidate_ms": 1377.23,
+      "uncertain": [
+        "Y",
+        "start",
+        "that",
+        "drawing."
+      ],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2.339,
+      "exploratory": true
+    },
+    {
+      "case": "silence",
+      "reference": "",
+      "baseline": "",
+      "baseline_language": "en",
+      "baseline_pass": true,
+      "baseline_wer": 0,
+      "baseline_ms": 531.666,
+      "candidate": "",
+      "candidate_language": "en",
+      "pass": true,
+      "candidate_wer": 0,
+      "candidate_ms": 538.626,
+      "uncertain": [],
+      "decodes": {
+        "decodes": 1,
+        "route": "unchanged_production_base"
+      },
+      "seconds": 2,
+      "exploratory": false
+    }
+  ]
+}

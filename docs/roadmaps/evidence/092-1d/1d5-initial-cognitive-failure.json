@@ -1,0 +1,17 @@
+{
+  "engineering": "257454e9c8a71d79b92ed23e9d2663d814f95832",
+  "run": 47985992129,
+  "job": 147206456865,
+  "excerpts": [
+    "2026-12-08T04:22:07.2916872Z test_current_single_value_qualified_and_unresolved_correction (test_conflict_policy_1d5.ConflictPolicyTests.test_current_single_value_qualified_and_unresolved_correction) ... ok",
+    "2026-12-08T04:22:07.3138348Z test_natural_current_conflict_bilingual_and_retrospective (test_conflict_policy_1d5.ConflictPolicyTests.test_natural_current_conflict_bilingual_and_retrospective) ... ok",
+    "2026-12-08T04:22:07.3265454Z test_policy_multiple_sources_and_validation (test_conflict_policy_1d5.ConflictPolicyTests.test_policy_multiple_sources_and_validation) ... ok",
+    "2026-12-08T04:22:07.3412204Z test_speaker_and_unavailable_and_ambiguous_policy (test_conflict_policy_1d5.ConflictPolicyTests.test_speaker_and_unavailable_and_ambiguous_policy) ... ok",
+    "2026-12-08T04:22:19.0424347Z FAIL: test_session_corrections_and_distinct_locations (test_natural_recall_1d.NaturalRecall1DTests.test_session_corrections_and_distinct_locations)",
+    "2026-12-08T04:22:19.0430838Z AssertionError: '¿A qué sujeto o descripción te refieres?' != 'Synthetic neural fallback'",
+    "2026-12-08T04:22:19.0433441Z FAIL: test_session_user_attribution_and_reset (test_natural_recall_1d.NaturalRecall1DTests.test_session_user_attribution_and_reset)",
+    "2026-12-08T04:22:19.0439376Z AssertionError: \"I don't have that detail from this conversation.\" != 'Synthetic neural fallback'",
+    "2026-12-08T04:22:19.0441817Z Ran 441 tests in 12.891s",
+    "2026-12-08T04:22:19.0442332Z FAILED (failures=2, skipped=1)"
+  ]
+}

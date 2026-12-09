@@ -1,3 +1,226 @@
+# 1E-B.2A — Final attribution closure checkpoint
+
+Production 0f1025de11a8986e01dab32e1fe29de9e9adef19; QA 89c91394aecdaff69dc45bd41de7e293c5395ebb. Bidirectional literal source selection, scoped corrections, quotation/output-request exclusion, generic clarification without invented labels. Initial quote-only regression failure retained; Final offline run48198492921 job147944402419 success: 2026-12-09T00:44:56.1665139Z Ran 479 tests in 13.467s; 2026-12-09T00:44:56.1665385Z OK (skipped=1); 2026-12-09T00:45:09.3833745Z Ran 479 tests in 13.039s; 2026-12-09T00:45:09.3834072Z OK (skipped=1) Prior 12/12,8/8 and 88 mechanical/83 full/5 partial/56 direct are historical until exact new validation. Spanish presentation partial retained. Original/independent bidirectional run48198492953 and exact new live regressions require terminal review. [Report](092_1EB2A_FINAL_ATTRIBUTION_CLOSURE.md). No intermediate physical testing, no 1E-C, no paid compute, model/default changes, merge, release or research interference.
+
+---
+
+# 1E-B.2 — Held-out terminal assessment and management submission
+
+Production 27450218c09c3e25a79e42e7785ba2082ad19e78; QA 96e475df1b952f0d4fe75bd2570dc7668cdef15b; held-out evidence 731fae4ba4c36bdef36ffc23c05b0615014819f2. Original continuity12/12 full,8/8 correct attribution (previous0/8), all8 warm <15s. Held-out48194334590/job147930028685 SUCCESS52/52 mechanical,50 full/2 partial (forced English ambiguity introduced unsupported Plan A/B labels), all36 natural zero-call subsecond median2.523ms max23.943ms,16 genuine neural one-call responses median3.838s max8.242s all <15s; 52/52 no persistent memory writes, profile isolation and correction preserved. Exact offline472/473 one skip,6 new tests pass. Exact bilingual88/88 mechanical,83 full/5 partial (4 historical +1 additional Compact Spanish presentation partial),0 wholly incorrect,56/56 zero-call subsecond. Prior 84 full baseline not fully reaffirmed on this exact commit. Strict speech failure, ordinary latency, remaining exact CI and broader clarification/presentation limitations retained. [Full report](092_1EB2_CONVERSATIONAL_ATTRIBUTION_AND_CONTINUITY.md). Independent management disposition required; not final readiness for 1E-C. No new production changes, physical install, paid compute, release, merge, promotion or research changes.
+
+---
+
+# 1E-B.2 — Exact bilingual regression assessment
+
+Production 27450218c09c3e25a79e42e7785ba2082ad19e78; QA 96e475df1b952f0d4fe75bd2570dc7668cdef15b; bilingual evidence a860f3c410767fe62d8f6df7fd12ecc2dc979dc2. Exact run48194153602 SUCCESS 88/88 mechanical and 56/56 zero-call direct <1s (Compact max14.834ms, Scoped10.922ms). All 88 prompts/evidence identical to predecessor;86 replies identical, one changed Scoped Spanish answer fully correct, changed Compact Spanish ice explanation correct core but code-switches "light" and imprecise lighter wording. Strict engineering assessment 83 complete/5 partial (4 historical +1 new presentation partial), zero wholly incorrect target answers. Do not claim full 84/88 semantic baseline reaffirmation or reopen unrelated general knowledge. Original continuity12/12 full,8/8 correct attribution and warm <15s; offline472/473 one skip and all6 new tests pass. [Report](092_1EB2_CONVERSATIONAL_ATTRIBUTION_AND_CONTINUITY.md). Held-out48194334590 and remaining exact CI require terminal evidence. No physical hardware claims, final acceptance,1E-C, release, merge, promotion, paid compute or research changes.
+
+---
+
+# 1E-B.2 — Original live correction and offline regression evidence
+
+Production 27450218c09c3e25a79e42e7785ba2082ad19e78, QA 96e475df1b952f0d4fe75bd2570dc7668cdef15b, raw evidence b23617caf0d6ce0fee748f756c5a1070a11aa082. Original continuity48194153595/job147929403263 SUCCESS: all12 genuine one-call replies complete semantic passes, all8 followups properly attribute user testimony (previous0/8); 8/8 warm <15s. Compact cold/opening-followup-repeat medians6.124/3.900/1.035s, Scoped6.061/3.808/1.031s; previous69.061/33.078/30.959s and48.357/27.553/25.769s. CPU-only cross-run comparison, no physical GPU claim or KV proof. Exact offline cognitive48194153669/job147929405900 SUCCESS472/473 (one existing skip), all6 new tests passed. Independent held-out48194334590 and exact live 88-case regression48194153602 not terminal at this snapshot. Preserve accepted predecessor baseline, unresolved speech/ordinary latency and all historical failures. [Full report](092_1EB2_CONVERSATIONAL_ATTRIBUTION_AND_CONTINUITY.md). First incomplete objective: actual held-out and exact 88-case responses plus remaining CI, manual semantic review and archival. No final acceptance or 1E-C. Remote-first no device install, paid compute, release, merge, promotion or research changes.
+
+---
+
+# 1E-B.2 — Conversational attribution and continuity checkpoint
+
+Director-authorized bounded correction. Prior 1E-B.1 terminal collection closed f69c4da86c9f7af644676adbe17bb1048ab55553; pipeline24/24 zero errors, scoped matched24/24 mechanical with20 full/4 partial, strict speech failure retained. Production 27450218c09c3e25a79e42e7785ba2082ad19e78; QA 96e475df1b952f0d4fe75bd2570dc7668cdef15b. Source-bound plan testimony recognizes bounded bilingual scoped plans, direct natural recall/acknowledgment zero-call by design and focused genuine /chat with explicit user attribution, corrections/conflicts/absence. No persistent writes, model/asset/GPU/speech changes or post-hoc neural substitutions. Original continuity and independent held-out evaluation plus exact regression submitted; results not yet terminal. [Report and recovery](092_1EB2_CONVERSATIONAL_ATTRIBUTION_AND_CONTINUITY.md). First incomplete objective: recover actual original/held-out responses, exact 88-case regression and all applicable CI, grade and compare latency/calls. No new measured acceleration or final acceptance. Remote-first directive controls; no intermediate physical install, paid compute, 1E-C, merge, release, promotion or research changes.
+
+---
+
+# Director directive — remote-first 0.9.2 validation sequencing (December 8, 2026 local)
+
+**Operative sequencing override:** [Supplemental Director Directive](092_VALIDATION_STRATEGY_DIRECTIVE.md). No intermediate personal Xbox Ally installation or playtest. Complete planned engineering and automated validation under existing independent management gates, including 1E-B.1 closure and authorized attribution correction, 1E-C bilingual speech refinement, 1E-D integrated hardware-representative automated validation, and all remaining approved 0.9.2 scope (additive walking reconciliation and updater/rollback). Produce one feature-complete candidate for independent engineering acceptance, then Director's physical acceptance before official stable release. Approximate Z2 A four-core/eight-thread, 16 GB shared-memory Windows environment using existing GitHub Actions; document actual host/limits, pinned runtime, simulated eligibility transitions and concurrent workloads. No actual RDNA 2/Vulkan, UMA, thermal or battery performance claim from simulation or CPU proxies. Preserve experimental packages, protocols, historical failures and all safeguards. No paid cloud resources. This changes sequencing only; no next milestone or production implementation authorized. Historical instructions requiring intermediate physical acceptance before remote progression are superseded; final physical gate remains mandatory.
+
+---
+
+## 1E-B.1 — terminal CPU and continuity assessment
+Exact production 5dd49707175a4189d737993b0d2056c940394872 matched CPU run48168424999 SUCCESS, all14 actual responses complete and substantively correct, 12 one-call neural and two zero-call direct. Compact/Scoped cold median102.767/65.941s, warm45.086/31.749s; prefill93.572/58.839s cold and37.108/25.768s warm, reductions37.1%/30.6%; only1/6 warm below15s. Both cache/runtime integrity setups passed; actual GPU bytes zero. QA dafbccff76738c945a87690e5dd355f08849b7a3 continuity run48168796664 SUCCESS as execution only: 12 actual one-call answers, all requested items recalled in 8/8 followups, but all eight use first-person wording that misattributes user's testimony to MIA. Both English openings add unsupported copper heat-retention claims and are not brief; Spanish openings substantively acknowledge plan. Engineering grades 2 full, 10 partial, zero wholly incorrect item recall. Novel broader provenance limitation, not demonstrated regression from a comparable prior continuity battery; bounded 88-case baseline unchanged. Compact/Scoped cold opening median69.061/48.357s, warm followup33.078/27.553s, repeated followup30.959/25.769s; 0/8 warm below15s, all CPU. Archived actual responses and metrics, no claim of KV hit. Memory/language/provenance workflows terminal success, actual log records retained. Candidate remains 5c2c98e7bd0c011255c29582e358579583ae3cd6, verified package hash unchanged. Remaining CI status: 48168424935 completed/success; 48168425174 in_progress/pending; 48168424924 in_progress/pending; 48168425430 completed/success; 48168424974 completed/success; 48168425058 completed/success; 48168424951 completed/success; 48168424999 completed/success; 48168424948 completed/success; 48168425112 completed/success. Strict speech failure retained. First incomplete objective: remaining terminal pipeline/scoped/handheld actual results where outstanding, manual review of newly available rows, independent management disposition of broader continuity limitation and physical trial. No production correction, no duplicate evaluations, no 1E-B.2/1E-C or physical authorization.
+
+---
+
+## 1E-B.1 terminal-validation update (December 8, 2026 UTC)
+Production remains `5dd49707175a4189d737993b0d2056c940394872`; original performance QA `dafbccff76738c945a87690e5dd355f08849b7a3`; package QA `5c2c98e7bd0c011255c29582e358579583ae3cd6`; recovered evidence `33c52a0cf0f513855d3a4a0db9d7be8b0b03b72e`. Exact bilingual 88/88 mechanical, 84 full semantic, four preserved presentation partials, zero target failures, 56/56 direct zero-call subsecond. All 88 prompts/evidence match predecessor, 86 actual answers identical, two changed Spanish density answers correct; direct maxima Compact 5.497ms, Scoped 7.990ms. Exact Windows/Linux desktop and coordinated speech integration, cancellation/fallback and simulated rollback passed; optional managed runtime skipped. Strict speech failed 2/7 core each and 0/3 exploratory; preserve all ten raw rows. Offline 466/467 one skip and six new safeguard tests passed. **Authoritative candidate (supersedes all earlier ZIP references):** commit `5c2c98e7bd0c011255c29582e358579583ae3cd6`; [GitHub Actions verified artifact](https://github.com/BitsTested/Mia/actions/runs/48170640517/artifacts/16222826082). Extract the outer ZIP, then verify and extract MIA-092-1EB1.zip. Inner source ZIP SHA-256 `ae3ac76acb224e13f1ae2245e11ff17ef67258f4245aa1d9dfdd16e85daf83c0`, 19,397,269 bytes, 441 verified Git blobs; outer artifact SHA-256 `e492f162f17ee9590e18dda9830531e9e8639c182f4cff194b5dcfadf2cca6e6`. Both downloaded checksums independently matched the packaging log and artifact metadata; both ZIP CRC checks passed. Source/QA/launcher identity is the package commit; subsequent evidence-only documentation commits are deliberately not candidate identities. Artifact expires 2027-01-07 per metadata. No release, installer, physical execution or stable promotion.
+First incomplete objective: recover terminal continuity 48168796664, matched CPU 48168424999, pipeline 48168425174 and other still-running exact CI, review actual results and obtain independent management disposition. No reruns of completed evaluations. New model integrity setup succeeded for both performance jobs, but no new terminal timing rows retrieved. No physical validation or 1E-C. [Report](092_1EB1_ACCELERATION_SAFEGUARDS_AND_PHYSICAL_READINESS.md).
+
+---
+
+## 1E-B.1 — request-level safeguards and isolated physical candidate (2026-12-08 UTC)
+Startup recovered 96 commits at 0657c55c0c7ca737fe5d9af2d1ae5a39aa14ac90; terminal matched CPU evidence archived d8343443e603198d988b540c6545e87d0a3d8d60, no rerun of completed run48077101829. Compact/Scoped cold132.80/84.46s, warm58.19/39.99s; prefill reductions37.2%/30.7%, only1/6 warm under15; zero GPU bytes. Previous integrated pipeline success, strict speech failure retained. First safeguards 6a780977cd5f8fd9c6d08770acb7f47771d46aac; final production `5dd49707175a4189d737993b0d2056c940394872`; QA `dafbccff76738c945a87690e5dd355f08849b7a3`. Explicit experimental GPU/hybrid eligibility checked at real neural request boundary incl repair, latched CPU on lost power/RAM/eligibility/failure, blocked unverified digest, no retry or external restart. Requested/effective allocation sample separate from unknown actual backend. Per-utterance cancellation/invalidated output, profile telemetry reset, coordinated audio barrier and sequential fallback. New continuity-only actual neural battery and isolated Windows account/source protocol. Exact offline cognitive 466/467 one skip, all six new unit tests pass; remaining exact live/desktop/QA pending. [Report and recovery](092_1EB1_ACCELERATION_SAFEGUARDS_AND_PHYSICAL_READINESS.md). No physical execution, no final acceptance, no 1E-C/merge/release/promotion/research changes. First incomplete objective: recover terminal exact and continuity evidence, review actual answers and submit to management.
+
+---
+
+## 1E-B exact regression update
+Exact production ff6d910dc93d8e1d4906f6c01d9047065e9fa395: bilingual 88/88 mechanical, 84 full semantic, four unchanged date partials, zero target failures, 56/56 zero-call direct under1s. 87 identical prior answers and one correct changed Spanish explanation. Native Windows/Linux desktop success; optional managed runtime skipped. General neural remains slow; matched CPU QA48077101829 pending measurement. See 092_1EB_GPU_FIRST_PARALLEL_EXECUTION.md for raw evidence and remaining gates. No physical GPU proof or 1E-C.
+
+---
+
+## 1E-B — GPU-first and parallel execution candidate (2026-12-08 UTC)
+1E-A.1 terminal collection closed c395315c613e26f0636fe3541d607d3a74598765: 24/24, zero execution errors, 23 semantic passes/1 Spanish ice-density failure, 0/12 exact raw ASR, 12 explicit simulated edits, strict 2/7 each +0/3 exploratory retained. Production `ff6d910dc93d8e1d4906f6c01d9047065e9fa395`; QA `f8b623c0bed957e08ac6d09347ff40ccbef57d64`. Opt-in docked owned Vulkan GPU-first 37-layer/4-thread or 2-thread requests gated by exact digest/version, discovery and RAM; explicit CPU recovery and next-turn CPU fallback after failed candidate, no default promotion. Coordinated single-wait private prefix/tail buffer, final text/audio barrier and safe sequential fallback; scoped empty-hint omission only, no memory loss. Pinned model manifest and explicit offline cache/runtime verification/acquisition tool; no weight changes. Exact cognitive 460/461 (one platform skip), seven new tests pass; other exact CI and matched CPU run 48077101829 pending at observation. [Full implementation, evidence and physical protocol](092_1EB_GPU_FIRST_PARALLEL_EXECUTION.md). Physical GPU and latency unverified, strict speech unresolved. First incomplete objective: recover terminal exact production/QA CI, actual 88 bilingual and matched rows, semantic review, then independent management. No 1E-C, tuning, merge, release or promotion.
+
+---
+
+## 1E-A.1 — terminal failure recovery and parallel architecture preparation (2026-12-08 UTC)
+Production `e6f87f3843b8376915f763fdc44b9437202c0772` unchanged; diagnostic QA/evidence `95e6e9f49b39d0f599ba14180b2b85b4cce92b6d`. Original pipeline 48049428796: 24 rows, 12 typed succeeded, 12 voice LocalEntryNotFoundError before ASR/confirmation; strict speech separately failed 2/7 each and 0/3 exploratory. Raw terminal records archived. QA-only explicit pinned offline snapshot loader corrected; corrected run 48055965542 not terminal at snapshot. Typed neural median 92.342s, prefill 79.002s, build 0.949ms; no physical or voice-pair claim. Exact production standard CI terminal except original speech failure; bilingual 88/88 mechanical, 84 full semantic, four unchanged date partials, 56/56 subsecond zero-call direct. Latest matched all 24 and original 13 archived; broader quality/latency gates remain. [Architecture, dependency graph, scheduling matrix and measurable proposed 1E-B plan](092_1EA1_DIAGNOSTIC_CLOSURE_AND_PARALLEL_ARCHITECTURE.md). GPU-first candidate subject to actual runner binding and measured benefit, CPU policy/ASR/fallback; UMA contention, coordinated single-wait private buffering/validation and cancellation. No orchestration implementation or 1E-B authorization. First incomplete objective: recover corrected terminal pipeline and QA actual rows, inspect/archive and stop for separate management review. No tuning, model/asset replacement, merge, release or promotion.
+
+---
+
+## 1E-A — exact regression and strict speech checkpoint (2026-12-08 UTC)
+
+Exact production `e6f87f3843b8376915f763fdc44b9437202c0772` bilingual job run [48049208235](https://github.com/BitsTested/Mia/actions/runs/48049208235) SUCCESS both modes. Archived all 88 actual rows and per-case worker review in [Compact](evidence/092-1ea/bilingual-compact.json) and [Scoped](evidence/092-1ea/bilingual-scoped.json). Each mode: 44/44 mechanical, 42 complete semantic passes, two unchanged mixed-date presentation partials, zero semantic failures; 43 answers, prompts and evidence identical per mode to approved baseline, one changed Spanish ice-density explanation per mode manually reviewed as correct. 56/56 direct zero-call subsecond; Compact direct median 2.2685 ms, p95 8.730, max 9.485; Scoped median 1.9205 ms, p95 10.750, max 25.924. Neural 16 per mode: Compact median 5.929356 s, max 141.064270 s; Scoped median 4.9387875 s, max 74.334658 s. Ordinary latency remains unresolved; no physical claim. Exact cognitive push/PR, desktop, memory and provenance jobs successful; handheld OS proxies passed, one CPU tier pending at observation; baseline language and matched-novel jobs pending. Frozen strict speech job 147418976251 FAILED 2/7 each baseline/candidate and 0/3 exploratory, with numeric/action/language errors retained; [raw strict evidence](evidence/092-1ea/hosted-strict-speech.json). New pipeline job 147418976642 in progress, installation and isolated CPU engine startup passed; no new matched rows recovered yet. First incomplete objective: recover terminal pipeline and remaining exact CI, inspect/archive actual rows and confirm diagnostic semantics. Do not rerun successful jobs, change models, tune hardware, begin 1E-B, merge, or release. Independent review after evidence recovery. Physical Ally Z2 A/16 GB remains unavailable.
+
+[Full report](092_1EA_INTEGRATED_PERFORMANCE_DIAGNOSTICS.md).
+
+---
+
+## 1E-A — integrated diagnostics resumable checkpoint
+
+1E-A diagnostic checkpoint. Director closed bounded 1D.7; no cognitive reopening. Production e6f87f3843b8376915f763fdc44b9437202c0772; QA d9bebbaa49678abe334f656ac5d250d574a958ec. Source and exact prior 24 matched rows identify hosted ordinary prefill as dominant (95.851/61.139s; 0/8 ordinary under15 each). New timings for worker enqueue, ASR load/record/preprocess/individual passes/repair/review, request build/first and last visible content/validation, voice readiness/visemes/playback-ready/worker completion and speech cancellation; actual audible onset null. Two added unit tests: exact cognitive 453/454 one platform skip, original speech failed 6/7 +0/4 exploratory with numeric corruption, hosted synthesis passed. New matched pipeline 48049428796 and remaining exact regression nonterminal; no acceptance yet. Physical Ally Z2 A/16GB unavailable, actual Vulkan/backend/layers unknown. No tuning, 1E-B, merge or release. First incomplete objective: recover terminal exact CI and inspect/archive all new matched and bilingual raw responses. See 092_1EA_INTEGRATED_PERFORMANCE_DIAGNOSTICS.md for stage semantics, evidence, physical commands and proposed 1E-B.
+
+[Integrated performance diagnostics](092_1EA_INTEGRATED_PERFORMANCE_DIAGNOSTICS.md).
+
+---
+
+## 1E-A authorized — initial runtime and speech diagnostic checkpoint
+
+Director conditionally accepted bounded 1D.7 and authorized 1E-A only. Production ac0caeb9679417f40e7806abe71f818da10379b7 unchanged at this checkpoint. [Integrated diagnostics](092_1EA_INTEGRATED_PERFORMANCE_DIAGNOSTICS.md): recovered exact hosted phase evidence and inspected current runtime/ASR/TTS/worker architecture. Next: bounded diagnostic instrumentation, matched synthetic evaluation, exact regression and both master handoffs; no 1E-B or hardware tuning. Physical backend unknown; prior quality/speech/latency gates retained.
+
+---
+
+## 1D.7 final audit and 1E preparation — December 8, 2026 UTC
+
+Production `ac0caeb9679417f40e7806abe71f818da10379b7` unchanged; [1D.7 audit, exact CI and proposed 1E plan](092_1D7_COGNITIVE_ACCEPTANCE.md). 88/88 mechanical, 84 full semantic, four date-localization presentation partials, zero target-suite semantic failures; 56/56 zero-call subsecond direct, nine exact-production workflows terminal success. Broader matched general factual/recall errors and ordinary latency preserved, no universal cognition or release approval. Both master handoffs synchronized. Recommend conditional bounded 1D closure, stop for independent management review and explicit director authorization of 1E speech/integration; do not begin 1E, tune hardware, promote, merge or publish. Main startup and PR status synchronization pending until final checkpoint is posted.
+
+---
+
+## 1D.7 audit checkpoint — December 8, 2026 UTC
+
+Production `ac0caeb9679417f40e7806abe71f818da10379b7` unchanged. [1D.7 report](092_1D7_COGNITIVE_ACCEPTANCE.md): 88/88 mechanical, 84 full semantic, four date-presentation partials, zero target-suite failures; all nine exact-production workflows terminal success. Matched general quality and latency remain unresolved. No production edits. First incomplete objective: complete Word handoff, roadmap-aligned 1E plan and PR/main startup synchronization. Independent management approval required; no 1E implementation, merge, promotion or publication.
+
+---
+
+## 1D.6 — Third correction evidence checkpoint
+
+1D.6 recovery evidence checkpoint. Third engineering ac0caeb9679417f40e7806abe71f818da10379b7. Cognitive push 48001768692 and PR 48001777264 terminal success, 451/452 one platform skip. Scoped live job 147258338814 terminal success 44/44 mechanical, 42 strict passes, 2 mixed-date partials, 0 fails. Actual formerly failing response: Which subject do you mean? All 44 raw rows archived; 28 direct calls max 6.398ms, 16 model calls median 3.654s, general Spanish 52.427s. Compact terminal success: {"mechanical_pass":44,"strict_pass":42,"partial":2,"fail":0,"direct":{"count":28,"min":0.601,"median":2.626,"p95":13.845,"max":13.903},"neural":{"count":16,"min":4501.594,"median":6203.299,"p95":138876.378,"max":138876.378},"referent":"Which subject do you mean?"}; all 44 raw responses archived. Full bilingual run 48001768671. Other exact-SHA CI snapshot: MIA live language baseline 48001768682 in_progress; MIA 1D.6 original and independent held-out conflict validation 48001768671 completed/success; MIA cognitive tests 48001768692 completed/success; MIA handheld cognitive tiers 48001768672 in_progress; MIA desktop smoke test 48001768877 in_progress; MIA 0.9.2 scoped prompt matched evaluation 48001768764 in_progress; MIA 4B.1 language and provenance 48001768684 in_progress; MIA memory stress and real recall 48001768949 in_progress. Prior first-correction matched 47999493345 both terminal success, 12/12 mechanical per arm but ordinary latency above target, actual outputs archived. No grade/fixture changes; no milestone acceptance claimed; no merge, promotion, publication or 1E. Main untouched. Word history/CRC checked; visual rendering unavailable. Continue only from exact remaining verification jobs, not from a new milestone or repeated speculative engineering.
+
+## 1D.6 — Second terminal and third bounded corrective checkpoint
+
+1D.6 recovery checkpoint, 2026-12-08 UTC. Second corrective engineering 6b49269e9f1cc4716c8465df6f1bfe8812d75a48: terminal original+expanded live run 48000785124 failed both modes at 43/44 mechanical; strict review 41 pass/2 partial/1 fail each. Three absence answers and Spanish pronoun corrected. Sole mechanical and semantic failure in both modes: Which emotion do you mean? Focused 48000785149 passed 34/34; cognitive 48000785170 and PR 48000791669 passed (450/451, one platform skip). Raw 88 held-out and 34 focused rows, individual review and latency summaries archived by 20efd7c9cbfc7b9c0c830f6e3d1591c9afb089d3. Latest narrowly scoped engineering ac0caeb9679417f40e7806abe71f818da10379b7 replaces ambiguous English noun choice with generic partial prefix Which subject; model still generates the response, no replacement or fallback and no changes to validators or evaluation fixtures. Adds mocked transport regression over multiple attributes. Latest full live run 48001768671, cognitive 48001768692/48001777264, matched 48001768764 and other regression CI queued/running at checkpoint; no terminal evidence yet. Resume from these exact runs and inspect every generated response. Prior matched run 47996353690 terminal success as workflow, ordinary model latency remains above target. No milestone acceptance, merge, stable promotion, release or 1E authorized. Local clone unavailable due DNS; remote CI used. Word history and CRC checked, visual rendering unavailable. Main startup pointer untouched; authoritative branch is mia/092-performance-recovery.
+
+# 1D.6 second replacement-worker correction — December 8, 2026
+
+Production `6b49269e9f1cc4716c8465df6f1bfe8812d75a48`. First recovery full43/44 mechanical each, strict37/2/5; all failures preserved. Second correction targets neutral referent and missing information vs scope; exact live CI pending. [Report and raw evidence](092_1D6_CONFLICT_VALIDATION_CLOSURE.md). **Closure blocked; no acceptance, 1E, promotion, tuning, merge or publication.**
+
+---
+
+# 1D.6 replacement-worker validation checkpoint — December 8, 2026
+
+Production `7170a486043235531da7e004d759dcc107687a3c`: cognitive449/450 one skip; focused34/34 mechanical; original+expanded live pending, no acceptance. [Report and raw evidence](092_1D6_CONFLICT_VALIDATION_CLOSURE.md). No 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.6 replacement-worker corrective checkpoint — December 8, 2026
+
+Production `7170a486043235531da7e004d759dcc107687a3c`. [Closure report and CI](092_1D6_CONFLICT_VALIDATION_CLOSURE.md). New referent-target and scoped-absence projection, strengthened raw diagnostics, original and expanded live fixtures unchanged. Exact CI pending; predecessor full failed. **Resumable engineering checkpoint only; closure blocked.** No 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.6 terminal full live disposition — December 8, 2026
+
+Production `8ba38b0943ae27b16d4a7035b9b7eb406b44d51f`. [Closure report and all actual evidence](092_1D6_CONFLICT_VALIDATION_CLOSURE.md). Both final modes42/44 mechanical, strict39 pass/2 partial/3 fail; cognitive446/447 one skip; focused34/34 and actual retrospective conflict fixed. Bilingual subject-target and Spanish scope defects remain; other exact CI/matched pending. **Closure blocked; resumable status only, not independent acceptance submission.** No 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.6 cognitive conflict validation — December 8, 2026
+
+Production `8ba38b0943ae27b16d4a7035b9b7eb406b44d51f`. [Closure report and evidence](092_1D6_CONFLICT_VALIDATION_CLOSURE.md). Prior final and initial 1D.6 failures recovered; final bounded correction, original+expanded live and exact CI in progress. **Resumable engineering checkpoint, not acceptance or formal independent-review submission.** No 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.5 final independent-review checkpoint — December 7, 2026
+
+Production `656fbfd34330a27ca71e94f62590f09058550b7e`. [Report](092_1D5_CONFLICT_POLICY.md). Intermediate cognitive 440/441 one skip; initial live failures preserved; final exact CI queued at bounded submission. No final acceptance, 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.5 final bounded conflict-policy engineering checkpoint — December 7, 2026
+
+Production `656fbfd34330a27ca71e94f62590f09058550b7e`. [Report and raw evidence](092_1D5_CONFLICT_POLICY.md). Initial complete live failed 24/29 Compact, 27/29 Scoped; final localized contract and stricter diagnostics submitted, latest CI/actual evidence status in report. All original failures preserved. No final acceptance, 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.5 cognitive conflict policy checkpoint — December 7, 2026
+
+Production `be09423f70e57fcaf85d3f2b64923e10a8b13b78`, [report](092_1D5_CONFLICT_POLICY.md). Shared deterministic/real neural policy, initial regression failure preserved and fallback compatibility restored. Prior matched evidence recovered. Latest terminal/pending CI in report; no final acceptance, 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.4 terminal live engineering checkpoint — December 7, 2026
+
+Production `623bce33d6216c4168502fe058b4a9f599bc70ae`. [Report and 54 raw live responses](092_1D4_EVIDENCE_ATTRIBUTION.md). Both held-out modes 26/27, current-truth conflict failure, residual Compact pronoun partial. 34 direct zero calls under1s. Focused 34/34 mechanical; ordinary latency/speech/physical gates remain. Independent acceptance withheld. No 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.4 actual Scoped held-out disposition — December 7, 2026
+
+Production `623bce33d6216c4168502fe058b4a9f599bc70ae`. [Report and raw evidence](092_1D4_EVIDENCE_ATTRIBUTION.md). Scoped 26/27 mechanical; original competing-memory regression correct but new current-truth conflict failed. 17 zero-call direct rows under1s. Compact terminal evidence still required. No acceptance, promotion, 1E, tuning, merge or publication.
+
+---
+
+# 1D.4 latest engineering evidence checkpoint — December 7, 2026
+
+Production `623bce33d6216c4168502fe058b4a9f599bc70ae`, [report](092_1D4_EVIDENCE_ATTRIBUTION.md), focused evidence `c6b75b77c52d9f57833f0dc1e6f1353d0c09c00e`. Cognitive push/PR passed; new live evidence status and remaining gates in report. No final functional acceptance, 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.4 evidence attribution checkpoint — December 7, 2026
+
+Production `623bce33d6216c4168502fe058b4a9f599bc70ae`, original 44 raw responses `dedc8826b8c7bf91aee23b91bf33c9994cd71bbc`, recovered prior matched evidence `5e3c60e8573ead6466cdb272bdc245d8ed6bf35f`. [1D.4 report](092_1D4_EVIDENCE_ATTRIBUTION.md). Generic scope/attribution resolver and stronger live guards; cognitive 436/437 one skip. Complete 54-row live run 47982387869 terminal evidence required. General latency/speech/physical gates unresolved; independent acceptance withheld. No 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.3 current validation checkpoint — December 7, 2026
+
+Production `a1a14018bc95f0e40eb3edcf439db371344667a0`, QA `791689dd3d99d03799204df24b63c8322e5b9a6c`, recovered focused raw evidence `ab3af72153c92699dbb4ab6177e60ba83ed549a1`. [Closure report](092_1D3_FINAL_REGRESSION.md). Full held-out restored, optional targeted diagnostic retained. Final engineering focused 34/34 mechanical, direct 26/26 under1s zero calls, general latency still failed. New complete held-out 47980384409 and remaining matched run status in report; independent acceptance withheld. No 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.3 final regression closure checkpoint — December 7, 2026
+
+PR #23 branch mia/092-performance-recovery. Production `a1a14018bc95f0e40eb3edcf439db371344667a0` unchanged; QA `791689dd3d99d03799204df24b63c8322e5b9a6c`. [Closure report](092_1D3_FINAL_REGRESSION.md) · [Roadmap](092_RECOVERY_ROADMAP.md) · [Markdown](../DEVELOPMENT_HANDOFF.md) · [Word](../MIA_Development_Handoff_0.8.5.docx). Full held-out default restored; five novel cases appended, workflow 47980384409 pending at checkpoint. Date localization investigated and deferred; predecessor provenance success, prior failure retained. No acceptance, 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.2 terminal targeted corrective checkpoint — December 7, 2026
+
+PR #23 branch mia/092-performance-recovery. Engineering `a1a14018bc95f0e40eb3edcf439db371344667a0`; retest raw evidence `6605f759b4075a80bfffbf57fdd8b2ce7b7e8dbe`. [1D.2 report](092_1D2_FUNCTIONAL_VALIDATION.md) · [Recovery roadmap](092_RECOVERY_ROADMAP.md) · [Markdown](../DEVELOPMENT_HANDOFF.md) · [Word](../MIA_Development_Handoff_0.8.5.docx). Cognitive 431/432 one skip; forced retest 4/4 actual neural answers correct in English/Spanish 7.253–10.120s. Prior failed held-out rows preserved; general latency and speech still fail. Remaining terminal/pending CI in report. Stop for separate management review, no 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.2 held-out failure and corrective checkpoint — December 7, 2026
+
+PR #23 branch mia/092-performance-recovery. Latest engineering `a1a14018bc95f0e40eb3edcf439db371344667a0`; failed held-out raw evidence `27f86a1560d6f9a20941e66c7081e8e91aff2f7d`. [1D.2 report](092_1D2_FUNCTIONAL_VALIDATION.md) · [Recovery roadmap](092_RECOVERY_ROADMAP.md) · [Markdown](../DEVELOPMENT_HANDOFF.md) · [Word](../MIA_Development_Handoff_0.8.5.docx). Original birthday sentence correction verified on predecessor; new held-out forced recall failed both modes. Second bounded corrective candidate and retest 47978623747 pending; no final acceptance. General neural latency, speech and physical gates remain failed. Separate independent review; no 1E, promotion, tuning, merge or publication.
+
+---
+
+# 1D.2 corrected focused live checkpoint — December 7, 2026
+
+PR #23. Corrected engineering `8e653d220e046364c34ad38c4ad220d633304daf`, QA `1042e1bd56a16acd663a10db61738025cb88498e`, corrected focused raw evidence `610acc1bdda7628717b4946800f01c725d9386e5`. [Report](092_1D2_FUNCTIONAL_VALIDATION.md) · [Roadmap](092_RECOVERY_ROADMAP.md) · [Markdown](../DEVELOPMENT_HANDOFF.md) · [Word](../MIA_Development_Handoff_0.8.5.docx). Original Spanish birthday sentence fixed in both modes, saved date verbatim; 26/26 direct zero calls under1s, forced recall correct, general neural latency still failed. Held-out and remaining exact CI statuses in report. No release acceptance, 1E, promotion, merge or publication. Independent review required.
+
+---
+
+# 1D.2 engineering recovery checkpoint — December 7, 2026
+
+PR #23 branch mia/092-performance-recovery; engineering `8e653d220e046364c34ad38c4ad220d633304daf`, QA `1042e1bd56a16acd663a10db61738025cb88498e`. [1D.2 report](092_1D2_FUNCTIONAL_VALIDATION.md) · [Recovery roadmap](092_RECOVERY_ROADMAP.md) · [Markdown handoff](../DEVELOPMENT_HANDOFF.md) · [Word handoff](../MIA_Development_Handoff_0.8.5.docx). Prior focused live 34 rows recovered; Spanish birthday language failure confirmed; 429/430 corrected cognitive (one skip), exact corrected/held-out live evidence pending. General neural latency and speech remain blockers. No 1E, promotion, merge or publication; separate management review required.
+
+---
+
+# Active 0.9.2 engineering recovery
+
+Branch `mia/092-performance-recovery`. Read [0.9.2 recovery roadmap](092_RECOVERY_ROADMAP.md), [1A report](092_1A_PERFORMANCE_DIAGNOSIS.md), [CURRENT](CURRENT.md), AGENTS, both master handoffs and latest PR22 disposition. Stop at independent 1A review.
+
+---
+
 # MIA — START HERE (permanent recovery entry point)
 
 Owner directive, 2026-12-05: GitHub is the permanent source of truth for MIA development roadmaps and ChatGPT/Codex handoffs. Every new or recovered ChatGPT/Codex session must first consult `docs/roadmaps/START_HERE.md` on `main` in `BitsTested/Mia` to resolve the active development branch; then read this directory on that branch. Do not rely on expired chat history or an old checkout.
@@ -15,3 +238,39 @@ The owner directs and approves milestone advancement. ChatGPT establishes scope,
 Before each increment update CURRENT.md with the active assignment, responsible collaborator, relevant files and acceptance gates. After each increment record immutable code checkpoint, CI links/results, blockers, review disposition and next assignment. Preserve old version roadmaps in this directory as numbered archives; keep CURRENT.md authoritative. Update the detailed Markdown handoff after each increment and Word handoff at major checkpoints. When changing branches, update the main-branch START_HERE pointer in a documentation-only commit. Do not merge unvalidated application code into main simply to update the pointer.
 
 For a new Codex prompt, construct the assignment from current repository evidence and unresolved roadmap gates. Do not repeat completed work, invent test outcomes, or promote unvalidated builds. Keep private facts and credentials out of the public repository.
+
+
+## 1A independent disposition and 1B authorization — 2026-12-07
+[Management review 7499157151](https://github.com/BitsTested/Mia/pull/23#issuecomment-7499157151) conditionally approved diagnostic-only head `fafe16aece9784e9343f3afa956c8c7b752cc921`. Correct comparison: 11 documentation/evidence paths, 9 commits ahead and zero behind immutable 0.9.0; six documentation paths, one commit ahead of PR22 parent. Exact-head [hosted CI 47937075527](https://github.com/BitsTested/Mia/actions/runs/47937075527), job 147040465686, Python functional/full regression, browser and deterministic battery steps SUCCESS; separate from 15 static source predicates. Median matched prefill/wall 94.529% per management recheck. Director authorized 1B only. Original sequence: 1B CPU/GPU/Vulkan/runtime; 1C prompt/context; 1D memory/conversation; speech orchestration deferred to 1E integration or separate authorization. Historical proposed reassignment superseded. Actual Ally access unavailable; first collect existing read-only performance report and /timings when available, no physical tuning until controlled baseline and management approval. Pinned models, CPU fallback, profiles, artwork and all prior failures remain. No merge, publication or 1C work. Word layout remains unverified.
+
+
+## 1B runtime diagnostics checkpoint — 2026-12-07
+Director authorized 1B after [independent 1A disposition 7499157151](https://github.com/BitsTested/Mia/pull/23#issuecomment-7499157151). Documentation corrections committed 6cd74f3078c58997818ba2405e86ade1372f384d; main pointer e9706c0767ae7615195df27b597730fe13c357c1. Instrumentation code `f0dea96692e56b1951b46e01e1ddeea40c6469a2` on PR #23. [Runtime diagnosis and reproducible physical protocol](092_1B_RUNTIME_DIAGNOSTICS.md). New explicit read-only runtime baseline separates pinned digest, residency, allocation, ownership/generation, requested options and bounded observed backend evidence; utilization unknown, no tuning. Eleven focused tests added, no old tests changed. Exact-head push/PR cognitive runs 47943273739/47943282792 SUCCESS (400/401 with one platform skip, 11 new tests, browser 11/11, battery 33/33); Linux handheld proxy 147062037462 SUCCESS. Desktop 47943273781 and Windows/live CPU handheld jobs 47943273678 pending at snapshot (optional managed-runtime skipped). Direct checkout DNS unavailable; no physical Ally access or controlled hardware baseline. Historical CPU/prefill and physical failures preserved. No defaults, models, art, memory, speech, prompt or version changed; Lean experimental. 1B instrumentation submitted, tuning/physical acceptance deferred. Stop for independent management review and terminal CI; 1C prompt/context, 1D memory/conversation, 1E integration not authorized. No merge or publish. Word layout unverified.
+
+
+## Independent 1B management review — 2026-12-07
+**CORRECTIONS REQUIRED; do not advance to 1C.** Reviewed code `f0dea96692e56b1951b46e01e1ddeea40c6469a2`, docs `f330cca472ade23a3384696a6450be4b008447f7` on PR #23. All named CI terminal success: Windows 401/401; Linux 400/401 (Windows Job Object skip); 11 new probe tests, JS 11/11, battery 33/33; both native desktop jobs pass; optional managed-runtime skipped. Five live CPU tiers 50/50 scored +15 manual review, but generic turns 33.508–141.445 s; no Ally proof. [Independent report and corrective assignment](092_1B_MANAGEMENT_REVIEW.md). Source gap: latest runner generation lacks explicit model identity/digest binding; two matching /ps samples and single residency do not establish which model produced runner log evidence. Require conservative unknown absent binding, semantic endpoint validity separate from transport, actual EngineEvidence multi-model/stale tests and focused new menu dispatch regression. No tuning or changes outside 1B.1, no code approval or 1C until independent corrective review and director authorization. Physical baseline, backup/rehearsal, GPU/CPU fallback, real speech and all prior failed gates remain. Word XML CRC checked; visual layout unverified. Keep pinned model/voice, approved art, memory, defaults and immutable 0.9.0 unchanged.
+
+
+## Renewed 1B engineering worker corrective checkpoint — 2026-12-07
+Director renewed 1B authorization; no duplicate work. Prior comment 7499855825 and review docs at 10bfb07d93c69c3cf067df4bfbf836e927375359 were worker self-review during role mismatch, NOT independent management approval; preserve history. Separate management thread retains review authority. New code `b6660f511bedbe44d666dae0d184cdaf4654dcc5` on PR #23: four paths only; baseline v2 does not attribute unbound runner logs to pinned model, server discovery separated, semantic validity separate from endpoint receipt, real EngineEvidence stale/multimodel test and native menu/worker test added. No runtime settings, prompt/memory/voice/art or version changes. [Corrective report and CI snapshot](092_1B_DIAGNOSTIC_CORRECTIONS.md). Exact code cognitive job 147079884802 404/405 with one Windows-only skip, 15 probe tests, browser 11/11, deterministic 33/33; Linux handheld 147079851720 success. See report for remaining job statuses, verify terminal logs before approval. Existing physical protocol and all historical failed gates retained. No Ally access, actual speedup or GPU claim; tuning deferred. Stop at separate independent management review. No 1C, merge or publish. Word layout unverified.
+
+
+## Director authorization — 1C prompt and context optimization (2026-12-07)
+Director reports separate independent management conditional approval of bounded 1B code `b6660f511bedbe44d666dae0d184cdaf4654dcc5`, documentation `7f09425186e6b53a6428000a65651506948e5139`, verified current PR23 head. No separate approval comment was visible in retrieved PR comments; this records director's explicit disposition, not worker self-approval. Preserve the corrective diagnostic v2 and physical gates. Authorized 1C only: reversible intent-sensitive native Compact candidate, redundant system/context instructions, prefix opportunities and matched same-host pinned CPU measurements; preserve existing specialized routes, full/Compact/Lean baselines, stored evidence, correction/subject boundaries, bilingual meaning, and single-wait/cancellation. Lean remains experimental. No default promotion without evidence and independent review, no physical tuning, 1D, animation, updater, model replacement, merge or publication. Historical failures remain. Stop at separate management review.
+
+
+## 1C scoped prompt/context engineering submission — 2026-12-07
+Director-authorized reversible native Compact candidate, production code `03f7243ab9e40c42ee6b8f81882e58ad844dbb99`, matched evaluator `256d7c1cd9ca9158c573469b3ead0866d2a6b428`, final engineering/QA `48fd8034ccd935ad120ce20b11d351cf588ef98e` (PR #23). [Detailed 1C report and evidence](092_1C_PROMPT_CONTEXT_OPTIMIZATION.md). Static prompt 4406→2867 UTF-8 bytes (-34.93%); stable subject-aware instruction prefix, bounded evidence projection, conservative fresh explanation scope omits unrelated identity/environment, no retrieval/schema/voice/runtime defaults changed. Existing specialized paths retained; native session opt-in/restore; Lean experimental. Actual separate hosted original suite 10/10 scored +3 manual review both baseline/scoped; English 125.205→34.792s, prompt tokens 1510→774; Spanish 62.916→16.571s; learned 122.730→44.033s; unknown 126.355→47.210s. Different hosted executions, not controlled speedup or Ally measurement. Same-host matched-novel job 147103324640 in progress; no completed raw logs or matched verdict. Exact engineering cognitive 412/413 with one Windows-only skip, eight new tests, JS 11/11, deterministic 33/33, Linux OS proxy/native menu passed; candidate grounding 7/7. Other CI statuses in report; historical speech baseline FAILED 5/7 +0/4 and quantity errors; all prior failed evidence retained. No default promotion; target warm ordinary <15s remains unmet. Stop for separate management review of terminal matched/quality/physical gates; no 1D, model replacement, animation/updater, merge or publication. Word visual layout unverified.
+
+
+## 1C.1 final engineering validation — 2026-12-07
+Director-authorized bounded correction 68b81f9b894b4d1c5fb540de0839bbe33e5c75f3; original reviewed code/QA/docs retained. [Final validation and manual review](092_1C1_FINAL_VALIDATION.md). Original same-host 24 rows preserved: median 50.338→25.818s (-48.71%), general 66.886→31.877s, 0/9 ordinary <15s both. 12/12 mechanical each but manual baseline 8 pass/1 partial/3 fail, scoped 8 pass/2 partial/2 fail. Implicit-context projection defect corrected by explicit general-only scope; unqualified questions retain evidence. Corrective same-host job 147112938945 terminal success, median 99.6515→59.808s (-39.98%), general 127.827→79.905s, 0/9 <15 both; tokens 1548→1039. 12/12 mechanical each, manual both 7 pass/2 partial/3 fail; eclipse, recall and persona issues preserved. All named original and corrective memory/language/native/handheld jobs terminal success, corrective cognitive 414/415 (Windows-only skip), stress 415/415, optional managed runtime skipped. Speech 147112939581 FAILED 5/7 +0/4; no waiver. No physical claim, default promotion or independent approval. Scoped/Lean experimental. Pinned models, artwork, memories, updater and immutable baseline retained. Stop at separate management review; no 1D, merge or publication. Word visual layout unverified.
+
+
+## 1D memory/conversation engineering checkpoint — 2026-12-07
+Director authorized 1D after conditional 1C.1 approval; management docs df8d1be0a0f370df4abd706f713c57297fb5e579 and offline-first assistant vision preserved. Engineering `ac2cba6bf7c62d48b221bbd5287d2a3ff146347e` on PR23. [1D report, test evidence and pending gates](092_1D_MEMORY_CONVERSATION.md). Bounded direct natural name/birthday (including combined records), relationship names, current-session colors and fictional persona/configured capabilities; no schema change, no fuzzy subject guessing; preserve conflict/whole-record correction/deletion, profile isolation and explicit /chat path. Compact/scoped speaker attribution clarified; defaults and models unchanged. Initial cognitive job 147154156337 failed 1 assertion/2 errors; corrected diagnostic preservation, surname parsing, and retained neural payload assertions via /chat alongside new natural assertions. Corrected exact-head job 147155451885 SUCCESS 421/422 (one platform skip), all seven new tests, browser 11/11, deterministic 33/33. Real paired job 47970613042 compact/scoped and additional regression jobs not terminal at snapshot; no actual matched speed or semantic verdict. All prior failed gates retained; no physical claim, promotion, 1E, future modules, merge or publication. Independent review after terminal evidence. Word visual layout unverified.
+
+
+## 1D.1 validation and bounded correction — 2026-12-07
+Original engineering ac2cba6 matched run 47970613042 complete (56 rows); both modes 9/9 direct under1s, zero neural calls, median Compact 2.772ms / Scoped 2.301ms, max15.733ms. Four nontranslation neural cases each >15s. Actual manual candidate each 12 pass/1 partial/1 fail; forced session contradiction persists in original outputs; all original CI terminal success except optional skip, not semantic acceptance. [Full report and raw evidence](092_1D1_VALIDATION.md). Corrected gendered relationship scope and shared natural/forced session testimony, explicit same-subject corrections and conservative ambiguity, then language regression and on/sobre grammar. Initial corrective 147164677316 failed Spanish clarification, recorded; final engineering `8ee4fce191ac8b83e6485c2ddcabb39a37d80ba3`, final exact CI and focused live 47973660095 queued at snapshot, no final validation claim. Existing models, artwork, memory, updater, rollback and offline assistant vision preserved; prior physical/speech/semantic gates remain. Scoped/Lean experimental, no promotion, 1E, merge or publication. Independent manager to review terminal evidence; Word visual layout unverified.

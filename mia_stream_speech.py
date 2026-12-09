@@ -104,3 +104,36 @@ class SpeechPreparation:
             return None
         remainder = text[len(self.text):]
         return remainder.lstrip() if not remainder or remainder[0].isspace() else None
+
+
+def complete_audio_segments(prefix,result,prepare,stop):
+    """Return privately buffered, final-text-matching segments or None.
+    No playback occurs here. A failure must fall back before any segment plays.
+    """
+    tail=(prefix.remainder(result["text"],result["language"])
+          if result.get("model_status")=="responded" else None)
+    first=prefix.finish(discard=tail is None)
+    if first is None or stop.is_set():
+        return None
+    if not tail:
+        return (first,)
+    continuation=SpeechPreparation(tail,result["language"],prepare,stop)
+    second=continuation.finish()
+    if second is None or stop.is_set():
+        return None
+    return (first,second)
+
+
+class SpeechTurn:
+    """Cancellation belongs to a queued utterance, not a reusable global flag."""
+    def __init__(self):
+        self.stop=Event()
+        self.invalidated=Event()
+        self.cancelled_at=None
+
+    def cancel(self, *, invalidate=False):
+        if invalidate:
+            self.invalidated.set()
+        if self.cancelled_at is None:
+            self.cancelled_at=perf_counter()
+        self.stop.set()

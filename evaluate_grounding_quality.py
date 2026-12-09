@@ -32,7 +32,10 @@ def creator_quality(answer, expected, language="en"):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prompt",choices=("compact","lean"),default="compact")
+    parser.add_argument("--scoped-candidate",action="store_true",help="Evaluate the opt-in 1C native Compact candidate with the unchanged grader")
     args=parser.parse_args()
+    if args.scoped_candidate and (args.prompt!="compact" or getattr(args,"layout","native")!="native"):
+        parser.error("Scoped candidate requires native Compact")
     sys.addaudithook(restrict_network)
     digest=model_digest(DEFAULT_MODEL)
     if digest!=PIN:
@@ -41,7 +44,7 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         root=Path(directory)
         shared=GeneralMemory(root/"general.sqlite3")
-        model=LocalModel(DEFAULT_MODEL,lean_prompt=args.prompt=="lean")
+        model=LocalModel(DEFAULT_MODEL,lean_prompt=args.prompt=="lean",scoped_prompt=args.scoped_candidate)
         owner=CognitiveMind(root/"owner.sqlite3",model,shared=shared)
         family=CognitiveMind(root/"family.sqlite3",model,profile_id="family",shared=shared)
         try:

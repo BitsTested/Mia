@@ -5,6 +5,7 @@ on:
     paths:
       - 'mia_mind.py'
       - 'mia_cognition.py'
+      - 'mia_plan_testimony.py'
       - 'evaluate_contextual_language_quality.py'
       - 'tests/test_language_grounding_4b1.py'
       - '.github/workflows/language-grounding.yml'

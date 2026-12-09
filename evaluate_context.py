@@ -58,7 +58,10 @@ def restrict_network(event, args):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--prompt',choices=('compact','lean'),default='compact')
+    parser.add_argument("--scoped-candidate",action="store_true",help="Evaluate the opt-in 1C native Compact candidate with the unchanged grader")
     args=parser.parse_args()
+    if args.scoped_candidate and (args.prompt!="compact" or getattr(args,"layout","native")!="native"):
+        parser.error("Scoped candidate requires native Compact")
     sys.addaudithook(restrict_network)
     digest = model_digest(DEFAULT_MODEL)
     if digest != "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0":
@@ -66,7 +69,7 @@ def main():
     results = []
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "context.sqlite3"
-        model = LocalModel(DEFAULT_MODEL,lean_prompt=args.prompt=='lean')
+        model = LocalModel(DEFAULT_MODEL,lean_prompt=args.prompt=='lean',scoped_prompt=args.scoped_candidate)
         mind = CognitiveMind(path, model)
         try:
             def check(name, prompt, predicate):

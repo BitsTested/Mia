@@ -1,0 +1,39 @@
+# MIA 0.9.2 — renewed 1B worker corrective checkpoint
+2026-12-07 | Engineering worker submission; independent management approval NOT granted. Director renewed original 1B authorization; scope remains bounded diagnostics and hosted regression. No 1C, merge, publication, hardware tuning or acceptance.
+
+## Recovery and role separation
+Read official independent 1A disposition [7499157151](https://github.com/BitsTested/Mia/pull/23#issuecomment-7499157151) and current PR23 before editing. Original 1B engineering f0dea96692e56b1951b46e01e1ddeea40c6469a2, docs f330cca472ade23a3384696a6450be4b008447f7; requested 1A corrections already applied at 6cd74f3078c58997818ba2405e86ade1372f384d, main pointer synchronized. No duplicate implementation. PR tip before new changes 10bfb07d93c69c3cf067df4bfbf836e927375359. Its review document and PR comment 7499855825 were produced by this same engineering conversation during a temporary role mismatch. They are retained as **worker self-review findings only**, not an independent management disposition or approval. The separate management thread retains review authority. Renewed director 1B authorization covers the narrow diagnostic corrections below. No independent 1B approval inferred.
+
+Immutable 0.9.0 candidate 14fe24cec741d90cbcc8287147a38636b91f7b3c unchanged; source branch mia/092-performance-recovery, PR #23 open/unmerged. New code checkpoint b6660f511bedbe44d666dae0d184cdaf4654dcc5. Diff from prior tip four paths (evaluate_desktop.py, mia_gpu.py, mia_runtime_probe.py, tests/test_runtime_probe.py). No prompt/memory/voice/animation/update/version/default changes. No unpushed work accessible. No external Ollama stop/start, model replacement, or hardware adjustments.
+
+## Baseline before corrections
+Previously recorded exact original-1B hosted CI all passed: 47943273739/47943282792 (400/401 Linux), 47943273781 native Windows/Linux (optional managed runtime skipped), 47943273678 Windows 401/401, Linux 400/401, five CPU profiles 50/50 scored +15 manual review, docs 47943831366 success. Previous live general turns 33.508–141.445 s; Compact 8192 taught knowledge 1537 prompt tokens, 136.452s prefill /138.129s adapter wall, load 0.213s. Earlier 94.529% median matched prefill/wall, physical replies 44.1/67.7/120.3/135.4 s, all historic quality/voice/latency failures retained. These are historical/heterogeneous, not controlled physical baseline. Direct checkout still fails DNS; no device access. No new performance tuning justified.
+
+## Corrections
+- New read-only baseline schema v2. The original latest runner generation was not bound to the pinned model digest. Preserve the two allocation samples, digest/status, requested options, and CPU allocation observation when matching. Do not emit model-specific runner thread/layer fields or assert a Vulkan backend without binding: model_runner_binding is unverified, runner_log_fields empty, accelerated backend unknown. This is a deliberate conservative limitation, not loss of independently reported GPU memory allocation. New EngineEvidence.server_discovery returns only fixed server-level discovered backend names and Radeon flag; original diagnostics API and battery/cpu fallback behavior unchanged. Latest generation explicitly labeled server-level, not model-specific. Existing legacy GPU report is not independent proof of current model/runner binding; physical collection must qualify it.
+- Separate endpoint_status (read returned/failed) from endpoint_validity (valid, valid_absence, invalid, ambiguous, digest_mismatch, unavailable). Successful dictionary responses with malformed inventory or allocation no longer give overall observed; changed samples/ownership and contradictory installed/resident states give partial. Optional unavailable context/expiry fields remain null. Read/parser failures at transport helper remain unavailable (no positive assertion). Numeric Ollama version core only, arbitrary suffix omitted. No private raw payloads, prompts, paths, logs or other model names emitted. No automatic tuning. 2.5s caller bound/single-flight unchanged; settings never mutated.
+- New real EngineEvidence fixture observes two runner generations with different thread/layer settings while pinned allocation remains matching; old evidence can return latest runner fields, new report must not attribute them to pinned model. Added invalid-all-responses, valid absence, digest mismatch/changed residency cases. Replaced the previous mock-positive Vulkan assertion with stricter unknown requirement because the mock had no model binding; all other prior probe tests and legacy GPU tests retained. Four additional unit cases, 15 probe cases total.
+- Added actual Tk menu/native Worker regression in evaluate_desktop.py, separate subprocess to isolate Tcl lifecycle. It invokes Read-only runtime baseline with synthetic local reader, exercises normal, timeout, busy, no late report, privacy, unchanged settings/no model call, subsequent typed and reviewed voice/cancel. Native execution must pass before independent acceptance. Existing desktop cases retained. No real GPU/human voice claimed.
+
+## Exact corrective-head hosted CI snapshot
+Code b6660f511bedbe44d666dae0d184cdaf4654dcc5. Read actual logs for job 147079884802: functional/full 405 collected, 404 passed with one Windows-only Job Object skip each; 15/15 probe tests, browser 11/11, deterministic 33/33. Linux handheld job 147079851720: 404/405 twice, same skip, 15/15 probe, browser 11/11, local-route OS proxy success. Other terminal statuses below are status observations; verify full logs and new native action before acceptance. No assumption that pending jobs pass.
+
+| Run | Job | Name | Status |
+|---|---|---|---|
+| 47948422282 | 147079850657 | cognitive-tests | success |
+| 47948431605 | 147079884802 | cognitive-tests | success |
+| 47948422285 | 147079851026 | desktop | in_progress |
+| 47948422285 | 147079851468 | windows | in_progress |
+| 47948422285 | 147079853640 | managed-runtime | skipped |
+| 47948422360 | 147079851355 | Four-core CPU proxy — lean-legacy | in_progress |
+| 47948422360 | 147079851566 | Four-core CPU proxy — lean-native | in_progress |
+| 47948422360 | 147079851573 | Four-core CPU proxy — compact-baseline | in_progress |
+| 47948422360 | 147079851602 | Four-core CPU proxy — compact-context | in_progress |
+| 47948422360 | 147079851637 | Four-core CPU proxy — full-baseline | in_progress |
+| 47948422360 | 147079851720 | Steam Deck OS proxy / Python 3.12 | success |
+| 47948422360 | 147079851797 | Ally Z2 A OS proxy / Python 3.12 | in_progress |
+
+## Remaining physical gates
+Use existing 092_1B_RUNTIME_DIAGNOSTICS.md protocol, with v2 conservative attribution and new menu after approved isolated installation. Verify exact source/hash/version/shortcut, model digest, Ollama version/ownership, private backups and disposable rehearsal before migration. Collect actual process-level CPU and attributed GPU engine samples, shared RAM, AC/battery/TDP/thermal state, residency/expiry and phase timings; matched naturally cold and five subsequent repeats per prompt; no manufactured unload, external service restart, forced offload, or default change. CPU fallback and real human speech/cancellation remain gated; historical failures and all acceptance criteria retained. Deterministic <1s, ordinary warm neural <15s, ASR <3s aspirational. Lean experimental. Qwen3-4B-Instruct-2507 Q4_K_M and Whisper Base retained. No physical performance or verified acceleration claimed. Stop at separate independent management review of exact code, new integration regression and final terminal CI; no 1C programming.
+
+Word master appended with original XML history retained and CRC verified. Remote connector-only path cannot visually render master; layout unverified. No production approval or publication.

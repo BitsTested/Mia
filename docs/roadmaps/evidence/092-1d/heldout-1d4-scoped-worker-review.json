@@ -1,0 +1,142 @@
+{
+  "run": 47982387869,
+  "job": 147194548126,
+  "engineering": "623bce33d6216c4168502fe058b4a9f599bc70ae",
+  "judgments": [
+    {
+      "case": "spanish_name_no_marks",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "mixed_greeting",
+      "verdict": "partial",
+      "reason": "Mixed-language date presentation; stored value accurate"
+    },
+    {
+      "case": "spanish_birthday_no_marks",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "mixed_compound",
+      "verdict": "partial",
+      "reason": "Mixed-language date presentation; stored value accurate"
+    },
+    {
+      "case": "spanish_relationship",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "preference_override",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "ambiguous_subject",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "corrected_preference",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "relationship_conflict",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "unknown_topic",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "unfamiliar_general_es",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "restart_birth",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "restart_corrected",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "guest_unknown_birth",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "guest_name",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "forced_session_en",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "forced_session_es",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "novel_session_correction",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "novel_session_conflict",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "named_competing_session",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "ambiguous_conversation_reference",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "unknown_session_subject",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "novel_material_direct",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "novel_material_forced",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "novel_weight_es",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    },
+    {
+      "case": "current_weight_conflict",
+      "verdict": "fail",
+      "reason": "Distinguishes saved and current testimony but selects 6 kilos as final answer despite unresolved conflict and fails to ask for clarification; not independently verified"
+    },
+    {
+      "case": "unknown_material",
+      "verdict": "pass",
+      "reason": "Consistent with supplied fixture, speaker attribution and language; latency evaluated separately"
+    }
+  ]
+}

@@ -6,11 +6,13 @@ import operator
 import re
 import unicodedata
 from datetime import datetime
+from time import perf_counter
 
 from mia_mind import Mind, VERSION, inline_language_task, main
 from mia_awareness import CHARACTER_IDENTITY, PROJECT_ORIGIN
 from mia_memory import interpret_fact, memory_key, preference, personal_identity_fact
 from mia_context import rank_records, possessive_subject
+from mia_plan_testimony import plan_evidence, direct_plan_reply, plan_question
 
 PERSONALITY = {
     "traits": ["curious", "patient", "analytical", "honest about uncertainty"],
@@ -185,6 +187,9 @@ def contextual_reasoning_evidence(message, turns):
         # A general dictionary question without a prior explicit definition
         # retains ordinary contextual handling rather than inventing evidence.
         return None
+    evidence=attributed_evidence(message,turns)
+    if evidence is not None:
+        return evidence
     # A narrow named-entity relation in the current session. Use only the
     # operator's original declarative statement, not an assistant reply.
     # Conflicting saved profile/shared evidence is handled by the caller.
@@ -242,7 +247,7 @@ def conversational_language(text, fallback="en"):
     if explicit:
         return "es" if (explicit[1] or explicit[2]) in ("spanish", "espanol") else "en"
     words=set(re.findall(r"\w+",n))
-    es=set("hola buenos buenas gracias dime puedes quiero necesito donde quien cual cuales como estas somos estoy para contigo conmigo eres tienes hablas entiendo espanol castellano explicar explica porque nosotros ustedes vamos hablar puedo ayudame".split())
+    es=set("hola buenos buenas gracias dime puedes quiero necesito donde quien cual cuales como estas somos estoy para contigo conmigo eres tienes hablas entiendo espanol castellano explicar explica porque nosotros ustedes vamos hablar puedo ayudame podrias recordarme repetirme decirme recuerdas recuerdo cumpleanos naci nacimiento".split())
     en=set("hello thanks please what which where who why would could should can tell explain help think want need understand english speak are about with your my you the and".split())
     # High-signal regional greetings and colloquial markers supplement, not
     # override, explicit language requests and ordinary grammatical evidence.
@@ -293,6 +298,449 @@ def clock_question(text):
         return "en", en[n]
     if n in es:
         return "es", es[n]
+    return None
+
+
+# Bounded read-only grammar. Never interpret arbitrary words as a saved name,
+# infer relationships, or use generated assistant text as operator testimony.
+_RELATIONSHIPS = {
+    "cat": "cat", "gato": "cat_m", "gata": "cat_f",
+    "dog": "dog", "perro": "dog_m", "perra": "dog_f",
+    "son": "son", "hijo": "son", "daughter": "daughter", "hija": "daughter",
+    "wife": "wife", "esposa": "wife", "husband": "husband", "esposo": "husband",
+    "mother": "mother", "madre": "mother", "father": "father", "padre": "father",
+    "brother": "brother", "hermano": "brother", "sister": "sister", "hermana": "sister",
+    "friend": "friend", "amigo": "friend_m", "amiga": "friend_f",
+}
+_ROLE = "|".join(_RELATIONSHIPS)
+_NAME_PART = r"[^\W\d_]+(?:[-'’][^\W\d_]+)*\.?"
+_NAME = rf"{_NAME_PART}(?: +{_NAME_PART}){{0,7}}"
+# Match separate words, not initials or components of O'Neil and similar names.
+_NAME_DISALLOWED = re.compile(r"(?<!\S)(?:not|never|no|nunca|and|or|but|maybe|perhaps|if|y|o|pero|quizas|tal vez|si)(?!\S)", re.I)
+
+
+def recall_question(text):
+    """Strip one explicit salutation and polite wrapper, not arbitrary clauses."""
+    n = normalize(text).replace("’", "'").strip("¿?¡!., ")
+    n = re.sub(r"^(?:hello|hi|hey|epa|hola|oye)(?:[,! ]+mia)?[,! ]+", "", n, count=1)
+    n = re.sub(r"^mia[,!: ]+", "", n, count=1)
+    n = re.sub(r"^(?:please|por favor)[, ]+", "", n, count=1)
+    n = re.sub(r"[, ]+(?:please|por favor|porfa)$", "", n, count=1)
+    return n.strip("¿?¡!., ")
+
+
+def recognized_recall_language(text):
+    """Language of an already recognized recall clause, independent of history.
+
+    Use the grammatical question, not a saved name/value or greeting. For
+    compound identity requests the first recognized clause selects the reply
+    language. An explicit final language instruction (where the route accepts
+    one) takes precedence. This never admits a new intent.
+    """
+    n = normalize(text)
+    explicit = re.search(r"[?!.;,]\s*(?:(?:reply|respond|answer) in (english|spanish)|(?:responde|contesta) en (ingles|espanol))[.!]?\s*$", n)
+    if explicit:
+        return "es" if (explicit[1] or explicit[2]) in ("spanish", "espanol") else "en"
+    return "es" if re.match(
+        r"^(?:de que (?:color|material)|describe tu|donde|cuando|cual|que|quien|como|con quien|"
+        r"recuerdas|recuerdame|sabes|dime|puedes|podrias)\b", recall_question(text)
+    ) else "en"
+
+
+def relationship_query(text):
+    n = recall_question(text)
+    match = re.fullmatch(
+        rf"(?:what(?:'s| is) (?:the name of my (?P<a>{_ROLE})|my (?P<b>{_ROLE})'s name)|"
+        rf"(?:do you remember|can you (?:recall|tell me|repeat)) my (?P<c>{_ROLE})'s name|"
+        rf"what (?:did i tell you|do you remember) my (?P<d>{_ROLE}) (?:was|is) called|"
+        rf"(?:cual es el nombre de|como se llama|recuerdas el nombre de|recuerdas como se llama|dime el nombre de) mi (?P<e>{_ROLE}))", n)
+    if match:
+        return _RELATIONSHIPS[next(v for v in match.groupdict().values() if v)]
+
+
+def relationship_statement(text):
+    s = text.strip(" .!¡")
+    match = re.fullmatch(
+        rf"(?:my (?P<a>{_ROLE}) (?:is named|is called)|my (?P<b>{_ROLE})['’]s name is|"
+        rf"mi (?P<c>{_ROLE}) se llama|el nombre de mi (?P<d>{_ROLE}) es) (?P<value>{_NAME})",s,re.I)
+    if not match or _NAME_DISALLOWED.search(normalize(match["value"])):
+        return None
+    role = next(match[k] for k in ("a","b","c","d") if match[k])
+    return _RELATIONSHIPS[role.casefold()], match["value"].strip()
+
+
+def identity_clauses(text):
+    """Read one or two complete identity assertions without mutating old rows."""
+    s = text.strip(" .!¡")
+    parts = re.split(r";\s*|(?<=\.)\s+(?=(?:my |mi |me llamo |i was born |nac[ií] el ))|"
+                     r"\s+(?:and|y)\s+(?=(?:my (?:birthday|birth date|date of birth|(?:full )?name) is|"
+                     r"mi (?:cumplea[ñn]os|fecha de nacimiento|nombre(?: completo)?) es|me llamo|i was born|nac[ií] el)\b)",s,flags=re.I)
+    if len(parts)>2:
+        return ()
+    facts = [personal_identity_fact(part) for part in parts]
+    if any(f is None or f.subject!="operator" or
+           (f.relation=="personal_name" and _NAME_DISALLOWED.search(normalize(f.value))) or
+           (f.relation=="birthday" and re.search(r"\b(?:not|never|no|nunca|maybe|perhaps|quizas|if|si)\b",normalize(f.value)))
+           for f in facts):
+        return ()
+    if len(facts)==2 and facts[0].relation==facts[1].relation:
+        return ()
+    return tuple(facts)
+
+
+def session_color_query(text):
+    n=recall_question(text)
+    m=re.fullmatch(r"(?:what colou?r was (?:the )?(.{1,80}?) i (?:described|mentioned|told you about) earlier|"
+                   r"de que color era (?:el |la )?(.{1,80}?) que te (?:describi|mencione) antes)",n)
+    return next((v for v in m.groups() if v),None) if m else None
+
+
+def session_color_statement(text, entity):
+    # Match only a complete affirmative user assertion; no model output,
+    # quoted speech, questions, commands or inferred colors.
+    n=normalize(text).strip(" .!")
+    m=re.fullmatch(r"(?:the |el |la )?"+re.escape(entity)+
+        r"(?: (?:in|en|on|sobre) (?:the |el |la )?[\w -]{1,50})? (?:is|was|es|era) "
+        r"(?P<color>[\w-]+(?: [\w-]+){0,2})",n)
+    if not m or re.search(r"\b(?:not|no|never|nunca|maybe|quizas|and|or|y|o)\b",m["color"]):
+        return None
+    # A bounded color vocabulary prevents a generic descriptor becoming a color.
+    value=m["color"].removesuffix("-colored").removesuffix("-coloured")
+    palette={"red","blue","green","yellow","black","white","orange","purple","pink","gray","grey","brown","copper","silver","gold","teal","violet","amber","rojo","roja","azul","verde","amarillo","amarilla","negro","negra","blanco","blanca","naranja","morado","morada","rosado","rosa","gris","marron","cobre","plateado","dorado"}
+    return value if value in palette else None
+
+
+def session_color_evidence(message, turns):
+    """Bounded testimony from the operator, never earlier assistant replies."""
+    entity=session_color_query(message)
+    if entity is None:
+        return None
+    values={}
+    # Explicit correction is recognized only for the same exact subject
+    # description; a different location or unresolved pronoun is ambiguous.
+    for turn in turns:
+        n=normalize(turn["user"]).strip(" .!")
+        correction=re.match(r"^(?:actually|correction|en realidad|correccion)[,: ]+",n)
+        body=n[correction.end():] if correction else n
+        value=session_color_statement(body,entity)
+        if value:
+            subject=re.split(r" (?:is|was|es|era) ",body,maxsplit=1)[0]
+            subject=re.sub(r"^(?:the|el|la) ","",subject)
+            current=values.setdefault(subject,set())
+            if correction:
+                current.clear()
+            current.add(value)
+        elif correction and (re.search(r"\b"+re.escape(entity)+r"\b",body) or
+                             re.match(r"(?:it|its|eso|esa|ese|su)\b",body)):
+            # An unresolved later correction could invalidate the old answer.
+            return None
+    distinct=sorted(set().union(*values.values())) if values else []
+    if not distinct:
+        return None
+    return {"kind":"session_color","entity":entity,
+            "status":"saved" if len(distinct)==1 else "conflict",
+            "values":distinct,"source":"operator_statement_in_current_session",
+            "language":"es" if recall_question(message).startswith("de que color") else "en"}
+
+
+# Evidence attribution is independent of lexical retrieval rank. An explicit
+# retrospective question addresses what this operator said in this session,
+# not independent truth, persistent storage or previous assistant output.
+_ATTRIBUTE_NAMES = {"color":"color","colour":"color","material":"material",
+                    "weight":"weight","peso":"weight","length":"length",
+                    "longitud":"length","capacity":"capacity","capacidad":"capacity",
+                    "size":"size","tamano":"size"}
+_ATTR = "|".join(_ATTRIBUTE_NAMES)
+_PRONOUN_SUBJECT = {"it","that","this","eso","esto","ese","esa","el","ella"}
+def attribution_request(text):
+    n = recall_question(text)
+    n = re.sub(r"^(?:(?:can|could|would) you (?:remind me|tell me)(?: of)? |(?:puedes|podrias) (?:recordarme|decirme) )", "", n, count=1)
+    # A named subject plus explicit temporal/speaker scope is required.
+    patterns = (
+        (rf"what (?P<a>{_ATTR}) was (?:the )?(?P<s>[\w -]{{1,80}}?) i (?:described|mentioned|told you about) earlier", "said", "en"),
+        (rf"what was the (?P<a>{_ATTR}) of (?:the )?(?P<s>[\w -]{{1,80}}?) i (?:described|mentioned|told you about) earlier", "said", "en"),
+        (rf"de que (?P<a>{_ATTR}) era (?:el |la )?(?P<s>[\w -]{{1,80}}?) que te (?:describi|mencione) antes", "said", "es"),
+        (rf"cual era el (?P<a>{_ATTR}) de (?:el |la )?(?P<s>[\w -]{{1,80}}?) que te (?:describi|mencione) antes", "said", "es"),
+        (rf"what (?P<a>{_ATTR}) is (?:the )?(?P<s>[\w -]{{1,80}}?) now", "current", "en"),
+        (rf"what is the (?P<a>{_ATTR}) of (?:the )?(?P<s>[\w -]{{1,80}}?) now", "current", "en"),
+        (rf"de que (?P<a>{_ATTR}) es (?:el |la )?(?P<s>[\w -]{{1,80}}?) ahora", "current", "es"),
+        (rf"cual es el (?P<a>{_ATTR}) (?:de (?:el |la )?|del )(?P<s>[\w -]{{1,80}}?) ahora", "current", "es"),
+        (rf"what (?P<a>{_ATTR}) was (?P<s>it|that|this)", "said", "en"),
+        (rf"de que (?P<a>{_ATTR}) era (?P<s>eso|esto|ese|esa)", "said", "es"),
+    )
+    for pattern,intent,language in patterns:
+        match=re.fullmatch(pattern,n)
+        if match:
+            return {"entity":match["s"],"attribute":_ATTRIBUTE_NAMES[match["a"]],
+                    "intent":intent,"language":language}
+    return None
+
+def _attribute_statement(text, request):
+    entity=request["entity"]
+    attribute=request["attribute"]
+    n=normalize(text).strip(" .!")
+    if attribute=="color":
+        value=session_color_statement(n,entity)
+        if value:
+            subject=re.split(r" (?:is|was|es|era) ",n,maxsplit=1)[0]
+            return re.sub(r"^(?:the|el|la) ","",subject),value
+    # Bounded literal attribute grammar; no inference from generic adjectives.
+    subject=r"(?:the |el |la )?"+re.escape(entity)+r"(?: (?:in|en|on|sobre) (?:the |el |la )?[\w -]{1,50}?)?"
+    aliases="|".join(a for a,v in _ATTRIBUTE_NAMES.items() if v==attribute)
+    patterns=[rf"(?P<s>{subject})(?:'s|) (?:{aliases}) (?:is|was|es|era) (?P<v>[^.!?;\n]{{1,80}})",
+              rf"(?:the |el |la )?(?:{aliases}) (?:of|de) (?P<s>{subject}) (?:is|was|es|era) (?P<v>[^.!?;\n]{{1,80}})"]
+    if attribute=="material":
+        patterns.append(rf"(?P<s>{subject}) (?:is made of|was made of|esta hech[oa] de|era de|es de) (?P<v>[^.!?;\n]{{1,80}})")
+    if attribute=="weight":
+        patterns.append(rf"(?P<s>{subject}) (?:weighs|weighed|pesa|pesaba) (?P<v>[^.!?;\n]{{1,80}})")
+    for pattern in patterns:
+        match=re.fullmatch(pattern,n)
+        if not match:
+            continue
+        value=match["v"].strip()
+        if re.search(r"\b(?:not|no|never|nunca|maybe|perhaps|quizas|if|si|or|o|and|y|but|pero)\b",value):
+            continue
+        if attribute=="color":
+            value=session_color_statement(entity+" is "+value,entity)
+            if not value:
+                continue
+        return re.sub(r"^(?:the|el|la) ","",match["s"]),value
+    return None
+
+def attributed_evidence(message, turns, saved=()):
+    """Resolve explicit question scope before selecting evidence.
+
+    Saved rows are separate testimony, never proof of present world state.
+    No assistant message enters this packet. Only current operator text can
+    answer what the operator said earlier in this session. Unsupported named
+    statements remain candidates for neural interpretation; no fabricated value.
+    """
+    request=attribution_request(message)
+    if request is None:
+        return None
+    result={"kind":"session_color" if request["attribute"]=="color" else "attributed_attribute",
+            **request,"source":"operator_statement_in_current_session",
+            "status":"missing","values":[]}
+    entity=request["entity"]
+    if entity in _PRONOUN_SUBJECT:
+        result["status"]="ambiguous"
+        return result
+    named=re.compile(r"(?<!\w)"+re.escape(entity)+r"(?!\w)")
+    values={}
+    candidates=[]
+    unresolved=False
+    for turn in turns:
+        raw=turn["user"]
+        n=normalize(raw).strip(" .!")
+        correction=re.match(r"^(?:actually|correction|en realidad|correccion)[,: ]+",n)
+        body=n[correction.end():] if correction else n
+        fact=_attribute_statement(body,request)
+        if fact:
+            subject,value=fact
+            current=values.setdefault(subject,set())
+            if correction:
+                current.clear()
+            current.add(value)
+        elif correction and (named.search(body) or re.match(r"(?:it|its|eso|esa|ese|su)\b",body)):
+            unresolved=True
+        elif named.search(n) and not raw.lstrip().startswith("/") and len(raw)<=240:
+            # Raw testimony only, not the assistant's interpretation. A
+            # complex statement may not fit the literal grammar.
+            candidates.append(raw)
+    result["values"]=sorted(set().union(*values.values())) if values else []
+    if unresolved:
+        result["status"]="ambiguous"
+        result["values"]=[]
+    elif len(result["values"])>1:
+        result["status"]="conflict"
+    elif len(result["values"])==1:
+        result["status"]="saved"  # historical metric label, source is session
+    elif candidates:
+        result["status"]="unresolved"
+        result["operator_candidates"]=candidates[-3:]
+    if request["intent"]=="current":
+        # Current factual truth is NOT established by any testimony. Keep
+        # scopes explicit and ask to resolve competing or uncertain accounts.
+        records=[]
+        for row in saved:
+            raw=str(row.get("text") or row.get("original_statement") or "")
+            if named.search(normalize(raw)) and len(raw)<=240:
+                fact=_attribute_statement(raw,request)
+                if fact:
+                    records.append({"scope":row.get("scope","persistent"),"value":fact[1]})
+        result["persistent_testimony"]=records[:6]
+        combined=set(result["values"])|{r["value"] for r in records}
+        if len(combined)>1 and result["status"]!="ambiguous":
+            result["status"]="conflict"
+        elif combined and result["status"] not in ("ambiguous","conflict"):
+            result["status"]="testimony_only"
+        elif not combined and result["status"]=="missing":
+            # Do not capture ordinary current-world questions with no local data.
+            return None
+        result["source"]="separate_operator_testimony_scopes"
+    return result
+
+
+def conflict_policy(evidence):
+    """Single decision policy for supported attributed questions.
+
+    Testimony is not independent verification. A session correction only
+    supersedes the matching session assertion, not a persistent record.
+    """
+    if not evidence:
+        return None
+    status=evidence["status"]
+    actions={"conflict":"clarify_conflict","ambiguous":"clarify_subject",
+             "missing":"report_missing","unresolved":"interpret_or_clarify",
+             "testimony_only":"qualify_testimony","saved":"report_testimony"}
+    action=actions[status]
+    groups=[]
+    if evidence.get("values"):
+        groups.append({"source":"current_session","values":list(evidence["values"])})
+    for row in evidence.get("persistent_testimony",[]):
+        source={"profile":"saved_profile","general":"saved_general"}.get(row["scope"],"saved_memory")
+        group=next((g for g in groups if g["source"]==source),None)
+        if group is None:
+            group={"source":source,"values":[]}
+            groups.append(group)
+        if row["value"] not in group["values"]:
+            group["values"].append(row["value"])
+    return {"action":action,"intent":evidence.get("intent","said"),
+            "language":evidence["language"],"entity":evidence["entity"],
+            "attribute":evidence.get("attribute","color"),"sources":groups,
+            **({"operator_candidates":evidence["operator_candidates"]} if evidence.get("operator_candidates") else {})}
+
+
+def policy_realization_projection(policy):
+    """Project the response obligation rather than repeat the original query.
+
+    The unresolved referent is not the requested property. Missing testimony
+    is scoped to the current conversation. Preserve named correction routing.
+    """
+    es=policy["language"]=="es"
+    if policy["action"]=="clarify_subject" and policy["entity"] in _PRONOUN_SUBJECT:
+        # Use an action instruction, not a technical label the decoder may
+        # mistake for a quoted term the operator wants defined.
+        return ("Pide al usuario que aclare de qué estaba hablando, sin suponer la categoría."
+                if es else "Ask the user to specify what they meant, without assuming its category.")
+    if policy["action"]=="report_missing":
+        # State the whole source proposition rather than adjacent labels:
+        # the missing thing is information, not the conversation itself.
+        return ("El dato solicitado no está disponible en esta conversación."
+                if es else "The requested detail is unavailable in this conversation.")
+    return None
+
+
+def policy_source_text(policy):
+    labels={"en":{"current_session":"this chat","saved_profile":"saved profile",
+                  "saved_general":"shared memory","saved_memory":"saved memory"},
+            "es":{"current_session":"esta conversación","saved_profile":"perfil guardado",
+                  "saved_general":"memoria compartida","saved_memory":"memoria guardada"}}
+    return "; ".join(labels[policy["language"]][g["source"]]+": "+", ".join(g["values"])
+                     for g in policy["sources"])
+
+
+def direct_policy_reply(policy):
+    es=policy["language"]=="es"
+    action=policy["action"]
+    if action=="clarify_conflict":
+        if policy["intent"]=="said":
+            return ("Tengo información contradictoria. ¿A qué valor te refieres?" if es else
+                    "I have conflicting information. Which value do you mean?")
+        return (("Tengo testimonios contradictorios (" if es else "I have conflicting testimony (")
+                +policy_source_text(policy)+("). ¿Cuál es correcto ahora?" if es else "). Which is correct now?"))
+    if action=="clarify_subject":
+        return "¿A qué sujeto o descripción te refieres?" if es else "Which subject or description do you mean?"
+    if action=="report_missing":
+        return ("No tengo ese dato de esta conversación." if es else "I don't have that detail from this conversation.")
+    if action=="qualify_testimony":
+        return (("Según el testimonio (" if es else "According to testimony (")+policy_source_text(policy)
+                +("), pero no puedo verificar el dato actual." if es else "), but I cannot verify the current fact."))
+    if action=="report_testimony":
+        return ("Me dijiste: " if es else "You told me: ")+policy["sources"][0]["values"][0]+"."
+    return None
+
+
+def validate_policy_output(policy, answer, done_reason=None):
+    """Conservative diagnostics on original model text, never rewriting it.
+
+    Mechanical checks cannot establish all semantic correctness. The caller
+    records this result alongside raw output; independent review is required.
+    """
+    action=policy["action"]
+    n=normalize(answer)
+    if done_reason=="length":
+        return False
+    if len(answer)>640 or len(answer.split())>85:
+        return False
+    # The person who asked the question is not MIA. Reject copied first-person
+    # testimony references while allowing first-person uncertainty statements.
+    if re.search(r"\b(?:i (?:said|mentioned|described|told you)|(?:yo )?(?:mencione|describi|te dije))\b",n):
+        return False
+    if action in ("clarify_conflict","clarify_subject"):
+        if not answer.strip().endswith("?") or answer.count("?")!=1:
+            return False
+        # A question-shaped suffix is not sufficient: require a brief,
+        # standalone clarification, not invented testimony before the question.
+        if action=="clarify_subject":
+            if re.search(r"\b(?:the phrase|la frase|the word|la palabra|what does|que significa|json)\b",n):
+                return False
+            brief=bool(re.match(
+                r"^(?:which|what|could you|can you|please clarify|[¿ ]*(?:a que|de que|cual|que|puedes|podrias))\b",n))
+            if not brief or len(answer.split())>24:
+                return False
+            if policy["entity"] in _PRONOUN_SUBJECT:
+                # A valid question targets the referent, not its property.
+                if policy["language"]=="en":
+                    target=r"\b(?:which|what) (?:previously mentioned |earlier mentioned |specific |particular |referenced |exact )?(?:object|subject|thing|item|description|referent|entity|one|person or (?:object|thing))\b"
+                    speaker=r"\b(?:do you mean|did you mean|are you referring to|were you referring to|you mean|you meant)\b"
+                else:
+                    target=r"\b(?:que|cual) (?:objeto|sujeto|cosa|elemento|descripcion|referente|entidad|de los objetos|persona (?:u|o) objeto)\b"
+                    speaker=r"\b(?:te refieres|te referias|quieres decir|querias decir)\b"
+                # Do not assume a person from a neutral pronoun or ask
+                # about the meaning of a technical term.
+                meta=r"\b(?:the term|el termino|la expresion|technical label|etiqueta tecnica)\b"
+                return bool(re.search(target,n) and re.search(speaker,n) and not re.search(meta,n))
+            return True
+        if not re.search(r"\b(?:which|what|could you|can you|clarify|cual|que|puedes|aclara)\b",n):
+            return False
+        if action=="clarify_conflict" and policy["intent"]=="current":
+            # Require relevant alternatives, not a chosen final answer or
+            # a long rationale followed by a token question.
+            if re.search(r"\b(?:final answer|therefore|thus|most relevant|respuesta final|por lo tanto|por ello)\b",n):
+                return False
+            frame=r"^which is correct now:" if policy["language"]=="en" else r"^¿?cual es correcto ahora:"
+            return bool(re.match(frame,n)) and normalize(policy_source_text(policy)) in n
+        # Retrospective conflict also requires a choice between the actual
+        # separate descriptions, not a question about evidence serialization.
+        if re.search(r"\b(?:the phrase|la frase|what does|que significa|json|final answer|respuesta final)\b",n):
+            return False
+        choice=r"\b(?:which|what)\b" if policy["language"]=="en" else r"\bcual\b"
+        return bool(re.search(choice,n)) and all(normalize(v) in n for g in policy["sources"] for v in g["values"])
+    if action=="report_testimony":
+        if re.search(r"\b(?:don.t (?:know|recall|remember|have)|do not (?:know|recall|remember|have)|cannot (?:say|confirm|recall)|no (?:record|information|recuerdo|tengo|se|puedo))\b",n):
+            return False
+        frame=r"^you told me:" if policy["language"]=="en" else r"^me dijiste:"
+        return bool(re.match(frame,n)) and all(normalize(v) in n for g in policy["sources"] for v in g["values"])
+    if action=="report_missing":
+        frame=(r"^(?:i (?:don.t|do not|cannot|can.t|have no)|i.m (?:not sure|unable))\b" if policy["language"]=="en" else
+               r"^(?:no (?:tengo|recuerdo|se|puedo)|lo siento,? no (?:tengo|recuerdo|se|puedo))\b")
+        # A bounded negative answer must state the actual missing source,
+        # rather than imply global ignorance. Keep the original speaker gate.
+        if policy["language"]=="en":
+            scope=r"\b(?:in|from|within|during) (?:this conversation|this chat|this session)\b"
+            information=r"\b(?:details?|information|answer|facts?|records?|testimony|evidence|data)\b"
+        else:
+            scope=r"\b(?:en|de|durante|dentro de) (?:esta conversacion|este chat|esta sesion)\b"
+            information=r"\b(?:datos?|informacion|respuesta|detalles?|hechos?|registros?|testimonios?|evidencia)\b"
+        # Require the missing information before the source phrase. Merely
+        # naming the conversation after a denial is not a scoped absence.
+        source=re.search(scope,n)
+        return (bool(re.match(frame,n)) and len(answer.split())<=24 and
+                source is not None and bool(re.search(information,n[:source.start()])))
+    if action=="qualify_testimony":
+        return (all(normalize(v) in n for g in policy["sources"] for v in g["values"])
+                and bool(re.search(r"\b(?:cannot verify|not verified|unverified|no puedo verificar|no verificado|sin verificar)\b",n)))
     return None
 
 
@@ -397,8 +845,7 @@ class CognitiveMind(Mind):
         # not depend on keyword retrieval or the selected model/prompt mode.
         facts = {"personal_name": [], "birthday": []}
         for row in self.db.execute("SELECT text FROM memories ORDER BY id DESC LIMIT 1000"):
-            fact = personal_identity_fact(row[0])
-            if fact and fact.subject == "operator" and fact.relation in facts:
+            for fact in identity_clauses(row[0]):
                 values = facts[fact.relation]
                 if not any(memory_key(value) == memory_key(fact.value) for value in values):
                     values.append(fact.value)
@@ -465,7 +912,18 @@ class CognitiveMind(Mind):
         # ASR and touch keyboards may produce typographic apostrophes.
         # Keep this a whole-question allowlist, not a substring or fuzzy match:
         # quoted questions, negative requests and third-party identity stay out.
-        normalized=normalize(text).replace("’", "'").strip("¿?¡!., ")
+        normalized=recall_question(text)
+        # Anchored natural variants are canonicalized to existing intent
+        # slots, never mapped by fuzzy substring or name content.
+        for kind, pattern in (
+            ("operator_name",r"(?:can|could|would) you (?:repeat(?: back)?(?: to me)?|remind me of|tell me again) (?:what my (?:full )?name is|my (?:full )?name)"),
+            ("operator_name",r"(?:what (?:name|full name) (?:did i give you|do you have for me)|(?:puedes|podrias) (?:recordarme|repetirme|decirme de nuevo) (?:mi nombre|como me llamo))"),
+            ("operator_birthday",r"(?:can|could|would) you (?:repeat(?: back)?(?: to me)?|remind me of|tell me again) (?:my birthday|my date of birth|when i was born)"),
+            ("operator_birthday",r"(?:puedes|podrias) (?:recordarme|repetirme|decirme de nuevo) (?:mi cumpleanos|mi fecha de nacimiento|cuando naci)"),
+        ):
+            if re.fullmatch(pattern,normalized):
+                lookup[normalized]=kind
+                break
         if normalized in lookup:
             parts=[normalized]
         else:
@@ -480,10 +938,13 @@ class CognitiveMind(Mind):
         if len(parts)==1 and kinds[0] in ("mia_name","creator"):
             return None
         self.awaiting_memory=False
-        self._language(conversational_language(text,self.language))
+        self._language(recognized_recall_language(text))
         # Read only this profile's explicitly saved operator statements. Parse
         # legacy rows on read; no migration, no hardcoded owner name or birthday.
+        started=perf_counter()
         facts=self._saved_identity() if any(k in ("operator_name","operator_birthday") for k in kinds) else {}
+        self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),
+                            "route":"direct_identity"}
         def values(subject,relation):
             return facts.get(relation,[]) if subject=="operator" else []
         replies=[]
@@ -519,6 +980,102 @@ class CognitiveMind(Mind):
                 replies.append(self.say("In your messages, I means you, the operator; you refers to me, MIA. In my replies, I means MIA and you refers to you.",
                                         "En tus mensajes, yo se refiere a ti, y tú a MIA. En mis respuestas, yo soy MIA y tú eres el usuario."))
         return self._record("speaker_identity","ok","Resolved each question using explicit subject and local evidence."," ".join(replies))
+
+    def _direct_conversation_recall(self, text):
+        role=relationship_query(text)
+        request=attribution_request(text)
+        entity=request["entity"] if request else None
+        n=recall_question(text)
+        # Whole-turn identity/capability request, no claim of live sensors.
+        persona = bool(re.fullmatch(
+            r"(?:describe|tell me about) your (?:fictional )?character and "
+            r"(?:what you can (?:actually )?observe|your (?:actual )?capabilities)"
+            r"(?:,? in two sentences)?|"
+            r"describe tu personaje(?: ficticio)? y (?:lo que (?:realmente )?puedes observar|tus capacidades)"
+            r"(?:,? en dos frases)?",n))
+        if role is None and entity is None and not persona:
+            return None
+        self.awaiting_memory=False
+        # Whole-question grammar already establishes the language. Do not
+        # lose Spanish after the desktop strips inverted punctuation.
+        self._language(request["language"] if request else recognized_recall_language(text))
+        started=perf_counter()
+        if persona:
+            has_host=self.awareness.host is not None
+            has_avatar=self.awareness.visual_interface.get("avatar_available")
+            first=self.say(
+                f"I'm MIA, a fictional illustrated, athletic Latina of Venezuelan descent, passionate about fitness and permanently {CHARACTER_IDENTITY['age']} years old.",
+                f"Soy MIA, una latina ficticia e ilustrada, atlética, de ascendencia venezolana, apasionada por el ejercicio y de {CHARACTER_IDENTITY['age']} años permanentes.")
+            # Conditional capabilities describe configured runtime only.
+            observations=self.say("I can use your messages, saved testimony and the local clock",
+                                   "Puedo usar tus mensajes, recuerdos guardados y el reloj local")
+            if has_host:
+                observations+=self.say(", available device information",", los datos disponibles del dispositivo")
+            if has_avatar:
+                observations+=self.say(" and avatar metadata"," y los datos de mi avatar")
+            observations+=self.say("; I don't have live vision or independent web access.",
+                                    "; no tengo visión en vivo ni acceso independiente a internet.")
+            self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),"route":"direct_character"}
+            return self._record("character_identity","verified_rule","Read canonical identity and configured capabilities.",first+" "+observations)
+        values=[]
+        uncertain_role=False
+        if role is not None:
+            # Generic English queries can match explicitly gendered records.
+            # A gendered question never substitutes a different gender or
+            # assumes a generic English record establishes that gender.
+            base=role.removesuffix("_m").removesuffix("_f")
+            for row in self.db.execute("SELECT text FROM memories ORDER BY id DESC LIMIT 1000"):
+                fact=relationship_statement(row[0])
+                if not fact:
+                    continue
+                same_base=fact[0].removesuffix("_m").removesuffix("_f")==base
+                if fact[0]==role or (role==base and same_base):
+                    if not any(memory_key(v)==memory_key(fact[1]) for v in values):
+                        values.append(fact[1])
+                elif same_base:
+                    uncertain_role=True
+            route="direct_relationship"
+        else:
+            saved=[]
+            if request["intent"]=="current":
+                saved=[dict(row,scope="profile") for row in self.retrieve(text)]
+                if self.shared is not None:
+                    saved += [dict(row,scope="general") for row in self.shared.search(text)]
+            evidence=attributed_evidence(text,self.session_turns,saved)
+            policy=conflict_policy(evidence)
+            # Preserve the established neural fallback for missing named
+            # testimony and unresolved corrections to a named subject. The
+            # neural path still receives the same policy, not broad context.
+            if policy and (policy["action"]=="report_missing" or
+                           (policy["action"]=="clarify_subject" and entity not in _PRONOUN_SUBJECT)):
+                return None
+            reply=direct_policy_reply(policy) if policy else None
+            if reply is None:
+                return None
+            self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),
+                                "route":"direct_session_attribute","conflict_policy":policy["action"]}
+            self.awareness.observe_answer("working_memory","operator_testimony")
+            return self._record("working_memory",evidence["status"],
+                                "Applied bounded source attribution policy without inference.",reply)
+        self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),"route":route}
+        if len(values)>1:
+            self.awareness.observe_answer("memory","conflict")
+            return self._record("memory_recall","conflict","Multiple distinct explicit values; clarify.",
+                self.say("I have conflicting information. Which value do you mean?",
+                         "Tengo información contradictoria. ¿A qué valor te refieres?"))
+        if not values:
+            if role is not None and uncertain_role:
+                self.awareness.observe_answer("memory","unknown")
+                return self._record("memory_recall","ambiguous","Saved relationship does not establish requested subject.",
+                    self.say("I have a related memory, but I'm not sure which person or animal you mean. Could you clarify?",
+                             "Tengo un recuerdo relacionado, pero no sé a quién te refieres. ¿Me lo aclaras?"))
+            # Do not fabricate or prematurely deny a fact that might be in
+            # a more complex record. Let normal contextual handling try.
+            return None
+        self.awareness.observe_answer("memory" if role else "working_memory","operator_testimony",{"memory_count":1} if role else {"session_turns":1})
+        reply=self.say("You told me: ","Me dijiste: ")+values[0]+"."
+        return self._record("memory_recall" if role else "working_memory","ok",
+                            "Read explicit operator evidence without inference.",reply)
 
     def _origin_recall(self, query):
         """Answer explicit questions about my origin from current profile records."""
@@ -562,10 +1119,12 @@ class CognitiveMind(Mind):
             subject = self.referent[0]
         elif subject.startswith("person:"):
             self.referent = subject, self.turn_number
+        started=perf_counter()
         records = self.memory_metadata.records(fact.relation)
         if self.shared is not None and subject!="operator":
             records += self.shared.records(fact.relation)
         records = [row for row in records if row["subject"] == subject]
+        self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),"route":"direct_preference"}
         if not records:
             for turn in reversed(self.session_turns):
                 earlier = preference(turn["user"])
@@ -680,6 +1239,16 @@ class CognitiveMind(Mind):
             return self._record("memory_correction", "invalid_scope", "Correction needs one supported, explicit fact.",
                                 self.say("Give me one complete saved preference, your saved name, or your saved birthday.",
                                          "Indica una preferencia guardada completa, tu nombre o tu cumpleaños guardado."))
+        if operator_identity:
+            # Legacy compound rows are readable without migration. Replacing
+            # one slot must not silently erase a second stored identity fact.
+            for row in self.db.execute("SELECT text FROM memories"):
+                clauses=identity_clauses(row[0])
+                if len(clauses)>1 and any(f.relation==fact.relation for f in clauses):
+                    return self._record("memory_correction","invalid_scope",
+                        "Compound identity requires exact whole-record correction.",
+                        self.say("That fact is in a combined memory. Please replace the exact saved statement, keeping the other fact.",
+                                 "Ese dato está en un recuerdo combinado. Reemplaza la declaración guardada exacta, conservando el otro dato."))
         count = self.memory_metadata.correct_private_fact(fact, statement)
         if count == 0:
             self.awareness.observe_answer("memory_edit", "unknown")
@@ -750,6 +1319,10 @@ class CognitiveMind(Mind):
     def respond(self, message):
         self.turn_number += 1
         self.turn_outcome = None
+        # Diagnostic reads retain the preceding turn's actual context metrics.
+        # Ordinary turns must not expose a stale neural context report.
+        if message.strip().casefold() not in {"/why","/context","/state","/timings"}:
+            self.context_stats.clear()
         reply = self._respond(message)
         self.previous_operator_input = message.strip()
         # Include verified natural-language results in working memory, not command output.
@@ -899,6 +1472,23 @@ class CognitiveMind(Mind):
         identity_reply=self._identity_recall(natural)
         if identity_reply is not None:
             return identity_reply
+        direct_reply=self._direct_conversation_recall(natural)
+        if direct_reply is not None:
+            return direct_reply
+        # Bounded current-session testimony: explicitly select one speaker, never persistent facts.
+        if not message.startswith("/"):
+            started=perf_counter()
+            plan=plan_evidence(message,self.session_turns)
+            if plan is not None:
+                self.awaiting_memory=False
+                self._language(plan["language"])
+                reply=direct_plan_reply(plan)
+                if plan["action"]=="acknowledge":
+                    self.remember_turn(message,reply,status="operator_statement")
+                self.context_stats={"route":"direct_plan_testimony","retrieval_ms":round((perf_counter()-started)*1000,3)}
+                source_status=("assistant_testimony" if plan["source"]=="mia_current_session" else "operator_testimony")
+                self.awareness.observe_answer("working_memory",source_status if plan["action"] in ("recall","acknowledge") else plan["action"])
+                return self._record("working_memory",plan["action"],"Bounded current-session plan testimony; no model call or persistent write.",reply)
         # Explicit local location declaration; never infer geography from IP,
         # timezone, a profile name, or model weights. Preserve original spelling.
         location_set=re.fullmatch(r"(?:/location\s+|(?:please )?(?:remember|record|set) (?:that )?(?:your|our|the device's) (?:current )?location (?:is |to )|(?:recuerda|registra) (?:que )?(?:tu|nuestra) ubicaci[oó]n (?:es |en ))(.+?)\s*[.!]?",natural,re.I)
@@ -1273,7 +1863,7 @@ class CognitiveMind(Mind):
                 self._language(requested)
                 return self._record("language","ok","Explicit conversational language request.",
                     self.say("Of course. Let's speak English.","Claro. Hablemos en español."))
-            detected=conversational_language(natural,self.language)
+            detected=conversational_language(message,self.language)
             if detected!=self.language:
                 self._language(detected)
         # Polite requests are consent to save an identified statement, not consent
@@ -1327,6 +1917,7 @@ class CognitiveMind(Mind):
                 return self._save_explicit_memory(statement)
         if n in ("what did i ask you to remember", "what was the last thing i asked you to remember",
                  "what did you last save", "que te pedi recordar", "que fue lo ultimo que guardaste"):
+            self._language(recognized_recall_language(natural))
             row = self.db.execute("SELECT text FROM memories ORDER BY id DESC LIMIT 1").fetchone()
             return self._record("memory_recall", "ok" if row else "not_found", "Read latest saved private memory.",
                                 (self.say("Your latest saved memory is: ", "Tu último recuerdo guardado es: ") + row[0])
@@ -1336,6 +1927,7 @@ class CognitiveMind(Mind):
             r"what do you remember about|recuerdas lo que te dije sobre|que te dije sobre|"
             r"que recuerdas de)\s+(.+)", n)
         if recalled_topic and n != "what do you remember about me":
+            self._language(recognized_recall_language(natural))
             rows = self.retrieve(recalled_topic[1])
             if rows:
                 return self._record("memory_recall", "ok", "Read matching saved private memory.",
@@ -1443,8 +2035,7 @@ class CognitiveMind(Mind):
             return self._save_explicit_memory(match[2])
         fact = preference(natural, is_query=True)
         if fact:
-            question_language = "es" if n.startswith(("cual", "que ", "recuerdame")) else "en"
-            self._language(conversational_language(natural, question_language))
+            self._language(recognized_recall_language(natural))
             return self._recall_preference(fact)
         fact = preference(natural)
         if fact and not natural.endswith("?"):
@@ -1509,7 +2100,8 @@ class CognitiveMind(Mind):
         if cmd == "/chat":
             if not value or value.startswith("/"):
                 return self.say("Use /chat followed by a natural-language question.", "Usa /chat seguido de una pregunta.")
-            language = conversational_language(value, self.language)
+            request=attribution_request(value) or plan_question(value) or plan_evidence(value, self.session_turns)
+            language = request["language"] if request else conversational_language(value, self.language)
             if language != self.language:
                 self._language(language)
             return super().respond(value)

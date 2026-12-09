@@ -253,3 +253,87 @@ def session_context(message, turns):
     # Earlier assistant answers are not evidence; retain only the user's original text.
     return {"recent_session_turns": [dict(t) for t in recent],
             "recalled_session_turns": [{"user": t["user"]} for t in recalled]}
+
+# Experimental projection for an explicit, fresh, self-contained explanatory
+# request. Do not infer that arbitrary dialogue is independent of saved facts.
+# The default path below retains every nonempty evidence record and unknown key.
+_SCOPED_LISTS = ("recent_session_turns", "recalled_session_turns", "relevant_memories",
+                 "shared_memories", "knowledge", "active_goals", "recent_feedback", "skills")
+_SCOPED_DEPENDENCY = re.compile(
+    r"\b(?:i|me|my|mine|we|us|our|ours|you|your|yours|he|his|she|her|they|their|"
+    r"it|its|this|that|these|those|here|there|previous|earlier|again|remember|saved|"
+    r"today|tonight|tomorrow|yesterday|current|now|recent|local|nearby|mia|"
+    r"memory|memories|profile|identity|device|birthday|name|creator|location|"
+    r"yo|me|mi|mis|mio|mia|nos|nuestro|nuestra|tu|tus|tuyo|tuya|usted|ustedes|"
+    r"el|ella|ellos|ellas|su|sus|suyo|suya|esto|eso|este|esta|ese|esa|aqui|alli|"
+    r"anterior|antes|otra vez|recuerda|guardado|hoy|ayer|manana|actual|ahora|"
+    r"memoria|recuerdo|perfil|identidad|dispositivo|cumpleanos|nombre|creador|ubicacion)\b",
+    re.I)
+# Only an explicit request to exclude personal/device context authorizes
+# dropping observed state. Absence of dependency words is not evidence of
+# independence: elliptical questions ("Explain why battery is low") may
+# refer to the active device or speaker even in a fresh chat.
+_PUBLIC_ONLY_PREFIX = re.compile(
+    r"(?:for general knowledge only|without personal or device context|"
+    r"solo como conocimiento general|sin contexto personal ni del dispositivo),\s*", re.I)
+_EXPLANATION = re.compile(
+    r"(?:in english,\s*|in spanish,\s*|en ingles,\s*|en espanol,\s*)?"
+    r"(?:explain (?:why|how|what)\s+|explica (?:por que|como|que)\s+)"
+    r"[^?!.;:\r\n]{8,240}[.!]?", re.I)
+
+
+def scoped_model_context(message, context):
+    """Return a fresh model-bound projection and nonprivate scope label.
+
+    No persistent state is changed or cached. Only the narrow independent
+    explanation route omits personal/environmental data; otherwise preserve
+    nonempty evidence, current observations, identity and unknown fields.
+    """
+    out = dict(context)
+    self_model = out.get("self_model")
+    if isinstance(self_model, dict):
+        self_model = dict(self_model)
+        # The scoped system instructions contain these exact runtime rules.
+        # Do not drop an unknown future source or clock description.
+        if self_model.get("clock_source") == "Operating system local clock":
+            self_model.pop("clock_source")
+        rules = self_model.get("source_rules")
+        if rules == [
+            "Saved memories are operator-provided testimony. They can describe the operator, MIA, or another subject; resolve pronouns from the original speaker's perspective.",
+            "Operator lessons are testimony, not independent verification.",
+            "Prior assistant output is unverified unless explicitly labeled verified_rule.",
+            "Never infer live microphone, internet, or model status beyond observed runtime facts."
+        ]:
+            self_model.pop("source_rules")
+        out["self_model"] = self_model
+    for key in _SCOPED_LISTS:
+        if out.get(key) == []:
+            out.pop(key)
+    folded = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
+                     if not unicodedata.combining(c)).strip()
+    # A fresh chat with no retrieved record is necessary, not sufficient.
+    # Require explicit general-only scope; otherwise retain the evidence.
+    # Even explicit scope does not override relevant records or dependencies.
+    blockers = ("relevant_memories", "shared_memories", "knowledge", "recent_session_turns",
+                "recalled_session_turns", "active_goals", "recent_feedback",
+                "grounded_recall", "reasoning_evidence", "selected_file")
+    public_only = _PUBLIC_ONLY_PREFIX.match(folded)
+    request = folded[public_only.end():] if public_only else folded
+    independent = (public_only is not None
+                   and not any(out.get(k) for k in blockers)
+                   and bool(_EXPLANATION.fullmatch(request))
+                   and not _SCOPED_DEPENDENCY.search(request)
+                   and not any(c in request for c in ('"', "'", "“", "”", "«", "»")))
+    if not independent:
+        return out, "evidence_retained"
+    # Preserve the actual persona and unknown/future data. Exclude known
+    # unrelated personal identifiers and dynamic host/clock/animation state.
+    out.pop("saved_operator_identity", None)
+    out.pop("active_operator_profile", None)
+    if isinstance(self_model, dict):
+        for key in ("local_time", "calendar", "model_status", "input_mode",
+                    "voice_setup_checked", "visual_interface", "project_origin",
+                    "animation_snapshot", "last_completed_activity", "host_device",
+                    "last_reported_location"):
+            self_model.pop(key, None)
+    return out, "fresh_explanation"

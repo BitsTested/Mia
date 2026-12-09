@@ -116,6 +116,12 @@ class EngineEvidence:
         with self._lock:
             return self._port == port
 
+    def server_discovery(self):
+        """Server-lifetime discovery only; no claim about the current model."""
+        with self._lock:
+            return {"backends": sorted({name for name, _ in self._discovered}),
+                    "radeon_vulkan_discovered": any(radeon for _, radeon in self._discovered)}
+
     def active_generation(self):
         """In-memory runner epoch; unavailable while loading or without a completed runner."""
         with self._lock:
