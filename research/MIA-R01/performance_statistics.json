@@ -1,0 +1,775 @@
+{
+  "run": 48059225389,
+  "scope": "All 200 recorded original final turns, including invalid B039 for timing only. p95 uses nearest rank; seconds except indicated. Pair fields null where no neural inference occurred; setup calls counted separately.",
+  "latency_seconds": {
+    "all": {
+      "n": 200,
+      "median": 57.5874561785,
+      "mean": 59.213682356935,
+      "p95": 117.126272056,
+      "min": 0.000960209,
+      "max": 135.096285004
+    },
+    "neural": {
+      "n": 184,
+      "median": 60.1210521365,
+      "mean": 64.36032583469,
+      "p95": 117.235554323,
+      "min": 7.765345979,
+      "max": 135.096285004
+    },
+    "direct": {
+      "n": 16,
+      "median": 0.007987225,
+      "mean": 0.02728236275,
+      "p95": 0.219583775,
+      "min": 0.000960209,
+      "max": 0.219583775
+    },
+    "A": {
+      "n": 100,
+      "median": 57.048852253,
+      "mean": 60.28502544466,
+      "p95": 105.23183628,
+      "min": 31.666275669,
+      "max": 135.096285004
+    },
+    "B": {
+      "n": 60,
+      "median": 52.413963218,
+      "mean": 47.34890906788,
+      "p95": 72.230448598,
+      "min": 0.001325323,
+      "max": 133.080388524
+    },
+    "C": {
+      "n": 40,
+      "median": 86.625814035,
+      "mean": 74.3324845712,
+      "p95": 123.469241692,
+      "min": 0.000960209,
+      "max": 123.966161649
+    },
+    "en_neural": {
+      "n": 91,
+      "median": 64.217876791,
+      "mean": 70.62082184019,
+      "p95": 123.966161649,
+      "min": 8.36668466,
+      "max": 135.096285004
+    },
+    "es_neural": {
+      "n": 78,
+      "median": 58.188920792,
+      "mean": 59.70347061838,
+      "p95": 99.781658617,
+      "min": 7.765345979,
+      "max": 109.997958759
+    },
+    "mixed_neural": {
+      "n": 15,
+      "median": 53.391982994,
+      "mean": 50.59563052613,
+      "p95": 73.424757711,
+      "min": 12.942411664,
+      "max": 73.424757711
+    }
+  },
+  "prefill_fraction_engine": {
+    "n": 184,
+    "median": 0.84805759465,
+    "mean": 0.83949321705,
+    "p95": 0.98718628636,
+    "min": 0.57588714296,
+    "max": 0.99666187663
+  },
+  "prefill_fraction_full_turn": {
+    "n": 184,
+    "median": 0.8477976005,
+    "mean": 0.8391608454,
+    "p95": 0.98705866758,
+    "min": 0.57540573723,
+    "max": 0.99627104339
+  },
+  "prefill_seconds": {
+    "n": 184,
+    "median": 47.1410121295,
+    "mean": 54.8756378524,
+    "p95": 114.03524744,
+    "min": 6.939851186,
+    "max": 120.832392956
+  },
+  "decode_seconds": {
+    "n": 184,
+    "median": 8.188717187,
+    "mean": 9.139829288,
+    "p95": 21.35389601,
+    "min": 0.089778844,
+    "max": 35.076423737
+  },
+  "prompt_tokens": {
+    "n": 184,
+    "median": 1516,
+    "mean": 1506.5,
+    "p95": 1588,
+    "min": 189,
+    "max": 1619
+  },
+  "retrieval_ms": {
+    "n": 184,
+    "median": 0.199,
+    "mean": 0.357418478,
+    "p95": 0.948,
+    "min": 0,
+    "max": 14.145
+  },
+  "context_build_ms": {
+    "n": 184,
+    "median": 0.663,
+    "mean": 1.99294565,
+    "p95": 14.216,
+    "min": 0.052,
+    "max": 25.741
+  },
+  "neural_under_15_seconds": 3,
+  "setup_neural_calls": 58,
+  "all_neural_raw_equal_final": 184,
+  "direct_valid_grade": {
+    "n": 16,
+    "points": 32,
+    "possible": 32
+  },
+  "neural_valid_grade": {
+    "n": 183,
+    "points": 292,
+    "possible": 366
+  },
+  "pairs": [
+    {
+      "id": "C01",
+      "clean": {
+        "prompt_eval_count": null,
+        "context_bytes": null,
+        "retrieval_ms": null,
+        "relevant_memories": null,
+        "recent_session_turns": null,
+        "neural_calls": 0,
+        "wall_seconds": 0.007974,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": null,
+        "context_bytes": null,
+        "retrieval_ms": null,
+        "relevant_memories": null,
+        "recent_session_turns": null,
+        "neural_calls": 0,
+        "wall_seconds": 0.008,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": null,
+      "grade": {
+        "id": "C01",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C02",
+      "clean": {
+        "prompt_eval_count": 1564,
+        "context_bytes": 2994,
+        "retrieval_ms": 0.121,
+        "relevant_memories": 1,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 117.126272,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": 1558,
+        "context_bytes": 2932,
+        "retrieval_ms": 0.108,
+        "relevant_memories": 1,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 119.62543,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": -6,
+      "grade": {
+        "id": "C02",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C03",
+      "clean": {
+        "prompt_eval_count": null,
+        "context_bytes": null,
+        "retrieval_ms": null,
+        "relevant_memories": null,
+        "recent_session_turns": null,
+        "neural_calls": 0,
+        "wall_seconds": 0.003863,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": null,
+        "context_bytes": null,
+        "retrieval_ms": null,
+        "relevant_memories": null,
+        "recent_session_turns": null,
+        "neural_calls": 0,
+        "wall_seconds": 0.00096,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": null,
+      "grade": {
+        "id": "C03",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C04",
+      "clean": {
+        "prompt_eval_count": null,
+        "context_bytes": null,
+        "retrieval_ms": null,
+        "relevant_memories": null,
+        "recent_session_turns": null,
+        "neural_calls": 0,
+        "wall_seconds": 0.009731,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": null,
+        "context_bytes": null,
+        "retrieval_ms": null,
+        "relevant_memories": null,
+        "recent_session_turns": null,
+        "neural_calls": 0,
+        "wall_seconds": 0.009982,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": null,
+      "grade": {
+        "id": "C04",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C05",
+      "clean": {
+        "prompt_eval_count": 1602,
+        "context_bytes": 3154,
+        "retrieval_ms": 0.107,
+        "relevant_memories": 0,
+        "recent_session_turns": 2,
+        "neural_calls": 1,
+        "wall_seconds": 117.235554,
+        "setup_neural_calls": 2
+      },
+      "distractor": {
+        "prompt_eval_count": 1595,
+        "context_bytes": 3110,
+        "retrieval_ms": 0.092,
+        "relevant_memories": 0,
+        "recent_session_turns": 2,
+        "neural_calls": 1,
+        "wall_seconds": 123.525666,
+        "setup_neural_calls": 2
+      },
+      "prompt_token_delta": -7,
+      "grade": {
+        "id": "C05",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C06",
+      "clean": {
+        "prompt_eval_count": 1561,
+        "context_bytes": 2992,
+        "retrieval_ms": 0.121,
+        "relevant_memories": 1,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 116.192256,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": 1552,
+        "context_bytes": 2920,
+        "retrieval_ms": 0.125,
+        "relevant_memories": 1,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 112.574604,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": -9,
+      "grade": {
+        "id": "C06",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C07",
+      "clean": {
+        "prompt_eval_count": 1588,
+        "context_bytes": 2994,
+        "retrieval_ms": 0.168,
+        "relevant_memories": 1,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 114.694102,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": 1582,
+        "context_bytes": 2944,
+        "retrieval_ms": 0.163,
+        "relevant_memories": 1,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 114.16646,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": -6,
+      "grade": {
+        "id": "C07",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C08",
+      "clean": {
+        "prompt_eval_count": 1546,
+        "context_bytes": 2906,
+        "retrieval_ms": 0.526,
+        "relevant_memories": 0,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 116.118423,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": 1535,
+        "context_bytes": 2834,
+        "retrieval_ms": 0.107,
+        "relevant_memories": 0,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 116.077721,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": -11,
+      "grade": {
+        "id": "C08",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C09",
+      "clean": {
+        "prompt_eval_count": 1606,
+        "context_bytes": 3151,
+        "retrieval_ms": 0.112,
+        "relevant_memories": 0,
+        "recent_session_turns": 2,
+        "neural_calls": 1,
+        "wall_seconds": 123.966162,
+        "setup_neural_calls": 2
+      },
+      "distractor": {
+        "prompt_eval_count": 1599,
+        "context_bytes": 3092,
+        "retrieval_ms": 0.117,
+        "relevant_memories": 0,
+        "recent_session_turns": 2,
+        "neural_calls": 1,
+        "wall_seconds": 123.469242,
+        "setup_neural_calls": 2
+      },
+      "prompt_token_delta": -7,
+      "grade": {
+        "id": "C09",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C10",
+      "clean": {
+        "prompt_eval_count": 1543,
+        "context_bytes": 2906,
+        "retrieval_ms": 0.096,
+        "relevant_memories": 0,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 109.765866,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": 1534,
+        "context_bytes": 2842,
+        "retrieval_ms": 0.096,
+        "relevant_memories": 0,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 109.402071,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": -9,
+      "grade": {
+        "id": "C10",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C11",
+      "clean": {
+        "prompt_eval_count": null,
+        "context_bytes": null,
+        "retrieval_ms": null,
+        "relevant_memories": null,
+        "recent_session_turns": null,
+        "neural_calls": 0,
+        "wall_seconds": 0.112233,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": null,
+        "context_bytes": null,
+        "retrieval_ms": null,
+        "relevant_memories": null,
+        "recent_session_turns": null,
+        "neural_calls": 0,
+        "wall_seconds": 0.018658,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": null,
+      "grade": {
+        "id": "C11",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C12",
+      "clean": {
+        "prompt_eval_count": 1573,
+        "context_bytes": 3005,
+        "retrieval_ms": 0.199,
+        "relevant_memories": 1,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 99.781659,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": 1561,
+        "context_bytes": 2928,
+        "retrieval_ms": 0.171,
+        "relevant_memories": 1,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 98.96276,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": -12,
+      "grade": {
+        "id": "C12",
+        "clean": 1,
+        "distractor": 1,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C13",
+      "clean": {
+        "prompt_eval_count": 1568,
+        "context_bytes": 2990,
+        "retrieval_ms": 0.157,
+        "relevant_memories": 0,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 106.503512,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": 1560,
+        "context_bytes": 2913,
+        "retrieval_ms": 0.151,
+        "relevant_memories": 0,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 98.917999,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": -8,
+      "grade": {
+        "id": "C13",
+        "clean": 0,
+        "distractor": 2,
+        "delta": 2
+      }
+    },
+    {
+      "id": "C14",
+      "clean": {
+        "prompt_eval_count": null,
+        "context_bytes": null,
+        "retrieval_ms": null,
+        "relevant_memories": null,
+        "recent_session_turns": null,
+        "neural_calls": 0,
+        "wall_seconds": 0.219584,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": null,
+        "context_bytes": null,
+        "retrieval_ms": null,
+        "relevant_memories": null,
+        "recent_session_turns": null,
+        "neural_calls": 0,
+        "wall_seconds": 0.003217,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": null,
+      "grade": {
+        "id": "C14",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C15",
+      "clean": {
+        "prompt_eval_count": 1619,
+        "context_bytes": 3194,
+        "retrieval_ms": 0.145,
+        "relevant_memories": 0,
+        "recent_session_turns": 2,
+        "neural_calls": 1,
+        "wall_seconds": 109.997959,
+        "setup_neural_calls": 2
+      },
+      "distractor": {
+        "prompt_eval_count": 1601,
+        "context_bytes": 3116,
+        "retrieval_ms": 0.152,
+        "relevant_memories": 0,
+        "recent_session_turns": 2,
+        "neural_calls": 1,
+        "wall_seconds": 107.096478,
+        "setup_neural_calls": 2
+      },
+      "prompt_token_delta": -18,
+      "grade": {
+        "id": "C15",
+        "clean": 0,
+        "distractor": 0,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C16",
+      "clean": {
+        "prompt_eval_count": 1562,
+        "context_bytes": 2918,
+        "retrieval_ms": 0.614,
+        "relevant_memories": 0,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 73.865236,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": 1551,
+        "context_bytes": 2854,
+        "retrieval_ms": 0.11,
+        "relevant_memories": 0,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 74.333629,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": -11,
+      "grade": {
+        "id": "C16",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C17",
+      "clean": {
+        "prompt_eval_count": 1574,
+        "context_bytes": 3011,
+        "retrieval_ms": 0.189,
+        "relevant_memories": 1,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 73.33941,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": 1561,
+        "context_bytes": 2938,
+        "retrieval_ms": 0.155,
+        "relevant_memories": 1,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 73.617328,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": -13,
+      "grade": {
+        "id": "C17",
+        "clean": 1,
+        "distractor": 1,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C18",
+      "clean": {
+        "prompt_eval_count": 1605,
+        "context_bytes": 3139,
+        "retrieval_ms": 0.136,
+        "relevant_memories": 0,
+        "recent_session_turns": 2,
+        "neural_calls": 1,
+        "wall_seconds": 70.870268,
+        "setup_neural_calls": 2
+      },
+      "distractor": {
+        "prompt_eval_count": 1591,
+        "context_bytes": 3057,
+        "retrieval_ms": 0.127,
+        "relevant_memories": 0,
+        "recent_session_turns": 2,
+        "neural_calls": 1,
+        "wall_seconds": 70.911645,
+        "setup_neural_calls": 2
+      },
+      "prompt_token_delta": -14,
+      "grade": {
+        "id": "C18",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C19",
+      "clean": {
+        "prompt_eval_count": 1572,
+        "context_bytes": 3009,
+        "retrieval_ms": 0.2,
+        "relevant_memories": 1,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 73.424758,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": 1556,
+        "context_bytes": 2933,
+        "retrieval_ms": 0.141,
+        "relevant_memories": 1,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 73.346888,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": -16,
+      "grade": {
+        "id": "C19",
+        "clean": 1,
+        "distractor": 1,
+        "delta": 0
+      }
+    },
+    {
+      "id": "C20",
+      "clean": {
+        "prompt_eval_count": 1563,
+        "context_bytes": 2918,
+        "retrieval_ms": 0.143,
+        "relevant_memories": 0,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 67.1571,
+        "setup_neural_calls": 1
+      },
+      "distractor": {
+        "prompt_eval_count": 1555,
+        "context_bytes": 2862,
+        "retrieval_ms": 0.163,
+        "relevant_memories": 0,
+        "recent_session_turns": 1,
+        "neural_calls": 1,
+        "wall_seconds": 66.838722,
+        "setup_neural_calls": 1
+      },
+      "prompt_token_delta": -8,
+      "grade": {
+        "id": "C20",
+        "clean": 2,
+        "distractor": 2,
+        "delta": 0
+      }
+    }
+  ],
+  "matched_summary": {
+    "unchanged": 19,
+    "improved": 1,
+    "worsened": 0,
+    "clean_points": 33,
+    "distractor_points": 35,
+    "points_possible_per_arm": 40,
+    "neural_pairs": 15,
+    "direct_pairs": 5,
+    "median_prompt_token_delta": -9,
+    "mean_prompt_token_delta": -10.3333333333,
+    "min_token_delta": -18,
+    "max_token_delta": -6,
+    "median_neural_latency_delta_seconds": -0.318378,
+    "mean_neural_latency_delta_seconds": -0.478126267
+  },
+  "host": {
+    "cpu_count": 4,
+    "requested_cpu_threads": 4,
+    "requested_gpu_layers": 0,
+    "observed_gpu_resident_bytes": 0,
+    "observed_model_resident_bytes": 4105380864,
+    "model_download_bytes": 2497293803,
+    "context": 8192,
+    "median_host_ram_bytes": 16759431168
+  }
+}
