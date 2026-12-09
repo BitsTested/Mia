@@ -1,0 +1,49 @@
+name: MIA-R01.1 preserve corrected evidence
+on:
+  push:
+    branches: ['research/mia-r01-090-neural']
+    paths: ['.github/workflows/research-r01-1-preserve.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preserve:
+    if: github.ref == 'refs/heads/research/mia-r01-090-neural'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/mia-r01-090-neural
+      - name: Preserve verified corrected ZIP, rows and provenance without rerun
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p research/MIA-R01/evidence/corrected
+          gh api repos/BitsTested/Mia/actions/artifacts/16243775609/zip > research/MIA-R01/evidence/corrected/B039-corrected.zip
+          python - <<'PY'
+          import pathlib,zipfile,json,hashlib
+          root=pathlib.Path("research/MIA-R01/evidence/corrected")
+          p=root/"B039-corrected.zip"
+          sha=hashlib.sha256(p.read_bytes()).hexdigest()
+          assert sha=="5d5c0fef4f817450f1f2e4e4b956ad18c54911f8143909750119819fcd4943a3" and p.stat().st_size==7591
+          with zipfile.ZipFile(p) as z:
+              assert z.testzip() is None
+              m=json.loads(z.read("manifest.json"))
+              assert m["base"]=="14fe24cec741d90cbcc8287147a38636b91f7b3c"
+              assert m["bank_sha256"]=="00f53cb7464656e7b818dbfcf29379bf292ef7e6d8f0f50f2b97e4bd57c1fd3e"
+              assert m["model"]["digest"]=="0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+              assert m["ollama"]["version"]=="0.12.11" and m["context"]==8192
+              rows=[json.loads(l) for l in z.read("rows.jsonl").splitlines()]
+              assert len(rows)==1 and rows[0]["id"]=="B039-corrected"
+              assert rows[0]["setup_results"][1]["answer"]=="Session context cleared."
+              for name in ("manifest.json","model-inventory.json","ollama-version.json","rows.jsonl"):
+                  (root/name).write_bytes(z.read(name))
+          (root/"provenance.json").write_text(json.dumps({"run":48215826041,"job":148003251272,"artifact_id":16243775609,"sha256":sha,"size":7591,"crc_ok":True},indent=2)+"\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/MIA-R01/evidence/corrected
+          git commit -m "Archive independently verified R01.1 corrected B039 evidence"
+          git pull --rebase origin research/mia-r01-090-neural
+          git push origin HEAD:refs/heads/research/mia-r01-090-neural
