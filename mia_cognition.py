@@ -1475,7 +1475,7 @@ class CognitiveMind(Mind):
         direct_reply=self._direct_conversation_recall(natural)
         if direct_reply is not None:
             return direct_reply
-        # Bounded current-session plan testimony, never assistant output or persistent facts.
+        # Bounded current-session testimony: explicitly select one speaker, never persistent facts.
         if not message.startswith("/"):
             started=perf_counter()
             plan=plan_evidence(message,self.session_turns)
@@ -1486,7 +1486,8 @@ class CognitiveMind(Mind):
                 if plan["action"]=="acknowledge":
                     self.remember_turn(message,reply,status="operator_statement")
                 self.context_stats={"route":"direct_plan_testimony","retrieval_ms":round((perf_counter()-started)*1000,3)}
-                self.awareness.observe_answer("working_memory","operator_testimony" if plan["action"] in ("recall","acknowledge") else plan["action"])
+                source_status=("assistant_testimony" if plan["source"]=="mia_current_session" else "operator_testimony")
+                self.awareness.observe_answer("working_memory",source_status if plan["action"] in ("recall","acknowledge") else plan["action"])
                 return self._record("working_memory",plan["action"],"Bounded current-session plan testimony; no model call or persistent write.",reply)
         # Explicit local location declaration; never infer geography from IP,
         # timezone, a profile name, or model weights. Preserve original spelling.
