@@ -19,10 +19,14 @@ from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transc
 from mia_stream_speech import overlap_allowed, battery_headroom, battery_runner_allowed
 
 class DesktopSession:
-    def __init__(self, path=None, model=None, speech=None, *, review_first=False):
+    def __init__(self, path=None, model=None, speech=None, *, review_first=False, selective_repair=False, automatic_bilingual=False):
         if type(review_first) is not bool:
             raise ValueError("Review-first candidate requires an explicit boolean.")
-        self.review_first = review_first  # Experimental constructor-only policy; default unchanged.
+        if type(selective_repair) is not bool or type(automatic_bilingual) is not bool or (review_first and selective_repair):
+            raise ValueError("Invalid experimental speech policy.")
+        self.review_first = review_first  # Constructor only; default unchanged.
+        self.selective_repair = selective_repair
+        self.automatic_bilingual = automatic_bilingual
         path = Path(path or Path.home() / ".mia" / "mind.sqlite3")
         path.parent.mkdir(parents=True, exist_ok=True)
         prepare_profile_storage(path)
@@ -246,9 +250,15 @@ class DesktopSession:
         # Experiment: show deterministic suggestion and uncertain spans immediately;
         # user still explicitly confirms or edits. No neural invocation on listen.
         review_first = getattr(self,"review_first",False)
-        self.pipeline_timings["repair_policy"] = "review_first_experimental" if review_first else "legacy"
-        self.pipeline_timings["repair_deferred"] = bool(review_first and callable(repair) and eligible)
-        if callable(repair) and eligible and not review_first:
+        selective = getattr(self,"selective_repair",False)
+        permitted = not review_first
+        if selective:
+            from mia_speech_policy import selective_repair_eligible
+            permitted = selective_repair_eligible(suggestion,eligible,language=transcript.language,
+                probability=transcript.language_probability,retry=first_pass!=transcript.text)
+        self.pipeline_timings["repair_policy"] = "review_first_experimental" if review_first else "selective_experimental" if selective else "legacy"
+        self.pipeline_timings["repair_deferred"] = bool(not permitted and callable(repair) and eligible)
+        if callable(repair) and eligible and permitted:
             self.voice_timings["transcript_repair_attempted"] = True
             self.pipeline_timings["repair_attempts"] = 1
             progress("Checking possible transcription errors locally...")

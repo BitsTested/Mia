@@ -64,6 +64,10 @@ class Worker:
             stop=self.speech_stop
         # Isolated 1E-C.2 hook. No ordinary reply supplies a trusted plan;
         # never interpret generated text/metadata as application annotation.
+        if (coordinated and trusted_plan is None and getattr(session,"automatic_bilingual",False)
+                and result.get("speak") and not result.get("audition") and not stop.is_set()):
+            from mia_auto_segments import automatic_plan
+            trusted_plan=automatic_plan(session.active_profile,result["text"],turn_token=stop)
         if coordinated and trusted_plan is not None:
             from mia_bilingual_barrier import play_coordinated_annotated
             return play_coordinated_annotated(session,result,trusted_plan,prefix,playback_ready,stop)
