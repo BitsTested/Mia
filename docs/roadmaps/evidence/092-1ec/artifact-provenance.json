@@ -1,0 +1,45 @@
+{
+  "artifacts": [
+    {
+      "run": 48492518622,
+      "job": 148966660405,
+      "id": 16374393691,
+      "name": "mia-1ec-asr",
+      "size": 2767819,
+      "sha256": "73ee76502883f987545ced7fe125d288d07c2567324c34b3096ac89e676c3a71"
+    },
+    {
+      "run": 48492518622,
+      "job": 148966659993,
+      "id": 16375037716,
+      "name": "mia-1ec-tts",
+      "size": 4237128,
+      "sha256": "122eff3c037e34d5d8372ed9337bb6fc545428d379f900849be69ce408a8d285"
+    },
+    {
+      "run": 48493288185,
+      "job": 148969240500,
+      "id": 16376230747,
+      "name": "mia-1ec-language",
+      "size": 692985,
+      "sha256": "8a28f80660e6473c9145d9359ac4260e5fee214233054fd01214877f4f3a20d2"
+    },
+    {
+      "run": 48493288185,
+      "job": 148969240858,
+      "id": 16375517253,
+      "name": "mia-1ec-resources",
+      "size": 1747,
+      "sha256": "d9c101389ce1dcb1b90f19e2067281abbb39b07e336465877c0c95bc1c9820dc"
+    },
+    {
+      "run": 48494139200,
+      "job": 148972074266,
+      "id": 16376845494,
+      "name": "mia-1ec-annotated",
+      "size": 1213302,
+      "sha256": "4462dc55c9a621658c92151594e34a8ca1b6603e65c95dd640867a35ef5d635a"
+    }
+  ],
+  "scope": "Action artifact IDs, exact ZIP digests, first four locally verified CRC and SHA256. Generated synthetic WAVs only, no personal data or weights. Log raw rows permanently stored; binary preservation workflow separate."
+}

@@ -1,3 +1,9 @@
+# 1E-C isolated bilingual speech continuation — December 10, 2026
+
+Engineering checkpoint only, not acceptance. Branch research/mia-092-1ec-speech; production PR23 unchanged c3c83c293d8ddbbbfd8d265bf450fd767e07aa1f. Accepted prep 11607a6; isolated annotated voice candidate 20d8c1e2f745010a03ed72eed63ef1cdcc3c1252. Beam1 rejected (45.62→48.54% WER, 753→713ms); bounded retry rejected (0/8 selections; French false English). Original TTS 36/36, corrected Windows tree samples, annotated same-engine 8/8, 482/483 cognitive one skip. Integrated job148966660481 pending. No default or installation change. Read [report](092_1EC_SPEECH_CONTINUATION.md), [handoff](092_1EC_WORKER_TO_MANAGER_HANDOFF.md), and raw evidence. Preserve all failures, no physical or Venezuelan identity claim.
+
+---
+
 # 1E-B.2A — Final attribution closure checkpoint
 
 Production 0f1025de11a8986e01dab32e1fe29de9e9adef19; QA 89c91394aecdaff69dc45bd41de7e293c5395ebb. Bidirectional literal source selection, scoped corrections, quotation/output-request exclusion, generic clarification without invented labels. Initial quote-only regression failure retained; Final offline run48198492921 job147944402419 success: 2026-12-09T00:44:56.1665139Z Ran 479 tests in 13.467s; 2026-12-09T00:44:56.1665385Z OK (skipped=1); 2026-12-09T00:45:09.3833745Z Ran 479 tests in 13.039s; 2026-12-09T00:45:09.3834072Z OK (skipped=1) Prior 12/12,8/8 and 88 mechanical/83 full/5 partial/56 direct are historical until exact new validation. Spanish presentation partial retained. Original/independent bidirectional run48198492953 and exact new live regressions require terminal review. [Report](092_1EB2A_FINAL_ATTRIBUTION_CLOSURE.md). No intermediate physical testing, no 1E-C, no paid compute, model/default changes, merge, release or research interference.

@@ -1,0 +1,1032 @@
+{
+  "job": 148966659993,
+  "rows": [
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "en",
+      "text": "Hello, I am ready to help you with your notebook.",
+      "regional": false,
+      "attempt": "cold",
+      "case": 0,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 2.6053333333333333,
+      "audio_sha256": "9d8111bf476e9b3c46e34eb7f53d7e6b44d9c7c53b32e43e0336900ebd2edf12",
+      "cue_count": 20,
+      "wall_ms": 2074.760900000001,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 274.135,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 1796.391,
+        "Dora_viseme_ms": 3.565
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "en",
+      "text": "Hello, I am ready to help you with your notebook.",
+      "regional": false,
+      "attempt": "repeat",
+      "case": 0,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      },
+      "status": "completed",
+      "audio_seconds": 2.6053333333333333,
+      "audio_sha256": "688c47c365b4897b2f5ac6147cbfd57f4549fd345e83f6c3293819d34339a9e3",
+      "cue_count": 20,
+      "wall_ms": 842.8031999999916,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 280.988,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 559.021,
+        "Dora_viseme_ms": 2.072
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "en",
+      "text": "Hello, I am ready to help you with your notebook.",
+      "regional": true,
+      "attempt": "cold",
+      "case": 0,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 2.5966666666666667,
+      "audio_sha256": "16f129ee77e8cd79cb429ae9ff76237291bd9e9b9fbe6c1f682b07e6fee726be",
+      "cue_count": 24,
+      "wall_ms": 2035.0057999999933,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 275.308,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 1756.797,
+        "Dora_viseme_ms": 2.201
+      },
+      "after": {
+        "rss_bytes": 4034560,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "en",
+      "text": "Hello, I am ready to help you with your notebook.",
+      "regional": true,
+      "attempt": "repeat",
+      "case": 0,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4034560,
+        "cpu_seconds": 0
+      },
+      "status": "completed",
+      "audio_seconds": 2.5966666666666667,
+      "audio_sha256": "afc188251718cdf14cc5419416688e39e97ff89a9aeafdeedcc23c0882ccfe1b",
+      "cue_count": 24,
+      "wall_ms": 864.8356999999862,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 277.334,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 584.382,
+        "Dora_viseme_ms": 2.128
+      },
+      "after": {
+        "rss_bytes": 4034560,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "en",
+      "text": "My name is Nora Vale. The appointment is at seven fifteen.",
+      "regional": false,
+      "attempt": "cold",
+      "case": 1,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 3.497333333333333,
+      "audio_sha256": "34eff6cc8e672fd3aeb2df1291bfd22190b3c8aad20d19b459f6a93f9483e021",
+      "cue_count": 28,
+      "wall_ms": 2236.638499999998,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 281.513,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 1948.93,
+        "Dora_viseme_ms": 5.229
+      },
+      "after": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "en",
+      "text": "My name is Nora Vale. The appointment is at seven fifteen.",
+      "regional": false,
+      "attempt": "repeat",
+      "case": 1,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0.015625
+      },
+      "status": "completed",
+      "audio_seconds": 3.497333333333333,
+      "audio_sha256": "e42417ecbb1c23747e5a07ca18d722bc96d66685555fe84012f47cdcd376c404",
+      "cue_count": 28,
+      "wall_ms": 1057.8591000000017,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 283.072,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 771.138,
+        "Dora_viseme_ms": 2.906
+      },
+      "after": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "en",
+      "text": "My name is Nora Vale. The appointment is at seven fifteen.",
+      "regional": true,
+      "attempt": "cold",
+      "case": 1,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 3.466,
+      "audio_sha256": "a0d1b9ccf7c96587b59f92ac3d651b77c8b11affe4b83357ed2ecc7be580be82",
+      "cue_count": 28,
+      "wall_ms": 2268.2741000000133,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 281.152,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 1983.597,
+        "Dora_viseme_ms": 2.774
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "en",
+      "text": "My name is Nora Vale. The appointment is at seven fifteen.",
+      "regional": true,
+      "attempt": "repeat",
+      "case": 1,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      },
+      "status": "completed",
+      "audio_seconds": 3.466,
+      "audio_sha256": "0668c284822fae07b9da36949e8b02637a81c616c6ccfd00c4db6752b5a00020",
+      "cue_count": 28,
+      "wall_ms": 992.9005000000188,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 275.226,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 714.16,
+        "Dora_viseme_ms": 2.801
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "es",
+      "text": "Epa, pana, esa vaina está chévere.",
+      "regional": false,
+      "attempt": "cold",
+      "case": 2,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 2.5573333333333332,
+      "audio_sha256": "d1351374096bffc7451f6e90f69f0612d5a978d732ea84089c5086e61df303e2",
+      "cue_count": 21,
+      "wall_ms": 1939.5985999999823,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 287.041,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 1649.856,
+        "Dora_viseme_ms": 2.038
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "es",
+      "text": "Epa, pana, esa vaina está chévere.",
+      "regional": false,
+      "attempt": "repeat",
+      "case": 2,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      },
+      "status": "completed",
+      "audio_seconds": 2.5573333333333332,
+      "audio_sha256": "1f9cc160f9b31ea0ca88c2b4964bfaa1077b6a9b8339d95e4c3db2d1a2d8afc7",
+      "cue_count": 21,
+      "wall_ms": 840.8226999999897,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 276.111,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 561.915,
+        "Dora_viseme_ms": 2.087
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "es",
+      "text": "Epa, pana, esa vaina está chévere.",
+      "regional": true,
+      "attempt": "cold",
+      "case": 2,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 2.578666666666667,
+      "audio_sha256": "f2559d6b45eef946c776a99dcaf9c315170db46a910afdc5e8cdc4ffa3150202",
+      "cue_count": 22,
+      "wall_ms": 2007.631900000007,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 284.069,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 1720.817,
+        "Dora_viseme_ms": 2.038
+      },
+      "after": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "es",
+      "text": "Epa, pana, esa vaina está chévere.",
+      "regional": true,
+      "attempt": "repeat",
+      "case": 2,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0.015625
+      },
+      "status": "completed",
+      "audio_seconds": 2.578666666666667,
+      "audio_sha256": "7c8d7aa8c2d73c1bf70db3181446a4f35360161068c0a2ef9d142366afc87809",
+      "cue_count": 22,
+      "wall_ms": 889.9007999999924,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 323.13,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 564.14,
+        "Dora_viseme_ms": 1.988
+      },
+      "after": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "es",
+      "text": "Me llamo Lucía Rivas. Mi cumpleaños es el catorce de noviembre.",
+      "regional": false,
+      "attempt": "cold",
+      "case": 3,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 4.271333333333334,
+      "audio_sha256": "f4807cabc33572a8cf28eb7aa499c4c04109e679ae10874039b21895e24731fc",
+      "cue_count": 32,
+      "wall_ms": 2356.1612999999966,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 273.615,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 2076.044,
+        "Dora_viseme_ms": 5.69
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "es",
+      "text": "Me llamo Lucía Rivas. Mi cumpleaños es el catorce de noviembre.",
+      "regional": false,
+      "attempt": "repeat",
+      "case": 3,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      },
+      "status": "completed",
+      "audio_seconds": 4.271333333333334,
+      "audio_sha256": "695456b61313b87789ecf17bc56c0bfa6022bf67e936a7a6733929436f0e1699",
+      "cue_count": 33,
+      "wall_ms": 1204.2667999999992,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 276.297,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 923.765,
+        "Dora_viseme_ms": 3.42
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "es",
+      "text": "Me llamo Lucía Rivas. Mi cumpleaños es el catorce de noviembre.",
+      "regional": true,
+      "attempt": "cold",
+      "case": 3,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 4.076,
+      "audio_sha256": "3a3cb5b3ce6786495efdc8fcd763992754c7bfeb0ed15b97d63fc2ddb32b94f4",
+      "cue_count": 31,
+      "wall_ms": 2433.9201999999887,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 278.863,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 2150.915,
+        "Dora_viseme_ms": 3.389
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "es",
+      "text": "Me llamo Lucía Rivas. Mi cumpleaños es el catorce de noviembre.",
+      "regional": true,
+      "attempt": "repeat",
+      "case": 3,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      },
+      "status": "completed",
+      "audio_seconds": 4.196,
+      "audio_sha256": "0b1d376aa9801f6592aa36e2829313cb9de0931326f12e11bb0df79dde6f3d6d",
+      "cue_count": 31,
+      "wall_ms": 1156.057699999991,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 274.047,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 877.731,
+        "Dora_viseme_ms": 3.468
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "mixed",
+      "text": "Epa, I'm ready. Vamos a empezar.",
+      "regional": true,
+      "attempt": "cold",
+      "case": 4,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 2.184,
+      "audio_sha256": "96311f39a886b647fc3cd02cbdc1b87ded1fb7c74cc679cde2d9185a80e812e9",
+      "cue_count": 15,
+      "wall_ms": 2028.0688999999938,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 279.045,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 1746.485,
+        "Dora_viseme_ms": 1.857
+      },
+      "after": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Dora",
+      "engine": "Dora",
+      "language": "mixed",
+      "text": "Epa, I'm ready. Vamos a empezar.",
+      "regional": true,
+      "attempt": "repeat",
+      "case": 4,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0
+      },
+      "status": "completed",
+      "audio_seconds": 2.184,
+      "audio_sha256": "0da91701e20a6656ce1385fb8dd0309fff3a9792b3661b460733233bdf065464",
+      "cue_count": 15,
+      "wall_ms": 792.5438999999983,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 275.709,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 514.366,
+        "Dora_viseme_ms": 1.81
+      },
+      "after": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Dora",
+      "language": "en",
+      "text": "Hello, I am ready to help you with your notebook.",
+      "regional": false,
+      "attempt": "cold",
+      "case": 0,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 2.6153333333333335,
+      "audio_sha256": "861cf97c3080e9727fee1bc2b6fea3e515d99fa27ed0d1395a190d7c37ac2b7c",
+      "cue_count": 18,
+      "wall_ms": 2089.227900000026,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 280.556,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 1804.377,
+        "Dora_viseme_ms": 3.614
+      },
+      "after": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Dora",
+      "language": "en",
+      "text": "Hello, I am ready to help you with your notebook.",
+      "regional": false,
+      "attempt": "repeat",
+      "case": 0,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0.015625
+      },
+      "status": "completed",
+      "audio_seconds": 2.6053333333333333,
+      "audio_sha256": "fed215b9e48c1388fccbb4fd540a3b0e983a125210865a4f3e9331797bc46a9e",
+      "cue_count": 20,
+      "wall_ms": 849.0649000000019,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 288.193,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 557.964,
+        "Dora_viseme_ms": 2.138
+      },
+      "after": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "en",
+      "text": "Hello, I am ready to help you with your notebook.",
+      "regional": true,
+      "attempt": "cold",
+      "case": 0,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 3.4133333333333336,
+      "audio_sha256": "fd3aa0d47b21d5ffdbef85882578729692c7b738cb118648e9aeccec5ecd25c4",
+      "cue_count": 22,
+      "wall_ms": 1136.744599999986,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 55.172,
+        "voice_engine_reused": false,
+        "Claude_synthesis_ms": 1078.296,
+        "Claude_viseme_ms": 2.595
+      },
+      "after": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "en",
+      "text": "Hello, I am ready to help you with your notebook.",
+      "regional": true,
+      "attempt": "repeat",
+      "case": 0,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0
+      },
+      "status": "completed",
+      "audio_seconds": 3.4017233560090703,
+      "audio_sha256": "ba89a0ae398256ad3274277174b69435790e95702d3e49327bde940800b78c3e",
+      "cue_count": 20,
+      "wall_ms": 187.67840000001001,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 51.957,
+        "voice_engine_reused": true,
+        "Claude_synthesis_ms": 132.494,
+        "Claude_viseme_ms": 2.548
+      },
+      "after": {
+        "rss_bytes": 4026368,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Dora",
+      "language": "en",
+      "text": "My name is Nora Vale. The appointment is at seven fifteen.",
+      "regional": false,
+      "attempt": "cold",
+      "case": 1,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 3.497333333333333,
+      "audio_sha256": "b9e981f372c365d282ee0c0b97c47d28d71091ca3f9504a86e187abae4f63e07",
+      "cue_count": 28,
+      "wall_ms": 2198.7827000000098,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 277.988,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 1917.201,
+        "Dora_viseme_ms": 2.779
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Dora",
+      "language": "en",
+      "text": "My name is Nora Vale. The appointment is at seven fifteen.",
+      "regional": false,
+      "attempt": "repeat",
+      "case": 1,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      },
+      "status": "completed",
+      "audio_seconds": 3.497333333333333,
+      "audio_sha256": "9e9266530681f5127098a22dc3377900f3063298434762ba5a6475e5e4dc85e6",
+      "cue_count": 28,
+      "wall_ms": 1059.7692999999992,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 277.874,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 776.537,
+        "Dora_viseme_ms": 4.598
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "en",
+      "text": "My name is Nora Vale. The appointment is at seven fifteen.",
+      "regional": true,
+      "attempt": "cold",
+      "case": 1,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 4.006122448979592,
+      "audio_sha256": "c0753fba2cd6c0a7a5eb0abc5c0e4029f43b858cc6635d46fc1b7602434421f7",
+      "cue_count": 16,
+      "wall_ms": 1139.1328999999928,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 52.786,
+        "voice_engine_reused": false,
+        "Claude_synthesis_ms": 1082.543,
+        "Claude_viseme_ms": 3.065
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "en",
+      "text": "My name is Nora Vale. The appointment is at seven fifteen.",
+      "regional": true,
+      "attempt": "repeat",
+      "case": 1,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      },
+      "status": "completed",
+      "audio_seconds": 4.006122448979592,
+      "audio_sha256": "af1f905d3c35687030e664d279ad64806fe819d6ee2a1f356d4187d1ded080c9",
+      "cue_count": 15,
+      "wall_ms": 170.15630000000215,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 52.391,
+        "voice_engine_reused": true,
+        "Claude_synthesis_ms": 114.061,
+        "Claude_viseme_ms": 2.983
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "es",
+      "text": "Epa, pana, esa vaina está chévere.",
+      "regional": false,
+      "attempt": "cold",
+      "case": 2,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 3.030204081632653,
+      "audio_sha256": "f8c4594455fc404072c05826617faa7eea7a75e7cf52969cdaa9b85a856888a7",
+      "cue_count": 15,
+      "wall_ms": 1058.3354999999983,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 52.685,
+        "voice_engine_reused": false,
+        "Claude_synthesis_ms": 1002.712,
+        "Claude_viseme_ms": 2.285
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "es",
+      "text": "Epa, pana, esa vaina está chévere.",
+      "regional": false,
+      "attempt": "repeat",
+      "case": 2,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      },
+      "status": "completed",
+      "audio_seconds": 2.9373242630385485,
+      "audio_sha256": "945f0047517cec404bd2b0fa89893804168416c7076ac4bb8be6677b322a00d8",
+      "cue_count": 13,
+      "wall_ms": 142.6601000000005,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 53.209,
+        "voice_engine_reused": true,
+        "Claude_synthesis_ms": 85.162,
+        "Claude_viseme_ms": 3.546
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "es",
+      "text": "Epa, pana, esa vaina está chévere.",
+      "regional": true,
+      "attempt": "cold",
+      "case": 2,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 3.0882539682539685,
+      "audio_sha256": "49d3c1a13eca8f0426998afe5dfcc4a9fe09de5f056f603d963cf985625e76ef",
+      "cue_count": 16,
+      "wall_ms": 1037.4436000000173,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 52.728,
+        "voice_engine_reused": false,
+        "Claude_synthesis_ms": 981.612,
+        "Claude_viseme_ms": 2.351
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "es",
+      "text": "Epa, pana, esa vaina está chévere.",
+      "regional": true,
+      "attempt": "repeat",
+      "case": 2,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      },
+      "status": "completed",
+      "audio_seconds": 3.01859410430839,
+      "audio_sha256": "e040e22b38cf71f185741142fd4a00e7ade1e013446392a8719eba1f9642793a",
+      "cue_count": 16,
+      "wall_ms": 135.10339999999132,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 52.438,
+        "voice_engine_reused": true,
+        "Claude_synthesis_ms": 79.488,
+        "Claude_viseme_ms": 2.285
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "es",
+      "text": "Me llamo Lucía Rivas. Mi cumpleaños es el catorce de noviembre.",
+      "regional": false,
+      "attempt": "cold",
+      "case": 3,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 4.237641723356009,
+      "audio_sha256": "2bda0b696e8228be1a5ba4cba10dbfad938458e7da26095c22704412c3928d74",
+      "cue_count": 10,
+      "wall_ms": 1049.5736000000022,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 52.892,
+        "voice_engine_reused": false,
+        "Claude_synthesis_ms": 992.717,
+        "Claude_viseme_ms": 3.218
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "es",
+      "text": "Me llamo Lucía Rivas. Mi cumpleaños es el catorce de noviembre.",
+      "regional": false,
+      "attempt": "repeat",
+      "case": 3,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      },
+      "status": "completed",
+      "audio_seconds": 4.191201814058957,
+      "audio_sha256": "db6453ef2234c179af50dfa6d8e7cd66256646c324f8de43ef765eea2d6c02a3",
+      "cue_count": 13,
+      "wall_ms": 171.315600000014,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 51.097,
+        "voice_engine_reused": true,
+        "Claude_synthesis_ms": 114.272,
+        "Claude_viseme_ms": 5.154
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "es",
+      "text": "Me llamo Lucía Rivas. Mi cumpleaños es el catorce de noviembre.",
+      "regional": true,
+      "attempt": "cold",
+      "case": 3,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 4.296371882086167,
+      "audio_sha256": "a07b76ddef7b149bfc88b99bfb0ed05312b9a98500b05420f47bf66900dfe922",
+      "cue_count": 16,
+      "wall_ms": 1192.7700000000243,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 53.554,
+        "voice_engine_reused": false,
+        "Claude_synthesis_ms": 1135.166,
+        "Claude_viseme_ms": 3.221
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "es",
+      "text": "Me llamo Lucía Rivas. Mi cumpleaños es el catorce de noviembre.",
+      "regional": true,
+      "attempt": "repeat",
+      "case": 3,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      },
+      "status": "completed",
+      "audio_seconds": 4.412471655328798,
+      "audio_sha256": "5f684767f6119487486e4c09b335040df97fb69e883916f4938714bcedf19247",
+      "cue_count": 12,
+      "wall_ms": 219.79179999999587,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 51.445,
+        "voice_engine_reused": true,
+        "Claude_synthesis_ms": 164.294,
+        "Claude_viseme_ms": 3.301
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "mixed",
+      "text": "Epa, I'm ready. Vamos a empezar.",
+      "regional": true,
+      "attempt": "cold",
+      "case": 4,
+      "engine_reused_before": false,
+      "before": null,
+      "status": "completed",
+      "audio_seconds": 3.054784580498866,
+      "audio_sha256": "cbc2da7c403f72b4dfc6e1c9098ffb37debf4d97ba1ae998a67c831858614dd4",
+      "cue_count": 12,
+      "wall_ms": 1120.9390000000212,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 51.2,
+        "voice_engine_reused": false,
+        "Claude_synthesis_ms": 1066.781,
+        "Claude_viseme_ms": 2.248
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      }
+    },
+    {
+      "persona": "Claude",
+      "engine": "Claude",
+      "language": "mixed",
+      "text": "Epa, I'm ready. Vamos a empezar.",
+      "regional": true,
+      "attempt": "repeat",
+      "case": 4,
+      "engine_reused_before": true,
+      "before": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      },
+      "status": "completed",
+      "audio_seconds": 3.019954648526077,
+      "audio_sha256": "11db52556503df82059b34f57e6e74222a91c06f079c90349838fd7459992a63",
+      "cue_count": 12,
+      "wall_ms": 153.19500000001085,
+      "timings": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 52.222,
+        "voice_engine_reused": true,
+        "Claude_synthesis_ms": 98.048,
+        "Claude_viseme_ms": 2.255
+      },
+      "after": {
+        "rss_bytes": 4030464,
+        "cpu_seconds": 0.015625
+      }
+    }
+  ],
+  "expected_rejections": 2
+}
