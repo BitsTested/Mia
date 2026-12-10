@@ -59,9 +59,14 @@ class Worker:
         self.thread=threading.Thread(target=self.loop,args=(factory,),daemon=False)
         self.thread.start()
 
-    def play_reply(self, session, result, prefix, prepare, playback_ready, *, coordinated=False, stop=None):
+    def play_reply(self, session, result, prefix, prepare, playback_ready, *, coordinated=False, stop=None, trusted_plan=None):
         if stop is None:
             stop=self.speech_stop
+        # Isolated 1E-C.2 hook. No ordinary reply supplies a trusted plan;
+        # never interpret generated text/metadata as application annotation.
+        if coordinated and trusted_plan is not None:
+            from mia_bilingual_barrier import play_coordinated_annotated
+            return play_coordinated_annotated(session,result,trusted_plan,prefix,playback_ready,stop)
         if prefix is None:
             return session.say(result,on_ready=playback_ready)
         if coordinated:
