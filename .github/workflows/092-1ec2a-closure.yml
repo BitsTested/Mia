@@ -1,0 +1,66 @@
+name: MIA 1E-C.2A bridge and permanent evidence closure
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['.github/workflows/092-1ec2a-closure.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual-bridge:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python qa/1ec2a/actual_bridge.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec2a-bridge
+          path: evidence-1ec2a-bridge/
+          if-no-files-found: warn
+  archive-and-word:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/mia-092-1ec-speech
+      - name: Verify and preserve exact completed archives and append Word history
+        run: |
+          root=docs/roadmaps/evidence/092-1ec/archives
+          gh api repos/BitsTested/Mia/actions/artifacts/16378941273/zip > "$root/mia-1ec2-synthetic.zip"
+          gh api repos/BitsTested/Mia/actions/artifacts/16386248515/zip > "$root/mia-1ec2a-human.zip"
+          echo "fea7d81afe7357d14d42b3914670d6432ff325dd15738f5490cc2a787e926299  $root/mia-1ec2-synthetic.zip" | sha256sum -c -
+          echo "42543c8032a13db81582edcb4be5b59060c26ff7359302713b0342b1e5c57c11  $root/mia-1ec2a-human.zip" | sha256sum -c -
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          for p in Path("docs/roadmaps/evidence/092-1ec/archives").glob("mia-1ec2*.zip"):
+              with zipfile.ZipFile(p) as z: assert z.testzip() is None
+              print(p,"CRC passed")
+          PY
+          python qa/1ec2a/append_word.py | tee docs/roadmaps/evidence/092-1ec/1ec2a-word-provenance.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$root/mia-1ec2-synthetic.zip" "$root/mia-1ec2a-human.zip" docs/MIA_Development_Handoff_0.8.5.docx docs/roadmaps/evidence/092-1ec/1ec2a-word-provenance.json
+          git commit -m "Preserve exact 1E-C.2A recognition archives and append permanent Word handoff"
+          git push origin HEAD:refs/heads/research/mia-092-1ec-speech
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mia-1ec2a-word-handoff
+          path: |
+            docs/MIA_Development_Handoff_0.8.5.docx
+            docs/roadmaps/evidence/092-1ec/1ec2a-word-provenance.json
+          if-no-files-found: error
