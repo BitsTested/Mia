@@ -1,0 +1,73 @@
+name: MIA 1E-C.2B matched acceleration and recognition
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['.github/workflows/092-1ec2b-asr.yml','qa/1ec2b_asr/**']
+permissions:
+  contents: read
+jobs:
+  matched:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Provision pinned models and exact waveforms
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2 cmake ninja-build
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5 requests psutil
+          python qa/1ec2b_asr/compare.py prepare --corpus evidence-1ec2b-asr/corpus
+          python qa/1ec2_asr/compare.py prepare
+      - name: Same-host CPU thread comparison
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          for arm in base4 small2 small4; do
+            python qa/1ec2b_asr/compare.py run --corpus evidence-1ec2b-asr/corpus --out evidence-1ec2b-asr/$arm --arm $arm
+          done
+      - name: Build pinned whisper.cpp CPU and obtain verified multilingual Small Q5_1
+        run: |
+          git clone --depth 1 --branch v1.8.3 https://github.com/ggml-org/whisper.cpp.git "$RUNNER_TEMP/whisper"
+          test "$(git -C "$RUNNER_TEMP/whisper" rev-parse HEAD)" = 2eeeba56e9edd762b4b38467bab96c2517163158
+          cmake -S "$RUNNER_TEMP/whisper" -B "$RUNNER_TEMP/wbuild" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=OFF -DWHISPER_BUILD_TESTS=OFF
+          cmake --build "$RUNNER_TEMP/wbuild" --target whisper-server -j 4
+          curl --fail --location --retry 2 --max-time 600 https://huggingface.co/ggerganov/whisper.cpp/resolve/0b364b566045a405be7225ee1e415a073e04da77/ggml-small-q5_1.bin -o "$RUNNER_TEMP/small-q5.bin"
+          echo "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb  $RUNNER_TEMP/small-q5.bin" | sha256sum -c -
+      - name: Same corpus resident quantized CPU backend
+        run: python qa/1ec2b_asr/compare.py run --corpus evidence-1ec2b-asr/corpus --out evidence-1ec2b-asr/cppq5cpu --arm cppq5cpu --exe "$RUNNER_TEMP/wbuild/bin/whisper-server" --weights "$RUNNER_TEMP/small-q5.bin"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec2b-asr
+          path: evidence-1ec2b-asr/
+          if-no-files-found: warn
+  vulkan-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enumerate and compile isolated upstream Vulkan support
+        run: |
+          mkdir -p evidence-1ec2b-vulkan
+          sudo apt-get update
+          sudo apt-get install -y libvulkan-dev vulkan-tools mesa-vulkan-drivers glslc cmake ninja-build
+          vulkaninfo --summary > evidence-1ec2b-vulkan/devices.txt 2>&1 || true
+          cat evidence-1ec2b-vulkan/devices.txt
+          git clone --depth 1 --branch v1.8.3 https://github.com/ggml-org/whisper.cpp.git "$RUNNER_TEMP/whisper"
+          test "$(git -C "$RUNNER_TEMP/whisper" rev-parse HEAD)" = 2eeeba56e9edd762b4b38467bab96c2517163158
+          cmake -S "$RUNNER_TEMP/whisper" -B "$RUNNER_TEMP/vbuild" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON -DWHISPER_BUILD_TESTS=OFF 2>&1 | tee evidence-1ec2b-vulkan/configure.txt
+          cmake --build "$RUNNER_TEMP/vbuild" --target whisper-server -j 4 2>&1 | tee evidence-1ec2b-vulkan/build.txt
+          test -x "$RUNNER_TEMP/vbuild/bin/whisper-server"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec2b-vulkan-probe
+          path: evidence-1ec2b-vulkan/
+          if-no-files-found: warn
