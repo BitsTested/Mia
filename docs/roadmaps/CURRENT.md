@@ -1,3 +1,9 @@
+# 1E-C.2 — recognition accuracy and isolated bilingual completion bridge
+
+Director-authorized branch research/mia-092-1ec-speech; accepted d889b5b73be94dd5aa7e6c4f17ced4b0295c4ed5. Original integrated 24/24 core after explicit simulated correction, 0/12 raw exact, 9 repair attempts zero accepted; permanently archived fc28e9e. Frozen same-audio Base/Small and additional heldout comparison 69f570d, run48497374903 pending at checkpoint. Dormant trusted bilingual completion barrier be76f1a, exact regression491/492 one historical skip, 9 new tests and11 browser. No model/default change or physical claim. Read [1E-C.2 report](092_1EC2_RECOGNITION_AND_BILINGUAL_INTEGRATION.md) and [handoff](092_1EC2_WORKER_TO_MANAGER_HANDOFF.md). First incomplete objective terminal comparison and independent semantic review.
+
+---
+
 # 1E-C isolated bilingual speech continuation — December 10, 2026
 
 Engineering checkpoint only, not acceptance. Branch research/mia-092-1ec-speech; production PR23 unchanged c3c83c293d8ddbbbfd8d265bf450fd767e07aa1f. Accepted prep 11607a6; isolated annotated voice candidate 20d8c1e2f745010a03ed72eed63ef1cdcc3c1252. Beam1 rejected (45.62→48.54% WER, 753→713ms); bounded retry rejected (0/8 selections; French false English). Original TTS 36/36, corrected Windows tree samples, annotated same-engine 8/8, 482/483 cognitive one skip. Integrated job148966660481 pending. No default or installation change. Read [report](092_1EC_SPEECH_CONTINUATION.md), [handoff](092_1EC_WORKER_TO_MANAGER_HANDOFF.md), and raw evidence. Preserve all failures, no physical or Venezuelan identity claim.
