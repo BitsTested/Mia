@@ -1,0 +1,39 @@
+name: MIA 1E-C.2A recover human Venezuelan recognition only
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['.github/workflows/092-1ec2a-human.yml','qa/1ec2a/human.py']
+permissions:
+  contents: read
+jobs:
+  human:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare dependencies and bounded real corpus
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5 requests
+          python qa/1ec2a/human.py evidence-1ec2a-human/corpus
+          python qa/1ec2_asr/compare.py prepare
+      - name: Actual matched human-only recognition
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          python qa/1ec2_asr/compare.py run --model small --corpus evidence-1ec2a-human/corpus --output evidence-1ec2a-human/small
+          python qa/1ec2_asr/compare.py run --model base --corpus evidence-1ec2a-human/corpus --output evidence-1ec2a-human/base
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec2a-human
+          path: evidence-1ec2a-human/
+          if-no-files-found: warn
