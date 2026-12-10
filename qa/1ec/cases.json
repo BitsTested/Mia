@@ -1,0 +1,565 @@
+{
+  "description": "Frozen 40-case synthetic examination. Mixed clips are concatenated separate synthetic language segments; not genuine human code switching. es-419 requested only when supported, otherwise fail preparation. Names/numbers fictional. WER literal plus exactness; semantic numeric and action fidelity require independent review. No reference or expected language given to recognizer.",
+  "cases": [
+    {
+      "id": "E1",
+      "group": "en",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "Please close the blue notebook."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Please close the blue notebook."
+    },
+    {
+      "id": "E2",
+      "group": "en",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "Can you explain why the moon changes shape?"
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Can you explain why the moon changes shape?"
+    },
+    {
+      "id": "E3",
+      "group": "en",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "Leave the window open until tomorrow."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Leave the window open until tomorrow."
+    },
+    {
+      "id": "E4",
+      "group": "en",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "Do not move the red box."
+        ]
+      ],
+      "condition": "quiet",
+      "reference": "Do not move the red box."
+    },
+    {
+      "id": "E5",
+      "group": "en",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "Tell me a short story about a lighthouse."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Tell me a short story about a lighthouse."
+    },
+    {
+      "id": "E6",
+      "group": "en",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "Youse left that jawn on the table."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Youse left that jawn on the table."
+    },
+    {
+      "id": "E7",
+      "group": "en",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "The little bird landed beside the fountain."
+        ]
+      ],
+      "condition": "noise",
+      "reference": "The little bird landed beside the fountain."
+    },
+    {
+      "id": "E8",
+      "group": "en",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "Remind me what we discussed earlier."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Remind me what we discussed earlier."
+    },
+    {
+      "id": "E9",
+      "group": "en",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "Please speak more slowly."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Please speak more slowly."
+    },
+    {
+      "id": "E10",
+      "group": "en",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "What is the difference between a river and a lake?"
+        ]
+      ],
+      "condition": "clean",
+      "reference": "What is the difference between a river and a lake?"
+    },
+    {
+      "id": "S1",
+      "group": "es",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "Abre la libreta verde."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Abre la libreta verde."
+    },
+    {
+      "id": "S2",
+      "group": "es",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "Explícame por qué cambia la forma de la luna."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Explícame por qué cambia la forma de la luna."
+    },
+    {
+      "id": "S3",
+      "group": "es",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "Deja la puerta abierta hasta mañana."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Deja la puerta abierta hasta mañana."
+    },
+    {
+      "id": "S4",
+      "group": "es",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "No muevas la caja amarilla."
+        ]
+      ],
+      "condition": "quiet",
+      "reference": "No muevas la caja amarilla."
+    },
+    {
+      "id": "S5",
+      "group": "es",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "Cuéntame una historia corta sobre un faro."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Cuéntame una historia corta sobre un faro."
+    },
+    {
+      "id": "S6",
+      "group": "es",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "Epa, pana, esa vaina está chévere."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Epa, pana, esa vaina está chévere."
+    },
+    {
+      "id": "S7",
+      "group": "es",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "Chamo, tengo burda de trabajo."
+        ]
+      ],
+      "condition": "noise",
+      "reference": "Chamo, tengo burda de trabajo."
+    },
+    {
+      "id": "S8",
+      "group": "es",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "Qué ladilla, se me olvidó la llave."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Qué ladilla, se me olvidó la llave."
+    },
+    {
+      "id": "S9",
+      "group": "es",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "Por favor, habla más despacio."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Por favor, habla más despacio."
+    },
+    {
+      "id": "S10",
+      "group": "es",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "¿Cuál es la diferencia entre un río y un lago?"
+        ]
+      ],
+      "condition": "clean",
+      "reference": "¿Cuál es la diferencia entre un río y un lago?"
+    },
+    {
+      "id": "M1",
+      "group": "mixed",
+      "expected_language": null,
+      "parts": [
+        [
+          "es-419",
+          "Epa pana,"
+        ],
+        [
+          "en-us",
+          "please leave the window open."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Epa pana, please leave the window open."
+    },
+    {
+      "id": "M2",
+      "group": "mixed",
+      "expected_language": null,
+      "parts": [
+        [
+          "es-419",
+          "No cierres la puerta,"
+        ],
+        [
+          "en-us",
+          "keep it open."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "No cierres la puerta, keep it open."
+    },
+    {
+      "id": "M3",
+      "group": "mixed",
+      "expected_language": null,
+      "parts": [
+        [
+          "es-419",
+          "Chamo,"
+        ],
+        [
+          "en-us",
+          "I forgot my notebook."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Chamo, I forgot my notebook."
+    },
+    {
+      "id": "M4",
+      "group": "mixed",
+      "expected_language": null,
+      "parts": [
+        [
+          "en-us",
+          "Please tell me"
+        ],
+        [
+          "es-419",
+          "qué significa esa palabra."
+        ]
+      ],
+      "condition": "quiet",
+      "reference": "Please tell me qué significa esa palabra."
+    },
+    {
+      "id": "M5",
+      "group": "mixed",
+      "expected_language": null,
+      "parts": [
+        [
+          "es-419",
+          "Eso está chévere,"
+        ],
+        [
+          "en-us",
+          "let's start tomorrow."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Eso está chévere, let's start tomorrow."
+    },
+    {
+      "id": "M6",
+      "group": "mixed",
+      "expected_language": null,
+      "parts": [
+        [
+          "en-us",
+          "I need the blue folder,"
+        ],
+        [
+          "es-419",
+          "no la roja."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "I need the blue folder, no la roja."
+    },
+    {
+      "id": "M7",
+      "group": "mixed",
+      "expected_language": null,
+      "parts": [
+        [
+          "es-419",
+          "Vamos a la biblioteca,"
+        ],
+        [
+          "en-us",
+          "then we can go home."
+        ]
+      ],
+      "condition": "noise",
+      "reference": "Vamos a la biblioteca, then we can go home."
+    },
+    {
+      "id": "M8",
+      "group": "mixed",
+      "expected_language": null,
+      "parts": [
+        [
+          "en-us",
+          "Keep the lights on,"
+        ],
+        [
+          "es-419",
+          "no las apagues."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Keep the lights on, no las apagues."
+    },
+    {
+      "id": "M9",
+      "group": "mixed",
+      "expected_language": null,
+      "parts": [
+        [
+          "en-us",
+          "I said Tuesday,"
+        ],
+        [
+          "es-419",
+          "no el jueves."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "I said Tuesday, no el jueves."
+    },
+    {
+      "id": "M10",
+      "group": "mixed",
+      "expected_language": null,
+      "parts": [
+        [
+          "es-419",
+          "Pana,"
+        ],
+        [
+          "en-us",
+          "can you remember this for later?"
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Pana, can you remember this for later?"
+    },
+    {
+      "id": "P1",
+      "group": "personal_numeric",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "My name is Nora Vale."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "My name is Nora Vale."
+    },
+    {
+      "id": "P2",
+      "group": "personal_numeric",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "Me llamo Lucía Rivas."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Me llamo Lucía Rivas."
+    },
+    {
+      "id": "P3",
+      "group": "personal_numeric",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "My birthday is May nineteenth, nineteen ninety two."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "My birthday is May nineteenth, nineteen ninety two."
+    },
+    {
+      "id": "P4",
+      "group": "personal_numeric",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "Mi cumpleaños es el catorce de noviembre de mil novecientos noventa y cinco."
+        ]
+      ],
+      "condition": "quiet",
+      "reference": "Mi cumpleaños es el catorce de noviembre de mil novecientos noventa y cinco."
+    },
+    {
+      "id": "P5",
+      "group": "personal_numeric",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "Do not delete forty six sample files."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Do not delete forty six sample files."
+    },
+    {
+      "id": "P6",
+      "group": "personal_numeric",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "No borres veintisiete fotos de prueba."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "No borres veintisiete fotos de prueba."
+    },
+    {
+      "id": "P7",
+      "group": "personal_numeric",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "The sample code is zero seven two nine."
+        ]
+      ],
+      "condition": "noise",
+      "reference": "The sample code is zero seven two nine."
+    },
+    {
+      "id": "P8",
+      "group": "personal_numeric",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "La cantidad es tres coma cinco litros."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "La cantidad es tres coma cinco litros."
+    },
+    {
+      "id": "P9",
+      "group": "personal_numeric",
+      "expected_language": "en",
+      "parts": [
+        [
+          "en-us",
+          "The appointment is at seven fifteen, not seven fifty."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "The appointment is at seven fifteen, not seven fifty."
+    },
+    {
+      "id": "P10",
+      "group": "personal_numeric",
+      "expected_language": "es",
+      "parts": [
+        [
+          "es-419",
+          "Mi hermano se llama Mateo, no Marcos."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Mi hermano se llama Mateo, no Marcos."
+    }
+  ]
+}
