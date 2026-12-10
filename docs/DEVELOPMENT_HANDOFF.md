@@ -1,3 +1,9 @@
+# 1E-C.2B — speech reliability checkpoint; closure withheld
+
+Research branch research/mia-092-1ec-speech, PR23 unchanged. Matched CPU 108 records: Base4/Small2/Small4 weighted40/54.29/54.29%, median1.304/3.204/3.623s; critical name/code errors remain. Vulkan build llvmpipe only; initial cpp -nc failure corrected, only unfinished arm recovery. Opt-in review/segmentation candidate dab7f78, 504/505 one historical skip, browser11; automatic text28/30 fails, real waveform12/12 passes; legacy recognition failed. [Report](roadmaps/092_1EC2B_VALIDATION.md), [handoff](roadmaps/092_1EC2B_WORKER_TO_MANAGER_HANDOFF.md), [physical protocol](roadmaps/092_1EC2B_PHYSICAL_SPEECH_PROTOCOL.md). No promotion or 1E-D.
+
+---
+
 # 1E-C.2A — bounded validation completed, acceptance withheld
 
 Director-authorized isolated branch research/mia-092-1ec-speech; production PR23 unchanged. Human SLR75 failure resolved (range acquisition); 24 actual human +114 synthetic recognition rows preserved. Small WER original45.62→33.21%, human15.08→8.73%, slower and two new critical name errors; no default promotion. Candidate06f2318 adds opt-in review-first and per-turn voice plan, 498/499 cognitive one historical skip, actual bridge12/12 with instrumented playback. Legacy speech baseline failed. Read [1E-C.2A report](roadmaps/092_1EC2A_VALIDATION.md) and [worker handoff](roadmaps/092_1EC2A_WORKER_TO_MANAGER_HANDOFF.md). Remaining physical, pronunciation, segmentation, human review-first and outstanding CI gates; no 1E-D.
