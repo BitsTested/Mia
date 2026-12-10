@@ -7,7 +7,7 @@ from mia_bilingual_barrier import compose_trusted_plan,play_coordinated_annotate
 class BilingualBarrierTests(unittest.TestCase):
     def setUp(self):
         self.stop=Event()
-        self.plan=compose_trusted_plan("owner",[("es","Buenos días. "),("en","How are you?")])
+        self.plan=compose_trusted_plan("owner",[("es","Buenos días. "),("en","How are you?")],turn_token=self.stop)
         self.result=dict(text=self.plan.text,speak=True,language="en",model_status="responded")
         self.prefix=Mock()
         self.ready=Mock()
@@ -81,4 +81,31 @@ class BilingualBarrierTests(unittest.TestCase):
     def test_invalid_annotation(self):
         for parts in ([("en","Hello"),("es","")],[("en","Hello"),("auto","Hola")],
             [("en","Hello"),("en","World")]):
-            with self.assertRaises(ValueError):compose_trusted_plan("owner",parts)
+            with self.assertRaises(ValueError):compose_trusted_plan("owner",parts,turn_token=self.stop)
+
+    @patch("mia_bilingual_barrier.prepare_annotated_reply")
+    def test_same_profile_stale_turn_dropped(self,prep):
+        self.session.speech_stop=Event()
+        self.assertTrue(play_coordinated_annotated(self.session,self.result,self.plan,None,self.ready,self.session.speech_stop))
+        prep.assert_not_called()
+        self.session.say.assert_not_called()
+        self.session.play_stream_audio.assert_not_called()
+
+    @patch("mia_bilingual_barrier.prepare_annotated_reply")
+    def test_duplicate_same_turn_dropped(self,prep):
+        prep.return_value=dict(text=self.plan.text,voice="Claude",audio=b"wave",cues=[(0,1)])
+        self.assertTrue(self.play())
+        self.assertTrue(self.play())
+        prep.assert_called_once()
+        self.session.play_stream_audio.assert_called_once()
+
+    @patch("mia_bilingual_barrier.prepare_annotated_reply")
+    def test_turn_replacement_during_synthesis(self,prep):
+        def render(*a,**kw):
+            self.session.speech_stop=Event()
+            self.assertTrue(kw["cancelled"]())
+            return dict(text=self.plan.text,voice="Claude",audio=b"wave",cues=[(0,1)])
+        prep.side_effect=render
+        self.assertTrue(self.play())
+        self.session.say.assert_not_called()
+        self.session.play_stream_audio.assert_not_called()

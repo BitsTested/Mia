@@ -13,12 +13,15 @@ class TrustedSpeechPlan:
     profile: str
     text: str
     segments: tuple
+    turn_token: object
 
-def compose_trusted_plan(profile, parts):
+def compose_trusted_plan(profile, parts, *, turn_token):
     """Build text and annotations together from trusted, already localized phrases.
     Never pass model-suggested tags or arbitrary detected language here.
     Each phrase owns its own whitespace. No inferred word/name language.
     """
+    if turn_token is None or not callable(getattr(turn_token,"is_set",None)):
+        raise ValueError("Per-turn cancellation token required.")
     if not isinstance(profile,str) or not profile:
         raise ValueError("Active profile required.")
     if not isinstance(parts,(list,tuple)) or not 2<=len(parts)<=MAX_SEGMENTS:
@@ -32,7 +35,7 @@ def compose_trusted_plan(profile, parts):
     text="".join(t for _,t in segments)
     if not 1<=len(text)<=MAX_TEXT:
         raise ValueError("Text length exceeds bounded speech.")
-    return TrustedSpeechPlan(profile,text,segments)
+    return TrustedSpeechPlan(profile,text,segments,turn_token)
 
 def play_coordinated_annotated(session,result,plan,prefix,playback_ready,stop):
     """Worker-owned sequential preparation after final text, before playback.
@@ -50,12 +53,14 @@ def play_coordinated_annotated(session,result,plan,prefix,playback_ready,stop):
     # A stale plan is never spoken, prepared or replayed in a new profile.
     if plan.profile!=session.active_profile:
         return True
-    if getattr(session,"speech_stop",None) is not stop:
+    if getattr(session,"speech_stop",None) is not stop or plan.turn_token is not stop:
+        return True
+    if getattr(session,"_annotated_consumed_turn",None) is stop:
         return True
     if not result.get("speak") or result.get("audition"):
         return fallback()
     try:
-        canonical=compose_trusted_plan(plan.profile,plan.segments)
+        canonical=compose_trusted_plan(plan.profile,plan.segments,turn_token=stop)
     except ValueError:
         return fallback()
     if canonical!=plan or plan.text!=result.get("text"):
@@ -64,8 +69,10 @@ def play_coordinated_annotated(session,result,plan,prefix,playback_ready,stop):
     voice=prefs.get("voice")
     if not prefs.get("spoken") or not prefs.get("regional_voice") or voice not in ASSETS:
         return fallback()
+    session._annotated_consumed_turn=stop  # One attempt per trusted plan/turn; no content cached.
     def cancelled():
-        return stop.is_set() or session.active_profile!=plan.profile
+        return (stop.is_set() or session.active_profile!=plan.profile
+                or getattr(session,"speech_stop",None) is not stop)
     if cancelled():return True
     try:
         prepared=prepare_annotated_reply(plan.text,plan.segments,voice,
