@@ -1,0 +1,229 @@
+{
+  "scope": "New independent synthetic examination (not human or training-set holdout), frozen before inference; no reference injection. Score semantic meaning, names, numbers, negation separately.",
+  "cases": [
+    {
+      "id": "N01",
+      "expected_language": "en",
+      "group": "personal_numeric",
+      "parts": [
+        [
+          "en-us",
+          "My name is Eliza Mercer."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "My name is Eliza Mercer."
+    },
+    {
+      "id": "N02",
+      "expected_language": "es",
+      "group": "personal_numeric",
+      "parts": [
+        [
+          "es-419",
+          "Mi apellido es Valderrama."
+        ]
+      ],
+      "condition": "quiet",
+      "reference": "Mi apellido es Valderrama."
+    },
+    {
+      "id": "N03",
+      "expected_language": "en",
+      "group": "personal_numeric",
+      "parts": [
+        [
+          "en-gb",
+          "My birthday is February twenty eighth, nineteen eighty seven."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "My birthday is February twenty eighth, nineteen eighty seven."
+    },
+    {
+      "id": "N04",
+      "expected_language": "es",
+      "group": "personal_numeric",
+      "parts": [
+        [
+          "es-419",
+          "La clave es cero cero seis cuatro."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "La clave es cero cero seis cuatro."
+    },
+    {
+      "id": "N05",
+      "expected_language": "en",
+      "group": "personal_numeric",
+      "parts": [
+        [
+          "en-us",
+          "Do not send thirteen messages. Send thirty instead."
+        ]
+      ],
+      "condition": "noise",
+      "reference": "Do not send thirteen messages. Send thirty instead."
+    },
+    {
+      "id": "N06",
+      "expected_language": "es",
+      "group": "personal_numeric",
+      "parts": [
+        [
+          "es-419",
+          "No cambies la cita de las ocho y media a las nueve."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "No cambies la cita de las ocho y media a las nueve."
+    },
+    {
+      "id": "N07",
+      "expected_language": null,
+      "group": "mixed",
+      "parts": [
+        [
+          "en-us",
+          "Keep the green bag,"
+        ],
+        [
+          "es-419",
+          "no la blanca."
+        ]
+      ],
+      "condition": "quiet",
+      "reference": "Keep the green bag, no la blanca."
+    },
+    {
+      "id": "N08",
+      "expected_language": null,
+      "group": "mixed",
+      "parts": [
+        [
+          "es-419",
+          "Nos vemos el viernes,"
+        ],
+        [
+          "en-us",
+          "not on Thursday."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Nos vemos el viernes, not on Thursday."
+    },
+    {
+      "id": "N09",
+      "expected_language": "es",
+      "group": "es",
+      "parts": [
+        [
+          "es-419",
+          "Epa chamo, está haciendo un calor tremendo."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Epa chamo, está haciendo un calor tremendo."
+    },
+    {
+      "id": "N10",
+      "expected_language": "es",
+      "group": "es",
+      "parts": [
+        [
+          "es-419",
+          "Pásame el cambur, por favor."
+        ]
+      ],
+      "condition": "noise",
+      "reference": "Pásame el cambur, por favor."
+    },
+    {
+      "id": "N11",
+      "expected_language": "en",
+      "group": "en",
+      "parts": [
+        [
+          "en-us",
+          "The garden is behind the station."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "The garden is behind the station."
+    },
+    {
+      "id": "N12",
+      "expected_language": "en",
+      "group": "en",
+      "parts": [
+        [
+          "en-us",
+          "Please repeat the last sentence."
+        ]
+      ],
+      "condition": "quiet",
+      "reference": "Please repeat the last sentence."
+    },
+    {
+      "id": "N13",
+      "expected_language": "es",
+      "group": "personal_numeric",
+      "parts": [
+        [
+          "es-419",
+          "Mide dos coma setenta y cinco metros."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Mide dos coma setenta y cinco metros."
+    },
+    {
+      "id": "N14",
+      "expected_language": "en",
+      "group": "personal_numeric",
+      "parts": [
+        [
+          "en-us",
+          "The balance is forty dollars and fifty cents, not fourteen dollars."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "The balance is forty dollars and fifty cents, not fourteen dollars."
+    },
+    {
+      "id": "N15",
+      "expected_language": null,
+      "group": "mixed",
+      "parts": [
+        [
+          "es-419",
+          "Mi hermana se llama Inés,"
+        ],
+        [
+          "en-us",
+          "not Isabel."
+        ]
+      ],
+      "condition": "noise",
+      "reference": "Mi hermana se llama Inés, not Isabel."
+    },
+    {
+      "id": "N16",
+      "expected_language": null,
+      "group": "mixed",
+      "parts": [
+        [
+          "en-us",
+          "Please wait here,"
+        ],
+        [
+          "es-419",
+          "hasta que yo vuelva."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Please wait here, hasta que yo vuelva."
+    }
+  ]
+}
