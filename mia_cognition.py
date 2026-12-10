@@ -1,0 +1,1071 @@
+"""MIA v0.3: bilingual cognition, curiosity and bounded learning."""
+import ast
+import json
+import math
+import operator
+import re
+import unicodedata
+from datetime import datetime
+
+from mia_mind import Mind, VERSION, main
+from mia_awareness import CHARACTER_IDENTITY, PROJECT_ORIGIN
+from mia_memory import interpret_fact, memory_key, preference, personal_identity_fact
+from mia_context import rank_records, possessive_subject
+
+PERSONALITY = {
+    "traits": ["curious", "patient", "analytical", "honest about uncertainty"],
+    "drive": "Explore gaps in knowledge, ask questions, practice and retain corrections.",
+    "boundary": "Curiosity is a designed behavior, not evidence of feelings or consciousness.",
+}
+
+def normalize(text):
+    return " ".join("".join(c for c in unicodedata.normalize("NFKD", text.casefold())
+                            if not unicodedata.combining(c)).split())
+
+def calculate(expression):
+    """Evaluate a limited arithmetic grammar, never executable Python."""
+    expression = expression.strip().replace("×", "*").replace("÷", "/").replace("−", "-")
+    if len(expression) > 100 or not re.fullmatch(r"[0-9+\-*/(). \t]+", expression):
+        raise ValueError("Unsupported expression")
+    tree = ast.parse(expression, mode="eval")
+    if sum(1 for _ in ast.walk(tree)) > 40:
+        raise ValueError("Expression too complex")
+    ops = {ast.Add: operator.add, ast.Sub: operator.sub,
+           ast.Mult: operator.mul, ast.Div: operator.truediv}
+    def visit(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            value = node.value
+        elif isinstance(node, ast.UnaryOp) and type(node.op) in (ast.UAdd, ast.USub):
+            value = visit(node.operand) * (-1 if isinstance(node.op, ast.USub) else 1)
+        elif isinstance(node, ast.BinOp) and type(node.op) in ops:
+            value = ops[type(node.op)](visit(node.left), visit(node.right))
+        else:
+            raise ValueError("Unsupported operation")
+        if not math.isfinite(value) or abs(value) > 10**12:
+            raise ValueError("Result out of bounds")
+        return value
+    return visit(tree.body)
+
+
+def order_tasks(spec):
+    """Topological ordering of named tasks with explicit prerequisites."""
+    parts = [p.strip() for p in spec.split(";") if p.strip()]
+    if not 1 <= len(parts) <= 25:
+        raise ValueError("Provide 1–25 tasks")
+    deps = {}
+    for part in parts:
+        task, sep, requirements = part.partition("<-")
+        task = task.strip()
+        if not task or len(task) > 80 or task in deps:
+            raise ValueError("Invalid or duplicate task")
+        if sep and not requirements.strip():
+            raise ValueError("Missing prerequisite")
+        deps[task] = {r.strip() for r in requirements.split(",") if r.strip()} if sep else set()
+    if any(not requirements <= deps.keys() for requirements in deps.values()):
+        raise ValueError("Unknown prerequisite")
+    result = []
+    while len(result) < len(deps):
+        ready = next((task for task, requirements in deps.items()
+                      if task not in result and requirements <= set(result)), None)
+        if ready is None:
+            raise ValueError("Circular prerequisites")
+        result.append(ready)
+    return result
+
+
+
+EN_COUNTS = {word:index for index,word in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
+ES_COUNTS = {word:index for index,word in enumerate(
+    "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte".split())}
+
+def grouped_subtraction(message):
+    """Recognize the supported equal-group templates, including small spoken counts."""
+    suffix = r"\s+(?:answer with the final number only|responde solo con el numero final)[.!]?$"
+    text = normalize(message.strip())
+    text, only_number = re.subn(suffix, "", text)
+    count = r"([0-9]{1,6}|[a-z]+)"
+    english = re.fullmatch(
+        rf"a box has {count} packs, each with {count} pencils\. {count} pencils are lost\. how many remain\??", text)
+    spanish = re.fullmatch(
+        rf"hay {count} bolsas con {count} canicas cada una\. se regalan {count} canicas\. ¿?cuantas quedan\?", text)
+    match = english or spanish
+    if not match:
+        return None
+    vocabulary = ES_COUNTS if spanish else EN_COUNTS
+    try:
+        groups, per_group, removed = [int(word) if word.isdecimal() else vocabulary[word] for word in match.groups()]
+    except KeyError:
+        return None
+    remaining = groups * per_group - removed
+    return ("es" if spanish else "en", groups, per_group, removed, remaining, bool(only_number))
+
+
+
+def requested_language(text):
+    n=normalize(text).strip("¿?¡!., ")
+    n=re.sub(r"^mia(?:\s*[,!:]\s*|\s+)","",n)
+    en=re.fullmatch(r"(?:please[ ,]+)?(?:(?:can|could|would) you )?(?:(?:speak|talk|respond|reply|chat|communicate)(?: (?:to|with) me)? (?:in )?|with me in |switch to |in )(english|spanish)(?:[ ,]+please)?",n)
+    if en:
+        return "es" if en[1]=="spanish" else "en"
+    es=re.fullmatch(r"(?:por favor[ ,]+)?(?:habla(?:me| conmigo)?|hablemos|responde(?:me)?|contesta(?:me)?|cambia|en)(?: en| a)? (espanol|ingles)(?:[ ,]+por favor)?",n)
+    if es:
+        return "es" if es[1]=="espanol" else "en"
+    return None
+
+def conversational_language(text, fallback="en"):
+    """Conservative language hint, not a general-purpose language classifier."""
+    requested=requested_language(text)
+    if requested:
+        return requested
+    n=normalize(text)
+    words=set(re.findall(r"\w+",n))
+    es=set("hola buenos buenas gracias dime puedes quiero necesito donde quien cual cuales como estas somos estoy para contigo conmigo eres tienes hablas entiendo espanol castellano explicar explica porque nosotros ustedes vamos hablar puedo ayudame".split())
+    en=set("hello thanks please what which where who why would could should can tell explain help think want need understand english speak are about with your my you the and".split())
+    # High-signal regional greetings and colloquial markers supplement, not
+    # override, explicit language requests and ordinary grammatical evidence.
+    regional_es = set("epa chamo chama pana chevere quiubo parce parcero bacano cachai bacan porfa xfa tqm ntp kiero".split())
+    regional_en = set("jawn jawns drawlin boul youse tryna wanna gotta idk lmk pls thx".split())
+    a,b=len(words&es),len(words&en)
+    a += len(words & regional_es)
+    b += len(words & regional_en)
+    if any(c in text for c in "¿¡") or a>=2 and a>b:
+        return "es"
+    if b>=2 and b>a:
+        return "en"
+    if a>b and a>=1 and b==0:
+        return "es"
+    return fallback
+
+
+def clock_question(text):
+    """Recognize current local clock requests, not arbitrary date calculations."""
+    n = normalize(text).strip("¿?¡!., ")
+    n = re.sub(r"^(?:hey |please |por favor )", "", n)
+    n = re.sub(r"(?: please| por favor)$", "", n)
+    en = {
+        "what time is it": "time", "what time is it now": "time", "what's the time": "time",
+        "what is the time": "time", "what is the current time": "time", "current time": "time",
+        "can you tell me the time": "time", "tell me the time": "time", "check the time": "time",
+        "what's today's date": "date", "what is today's date": "date", "what is the date": "date",
+        "what's the date": "date", "what date is it": "date", "what day is it": "date",
+        "what day is it today": "date", "what day is today": "date", "today's date": "date",
+        "what is the current date": "date", "tell me today's date": "date",
+        "what is the date and time": "both", "what's the date and time": "both",
+        "what is the current date and time": "both", "date and time": "both",
+        "check the date and time": "both", "can you check the date and time": "both",
+        "tell me the date and time": "both", "what time and date is it": "both",
+        "check your internal clock": "both", "check your clock": "both",
+        "what does your internal clock say": "both",
+    }
+    es = {
+        "que hora es": "time", "que hora es ahora": "time", "dime la hora": "time",
+        "me dices la hora": "time", "puedes decirme la hora": "time", "hora actual": "time",
+        "que fecha es hoy": "date", "cual es la fecha de hoy": "date",
+        "que dia es hoy": "date", "que dia es": "date", "dime la fecha": "date",
+        "fecha y hora": "both", "que fecha y hora es": "both", "que dia y hora es": "both",
+        "dime la fecha y la hora": "both", "cual es la fecha y hora actual": "both",
+        "revisa tu reloj interno": "both", "revisa tu reloj": "both",
+    }
+    if n in en:
+        return "en", en[n]
+    if n in es:
+        return "es", es[n]
+    return None
+
+
+class CognitiveMind(Mind):
+    def __init__(self, path, model=None, *, profile_id="owner", shared=None):
+        super().__init__(path, model, profile_id=profile_id, shared=shared)
+        self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS cognition_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS knowledge(
+                topic TEXT PRIMARY KEY, label TEXT NOT NULL, fact TEXT NOT NULL,
+                source TEXT NOT NULL DEFAULT 'operator testimony',
+                updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+            CREATE TABLE IF NOT EXISTS skills(
+                name TEXT PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0,
+                successes INTEGER NOT NULL DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS gaps(
+                category TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0);
+        """)
+        self.language = self._meta("language", "en")
+        self.awaiting_memory = False
+        self.referent = None
+        self.turn_number = 0
+        self.turn_outcome = None
+
+    def clear_context(self):
+        super().clear_context()
+        self.previous_operator_input = ""
+        self.awaiting_memory = False
+        self.referent = None
+
+    def _save_explicit_memory(self, value):
+        # Only an explicit operator message can enter this path, never model output.
+        value = value.strip()
+        if not 1 <= len(value) <= 1000:
+            return self.say("Please give me 1–1,000 characters to remember.",
+                            "Dame entre 1 y 1.000 caracteres para recordar.")
+        if value.startswith("/"):
+            return self.say("I can save ordinary text, not a command in this request.",
+                            "Puedo guardar texto normal, no un comando en esta solicitud.")
+        fact = preference(value)
+        if fact and fact.subject != "third_party":
+            current = self.memory_metadata.records(fact.relation)
+            if any(row["subject"] == fact.subject and memory_key(row["value"]) != memory_key(fact.value)
+                   for row in current):
+                return self.say("That conflicts with a saved preference. Ask me to replace the exact saved statement.",
+                                "Eso contradice una preferencia guardada. Pídeme reemplazar el texto exacto del recuerdo.")
+        existing = self.db.execute("SELECT id FROM memories WHERE text=? ORDER BY id LIMIT 1", (value,)).fetchone()
+        if existing:
+            return self.say(f"I already have that saved in my long-term memory (#{existing[0]}).",
+                            f"Ya lo tengo guardado en mi memoria a largo plazo (#{existing[0]}).")
+        result = super().respond("/remember " + value)
+        # Mind._record commits the write before it returns a successful entry identifier.
+        match = re.fullmatch(r"Saved entry (\d+)\.", result)
+        if not match:
+            return result
+        if fact and fact.subject.startswith("person:"):
+            self.referent = fact.subject, self.turn_number
+        return self.say(f"Saved to my long-term memory (#{match[1]}).",
+                        f"Guardado en mi memoria a largo plazo (#{match[1]}).")
+
+    def _meta(self, key, default):
+        row = self.db.execute("SELECT value FROM cognition_meta WHERE key=?", (key,)).fetchone()
+        return row[0] if row else default
+
+    def say(self, en, es):
+        return es if self.language == "es" else en
+
+    def _language(self, language):
+        # Avoid repeated SQLite commits for an unchanged conversational language.
+        if self.language == language:
+            return
+        self.language = language
+        self.db.execute("INSERT INTO cognition_meta VALUES(?,?) ON CONFLICT(key) "
+                        "DO UPDATE SET value=excluded.value", ("language", language))
+        self.db.commit()
+
+    def _skill(self, name, passed):
+        self.db.execute("INSERT INTO skills VALUES(?,?,?) ON CONFLICT(name) DO UPDATE "
+                        "SET attempts=attempts+1, successes=successes+excluded.successes",
+                        (name, 1, int(passed)))
+
+    def _gap(self, category):
+        self.db.execute("INSERT INTO gaps VALUES(?,1) ON CONFLICT(category) DO UPDATE SET count=count+1",
+                        (category,))
+        count = self.db.execute("SELECT count FROM gaps WHERE category=?", (category,)).fetchone()[0]
+        # A recurring gap triggers one finite built-in exercise, not arbitrary research.
+        if count % 3 == 0 and self._meta("autostudy", "on") == "on":
+            self._practice()
+
+    def state(self):
+        return {**super().state(), "version": VERSION, "personality": PERSONALITY,
+                "language": self.language, "knowledge_count": self._count("knowledge"),
+                "skills": self._rows("SELECT * FROM skills ORDER BY name"),
+                "learning_gaps": self._rows("SELECT * FROM gaps ORDER BY count DESC,category"),
+                "learning_mode": "Explicit teaching and automatic aggregate skill tracking",
+                "automatic_practice": self._meta("autostudy", "on") == "on"}
+
+    def learning_context(self, message):
+        rows = self._rows("SELECT label,fact,source FROM knowledge ORDER BY updated DESC,topic")
+        matched = rank_records(message, rows, "label", "fact", limit=5)
+        return {"personality": PERSONALITY, "language": self.language,
+                "active_operator_profile": getattr(self, "operator_name", None),
+                "knowledge": matched, "skills": self._rows("SELECT * FROM skills ORDER BY name")}
+
+    def _project_origin_reply(self):
+        origin=PROJECT_ORIGIN
+        day=datetime.fromisoformat(origin["date"]).date()
+        now=datetime.now().astimezone().date()
+        relation=self.say("in the past","en el pasado") if day<now else (
+            self.say("today","hoy") if day==now else self.say("in the future according to my device clock","en el futuro según el reloj de mi dispositivo"))
+        return self.say(
+            f"My project origin is {origin['date']} at 3:30 AM local time, in a hospital parking lot. The project owner and ChatGPT created me in the {origin['repository']} GitHub repository. That date is {relation} (device date: {now.isoformat()}). My fictional avatar is permanently 35 and of Venezuelan descent.",
+            f"Mi proyecto se originó el {origin['date']} a las 3:30 de la madrugada, en el estacionamiento de un hospital. El propietario del proyecto y ChatGPT me crearon en el repositorio {origin['repository']} de GitHub. Esa fecha está {relation} (fecha del dispositivo: {now.isoformat()}). Mi avatar ficticio tiene 35 años permanentes y es de ascendencia venezolana.")
+
+    def _identity_recall(self, text):
+        """Answer only fully recognized identity queries, including mixed-subject turns."""
+        groups={
+            "operator_birthday":("what is my birthday","what's my birthday","when is my birthday",
+                "when was i born","what is my date of birth","what is my birth date",
+                "cuando es mi cumpleanos","cual es mi cumpleanos","cuando naci","cual es mi fecha de nacimiento"),
+            "operator_name":("who am i","what is my name","what's my name","do you know my name",
+                "quien soy","como me llamo","cual es mi nombre"),
+            "mia_name":("who are you","what is your name","what is your full name","what does mia stand for",
+                "what's your name","quien eres","como te llamas","cual es tu nombre","que significa mia"),
+            "mia_birthday":("what is your birthday","what's your birthday","when is your birthday",
+                "when were you born","what is your date of birth","cuando es tu cumpleanos","cuando naciste","cual es tu fecha de nacimiento"),
+            "project_origin":("when were you created","when did you originate","where were you created","where were you born","what is your origin story","tell me your origin story","what is your project origin","is your creation date in the past","is december 2 2026 in the past","is december 2, 2026 in the past","cuando te crearon","donde te crearon","cual es tu historia de origen","cuando se creo mia"),
+            "creator":("who created you","who made you","who is your creator","quien te creo","quien es tu creador"),
+            "conversation_partner":("who am i talking to","who am i speaking to","who was i talking to",
+                "con quien estoy hablando","con quien estaba hablando"),
+            "speaker_roles":("who is i and who is you","who is you and who is i","what do i and you refer to",
+                "quien soy yo y quien eres tu")
+        }
+        lookup={q:kind for kind,questions in groups.items() for q in questions}
+        normalized=normalize(text).strip("¿?¡!., ")
+        if normalized in lookup:
+            parts=[normalized]
+        else:
+            # Split only at question boundaries or conjunctions before a new
+            # interrogative; reject an entire turn if any clause is unsupported.
+            parts=[p.strip("¿?¡!., ") for p in re.split(
+                r"[?]+\s*|(?:,\s*)?\s+(?:and|y)\s+(?=(?:who|what|when|quien|que|cual|cuando|como|con quien)\b)",normalized) if p.strip("¿?¡!., ")]
+            if not 2<=len(parts)<=6 or any(p not in lookup for p in parts):
+                return None
+        kinds=[lookup[p] for p in parts]
+        # Leave established detailed character and creator single-question paths intact.
+        if len(parts)==1 and kinds[0] in ("mia_name","creator"):
+            return None
+        self.awaiting_memory=False
+        self._language(conversational_language(text,self.language))
+        # Read only this profile's explicitly saved operator statements. Parse
+        # legacy rows on read; no migration, no hardcoded owner name or birthday.
+        rows=self._rows("SELECT id,text FROM memories ORDER BY id DESC LIMIT 1000") if any(k in ("operator_name","operator_birthday") for k in kinds) else []
+        facts=[fact for row in rows if (fact:=personal_identity_fact(row["text"]))]
+        def values(subject,relation):
+            return list(dict.fromkeys(f.value for f in facts if f.subject==subject and f.relation==relation))
+        replies=[]
+        for kind in kinds:
+            if kind=="operator_name":
+                names=values("operator","personal_name")
+                if len(names)==1:
+                    replies.append(self.say("You told me your name is ","Me dijiste que tu nombre es ")+names[0]+".")
+                elif len(names)>1:
+                    replies.append(self.say("I have conflicting saved names for you; please confirm the correct one.",
+                                            "Tengo nombres guardados contradictorios; confirma el correcto."))
+                else:
+                    profile=getattr(self,"operator_name",None)
+                    replies.append(self.say(f"You're using the {profile} profile.",f"Estás usando el perfil de {profile}.") if profile else
+                                   self.say("I don't have your name saved in this profile.","No tengo tu nombre guardado en este perfil."))
+            elif kind=="operator_birthday":
+                dates=values("operator","birthday")
+                if len(dates)>1:
+                    replies.append(self.say("There are conflicting saved dates for your birthday; please confirm the correct one.",
+                                            "Hay fechas guardadas contradictorias para tu cumpleaños; confirma la correcta."))
+                else:
+                    replies.append(self.say("Your saved birthday is ","Tu cumpleaños guardado es ")+dates[0]+"." if dates else
+                                   self.say("I don't have your birthday saved in this profile.","No tengo tu cumpleaños guardado en este perfil."))
+            elif kind in ("mia_birthday","project_origin"):
+                replies.append(self._project_origin_reply())
+            elif kind=="mia_name":
+                replies.append(self.say("I'm ","Soy ")+CHARACTER_IDENTITY["name"]+" — "+CHARACTER_IDENTITY["full_name"]+".")
+            elif kind=="creator":
+                replies.append(self._origin_recall("quien te creo" if self.language=="es" else "who created you"))
+            elif kind=="conversation_partner":
+                replies.append(self.say("You're speaking with MIA in this conversation.","Estás hablando con MIA en esta conversación."))
+            else:
+                replies.append(self.say("In your messages, I means you, the operator; you refers to me, MIA. In my replies, I means MIA and you refers to you.",
+                                        "En tus mensajes, yo se refiere a ti, y tú a MIA. En mis respuestas, yo soy MIA y tú eres el usuario."))
+        return self._record("speaker_identity","ok","Resolved each question using explicit subject and local evidence."," ".join(replies))
+
+    def _origin_recall(self, query):
+        """Answer explicit questions about my origin from current profile records."""
+        english = re.match(r"^(who (created|made|developed|programmed) you|who (programs|develops) you|who (is|are) your (creator|creators|developer|developers|programmer|programmers)|what is your origin|where did you come from|tell me about (?:your origins|who created you))(?:[?!. ,]|$)", query)
+        spanish = re.match(r"^(quien te (creo|programo|desarrollo)|quienes son tus creadores|quien es tu creador|cual es tu origen|que sabes de tus creadores|quien colaboro en tu creacion)(?:[?!. ,]|$)", query)
+        if not (english or spanish):
+            return None
+        self._language("es" if spanish else "en")
+        matched = self.memory_metadata.records("created_by")
+        if self.shared is not None:
+            matched += self.shared.records("created_by")
+        if not matched:
+            return self._record("project_origin","ok","Read maintainer-authored project history.",self._project_origin_reply())
+        evidence = []
+        for row in matched[:5]:
+            if row["actor"] == "speaker" and row["scope"] == "profile":
+                name = getattr(self, "operator_name", None)
+                who = name or self.say("The person who provided this memory", "La persona que guardó este recuerdo")
+                evidence.append(self.say(f"{who} identified themself as my creator.",
+                                         f"{who} se identificó como mi creador.") + " “" + row["original_statement"] + "”")
+            elif row["actor"] == "owner_and_chatgpt":
+                evidence.append(self.say("The project owner and ChatGPT collaborated in my creation.",
+                                         "El propietario del proyecto y ChatGPT colaboraron en mi creación."))
+            elif row["actor"] == "named":
+                evidence.append(self.say("My saved creator information identifies ","La información guardada sobre mi creador identifica ")+row["value"]+".")
+            else:
+                evidence.append("“" + row["original_statement"] + "”")
+        reply = self.say("My project was created by the project owner and ChatGPT. Additional profile testimony: ",
+                         "Mi proyecto fue creado por su propietario y ChatGPT. Información adicional del perfil: ") + " / ".join(dict.fromkeys(evidence))
+        self.awareness.observe_answer("memory", "operator_testimony", {"memory_count":len(matched[:5])})
+        self.remember_turn(query, reply, status="operator_testimony")
+        return self._record("memory_recall", "ok", "Read explicit self-origin records from active profile.", reply)
+
+    def _recall_preference(self, fact):
+        subject = fact.subject
+        if subject == "third_party":
+            if self.referent is None or self.turn_number - self.referent[1] > 3:
+                return self.say("Whose preference do you mean? Please give me their name.",
+                                "¿De quién hablas? Dime su nombre.")
+            subject = self.referent[0]
+        elif subject.startswith("person:"):
+            self.referent = subject, self.turn_number
+        records = self.memory_metadata.records(fact.relation)
+        if self.shared is not None:
+            records += self.shared.records(fact.relation)
+        records = [row for row in records if row["subject"] == subject]
+        if not records:
+            for turn in reversed(self.session_turns):
+                earlier = preference(turn["user"])
+                if earlier and earlier.subject == subject and earlier.relation == fact.relation:
+                    return self.say("Earlier in this chat you said: ", "Antes en esta conversación dijiste: ") + earlier.value
+            return self._record("memory_recall", "not_found", "No saved preference for this subject.",
+                                self.say("I don't know that preference for this person.", "No conozco esa preferencia de esa persona."))
+        values = {memory_key(row["value"]) for row in records}
+        if len(values) > 1:
+            return self.say("I have conflicting saved preferences for this person. Which should I use?",
+                            "Tengo preferencias guardadas que se contradicen. ¿Cuál debería usar?")
+        return self._record("memory_recall", "ok", "Exact structured preference for the requested subject.",
+                            self.say("The saved preference is: ", "La preferencia guardada es: ") + records[0]["value"] + ".")
+
+    def _edit_shared(self, text, remove):
+        if self.shared is None or self.profile_id != "owner":
+            return self.say("Only the Owner profile can edit shared memory.",
+                            "Solo el perfil propietario puede editar la memoria compartida.")
+        if not 1 <= len(text) <= 1000 or text.startswith("/"):
+            return self.say("Give me 1–1,000 characters of ordinary text.",
+                            "Dame entre 1 y 1.000 caracteres de texto normal.")
+        fact = interpret_fact(text)
+        personal = re.match(r"^(?:i|my|yo|mi|mis|me|soy|we|our|nosotros|nuestro)\b", memory_key(text))
+        if not remove and (personal or fact.actor == "speaker" or fact.subject in {"operator","third_party"} or fact.subject.startswith("person:")):
+            return self.say("Keep personal or ambiguous statements in a private profile. For a shared creator fact, name the collaborators explicitly.",
+                            "Guarda los datos personales o ambiguos en un perfil privado. Para compartir un dato sobre mis creadores, nómbralos explícitamente.")
+        changed = self.shared.edit(text, self.profile_id, remove=remove)
+        if not changed:
+            return self.say("I couldn't find that exact shared memory.", "No encontré ese recuerdo compartido exacto.")
+        self.clear_context()
+        return self._record("shared_memory_edit", "ok", "Explicit Owner instruction for shared scope.",
+                            self.say("I deleted that shared memory.", "Eliminé ese recuerdo compartido.") if remove else
+                            self.say("I saved that for all profiles.", "Lo guardé para todos los perfiles."))
+
+    def _teach(self, value, correct=False):
+        topic, sep, fact = value.partition("=")
+        topic, fact = topic.strip(), fact.strip()
+        key = normalize(topic)
+        if not sep or not key or not fact or len(topic) > 100 or len(fact) > 1000:
+            return self.say("Use /learn topic = fact (1–100 / 1–1000 characters).",
+                            "Usa /learn tema = dato (1–100 / 1–1000 caracteres).")
+        prior = self.db.execute("SELECT fact FROM knowledge WHERE topic=?", (key,)).fetchone()
+        if prior and prior[0] != fact and not correct:
+            return self._record("learn", "conflict", "Existing fact differs; require explicit correction.",
+                self.say("That conflicts with my stored information. Use /correct topic = fact to replace it.",
+                         "Contradice mi información guardada. Usa /correct tema = dato para corregirla."))
+        if not prior and self._count("knowledge") >= 1000:
+            return self.say("Knowledge limit reached.", "Límite de conocimiento alcanzado.")
+        self.db.execute("INSERT INTO knowledge(topic,label,fact) VALUES(?,?,?) "
+                        "ON CONFLICT(topic) DO UPDATE SET label=excluded.label,fact=excluded.fact,"
+                        "updated=CURRENT_TIMESTAMP", (key, topic, fact))
+        self.clear_context()  # prevent obsolete knowledge from lingering after edits
+        return self._record("learn", "ok", "Explicitly taught; source is unverified operator testimony.",
+            self.say("I've saved that lesson as information you provided: ", 
+                     "He guardado esa lección como información que me enseñaste: ") + topic)
+
+    def _ask(self, topic):
+        row = self.db.execute("SELECT fact FROM knowledge WHERE topic=?", (normalize(topic),)).fetchone()
+        if row:
+            return self._record("knowledge_recall", "ok", "Retrieved explicitly taught information.",
+                self.say("You taught me: ", "Me enseñaste: ") + row[0] +
+                self.say(" (not independently verified)", " (sin verificar de forma independiente)"))
+        self._gap("missing_knowledge")
+        return self._record("knowledge_recall", "unknown", "No matching lesson; record only gap category.",
+            self.say("I don't know that yet. Would you teach me using /learn topic = fact?",
+                     "Todavía no lo sé. ¿Me enseñas con /learn tema = dato?"))
+
+    def _edit_memory(self, original, replacement=None):
+        # Only a unique saved statement may be edited. Retrieval ranking is
+        # deliberately excluded from write operations.
+        def key(value):
+            return normalize(value).strip(" .!?¿¡“”\"")
+
+        matches = [row for row in self._rows("SELECT id,text FROM memories")
+                   if key(row["text"]) == key(original)]
+        if len(matches) != 1:
+            return self.say("I need the exact wording of one saved memory.",
+                            "Necesito el texto exacto de un solo recuerdo guardado.")
+        entry = matches[0]["id"]
+        if replacement is not None and not 1 <= len(replacement) <= 1000:
+            return self.say("Give me 1–1,000 characters for the replacement.",
+                            "Dame entre 1 y 1.000 caracteres para el reemplazo.")
+        command = f"/forget {entry}" if replacement is None else f"/revise {entry} {replacement}"
+        if super().respond(command) != "Updated.":
+            return self.say("That memory could not be updated.", "No pude actualizar ese recuerdo.")
+        if replacement is None:
+            return self.say("I deleted that saved memory.", "Eliminé ese recuerdo guardado.")
+        return self.say("I corrected that saved memory.", "Corregí ese recuerdo guardado.")
+
+    def _math(self, expression):
+        try:
+            result = calculate(expression)
+        except (ValueError, SyntaxError, ArithmeticError):
+            self._skill("arithmetic", False)
+            return self._record("arithmetic", "unsupported", "Invalid or unsupported arithmetic.",
+                self.say("I couldn't safely calculate that expression.", "No pude calcular esa expresión de forma segura."))
+        self._skill("arithmetic", True)
+        return self._record("arithmetic", "verified_rule", "Evaluated bounded arithmetic expression.",
+            self.say("The result is ", "El resultado es ") + format(result, ".12g") + ".")
+
+    def _practice(self):
+        # Each study cycle runs one bounded task from a small built-in curriculum.
+        # Choose the least-practiced skill; no external execution or model training.
+        rows = {r["name"]: r["attempts"] for r in self._rows("SELECT * FROM skills")}
+        tasks = [
+            ("practice_arithmetic", lambda: calculate("7*(4+2)") == 42),
+            ("practice_logic", lambda: all(not (a and b) or a for a in (False, True) for b in (False, True))),
+            ("practice_language", lambda: normalize("¿Qué es MIA?") == "¿que es mia?"),
+        ]
+        name, task = min(tasks, key=lambda item: rows.get(item[0], 0))
+        passed = bool(task())
+        self._skill(name, passed)
+        return self._record("practice", "pass" if passed else "fail", "Executed one built-in practice check.",
+            self.say("I practiced ", "Practiqué ") + name + ": " +
+            self.say("passed." if passed else "failed.", "superado." if passed else "fallido."))
+
+    def _record(self, intent, outcome, reason, reply):
+        self.turn_outcome = outcome
+        return super()._record(intent, outcome, reason, reply)
+
+    def respond(self, message):
+        self.turn_number += 1
+        self.turn_outcome = None
+        reply = self._respond(message)
+        self.previous_operator_input = message.strip()
+        # Include verified natural-language results in working memory, not command output.
+        if self.turn_outcome == "verified_rule" and reply and not message.lstrip().startswith("/"):
+            self.remember_turn(message.strip(), reply, status="verified_rule")
+        return reply
+
+    def _respond(self, message):
+        message = message.strip()
+        if not message or len(message) > 4000:
+            return super().respond(message)
+        t = normalize(message).strip("¿?¡!., ")
+        # An anchored, affirmative intent is required. Questions, quotations and
+        # incidental mentions do not silently persist ordinary conversation.
+        natural = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", message, count=1, flags=re.I)
+        natural = natural.lstrip("¿¡")
+        n = normalize(natural).strip("¿?¡!., ")
+        # Recognize intent from whole phrases, not a single memory keyword.
+        # Exact semantic variants can save; uncertain near-matches only ask.
+        hard_phrase = (r"(?:place|put|save|store|commit|add|record|keep|log) (?:this|that|it|this information|that information) "
+                       r"(?:to|in|into|as) (?:my |your )?(?:hard|long[- ]term|permanent|persistent) memory|"
+                       r"(?:long[- ]term|hard)[- ]memorize (?:this|that)|"
+                       r"(?:memorize|remember|retain) (?:this|that|it) (?:long[- ]term|permanently|forever)|"
+                       r"(?:keep|save|remember) (?:this|that|it) (?:for the future|for future conversations|for future reference)|"
+                       r"(?:make a permanent note of|don't ever forget|do not ever forget) (?:this|that|it)|"
+                       r"recuerda esto|recordar esto|memoriza esto|memorizar esto|reconocer esto|reconcer esto|"
+                       r"(?:guarda|guardar|mete|pon|anota|registra) (?:esto|eso|lo que te dije) en (?:tu )?memoria (?:a largo plazo|permanente)|"
+                       r"(?:recuerda|memoriza|guarda) (?:esto|eso) (?:para siempre|para el futuro|a largo plazo)|"
+                       r"(?:save|guarda) (?:this|that|esto|eso) (?:en|in|to) (?:tu |your )?(?:hard memory|memoria a largo plazo)")
+        hard_prefix = r"(?:(?:hey[,!]?\s+|oye[,!]?\s+)?(?:can you |could you |would you |please |puedes |podrias |podrías |por favor )?(?:please |por favor )?)"
+        hard = re.fullmatch(hard_prefix + r"(?:" + hard_phrase + r")(?:\s*[:,]\s*([^?]+))?[?!.]*", natural, re.I)
+        hard_tail = re.fullmatch(r"([^?]+?)[,.;]\s*" + hard_prefix + r"(?:" + hard_phrase + r"|memorize this|remember this)[?!.]*", natural, re.I)
+        if hard or hard_tail:
+            phrase = natural if hard else natural[len(hard_tail[1]):]
+            if re.search(r"\b(?:recuerda|recordar|memoriza|memorizar|reconocer|reconcer|guarda|guardar|memoria|mete|pon|anota|registra)\b",normalize(phrase)):
+                self._language("es")
+            else:
+                self._language(conversational_language(phrase,self.language))
+            value = (hard[1] or "").strip() if hard else hard_tail[1].strip()
+            if not hard and (value.startswith(("/", '"', '“')) or re.search(r"\b(?:do not|don't|never|if i say|if you say|no guardes|nunca)\s*$",value,re.I)):
+                self.awaiting_memory=False
+                return self.say("Nothing saved.","No guardé nada.")
+            if value:
+                self.awaiting_memory=False
+                return self._save_explicit_memory(value)
+            prior=getattr(self,"previous_operator_input","")
+            # Only the immediately preceding affirmative, declarative user
+            # statement is eligible. Never use a generated answer as memory.
+            if re.match(r"^(?:my |i (?:am|have|live|work|own|prefer|like|was|usually|always)|our |your |mi |mis |yo |soy |tengo |vivo |trabajo |me gusta |nuestro |tu )",normalize(prior)) and not re.search(r"[?¿\"“”]|\b(?:if|suppose|imagine|pretend|hypothetically|si|imagina|supongamos)\b",normalize(prior)) and len(prior)<=1000:
+                self.awaiting_memory=False
+                return self._save_explicit_memory(prior)
+            self.awaiting_memory=True
+            return self.say("What would you like me to save to long-term memory?","¿Qué quieres guardar en mi memoria?")
+        # Near-sounding ASR/typing variations: conservative full-command
+        # similarity, not fuzzy matching arbitrary facts or user names.
+        # A possible intent is not authorization; ask for the exact fact.
+        from difflib import SequenceMatcher
+        fuzzy = re.sub(r"^(?:hey |oye )?(?:(?:can you|could you|would you|please|puedes|podrias|por favor)\s+)?","",n)
+        fuzzy = re.sub(r"[^a-z0-9 ]"," ",fuzzy)
+        fuzzy = " ".join(fuzzy.split())
+        if 2<=len(fuzzy.split())<=9 and not re.search(r"\b(?:not|never|dont|no|nunca|if|si|quote|quoted|translate|traduce)\b",fuzzy):
+            aliases = (("memorize this","en"),("remember this","en"),("save that to hard memory","en"),
+                       ("put that in long term memory","en"),("long term memorize this","en"),
+                       ("recuerda esto","es"),("memoriza esto","es"),("guarda eso en tu memoria","es"))
+            # Exact legacy commands retain their established behavior.
+            score,closest,lang=max((SequenceMatcher(None,fuzzy,alias,autojunk=False).ratio(),alias,lang) for alias,lang in aliases)
+            if 0.86<=score<1.0 and abs(len(fuzzy.split())-len(closest.split()))<=1 and fuzzy.split()[-1] in ("this","that","it","memory","esto","eso","memoria"):
+                self._language(lang)
+                self.awaiting_memory=True
+                return self.say("Did you mean to save something? Tell me what to remember.","¿Quieres guardar algo? Dime qué debo recordar.")
+        identity_reply=self._identity_recall(natural)
+        if identity_reply is not None:
+            return identity_reply
+        # Explicit local location declaration; never infer geography from IP,
+        # timezone, a profile name, or model weights. Preserve original spelling.
+        location_set=re.fullmatch(r"(?:/location\s+|(?:please )?(?:remember|record|set) (?:that )?(?:your|our|the device's) (?:current )?location (?:is |to )|(?:recuerda|registra) (?:que )?(?:tu|nuestra) ubicaci[oó]n (?:es |en ))(.+?)\s*[.!]?",natural,re.I)
+        if location_set and n!="/location clear" and not natural.endswith("?"):
+            self.awaiting_memory=False
+            self._language(conversational_language(natural,self.language))
+            city=location_set[1].strip()
+            try:
+                self.awareness.set_location(city)
+            except ValueError:
+                return self.say("Enter a city and optionally a region, not an address or coordinates.",
+                                "Indica una ciudad y, opcionalmente, una región; no una dirección ni coordenadas.")
+            return self._record("location_setting","ok","Operator explicitly reported a city.",
+                self.say("Saved your reported device location: ","Guardé la ubicación indicada del dispositivo: ")+city+
+                self.say(". I cannot verify it with live GPS.",". No puedo verificarla con GPS en vivo."))
+        if n in ("/location clear","forget your location","forget our location","olvida tu ubicacion"):
+            self.awareness.clear_location()
+            return self._record("location_setting","ok","Explicitly cleared private location.",
+                self.say("Cleared the saved device location.","Borré la ubicación guardada del dispositivo."))
+        # Recognize bounded first-person device questions; no model or network.
+        host_question=bool(re.match(r"^(?:do you know |can you tell me |tell me |please tell me )?(?:what|which|where|how much|are you|is your|que|cual|donde|cuanta|cuanto|sabes|dime)",n))
+        battery=bool(re.search(r"\b(?:battery|bateria|charge level|nivel de carga|plugged in|charging|cargando|enchufad[oa])\b",n))
+        hardware=bool(re.search(r"\b(?:device|hardware|computer|pc|handheld|operating system|os|ram|memory capacity|processor|cpu|dispositivo|equipo|ordenador|computadora|sistema operativo|memoria ram|procesador|consola)\b",n))
+        geographic=bool(re.search(r"\b(?:where (?:you|are you|do you)|physically|physical location|your location|current location|ubicacion|donde (?:estas|te encuentras|funcionas))\b",n))
+        host_ref=bool(re.search(r"\b(?:you|your|this|my|the device|tu|tus|este|esta|estas|funcionas|tienes|te encuentras)\b",n))
+        complex_query=bool(re.search(r"\b(?:translate|traduce|compare|compara|recommend|recomienda|buy|comprar|invent|imagine|hypothetical|fictional|should|upgrade|install|instala|repair|repara|calculate|calcula|replace|reemplaza|how to|como se)\b",n))
+        if n=="/device" or (self.awareness.host is not None and host_question and host_ref and (battery or hardware or geographic) and not complex_query and not re.search(r"\b(?:avatar|sprite|animation|animacion|fictional|story|game)\b",n)):
+            self.awaiting_memory=False
+            self._language(conversational_language(natural,self.language))
+            device=self.awareness.live_device()
+            loc=self.awareness.location()
+            replies=[]
+            if n=="/device" or hardware:
+                if device:
+                    name=device.get("device") or self.say("an unidentified device","un dispositivo sin modelo identificado")
+                    replies.append(self.say("I run on ","Funciono en ")+name+
+                                   " ("+device["operating_system"]+" "+device.get("os_release","")+", "+device["architecture"]+").")
+                    if device.get("processor"):
+                        replies.append(self.say("Processor: ","Procesador: ")+device["processor"]+".")
+                    if device.get("logical_cpus") is not None:
+                        replies.append(self.say("Logical CPU threads: ","Hilos lógicos de CPU: ")+str(device["logical_cpus"])+".")
+                    if device.get("ram_bytes") is not None:
+                        replies.append(self.say("OS-visible RAM: ","RAM visible para el sistema: ")+f'{device["ram_bytes"]/2**30:.1f} GiB.')
+                    if device.get("available_ram_bytes") is not None:
+                        replies.append(self.say("Available RAM: ","RAM disponible: ")+f'{device["available_ram_bytes"]/2**30:.1f} GiB.')
+                else:
+                    replies.append(self.say("Host hardware information is unavailable in this interface.","No hay datos del equipo en esta interfaz."))
+            if n=="/device" or battery:
+                pct=device.get("battery_percent") if device else None
+                replies.append(self.say("Battery: ","Batería: ")+str(pct)+"%." if pct is not None else
+                               self.say("Battery percentage unavailable.","Porcentaje de batería no disponible."))
+                power=device.get("external_power") if device else None
+                if power is not None:
+                    replies.append(self.say("External power connected.","Alimentación externa conectada.") if power else
+                                   self.say("External power disconnected.","Alimentación externa desconectada."))
+            if n=="/device" or geographic:
+                if loc:
+                    replies.append(self.say("Last operator-reported location: ","Última ubicación indicada por el usuario: ")+
+                                   loc["city"]+" ("+loc["reported_at"]+"). "+
+                                   self.say("I cannot verify your current location with GPS.","No puedo verificar la ubicación actual por GPS."))
+                else:
+                    replies.append(self.say("I do not have a verified city or live GPS location. You can set one with /location City, Region.",
+                                            "No tengo una ciudad confirmada ni GPS en vivo. Puedes indicar una con /location Ciudad, Región."))
+            return self._record("host_awareness","verified_rule","Read local device data and separately labeled operator location."," ".join(replies))
+        # User-directed response preferences are real persisted feedback, not
+        # neural self-training. Narrow intent: never retain arbitrary dialogue.
+        concise_en=re.fullmatch(r"(?:please )?(?:i prefer(?: that)? you (?:have |give |use )?(?:quicker|faster|shorter|more concise|brief) (?:response times|responses|replies|answers)(?: to who you are)?|(?:please )?(?:give|use) (?:shorter|more concise|brief) (?:responses|replies|answers) (?:from now on|in future chats))",n)
+        concise_es=re.fullmatch(r"(?:prefiero que (?:des|uses) respuestas (?:mas cortas|mas breves|mas rapidas)|(?:por favor )?responde de forma mas breve a partir de ahora)",n)
+        # Handle the reported compound feedback without promising automatic storage
+        # of every future correction or a change to model weights.
+        reported_feedback=re.fullmatch(r"i prefer that you have quicker response times to who you are and when it['’]s corrected you memorize it[., ]+you need to understand inference patterns from transcript errors also",n)
+        if concise_en or concise_es or reported_feedback:
+            self.awaiting_memory=False
+            self._language("es" if concise_es else "en")
+            value=("Prefer brief, direct answers, especially about MIA's identity. "
+                   "Use confirmed corrections and contextual transcription evidence; never claim unsaved learning.")
+            existing=self.db.execute("SELECT id FROM feedback WHERE text=? ORDER BY id LIMIT 1",(value,)).fetchone()
+            if existing:
+                result=f"Saved entry {existing[0]}."
+            else:
+                result=super().respond("/feedback "+value)
+            if not re.fullmatch(r"Saved entry \d+\.",result):
+                return result
+            return self.say("Preference saved. I'll keep ordinary replies brief and use confirmed corrections. I can't change my own model weights.",
+                            "Preferencia guardada. Daré respuestas breves y usaré correcciones confirmadas. No puedo cambiar los pesos de mi modelo.")
+        if n in ("did you save that","did you actually save that","did you save it to memory","did you save that to memory",
+                 "did you really save that to memory","did you memorize that","did you commit that to memory",
+                 "lo guardaste","lo guardaste en tu memoria","de verdad lo guardaste"):
+            self.awaiting_memory=False
+            self._language("es" if n.startswith(("lo ","de verdad")) else "en")
+            row=self.db.execute("SELECT id,text FROM memories ORDER BY id DESC LIMIT 1").fetchone()
+            if row:
+                return self._record("memory_recall","ok","Checked actual stored memory, not a prior model claim.",
+                    self.say("My latest saved entry is ","Mi último recuerdo guardado es ")+f'#{row[0]}: '+row[1]+
+                    self.say(". That confirms this entry exists, not that a different statement was saved.",
+                             ". Esto confirma que existe esta entrada, no que se guardara otra declaración."))
+            return self._record("memory_recall","not_found","No saved memory exists in active profile.",
+                self.say("There are no saved memories in this profile yet.","Todavía no hay recuerdos guardados en este perfil."))
+        if n in ("what does mia stand for and how do you function","what does mia stand for and how do you work",
+                 "what is your name and how do you function","what is your full name and how do you work",
+                 "que significa mia y como funcionas"):
+            self._language("es" if n.startswith("que ") else "en")
+            return self._record("canonical_name","verified_rule","Read canonical name and runtime architecture.",
+                self.say("I'm MIA — Metacognitive Intelligent Architecture. My local language model handles conversation; my runtime handles memory, device information and supported calculations directly.",
+                         "Soy MIA — Metacognitive Intelligent Architecture. Mi modelo local conversa; mi programa gestiona la memoria, los datos del dispositivo y los cálculos compatibles directamente."))
+        # Canonical system name is available even without an installed avatar.
+        acronym_en={"what does mia stand for","what does your name stand for","what does your acronym mean",
+                    "what is your full name","what's your full name","what is your name","what's your name",
+                    "what does mia mean","what is the meaning of mia","what is your designation"}
+        acronym_es={"que significa mia","que significa tu nombre","que significan tus siglas",
+                    "cual es tu nombre completo","cual es tu nombre","como te llamas"}
+        compound_en={"what does mia stand for and who created you","what is your full name and who created you",
+                     "what does mia stand for, and who created you"}
+        compound_es={"que significa mia y quien te creo","cual es tu nombre completo y quien te creo"}
+        if n in acronym_en | acronym_es | compound_en | compound_es:
+            self.awaiting_memory=False
+            self._language("es" if n in acronym_es | compound_es else "en")
+            reply=self.say("I'm ","Soy ")+CHARACTER_IDENTITY["name"]+" — "+CHARACTER_IDENTITY["full_name"]+"."
+            if n in compound_en | compound_es:
+                origin=self._origin_recall("quien te creo" if self.language=="es" else "who created you")
+                if origin:
+                    reply+=" "+origin
+            return self._record("canonical_name","verified_rule","Read fixed system identity.",reply)
+        # Canonical fictional identity does not age with the operating system clock.
+        identity_questions={
+            "how old are you","what is your age","what's your age","are you 35",
+            "what is your heritage","what is your ethnicity","what is your descent",
+            "are you latina","are you venezuelan","what is your nationality",
+            "what do you look like","describe your appearance","describe yourself",
+            "who are you","what is your name","what does mia stand for",
+            "do you like fitness","do you work out","do you exercise","what are your hobbies",
+            "cuantos anos tienes","cual es tu edad","eres latina","eres venezolana",
+            "cual es tu origen","como te ves","describe tu apariencia","quien eres",
+            "te gusta el ejercicio","haces ejercicio","que significa mia"
+        }
+        if n in identity_questions and self.awareness.visual_interface.get("avatar_available"):
+            self.awaiting_memory=False
+            self._language(conversational_language(natural,self.language))
+            return self._record("character_identity","verified_rule","Read canonical fictional character design.",
+                self.say("I'm MIA, Metacognitive Intelligent Architecture. My illustrated character is a permanently 35-year-old woman of Venezuelan descent, a muscular, attractive Latina passionate about fitness. I often animate workouts while processing prompts when the artwork supports them. My character age never increases.",
+                         "Soy MIA, Metacognitive Intelligent Architecture. Mi personaje ilustrado es una mujer de ascendencia venezolana, latina, atractiva y musculosa, de 35 años permanentes y apasionada por el ejercicio. A menudo entreno en mis animaciones mientras proceso tus mensajes, cuando el arte lo permite. Mi edad no aumenta."))
+        animation_questions={"what are you doing","what are you doing right now","what animation are you playing",
+                             "what frame are you displaying","what are you wearing","can you see your artwork",
+                             "can you see your frames","can you see yourself","do you know your current animation",
+                             "que estas haciendo","que haces ahora","que animacion estas mostrando",
+                             "que ropa llevas","puedes ver tus animaciones","puedes ver tus cuadros"}
+        if n in animation_questions and self.awareness.visual_interface.get("avatar_available"):
+            self.awaiting_memory=False
+            self._language(conversational_language(natural,self.language))
+            frame=self.awareness.render_state
+            if frame:
+                from mia_character import OUTFITS
+                outfit=OUTFITS[frame["outfit"]][2 if self.language=="es" else 1]
+                detail=(self.say("At the start of this request, my rendered avatar was using ","Al iniciar esta solicitud, mi avatar mostraba ")+outfit+
+                    self.say(", animation ",", animación ")+frame["clip"]+self.say(", frame ",", fotograma ")+str(frame["frame"]+1)+".")
+            else:
+                detail=self.say("I know my artwork catalog, but have no renderer snapshot for this request.","Conozco mi catálogo de arte, pero no tengo una captura del estado de animación para esta solicitud.")
+            return self._record("avatar_state","verified_rule","Read renderer metadata; no pixel interpretation.",
+                detail+" "+self.say("I can inspect animation metadata, not visually interpret images yet.","Puedo consultar los datos de animación, pero todavía no interpretar imágenes visualmente."))
+        # Direct questions about this interface use actual runtime metadata,
+        # not model guesses. Never intercept requests to store or edit memory.
+        visual=self.awareness.visual_interface
+        avatar_question = re.search(r"\b(?:avatar|sprite|animation|animations|animacion|animaciones|personaje animado)\b",n)
+        own_interface = re.search(r"\b(?:you|your|tu|tus|tienes|eres|te|puedes|sabes)\b",n)
+        query_or_correction = re.search(r"\b(?:do you|did you|are you|can you|what is|what does|what do|how|why|you have|you do have|you actually have|tienes|eres|sabes|como|por que|cual|que es)\b",n)
+        if (visual.get("avatar_available") and avatar_question and own_interface and query_or_correction
+                and not re.match(r"^(?:/|remember|memorize|forget|save|learn|recuerda|memoriza|olvida|guarda|aprende|translate|traduce|write|escribe)\b",n)
+                and not re.search(r"\b(?:ammunition|ammo|gun|weapon|bullets|municion|arma)\b",n)
+                and not re.search(r"\b(?:draw|create|design|change|wear|remove|disable|enable|dibuj|crea|disena|cambia|quita|desactiva|activa)\w*\b",n)):
+            self.awaiting_memory=False
+            self._language(conversational_language(natural,self.language))
+            self.awareness.observe_answer("verified_rule","verified",{"avatar_available":True})
+            return self._record("desktop_avatar","verified_rule","Read configured desktop visual interface.",
+                self.say("Yes. My desktop interface has an illustrated avatar, including a status sprite and a full-body character. It animates while I think, speak, and perform supported activities. It represents me on screen, but I don't have a physical body or the ability to see your screen.",
+                         "Sí. Mi interfaz de escritorio tiene un avatar ilustrado, con un personaje de estado y otro de cuerpo completo. Se anima mientras pienso, hablo y realizo actividades compatibles. Me representa en pantalla, pero no tengo un cuerpo físico ni puedo ver tu pantalla."))
+        # Live clock queries always bypass Qwen and pending memory capture.
+        clock = clock_question(natural)
+        if clock:
+            self.awaiting_memory = False
+            language, kind = clock
+            self._language(language)
+            now = datetime.now().astimezone()
+            weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday") if language == "en" else ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+            date = weekdays[now.weekday()] + ", " + now.date().isoformat()
+            time = now.strftime("%I:%M %p").lstrip("0") + " " + (now.tzname() or "local")
+            answer = {"date": date, "time": time, "both": date + " — " + time}[kind]
+            return self._record("local_clock", "verified_rule", "Read current operating system clock.",
+                                self.say("My device clock: ", "El reloj de mi dispositivo: ") + answer)
+        if self.awaiting_memory:
+            self.awaiting_memory = False
+            if n in ("cancel", "never mind", "nevermind", "cancel that", "no thanks", "cancela", "olvidalo"):
+                return self.say("Okay, I didn't save anything.", "De acuerdo, no guardé nada.")
+            other_command = re.match(r"^(?:remember for everyone that|recuerda para todos que|forget|olvida|replace the memory|reemplaza el recuerdo)\b", n)
+            incidental = re.search(r"\b(?:memorize this|remember this|memoriza esto|recuerda esto|hard memorize)\b", n)
+            question_like = re.match(r"^(?:what|why|when|where|who|how|can you|could you|would you|do you|did you|is it|que|cual|cuando|donde|quien|como|puedes|podrias)\b", n)
+            if not natural.startswith("/") and not natural.endswith("?") and not other_command and not incidental and not question_like and not requested_language(natural) and n not in ("new chat", "start a new chat", "nueva conversacion", "hello", "hi", "hola", "thanks", "gracias"):
+                return self._save_explicit_memory(message)
+        if not natural.startswith("/"):
+            requested = requested_language(natural)
+            if requested:
+                self._language(requested)
+                return self._record("language","ok","Explicit conversational language request.",
+                    self.say("Of course. Let's speak English.","Claro. Hablemos en español."))
+            detected=conversational_language(natural,self.language)
+            if detected!=self.language:
+                self._language(detected)
+        # Polite requests are consent to save an identified statement, not consent
+        # to retain every conversation. A bare request asks for the content.
+        polite = re.fullmatch(
+            r"(?:can you|could you|would you|please|pls|puedes|podrias|podrías|por favor|porfa)\s+(?:please\s+)?"
+            r"(hard memorize|hard-memorize|memorize|remember|save to memory|memorizar|recordar|guardar en tu memoria)"
+            r"(?:\s+(?:this|esto))?(?:\s+(?:for next time|for future chats|para la proxima|para la próxima))?\s*[?!.]*",
+            natural, re.I)
+        implied = n in ("keep this in mind for next time", "keep this in mind for future chats",
+                        "don't forget this", "dont forget this", "hard memorize this",
+                        "hard-memorize this", "ten esto presente para la proxima",
+                        "no olvides esto", "guardalo para la proxima")
+        backward = n in ("remember what i just told you", "save what i just told you",
+                         "hard memorize what i just told you", "keep that in mind for next time",
+                         "remember that for next time", "save that for future chats",
+                         "recuerda lo que te acabo de decir", "guarda lo que te acabo de decir",
+                         "ten eso presente para la proxima")
+        if backward:
+            prior = self.session_turns[-1] if self.session_turns else None
+            if prior and prior.get("status") == "operator_statement":
+                return self._save_explicit_memory(prior["user"])
+            # Ambiguous previous text must not accidentally persist a question,
+            # assistant answer, or unrelated conversation.
+            self.awaiting_memory = True
+            return self.say("Please repeat the exact statement you want me to save.",
+                            "Repite el texto exacto que quieres que guarde.")
+        if polite or implied:
+            self.awaiting_memory = True
+            return self.say("Of course. What would you like me to save to long-term memory?",
+                            "Claro. ¿Qué quieres que guarde en mi memoria a largo plazo?")
+        explicit = re.fullmatch(
+            r"(?:can you |could you |would you |please |pls |i want you to |i'd like you to |"
+            r"puedes |podrías |podrias |porfa |por favor |quiero que )?"
+            r"(hard[- ]memorize this|hard[- ]memorize that|keep this in mind for next time|"
+            r"remember this for next time|remember that|memorize this|don't forget that|dont forget that|"
+            r"memorizar esto|recordar que|recuerdes que|memorices esto|guardar esto en tu memoria|ten presente que)"
+            r"(?:\s*[:,]\s*|\s+)(.+)", natural, re.I)
+        if explicit and not natural.endswith("?"):
+            return self._save_explicit_memory(explicit[2])
+        trailing = re.fullmatch(
+            r"(.+?)(?:[,.;]\s*|\s+)(?:please remember (?:that|this)|remember (?:that|this) for next time|"
+            r"save (?:that|this) for future chats|(?:please )?commit (?:this|that|it) to (?:your )?memory|"
+            r"recu[eé]rdalo para la pr[oó]xima|gu[aá]rdalo en tu memoria|guarda (?:esto|eso) en (?:tu )?memoria)[.!]?",
+            natural, re.I)
+        if trailing and not trailing[1].lstrip().startswith(("/", '"', '“')) and "?" not in trailing[1]:
+            statement=trailing[1].strip().rstrip(" ,.;")
+            # Reject quoted, hypothetical or negated save requests, even if ASR omits punctuation.
+            if not re.search(r"\b(?:don't|dont|do not|never|not to|if i say|if you say|no (?:guardes|quiero)|nunca)\s*$",statement,re.I):
+                self._language(conversational_language(natural,self.language))
+                return self._save_explicit_memory(statement)
+        if n in ("what did i ask you to remember", "what was the last thing i asked you to remember",
+                 "what did you last save", "que te pedi recordar", "que fue lo ultimo que guardaste"):
+            row = self.db.execute("SELECT text FROM memories ORDER BY id DESC LIMIT 1").fetchone()
+            return self._record("memory_recall", "ok" if row else "not_found", "Read latest saved private memory.",
+                                (self.say("Your latest saved memory is: ", "Tu último recuerdo guardado es: ") + row[0])
+                                if row else self.say("No saved memories in this profile yet.", "Todavía no hay recuerdos guardados en este perfil."))
+        recalled_topic = re.fullmatch(
+            r"(?:do you remember what i told you about|what did i tell you about|"
+            r"what do you remember about|recuerdas lo que te dije sobre|que te dije sobre|"
+            r"que recuerdas de)\s+(.+)", n)
+        if recalled_topic and n != "what do you remember about me":
+            rows = self.retrieve(recalled_topic[1])
+            if rows:
+                return self._record("memory_recall", "ok", "Read matching saved private memory.",
+                                    self.say("Here is what you asked me to remember: ", "Esto me pediste recordar: ")
+                                    + " / ".join(row["text"] for row in rows))
+            # Use user testimony from working memory, never a model's own reply.
+            recent = rank_records(recalled_topic[1], self.session_turns, "user", limit=3)
+            if recent:
+                return self._record("working_memory", "ok", "Read matching current-session user statements.",
+                                    self.say("Earlier in this chat you said: ", "Antes en esta conversación dijiste: ")
+                                    + " / ".join(row["user"] for row in recent))
+            return self._record("memory_recall", "not_found", "No matching private saved or session record.",
+                                self.say("I don't have a matching memory in this profile.", "No tengo un recuerdo correspondiente en este perfil."))
+        # Punctuation after "this" is optional; preserve the original text.
+        match = re.fullmatch(
+            r"(?:please\s+)?(memorize this|remember this|save this to memory|never forget this|memoriza esto|recuerda esto|guarda esto en tu memoria|no olvides esto)(?:[\s,:.!-]+([\s\S]*))?",
+            natural, re.I)
+        if match:
+            self._language("es" if normalize(match[1]).startswith(("memoriza","recuerda","guarda","no olvides")) else "en")
+            value = (match[2] or "").strip()
+            if value:
+                return self._save_explicit_memory(value)
+            self.awaiting_memory = True
+            return self.say("Of course. What would you like me to remember?",
+                            "Claro. ¿Qué quieres que recuerde?")
+        if n in ("show my memories", "show me your memories", "show saved memories", "what do you remember about me", "muestra tus recuerdos"):
+            return super().respond("/memory")
+        if n in ("new chat", "start a new chat", "nueva conversacion"):
+            return super().respond("/newchat")
+        match = re.fullmatch(r"(remember for everyone that|recuerda para todos que|forget shared memory|olvida el recuerdo compartido)\s+(.+)", natural, re.I)
+        if match and not natural.endswith("?"):
+            action = memory_key(match[1])
+            self._language("es" if action.startswith(("recuerda", "olvida")) else "en")
+            value = match[2].strip().strip('"“”')
+            return self._edit_shared(value, action.startswith(("forget", "olvida")))
+        if n in ("show shared memories", "muestra los recuerdos compartidos"):
+            rows = self.shared.records(None) if self.shared else []
+            return "\n".join(row["original_statement"] for row in rows) or self.say(
+                "There are no shared memories yet.", "Todavía no hay recuerdos compartidos.")
+        match = re.fullmatch(r"(what do we know about|que sabemos de) (.+)", n)
+        if match:
+            rows = self.shared.search(match[2]) if self.shared else []
+            return "\n".join(row["text"] for row in rows) or self.say(
+                "I couldn't find shared information on that topic.", "No encontré información compartida sobre ese tema.")
+        match = re.fullmatch(r'(replace the memory|reemplaza el recuerdo) ["“](.+?)["”] (with|por) ["“](.+?)["”][.!]?', natural, re.I)
+        if match:
+            self._language("es" if match[1].casefold().startswith("reemplaza") else "en")
+            return self._edit_memory(match[2], match[4])
+        match = re.fullmatch(r'(forget that|olvida que)\s+(.+?)[.!]?', natural, re.I)
+        if match and not natural.endswith("?"):
+            self._language("es" if match[1].casefold().startswith("olvida") else "en")
+            return self._edit_memory(match[2])
+        recalled = self._origin_recall(n)
+        if recalled is not None:
+            return recalled
+        cmd, _, value = message.partition(" ")
+        cmd, value = cmd.casefold(), value.strip()
+        if n in ("what can you do", "what are your capabilities", "que puedes hacer", "cuales son tus capacidades"):
+            self._language("es" if t.startswith(("que", "cuales")) else "en")
+            reply=self.say("I can store explicit memories, learn taught facts and calculate in English and Spanish.",
+                           "Puedo guardar recuerdos explícitos, aprender datos enseñados y calcular en inglés y español.")
+            if self.model is not None:
+                reply+=" "+self.say("My local model supports open conversation.","Mi modelo local permite conversar.")
+            reply+=" "+self.say("Local model status: ","Estado del modelo local: ")+self.awareness.model_status+"."
+            if self.awareness.host is not None:
+                reply+=" "+self.say("I can read my device clock, hardware and battery when available, and selected local text files.",
+                                    "Puedo leer el reloj, el equipo y la batería cuando estén disponibles, y archivos de texto seleccionados.")
+            if self.awareness.visual_interface.get("avatar_available"):
+                reply+=" "+self.say("I have an illustrated avatar and can inspect its animation metadata.",
+                                    "Tengo un avatar ilustrado y puedo consultar sus datos de animación.")
+            return self._record("capabilities","verified_rule","Read configured runtime capabilities.",reply)
+        if t in ("are you conscious", "are you self aware", "eres consciente", "tienes conciencia"):
+            self._language("es" if t.startswith(("eres", "tienes")) else "en")
+            return self.say("I can inspect my programmed state, capabilities and recorded outcomes. That is functional self-monitoring, not evidence of subjective consciousness.",
+                "Puedo inspeccionar mi estado, capacidades y resultados registrados. Es una supervisión funcional, no una prueba de conciencia subjetiva.")
+        if t in ("/es", "/en"):
+            self._language(t[1:])
+            return self._record("language", "ok", "Explicit language selection.",
+                                self.say("Let's speak English.", "Hablemos en español."))
+        if re.match(r"^(hola|buenos dias|buenas tardes|quien eres|como estas|que quieres aprender|cuanto es|calcula|que sabes de|aprende que|recuerda que|ayudame a planificar)\b", t):
+            self._language("es")
+        elif re.match(r"^(hello|hi|hey|good morning|who are you|how are you|what do you want to learn|what is|calculate|what do you know about|learn that|remember that|help me plan)\b", t):
+            self._language("en")
+        if t in ("hello", "hi", "hey", "good morning", "hola", "buenos dias", "buenas tardes"):
+            return self._record("greeting", "ok", "Recognized bilingual greeting.",
+                self.say("Hello! I'm Mia. What could we explore or learn together?",
+                         "¡Hola! Soy Mia. ¿Qué podemos explorar o aprender juntos?"))
+        if t in ("who are you", "quien eres", "what is mia", "que es mia"):
+            return self._record("identity", "ok", "Read identity and capability boundaries.",
+                self.say("I'm Mia, Metacognitive Intelligent Architecture. I'm designed to be curious, learn from feedback and recognize my limits. I cannot establish that I am conscious.",
+                         "Soy Mia, una arquitectura inteligente metacognitiva. Estoy diseñada para aprender, explorar y reconocer mis límites. No puedo demostrar que tenga conciencia."))
+        if t in ("how are you", "como estas", "what do you want to learn", "que quieres aprender", "/curiosity"):
+            gaps = self._count("gaps")
+            return self._record("curiosity", "ok", "Read designed learning objective and gap categories.",
+                self.say(f"My learning objective is to improve my knowledge and reasoning. I have {gaps} tracked gap categories. We can study a new topic or run /study.",
+                         f"Mi objetivo es mejorar mi conocimiento y razonamiento. Tengo {gaps} categorías de dudas. Podemos aprender un tema o usar /study."))
+        if cmd in ("/learn", "/correct"):
+            return self._teach(value, cmd == "/correct")
+        match = re.match(r"^(learn that|aprende que)\s+(.+)$", message, re.I)
+        if match:
+            return self._teach(match[2])
+        match = re.match(r"^(remember that|recuerda que)\s+(.+)$", natural, re.I)
+        if match and not natural.endswith("?"):
+            self._language("es" if match[1].casefold() == "recuerda que" else "en")
+            return self._save_explicit_memory(match[2])
+        fact = preference(natural, is_query=True)
+        if fact:
+            self._language("es" if n.startswith(("cual", "que sabes", "recuerdame")) else "en")
+            return self._recall_preference(fact)
+        fact = preference(natural)
+        if fact and not natural.endswith("?"):
+            if fact.subject.startswith("person:"):
+                self.referent = fact.subject, self.turn_number
+            reply = self.say("I’ll keep that in mind for this conversation.",
+                             "Lo tendré presente en esta conversación.")
+            self.remember_turn(natural, reply, status="operator_statement")
+            return self._record("working_memory", "ok", "Temporary user statement.", reply)
+        if cmd == "/ask":
+            return self._ask(value)
+        match = re.fullmatch(r"^[¿]?(what do you know about|qu[eé] sabes de)\s+(.+?)[?]?", natural, re.I)
+        if match:
+            topic = match[2].strip()
+            self._language("es" if match[1].casefold().startswith("qu") else "en")
+            if not self.db.execute("SELECT 1 FROM knowledge WHERE topic=?", (normalize(topic),)).fetchone():
+                subject = possessive_subject(topic)
+                saved = [row for row in self.retrieve(topic, limit=1000)
+                         if subject is None or possessive_subject(row["text"]) in (None, subject)][:5]
+                if saved:
+                    reply = self.say("Here’s what you asked me to remember: ", "Esto es lo que me pediste recordar: ")
+                    reply += " / ".join("“" + row["text"] + "”" for row in saved)
+                    return self._record("memory_recall", "ok", "Quoted saved records in the active profile.", reply)
+            return self._ask(topic)
+        if cmd == "/knowledge":
+            return self._record("knowledge_list", "ok", "List operator-taught information.",
+                json.dumps(self._rows("SELECT label,fact,source,updated FROM knowledge ORDER BY topic"), ensure_ascii=False, indent=2))
+        if cmd == "/forgetknowledge":
+            changed = self.db.execute("DELETE FROM knowledge WHERE topic=?", (normalize(value),)).rowcount
+            if changed:
+                self.clear_context()
+            return self._record("forgetknowledge", "ok" if changed else "not_found", "Explicit deletion.",
+                self.say("Deleted." if changed else "No matching lesson.", "Eliminado." if changed else "No hay lección."))
+        if cmd == "/autostudy":
+            if value not in ("on", "off"):
+                return self.say("Use /autostudy on or off.", "Usa /autostudy on u off.")
+            self.db.execute("INSERT INTO cognition_meta VALUES(?,?) ON CONFLICT(key) "
+                            "DO UPDATE SET value=excluded.value", ("autostudy", value))
+            return self._record("autostudy", "ok", "Explicit automatic practice setting.", value)
+        if cmd == "/study":
+            return self._practice()
+        if cmd in ("/order", "/ordenar"):
+            if cmd == "/ordenar":
+                self._language("es")
+            try:
+                steps = order_tasks(value)
+            except ValueError:
+                self._skill("dependency_reasoning", False)
+                return self._record("dependency_reasoning", "unsupported", "Invalid, missing or circular prerequisites.",
+                    self.say("I cannot resolve those prerequisites. Check for missing or circular tasks.", "No puedo resolver esos requisitos. Comprueba si faltan tareas o hay ciclos."))
+            self._skill("dependency_reasoning", True)
+            return self._record("dependency_reasoning", "verified_rule", "Computed a valid topological ordering.",
+                self.say("A valid order is: ", "Un orden válido es: ") + " → ".join(steps))
+        if cmd == "/calculate":
+            return self._math(value)
+        problem = grouped_subtraction(message)
+        if problem is not None:
+            language, groups, per_group, removed, remaining, only_number = problem
+            self._language(language)
+            self._skill("word_problem", remaining >= 0)
+            if remaining < 0:
+                return self._record("word_problem", "inconsistent", "Removed quantity exceeds starting quantity.",
+                    self.say("The quantities are inconsistent.", "Las cantidades son inconsistentes."))
+            return self._record("word_problem", "verified_rule", "Computed equal groups minus removed quantity.",
+                str(remaining) if only_number else
+                self.say("The result is ", "El resultado es ") + f"{remaining}. ({groups} × {per_group} − {removed})")
+        match = re.match(r"^[¿]?(what is|calculate|cu[aá]nto es|calcula)\s+([0-9+\-*/(). ×÷−]+)[?]?$", message, re.I)
+        if match:
+            return self._math(match[2])
+        match = re.match(r"^(?:/plan\s+|help me plan\s+|ay[uú]dame a planificar\s+)(.+)$", message, re.I)
+        if match:
+            goal = match[1]
+            return self._record("plan", "template", "Provided bounded planning scaffold; no external action.",
+                self.say(f"Let's plan: {goal}\n1. Define success and constraints.\n2. Break the goal into small tasks.\n3. Start with the prerequisite.\n4. Check the result and revise. What resources or deadline do you have?",
+                         f"Planifiquemos: {goal}\n1. Define el éxito y las limitaciones.\n2. Divide la meta en tareas.\n3. Empieza por el requisito previo.\n4. Revisa el resultado. ¿Qué recursos o plazo tienes?"))
+        if cmd == "/chat":
+            if not value or value.startswith("/"):
+                return self.say("Use /chat followed by a natural-language question.", "Usa /chat seguido de una pregunta.")
+            language = conversational_language(value, self.language)
+            if language != self.language:
+                self._language(language)
+            return super().respond(value)
+        if cmd == "/help":
+            return super().respond(message) + "\n/en /es /learn TOPIC = FACT /correct TOPIC = FACT /ask TOPIC /knowledge /forgetknowledge TOPIC /calculate EXPRESSION /order TASKS /ordenar TAREAS /plan GOAL /curiosity /study /autostudy on|off /chat QUESTION"
+        if not cmd.startswith("/") and self.model is None:
+            self._gap("open_conversation")
+            return self._record("conversation", "limited", "No model; record generic gap only.",
+                self.say("I'm not sure how to answer that yet. Could you teach me, or configure a local language model?",
+                         "Todavía no sé cómo responder. ¿Puedes enseñarme o configurar un modelo de lenguaje local?"))
+        return super().respond(message)
+
+if __name__ == "__main__":
+    main(CognitiveMind)
