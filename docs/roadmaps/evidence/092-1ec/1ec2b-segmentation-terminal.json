@@ -1,0 +1,751 @@
+{
+  "run": 48545619564,
+  "job": 149148847348,
+  "artifact": 16406056839,
+  "archive_sha256": "d6ce523fb15249a5b78eccc775b9bb25f427085ae2a899df5100958c80330607",
+  "conclusion": "failure",
+  "rows": [
+    {
+      "id": "A01",
+      "text": "Please keep the folder on your desk. La puerta está abierta.",
+      "expected": [
+        "en",
+        "es"
+      ],
+      "actual": [
+        "en",
+        "es"
+      ],
+      "segments": [
+        [
+          "en",
+          "Please keep the folder on your desk. "
+        ],
+        [
+          "es",
+          "La puerta está abierta."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.051900000016757986,
+      "pass": true
+    },
+    {
+      "id": "A02",
+      "text": "Gracias por tu ayuda. We can meet tomorrow.",
+      "expected": [
+        "es",
+        "en"
+      ],
+      "actual": [
+        "es",
+        "en"
+      ],
+      "segments": [
+        [
+          "es",
+          "Gracias por tu ayuda. "
+        ],
+        [
+          "en",
+          "We can meet tomorrow."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.025300000004335743,
+      "pass": true
+    },
+    {
+      "id": "A03",
+      "text": "The total is $17.25; la cantidad es de diecisiete dólares.",
+      "expected": [
+        "en",
+        "es"
+      ],
+      "actual": [
+        "en",
+        "es"
+      ],
+      "segments": [
+        [
+          "en",
+          "The total is $17.25; "
+        ],
+        [
+          "es",
+          "la cantidad es de diecisiete dólares."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.023599999991574805,
+      "pass": true
+    },
+    {
+      "id": "A04",
+      "text": "Mi hermano se llama Rafael. His appointment is at eight.",
+      "expected": [
+        "es",
+        "en"
+      ],
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.021900000007235576,
+      "pass": false
+    },
+    {
+      "id": "A05",
+      "text": "You should leave the window open, pero no tienes que salir.",
+      "expected": [
+        "en",
+        "es"
+      ],
+      "actual": [
+        "en",
+        "es"
+      ],
+      "segments": [
+        [
+          "en",
+          "You should leave the window open, "
+        ],
+        [
+          "es",
+          "pero no tienes que salir."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.02920000000017353,
+      "pass": true
+    },
+    {
+      "id": "A06",
+      "text": "¿Puedes abrir la puerta? Then we can leave.",
+      "expected": [
+        "es",
+        "en"
+      ],
+      "actual": [
+        "es",
+        "en"
+      ],
+      "segments": [
+        [
+          "es",
+          "¿Puedes abrir la puerta? "
+        ],
+        [
+          "en",
+          "Then we can leave."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.02170000001910921,
+      "pass": true
+    },
+    {
+      "id": "A07",
+      "text": "I will call Lucía tomorrow. Ella está en la oficina. We have time.",
+      "expected": [
+        "en",
+        "es",
+        "en"
+      ],
+      "actual": [
+        "en",
+        "es",
+        "en"
+      ],
+      "segments": [
+        [
+          "en",
+          "I will call Lucía tomorrow. "
+        ],
+        [
+          "es",
+          "Ella está en la oficina. "
+        ],
+        [
+          "en",
+          "We have time."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.0358000000062475,
+      "pass": true
+    },
+    {
+      "id": "A08",
+      "text": "Hoy tenemos una reunión. Please bring your notes.",
+      "expected": [
+        "es",
+        "en"
+      ],
+      "actual": [
+        "es",
+        "en"
+      ],
+      "segments": [
+        [
+          "es",
+          "Hoy tenemos una reunión. "
+        ],
+        [
+          "en",
+          "Please bring your notes."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.025500000020883817,
+      "pass": true
+    },
+    {
+      "id": "A09",
+      "text": "The code is 0064. No lo cambies por otro.",
+      "expected": [
+        "en",
+        "es"
+      ],
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.021900000007235576,
+      "pass": false
+    },
+    {
+      "id": "A10",
+      "text": "No tienes que enviar el informe. Please save it for tomorrow.",
+      "expected": [
+        "es",
+        "en"
+      ],
+      "actual": [
+        "es",
+        "en"
+      ],
+      "segments": [
+        [
+          "es",
+          "No tienes que enviar el informe. "
+        ],
+        [
+          "en",
+          "Please save it for tomorrow."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.030300000020133666,
+      "pass": true
+    },
+    {
+      "id": "A11",
+      "text": "Thank you for your help. La próxima cita es el lunes.",
+      "expected": [
+        "en",
+        "es"
+      ],
+      "actual": [
+        "en",
+        "es"
+      ],
+      "segments": [
+        [
+          "en",
+          "Thank you for your help. "
+        ],
+        [
+          "es",
+          "La próxima cita es el lunes."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.027899999992087032,
+      "pass": true
+    },
+    {
+      "id": "A12",
+      "text": "La temperatura está en 22.5 grados; we can open the window.",
+      "expected": [
+        "es",
+        "en"
+      ],
+      "actual": [
+        "es",
+        "en"
+      ],
+      "segments": [
+        [
+          "es",
+          "La temperatura está en 22.5 grados; "
+        ],
+        [
+          "en",
+          "we can open the window."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.029299999994236714,
+      "pass": true
+    },
+    {
+      "id": "A13",
+      "text": "Please tell me qué significa esta palabra.",
+      "expected": null,
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.018799999992324956,
+      "pass": true
+    },
+    {
+      "id": "A14",
+      "text": "Voy a check the mail ahora.",
+      "expected": null,
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.02689999999461179,
+      "pass": true
+    },
+    {
+      "id": "A15",
+      "text": "We need una bolsa azul.",
+      "expected": null,
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.011599999993450183,
+      "pass": true
+    },
+    {
+      "id": "A16",
+      "text": "La cuenta is due tomorrow.",
+      "expected": null,
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.012300000008735879,
+      "pass": true
+    },
+    {
+      "id": "A17",
+      "text": "He said hola and left.",
+      "expected": null,
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.012400000002799061,
+      "pass": true
+    },
+    {
+      "id": "A18",
+      "text": "Tenemos to go now.",
+      "expected": null,
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.024800000005598122,
+      "pass": true
+    },
+    {
+      "id": "A19",
+      "text": "We can leave the office when you are ready.",
+      "expected": [
+        "en"
+      ],
+      "actual": [
+        "en"
+      ],
+      "segments": [
+        [
+          "en",
+          "We can leave the office when you are ready."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.022199999989425123,
+      "pass": true
+    },
+    {
+      "id": "A20",
+      "text": "El informe está en la mesa y puedes revisarlo mañana.",
+      "expected": [
+        "es"
+      ],
+      "actual": [
+        "es"
+      ],
+      "segments": [
+        [
+          "es",
+          "El informe está en la mesa y puedes revisarlo mañana."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.03619999998250023,
+      "pass": true
+    },
+    {
+      "id": "A21",
+      "text": "I need the blue notebook. Please keep it here.",
+      "expected": [
+        "en"
+      ],
+      "actual": [
+        "en"
+      ],
+      "segments": [
+        [
+          "en",
+          "I need the blue notebook. Please keep it here."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.04369999999198626,
+      "pass": true
+    },
+    {
+      "id": "A22",
+      "text": "Hoy vamos a la biblioteca. Gracias por tu ayuda.",
+      "expected": [
+        "es"
+      ],
+      "actual": [
+        "es"
+      ],
+      "segments": [
+        [
+          "es",
+          "Hoy vamos a la biblioteca. Gracias por tu ayuda."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.027100000011159864,
+      "pass": true
+    },
+    {
+      "id": "A23",
+      "text": "The balance is $12.50 and the code is 0064.",
+      "expected": [
+        "en"
+      ],
+      "actual": [
+        "en"
+      ],
+      "segments": [
+        [
+          "en",
+          "The balance is $12.50 and the code is 0064."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.02470000001153494,
+      "pass": true
+    },
+    {
+      "id": "A24",
+      "text": "Mi nombre es Valeria y mi cita es mañana.",
+      "expected": [
+        "es"
+      ],
+      "actual": [
+        "es"
+      ],
+      "segments": [
+        [
+          "es",
+          "Mi nombre es Valeria y mi cita es mañana."
+        ]
+      ],
+      "exact_coverage": true,
+      "wall_ms": 0.023199999986900366,
+      "pass": true
+    },
+    {
+      "id": "A25",
+      "text": "Hi. Sí.",
+      "expected": null,
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.009399999981951623,
+      "pass": true
+    },
+    {
+      "id": "A26",
+      "text": "Dr. Vega is here. La puerta está abierta.",
+      "expected": null,
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.006100000007336348,
+      "pass": true
+    },
+    {
+      "id": "A27",
+      "text": "Please visit https://example.com. La puerta está abierta.",
+      "expected": null,
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.0038999999958377884,
+      "pass": true
+    },
+    {
+      "id": "A28",
+      "text": "He said \"Hola, amigo\". La puerta está abierta.",
+      "expected": null,
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.002599999987751289,
+      "pass": true
+    },
+    {
+      "id": "A29",
+      "text": "12345. La puerta está abierta.",
+      "expected": null,
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.012300000008735879,
+      "pass": true
+    },
+    {
+      "id": "A30",
+      "text": "Please save the file. `print('hola')`",
+      "expected": null,
+      "actual": null,
+      "segments": null,
+      "exact_coverage": true,
+      "wall_ms": 0.004499999988638592,
+      "pass": true
+    }
+  ],
+  "audio": [
+    {
+      "id": "A01",
+      "voice": "Dora",
+      "text": "Please keep the folder on your desk. La puerta está abierta.",
+      "expected": [
+        "en",
+        "es"
+      ],
+      "scope": "actual synthesis, instrumented playback, no native listener",
+      "seconds": 3.8233333333333333,
+      "status": "completed",
+      "segmented": true,
+      "events": [
+        "ready",
+        "play"
+      ],
+      "sha256": "793dd998f3e64d3138a6bdcedf82184918be5b82f433887afba828c2938b1aa2",
+      "wall_ms": 3927.2473000000045
+    },
+    {
+      "id": "A03",
+      "voice": "Dora",
+      "text": "The total is $17.25; la cantidad es de diecisiete dólares.",
+      "expected": [
+        "en",
+        "es"
+      ],
+      "scope": "actual synthesis, instrumented playback, no native listener",
+      "seconds": 5.156666666666666,
+      "status": "completed",
+      "segmented": true,
+      "events": [
+        "ready",
+        "play"
+      ],
+      "sha256": "5f447e2a63158487ded27b3afb5d05f99716fda0fde9e7008cf7fc0962b1eabd",
+      "wall_ms": 2701.5468999999825
+    },
+    {
+      "id": "A07",
+      "voice": "Dora",
+      "text": "I will call Lucía tomorrow. Ella está en la oficina. We have time.",
+      "expected": [
+        "en",
+        "es",
+        "en"
+      ],
+      "scope": "actual synthesis, instrumented playback, no native listener",
+      "seconds": 4.600666666666666,
+      "status": "completed",
+      "segmented": true,
+      "events": [
+        "ready",
+        "play"
+      ],
+      "sha256": "37ab56a7b4dae26069aae3527528bdc21f745f7538410ba3487ce6b3947d7048",
+      "wall_ms": 3001.4161000000004
+    },
+    {
+      "id": "A13",
+      "voice": "Dora",
+      "text": "Please tell me qué significa esta palabra.",
+      "expected": null,
+      "scope": "actual synthesis, instrumented playback, no native listener",
+      "seconds": 2.6846666666666668,
+      "status": "completed",
+      "segmented": false,
+      "events": [
+        "ready",
+        "play"
+      ],
+      "sha256": "3d6fcb51ccd54977bfdd50007489f37053087bb15a6e0b1f1c0d92972f5e22d1",
+      "wall_ms": 1371.5872999999874
+    },
+    {
+      "id": "A19",
+      "voice": "Dora",
+      "text": "We can leave the office when you are ready.",
+      "expected": [
+        "en"
+      ],
+      "scope": "actual synthesis, instrumented playback, no native listener",
+      "seconds": 2.2893333333333334,
+      "status": "completed",
+      "segmented": false,
+      "events": [
+        "ready",
+        "play"
+      ],
+      "sha256": "e3f3967e89ca88dd233c44fcbc2e5b1eb51787390045e5a1c5de18b4b0573aad",
+      "wall_ms": 1328.273199999984
+    },
+    {
+      "id": "A20",
+      "voice": "Dora",
+      "text": "El informe está en la mesa y puedes revisarlo mañana.",
+      "expected": [
+        "es"
+      ],
+      "scope": "actual synthesis, instrumented playback, no native listener",
+      "seconds": 3.282,
+      "status": "completed",
+      "segmented": false,
+      "events": [
+        "ready",
+        "play"
+      ],
+      "sha256": "67ce699d6de2b27c16a26e2772a71fd5eed0177b7360c478473544f0fa0e339d",
+      "wall_ms": 1648.3834000000002
+    },
+    {
+      "id": "A01",
+      "voice": "Claude",
+      "text": "Please keep the folder on your desk. La puerta está abierta.",
+      "expected": [
+        "en",
+        "es"
+      ],
+      "scope": "actual synthesis, instrumented playback, no native listener",
+      "seconds": 3.866122448979592,
+      "status": "completed",
+      "segmented": true,
+      "events": [
+        "ready",
+        "play"
+      ],
+      "sha256": "ac61064750808cf2eeab573ee2533a7adc91a5ad8299ab33380c7c6323c9c4a9",
+      "wall_ms": 1541.5657000000067
+    },
+    {
+      "id": "A03",
+      "voice": "Claude",
+      "text": "The total is $17.25; la cantidad es de diecisiete dólares.",
+      "expected": [
+        "en",
+        "es"
+      ],
+      "scope": "actual synthesis, instrumented playback, no native listener",
+      "seconds": 5.23609977324263,
+      "status": "completed",
+      "segmented": true,
+      "events": [
+        "ready",
+        "play"
+      ],
+      "sha256": "1f21b79ca84c077ab02b8dca937e5a754f571c27686f56d4c137614017920361",
+      "wall_ms": 430.1710000000014
+    },
+    {
+      "id": "A07",
+      "voice": "Claude",
+      "text": "I will call Lucía tomorrow. Ella está en la oficina. We have time.",
+      "expected": [
+        "en",
+        "es",
+        "en"
+      ],
+      "scope": "actual synthesis, instrumented playback, no native listener",
+      "seconds": 4.9458503401360545,
+      "status": "completed",
+      "segmented": true,
+      "events": [
+        "ready",
+        "play"
+      ],
+      "sha256": "afc6b8d228d848896ebf9d9e2afb4ff4b6450499a9d3eb4d1087723dbb39bfad",
+      "wall_ms": 568.7753999999927
+    },
+    {
+      "id": "A13",
+      "voice": "Claude",
+      "text": "Please tell me qué significa esta palabra.",
+      "expected": null,
+      "scope": "actual synthesis, instrumented playback, no native listener",
+      "seconds": 2.716734693877551,
+      "status": "completed",
+      "segmented": false,
+      "events": [
+        "ready",
+        "play"
+      ],
+      "sha256": "1189a6e35d9898e236f9fa9902bef5408092e19c6f5c25d97d7bf7de63eb9c4d",
+      "wall_ms": 222.18359999999393
+    },
+    {
+      "id": "A19",
+      "voice": "Claude",
+      "text": "We can leave the office when you are ready.",
+      "expected": [
+        "en"
+      ],
+      "scope": "actual synthesis, instrumented playback, no native listener",
+      "seconds": 2.182675736961451,
+      "status": "completed",
+      "segmented": false,
+      "events": [
+        "ready",
+        "play"
+      ],
+      "sha256": "3b02c437f7024620050f6d6a7e6049e0fc85a031ab01d98691ecefbd4844d108",
+      "wall_ms": 221.90580000000182
+    },
+    {
+      "id": "A20",
+      "voice": "Claude",
+      "text": "El informe está en la mesa y puedes revisarlo mañana.",
+      "expected": [
+        "es"
+      ],
+      "scope": "actual synthesis, instrumented playback, no native listener",
+      "seconds": 3.81968253968254,
+      "status": "completed",
+      "segmented": false,
+      "events": [
+        "ready",
+        "play"
+      ],
+      "sha256": "70e26f0d2b0cceba7a74ed4e8048f23291885da4d0024a4cf79b2fb5f6b024f1",
+      "wall_ms": 249.68609999999103
+    }
+  ],
+  "pass": 28,
+  "total": 30,
+  "actual_audio_completed": 12,
+  "reason": "A04 and A09 insufficient language markers; safe abstention. No tune to frozen bank."
+}
