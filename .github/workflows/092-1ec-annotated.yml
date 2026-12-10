@@ -1,0 +1,29 @@
+name: MIA 1E-C annotated bilingual voice candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['mia_bilingual_voice.py','tests/test_bilingual_voice.py','qa/1ec_refinement/evaluate_annotated_voice.py','.github/workflows/092-1ec-annotated.yml']
+permissions:
+  contents: read
+jobs:
+  annotated:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Candidate boundary tests
+        run: python -m unittest discover -s tests -p test_bilingual_voice.py
+      - name: Actual offline synthetic annotated synthesis
+        run: python qa/1ec_refinement/evaluate_annotated_voice.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec-annotated
+          path: evidence-1ec-annotated/
+          if-no-files-found: warn
