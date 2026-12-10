@@ -1,0 +1,99 @@
+name: MIA 1E-C isolated bilingual speech comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['.github/workflows/092-1ec-speech.yml', 'qa/1ec/**']
+permissions:
+  contents: read
+jobs:
+  recognition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify untouched application and frozen benchmark
+        run: |
+          git cat-file -e HEAD
+          python -m py_compile qa/1ec/evaluate_speech.py qa/1ec/evaluate_synthesis.py
+          git show HEAD:mia_voice.py | sha256sum
+      - name: Provision exact existing speech model for research only
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5
+          python evaluate_integrated_speech.py prepare
+      - name: Actual matched 40-case baseline and one-variable candidate
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python qa/1ec/evaluate_speech.py --output evidence-1ec-asr
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec-asr
+          path: evidence-1ec-asr/
+          if-no-files-found: warn
+  synthesis:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install diagnostic resource sampler
+        run: python -m pip install psutil==7.2.2
+      - name: Actual existing voice synthesis cold and warm
+        run: python qa/1ec/evaluate_synthesis.py --output evidence-1ec-tts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec-tts
+          path: evidence-1ec-tts/
+          if-no-files-found: warn
+  integrated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Provision existing pinned speech stack
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5
+          python evaluate_integrated_speech.py prepare
+      - name: Start pinned CPU model engine
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Existing actual integrated diagnostic, unchanged grader
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python evaluate_1ea_pipeline.py --output pipeline-1ec.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec-pipeline
+          path: pipeline-1ec.json
+          if-no-files-found: warn
+      - name: Clean up
+        if: always()
+        run: docker rm -f mia-ollama || true
