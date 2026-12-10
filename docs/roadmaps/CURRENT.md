@@ -1,3 +1,9 @@
+# 1E-C.2A — bounded validation completed, acceptance withheld
+
+Director-authorized isolated branch research/mia-092-1ec-speech; production PR23 unchanged. Human SLR75 failure resolved (range acquisition); 24 actual human +114 synthetic recognition rows preserved. Small WER original45.62→33.21%, human15.08→8.73%, slower and two new critical name errors; no default promotion. Candidate06f2318 adds opt-in review-first and per-turn voice plan, 498/499 cognitive one historical skip, actual bridge12/12 with instrumented playback. Legacy speech baseline failed. Read [1E-C.2A report](092_1EC2A_VALIDATION.md) and [worker handoff](092_1EC2A_WORKER_TO_MANAGER_HANDOFF.md). Remaining physical, pronunciation, segmentation, human review-first and outstanding CI gates; no 1E-D.
+
+---
+
 # 1E-C.2 — recognition accuracy and isolated bilingual completion bridge
 
 Director-authorized branch research/mia-092-1ec-speech; accepted d889b5b73be94dd5aa7e6c4f17ced4b0295c4ed5. Original integrated 24/24 core after explicit simulated correction, 0/12 raw exact, 9 repair attempts zero accepted; permanently archived fc28e9e. Frozen same-audio Base/Small and additional heldout comparison 69f570d, run48497374903 pending at checkpoint. Dormant trusted bilingual completion barrier be76f1a, exact regression491/492 one historical skip, 9 new tests and11 browser. No model/default change or physical claim. Read [1E-C.2 report](092_1EC2_RECOGNITION_AND_BILINGUAL_INTEGRATION.md) and [handoff](092_1EC2_WORKER_TO_MANAGER_HANDOFF.md). First incomplete objective terminal comparison and independent semantic review.

@@ -1,0 +1,234 @@
+{
+  "run": 48515050376,
+  "job": 149042863187,
+  "rows": [
+    {
+      "case": "english",
+      "voice": "Dora",
+      "text": "Please keep the blue notebook.",
+      "scope": "actual waveform synthesis, mocked playback sink, no audible/hardware claim",
+      "seconds": 1.7573333333333334,
+      "sha256": "3ea4bc66a29fa334d631b3281f2007a5d1d9c268c764baac2e9f2fae0c27d5f3",
+      "status": "completed",
+      "engine": "Dora",
+      "events": [
+        "ready",
+        "play"
+      ],
+      "segment_calls": [],
+      "wall_ms": 2563.235700000007
+    },
+    {
+      "case": "spanish",
+      "voice": "Dora",
+      "text": "Por favor, deja la puerta abierta.",
+      "scope": "actual waveform synthesis, mocked playback sink, no audible/hardware claim",
+      "seconds": 2.2693333333333334,
+      "sha256": "2a6a97313cf30d82ea6c3a605f674eb0c19204d2fdf70464b907a0190d5c2a8a",
+      "status": "completed",
+      "engine": "Dora",
+      "events": [
+        "ready",
+        "play"
+      ],
+      "segment_calls": [],
+      "wall_ms": 1378.8825999999972
+    },
+    {
+      "case": "mixed",
+      "voice": "Dora",
+      "text": "Epa, pana. Please keep the blue notebook.",
+      "scope": "actual waveform synthesis, mocked playback sink, no audible/hardware claim",
+      "seconds": 2.8106666666666666,
+      "sha256": "e2941e2ea3e08e7a65669272c5543c2b43254506adec3804b03f73ad325e43f1",
+      "status": "completed",
+      "engine": "Dora",
+      "events": [
+        "ready",
+        "play"
+      ],
+      "segment_calls": [
+        [
+          "Epa, pana. ",
+          "Dora",
+          "es"
+        ],
+        [
+          "Please keep the blue notebook.",
+          "Dora",
+          "en"
+        ]
+      ],
+      "wall_ms": 1689.0177000000222
+    },
+    {
+      "case": "failed_segment",
+      "voice": "Dora",
+      "text": "Do not move the box. No borres veintisiete fotos.",
+      "scope": "actual waveform synthesis, mocked playback sink, no audible/hardware claim",
+      "seconds": 3.438,
+      "sha256": "a8d5fa01f05404be17e451fed6000f555e3b3d35f5d0f78aa9edafc75e7453d9",
+      "status": "completed",
+      "engine": "Dora",
+      "events": [
+        "ready",
+        "play"
+      ],
+      "segment_calls": [
+        [
+          "Do not move the box. ",
+          "Dora",
+          "en"
+        ],
+        [
+          "No borres veintisiete fotos.",
+          "Dora",
+          "es"
+        ]
+      ],
+      "wall_ms": 2571.267000000006
+    },
+    {
+      "case": "cancelled",
+      "voice": "Dora",
+      "text": "Buenos días. How are you?",
+      "scope": "actual waveform synthesis, mocked playback sink, no audible/hardware claim",
+      "status": "completed",
+      "engine": "Dora",
+      "events": [],
+      "segment_calls": [
+        [
+          "Buenos días. ",
+          "Dora",
+          "es"
+        ]
+      ],
+      "wall_ms": 819.4713999999976
+    },
+    {
+      "case": "stale_turn",
+      "voice": "Dora",
+      "text": "Buenas tardes. See you tomorrow.",
+      "scope": "actual waveform synthesis, mocked playback sink, no audible/hardware claim",
+      "status": "completed",
+      "engine": "Dora",
+      "events": [],
+      "segment_calls": [],
+      "wall_ms": 0.36860000000160653
+    },
+    {
+      "case": "english",
+      "voice": "Claude",
+      "text": "Please keep the blue notebook.",
+      "scope": "actual waveform synthesis, mocked playback sink, no audible/hardware claim",
+      "seconds": 1.7182766439909296,
+      "sha256": "d6b0204818c639488137a23c47ac825802c945dd773ae0a9d728a5bcf201380f",
+      "status": "completed",
+      "engine": "Claude",
+      "events": [
+        "ready",
+        "play"
+      ],
+      "segment_calls": [],
+      "wall_ms": 1114.2855000000225
+    },
+    {
+      "case": "spanish",
+      "voice": "Claude",
+      "text": "Por favor, deja la puerta abierta.",
+      "scope": "actual waveform synthesis, mocked playback sink, no audible/hardware claim",
+      "seconds": 2.36843537414966,
+      "sha256": "4f9aede065785580999b3c3c31573487e6adce1758979afb651bc80b35bc7ad4",
+      "status": "completed",
+      "engine": "Claude",
+      "events": [
+        "ready",
+        "play"
+      ],
+      "segment_calls": [],
+      "wall_ms": 186.95560000000455
+    },
+    {
+      "case": "mixed",
+      "voice": "Claude",
+      "text": "Epa, pana. Please keep the blue notebook.",
+      "scope": "actual waveform synthesis, mocked playback sink, no audible/hardware claim",
+      "seconds": 2.681904761904762,
+      "sha256": "fccac169582964a7cfd48b35d1eaa798424873fe33e6f021d5cd26ab87fa5667",
+      "status": "completed",
+      "engine": "Claude",
+      "events": [
+        "ready",
+        "play"
+      ],
+      "segment_calls": [
+        [
+          "Epa, pana. ",
+          "Claude",
+          "es"
+        ],
+        [
+          "Please keep the blue notebook.",
+          "Claude",
+          "en"
+        ]
+      ],
+      "wall_ms": 257.8095000000076
+    },
+    {
+      "case": "failed_segment",
+      "voice": "Claude",
+      "text": "Do not move the box. No borres veintisiete fotos.",
+      "scope": "actual waveform synthesis, mocked playback sink, no audible/hardware claim",
+      "seconds": 3.5997732426303855,
+      "sha256": "d71270205daa53da6855399fed0866baebaf52b18b924d6099db02d9d86b532a",
+      "status": "completed",
+      "engine": "Claude",
+      "events": [
+        "ready",
+        "play"
+      ],
+      "segment_calls": [
+        [
+          "Do not move the box. ",
+          "Claude",
+          "en"
+        ],
+        [
+          "No borres veintisiete fotos.",
+          "Claude",
+          "es"
+        ]
+      ],
+      "wall_ms": 388.0952000000093
+    },
+    {
+      "case": "cancelled",
+      "voice": "Claude",
+      "text": "Buenos días. How are you?",
+      "scope": "actual waveform synthesis, mocked playback sink, no audible/hardware claim",
+      "status": "completed",
+      "engine": "Claude",
+      "events": [],
+      "segment_calls": [
+        [
+          "Buenos días. ",
+          "Claude",
+          "es"
+        ]
+      ],
+      "wall_ms": 107.69059999998376
+    },
+    {
+      "case": "stale_turn",
+      "voice": "Claude",
+      "text": "Buenas tardes. See you tomorrow.",
+      "scope": "actual waveform synthesis, mocked playback sink, no audible/hardware claim",
+      "status": "completed",
+      "engine": "Claude",
+      "events": [],
+      "segment_calls": [],
+      "wall_ms": 0.3227999999921849
+    }
+  ]
+}
