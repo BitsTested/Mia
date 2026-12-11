@@ -161,6 +161,11 @@ class Worker:
                         detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
                         self.events.put(("runtime_detail",detail))
                         self.events.put(("idle",None))
+                    elif job=="performance_selective_repair":
+                        session.selective_repair=not session.selective_repair
+                        session.review_first=False
+                        self.events.put(("runtime_detail","Selective transcription repair "+("enabled" if session.selective_repair else "disabled")+" for this session. All transcripts still require explicit review."))
+                        self.events.put(("idle",None))
                     elif job in ("performance_report","performance_baseline","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_stream","performance_early_voice","performance_battery_voice","performance_retention","performance_preload","performance_single_wait"):
                         if self.runtime is None or initial_runner_options is None:
                             self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
@@ -179,6 +184,7 @@ class Worker:
                             report["progressive_text"]=session.model.stream
                             report["early_neural_speech"]=early_voice
                             report["single_wait_candidate"]=single_wait
+                            report["selective_transcription_repair"]=session.selective_repair
                             report["gpu_trial_candidate"]=gpu_trial
                             policy=session.model.request_policy
                             report["experimental_request_policy"]=dict(policy.last) if policy is not None else None
@@ -725,6 +731,7 @@ class App:
         perf_menu.add_command(label="Toggle progressive text (experimental)",command=lambda:self.performance_action("performance_stream"))
         perf_menu.add_command(label="Toggle concurrent speech preparation (experimental)",command=lambda:self.performance_action("performance_early_voice"))
         perf_menu.add_command(label="Coordinated single wait (experimental)",command=lambda:self.performance_action("performance_single_wait"))
+        perf_menu.add_command(label="Selective transcription repair (experimental)",command=lambda:self.performance_action("performance_selective_repair"))
         perf_menu.add_command(label="Toggle Z2 A battery speech trial (experimental)",command=lambda:self.performance_action("performance_battery_voice"))
         perf_menu.add_command(label="Run local comparison (experimental)",command=lambda:self.performance_action("performance_benchmark"))
         perf_menu.add_separator()
