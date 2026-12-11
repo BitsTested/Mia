@@ -397,6 +397,7 @@ class TouchKeyboard:
         self.replacement=None
         self.auto_opened=False
         self.native_touch=None
+        self._highlighted_key=None
         self.entry.configure(exportselection=False)
         self.entry.bind("<KeyRelease>",lambda _:self.refresh_predictions(),add="+")
 
@@ -861,11 +862,19 @@ class TouchKeyboard:
                 break
 
     def highlight(self):
-        for i,row in enumerate(self.rows):
-            for j,key in enumerate(row):
-                key.configure(style="SelectedTouchKey.TButton" if self.selection==(i,j) else "TouchKey.TButton")
-        for j,key in enumerate(self.suggestions):
-            key.configure(style="SelectedTouchKey.TButton" if self.selection==(-1,j) else "TouchKey.TButton")
+        # All buttons are created with the normal style. Only the old and new
+        # selected widgets need a style change; avoid a full redraw on every tap.
+        r,c=self.selection
+        row=self.suggestions if r==-1 else self.rows[r] if 0<=r<len(self.rows) else ()
+        key=row[c] if 0<=c<len(row) else None
+        old=self._highlighted_key
+        if old is key:
+            return
+        if old is not None:
+            old.configure(style="TouchKey.TButton")
+        if key is not None:
+            key.configure(style="SelectedTouchKey.TButton")
+        self._highlighted_key=key
 
     def navigate(self,action):
         if not self.can_edit() or self.window is None or self.dragging:
@@ -927,6 +936,7 @@ class TouchKeyboard:
             if restore:self.entry.focus_set()
             if self.on_visibility:
                 self.on_visibility(False)
+        self._highlighted_key=None
         self.letters=[]
         self.rows=[]
         self.suggestions=[]

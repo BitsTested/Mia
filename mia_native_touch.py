@@ -21,6 +21,8 @@ class NativeTouch:
         self.closed=False
         self.windows=[]
         self.queue=deque()
+        # Opt-in bounded timing telemetry; no text, coordinates or Tk calls in WndProc.
+        self.timing=None
         self.timer=None
         self.suppress_until=0.
         self.stats={"down":0,"update":0,"up":0,"cancel":0,"errors":0,
@@ -69,10 +71,10 @@ class NativeTouch:
         if len(self.queue)>=1024:
             self.stats["overflow"]+=1
             self.queue.clear()
-            self.queue.append(("cancel",0,0))
+            self.queue.append(("cancel",0,0,time.perf_counter_ns() if self.timing is not None else None))
             self.active=None
             return
-        self.queue.append((kind,x,y))
+        self.queue.append((kind,x,y,time.perf_counter_ns() if self.timing is not None else None))
 
     def cancel_native(self):
         self.active=None
@@ -153,17 +155,21 @@ class NativeTouch:
         try:
             # Bound each dispatch batch to avoid starving the regular UI.
             for _ in range(min(128,len(self.queue))):
-                kind,x,y=self.queue.popleft()
+                kind,x,y,queued=self.queue.popleft()
+                begin=time.perf_counter_ns() if queued is not None else None
                 self.stats["delivered"]+=1
                 if kind=="cancel":
                     self.keyboard.cancel_pointer()
-                    continue
-                key=key_at_position(self.keyboard.key_chars,x,y)
-                event=SimpleNamespace(widget=key,x_root=x,y_root=y)
-                if kind=="down":
-                    if key is not None:self.keyboard.pointer_down(event)
-                elif kind=="update":self.keyboard.pointer_move(event)
-                elif kind=="up":self.keyboard.pointer_up(event)
+                else:
+                    key=key_at_position(self.keyboard.key_chars,x,y)
+                    event=SimpleNamespace(widget=key,x_root=x,y_root=y)
+                    if kind=="down":
+                        if key is not None:self.keyboard.pointer_down(event)
+                    elif kind=="update":self.keyboard.pointer_move(event)
+                    elif kind=="up":self.keyboard.pointer_up(event)
+                if begin is not None and self.timing is not None:
+                    self.timing.append(dict(kind=kind,queue_ms=(begin-queued)/1e6,
+                                            handler_ms=(time.perf_counter_ns()-begin)/1e6))
         except Exception:
             self.stats["errors"]+=1
             self.queue.clear()
