@@ -1,0 +1,371 @@
+{
+  "commit": "e1e26b2cd8bf87a2d22d8ba37234f58fcdd089c8",
+  "regressions": [
+    {
+      "job": 150244344770,
+      "summary": {
+        "commit": "e1e26b2cd8bf87a2d22d8ba37234f58fcdd089c8",
+        "baseline": "c3c83c293d8ddbbbfd8d265bf450fd767e07aa1f",
+        "bank_sha256": "a4a25cf25df90d2e42ddaae2cde671eb7c6b904bb7e13c1b1209c7386c6ae97f",
+        "platform": "Windows-2025Server-10.0.26100-SP0",
+        "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+        "tk_version": 8.6,
+        "scope": "actual Tk event_generate dispatch; not physical touch or controller. Some controls use .invoke or direct fixture manipulation; OS probes simulated.",
+        "summary": {
+          "baseline": {
+            "en": {
+              "n": 30,
+              "completed": 30,
+              "top1": 10,
+              "top3": 10,
+              "auto_correct": 7,
+              "one_click_correct": 3,
+              "release_ms": {
+                "n": 30,
+                "median": 47.13179999998829,
+                "p95": 50.95169999998461,
+                "max": 58.81520000002638
+              },
+              "grab_released": 30
+            },
+            "es": {
+              "n": 30,
+              "completed": 30,
+              "top1": 12,
+              "top3": 13,
+              "auto_correct": 6,
+              "one_click_correct": 7,
+              "release_ms": {
+                "n": 30,
+                "median": 47.03100000000404,
+                "p95": 50.22489999998925,
+                "max": 50.357000000019525
+              },
+              "grab_released": 30
+            }
+          },
+          "candidate": {
+            "en": {
+              "n": 30,
+              "completed": 30,
+              "top1": 30,
+              "top3": 30,
+              "auto_correct": 30,
+              "one_click_correct": 0,
+              "release_ms": {
+                "n": 30,
+                "median": 32.27250000000481,
+                "p95": 38.12470000002577,
+                "max": 44.94119999998247
+              },
+              "grab_released": 30
+            },
+            "es": {
+              "n": 30,
+              "completed": 30,
+              "top1": 30,
+              "top3": 30,
+              "auto_correct": 30,
+              "one_click_correct": 0,
+              "release_ms": {
+                "n": 30,
+                "median": 34.11484999998038,
+                "p95": 42.66450000000077,
+                "max": 45.94650000001366
+              },
+              "grab_released": 30
+            }
+          },
+          "typing": {
+            "n": 20,
+            "passed": 20
+          },
+          "controller": {
+            "n": 10,
+            "passed": 10
+          },
+          "focus_docking": {
+            "n": 10,
+            "passed": 10
+          }
+        }
+      }
+    },
+    {
+      "job": 150244345683,
+      "summary": {
+        "commit": "e1e26b2cd8bf87a2d22d8ba37234f58fcdd089c8",
+        "baseline": "c3c83c293d8ddbbbfd8d265bf450fd767e07aa1f",
+        "bank_sha256": "a4a25cf25df90d2e42ddaae2cde671eb7c6b904bb7e13c1b1209c7386c6ae97f",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+        "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+        "tk_version": 8.6,
+        "scope": "actual Tk event_generate dispatch; not physical touch or controller. Some controls use .invoke or direct fixture manipulation; OS probes simulated.",
+        "summary": {
+          "baseline": {
+            "en": {
+              "n": 30,
+              "completed": 30,
+              "top1": 10,
+              "top3": 10,
+              "auto_correct": 7,
+              "one_click_correct": 3,
+              "release_ms": {
+                "n": 30,
+                "median": 7.453968000003641,
+                "p95": 10.705907000001957,
+                "max": 10.933785000005969
+              },
+              "grab_released": 30
+            },
+            "es": {
+              "n": 30,
+              "completed": 30,
+              "top1": 12,
+              "top3": 13,
+              "auto_correct": 6,
+              "one_click_correct": 7,
+              "release_ms": {
+                "n": 30,
+                "median": 7.415200500002328,
+                "p95": 9.20139899999839,
+                "max": 9.6126220000059
+              },
+              "grab_released": 30
+            }
+          },
+          "candidate": {
+            "en": {
+              "n": 30,
+              "completed": 30,
+              "top1": 30,
+              "top3": 30,
+              "auto_correct": 30,
+              "one_click_correct": 0,
+              "release_ms": {
+                "n": 30,
+                "median": 4.985537499997861,
+                "p95": 8.358164000000556,
+                "max": 10.319381000002181
+              },
+              "grab_released": 30
+            },
+            "es": {
+              "n": 30,
+              "completed": 30,
+              "top1": 30,
+              "top3": 30,
+              "auto_correct": 30,
+              "one_click_correct": 0,
+              "release_ms": {
+                "n": 30,
+                "median": 6.408828999997951,
+                "p95": 13.423035000002415,
+                "max": 16.065452999995955
+              },
+              "grab_released": 30
+            }
+          },
+          "typing": {
+            "n": 20,
+            "passed": 20
+          },
+          "controller": {
+            "n": 10,
+            "passed": 10
+          },
+          "focus_docking": {
+            "n": 10,
+            "passed": 10
+          }
+        }
+      }
+    },
+    {
+      "job": 150244344944,
+      "summary": {
+        "summary": {
+          "heldout": {
+            "n": 24,
+            "completed": 24,
+            "top1": 23,
+            "top3": 24,
+            "release_ms": {
+              "n": 24,
+              "median": 32.9250500000029,
+              "p95": 43.07930000000226,
+              "max": 47.502100000002656
+            }
+          },
+          "idle": {
+            "n": 8,
+            "completed": 8,
+            "top1": 7,
+            "top3": 8,
+            "release_ms": {
+              "n": 8,
+              "median": 30.38490000000138,
+              "p95": 34.8484999999954,
+              "max": 34.8484999999954
+            },
+            "tap": {
+              "n": 16,
+              "passed": 16,
+              "wall_ms": {
+                "n": 16,
+                "median": 3.7856499999975313,
+                "p95": 5.238200000007964,
+                "max": 5.238200000007964
+              }
+            }
+          },
+          "cpu_proxy": {
+            "n": 8,
+            "completed": 8,
+            "top1": 7,
+            "top3": 8,
+            "release_ms": {
+              "n": 8,
+              "median": 37.4277500000062,
+              "p95": 42.660099999991985,
+              "max": 42.660099999991985
+            },
+            "tap": {
+              "n": 16,
+              "passed": 16,
+              "wall_ms": {
+                "n": 16,
+                "median": 5.11604999999804,
+                "p95": 6.964800000005766,
+                "max": 6.964800000005766
+              }
+            }
+          },
+          "lifecycle": {
+            "n": 5,
+            "passed": 5
+          },
+          "language": {
+            "en": {
+              "auto": {
+                "n": 6,
+                "top1": 6
+              },
+              "en": {
+                "n": 6,
+                "top1": 5
+              }
+            },
+            "es": {
+              "auto": {
+                "n": 6,
+                "top1": 6
+              },
+              "es": {
+                "n": 6,
+                "top1": 6
+              }
+            }
+          }
+        },
+        "bank_sha256": "ba49823901380de1b569bffc12bee3c3752235cff667d4eb0f900b24a8f8c68f",
+        "platform": "Windows-2025Server-10.0.26100-SP0",
+        "cpu_count": 4,
+        "scope": "two independent CPU burn processes; no real conversational/speech inference; no physical input or dock; actual Tk dispatch."
+      }
+    },
+    {
+      "job": 150244345336,
+      "summary": {
+        "summary": {
+          "heldout": {
+            "n": 24,
+            "completed": 24,
+            "top1": 23,
+            "top3": 24,
+            "release_ms": {
+              "n": 24,
+              "median": 2.7988985000000355,
+              "p95": 5.591618000000409,
+              "max": 6.350529999998855
+            }
+          },
+          "idle": {
+            "n": 8,
+            "completed": 8,
+            "top1": 7,
+            "top3": 8,
+            "release_ms": {
+              "n": 8,
+              "median": 2.2194234999997065,
+              "p95": 3.359389999999962,
+              "max": 3.359389999999962
+            },
+            "tap": {
+              "n": 16,
+              "passed": 16,
+              "wall_ms": {
+                "n": 16,
+                "median": 92.76530699999874,
+                "p95": 101.1169580000022,
+                "max": 101.1169580000022
+              }
+            }
+          },
+          "cpu_proxy": {
+            "n": 8,
+            "completed": 8,
+            "top1": 7,
+            "top3": 8,
+            "release_ms": {
+              "n": 8,
+              "median": 4.699769500000173,
+              "p95": 8.267991000000308,
+              "max": 8.267991000000308
+            },
+            "tap": {
+              "n": 16,
+              "passed": 16,
+              "wall_ms": {
+                "n": 16,
+                "median": 157.02762600000142,
+                "p95": 173.16272400000088,
+                "max": 173.16272400000088
+              }
+            }
+          },
+          "lifecycle": {
+            "n": 5,
+            "passed": 5
+          },
+          "language": {
+            "en": {
+              "auto": {
+                "n": 6,
+                "top1": 6
+              },
+              "en": {
+                "n": 6,
+                "top1": 5
+              }
+            },
+            "es": {
+              "auto": {
+                "n": 6,
+                "top1": 6
+              },
+              "es": {
+                "n": 6,
+                "top1": 6
+              }
+            }
+          }
+        },
+        "bank_sha256": "ba49823901380de1b569bffc12bee3c3752235cff667d4eb0f900b24a8f8c68f",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+        "cpu_count": 4,
+        "scope": "two independent CPU burn processes; no real conversational/speech inference; no physical input or dock; actual Tk dispatch."
+      }
+    }
+  ]
+}
