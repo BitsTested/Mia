@@ -949,6 +949,9 @@ def main():
                 assert app.avatar.cycle.current()[0] not in QUARANTINED_ACTIVITIES
                 wait(root,lambda:not app.busy)
             app.avatar.cycle.choose = original_choice
+            app.performance_action("performance_selective_repair")
+            wait(root,lambda:not app.busy)
+            assert "Selective transcription repair enabled" in app.chat.get("1.0","end")
             app.entry.insert(0,"Unsent draft: mañana")
             app.listen()
             wait(root,lambda:app.recording and app.mic_button.cget("text")=="Done")
@@ -1142,7 +1145,8 @@ def main():
             wait(root,lambda:speech_started.is_set() and app.portrait.active and app.portrait.index==2)
             assert app.busy and str(app.replay_button.cget("state"))=="normal"
             assert app.replay_button.cget("text")=="Stop talking"
-            assert str(app.entry.cget("state"))=="disabled"
+            assert str(app.entry.cget("state"))=="normal"  # Drafting is allowed; submission stays locked.
+            assert str(app.send_button.cget("state"))=="disabled"
             check_full_body(app)
             capture(root,"13-full-body-replay-1280x720")
             assert app.portrait.image.height() >= 176, "Wide view lost full-size avatar"
