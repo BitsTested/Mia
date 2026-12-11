@@ -3,6 +3,7 @@ Original implementation, inspired by proportional spatial template matching.
 Dictionary data separate, attributed CC BY-SA 4.0; no model/network access.
 """
 from collections import defaultdict
+from bisect import bisect_left
 from math import hypot, log
 from pathlib import Path
 import statistics
@@ -46,7 +47,7 @@ def load_words(extra=()):
     maxima={}
     for lang in ("en","es"):
         try:
-            rows=(data/(lang+"_3000.txt")).read_text(encoding="utf-8").splitlines()
+            rows=(data/(lang+"_10000.txt")).read_text(encoding="utf-8").splitlines()
         except OSError:
             rows=[]
         for line in rows:
@@ -59,6 +60,15 @@ def load_words(extra=()):
             if count<=0:continue
             maxima[lang]=max(count,maxima.get(lang,1))
             words.setdefault(w,{})[lang]=count
+    # General interface vocabulary; separate from frequency-derived data.
+    # These are ordinary localized interface words, not recognition references.
+    domain={
+        "en":"keyboard touchscreen display monitor dock undock cursor pointer swipe gesture suggestion prediction dictionary language accent punctuation backspace clipboard copy paste selection replace cancel confirm profile account settings audio voice microphone speaker volume battery charging charger power memory storage folder file text typing type input output update rollback window screen connection bluetooth usb controller gamepad button joystick navigation offline online network search",
+        "es":"teclado pantalla táctil monitor base acoplar desacoplar cursor puntero deslizar gesto sugerencia predicción diccionario idioma acento puntuación borrar retroceso portapapeles copiar pegar selección reemplazar cancelar confirmar perfil cuenta configuración ajustes audio voz micrófono altavoz volumen batería carga cargador energía memoria almacenamiento carpeta archivo texto escritura escribir entrada salida actualizar actualización restaurar ventana conexión bluetooth usb mando control controlador botón palanca navegación desconectado conectado red buscar"
+    }
+    for lang,entries in domain.items():
+        for w in entries.split():
+            words.setdefault(w,{}).setdefault(lang,1000)
     # Existing regional/app vocabulary remains available, lower prior unless in list.
     for w in extra:
         w=unicodedata.normalize("NFC",w.casefold())
@@ -72,6 +82,7 @@ class GestureDecoder:
         self.words,self.maxima=load_words(extra)
         self.index=defaultdict(list)
         self.templates={}
+        self.prefix_index=sorted((spelling(w),w) for w in self.words)
         for word,freq in self.words.items():
             keys=collapse(spelling(word))
             if len(keys)<2 or any(c not in centers for c in keys):continue
@@ -80,16 +91,24 @@ class GestureDecoder:
         p=spelling(prefix)
         if not p:return []
         choices=[]
-        for w,f in self.words.items():
-            if spelling(w).startswith(p) and spelling(w)!=p and self.allowed(f,lang):
-                choices.append((self.prior(f,lang),w))
-        return [w for _,w in sorted(choices)[:limit]]
+        lo=bisect_left(self.prefix_index,(p,""))
+        hi=bisect_left(self.prefix_index,(p+chr(0x10ffff),""))
+        for normalized,w in self.prefix_index[lo:hi]:
+            f=self.words[w]
+            if normalized!=p and self.allowed(f,lang):
+                choices.append((self.prior(f,lang),self.variant_order(w,lang),w))
+        return [w for _,_,w in sorted(choices)[:limit]]
     @staticmethod
     def allowed(freq,lang):
         return lang=="auto" or lang in freq or "both" in freq
     def prior(self,freq,lang):
         return min(-log(max(1e-8,count/max(1,self.maxima.get(l,1000000))))
                    for l,count in freq.items() if lang=="auto" or l==lang or l=="both")
+    @staticmethod
+    def variant_order(word,lang):
+        # A tie between equally supported accent variants in explicit Spanish
+        # favors written accents; actual corpus frequency still decides non-ties.
+        return 0 if lang=="es" and spelling(word)!=word else 1
     def rank(self,points,lang="auto",limit=3):
         if len(points)<2 or length(points)<.55:return []
         p=resample(points)
@@ -109,10 +128,10 @@ class GestureDecoder:
                     geometry=spatial+.28*endpoints+.10*abs(plen-tlen)/max(1,tlen)
                     # Small relative-frequency prior; geometry dominates.
                     score=geometry+.028*self.prior(freq,lang)
-                    choices.append((score,geometry,word))
+                    choices.append((score,geometry,self.variant_order(word,lang),word))
         choices.sort()
         # Limit returned alternatives; never auto-commit poor geometry.
-        return [(w,g) for _,g,w in choices[:limit] if g<=2.25]
+        return [(w,g) for _,g,_,w in choices[:limit] if g<=2.25]
 
 def layout_geometry(keys):
     """Snapshot real screen coordinates and normalize by actual key pitch."""

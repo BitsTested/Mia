@@ -395,18 +395,21 @@ class TouchKeyboard:
         self.gesture_preview=None
         self.gesture_language="auto"
         self.replacement=None
+        self.auto_opened=False
         self.entry.configure(exportselection=False)
         self.entry.bind("<KeyRelease>",lambda _:self.refresh_predictions(),add="+")
 
-    def show(self):
+    def show(self,*,automatic=False):
         # Keep pure input algorithms testable without a graphical toolkit.
         import tkinter as tk
         from tkinter import ttk
         if not self.can_edit():
             return
         if self.window is not None:
+            if not automatic:self.auto_opened=False
             self.window.lift()
             return
+        self.auto_opened=bool(automatic)
         if self.on_visibility:
             self.on_visibility(True)
         win=self.window=tk.Toplevel(self.root)
@@ -431,9 +434,12 @@ class TouchKeyboard:
         languages=ttk.Frame(panel)
         languages.pack(fill="x")
         self.language_choice=tk.StringVar(value=self.gesture_language)
+        self.language_buttons={}
         for label,value in (("Auto","auto"),("EN","en"),("ES","es")):
-            ttk.Radiobutton(languages,text=label,value=value,variable=self.language_choice,
-                            command=self.change_gesture_language).pack(side="left",padx=4)
+            radio=ttk.Radiobutton(languages,text=label,value=value,variable=self.language_choice,
+                            command=self.change_gesture_language)
+            radio.pack(side="left",padx=4)
+            self.language_buttons[value]=radio
         handle.bind("<ButtonPress-1>",self.move_start)
         handle.bind("<B1-Motion>",self.move_window)
         self.shift=False
@@ -899,7 +905,10 @@ class TouchKeyboard:
             self.controller_timer=None
         if self.window is not None:
             win,self.window=self.window,None
+            focused=self.root.focus_get()
+            restore=focused is not None and focused.winfo_toplevel() is win
             win.destroy()
+            if restore:self.entry.focus_set()
             if self.on_visibility:
                 self.on_visibility(False)
         self.letters=[]
@@ -914,6 +923,15 @@ class TouchKeyboard:
         self.trace=[]
         self.dragging=False
         self.previous_masks={}
+        self.auto_opened=False
+
+    def handle_external_keyboard(self,connected):
+        # Automatic overlays may yield to a detected physical keyboard;
+        # an explicit manual overlay stays open. Never interrupt a live gesture.
+        if connected and self.window is not None and self.auto_opened and not self.dragging:
+            self.hide()
+            return True
+        return False
 
     def toggle(self):
         if self.window is None:

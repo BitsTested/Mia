@@ -838,6 +838,9 @@ class App:
                 # lock. Never restart inference, discard a draft or change OS settings.
                 self.root.update_idletasks()
                 self.reflow_display()
+                if (self.keyboard.window is not None and self.keyboard.auto_opened
+                        and self.keyboard_modes[self.keyboard_mode.get()]=="automatic"):
+                    self.keyboard.handle_external_keyboard(external_keyboard_present())
         finally:
             if not self.closing:
                 self.display_after=self.root.after(750,self.check_display)
@@ -902,8 +905,11 @@ class App:
         entry.bind("<Return>",lambda _:close(True))
         def touch(_=None):
             mode=self.keyboard_modes[self.keyboard_mode.get()]
-            if mode=="always" or (mode=="automatic" and sys.platform=="win32" and not external_keyboard_present()):
+            if mode=="always":
                 keyboard.show()
+            elif mode=="automatic" and sys.platform=="win32":
+                if external_keyboard_present():keyboard.handle_external_keyboard(True)
+                else:keyboard.show(automatic=True)
         entry.bind("<Button-1>",touch,add="+")
         dialog.update_idletasks()
         dialog.geometry("+%d+%d"%(self.root.winfo_rootx()+max(0,(self.root.winfo_width()-dialog.winfo_reqwidth())//2),
@@ -1022,8 +1028,11 @@ class App:
         if not self.busy and self.profile_selected and not self.closing:
             self.entry.focus_set()
             mode=self.keyboard_modes[self.keyboard_mode.get()]
-            if mode=="always" or (mode=="automatic" and sys.platform=="win32" and not external_keyboard_present()):
+            if mode=="always":
                 self.keyboard.show()
+            elif mode=="automatic" and sys.platform=="win32":
+                if external_keyboard_present():self.keyboard.handle_external_keyboard(True)
+                else:self.keyboard.show(automatic=True)
 
     def update_placeholder(self):
         if not self.entry_value.get() and self.root.focus_get()!=self.entry:

@@ -127,7 +127,7 @@ class Harness:
         def t18():self.reset("abc");self.root.clipboard_clear();self.root.clipboard_append("ñ hola");self.action("Paste");return self.entry.get()=="abcñ hola"
         def t19():self.reset("abcd");self.entry.selection_range(1,3);self.action("Cut");return self.entry.get()=="ad" and self.root.clipboard_get()=="bc"
         def t20():
-            self.reset();self.tap("h");self.tap("e");self.tap("l")
+            self.reset();self.k.language_buttons["en"].invoke();self.root.update();self.tap("h");self.tap("e");self.tap("l")
             if "hello" not in self.k.options:return False
             self.k.suggestions[self.k.options.index("hello")].invoke()
             return self.entry.get()=="hello "
@@ -220,7 +220,7 @@ def main():
     for group in ("typing","controller","focus_docking"):
         r=[x for x in rows if x["group"]==group];result[group]=dict(n=len(r),passed=sum(x["passed"] for x in r))
     meta=dict(commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),baseline=BASE,
-        bank_sha256=hashlib.sha256(bank.read_bytes()).hexdigest(),platform=platform.platform(),python=sys.version,
+        bank_sha256=hashlib.sha256(bank.read_text(encoding="utf-8").encode("utf-8")).hexdigest(),platform=platform.platform(),python=sys.version,
         tk_version=tk.TkVersion,scope="actual Tk event_generate dispatch; not physical touch or controller. Some controls use .invoke or direct fixture manipulation; OS probes simulated.",summary=result)
     (out/"summary.json").write_text(json.dumps(meta,ensure_ascii=False,indent=2));print(json.dumps(meta,ensure_ascii=False),flush=True)
     # Formal gate: exact 100 candidate cases, no error, >=90% top1 and >=95% top3 per language,
