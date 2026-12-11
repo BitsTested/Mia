@@ -53,7 +53,7 @@ def main():
         return wrapped
     candidate.layout_geometry=traced('geometry',candidate.layout_geometry)
     candidate.GestureDecoder=traced('decoder_build',candidate.GestureDecoder)
-    for name in ('clear_options','select_key','highlight','refresh_predictions','put','refresh_clipboard'):
+    for name in ('clear_options','select_key','highlight','refresh_predictions','put','refresh_clipboard','prepare_gesture_geometry'):
         setattr(h.k,name,traced(name,getattr(h.k,name)))
     h.k.native_touch.enqueue=traced('native_enqueue',h.k.native_touch.enqueue)
     def pump(seconds=.04):

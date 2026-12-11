@@ -513,10 +513,7 @@ class TouchKeyboard:
         self.reposition()
         # Build the spatial index before the first finger press, not during it.
         centers,_=layout_geometry(self.key_chars)
-        signature=tuple(sorted(centers.items()))
-        if self.gesture_decoder is None or self.gesture_layout!=signature:
-            self.gesture_decoder=GestureDecoder(centers,SWIPE_WORDS)
-            self.gesture_layout=signature
+        self.prepare_gesture_geometry(centers)
         win.lift()
         from mia_native_touch import attach_native_touch
         self.native_touch=attach_native_touch(self)
@@ -596,6 +593,18 @@ class TouchKeyboard:
             self.root.after_cancel(self.gesture_timeout)
         self.gesture_timeout=self.root.after(5000,self.cancel_pointer)
 
+    def prepare_gesture_geometry(self,centers):
+        signature=tuple(sorted(centers.items()))
+        if self.gesture_decoder is None:
+            self.gesture_decoder=GestureDecoder(centers,SWIPE_WORDS)
+        elif self.gesture_layout!=signature:
+            # A mapped/repositioned popup can change normalized geometry
+            # without changing vocabulary or valid letter paths. Retarget
+            # templates without rebuilding the word and prefix indexes.
+            if not self.gesture_decoder.retarget(centers):
+                self.gesture_decoder=GestureDecoder(centers,SWIPE_WORDS)
+        self.gesture_layout=signature
+
     def pointer_down(self,event):
         if not self.can_edit() or event.widget not in self.key_chars:
             return "break"
@@ -605,10 +614,7 @@ class TouchKeyboard:
         if self.key_chars[event.widget] not in ".,?!;:" or self.replacement is None:
             self.clear_options()
         centers,transform=layout_geometry(self.key_chars)
-        signature=tuple(sorted(centers.items()))
-        if self.gesture_decoder is None or self.gesture_layout!=signature:
-            self.gesture_decoder=GestureDecoder(centers,SWIPE_WORDS)
-            self.gesture_layout=signature
+        self.prepare_gesture_geometry(centers)
         self.gesture_transform=transform
         self.gesture_points=[]
         self.pointer_last=(event.x_root,event.y_root)

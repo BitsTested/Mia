@@ -87,6 +87,15 @@ class GestureDecoder:
             keys=collapse(spelling(word))
             if len(keys)<2 or any(c not in centers for c in keys):continue
             self.index[keys[0],keys[-1]].append((word,keys,freq))
+    def retarget(self,centers):
+        """Reuse geometry-independent indexes only for exactly the same key set."""
+        if self.centers.keys()!=centers.keys():
+            return False
+        if self.centers!=centers:
+            self.centers=dict(centers)
+            self.templates.clear()
+        return True
+
     def prefix(self,prefix,lang="auto",limit=3):
         p=spelling(prefix)
         if not p:return []
