@@ -644,7 +644,7 @@ class App:
         self.entry=tk.Entry(entryrow,textvariable=self.entry_value,font=("Segoe UI",14),bg=PANEL,fg=TEXT,
                             insertbackground=TEXT,relief="flat",highlightthickness=0,disabledbackground=PANEL,disabledforeground=MUTED)
         self.entry.pack(side="left",fill="x",expand=True,ipady=5)
-        self.keyboard=TouchKeyboard(root,self.entry,lambda:not self.busy and self.profile_selected and not self.closing,self.send,
+        self.keyboard=TouchKeyboard(root,self.entry,self.can_draft,self.send,
                                     avoid=self.avatar_bounds,on_visibility=self.keyboard_visibility)
         self.keyboard_button=ttk.Button(entryrow,text="Keyboard",command=self.keyboard.toggle)
         self.keyboard_button.pack(side="right",padx=(4,0))
@@ -1024,8 +1024,15 @@ class App:
         self.composer.itemconfigure(self.composer_window,width=w-28,height=0)
         self.fit_composer()
 
+    def can_draft(self):
+        # The current submitted request is already copied into the worker.
+        # Allow only local unsent text during ordinary response/audio jobs.
+        # All submission, profile switching and settings remain locked.
+        return (self.profile_selected and not self.closing
+                and (not self.busy or (not self.pending and self.current_job in ("respond","confirm","replay"))))
+
     def touch_entry(self,event=None):
-        if not self.busy and self.profile_selected and not self.closing:
+        if self.can_draft():
             self.entry.focus_set()
             mode=self.keyboard_modes[self.keyboard_mode.get()]
             if mode=="always":
@@ -1173,9 +1180,10 @@ class App:
             widget.configure(state="disabled" if locked or self.pending else "readonly")
         self.replay_button.configure(text="Speak aloud",command=self.replay_voice,state="normal" if not locked and not self.pending and self.replay_reply else "disabled")
         self.send_button.configure(state="disabled" if locked else "normal")
-        self.entry.configure(state="disabled" if locked else "normal")
-        self.keyboard_button.configure(state="disabled" if locked else "normal")
-        if locked:
+        draft_locked=not self.can_draft()
+        self.entry.configure(state="disabled" if draft_locked else "normal")
+        self.keyboard_button.configure(state="disabled" if draft_locked else "normal")
+        if draft_locked:
             self.keyboard.hide()
         if not busy:
             self.recording=False
@@ -1187,8 +1195,8 @@ class App:
             self.cancel_button.pack_forget()
 
     def submit(self,job,*args):
-        self.set_busy(True)
         self.current_job=job
+        self.set_busy(True)
         if job in ("respond","confirm"):
             if not args[0].strip().startswith("/"):
                 self.last_visible_text_seconds=None

@@ -1098,7 +1098,25 @@ def main():
             check_layout(root,app)
             check_full_body(app)
             capture(root,"05-speaking-locked")
-            assert str(app.entry.cget("state"))=="disabled"
+            # K01-A deliberate UX change: local draft is editable, submissions
+            # and other worker jobs stay locked. Historical old gate preserved
+            # in previous commits; no queued or duplicate request is allowed.
+            assert str(app.entry.cget("state"))=="normal"
+            app.keyboard_button.invoke()
+            root.update()
+            key=next(k for k,c in app.keyboard.key_chars.items() if c=="ñ")
+            x=key.winfo_rootx()+key.winfo_width()//2;y=key.winfo_rooty()+key.winfo_height()//2
+            key.event_generate("<ButtonPress-1>",rootx=x,rooty=y)
+            key.event_generate("<ButtonRelease-1>",rootx=x,rooty=y)
+            root.update()
+            assert app.entry.get()=="ñ",app.entry.get()
+            app.keyboard.hide()
+            app.entry.focus_force()
+            root.update()
+            app.entry.event_generate("<KeyPress-a>")
+            app.entry.event_generate("<KeyRelease-a>")
+            root.update()
+            assert app.entry.get()=="ña",app.entry.get()
             assert str(app.send_button.cget("state"))=="disabled"
             assert str(app.mic_button.cget("state"))=="disabled"
             assert str(app.top_voice.cget("state"))=="disabled"
@@ -1109,6 +1127,8 @@ def main():
             assert app.worker.jobs.empty()
             speech_release.set()
             wait(root,lambda:not app.busy)
+            assert app.entry.get()=="ña", "Unsent draft lost on reply completion"
+            app.entry.delete(0,"end")
             assert str(app.entry.cget("state"))=="normal"
             assert not app.portrait.active
             assert str(app.replay_button.cget("state"))=="normal"
@@ -1121,7 +1141,9 @@ def main():
             wait(root,lambda:speech_started.is_set() and app.portrait.active and app.portrait.index==2)
             assert app.busy and str(app.replay_button.cget("state"))=="normal"
             assert app.replay_button.cget("text")=="Stop talking"
-            assert str(app.entry.cget("state"))=="disabled"
+            assert str(app.entry.cget("state"))=="normal"
+            assert str(app.send_button.cget("state"))=="disabled"
+            app.entry.insert(0,"unsent replay draft")
             check_full_body(app)
             capture(root,"13-full-body-replay-1280x720")
             assert app.portrait.image.height() >= 176, "Wide view lost full-size avatar"
@@ -1134,6 +1156,8 @@ def main():
             assert not app.portrait.active
             wait(root,lambda:not app.busy)
             assert not speech_release.is_set(), "Interrupted playback needed manual release"
+            assert app.entry.get()=="unsent replay draft"
+            app.entry.delete(0,"end")
             assert str(app.entry.cget("state"))=="normal"
             assert app.replay_button.cget("text")=="Speak aloud"
             assert str(app.replay_button.cget("state"))=="normal"
