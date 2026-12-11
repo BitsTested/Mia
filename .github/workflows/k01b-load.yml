@@ -1,0 +1,48 @@
+name: MIA K01-B matched keyboard timing
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-keyboard-recovery]
+    paths: ['.github/workflows/k01b-load.yml','qa/k01b/**']
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Provision pinned offline ASR and local conversational engine
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5 psutil==7.2.2
+          python evaluate_integrated_speech.py prepare
+          python -m pip install piper-tts==1.3.0
+          python -c 'from mia_neural_voice import BASE,ASSETS,download; BASE.mkdir(parents=True,exist_ok=True); [download(n,u) for n,u in ASSETS["Claude"]]'
+          docker run -d --name mia-k01-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-k01-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Five matched real-workload arms
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: xvfb-run -a python qa/k01b/examine.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-k01b-load
+          path: evidence-k01b/
+          if-no-files-found: warn
+      - if: always()
+        run: docker rm -f mia-k01-ollama || true

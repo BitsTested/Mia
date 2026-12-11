@@ -1,0 +1,26 @@
+name: MIA K01-B native pointer timing and regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-keyboard-recovery]
+    paths: ['.github/workflows/k01b-native.yml','qa/k01b_native/**']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python qa/k01b_native/examine.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-k01b-native
+          path: evidence-k01-native/
+          if-no-files-found: warn
