@@ -1,0 +1,11 @@
+# K01 acceptance checklist
+- [x] Historical comparison and isolated branch
+- [x] Offline coordinate decoder, path feedback, bilingual prediction, tap/edit/replacement
+- [x] 100 primary candidate cases per OS at d26dedf; 60 matched legacy swipes and 24 held-out per OS
+- [x] Controller injection, simulated focus/docking/external keyboard, CPU load proxy
+- [x] Earlier cognitive and desktop regression
+- [ ] Latest native pointer route: failed native synthetic validation, correct before acceptance
+- [ ] Latest draft-edit exact-head cognitive and desktop terminal results
+- [ ] Actual physical finger/controller/dock/keyboard, real model contention and memory
+- [ ] Lexicon suitability/licensing/packaging, combined branch integration and regression
+- [ ] Director physical approval; mandatory release blocker remains open
