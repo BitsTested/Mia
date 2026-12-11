@@ -1,0 +1,65 @@
+{
+  "scope": "Action-reported immutable artifact IDs and SHA256, raw rows in committed JSON; ZIP bytes not independently downloaded/CRC checked in this handoff.",
+  "artifacts": [
+    {
+      "run": 48683680556,
+      "id": 16473232960,
+      "name": "mia-k01-Linux",
+      "sha256": "572c80219c5bf68da5581b95326b262648c67bcbae6f50dc1b88012705fbe6c6"
+    },
+    {
+      "run": 48683680556,
+      "id": 16472487608,
+      "name": "mia-k01-Windows",
+      "sha256": "85c47548b9486e82584f703b36441278b65baa03335056f239c946cde2bf954b"
+    },
+    {
+      "run": 48683680627,
+      "id": 16473032113,
+      "name": "mia-k01-heldout-Linux",
+      "sha256": "578f37096952ab01c12d1e522bf74f47bf51e7bcb7e567361123df63b0330632"
+    },
+    {
+      "run": 48683680627,
+      "id": 16472917054,
+      "name": "mia-k01-heldout-Windows",
+      "sha256": "4aaf51f9856150f4650f27527fbf14e4ccd11980e5d7fe0871d43f95dac237cf"
+    },
+    {
+      "run": 48684904118,
+      "id": 16473837671,
+      "name": "mia-k01a-pointer",
+      "sha256": "f34961dcd0490bcb6d0ddc0ae3e12eb9ae5215f24207c82589e8ab24e85618e7"
+    },
+    {
+      "run": 48682267695,
+      "id": 16473330177,
+      "name": "initial-Windows",
+      "sha256": "63cfa7a1c343cce62b13079000cc67581d0008227b49a3ad990c400af85bb5d9"
+    },
+    {
+      "run": 48682267695,
+      "id": 16471409800,
+      "name": "initial-Linux",
+      "sha256": "7f7a6ce49b79cdd74b66a667d64c3e1d3354bbf67fc9c5a071dbcfb0c49047ef"
+    },
+    {
+      "run": 48683073594,
+      "id": 16472943046,
+      "name": "initial-heldout-Linux",
+      "sha256": "b45ade53df5614f37c0e9f1f927a8a5e0370010e2f551fefdfb8393c59873d8e"
+    },
+    {
+      "run": 48683073594,
+      "id": 16472616245,
+      "name": "initial-heldout-Windows",
+      "sha256": "bcc0fe4486863dc2645dbe95b1dc20da9055e1187fc684bdec6b106f42df2e67"
+    },
+    {
+      "run": 48683527461,
+      "id": 16473811212,
+      "name": "initial-native",
+      "sha256": "9e756145d51bec018b220b4ee5cf133afadc8a693431eb022a3b55a51997d452"
+    }
+  ]
+}
