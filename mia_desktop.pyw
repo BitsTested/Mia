@@ -648,12 +648,13 @@ class App:
         self.composer.bind("<Configure>",self.resize_composer)
         self.composer_body.bind("<Configure>",self.fit_composer)
         self.entry_value=tk.StringVar()
+        self.transcript_value=tk.StringVar()  # Separate from the unsent conversation draft.
         entryrow=tk.Frame(self.composer_body,bg=PANEL)
         entryrow.pack(fill="x")
         self.entry=tk.Entry(entryrow,textvariable=self.entry_value,font=("Segoe UI",14),bg=PANEL,fg=TEXT,
                             insertbackground=TEXT,relief="flat",highlightthickness=0,disabledbackground=PANEL,disabledforeground=MUTED)
         self.entry.pack(side="left",fill="x",expand=True,ipady=5)
-        self.keyboard=TouchKeyboard(root,self.entry,lambda:not self.busy and self.profile_selected and not self.closing,self.send,
+        self.keyboard=TouchKeyboard(root,self.entry,self.can_draft,self.send,
                                     avoid=self.avatar_bounds,on_visibility=self.keyboard_visibility)
         self.keyboard_button=ttk.Button(entryrow,text="Keyboard",command=self.keyboard.toggle)
         self.keyboard_button.pack(side="right",padx=(4,0))
@@ -662,6 +663,7 @@ class App:
         self.placeholder.bind("<Button-1>",self.touch_entry)
         self.entry.bind("<Button-1>",self.touch_entry,add="+")
         self.entry_value.trace_add("write",lambda *_:self.update_placeholder())
+        self.transcript_value.trace_add("write",lambda *_:self.update_placeholder())
         self.entry.bind("<FocusIn>",lambda _:self.update_placeholder())
         self.entry.bind("<FocusOut>",lambda _:self.update_placeholder())
         actions=tk.Frame(self.composer_body,bg=PANEL)
@@ -967,6 +969,7 @@ class App:
         self.pending=False
         self.reset_on_reply=False
         self.clear_chat()
+        self.restore_draft()
         self.entry_value.set("")
         self.review.set("")
         self.set_busy(False)
@@ -1027,15 +1030,39 @@ class App:
         self.composer.itemconfigure(self.composer_window,width=w-28,height=0)
         self.fit_composer()
 
+    def can_draft(self):
+        # One serialized worker job; editing does not submit a second request.
+        return (self.profile_selected and not self.closing
+                and (not self.busy or (not self.pending and self.current_job in
+                     ("respond","confirm","replay","listen"))))
+
+    def begin_transcript_review(self,suggestion):
+        if not self.busy or self.current_job!="listen" or self.pending:
+            return False
+        self.keyboard.hide()  # Cancel gesture/selection anchored to the other buffer.
+        self.transcript_value.set(suggestion)
+        self.pending=True
+        self.entry.configure(textvariable=self.transcript_value)
+        self.set_busy(False)
+        self.update_placeholder()
+        return True
+
+    def restore_draft(self):
+        self.keyboard.hide()
+        self.pending=False
+        self.entry.configure(textvariable=self.entry_value)
+        self.transcript_value.set("")
+        self.update_placeholder()
+
     def touch_entry(self,event=None):
-        if not self.busy and self.profile_selected and not self.closing:
+        if self.can_draft():
             self.entry.focus_set()
             mode=self.keyboard_modes[self.keyboard_mode.get()]
             if mode=="always" or (mode=="automatic" and sys.platform=="win32" and not external_keyboard_present()):
                 self.keyboard.show()
 
     def update_placeholder(self):
-        if not self.entry_value.get() and self.root.focus_get()!=self.entry:
+        if not self.entry.get() and self.root.focus_get()!=self.entry:
             self.placeholder.place(x=2,rely=.5,anchor="w")
         else:
             self.placeholder.place_forget()
@@ -1173,9 +1200,10 @@ class App:
             widget.configure(state="disabled" if locked or self.pending else "readonly")
         self.replay_button.configure(text="Speak aloud",command=self.replay_voice,state="normal" if not locked and not self.pending and self.replay_reply else "disabled")
         self.send_button.configure(state="disabled" if locked else "normal")
-        self.entry.configure(state="disabled" if locked else "normal")
-        self.keyboard_button.configure(state="disabled" if locked else "normal")
-        if locked:
+        draft_locked=not self.can_draft()
+        self.entry.configure(state="disabled" if draft_locked else "normal")
+        self.keyboard_button.configure(state="disabled" if draft_locked else "normal")
+        if draft_locked:
             self.keyboard.hide()
         if not busy:
             self.recording=False
@@ -1187,8 +1215,8 @@ class App:
             self.cancel_button.pack_forget()
 
     def submit(self,job,*args):
-        self.set_busy(True)
         self.current_job=job
+        self.set_busy(True)
         if job in ("respond","confirm"):
             if not args[0].strip().startswith("/"):
                 self.last_visible_text_seconds=None
@@ -1219,15 +1247,17 @@ class App:
         if text.casefold()=="/quit" and not self.pending:
             self.close()
             return
-        self.entry.delete(0,"end")
+        job="confirm" if self.pending else "respond"
+        if self.pending:
+            self.restore_draft()
+        else:
+            self.entry.delete(0,"end")
         self.requested_timings=text=="/timings"
         request = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", text, count=1, flags=re.I)
         self.reset_on_reply = normalize(request).strip("¿?¡!., ") in ("/newchat", "new chat", "start a new chat", "nueva conversacion")
         if not self.reset_on_reply:
             self.append("You",text)
         self.review.set("")
-        job="confirm" if self.pending else "respond"
-        self.pending=False
         self.status.set("MIA is thinking...")
         self.submit(job,text)
 
@@ -1323,8 +1353,9 @@ class App:
             self.submit("listen")
 
     def discard(self):
-        self.pending=False
-        self.entry.delete(0,"end")
+        if self.busy or not self.pending or self.closing or not self.profile_selected:
+            return
+        self.restore_draft()
         self.review.set("")
         self.submit("discard")
 
@@ -1557,12 +1588,10 @@ class App:
                     self.elapsed_times["Reply"]=value/1000
                     self.elapsed_phase=None
                 elif kind=="review":
+                    if not self.begin_transcript_review(value["suggestion"]):
+                        continue
                     self.elapsed_times["Transcription"]=value["transcription_ready_ms"]/1000
                     self.elapsed_phase=None
-                    self.pending=True
-                    self.set_busy(False)
-                    self.entry.delete(0,"end")
-                    self.entry.insert(0,value["suggestion"])
                     details="Review what MIA heard: "+value["original"]
                     if value.get("recognition_retry"):
                         details+=" | Local recognition used a second language pass"
@@ -1575,7 +1604,7 @@ class App:
                     if value.get("model_suggested"):
                         details+=" | Suggested correction — review before sending"
                     self.review.set(details)
-                    self.status.set("Review or edit, then Send. Discard to cancel.")
+                    self.status.set("Review speech, then Send or Discard. Your typed draft is preserved.")
                     self.entry.focus_set()
                 elif kind=="idle":
                     self.elapsed_phase=None
@@ -1616,6 +1645,7 @@ class App:
                         self.active_name=None
                         self.active_id=None
                         self.clear_chat()
+                        self.restore_draft()
                         self.entry_value.set("")
                         self.review.set("")
                         self.greeting.set("Who is speaking?")
@@ -1643,7 +1673,9 @@ class App:
                         self.cancel_outfit_button.pack_forget()
                         self.avatar.cancel_wardrobe()
                         self.pending_wardrobe=None
-                        self.pending=False
+                        if self.pending:
+                            self.restore_draft()
+                            self.review.set("")
                         self.reset_on_reply=False
                         self.profile.set(self.active_name or "Choose profile")
                         self.set_busy(False)
