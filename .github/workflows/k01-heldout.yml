@@ -1,0 +1,35 @@
+name: MIA K01 held-out and input load examination
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-keyboard-recovery]
+    paths: ['qa/k01_heldout/**','.github/workflows/k01-heldout.yml']
+permissions:
+  contents: read
+jobs:
+  heldout:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth python3-tk
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a /usr/bin/python3 qa/k01_heldout/examine.py --output evidence-k01-heldout
+      - if: runner.os == 'Windows'
+        run: python qa/k01_heldout/examine.py --output evidence-k01-heldout
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-k01-heldout-${{ runner.os }}
+          path: evidence-k01-heldout/
+          if-no-files-found: warn

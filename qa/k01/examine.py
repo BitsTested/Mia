@@ -69,7 +69,7 @@ class Harness:
     def swipe(self,case):
         self.reset()
         if hasattr(self.k,"gesture_language"):
-            self.k.gesture_language=case["language"]
+            self.k.gesture_language=case.get("mode",case["language"])
         path=self.path(case);first=self.keys[collapse(spelling(case["word"]))[0]]
         self.event(first,"<ButtonPress-1>",path[0])
         for p in path[1:-1]:self.event(self.k.window,"<Motion>",p)
