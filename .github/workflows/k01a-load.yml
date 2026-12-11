@@ -1,0 +1,44 @@
+name: MIA K01-A actual CPU model contention keyboard examination
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-keyboard-recovery]
+    paths: ['.github/workflows/k01a-load.yml','qa/k01a_load/**']
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Provision pinned offline ASR and local conversational engine
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5 psutil==7.2.2
+          python evaluate_integrated_speech.py prepare
+          docker run -d --name mia-k01-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-k01-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Actual matched resident idle versus concurrent local model workload
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: xvfb-run -a python qa/k01a_load/examine.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-k01a-load
+          path: evidence-k01a-load/
+          if-no-files-found: warn
+      - if: always()
+        run: docker rm -f mia-k01-ollama || true
