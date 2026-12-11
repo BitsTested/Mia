@@ -55,6 +55,12 @@ def main():
     candidate.GestureDecoder=traced('decoder_build',candidate.GestureDecoder)
     for name in ('clear_options','select_key','highlight','refresh_predictions','put','refresh_clipboard','prepare_gesture_geometry'):
         setattr(h.k,name,traced(name,getattr(h.k,name)))
+    # Target the first motion path. Do not prewarm templates: rank() is on release.
+    candidate.key_at_position=traced('motion_hit_test',candidate.key_at_position)
+    for name in ('pointer_move','add_gesture_point','arm_gesture_timeout'):
+        setattr(h.k,name,traced(name,getattr(h.k,name)))
+    h.k.gesture_preview.create_line=traced('motion_canvas_line',h.k.gesture_preview.create_line)
+    h.k.clipboard_preview.configure=traced('motion_label_configure',h.k.clipboard_preview.configure)
     h.k.native_touch.enqueue=traced('native_enqueue',h.k.native_touch.enqueue)
     def pump(seconds=.04):
         end=time.monotonic()+seconds
@@ -100,11 +106,21 @@ def main():
                     passed=h.entry.get()==expected and not h.k.dragging,dragging=h.k.dragging,
                     native_stats=dict(h.k.native_touch.stats),native_queue_timing=list(h.k.native_touch.timing),stage_timing=list(stages),frames=list(frames),suggestions=list(h.k.options),elapsed_ms=(time.perf_counter()-t)*1000))
             except Exception as e:
-                if active:
-                    try:inject(last,UP|CANCEL)
-                    except Exception:pass
+                # A failed update may have invalidated the OS contact. Do not
+                # replay it or convert timeout into success. Use only the last
+                # accepted frame location for one best-effort cancellation.
+                before_cleanup=dict(h.k.native_touch.stats)
+                cleanup_error=None
+                accepted=[f for f in frames if f["success"]]
+                if active and accepted and accepted[-1]["stage"]!="up":
+                    try:inject(accepted[-1]["point"],UP|CANCEL)
+                    except Exception as cleanup:cleanup_error=str(cleanup)
                 h.k.cancel_pointer()
-                store(dict(id=id,kind=kind,status="infrastructure_or_injection_failure",frames=list(frames),error=type(e).__name__,detail=str(e)))
+                store(dict(id=id,kind=kind,status="infrastructure_or_injection_failure",frames=list(frames),
+                    error=type(e).__name__,detail=str(e),cleanup_error=cleanup_error,
+                    native_stats_before_cleanup=before_cleanup,native_stats=dict(h.k.native_touch.stats),
+                    native_queue_timing=list(h.k.native_touch.timing),stage_timing=list(stages),
+                    dragging=h.k.dragging))
     finally:
         if h:h.close()
     return int(len(rows)!=8 or not all(r.get("passed",False) for r in rows))
