@@ -69,7 +69,7 @@ def main():
     prior=set()
     for p in (ROOT/"qa/k01/words.json",ROOT/"qa/k01_heldout/heldout.json"):
         prior.update(c["word"] for c in json.loads(p.read_text())["cases"])
-    assert len(cases)==len({c["word"] for c in cases}) and not prior&{c["word"] for c in cases}
+    assert len(cases)==len({(c["language"],c["word"]) for c in cases}) and not prior&{c["word"] for c in cases}
     h=Practical(candidate);rows=[];process=psutil.Process()
     def store(r):
         r["rss_bytes"]=process.memory_info().rss;rows.append(r)
@@ -129,7 +129,7 @@ def main():
             ("S05","abc xyz",clipboard),("S06","abc",cursor),("S07","draft",interrupt),
             ("S08","draft ñ!",visibility),("S09","drafta",external),("S10","abc ñ 123! "*12,longtext),
             ("S11","¡hola! áéíóúü ñ ¿si?",accents),("S12","Lucía Rivas",profile_name),
-            ("S13","05/19/1986",lambda:h.tap_text("05/19/1986")),
+            ("S13","07/26/1993",lambda:h.tap_text("07/26/1993")),
             ("S14","hola! hello!",lambda:(h.append_word("hola","es","m1"),h.tap("!"),h.action("Space"),h.append_word("hello","en","m2"),h.tap("!")))):
             test(id,expected,fn)
     finally:h.close()

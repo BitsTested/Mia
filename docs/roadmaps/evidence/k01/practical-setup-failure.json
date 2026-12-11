@@ -1,0 +1,21 @@
+{
+  "run": 48685113527,
+  "jobs": [
+    149645707132,
+    149645707519
+  ],
+  "conclusion": "failed before any case executed",
+  "reason": "Uniqueness assertion incorrectly rejected hospital as two distinct language-mode cases. Retain all 61 frozen word cases, distinguish language and word; replace birthday editing fixture with unrelated fictional date before any execution.",
+  "logs": [
+    [
+      "2026-12-11T00:50:57.1498272Z Traceback (most recent call last):\r",
+      "2026-12-11T00:50:57.1505534Z   File \"D:\\a\\Mia\\Mia\\qa\\k01a_practical\\examine.py\", line 72, in main\r",
+      "2026-12-11T00:50:57.1507253Z AssertionError\r"
+    ],
+    [
+      "2026-12-11T00:50:53.7165667Z Traceback (most recent call last):",
+      "2026-12-11T00:50:53.7174575Z   File \"/home/runner/work/Mia/Mia/qa/k01a_practical/examine.py\", line 72, in main",
+      "2026-12-11T00:50:53.7175897Z AssertionError"
+    ]
+  ]
+}
