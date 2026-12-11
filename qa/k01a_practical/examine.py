@@ -138,7 +138,7 @@ def main():
         rank_ms=summary([r["rank_ms"] for r in v if r["rank_ms"] is not None]),
         release_ms=summary([r["release_ms"] for r in v]),press_ms=summary([r["press_ms"] for r in v]),
         one_click_correct=sum(r.get("correction_clicks")==1 for r in v),sessions=sum(r["passed"] for r in sessions),session_total=len(sessions),
-        max_sampled_rss=max(r["rss_bytes"] for r in rows),bank_sha256=hashlib.sha256(bank.read_bytes()).hexdigest(),platform=platform.platform(),
+        max_sampled_rss=max(r["rss_bytes"] for r in rows),bank_sha256=hashlib.sha256(bank.read_text(encoding="utf8").encode("utf8")).hexdigest(),raw_bank_sha256=hashlib.sha256(bank.read_bytes()).hexdigest(),platform=platform.platform(),
         scope="actual Tk dispatch with independently seeded synthetic paths, not native touch/human trajectories")
     (out/"summary.json").write_text(json.dumps(result,indent=2));print(json.dumps(dict(summary=result)),flush=True)
     return int(len(v)!=len(sw) or result["top1"]<math.ceil(.90*len(sw)) or result["top3"]<math.ceil(.97*len(sw)) or not result["rank_ms"] or result["rank_ms"]["median"]>=50 or any(not r["passed"] for r in sessions))

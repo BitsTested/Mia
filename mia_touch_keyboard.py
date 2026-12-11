@@ -599,7 +599,10 @@ class TouchKeyboard:
         if not self.can_edit() or event.widget not in self.key_chars:
             return "break"
         if self.dragging:self.cancel_pointer()
-        self.clear_options()
+        # A punctuation tap needs the anchored auto-space record until put().
+        # All other new gestures invalidate alternatives immediately.
+        if self.key_chars[event.widget] not in ".,?!;:" or self.replacement is None:
+            self.clear_options()
         centers,transform=layout_geometry(self.key_chars)
         signature=tuple(sorted(centers.items()))
         if self.gesture_decoder is None or self.gesture_layout!=signature:
