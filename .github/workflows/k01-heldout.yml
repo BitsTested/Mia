@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [research/mia-092-keyboard-recovery]
-    paths: ['qa/k01_heldout/**','.github/workflows/k01-heldout.yml']
+    paths: ['mia_touch_keyboard.py','mia_gesture_decoder.py','assets/keyboard/**','qa/k01_heldout/**','.github/workflows/k01-heldout.yml']
 permissions:
   contents: read
 jobs:
