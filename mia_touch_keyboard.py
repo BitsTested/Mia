@@ -396,6 +396,7 @@ class TouchKeyboard:
         self.gesture_language="auto"
         self.replacement=None
         self.auto_opened=False
+        self.native_touch=None
         self.entry.configure(exportselection=False)
         self.entry.bind("<KeyRelease>",lambda _:self.refresh_predictions(),add="+")
 
@@ -509,7 +510,15 @@ class TouchKeyboard:
         win.deiconify()
         win.update_idletasks()
         self.reposition()
+        # Build the spatial index before the first finger press, not during it.
+        centers,_=layout_geometry(self.key_chars)
+        signature=tuple(sorted(centers.items()))
+        if self.gesture_decoder is None or self.gesture_layout!=signature:
+            self.gesture_decoder=GestureDecoder(centers,SWIPE_WORDS)
+            self.gesture_layout=signature
         win.lift()
+        from mia_native_touch import attach_native_touch
+        self.native_touch=attach_native_touch(self)
         if self.controller:
             self.poll_controller()
         self.poll_clipboard()
@@ -605,7 +614,8 @@ class TouchKeyboard:
         self.add_gesture_point(event.x_root,event.y_root)
         import tkinter as tk
         try:
-            if self.window is not None and self.window.grab_current() is None:
+            if (self.window is not None and self.window.grab_current() is None
+                    and not (self.native_touch is not None and self.native_touch.active is not None)):
                 self.window.grab_set()
                 self.owned_pointer_grab=self.window
         except tk.TclError:
@@ -897,6 +907,9 @@ class TouchKeyboard:
 
     def hide(self):
         self.cancel_pointer()
+        if self.native_touch is not None:
+            self.native_touch.close()
+            self.native_touch=None
         if self.clipboard_timer is not None:
             self.root.after_cancel(self.clipboard_timer)
             self.clipboard_timer=None
@@ -949,6 +962,12 @@ class TouchKeyboard:
             return
         if self.entry.selection_present():
             self.entry.delete("sel.first","sel.last")
+        # Remove only an immediately preceding auto-inserted swipe space.
+        # A deliberate typed space or a changed draft must remain untouched.
+        if char in ".,?!;:" and self.replacement is not None:
+            snapshot,start,end,prefix,inserted=self.replacement
+            if self.entry.get()==snapshot and self.entry.index("insert")==end and inserted.endswith(" "):
+                self.entry.delete(end-1,end)
         self.entry.insert("insert",char.upper() if self.shift else char)
         self.entry.focus_set()
         if self.shift:
