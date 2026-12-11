@@ -44,6 +44,18 @@ def main():
     assert h.k.native_touch is not None, "Native touch handler unavailable"
     from collections import deque
     h.k.native_touch.timing=deque(maxlen=4096)
+    stages=[]
+    def traced(name,fn):
+        def wrapped(*a,**kw):
+            start=time.perf_counter_ns()
+            try:return fn(*a,**kw)
+            finally:stages.append(dict(stage=name,start_ns=start,duration_ms=(time.perf_counter_ns()-start)/1e6))
+        return wrapped
+    candidate.layout_geometry=traced('geometry',candidate.layout_geometry)
+    candidate.GestureDecoder=traced('decoder_build',candidate.GestureDecoder)
+    for name in ('clear_options','select_key','highlight','refresh_predictions','put','refresh_clipboard'):
+        setattr(h.k,name,traced(name,getattr(h.k,name)))
+    h.k.native_touch.enqueue=traced('native_enqueue',h.k.native_touch.enqueue)
     def pump(seconds=.04):
         end=time.monotonic()+seconds
         while time.monotonic()<end:h.root.update();time.sleep(.004)
@@ -63,8 +75,8 @@ def main():
         contact.touchMask=1|2|4;contact.orientation=90;contact.pressure=320
         x,y=point;contact.rcContact=W.RECT(x-2,y-2,x+2,y+2)
         C.set_last_error(0)
-        ok=bool(user.InjectTouchInput(1,C.byref(contact)));error=0 if ok else C.get_last_error()
-        frame=dict(point=point,flags=hex(flags),success=ok,winerror=error,stage="down" if flags&DOWN else "up" if flags&UP else "update")
+        start_ns=time.perf_counter_ns();ok=bool(user.InjectTouchInput(1,C.byref(contact)));end_ns=time.perf_counter_ns();error=0 if ok else C.get_last_error()
+        frame=dict(point=point,flags=hex(flags),success=ok,winerror=error,inject_start_ns=start_ns,inject_end_ns=end_ns,stage="down" if flags&DOWN else "up" if flags&UP else "update")
         frames.append(frame)
         (out/"frames.json").write_text(json.dumps(frames,indent=2))
         if not ok:raise OSError(error,"InjectTouchInput "+frame["stage"])
@@ -76,7 +88,7 @@ def main():
                 ("N08","hello","en","cancel")):
             h.reset();h.k.gesture_language=lang;h.k.window.focus_force();h.k.window.lift();pump(.1)
             points=[h.center(word)] if kind=="tap" else h.path(dict(id=id,word=word,language=lang,condition="dense"))
-            first=points[0];last=first;active=False;t=time.perf_counter();frames.clear();h.k.native_touch.timing.clear()
+            first=points[0];last=first;active=False;t=time.perf_counter();frames.clear();h.k.native_touch.timing.clear();stages.clear()
             try:
                 inject(first,DOWN|CONTACT);active=True
                 for p in points[1:]:
@@ -86,7 +98,7 @@ def main():
                 expected="" if kind=="cancel" else word if kind=="tap" else word+" "
                 store(dict(id=id,word=word,kind=kind,status="completed",expected=expected,actual=h.entry.get(),
                     passed=h.entry.get()==expected and not h.k.dragging,dragging=h.k.dragging,
-                    native_stats=dict(h.k.native_touch.stats),native_queue_timing=list(h.k.native_touch.timing),frames=list(frames),suggestions=list(h.k.options),elapsed_ms=(time.perf_counter()-t)*1000))
+                    native_stats=dict(h.k.native_touch.stats),native_queue_timing=list(h.k.native_touch.timing),stage_timing=list(stages),frames=list(frames),suggestions=list(h.k.options),elapsed_ms=(time.perf_counter()-t)*1000))
             except Exception as e:
                 if active:
                     try:inject(last,UP|CANCEL)
