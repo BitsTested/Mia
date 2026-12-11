@@ -2,6 +2,8 @@
 import ctypes
 import sys
 import unicodedata
+from math import hypot
+from mia_gesture_decoder import GestureDecoder, layout_geometry
 
 # Small bundled starter vocabulary; no network, model calls, or personal data.
 SWIPE_WORDS = (
@@ -386,6 +388,13 @@ class TouchKeyboard:
         self.clipboard_visible=False
         self.clipboard_timer=None
         self.option_mode="swipe"
+        self.gesture_points=[]
+        self.gesture_decoder=None
+        self.gesture_layout=None
+        self.gesture_timeout=None
+        self.gesture_preview=None
+        self.gesture_language="auto"
+        self.replacement=None
         self.entry.configure(exportselection=False)
         self.entry.bind("<KeyRelease>",lambda _:self.refresh_predictions(),add="+")
 
@@ -416,6 +425,15 @@ class TouchKeyboard:
         # awkward to reach on a handheld display.
         handle=ttk.Label(panel,text="Drag to move keyboard",anchor="center",cursor="fleur")
         handle.pack(fill="x",pady=(0,3))
+        # A tiny preview shows the continuous path, not just crossed letters.
+        self.gesture_preview=tk.Canvas(panel,height=30,background="#20252b",highlightthickness=0)
+        self.gesture_preview.pack(fill="x",pady=(0,2))
+        languages=ttk.Frame(panel)
+        languages.pack(fill="x")
+        self.language_choice=tk.StringVar(value=self.gesture_language)
+        for label,value in (("Auto","auto"),("EN","en"),("ES","es")):
+            ttk.Radiobutton(languages,text=label,value=value,variable=self.language_choice,
+                            command=self.change_gesture_language).pack(side="left",padx=4)
         handle.bind("<ButtonPress-1>",self.move_start)
         handle.bind("<B1-Motion>",self.move_window)
         self.shift=False
@@ -476,7 +494,9 @@ class TouchKeyboard:
         # Touch-promoted events may arrive on the popup rather than the pressed key.
         win.bind("<Motion>", self.pointer_move, add="+")
         win.bind("<ButtonRelease-1>", self.pointer_up, add="+")
-        win.bind("<Escape>", lambda _: self.cancel_pointer(), add="+")
+        win.bind("<Escape>", self.cancel_event, add="+")
+        win.bind("<FocusOut>", self.defer_focus_check, add="+")
+        win.bind("<Unmap>", self.cancel_event, add="+")
         self.refresh_predictions()
         self.highlight()
         win.update_idletasks()
@@ -538,94 +558,163 @@ class TouchKeyboard:
             self.place_window(x,y)
         return "break"
 
-    def pointer_down(self,event):
-        if self.can_edit():
-            self.clear_options()
-            self.pointer_last=(event.x_root,event.y_root)
-            self.trace=[self.key_chars[event.widget]]
-            self.press_key=event.widget
-            self.dragging=True
-            # Local capture only; never replace an existing profile-dialog grab.
-            import tkinter as tk
-            try:
-                if self.window is not None and self.window.grab_current() is None:
-                    self.window.grab_set()
-                    self.owned_pointer_grab=self.window
-            except tk.TclError:
-                pass
-            self.select_key(event.widget)
+    def change_gesture_language(self):
+        self.cancel_pointer()
+        self.gesture_language=self.language_choice.get()
+        self.refresh_predictions()
+
+    def cancel_event(self,event=None):
+        self.cancel_pointer()
         return "break"
+
+    def defer_focus_check(self,event=None):
+        if self.dragging and self.window is not None:
+            self.root.after_idle(self.check_gesture_focus)
+
+    def check_gesture_focus(self):
+        if self.dragging and self.window is not None and not keyboard_has_focus(self.root,self.window):
+            self.cancel_pointer()
+
+    def arm_gesture_timeout(self):
+        if self.gesture_timeout is not None:
+            self.root.after_cancel(self.gesture_timeout)
+        self.gesture_timeout=self.root.after(5000,self.cancel_pointer)
+
+    def pointer_down(self,event):
+        if not self.can_edit() or event.widget not in self.key_chars:
+            return "break"
+        if self.dragging:self.cancel_pointer()
+        self.clear_options()
+        centers,transform=layout_geometry(self.key_chars)
+        signature=tuple(sorted(centers.items()))
+        if self.gesture_decoder is None or self.gesture_layout!=signature:
+            self.gesture_decoder=GestureDecoder(centers,SWIPE_WORDS)
+            self.gesture_layout=signature
+        self.gesture_transform=transform
+        self.gesture_points=[]
+        self.pointer_last=(event.x_root,event.y_root)
+        self.trace=[self.key_chars[event.widget]]
+        self.press_key=event.widget
+        self.dragging=True
+        self.add_gesture_point(event.x_root,event.y_root)
+        import tkinter as tk
+        try:
+            if self.window is not None and self.window.grab_current() is None:
+                self.window.grab_set()
+                self.owned_pointer_grab=self.window
+        except tk.TclError:
+            pass
+        self.select_key(event.widget)
+        self.arm_gesture_timeout()
+        return "break"
+
+    def add_gesture_point(self,x,y):
+        ox,oy,w,h=self.gesture_transform
+        p=((x-ox)/w,(y-oy)/h)
+        if self.gesture_points and hypot(p[0]-self.gesture_points[-1][0],p[1]-self.gesture_points[-1][1])<.035:return
+        if len(self.gesture_points)>=512:
+            self.gesture_points=self.gesture_points[::2]
+        self.gesture_points.append(p)
+        preview=self.gesture_preview
+        if preview is not None and len(self.gesture_points)>1:
+            a,b=self.gesture_points[-2:]
+            sx=max(1,preview.winfo_width())/11
+            sy=max(1,preview.winfo_height())/5
+            preview.create_line(a[0]*sx,a[1]*sy,b[0]*sx,b[1]*sy,fill="#70c8ff",width=2,tags="gesture")
 
     def pointer_move(self,event):
         if self.dragging and self.window is not None:
+            if not self.can_edit():
+                self.cancel_pointer();return "break"
             x,y=event.x_root,event.y_root
-            # Sample a sparse touchscreen motion segment; only accept keys
-            # whose inner rectangle is crossed, reducing edge grazes.
-            px,py=self.pointer_last
-            steps=1 if key_at_position(self.key_chars,x,y) is not None else min(24,max(1,int(max(abs(x-px),abs(y-py))/14)))
-            for step in range(1,steps+1):
-                sx=round(px+(x-px)*step/steps)
-                sy=round(py+(y-py)*step/steps)
-                target=key_at_position(self.key_chars,sx,sy)
-                char=self.key_chars.get(target)
-                if not char or not char.isalpha() or not self.trace[-1].isalpha():
-                    continue
-                if step<steps and not (target.winfo_rootx()+target.winfo_width()*.25<=sx<=target.winfo_rootx()+target.winfo_width()*.75 and target.winfo_rooty()+target.winfo_height()*.25<=sy<=target.winfo_rooty()+target.winfo_height()*.75):
-                    continue
-                if char!=self.trace[-1] and len(self.trace)<40:
-                    self.trace.append(char)
+            self.add_gesture_point(x,y)
+            target=key_at_position(self.key_chars,x,y)
+            char=self.key_chars.get(target)
+            if char and char.isalpha() and self.trace[-1].isalpha() and char!=self.trace[-1] and len(self.trace)<40:
+                self.trace.append(char)
             self.pointer_last=(x,y)
-            if len(self.trace)>1 and self.clipboard_preview is not None:
+            self.arm_gesture_timeout()
+            if len(self.gesture_points)>1 and self.clipboard_preview is not None:
                 self.clipboard_preview.configure(text="Swipe: "+" · ".join(self.trace[-12:]))
         return "break"
 
     def cancel_pointer(self):
         import tkinter as tk
+        if self.gesture_timeout is not None:
+            self.root.after_cancel(self.gesture_timeout)
+            self.gesture_timeout=None
         grab,self.owned_pointer_grab=self.owned_pointer_grab,None
         if grab is not None:
             try:
-                if grab.grab_current() is grab:
-                    grab.grab_release()
-            except tk.TclError:
-                pass
+                if grab.grab_current() is grab:grab.grab_release()
+            except tk.TclError:pass
         self.trace=[]
+        self.gesture_points=[]
         self.press_key=None
         self.dragging=False
+        if self.gesture_preview is not None:
+            try:self.gesture_preview.delete("gesture")
+            except tk.TclError:pass
 
     def pointer_up(self,event):
-        if self.dragging:
-            self.pointer_move(event)
-            trace,pressed=self.trace[:],self.press_key
-            self.cancel_pointer()
-            self.refresh_clipboard()
-            if self.can_edit():
-                if len(trace)==1:
-                    if key_at_position(self.key_chars,event.x_root,event.y_root) is pressed:
-                        self.put(trace[0])
-                elif trace:
-                    words=swipe_candidates(trace)
-                    if not words:
-                        # Do not silently discard an unrecognized drag. Offer the literal trace.
-                        self.show_options(["".join(trace)],"swipe")
-                        self.selection=(-1,0)
-                        self.highlight()
-                        return "break"
-                    self.show_options(words,"swipe")
-                    # Exact unique paths insert immediately; alternatives remain selectable.
-                    exact=[word for word in self.options if _path(word)==_path("".join(trace))]
-                    if len(exact)==1:
-                        self.choose_word(self.options.index(exact[0]))
-                    elif len(self.options)==1:
-                        self.choose_word(0)
-                    elif self.options:
-                        self.selection=(-1,0)
-                        self.highlight()
+        if not self.dragging:return "break"
+        self.pointer_move(event)
+        if not self.dragging:return "break"
+        trace,pressed,points=self.trace[:],self.press_key,self.gesture_points[:]
+        target=key_at_position(self.key_chars,event.x_root,event.y_root)
+        self.cancel_pointer()
+        self.refresh_clipboard()
+        if not self.can_edit() or target is None:return "break"
+        if pressed is target and (not points or max(hypot(p[0]-points[0][0],p[1]-points[0][1]) for p in points)<.48):
+            self.put(self.key_chars[pressed])
+        elif self.key_chars[pressed].isalpha() and self.key_chars[target].isalpha():
+            ranked=self.gesture_decoder.rank(points,self.gesture_language)
+            words=[w for w,g in ranked]
+            if not words:
+                self.show_options(["".join(trace)],"swipe")
+            else:
+                self.show_options(words,"swipe")
+                if ranked[0][1]<=.72:
+                    self.commit_swipe(words[0])
+            if self.options:
+                self.selection=(-1,0)
+                self.highlight()
         return "break"
+
+    def commit_swipe(self,word):
+        # Keep alternatives anchored to this exact draft/cursor; never replace stale text.
+        if self.entry.selection_present():
+            start=self.entry.index("sel.first")
+            self.entry.delete("sel.first","sel.last")
+            self.entry.icursor(start)
+        start=self.entry.index("insert")
+        previous=self.entry.get()[:start]
+        prefix=" " if previous and previous[-1].isalnum() else ""
+        inserted=prefix+(word[:1].upper()+word[1:] if self.shift else word)+" "
+        self.entry.insert("insert",inserted)
+        if self.shift:self.toggle_shift()
+        end=self.entry.index("insert")
+        self.replacement=(self.entry.get(),start,end,prefix,inserted)
+        self.entry.focus_set()
 
     def choose_word(self,index):
         if not self.can_edit() or not 0<=index<len(self.options):
             return
         word=self.options[index]
+        if self.option_mode=="swipe":
+            if self.replacement is not None:
+                snapshot,start,end,prefix,inserted=self.replacement
+                if self.entry.get()!=snapshot or self.entry.index("insert")!=end or self.entry.selection_present():
+                    self.clear_options()
+                    return
+                self.entry.delete(start,end)
+                self.entry.icursor(start)
+                self.entry.insert("insert",prefix+(word[:1].upper()+word[1:] if inserted[len(prefix):len(prefix)+1].isupper() else word)+" ")
+                self.replacement=(self.entry.get(),start,self.entry.index("insert"),prefix,self.entry.get()[start:self.entry.index("insert")])
+                self.entry.focus_set()
+                return
+            self.commit_swipe(word)
+            return
         pos=self.entry.index("insert")
         previous=self.entry.get()[:pos]
         if self.option_mode=="prefix" and not self.entry.selection_present():
@@ -640,6 +729,7 @@ class TouchKeyboard:
         self.clear_options()
 
     def show_options(self,words,mode):
+        self.replacement=None
         self.options=list(words)
         self.option_mode=mode
         for i,button in enumerate(self.suggestions):
@@ -655,7 +745,9 @@ class TouchKeyboard:
         import re
         pos=self.entry.index("insert")
         match=re.search(r"[^\W\d_]+$",self.entry.get()[:pos])
-        self.show_options(prefix_candidates(match.group() if match else ""),"prefix")
+        prefix=match.group() if match else ""
+        words=self.gesture_decoder.prefix(prefix,self.gesture_language) if self.gesture_decoder is not None else prefix_candidates(prefix)
+        self.show_options(words,"prefix")
 
     def select_all(self):
         if self.can_edit():
@@ -734,6 +826,7 @@ class TouchKeyboard:
         self.refresh_predictions()
 
     def clear_options(self):
+        self.replacement=None
         self.options=[]
         for button in self.suggestions:
             button.configure(text="—",state="disabled")
@@ -815,6 +908,8 @@ class TouchKeyboard:
         self.key_chars={}
         self.options=[]
         self.clipboard_preview=None
+        self.gesture_preview=None
+        self.replacement=None
         self.clipboard_visible=False
         self.trace=[]
         self.dragging=False
@@ -837,6 +932,7 @@ class TouchKeyboard:
         if self.entry.selection_present():
             self.entry.delete("sel.first","sel.last")
         self.entry.insert("insert",char.upper() if self.shift else char)
+        self.entry.focus_set()
         if self.shift:
             self.toggle_shift()
         self.refresh_predictions()
