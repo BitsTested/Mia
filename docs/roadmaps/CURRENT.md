@@ -1,3 +1,9 @@
+# 1E-C.2C — accelerated speech and integrated performance preparation
+
+Authorized research branch research/mia-092-1ec-speech. Keyboard conditional remote closure accepted; production86730917 unchanged. CPP36/36 median13.609s with critical name errors; selective repair3->1 calls, retain only useful correction; no promotion. Separate ASR draft/review and experimental repair control implemented; exact CI and ordinary performance run48881918523 require terminal review. Read [validation](092_1EC2C_VALIDATION.md), [manager authorization](092_1EC2C_MANAGER_TO_WORKER_HANDOFF.md), [worker handoff](092_1EC2C_WORKER_TO_MANAGER_HANDOFF.md) and [physical protocol](092_1EC2C_PHYSICAL_ACCEPTANCE_PROTOCOL.md). No merge, model promotion or 1E-D; independent management acceptance required.
+
+---
+
 # 1E-C.2B — speech reliability checkpoint; closure withheld
 
 Research branch research/mia-092-1ec-speech, PR23 unchanged. Matched CPU 108 records: Base4/Small2/Small4 weighted40/54.29/54.29%, median1.304/3.204/3.623s; critical name/code errors remain. Vulkan build llvmpipe only; initial cpp -nc failure corrected, only unfinished arm recovery. Opt-in review/segmentation candidate dab7f78, 504/505 one historical skip, browser11; automatic text28/30 fails, real waveform12/12 passes; legacy recognition failed. [Report](092_1EC2B_VALIDATION.md), [handoff](092_1EC2B_WORKER_TO_MANAGER_HANDOFF.md), [physical protocol](092_1EC2B_PHYSICAL_SPEECH_PROTOCOL.md). No promotion or 1E-D.
