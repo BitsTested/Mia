@@ -1,0 +1,365 @@
+{
+  "scope": "Fixed hand-written common English and Spanish words; independent of scoring and no reference passed to decoder; synthetic coordinates only.",
+  "cases": [
+    {
+      "id": "E01",
+      "word": "hello",
+      "language": "en",
+      "condition": "center"
+    },
+    {
+      "id": "E02",
+      "word": "morning",
+      "language": "en",
+      "condition": "dense"
+    },
+    {
+      "id": "E03",
+      "word": "thanks",
+      "language": "en",
+      "condition": "noisy"
+    },
+    {
+      "id": "E04",
+      "word": "please",
+      "language": "en",
+      "condition": "sparse"
+    },
+    {
+      "id": "E05",
+      "word": "tomorrow",
+      "language": "en",
+      "condition": "rounded"
+    },
+    {
+      "id": "E06",
+      "word": "family",
+      "language": "en",
+      "condition": "center"
+    },
+    {
+      "id": "E07",
+      "word": "friend",
+      "language": "en",
+      "condition": "dense"
+    },
+    {
+      "id": "E08",
+      "word": "remember",
+      "language": "en",
+      "condition": "noisy"
+    },
+    {
+      "id": "E09",
+      "word": "message",
+      "language": "en",
+      "condition": "sparse"
+    },
+    {
+      "id": "E10",
+      "word": "birthday",
+      "language": "en",
+      "condition": "rounded"
+    },
+    {
+      "id": "E11",
+      "word": "water",
+      "language": "en",
+      "condition": "center"
+    },
+    {
+      "id": "E12",
+      "word": "coffee",
+      "language": "en",
+      "condition": "dense"
+    },
+    {
+      "id": "E13",
+      "word": "computer",
+      "language": "en",
+      "condition": "noisy"
+    },
+    {
+      "id": "E14",
+      "word": "keyboard",
+      "language": "en",
+      "condition": "sparse"
+    },
+    {
+      "id": "E15",
+      "word": "conversation",
+      "language": "en",
+      "condition": "rounded"
+    },
+    {
+      "id": "E16",
+      "word": "question",
+      "language": "en",
+      "condition": "center"
+    },
+    {
+      "id": "E17",
+      "word": "answer",
+      "language": "en",
+      "condition": "dense"
+    },
+    {
+      "id": "E18",
+      "word": "little",
+      "language": "en",
+      "condition": "noisy"
+    },
+    {
+      "id": "E19",
+      "word": "happy",
+      "language": "en",
+      "condition": "sparse"
+    },
+    {
+      "id": "E20",
+      "word": "better",
+      "language": "en",
+      "condition": "rounded"
+    },
+    {
+      "id": "E21",
+      "word": "summer",
+      "language": "en",
+      "condition": "center"
+    },
+    {
+      "id": "E22",
+      "word": "letter",
+      "language": "en",
+      "condition": "dense"
+    },
+    {
+      "id": "E23",
+      "word": "running",
+      "language": "en",
+      "condition": "noisy"
+    },
+    {
+      "id": "E24",
+      "word": "really",
+      "language": "en",
+      "condition": "sparse"
+    },
+    {
+      "id": "E25",
+      "word": "weather",
+      "language": "en",
+      "condition": "rounded"
+    },
+    {
+      "id": "E26",
+      "word": "beautiful",
+      "language": "en",
+      "condition": "center"
+    },
+    {
+      "id": "E27",
+      "word": "different",
+      "language": "en",
+      "condition": "dense"
+    },
+    {
+      "id": "E28",
+      "word": "together",
+      "language": "en",
+      "condition": "noisy"
+    },
+    {
+      "id": "E29",
+      "word": "important",
+      "language": "en",
+      "condition": "sparse"
+    },
+    {
+      "id": "E30",
+      "word": "window",
+      "language": "en",
+      "condition": "rounded"
+    },
+    {
+      "id": "S01",
+      "word": "hola",
+      "language": "es",
+      "condition": "center"
+    },
+    {
+      "id": "S02",
+      "word": "buenos",
+      "language": "es",
+      "condition": "dense"
+    },
+    {
+      "id": "S03",
+      "word": "gracias",
+      "language": "es",
+      "condition": "noisy"
+    },
+    {
+      "id": "S04",
+      "word": "mañana",
+      "language": "es",
+      "condition": "sparse"
+    },
+    {
+      "id": "S05",
+      "word": "familia",
+      "language": "es",
+      "condition": "rounded"
+    },
+    {
+      "id": "S06",
+      "word": "amigo",
+      "language": "es",
+      "condition": "center"
+    },
+    {
+      "id": "S07",
+      "word": "recuerda",
+      "language": "es",
+      "condition": "dense"
+    },
+    {
+      "id": "S08",
+      "word": "mensaje",
+      "language": "es",
+      "condition": "noisy"
+    },
+    {
+      "id": "S09",
+      "word": "cumpleaños",
+      "language": "es",
+      "condition": "sparse"
+    },
+    {
+      "id": "S10",
+      "word": "agua",
+      "language": "es",
+      "condition": "rounded"
+    },
+    {
+      "id": "S11",
+      "word": "café",
+      "language": "es",
+      "condition": "center"
+    },
+    {
+      "id": "S12",
+      "word": "computadora",
+      "language": "es",
+      "condition": "dense"
+    },
+    {
+      "id": "S13",
+      "word": "teclado",
+      "language": "es",
+      "condition": "noisy"
+    },
+    {
+      "id": "S14",
+      "word": "conversación",
+      "language": "es",
+      "condition": "sparse"
+    },
+    {
+      "id": "S15",
+      "word": "pregunta",
+      "language": "es",
+      "condition": "rounded"
+    },
+    {
+      "id": "S16",
+      "word": "respuesta",
+      "language": "es",
+      "condition": "center"
+    },
+    {
+      "id": "S17",
+      "word": "pequeño",
+      "language": "es",
+      "condition": "dense"
+    },
+    {
+      "id": "S18",
+      "word": "feliz",
+      "language": "es",
+      "condition": "noisy"
+    },
+    {
+      "id": "S19",
+      "word": "mejor",
+      "language": "es",
+      "condition": "sparse"
+    },
+    {
+      "id": "S20",
+      "word": "verano",
+      "language": "es",
+      "condition": "rounded"
+    },
+    {
+      "id": "S21",
+      "word": "carta",
+      "language": "es",
+      "condition": "center"
+    },
+    {
+      "id": "S22",
+      "word": "corriendo",
+      "language": "es",
+      "condition": "dense"
+    },
+    {
+      "id": "S23",
+      "word": "verdad",
+      "language": "es",
+      "condition": "noisy"
+    },
+    {
+      "id": "S24",
+      "word": "tiempo",
+      "language": "es",
+      "condition": "sparse"
+    },
+    {
+      "id": "S25",
+      "word": "hermoso",
+      "language": "es",
+      "condition": "rounded"
+    },
+    {
+      "id": "S26",
+      "word": "diferente",
+      "language": "es",
+      "condition": "center"
+    },
+    {
+      "id": "S27",
+      "word": "juntos",
+      "language": "es",
+      "condition": "dense"
+    },
+    {
+      "id": "S28",
+      "word": "importante",
+      "language": "es",
+      "condition": "noisy"
+    },
+    {
+      "id": "S29",
+      "word": "ventana",
+      "language": "es",
+      "condition": "sparse"
+    },
+    {
+      "id": "S30",
+      "word": "chévere",
+      "language": "es",
+      "condition": "rounded"
+    }
+  ]
+}
