@@ -1,0 +1,27 @@
+name: MIA K01 native Windows synthetic touch probe
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-keyboard-recovery]
+    paths: ['qa/k01_native/**','.github/workflows/k01-native.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native OS touch injection against owned Tk keyboard
+        run: python qa/k01_native/examine.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-k01-native-touch
+          path: evidence-k01-native/
+          if-no-files-found: warn

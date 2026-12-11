@@ -459,7 +459,7 @@ class TouchKeyboard:
                               style="TouchKey.TButton",command=lambda i=i:self.choose_word(i))
             button.pack(side="left",expand=True,fill="x",padx=1)
             self.suggestions.append(button)
-        for row,chars in enumerate(("1234567890","qwertyuiop","asdfghjklñ","zxcvbnm,.?","áéíóúü¿¡'/-")):
+        for row,chars in enumerate(("1234567890!","qwertyuiop","asdfghjklñ","zxcvbnm,.?","áéíóúü¿¡'/-")):
             line=ttk.Frame(panel)
             line.pack(fill="x",pady=1)
             keys=[]
