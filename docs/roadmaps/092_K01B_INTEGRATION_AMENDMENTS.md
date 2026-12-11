@@ -3,3 +3,5 @@ Speech branch read-only snapshot 1ca0e1da67e7c1c16e02e9b8f81fcd69fc23ffae, commo
 Source tree contains mia_touch_keyboard.py, mia_native_touch.py, mia_gesture_decoder.py, assets/keyboard/en_10000.txt, es_10000.txt, ATTRIBUTION.md. Existing updater source_manifest enumerates all extracted files and validates paths/hashes; new QA asserts exact Git archive and manifest include required paths and attribution; terminal result pending. Final installer/update/rollback inclusion and license review still required, including CC BY-SA 4.0 data terms/notice; preserve data attribution, vocabulary review and separate code licensing. No installer built or published. Avoid shipping QA archives unnecessarily in future installer while preserving audit evidence; packaging scope must be approved, not silently changed.
 
 Source archive and updater manifest test 48859517376 terminal success on Linux and Windows for prior implementation/QA 0c0ed45b; repeat exact 48859973404 for retarget commit. No actual installer or rollback acceptance.
+
+Exact retarget source inclusion 48859973404 also terminal success on both OS; final installer/update/rollback validation remains separate.
