@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [research/mia-092-keyboard-recovery]
-    paths: ['.github/workflows/k01a-pointer.yml']
+    paths: ['.github/workflows/k01a-pointer.yml','mia_native_touch.py']
 permissions:
   contents: read
 jobs:

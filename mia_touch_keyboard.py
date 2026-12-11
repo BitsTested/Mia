@@ -615,7 +615,7 @@ class TouchKeyboard:
         import tkinter as tk
         try:
             if (self.window is not None and self.window.grab_current() is None
-                    and not (self.native_touch is not None and self.native_touch.active is not None)):
+                    and not (self.native_touch is not None and self.native_touch.dispatching)):
                 self.window.grab_set()
                 self.owned_pointer_grab=self.window
         except tk.TclError:
