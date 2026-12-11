@@ -949,12 +949,17 @@ def main():
                 assert app.avatar.cycle.current()[0] not in QUARANTINED_ACTIVITIES
                 wait(root,lambda:not app.busy)
             app.avatar.cycle.choose = original_choice
+            app.entry.insert(0,"Unsent draft: mañana")
             app.listen()
             wait(root,lambda:app.recording and app.mic_button.cget("text")=="Done")
             assert app.busy
+            assert str(app.entry.cget("state"))=="normal"
+            app.entry.insert("end"," — todavía")
+            app.send()  # busy: cannot submit this draft
             app.mic_button.invoke()
             wait(root,lambda:app.pending and not app.busy)
             assert app.entry.get()=="Hola"
+            assert app.entry_value.get()=="Unsent draft: mañana — todavía"
             assert app.mic_button.cget("text")=="Mic"
             root.update()
             original_size=(root.winfo_width(),root.winfo_height())
@@ -1069,6 +1074,19 @@ def main():
             speech_started.clear()
             speech_release.clear()
             assert "¡Hola! Soy Mia" in app.chat.get("1.0","end")
+            assert app.entry.get()=="Unsent draft: mañana — todavía"
+            assert not app.pending and app.transcript_value.get()==""
+            # Discard must not erase an existing draft; no confirmation submitted.
+            app.listen()
+            wait(root,lambda:app.recording and app.mic_button.cget("text")=="Done")
+            app.mic_button.invoke()
+            wait(root,lambda:app.pending and not app.busy)
+            app.discard()
+            wait(root,lambda:not app.busy)
+            assert app.entry.get()=="Unsent draft: mañana — todavía"
+            assert not app.pending and app.transcript_value.get()==""
+            assert not app.begin_transcript_review("stale review")
+            app.entry.delete(0,"end")
             assert {"Transcription", "Reply"} == set(app.elapsed_times)
             assert "Reply" in app.elapsed_label.get() and app.elapsed_phase is None
             app.spoken.set(True)
@@ -1098,7 +1116,8 @@ def main():
             check_layout(root,app)
             check_full_body(app)
             capture(root,"05-speaking-locked")
-            assert str(app.entry.cget("state"))=="disabled"
+            assert str(app.entry.cget("state"))=="normal"
+            app.entry.insert(0,"Draft during playback: español")
             assert str(app.send_button.cget("state"))=="disabled"
             assert str(app.mic_button.cget("state"))=="disabled"
             assert str(app.top_voice.cget("state"))=="disabled"
@@ -1110,6 +1129,8 @@ def main():
             speech_release.set()
             wait(root,lambda:not app.busy)
             assert str(app.entry.cget("state"))=="normal"
+            assert app.entry.get()=="Draft during playback: español"
+            app.entry.delete(0,"end")
             assert not app.portrait.active
             assert str(app.replay_button.cget("state"))=="normal"
             previous_chat=app.chat.get("1.0","end")
@@ -1196,8 +1217,11 @@ def main():
             app.entry.insert(0,"Tell me about astronomy again.")
             app.send()
             wait(root,lambda:preparation_started.is_set() and app.status.get()=="MIA is preparing her reply...")
+            app.entry.insert(0,"Draft before cancellation")
             app.replay_button.invoke()
             wait(root,lambda:not app.busy)
+            assert app.entry.get()=="Draft before cancellation"
+            app.entry.delete(0,"end")
             assert not speech_started.is_set()
             assert not app.portrait.active
             assert app.chat.get("1.0","end").count("Synthetic desktop response")==before+1
