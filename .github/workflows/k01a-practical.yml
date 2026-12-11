@@ -1,0 +1,36 @@
+name: MIA K01-A independent practical keyboard validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-keyboard-recovery]
+    paths: ['.github/workflows/k01a-practical.yml','qa/k01a_practical/**']
+permissions:
+  contents: read
+jobs:
+  practical:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth
+      - run: python -m pip install psutil==7.2.2
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a python qa/k01a_practical/examine.py --output evidence-k01a
+      - if: runner.os == 'Windows'
+        run: python qa/k01a_practical/examine.py --output evidence-k01a
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-k01a-practical-${{ runner.os }}
+          path: evidence-k01a/
+          if-no-files-found: warn
