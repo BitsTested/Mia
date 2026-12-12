@@ -1,3 +1,9 @@
+# 1E-C.2E — bilingual performance optimization and bounded closure preparation
+
+Authorized speech branch; keyboard conditionally accepted unchanged. Recovered complete bilingual terminal results, reusable prefix preferred but not promoted. Targeted canonical updater provisionally accepted. Refined prefix, ASR fixes, annotated speech timing and review-only reconciliation patch prepared. Read [validation](092_1EC2E_VALIDATION.md), [manager authorization](092_1EC2E_MANAGER_TO_WORKER_HANDOFF.md), [worker handoff](092_1EC2E_WORKER_TO_MANAGER_HANDOFF.md), [physical protocol](092_1EC2E_PHYSICAL_ACCEPTANCE_PROTOCOL.md). Recover exact heldout48985038089 and complete desktop48985150115 results. No merge, publication, promotion, physical install or advancement without management acceptance.
+
+---
+
 # 1E-C.2D — accelerated conversational performance and package recovery
 
 Authorized speech branch; keyboard conditionally accepted and unchanged. Prior ordinary cold134.63/91.72s, warm79.93/68.35s, actual grade4/3/1. Lossless prefix and causal-check candidates, unchanged defaults; actual runtime cache/heldout run48978385162. Application-only Git projection and isolated updater QA48978533169, legacy caps unchanged. Read [validation](092_1EC2D_VALIDATION.md), [manager authorization](092_1EC2D_MANAGER_TO_WORKER_HANDOFF.md), [worker handoff](092_1EC2D_WORKER_TO_MANAGER_HANDOFF.md). Exact terminal recovery required. No merge, publication, promotion, intermediate physical installation or 1E-D.
