@@ -47,7 +47,27 @@ class RefinedPrefixTests(unittest.TestCase):
 
     def test_spanish_question_and_sensitive_exclusions(self):
         kw=dict(language="es",probability=.95)
-        self.assertTrue(selective_repair_eligible("¿Cómo funciona una rueda de madera?",("rueda",),**kw))
-        self.assertFalse(selective_repair_eligible("¿Cómo funciona una rueda de madera?",("rueda",),retry=True,**kw))
+        self.assertTrue(selective_repair_eligible("¿Cómo funciona el motor de madera?",("motor",),**kw))
+        self.assertFalse(selective_repair_eligible("¿Cómo funciona el motor de madera?",("motor",),retry=True,**kw))
         self.assertFalse(selective_repair_eligible("¿Cómo se llama mi amigo Pedro?",("pedro",),**kw))
-        self.assertFalse(selective_repair_eligible("¿Cómo funciona una rueda de 12 pulgadas?",("rueda",),**kw))
+        self.assertFalse(selective_repair_eligible("¿Cómo funciona una rueda de 12 pulgadas?",("motor",),**kw))
+
+    def test_recognition_retry_identical_text_is_still_a_retry(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from mia_desktop_session import DesktopSession
+        from mia_voice import Transcript
+        speech=SimpleNamespace(model=object(),record=Mock(return_value=b"synthetic audio"),
+            transcribe=Mock(side_effect=[Transcript("Same recognized words","fr",.8,()),
+                                         Transcript("Same recognized words","en",.9,())]))
+        session=SimpleNamespace(_submission_at=None,speech=speech,
+            preferences=lambda:{"microphone":None,"language":"auto"},
+            mind=SimpleNamespace(language="en"),corrections=SimpleNamespace(suggest=lambda x:x),
+            model=object(),selective_repair=True)
+        review=DesktopSession.listen(session,lambda _:None)
+        self.assertTrue(review["recognition_retry"])
+        self.assertEqual(review["original"],review["suggestion"])
+        self.assertEqual(review["language_probability"],0.0)
+        self.assertEqual(len(session.pipeline_timings["asr_passes_ms"]),2)
+        self.assertEqual(speech.transcribe.call_count,2)
+        self.assertIsNotNone(session.pending)
