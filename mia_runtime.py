@@ -17,6 +17,7 @@ from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
 from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
 from mia_acceleration import gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK
+from mia_runtime_probe import PINNED_TAG
 
 def local_models():
     opener=build_opener(ProxyHandler({}),NoRedirect())
@@ -421,6 +422,8 @@ class LocalRuntime:
             if not model.engine_gate.acquire(blocking=False):
                 return False,"Inference is busy; current configuration retained."
             try:
+                if model.model!=PINNED_TAG:
+                    return False,"Approved model identity required; no restart or change."
                 if not self.verified_owned():
                     return False,"MIA-owned engine could not be verified; no restart or change."
                 report=self.performance_snapshot(model.model)

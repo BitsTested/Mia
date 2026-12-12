@@ -298,12 +298,14 @@ class Awareness:
         outfit,clip,index=state.get("outfit"),state.get("clip"),state.get("frame")
         artwork = state.get("artwork")
         from mia_animation_084 import SOURCE, valid_state
-        if artwork == SOURCE:
-            if not valid_state(outfit, clip, index):
+        import mia_walk_1ef2 as walk_candidate
+        if artwork in (SOURCE,walk_candidate.SOURCE):
+            validate=walk_candidate.valid_state if artwork==walk_candidate.SOURCE else valid_state
+            if not validate(outfit, clip, index):
                 self.render_state = None
                 return
             self.render_state = {"outfit": outfit, "clip": clip, "frame": index,
-                                 "artwork": SOURCE, "source": "desktop renderer snapshot at prompt submission, not pixel vision"}
+                                 "artwork": artwork, "source": "desktop renderer snapshot at prompt submission, not pixel vision"}
             return
         lengths = REGISTERED_CLIPS if outfit == "gym" and artwork == "gym-gba" else CLIPS
         if (outfit not in OUTFITS or clip not in lengths or clip in QUARANTINED_ACTIVITIES

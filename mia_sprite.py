@@ -17,6 +17,7 @@ from mia_character import ARM_INDEX, APPROVED_ARM_CLIPS, approved_arm_data, SQUA
 from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS, enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_lipsync import mouth_frame
 import mia_animation_084 as anim084
+import mia_walk_1ef2 as walk_candidate
 from mia_wardrobe import WardrobeCycle
 
 FRAME_MS = 95
@@ -112,6 +113,7 @@ class CharacterArt:
         self.gba_data = verified_illustration(GBA_REGISTERED_ASSET, GBA_REGISTERED_SHA256)
         self.gba_runtime_available = self.gba_data is not None
         self.reconciled_084_data = (anim084.load_verified() if self.gba_runtime_available and not review_exercises else None)
+        self.walk_1ef2_data = walk_candidate.load_verified(self.reconciled_084_data)
         self.original_front_data = verified_illustration(GBA_ASSET, GBA_SHA256)
         self.review_exercises = review_exercises
         self.exercise_data = verified_illustration(EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256)
@@ -160,6 +162,7 @@ class CharacterArt:
             data = {"gym-gba": self.gba_data, "gym-exercises": self.exercise_data,
                     "gym-arm-approved": self.arm_data,
                     anim084.SOURCE: self.reconciled_084_data,
+                    walk_candidate.SOURCE: getattr(self,"walk_1ef2_data",None),
                     "gym-squats-anime": self.squat_anime_data,
                     "gym-cycling-anime": self.cycling_anime_data,
                     "gym-curls-anime": self.curl_anime_data,
@@ -184,6 +187,10 @@ class CharacterArt:
         return activities
 
     def source_for_frame(self, outfit, clip, index):
+        if outfit == "gym" and getattr(self,"walk_1ef2_data",None) is not None:
+            position=walk_candidate.position(clip,index)
+            if position is not None:
+                return walk_candidate.SOURCE,position
         if outfit == "gym" and getattr(self, "reconciled_084_data", None) is not None:
             position = anim084.position(clip, index)
             if position is not None:
@@ -234,7 +241,7 @@ class CharacterArt:
                     self.bathroom = self.tk.PhotoImage(master=self.root, file=BATHROOM_ASSET)
                 image.tk.call(str(image), "copy", str(self.bathroom),
                               "-zoom", factor, factor, "-subsample", reduction, reduction)
-            if outfit == "gym" and (source == anim084.SOURCE or (clip in DIRECTIONS and source in ("gym-gba", "gym-original-front"))):
+            if outfit == "gym" and (source in (anim084.SOURCE,walk_candidate.SOURCE) or (clip in DIRECTIONS and source in ("gym-gba", "gym-original-front"))):
                 cell = self.tk.PhotoImage(master=self.root, width=WIDTH, height=HEIGHT)
                 cell.tk.call(str(cell), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
                              "-compositingrule", "set")
@@ -261,6 +268,8 @@ class WalkingSprite:
         self.cycle = WalkCycle(choose, self.art.activities("gym"), registered=upgraded)
         if self.art.reconciled_084_data is not None:
             self.cycle.lengths = dict(self.cycle.lengths, **anim084.MOTION_LENGTHS)
+        if self.art.walk_1ef2_data is not None:
+            self.cycle.lengths=dict(self.cycle.lengths,**walk_candidate.MOTION_LENGTHS)
         self.wardrobe = WardrobeCycle(tuple(o for o in self.art.available if o in enabled_outfits()))
         self.available = self.art.gba_available
         self.timer = None
@@ -361,6 +370,8 @@ class WalkingSprite:
                     EXERCISE_FRAME_MS if self.cycle.direction in APPROVED_EXERCISES else FRAME_MS)
         if getattr(getattr(self, "art", None), "reconciled_084_data", None) is not None:
             interval = anim084.FRAME_MS.get(self.cycle.direction, interval)
+        if getattr(getattr(self,"art",None),"walk_1ef2_data",None) is not None:
+            interval=walk_candidate.FRAME_MS.get(self.cycle.direction,interval)
         self.timer = self.root.after(interval, self.tick)
 
     def tick(self):

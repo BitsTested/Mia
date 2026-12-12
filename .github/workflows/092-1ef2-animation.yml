@@ -1,0 +1,39 @@
+name: MIA 1E-F.2 additive walking render and review
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration/mia-092-application]
+    paths: ['.github/workflows/092-1ef2-animation.yml']
+permissions:
+  contents: write
+jobs:
+  walking:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Install offline development image and native Tk tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-opencv python3-pil python3-tk xvfb xauth
+      - name: Build additive review candidate and render exact native cells
+        run: |
+          /usr/bin/python3 qa/1ef2_animation/build.py
+          xvfb-run -a /usr/bin/python3 qa/1ef2_animation/render.py
+      - name: Preserve actual review candidate and rendered evidence on integration branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/sprites/character/gym-walk-1ef2.png assets/sprites/character/gym-walk-1ef2.json docs/roadmaps/evidence/092-1ec/1ef2-walk
+          git commit -m "Preserve additive walking candidate and actual frame/native-render evidence; review only"
+          git push origin HEAD:refs/heads/integration/mia-092-application
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ef2-walking-review
+          path: |
+            assets/sprites/character/gym-walk-1ef2.*
+            docs/roadmaps/evidence/092-1ec/1ef2-walk/
+          if-no-files-found: warn

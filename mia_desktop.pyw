@@ -119,6 +119,7 @@ class Worker:
             battery_voice=False  # separate explicit, per-session experiment
             single_wait=self.coordinated_default  # Integrated spoken replies use one coordinated wait.
             gpu_trial=None
+            integrated_docked_mode=False
             baseline_probe=RuntimeBaselineProbe()
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
             initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt,session.model.reusable_prefix,session.model.reasoning_guard,session.model.refined_prefix,session.model.prefix_clock_last) if initial_runner_options is not None else None
@@ -203,6 +204,7 @@ class Worker:
                                 lambda report:self.events.put(("acceleration_observation",report)))
                             runtime_state=self.runtime.status
                             if enabled:
+                                integrated_docked_mode=True
                                 gpu_trial="gpu-first-parallel"
                                 # Existing warm-voice and memory/power gates still control overlap.
                                 early_voice=True
@@ -228,6 +230,7 @@ class Worker:
                                 self.events.put(("runtime_detail","No evidence-backed handheld candidate available. Current runner settings retained."))
                             else:
                                 session.model.runner_options=dict(options)
+                                integrated_docked_mode=False
                                 gpu_trial=name if name in GPU_TRIALS else ("hybrid-16" if name=="hardware-aware" and options.get("num_gpu",0)>0 else None)
                                 if gpu_trial is not None:
                                     session.model.request_policy=self.runtime.experimental_request_policy(
@@ -292,6 +295,7 @@ class Worker:
                         elif job in ("performance_vulkan","performance_cpu_recovery"):
                             if job=="performance_cpu_recovery":
                                 gpu_trial=None
+                                integrated_docked_mode=False
                                 session.model.request_policy=None
                                 session.model.runner_options={**initial_runner_options,"num_gpu":0}
                                 detail=self.runtime.request_vulkan(False,progress)
@@ -380,7 +384,9 @@ class Worker:
                                             session.voice_timings["first_text_queued_ms"]=round((now-requested_at)*1000,3)
                                         last_emit=now
                                         self.events.put(("reply_partial",(text,requested_at)))
-                                    if early_voice and not checked_voice and not turn.stop.is_set():
+                                    docked_overlap=(not integrated_docked_mode or (model.request_policy is not None and model.request_policy.active
+                                                    and model.runner_options.get("num_gpu",0)>0 and model.runner_options.get("num_thread")==2))
+                                    if early_voice and docked_overlap and not checked_voice and not turn.stop.is_set():
                                         prefix=early_group(text)
                                         if prefix is not None:
                                             checked_voice=True

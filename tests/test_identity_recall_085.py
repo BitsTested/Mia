@@ -49,6 +49,31 @@ class IdentityRecall085Tests(unittest.TestCase):
         finally:
             session.close()
 
+    def test_distinct_name_and_full_birth_date_persist_across_profiles(self):
+        session=self.open()
+        try:
+            self.ask(session,"Remember that my name is Synthetic Cedar.")
+            self.ask(session,"Remember that my birthday is July 14, 1989.")
+            guest=session.create_profile("Synthetic guest two")["active"]
+            self.assertNotIn("Synthetic Cedar",self.ask(session,"What is my name?"))
+            self.assertNotIn("1989",self.ask(session,"When was I born?"))
+            self.ask(session,"Remember that my name is Synthetic Oak.")
+            self.ask(session,"Remember that my birthday is March 9, 2001.")
+            self.assertIn("Synthetic Oak",self.ask(session,"¿Cómo me llamo?"))
+            self.assertIn("2001",self.ask(session,"¿Cuándo nací?"))
+        finally:
+            session.close()
+        session=self.open()
+        try:
+            self.assertIn("Synthetic Cedar",self.ask(session,"Who am I?"))
+            self.assertIn("1989",self.ask(session,"When was I born?"))
+            session.switch_profile(guest)
+            self.assertIn("Synthetic Oak",self.ask(session,"What is my name?"))
+            self.assertIn("2001",self.ask(session,"What is my birthday?"))
+            self.assertNotIn("1989",self.ask(session,"What is my birthday?"))
+        finally:
+            session.close()
+
     def test_no_implicit_recall_for_quoted_or_unrelated_questions(self):
         session = self.open()
         try:
