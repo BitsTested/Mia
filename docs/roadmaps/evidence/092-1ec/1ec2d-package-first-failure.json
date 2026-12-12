@@ -1,0 +1,78 @@
+{
+  "run": 48978533169,
+  "job": 150645565142,
+  "conclusion": "failure",
+  "package_report": {
+    "source": "7b67a634731cdc92c6f4cd1ffaacfd9daafd1b15",
+    "projection_commit": "33550ed81d8e965fa451ea7c9657cd83e6550929",
+    "projection_tree": "30ace848a5ae64f6b68d045854df9e9411a4f6e1",
+    "archive_sha256": "31bde1c32fc9c97784c2566632270045d8010bb90ce40a883b972ea3285d41af",
+    "archive_bytes": 18369797,
+    "expanded_bytes": 20535619,
+    "legacy_download_limit": 41943040,
+    "legacy_expanded_limit": 104857600,
+    "full_source_archive_bytes": 47617409,
+    "full_source_groups": {
+      "development_tests_ci": {
+        "files": 122,
+        "compressed": 206632,
+        "expanded": 714600
+      },
+      "other_source_tools": {
+        "files": 103,
+        "compressed": 872344,
+        "expanded": 1759945
+      },
+      "runtime_assets": {
+        "files": 31,
+        "compressed": 10719217,
+        "expanded": 11219385
+      },
+      "historical_development_documents": {
+        "files": 138,
+        "compressed": 7193082,
+        "expanded": 8884346
+      },
+      "engineering_evidence": {
+        "files": 185,
+        "compressed": 28459466,
+        "expanded": 35645330
+      }
+    },
+    "package_groups": {
+      "other_source_tools": {
+        "files": 103,
+        "compressed": 872344,
+        "expanded": 1759945
+      },
+      "runtime_assets": {
+        "files": 31,
+        "compressed": 10719217,
+        "expanded": 11219385
+      },
+      "historical_development_documents": {
+        "files": 80,
+        "compressed": 6720780,
+        "expanded": 7556289
+      }
+    },
+    "kept_files": 214,
+    "excluded_files": 365,
+    "policy": "No ref update, release, publication or evidence deletion; local projection commit only."
+  },
+  "error_excerpt": [
+    "2026-12-12T13:16:44.7964371Z Traceback (most recent call last):\r",
+    "2026-12-12T13:16:44.7969286Z   File \"D:\\a\\Mia\\Mia\\evaluate_installed_update.py\", line 228, in <module>\r",
+    "2026-12-12T13:16:44.7969579Z     main()\r",
+    "2026-12-12T13:16:44.8011334Z   File \"D:\\a\\Mia\\Mia\\evaluate_installed_update.py\", line 68, in main\r",
+    "2026-12-12T13:16:44.8012748Z     verify_git_tree(verification, modes, proof[\"commit\"][\"tree\"][\"sha\"])\r",
+    "2026-12-12T13:16:44.8013117Z   File \"D:\\a\\Mia\\Mia\\mia_maintenance.py\", line 189, in verify_git_tree\r",
+    "2026-12-12T13:16:44.8014380Z     raise ValueError(\"Downloaded application files do not match the approved Git tree.\")\r",
+    "2026-12-12T13:16:44.8014751Z ValueError: Downloaded application files do not match the approved Git tree.\r",
+    "2026-12-12T13:16:44.8906890Z ##[error]Process completed with exit code 1.\r",
+    "2026-12-12T13:16:44.9043056Z ##[group]Run actions/upload-artifact@v4\r",
+    "2026-12-12T13:16:44.9043259Z with:\r",
+    "2026-12-12T13:16:44.9043370Z   name: mia-1ec2d-package\r"
+  ],
+  "provenance": "Terminal Windows job log; original failed package integrity, size passes; no migration or modern test executed."
+}
