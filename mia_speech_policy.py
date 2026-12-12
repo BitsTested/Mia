@@ -37,6 +37,6 @@ def selective_repair_eligible(text,eligible,*,language,probability,retry=False):
         return False
     if re.search(r'[\d/:"“”\n]|\b(?:name|named|birthday|born|remember|save|delete|send|change|correct|call|called|prefer|address|number|code|nombre|llamo|llama|cumpleaños|nací|recuerda|guarda|borra|envía|cambia|corrige|dirección|número|clave)\b',text,re.I):
         return False
-    if not re.match(r'^(?:what|why|how|explain|qué|por qué|cómo|explica)\b',text.strip(),re.I):
+    if not re.match(r'^(?:¿\s*)?(?:what|why|how|explain|qué|por qué|cómo|explica)\b',text.strip(),re.I):
         return False
     return True
