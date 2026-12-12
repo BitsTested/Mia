@@ -18,6 +18,7 @@ from mia_context import (rank_records, fit_context, session_context, SESSION_LIM
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_release import installed_version
 from mia_awareness import Awareness, source_summary, report, learning_priority
+from mia_output_contract import OutputContractError, rejection_reason, structured_prefix
 
 VERSION = installed_version(Path(__file__).resolve().parent)
 DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
@@ -559,7 +560,7 @@ class LocalModel:
     """Optional Ollama adapter; no tools, no redirects, no external endpoint."""
     def __init__(self, model, *, context_size=LOCAL_CONTEXT, cpu_threads=None, compact_prompt=True,
                  gpu_layers=None, native_chat=None, lean_prompt=False, num_batch=None,
-                 scoped_prompt=False, reusable_prefix=False, reasoning_guard=False, refined_prefix=False,
+                 scoped_prompt=False, reusable_prefix=False, reasoning_guard=False, refined_prefix=False, prefix_clock_last=False,
                  keep_alive=LOCAL_KEEP_ALIVE, stream=False, api_port=11434):
         if type(context_size) is not int or context_size not in (4096,8192):
             raise ValueError("Unsupported experimental context size")
@@ -573,10 +574,11 @@ class LocalModel:
             raise ValueError("Invalid lean prompt mode")
         if type(scoped_prompt) is not bool:
             raise ValueError("Invalid scoped prompt mode")
-        if type(reusable_prefix) is not bool or type(reasoning_guard) is not bool or type(refined_prefix) is not bool:
+        if type(reusable_prefix) is not bool or type(reasoning_guard) is not bool or type(refined_prefix) is not bool or type(prefix_clock_last) is not bool:
             raise ValueError("Invalid experimental prompt policy")
         self.reusable_prefix=reusable_prefix
         self.refined_prefix=refined_prefix
+        self.prefix_clock_last=prefix_clock_last
         self.reasoning_guard=reasoning_guard
         self.scoped_prompt=scoped_prompt
         self.system_prompt=LEAN_SYSTEM_PROMPT if lean_prompt else COMPACT_SYSTEM_PROMPT if compact_prompt else FULL_SYSTEM_PROMPT
@@ -692,6 +694,9 @@ class LocalModel:
     def answer(self, message, context):
         try:
             return self._answer(message,context)
+        except OutputContractError:
+            # A bad completed answer is not a GPU failure. No retry.
+            raise
         except Exception:
             if self.request_policy is not None:
                 self.request_policy.failed()
@@ -711,6 +716,7 @@ class LocalModel:
         prefix_layout = False
         reasoning_guard_applied = False
         refined_prefix_applied = False
+        clock_last_applied = False
         user = message
         inline_task = inline_language_task(message) if not context.get("selected_file") else None
         task = inline_task if self.native_chat else None
@@ -1026,7 +1032,12 @@ class LocalModel:
                     if self.refined_prefix and not self.reasoning_guard:
                         system=REFINED_PREFIX_SYSTEM_PROMPT
                         refined_prefix_applied=True
-                    user = stable_reference_envelope(data,message,refined=refined_prefix_applied)
+                    if not refined_prefix_applied:
+                        system += (" Answer the current request in natural user-facing language by default. "
+                                   "Do not reproduce the reference JSON, its keys, or internal reasoning structures. "
+                                   "Use JSON or other structured output only when the current request asks for that format.")
+                        clock_last_applied=self.prefix_clock_last
+                    user = stable_reference_envelope(data,message,refined=refined_prefix_applied or clock_last_applied)
                     prefix_layout = True
                 else:
                     user += "\n\nLocal reference data (JSON):\n" + json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -1097,6 +1108,9 @@ class LocalModel:
                           data=json.dumps(payload).encode(),
                           headers={"Content-Type": "application/json"})
         request_ready = perf_counter()
+        ordinary_contract=(self.system_prompt in (COMPACT_SYSTEM_PROMPT,FULL_SYSTEM_PROMPT,LEAN_SYSTEM_PROMPT)
+                           and not inline_task and not grounded and acknowledgment is None
+                           and not reasoning and not policy and not context.get("selected_file"))
         first_text = None
         last_text = None
         if self.stream:
@@ -1106,7 +1120,8 @@ class LocalModel:
                 if first_text is None:
                     first_text = round(last_text, 3)
                 if self.on_text is not None:
-                    self.on_text(text)
+                    if not ordinary_contract or (len(text)>=24 and not structured_prefix(text)):
+                        self.on_text(text)
             with self._open_chat(request, 180) as response:
                 data = read_chat_stream(response, 1024*1024+1, accept_text)
         else:
@@ -1129,7 +1144,11 @@ class LocalModel:
         if policy is not None:
             from mia_cognition import validate_policy_output
             policy_pass=validate_policy_output(policy,answer,data.get("done_reason"))
+        output_rejection=rejection_reason(answer,message,data.get("done_reason")) if ordinary_contract else None
         self.last_metrics = {"wall_seconds": round(perf_counter() - started, 3),
+                             "ordinary_output_contract":ordinary_contract,
+                             "output_rejection":output_rejection,
+                             "prefix_clock_last_applied":clock_last_applied,
                              "request_build_ms": round((request_ready-started)*1000,3),
                              "request_to_response_complete_ms": round((response_complete-request_ready)*1000,3),
                              "response_validation_ms": round((perf_counter()-response_complete)*1000,3),
@@ -1174,6 +1193,8 @@ class LocalModel:
                 self.last_metrics[prefix + "_tokens_per_second"] = round(count * 1e9 / duration, 2)
         if self.request_policy is not None:
             self.last_metrics["acceleration"]=dict(self.request_policy.last)
+        if output_rejection:
+            raise OutputContractError(output_rejection)
         return answer.strip()[:8000]
 
 
@@ -1477,6 +1498,13 @@ class Mind:
             answer = self.model.answer(message, context)
             if not isinstance(answer, str) or not answer.strip():
                 raise ValueError("Invalid model output")
+        except OutputContractError as exc:
+            self.awareness.observe_answer("neural", "output_rejected", source_summary(context))
+            self.awareness.model_status="responded"
+            reply=("Mi respuesta local salió incompleta o con un formato incorrecto. No la guardé como respuesta."
+                   if context.get("language")=="es" else
+                   "My local reply was incomplete or incorrectly formatted. I did not save it as an answer.")
+            return self._record("conversation","output_rejected",str(exc),reply)
         except Exception:
             self.awareness.observe_answer("neural", "unavailable", source_summary(context))
             unavailable = ("El modelo de lenguaje local no está disponible. Tus datos guardados siguen intactos."
