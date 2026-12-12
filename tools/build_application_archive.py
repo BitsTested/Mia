@@ -17,7 +17,7 @@ REQUIRED={"MIA-VERSION.txt","mia_mind.py","mia_cognition.py","mia_desktop.pyw",
           "mia_desktop_session.py","mia_maintenance.py","mia_update.py","mia_release.py",
           "mia_touch_keyboard.py","mia_native_touch.py","mia_gesture_decoder.py",
           "assets/keyboard/en_10000.txt","assets/keyboard/es_10000.txt","assets/keyboard/ATTRIBUTION.md",
-          "mia_output_contract.py","mia_prompt_prefix.py","Start-MIA.cmd",
+          "mia_output_contract.py","mia_prompt_prefix.py","mia_walk_1ef2.py","Start-MIA.cmd",
           "Launch-MIA-Desktop.cmd","README.md","assets/sprites/character/gym.png"}
 
 def git(*args,env=None,input=None):
@@ -122,6 +122,13 @@ def build(source,out):
     kept={k:v for k,v in files.items() if not excluded(k)}
     removed={k:v for k,v in files.items() if excluded(k)}
     assert REQUIRED<=kept.keys(),REQUIRED-kept.keys()
+    # The optional review animation must ship as a complete, verified pair.
+    walk="assets/sprites/character/gym-walk-1ef2"
+    if walk+".png" in kept or walk+".json" in kept:
+        assert {walk+".png",walk+".json"}<=kept.keys()
+        report=json.loads(git("show",source+":"+walk+".json"))
+        assert sha256(git("show",source+":"+walk+".png"))==report["atlas_sha256"]
+        assert report["original_cells_preserved"]==40 and report["frame_count"]==80
     # When the accepted keyboard is integrated, these become mandatory too.
     if "mia_native_touch.py" in files or "assets/keyboard/en_10000.txt" in files:
         assert {"mia_native_touch.py","mia_gesture_decoder.py","assets/keyboard/en_10000.txt",

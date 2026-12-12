@@ -8,7 +8,7 @@ import mia_animation_084 as original
 import mia_walk_1ef2 as candidate
 from mia_sprite import CharacterArt,WalkingSprite
 from mia_avatar_context import completed_activity
-OUT=Path("docs/roadmaps/evidence/092-1ec/1ef2-walk")
+OUT=Path("docs/roadmaps/evidence/092-1ec/1ef2-walk-v2")
 root=tk.Tk();root.geometry("560x380");root.configure(bg="#20252e");root.title("MIA integrated walking candidate — renderer")
 label=tk.Label(root,bg="#20252e");label.pack(expand=True)
 status=tk.Label(root,bg="#20252e",fg="white");status.pack()

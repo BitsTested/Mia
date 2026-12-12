@@ -1,3 +1,9 @@
+# 1E-F.2 — integrated acceleration and application feature completion
+
+Integrated branch only; prior terminal source63ebc060 accepted remote. Recovered actual EN/ES latency, semantic and package evidence. Engine and causal guidance890190f1; guarded combined mode and additive walking renderer859bf06f; actual V1 asset6f5f5f3 mechanically passed but visually rejected, V2 correction pending. Read [authorization](092_1EF2_MANAGER_TO_WORKER_HANDOFF.md), [validation](092_1EF2_VALIDATION.md), [worker handoff](092_1EF2_WORKER_TO_MANAGER_HANDOFF.md), [feature matrix](092_1EF2_FEATURE_COMPLETENESS.md), [visual review](092_1EF2_ANIMATION_VISUAL_REVIEW.md) and existing physical protocol. First recover exact live bilingual and integrated CI, inspect V2 actual renders and package/Word provenance. No merge, promotion or install.
+
+---
+
 # 1E-F — controlled application integration and performance recovery
 
 Director authorized separate integration branch only. Exact speech/keyboard/main refs unchanged. Integrated source63ebc060e7df9c431a810ad37207d19cf3a16319 combines accepted keyboard with speech draft protections, natural-output rejection, default coordinated spoken wait and canonical packaging. Refined-prefix rejected; original reusable prefix and clock-last optional. Read [authorization](092_1EF_MANAGER_TO_WORKER_HANDOFF.md), [validation](092_1EF_VALIDATION.md), [worker handoff](092_1EF_WORKER_TO_MANAGER_HANDOFF.md), [feature matrix](092_1EF_FEATURE_COMPLETENESS.md), [physical protocol](092_1EF_PHYSICAL_ACCEPTANCE_PROTOCOL.md). First recover exact integrated CI and actual semantic/cache evidence. No merge, release, install, model replacement, avatar change or physical acceptance. Historical records follow.
