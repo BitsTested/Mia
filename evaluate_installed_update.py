@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -36,11 +37,21 @@ def stable_fixture(data,sha,version):
     return output.getvalue()
 
 def main():
-    sha=os.environ["GITHUB_SHA"]
+    # Projection mode exercises the exact old installed updater with only its
+    # network transport substituted. The production-sized source tree remains
+    # unchanged; no candidate commit or release is published.
+    package_dir=os.environ.get("MIA_PROJECTED_PACKAGE")
+    package=Path(package_dir).resolve() if package_dir else None
+    report=json.loads((package/"package-report.json").read_text()) if package else None
+    sha=report["projection_commit"] if report else os.environ["GITHUB_SHA"]
     version=(Path(__file__).resolve().parent/"MIA-VERSION.txt").read_text().strip()
     stable=version.removesuffix("-dev")
     current_data=fetch(INSTALLED)
-    candidate=fetch(sha)
+    candidate=(package/"application.zip").read_bytes() if package else fetch(sha)
+    assert len(candidate)<=LIMIT
+    if report:
+        assert hashlib.sha256(candidate).hexdigest()==report["archive_sha256"]
+        assert report["source"]==os.environ["GITHUB_SHA"]
     with tempfile.TemporaryDirectory() as folder:
         root=Path(folder)
         home=root/"home"; home.mkdir()
@@ -48,19 +59,46 @@ def main():
             archive.extractall(root)
         app=root/("Mia-"+INSTALLED)
         (root/"candidate.zip").write_bytes(candidate)
-        proof = json.loads(request_bytes(f"https://api.github.com/repos/BitsTested/Mia/commits/{sha}", 2 * 1024 * 1024))
+        proof=({"sha":sha,"commit":{"tree":{"sha":report["projection_tree"]}}} if report else
+               json.loads(request_bytes(f"https://api.github.com/repos/BitsTested/Mia/commits/{sha}",2*1024*1024)))
         assert proof["sha"] == sha
         verification = root/"verified-candidate"
         verification.mkdir()
         modes = safe_extract(root/"candidate.zip", verification, sha)
         verify_git_tree(verification, modes, proof["commit"]["tree"]["sha"])
-        print("Public candidate ZIP matched its GitHub commit tree, including file bytes and executable modes.", flush=True)
+        print(("Isolated application projection" if package else "Public candidate ZIP")+
+              " matched its exact Git tree, including file bytes and executable modes.",flush=True)
+        if package:
+            # Mutation must fail the same complete-tree verification.
+            p=verification/"mia_mind.py"
+            original=p.read_bytes()
+            try:
+                p.write_bytes(original+b"\n# tampered fixture\n")
+                try:verify_git_tree(verification,modes,proof["commit"]["tree"]["sha"])
+                except ValueError:pass
+                else:raise AssertionError("Modified package passed Git tree verification")
+            finally:p.write_bytes(original)
+            print("Modified package blob rejected.",flush=True)
         (root/"stable-fixture.zip").write_bytes(stable_fixture(candidate,sha,stable))
         env=dict(os.environ,HOME=str(home),USERPROFILE=str(home),PYTHONUTF8="1")
         # Explicitly remove common GitHub credential variables.
         for key in ("GH_TOKEN","GITHUB_TOKEN","GH_ENTERPRISE_TOKEN","GITHUB_PAT"):
             env.pop(key,None)
         def run(script,*args):
+            if package:
+                prefix="""
+import mia_maintenance as _maintenance
+from pathlib import Path as _FixturePath
+_original_request_bytes=_maintenance.request_bytes
+def _fixture_request_bytes(url,limit):
+    if url==_maintenance.ARCHIVE_URL+FIXTURE_SHA:
+        data=(_FixturePath.cwd().parent/'candidate.zip').read_bytes()
+        if len(data)>limit:raise ValueError('Download exceeded size limit.')
+        return data
+    return _original_request_bytes(url,limit)
+_maintenance.request_bytes=_fixture_request_bytes
+"""
+                script="FIXTURE_SHA="+repr(sha)+"\n"+prefix+script
             subprocess.run([sys.executable,"-c",script,*args],cwd=app,env=env,check=True,timeout=150)
         run("""
 from pathlib import Path
@@ -101,7 +139,7 @@ assert (root/'MIA-VERSION.txt').read_text().strip()==sys.argv[2]
 assert (root/'local-notes.txt').read_text()=='keep this'
 assert len(list(backup.parent.glob('profiles/*/*.sqlite3')))==1
 assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest()==h for p,h in private.items())
-print('Exact 0.7.2 archive migrated with unmodified installed updater and real public GitHub download.')
+print('Exact 0.7.2 archive migrated using original updater logic; transport is isolated in projection mode.')
 """,sha,version)
         run("""
 from pathlib import Path
@@ -184,6 +222,7 @@ assert (root/'MIA-VERSION.txt').read_text().strip()=='0.7.2-dev'
 print('Stable-fixture rollback preserved all profile memories.')
 """)
     print('Installed-release migration regression passed; simulated publication is not a real stable release.')
+    if package:print("Projection mode: real original installed source, actual candidate tree/bytes, bounded simulated delivery, no published candidate.")
 
 if __name__=="__main__":
     main()
