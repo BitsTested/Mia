@@ -1,8 +1,0 @@
-Native timer played and wrapped 20 frames for down in both views.
-Traceback (most recent call last):
-  File "evaluate_desktop.py", line 1493, in <module>
-    main()
-  File "evaluate_desktop.py", line 956, in main
-    assert seen == [(first + offset) % length for offset in range(length + 1)]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError
