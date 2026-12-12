@@ -193,7 +193,7 @@ class Worker:
                             report["experimental_battery_speech"]=battery_voice
                             report["reusable_prefix_candidate"]=session.model.reusable_prefix
                             report["reasoning_guard_candidate"]=session.model.reasoning_guard
-                             report["refined_prefix_candidate"]=session.model.refined_prefix
+                            report["refined_prefix_candidate"]=session.model.refined_prefix
                             report["prompt_mode"]="scoped candidate" if session.model.scoped_prompt else "lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
                             self.events.put(("runtime_detail",json.dumps(report,indent=2)))
                         elif job=="performance_preset":
