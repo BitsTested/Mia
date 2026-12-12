@@ -2,6 +2,7 @@
 Uses synthetic memory and the real old updater, never a user database.
 """
 import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -14,7 +15,10 @@ OLD = "1a71d556327703e5f8ae550e09d9d3ff0fd72ee0"
 OLD_WARDROBE = "6094897618bf11db72ca0f7f6447ec682d9ac59e"
 
 def main():
-    sha = os.environ["GITHUB_SHA"]
+    package_dir=os.environ.get("MIA_PROJECTED_PACKAGE")
+    package=Path(package_dir).resolve() if package_dir else None
+    report=json.loads((package/"package-report.json").read_text()) if package else None
+    sha=report["projection_commit"] if report else os.environ["GITHUB_SHA"]
     version = (Path(__file__).resolve().parent / "MIA-VERSION.txt").read_text().strip()
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
@@ -54,6 +58,24 @@ assert (root/'MIA-VERSION.txt').read_text().strip() == sys.argv[2]
 assert (root/'assets/sprites/character/gym.png').is_file()
 assert sqlite3.connect(db).execute('select count(*) from memories').fetchone()[0] == 1
 """
+        if package:
+            data=(package/"application.zip").read_bytes()
+            assert report["source"]==os.environ["GITHUB_SHA"]
+            assert len(data)<=40*1024*1024 and hashlib.sha256(data).hexdigest()==report["archive_sha256"]
+            (root/"projected.zip").write_bytes(data)
+            prefix="""
+import mia_maintenance as _maintenance
+from pathlib import Path as _FixturePath
+_original_request_bytes=_maintenance.request_bytes
+def _fixture_request_bytes(url,limit):
+    if url==_maintenance.ARCHIVE_URL+FIXTURE_SHA:
+        data=(_FixturePath.cwd().parent/'projected.zip').read_bytes()
+        if len(data)>limit:raise ValueError('Download exceeded size limit.')
+        return data
+    return _original_request_bytes(url,limit)
+_maintenance.request_bytes=_fixture_request_bytes
+"""
+            script="FIXTURE_SHA="+repr(sha)+"\n"+prefix+script
         subprocess.run([sys.executable, "-c", script, sha, version], cwd=app, env=env, check=True, timeout=120)
         # Verify the actual new source opens the same DB after update, then roll back.
         subprocess.run([sys.executable, "-c", """
