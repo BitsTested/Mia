@@ -10,6 +10,10 @@ jobs:
   reasoning:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [en, es]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,10 +28,10 @@ jobs:
             sleep 2
           done
           docker exec mia-1ef3-ci ollama pull qwen3:4b-instruct-2507-q4_K_M
-      - name: Capture actual integrated English and Spanish responses
+      - name: Capture actual integrated responses in ${{ matrix.language }}
         run: |
           mkdir -p reasoning-evidence
-          python qa/1ef3_engine/examine.py --port 11592 --threads 4 --output reasoning-evidence/ollama-actual.json
+          python qa/1ef3_engine/examine.py --port 11592 --threads 4 --guarded --language ${{ matrix.language }} --output reasoning-evidence/ollama-actual.json
       - name: Capture actual runner attribution and timing details
         if: always()
         run: |
@@ -36,7 +40,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mia-1ef3-reasoning-evidence
+          name: mia-1ef3-reasoning-evidence-${{ matrix.language }}
           path: reasoning-evidence/
       - name: Clean up isolated runner
         if: always()

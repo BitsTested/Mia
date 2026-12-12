@@ -43,39 +43,46 @@ def write(report, path):
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def examine_ollama(port, output, *, capture_only=False, threads=2):
+def examine_ollama(port, output, *, capture_only=False, threads=2, language=None, guarded=False):
     identity = None if capture_only else verify_inventory(port)
     if not capture_only and local_runtime_json("/api/ps", port=port)["models"]:
         raise ValueError("Expected an isolated, unloaded Ollama server")
     rows = []
     model = CaptureModel(PINNED_TAG, api_port=port, context_size=8192, cpu_threads=threads,
                          gpu_layers=0, scoped_prompt=True, native_chat=True,
-                         stream=True, reusable_prefix=True, reasoning_guard=False)
+                         stream=True, reusable_prefix=True, reasoning_guard=guarded)
     model.capture_only = capture_only
     with tempfile.TemporaryDirectory(prefix="mia-1ef3-") as directory:
         session = DesktopSession(Path(directory) / "qa.sqlite3", model=model, speech=object())
         try:
-            for index, (language, name, prompt) in enumerate(CASES):
-                session.configure(language, False, None)
+            cases = [case for case in CASES if language is None or case[0] == language]
+            for index, (locale, name, prompt) in enumerate(cases):
+                session.configure(locale, False, None)
                 session.mind.clear_context()
+                fragments = []
+                model.on_text = fragments.append
                 before = model.answer_calls
                 started = perf_counter()
                 answer = session.respond(prompt, lambda _: None)["text"]
                 elapsed = perf_counter() - started
                 allocation = None if capture_only else model_allocation(PINNED_TAG, local_runtime_json("/api/ps", port=port))
-                row = {"case": name, "language": language, "prompt": prompt,
+                row = {"case": name, "language": locale, "prompt": prompt,
                        "phase": "cold" if index == 0 else "warm", "answer": None if capture_only else answer,
+                       "last_observed_http_text": fragments[-1] if fragments else None,
                        "wall_seconds": None if capture_only else elapsed,
                        "calls": 0 if capture_only else model.answer_calls - before,
                        "outcome": "payload_only" if capture_only else session.mind.state()["last_decision"]["outcome"],
                        "allocation": allocation,
                        "metrics": dict(model.last_metrics), "payload": model.sent}
                 rows.append(row)
-                write({"engine": "capture_only" if capture_only else "ollama", "identity": identity, "rows": rows}, output)
+                write({"engine": "capture_only" if capture_only else "ollama", "identity": identity,
+                       "threads": threads, "reasoning_guard": guarded, "rows": rows}, output)
                 if not capture_only:
                     print(name, round(elapsed, 2), answer, flush=True)
-                    if row["outcome"] != "generated_unverified" or row["calls"] != 1 or allocation.get("placement") != "cpu":
+                    if row["outcome"] not in ("generated_unverified", "output_rejected") or row["calls"] != 1 or allocation.get("placement") != "cpu":
                         raise RuntimeError("Integrated generation or CPU attribution failed. Partial report retained.")
+            if any(row["outcome"] == "output_rejected" for row in rows):
+                raise RuntimeError("The application rejected one or more responses. All observed rows retained.")
         finally:
             session.close()
             if not capture_only:
@@ -146,6 +153,8 @@ def main():
     parser.add_argument("--native-from", type=Path, help="Saved Ollama examination, including request payloads")
     parser.add_argument("--capture-only", action="store_true", help="Collect synthetic request payloads without inference")
     parser.add_argument("--threads", type=int, choices=(2, 4), default=2)
+    parser.add_argument("--language", choices=("en", "es"), help="Examine one language on a fresh runner")
+    parser.add_argument("--guarded", action="store_true", help="Use the existing scoped reasoning experiment")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535 or args.port == 11434:
         parser.error("choose an isolated loopback port")
@@ -155,7 +164,8 @@ def main():
     if args.native_from:
         examine_native(args.port, args.native_from, args.output)
     else:
-        examine_ollama(args.port, args.output, capture_only=args.capture_only, threads=args.threads)
+        examine_ollama(args.port, args.output, capture_only=args.capture_only, threads=args.threads,
+                       language=args.language, guarded=args.guarded)
 
 
 if __name__ == "__main__":
