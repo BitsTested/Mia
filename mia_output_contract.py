@@ -42,3 +42,17 @@ def rejection_reason(answer,request,done_reason):
         if isinstance(nested,dict) or keys & {"question_subject","glosses","language_hints","verified_rule","reasoning_evidence","saved_operator_identity","active_operator_profile","self_model","recent_session_turns","what_is_held_constant","what_changes","assumptions"}:
             return "internal_reference_output"
     return None
+
+_EXPLANATION=re.compile(r"^\s*[¿¡]?(?:why\b|how\b|explain\b|compare\b|what happens\b|what causes\b|por qué\b|por que\b|cómo\b|como\b|explica\w*\b|compara\w*\b|qué pasa\b|que pasa\b|qué ocurre\b|que ocurre\b)",re.I)
+
+def explanation_guidance(request):
+    """Natural prose constraint for ordinary causal/quantitative explanations.
+    No topic-specific rules, examples, output budget or mandatory second call.
+    """
+    if wants_json(request) or not _EXPLANATION.search(request):
+        return ""
+    return (" Explain the actual mechanism and distinguish what changes from what remains fixed. "
+            "State only necessary assumptions; qualify missing conditions rather than inventing them. "
+            "If using an equation, use one consistent relation, check units, and substitute into that same equation. "
+            "Do not present an unrelated formula or categorical consequence unsupported by the stated conditions. "
+            "Give the requested level of detail without repeating the conclusion.")

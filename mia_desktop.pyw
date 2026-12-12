@@ -167,7 +167,7 @@ class Worker:
                         session.review_first=False
                         self.events.put(("runtime_detail","Selective transcription repair "+("enabled" if session.selective_repair else "disabled")+" for this session. All transcripts still require explicit review."))
                         self.events.put(("idle",None))
-                    elif job in ("performance_report","performance_baseline","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_stream","performance_early_voice","performance_battery_voice","performance_retention","performance_preload","performance_single_wait"):
+                    elif job in ("performance_report","performance_baseline","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_docked_acceleration","performance_stream","performance_early_voice","performance_battery_voice","performance_retention","performance_preload","performance_single_wait"):
                         if self.runtime is None or initial_runner_options is None:
                             self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
                         elif job=="performance_baseline":
@@ -198,6 +198,17 @@ class Worker:
                             report["prefix_clock_last_candidate"]=session.model.prefix_clock_last
                             report["prompt_mode"]="scoped candidate" if session.model.scoped_prompt else "lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
                             self.events.put(("runtime_detail",json.dumps(report,indent=2)))
+                        elif job=="performance_docked_acceleration":
+                            enabled,detail=self.runtime.activate_docked_acceleration(session.host,session.model,progress,
+                                lambda report:self.events.put(("acceleration_observation",report)))
+                            runtime_state=self.runtime.status
+                            if enabled:
+                                gpu_trial="gpu-first-parallel"
+                                # Existing warm-voice and memory/power gates still control overlap.
+                                early_voice=True
+                                single_wait=True
+                            self.events.put(("runtime",runtime_state))
+                            self.events.put(("runtime_detail",detail))
                         elif job=="performance_preset":
                             name,=args
                             if name in GPU_TRIALS:
@@ -207,6 +218,10 @@ class Worker:
                                 observed=self.runtime.performance_snapshot(session.model.model,
                                     requested_layers=session.model.runner_options.get("num_gpu"))
                                 options=hardware_candidate(session.host,observed)
+                            elif name=="cpu-4-wide-batch":
+                                from mia_awareness import device_status
+                                ram=device_status().get("available_ram_bytes")
+                                options=PERFORMANCE_PRESETS[name] if type(ram) is int and ram>=6*1024**3 else None
                             else:
                                 options=initial_runner_options if name=="restore" else PERFORMANCE_PRESETS[name]
                             if options is None:
@@ -749,8 +764,9 @@ class App:
         perf_menu.add_command(label="Toggle Z2 A battery speech trial (experimental)",command=lambda:self.performance_action("performance_battery_voice"))
         perf_menu.add_command(label="Run local comparison (experimental)",command=lambda:self.performance_action("performance_benchmark"))
         perf_menu.add_separator()
+        perf_menu.add_command(label="Docked Z2 A acceleration (experimental)",command=lambda:self.performance_action("performance_docked_acceleration"))
         for label,name in (("Automatic offload","automatic"),("CPU only · 4 threads","cpu-4"),
-                           ("CPU only · 8 threads","cpu-8"),("Hybrid request · 16 layers","hybrid-16"),
+                           ("CPU only · 8 threads","cpu-8"),("CPU · 4 threads / larger prefill batch (experimental)","cpu-4-wide-batch"),("Hybrid request · 16 layers","hybrid-16"),
                            ("GPU-first request · docked Z2 A","gpu-first"),("GPU-first + CPU headroom request","gpu-first-parallel"),
                            ("Hardware-aware candidate (experimental)","hardware-aware"),
                            ("Restore startup settings","restore")):

@@ -18,7 +18,7 @@ from mia_context import (rank_records, fit_context, session_context, SESSION_LIM
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_release import installed_version
 from mia_awareness import Awareness, source_summary, report, learning_priority
-from mia_output_contract import OutputContractError, rejection_reason, structured_prefix
+from mia_output_contract import OutputContractError, rejection_reason, structured_prefix, explanation_guidance
 
 VERSION = installed_version(Path(__file__).resolve().parent)
 DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
@@ -1089,6 +1089,11 @@ class LocalModel:
                 r"\b(?:final number only|only the final number|solo con el n[uú]mero final|reply with the code only|reply ok)\s*[.!?]?$",
                 message, re.I):
             budget = 48
+        ordinary_contract=(self.system_prompt in (COMPACT_SYSTEM_PROMPT,FULL_SYSTEM_PROMPT,LEAN_SYSTEM_PROMPT)
+                           and not inline_task and not grounded and acknowledgment is None
+                           and not reasoning and not policy and not context.get("selected_file"))
+        explanation_rule=explanation_guidance(message) if ordinary_contract and not refined_prefix_applied else ""
+        system += explanation_rule
         payload = {
             "model": self.model, "stream": self.stream, "keep_alive": self.effective_keep_alive(),
             "options": {**self.runner_options, "num_predict": budget, "temperature": 0.2, "seed": 42},
@@ -1108,9 +1113,6 @@ class LocalModel:
                           data=json.dumps(payload).encode(),
                           headers={"Content-Type": "application/json"})
         request_ready = perf_counter()
-        ordinary_contract=(self.system_prompt in (COMPACT_SYSTEM_PROMPT,FULL_SYSTEM_PROMPT,LEAN_SYSTEM_PROMPT)
-                           and not inline_task and not grounded and acknowledgment is None
-                           and not reasoning and not policy and not context.get("selected_file"))
         first_text = None
         last_text = None
         if self.stream:
@@ -1147,6 +1149,7 @@ class LocalModel:
         output_rejection=rejection_reason(answer,message,data.get("done_reason")) if ordinary_contract else None
         self.last_metrics = {"wall_seconds": round(perf_counter() - started, 3),
                              "ordinary_output_contract":ordinary_contract,
+                             "explanation_guidance_applied":bool(explanation_rule),
                              "output_rejection":output_rejection,
                              "prefix_clock_last_applied":clock_last_applied,
                              "request_build_ms": round((request_ready-started)*1000,3),

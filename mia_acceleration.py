@@ -138,3 +138,13 @@ class ExperimentalRequestPolicy:
         self.latch("request_failed")
         self.last.update(request_failed=True,fallback_reason=self.reason,next_request_options=dict(CPU_FALLBACK))
         self.notify(dict(self.last))
+
+def docked_preflight(host,report,inventory):
+    """Pre-restart admission; not proof of GPU execution or model residency."""
+    ram=report.get("available_ram_bytes")
+    return (host.get("device")=="ASUS ROG Xbox Ally (2025, Z2 A)"
+            and report.get("runtime_verified_owned") is True
+            and report.get("external_power") is True
+            and type(ram) is int and ram>=6*GIB
+            and report.get("ollama_version")=="0.12.11"
+            and installed_digest(inventory)==PINNED_DIGEST)

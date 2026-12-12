@@ -16,7 +16,7 @@ from urllib.error import URLError
 from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
 from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
-from mia_acceleration import gpu_trial_options, ExperimentalRequestPolicy
+from mia_acceleration import gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK
 
 def local_models():
     opener=build_opener(ProxyHandler({}),NoRedirect())
@@ -36,6 +36,7 @@ PERFORMANCE_PRESETS = {
     "automatic": {"num_ctx":8192},
     "cpu-4": {"num_ctx":8192,"num_gpu":0,"num_thread":4},
     "cpu-8": {"num_ctx":8192,"num_gpu":0,"num_thread":8},
+    "cpu-4-wide-batch": {"num_ctx":8192,"num_gpu":0,"num_thread":4,"num_batch":1024},
     "hybrid-16": {"num_ctx":8192,"num_gpu":16,"num_thread":4},
 }
 BENCHMARK_PRESETS = {**PERFORMANCE_PRESETS, "compact-auto":{"num_ctx":4096}}
@@ -409,6 +410,52 @@ class LocalRuntime:
         finally:
             self._resource_gate.release()
 
+    def activate_docked_acceleration(self, host, model, progress, notify):
+        """One explicit session selection: owned Vulkan -> gated GPU-first.
+        Do not touch an external engine, unknown hardware, or battery operation.
+        Preserve the existing per-request pin/eligibility latch and no-retry rule.
+        """
+        if not self._resource_gate.acquire(blocking=False):
+            return False,"Engine is busy; current configuration retained."
+        try:
+            if not model.engine_gate.acquire(blocking=False):
+                return False,"Inference is busy; current configuration retained."
+            try:
+                if not self.verified_owned():
+                    return False,"MIA-owned engine could not be verified; no restart or change."
+                report=self.performance_snapshot(model.model)
+                inventory=_local_json("tags",timeout=.5)
+                if not docked_preflight(host,report,inventory):
+                    return False,"Docked Z2 A, pinned runtime/model and memory headroom are required."
+                if report.get("owned_launch_vulkan_setting") not in ("1","true","True"):
+                    detail=self.request_vulkan(True,progress)
+                    if not self.verified_owned() or self.status!="ready":
+                        return False,detail
+                report=self.performance_snapshot(model.model)
+                inventory=_local_json("tags",timeout=.5)
+                options=gpu_trial_options("gpu-first-parallel",host,report,inventory)
+                if options is None:
+                    # No implicit offload after an unsuccessful eligibility check.
+                    model.runner_options=dict(CPU_FALLBACK)
+                    model.request_policy=self.experimental_request_policy(
+                        "gpu-first-parallel",host,model,CPU_FALLBACK,notify)
+                    model.request_policy.latch("docked_admission_failed")
+                    model._previous_prefix=None
+                    return False,"Vulkan/GPU admission not established. Verified CPU fallback requested."
+                model.runner_options=dict(options)
+                model.request_policy=self.experimental_request_policy(
+                    "gpu-first-parallel",host,model,options,notify)
+                model.retention_policy=self.retention
+                model.stream=True
+                model._previous_prefix=None
+                return True,"Docked GPU-first request armed with two CPU threads and adaptive retention. Actual backend and speed remain to be measured."
+            except (OSError,HTTPException,ValueError,TypeError,KeyError,AttributeError):
+                return False,"Unable to verify docked acceleration; no performance claim."
+            finally:
+                model.engine_gate.release()
+        finally:
+            self._resource_gate.release()
+
     def comparison(self, model, progress):
         """Serialize optional comparison against preload and interactive model I/O."""
         def busy():
@@ -458,7 +505,8 @@ class LocalRuntime:
             return self._report("unavailable","Ollama executable not found. Check its installation.")
         progress("Starting local AI engine...")
         try:
-            env=dict(os.environ,OLLAMA_HOST="127.0.0.1:11434")
+            env=dict(os.environ,OLLAMA_HOST="127.0.0.1:11434",
+                     OLLAMA_NUM_PARALLEL="1",OLLAMA_MAX_LOADED_MODELS="1")
             # Retain the existing model cache; no download or copy at startup.
             # The engine executable may be managed by MIA or already installed.
             flags=getattr(subprocess,"CREATE_NO_WINDOW",0)
