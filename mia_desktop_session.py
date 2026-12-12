@@ -222,9 +222,11 @@ class DesktopSession:
         transcript = self.speech.transcribe(audio,prefs["language"])
         self.pipeline_timings["asr_passes_ms"].append(round((perf_counter()-transcribe_started)*1000,3))
         first_pass = transcript.text
+        recognition_retry = False
         # If auto-detection misidentifies short speech, retry the same in-memory
         # audio once in the last conversational language. Never silently send it.
         if prefs["language"]=="auto" and (not transcript.text or transcript.language not in ("en","es")):
+            recognition_retry = True
             progress("Language uncertain — retrying local recognition...")
             retry_started = perf_counter()
             retry = self.speech.transcribe(audio,self.mind.language)
@@ -255,7 +257,7 @@ class DesktopSession:
         if selective:
             from mia_speech_policy import selective_repair_eligible
             permitted = selective_repair_eligible(suggestion,eligible,language=transcript.language,
-                probability=transcript.language_probability,retry=first_pass!=transcript.text)
+                probability=transcript.language_probability,retry=recognition_retry)
         self.pipeline_timings["repair_policy"] = "review_first_experimental" if review_first else "selective_experimental" if selective else "legacy"
         self.pipeline_timings["repair_deferred"] = bool(not permitted and callable(repair) and eligible)
         if callable(repair) and eligible and permitted:
@@ -277,7 +279,7 @@ class DesktopSession:
         self.pipeline_timings["transcript_repair_ms"] = self.voice_timings["transcript_repair_ms"]
         self._review_ready = perf_counter()
         self.pipeline_timings["review_backend_ready_ms"] = round((self._review_ready-self._pipeline_origin)*1000,3)
-        return {"original":first_pass or transcript.text,"recognition_retry":first_pass != transcript.text,
+        return {"original":first_pass or transcript.text,"recognition_retry":recognition_retry,
                 "suggestion":suggestion,"uncertain":list(transcript.uncertain),
                 "language":transcript.language,"language_probability":transcript.language_probability,
                 "model_suggested":repaired,"interface_suggested":interface_corrected,
