@@ -103,10 +103,23 @@ jobs:
         run: python mia_cognition.py --self-test
       - name: Exercise Windows desktop with synthetic voice and model
         run: python evaluate_desktop.py
-      - name: Exercise exact currently installed Ally archive, public release discovery and rollback
+      - name: Build bounded exact application projection
+        run: python tools/build_application_archive.py HEAD evidence-application-package
+      - name: Exercise exact installed Ally archive, isolated package delivery and rollback
+        env:
+          MIA_PROJECTED_PACKAGE: evidence-application-package
         run: python evaluate_installed_update.py
       - name: Exercise original 0.7.0 archive with verified compatibility bridge
+        env:
+          MIA_PROJECTED_PACKAGE: evidence-application-package
         run: python evaluate_legacy_update.py
+      - name: Preserve package inventory and size evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mia-application-package-report
+          path: evidence-application-package/package-report.json
+          if-no-files-found: warn
       - name: Create and verify real desktop shortcut on clean Windows runner
         run: |
           python -c "from mia_maintenance import create_shortcuts; print(create_shortcuts(desktop_only=True,refresh_mia=True))"
