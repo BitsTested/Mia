@@ -120,7 +120,7 @@ class Worker:
             gpu_trial=None
             baseline_probe=RuntimeBaselineProbe()
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
-            initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt) if initial_runner_options is not None else None
+            initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt,session.model.reusable_prefix,session.model.reasoning_guard) if initial_runner_options is not None else None
             def recover():
                 nonlocal runtime_state
                 if self.runtime is None:
@@ -191,6 +191,8 @@ class Worker:
                             report["experimental_gpu_eligible"]=policy.active if policy is not None else None
                             report["model_backend_binding"]="unverified; allocation and runner discovery are observations only"
                             report["experimental_battery_speech"]=battery_voice
+                            report["reusable_prefix_candidate"]=session.model.reusable_prefix
+                            report["reasoning_guard_candidate"]=session.model.reasoning_guard
                             report["prompt_mode"]="scoped candidate" if session.model.scoped_prompt else "lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
                             self.events.put(("runtime_detail",json.dumps(report,indent=2)))
                         elif job=="performance_preset":
@@ -229,15 +231,18 @@ class Worker:
                             mode,=args
                             if mode=="restore":
                                 (session.model.system_prompt, session.model.lean_prompt, session.model.compact_prompt,
-                                 session.model.native_chat, session.model.scoped_prompt)=initial_prompt
-                            elif mode in ("lean","compact","full","scoped"):
-                                session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT,"scoped":COMPACT_SYSTEM_PROMPT}[mode]
-                                session.model.scoped_prompt=mode=="scoped"
+                                 session.model.native_chat, session.model.scoped_prompt, session.model.reusable_prefix, session.model.reasoning_guard)=initial_prompt
+                            elif mode in ("lean","compact","full","scoped","prefix","prefix-guard"):
+                                session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT,"scoped":COMPACT_SYSTEM_PROMPT,"prefix":COMPACT_SYSTEM_PROMPT,"prefix-guard":COMPACT_SYSTEM_PROMPT}[mode]
+                                session.model.scoped_prompt=mode in ("scoped","prefix","prefix-guard")
+                                session.model.reusable_prefix=mode in ("prefix","prefix-guard")
+                                session.model.reasoning_guard=mode=="prefix-guard"
                                 session.model.lean_prompt=mode=="lean"
                                 session.model.compact_prompt=mode!="full"
-                                session.model.native_chat=True if mode in ("lean","scoped") else initial_prompt[3]
+                                session.model.native_chat=True if mode in ("lean","scoped","prefix","prefix-guard") else initial_prompt[3]
                             else:
                                 raise ValueError("Unknown prompt mode")
+                            session.model._previous_prefix=None
                             self.events.put(("runtime_detail","Session prompt mode: "+mode+". Saved memories and model weights unchanged."))
                         elif job=="performance_stream":
                             session.model.stream=not session.model.stream
@@ -743,6 +748,8 @@ class App:
             perf_menu.add_command(label=label,command=lambda name=name:self.performance_action("performance_preset",name))
         perf_menu.add_separator()
         perf_menu.add_command(label="Scoped context (experimental)",command=lambda:self.performance_action("performance_prompt","scoped"))
+        perf_menu.add_command(label="Reusable context prefix (experimental)",command=lambda:self.performance_action("performance_prompt","prefix"))
+        perf_menu.add_command(label="Reusable prefix + causal check (experimental)",command=lambda:self.performance_action("performance_prompt","prefix-guard"))
         perf_menu.add_command(label="Lean instructions (experimental)",command=lambda:self.performance_action("performance_prompt","lean"))
         perf_menu.add_command(label="Restore startup instructions",command=lambda:self.performance_action("performance_prompt","restore"))
         perf_menu.add_separator()
