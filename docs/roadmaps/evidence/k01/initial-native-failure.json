@@ -1,0 +1,65 @@
+{
+  "run": 48683527461,
+  "job": 149640282590,
+  "artifact": 16473811212,
+  "sha256": "9e756145d51bec018b220b4ee5cf133afadc8a693431eb022a3b55a51997d452",
+  "rows": [
+    {
+      "id": "N01",
+      "kind": "tap",
+      "status": "infrastructure_or_injection_failure",
+      "error": "OSError",
+      "detail": "[Errno 87] InjectTouchInput"
+    },
+    {
+      "id": "N02",
+      "kind": "tap",
+      "status": "infrastructure_or_injection_failure",
+      "error": "OSError",
+      "detail": "[Errno 87] InjectTouchInput"
+    },
+    {
+      "id": "N03",
+      "kind": "tap",
+      "status": "infrastructure_or_injection_failure",
+      "error": "OSError",
+      "detail": "[Errno 87] InjectTouchInput"
+    },
+    {
+      "id": "N04",
+      "kind": "swipe",
+      "status": "infrastructure_or_injection_failure",
+      "error": "OSError",
+      "detail": "[Errno 87] InjectTouchInput"
+    },
+    {
+      "id": "N05",
+      "kind": "swipe",
+      "status": "infrastructure_or_injection_failure",
+      "error": "OSError",
+      "detail": "[Errno 87] InjectTouchInput"
+    },
+    {
+      "id": "N06",
+      "kind": "swipe",
+      "status": "infrastructure_or_injection_failure",
+      "error": "OSError",
+      "detail": "[Errno 87] InjectTouchInput"
+    },
+    {
+      "id": "N07",
+      "kind": "swipe",
+      "status": "infrastructure_or_injection_failure",
+      "error": "OSError",
+      "detail": "[Errno 87] InjectTouchInput"
+    },
+    {
+      "id": "N08",
+      "kind": "cancel",
+      "status": "infrastructure_or_injection_failure",
+      "error": "OSError",
+      "detail": "[Errno 87] InjectTouchInput"
+    }
+  ],
+  "interpretation": "All eight failed OS injection error87. Original no frame-stage telemetry. Contact ID1 with maxCount1 differs from Microsoft sample ID0; coordinate DPI and bounds not explicitly established. Correct those hypotheses and measure; not a proven root cause yet."
+}
