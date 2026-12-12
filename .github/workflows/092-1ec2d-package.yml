@@ -1,0 +1,34 @@
+name: MIA 1E-C.2D targeted application package and updater
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['.github/workflows/092-1ec2d-package.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+      MIA_PROJECTED_PACKAGE: evidence-1ec2d-package
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build local projected archive and measure full-source contributors
+        run: python tools/build_application_archive.py HEAD evidence-1ec2d-package
+      - name: Exact original 0.7.2 upgrade and rollback with bounded isolated transport
+        run: python evaluate_installed_update.py
+      - name: Clean extraction, modern tree integrity, upgrade and rollback
+        run: python qa/1ec2d_package/modern.py evidence-1ec2d-package
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec2d-package
+          path: |
+            evidence-1ec2d-package/package-report.json
+            evidence-1ec2d-package/modern-update.json
+          if-no-files-found: warn
