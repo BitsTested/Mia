@@ -7,7 +7,7 @@ class OutputContractError(ValueError):
 
 _JSON_REQUEST=re.compile(r"\b(?:as|in|into|only|valid|raw|return|output|produce|generate|give|provide|respond|format|en|como|solo|sólo|devuelve|genera|dame|entrega|responde|formato)\s+(?:(?:a|an|the|un|una|el|la|valid|válido|raw|only|solo|object|objeto|array|arreglo)\s+){0,3}json\b|\bjson\s+(?:only|solamente)\b",re.I)
 _JSON_START=re.compile(r"^\s*(?:[A-Za-zÀ-ÿ]{1,12}\s*)?\{(?:\s|\"|$)|^\s*\[\s*(?:\{|\"|[\d\-]|true\b|false\b|null\b|$)|^\s*\x60{1,3}(?:json)?(?:\s|$)",re.I)
-_INTERNAL_KEYS=re.compile(r'"(?:context|question_subject|glosses|language_hints|verified_rule|what_is_held_constant|what_changes|assumptions|reasoning_evidence|saved_operator_identity|active_operator_profile|self_model|recent_session_turns)"\s*:',re.I)
+_INTERNAL_KEYS=re.compile(r'"(?:context|question_subject|glosses|language_hints|verified_rule|what_is_held_constant|what_changes|assumptions|reasoning_evidence|physical_relationships|saved_operator_identity|active_operator_profile|self_model|recent_session_turns)"\s*:',re.I)
 _FENCE=re.compile(r"^\s*\x60{3}(?:json)?\s*(.*?)\s*\x60{3}\s*$",re.I|re.S)
 
 def wants_json(request):
@@ -39,7 +39,7 @@ def rejection_reason(answer,request,done_reason):
         nested=obj.get("context")
         if isinstance(nested,dict):
             keys.update(nested)
-        if isinstance(nested,dict) or keys & {"question_subject","glosses","language_hints","verified_rule","reasoning_evidence","saved_operator_identity","active_operator_profile","self_model","recent_session_turns","what_is_held_constant","what_changes","assumptions"}:
+        if isinstance(nested,dict) or keys & {"question_subject","glosses","language_hints","verified_rule","reasoning_evidence","physical_relationships","saved_operator_identity","active_operator_profile","self_model","recent_session_turns","what_is_held_constant","what_changes","assumptions"}:
             return "internal_reference_output"
     return None
 
@@ -57,19 +57,18 @@ def physics_reference(request):
     if not _EXPLANATION.search(request) or wants_json(request):
         return ""
     if _HYDRAULICS.search(request) and _PISTON.search(request):
-        return ("Ideal hydraulics: after neglecting losses and elevation head, "
-                "F_in/A_in = F_out/A_out. For a fixed load F_out, solve for F_in. "
-                "For a fixed applied F_in, solve for the available F_out instead. "
-                "For an incompressible fluid A_in * d_in = A_out * d_out, "
-                "so force advantage trades against displacement.")
+        return ("An unchanged piston specifies its area, not a fixed force, pressure or stroke. "
+                "For an ideal jack neglecting losses and elevation head, required input effort "
+                "F_in = load * A_in/A_out. Available output force F_out = applied F_in * A_out/A_in. "
+                "At a specified lift distance d_out, input stroke d_in = d_out * A_out/A_in "
+                "by conservation of fluid volume. Force balance alone does not set either stroke.")
     if _SEALED.search(request) and _GAS_VESSEL.search(request) and _STATE.search(request):
-        return ("Sealed gas, assuming no phase change: gas amount stays fixed and "
-                "P_inside * V / T_absolute stays constant for an ideal gas. "
-                "In a rigid vessel volume stays fixed. For a flexible wall, "
-                "inward deformation requires outside pressure greater than inside "
-                "and sufficient difference to overcome the wall's resistance. "
-                "Do not assume initial pressure equality, fixed volume or constant "
-                "temperature unless those conditions are given or stated as assumptions.")
+        return ("Sealed ideal gas with no phase change: gas amount stays fixed and "
+                "P_inside * V / T_absolute stays constant. Pressure varies directly with temperature "
+                "only at fixed volume. A flexible wall can change volume as the gas cools. "
+                "Outside pressure is an independent condition, unspecified unless given. "
+                "Inward collapse requires outside pressure greater than inside by enough to "
+                "overcome wall resistance. Cooling alone establishes neither onset nor rate.")
     return ""
 
 

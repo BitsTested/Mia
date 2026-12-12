@@ -1024,6 +1024,11 @@ class LocalModel:
                     system += (" For explanations, check the causal direction, fixed conditions, "
                                "units and tradeoffs for internal consistency. Distinguish a changed "
                                "quantity from a changed state; avoid contradictory mechanism claims.")
+                    reference = physics_reference(message)
+                    if reference:
+                        data["physical_relationships"] = reference
+                        system += (" Apply the relevant physical_relationships in the reference data. "
+                                   "Choose the relationship using the constraints in the current question.")
                     reasoning_guard_applied = True
                 if scoped_route and self.reusable_prefix:
                     from mia_prompt_prefix import stable_reference_envelope
@@ -1095,12 +1100,6 @@ class LocalModel:
                            and not reasoning and not policy and not context.get("selected_file"))
         explanation_rule=explanation_guidance(message) if ordinary_contract and not refined_prefix_applied else ""
         system += explanation_rule
-        if explanation_rule and self.native_chat:
-            reference = physics_reference(message)
-            if reference:
-                # Keep the system prefix stable. Append only application-owned
-                # evidence after the existing request and reference envelope.
-                user += "\n\nRelevant physical relationships (reference):\n" + reference
         payload = {
             "model": self.model, "stream": self.stream, "keep_alive": self.effective_keep_alive(),
             "options": {**self.runner_options, "num_predict": budget, "temperature": 0.2, "seed": 42},

@@ -1,10 +1,11 @@
+import json
 import unittest
 from unittest.mock import Mock,patch
 from mia_acceleration import docked_preflight,CPU_FALLBACK,GPU_TRIALS
 from mia_runtime_probe import PINNED_TAG,PINNED_DIGEST
 from mia_runtime import LocalRuntime,PERFORMANCE_PRESETS
 from mia_mind import LocalModel
-from mia_output_contract import explanation_guidance, physics_reference
+from mia_output_contract import explanation_guidance, physics_reference, rejection_reason
 
 class IntegratedAccelerationTests(unittest.TestCase):
     def setUp(self):
@@ -68,9 +69,10 @@ class IntegratedAccelerationTests(unittest.TestCase):
             "¿Cómo cambia la fuerza de salida de un gato hidráulico con el mismo empuje en el émbolo?",
         ):
             reference = physics_reference(question)
-            self.assertIn("For a fixed load F_out, solve for F_in", reference)
-            self.assertIn("For a fixed applied F_in, solve for the available F_out", reference)
-            self.assertIn("A_in * d_in = A_out * d_out", reference)
+            self.assertIn("An unchanged piston specifies its area", reference)
+            self.assertIn("F_in = load * A_in/A_out", reference)
+            self.assertIn("F_out = applied F_in * A_out/A_in", reference)
+            self.assertIn("d_in = d_out * A_out/A_in", reference)
 
     def test_sealed_reference_leaves_wall_and_ambient_conditions_conditional(self):
         for question in (
@@ -80,8 +82,30 @@ class IntegratedAccelerationTests(unittest.TestCase):
             reference = physics_reference(question)
             self.assertIn("gas amount stays fixed", reference)
             self.assertIn("outside pressure greater than inside", reference)
-            self.assertIn("Do not assume initial pressure equality", reference)
+            self.assertIn("Outside pressure is an independent condition", reference)
+            self.assertIn("only at fixed volume", reference)
         for question in ("How does an open bottle cool?", "Explain my bottle.",
                          "Explain pressure in a sealed bottle as JSON.", "Translate into Spanish: sealed gas"):
             with self.subTest(question=question):
                 self.assertEqual(physics_reference(question), "")
+
+    def test_physical_reference_is_opt_in_and_current_request_stays_last(self):
+        question = "How does a hydraulic piston trade force for stroke?"
+        payloads = []
+        with patch("mia_mind.build_opener") as factory:
+            response = factory.return_value.open.return_value.__enter__.return_value
+            response.read.return_value = b'{"message":{"content":"Synthetic reply"}}'
+            for guard in (False, True):
+                model = LocalModel(PINNED_TAG, scoped_prompt=True, reusable_prefix=True,
+                                   reasoning_guard=guard)
+                model.answer(question, {"language": "en"})
+                payloads.append(json.loads(factory.return_value.open.call_args.args[0].data))
+        for payload, guard in zip(payloads, (False, True), strict=True):
+            message = payload["messages"][1]["content"]
+            reference, _, current = message.partition("\n\nCurrent request:\n")
+            self.assertEqual(current, question)
+            self.assertEqual("physical_relationships" in json.loads(reference.split("\n", 1)[1]), guard)
+        self.assertEqual(payloads[0]["options"], payloads[1]["options"])
+        internal = '{"physical_relationships":"internal example"}'
+        self.assertEqual(rejection_reason(internal, question, "stop"), "internal_reference_output")
+        self.assertIsNone(rejection_reason(internal, "Return JSON.", "stop"))
