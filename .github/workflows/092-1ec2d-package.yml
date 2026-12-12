@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [research/mia-092-1ec-speech]
-    paths: ['.github/workflows/092-1ec2d-package.yml']
+    paths: ['.github/workflows/092-1ec2d-package.yml','tools/build_application_archive.py','qa/1ec2d_package/**']
 permissions:
   contents: read
 jobs:
