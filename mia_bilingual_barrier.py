@@ -5,6 +5,7 @@ no new inference or memory access. Only an application-owned producer can
 supply a plan as a separate Python object; no live producer is enabled.
 """
 from dataclasses import dataclass
+from time import perf_counter
 from mia_bilingual_voice import prepare_annotated_reply, MAX_SEGMENTS, MAX_TEXT
 from mia_neural_voice import ASSETS
 
@@ -74,11 +75,14 @@ def play_coordinated_annotated(session,result,plan,prefix,playback_ready,stop):
         return (stop.is_set() or session.active_profile!=plan.profile
                 or getattr(session,"speech_stop",None) is not stop)
     if cancelled():return True
+    started=perf_counter()
     try:
         prepared=prepare_annotated_reply(plan.text,plan.segments,voice,
             renderer=session.voice_renderer,cancelled=cancelled)
     except Exception:
         prepared=None  # No playback has occurred; retain original fallback.
+    finally:
+        session.voice_timings["annotated_prepare_ms"]=round((perf_counter()-started)*1000,3)
     if cancelled():return True
     if not prepared or prepared.get("text")!=plan.text or prepared.get("voice")!=voice:
         return fallback()
@@ -86,6 +90,7 @@ def play_coordinated_annotated(session,result,plan,prefix,playback_ready,stop):
     audio={"key":(plan.text,voice,"mixed","annotated"),
         "audio":prepared["audio"],"cues":prepared["cues"]}
     session.voice_timings["audio_pipeline"]="coordinated_annotated_experimental"
+    session.voice_timings["annotated_segments"]=len(plan.segments)
     # Existing playback bridge publishes final text at complete audio readiness.
     # Never retry/fallback after playback begins, even on partial playback failure.
     return session.play_stream_audio(audio,playback_ready)
