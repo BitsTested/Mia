@@ -1,3 +1,13 @@
+# 1E-F.3 — integrated inference and readiness review
+
+Authorized branch `integration/mia-092-application`, recovery `0d96e8ed27d4b207e8dedca1a9b0563997acdbb8`, submission on PR #23. Recovered the exact 1E-F.2 Windows desktop log and verified archived packaging and updater evidence. Guarded engineering at `401a422` and exact QA at `77613f7` compared the same pinned Qwen model across isolated native and integrated runners. Final desktop and cognitive checks passed. Live guarded reasoning scored one complete, one partial and two failed answers, with 71.507 and 75.485 second warm replies. The standard inference configuration and all approved walking and exercise artwork remain in use. Lean and docked acceleration remain experimental.
+
+All three mandatory 0.9.2 acceptance objectives remain open. Ordinary conversation below 15 seconds needs demonstrated performance with complete, correct bilingual outputs. Artist-quality additive walking in all four directions still needs independent visual approval. The updater passed controlled release fixtures and still requires the full physical Ally lifecycle. No candidate is cleared for installation or publication.
+
+Read the [authorization](092_1EF3_MANAGER_TO_WORKER_HANDOFF.md), [validation](092_1EF3_VALIDATION.md), [worker handoff](092_1EF3_WORKER_TO_MANAGER_HANDOFF.md), [feature matrix](092_1EF3_FEATURE_COMPLETENESS.md), and [physical protocol](092_1EF_PHYSICAL_ACCEPTANCE_PROTOCOL.md). The worker handoff records the exact first unfinished objective and immutable engineering and evidence revisions.
+
+---
+
 # 1E-F.2 — integrated acceleration and application feature completion
 
 Integrated branch only; prior terminal source63ebc060 accepted remote. Recovered actual EN/ES latency, semantic and package evidence. Engine and causal guidance890190f1; guarded combined mode and additive walking renderer859bf06f; actual V1 asset6f5f5f3 mechanically passed but visually rejected, V2 correction pending. Read [authorization](092_1EF2_MANAGER_TO_WORKER_HANDOFF.md), [validation](092_1EF2_VALIDATION.md), [worker handoff](092_1EF2_WORKER_TO_MANAGER_HANDOFF.md), [feature matrix](092_1EF2_FEATURE_COMPLETENESS.md), [visual review](092_1EF2_ANIMATION_VISUAL_REVIEW.md) and existing physical protocol. First recover exact live bilingual and integrated CI, inspect V2 actual renders and package/Word provenance. No merge, promotion or install.
