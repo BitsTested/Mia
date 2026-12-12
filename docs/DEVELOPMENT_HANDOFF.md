@@ -1,3 +1,9 @@
+# 1E-F — controlled application integration and performance recovery
+
+Director authorized separate integration branch only. Exact speech/keyboard/main refs unchanged. Integrated source63ebc060e7df9c431a810ad37207d19cf3a16319 combines accepted keyboard with speech draft protections, natural-output rejection, default coordinated spoken wait and canonical packaging. Refined-prefix rejected; original reusable prefix and clock-last optional. Read [authorization](roadmaps/092_1EF_MANAGER_TO_WORKER_HANDOFF.md), [validation](roadmaps/092_1EF_VALIDATION.md), [worker handoff](roadmaps/092_1EF_WORKER_TO_MANAGER_HANDOFF.md), [feature matrix](roadmaps/092_1EF_FEATURE_COMPLETENESS.md), [physical protocol](roadmaps/092_1EF_PHYSICAL_ACCEPTANCE_PROTOCOL.md). First recover exact integrated CI and actual semantic/cache evidence. No merge, release, install, model replacement, avatar change or physical acceptance. Historical records follow.
+
+---
+
 # 1E-C.2E — bilingual performance optimization and bounded closure preparation
 
 Authorized speech branch; keyboard conditionally accepted unchanged. Recovered complete bilingual terminal results, reusable prefix preferred but not promoted. Targeted canonical updater provisionally accepted. Refined prefix, ASR fixes, annotated speech timing and review-only reconciliation patch prepared. Read [validation](roadmaps/092_1EC2E_VALIDATION.md), [manager authorization](roadmaps/092_1EC2E_MANAGER_TO_WORKER_HANDOFF.md), [worker handoff](roadmaps/092_1EC2E_WORKER_TO_MANAGER_HANDOFF.md), [physical protocol](roadmaps/092_1EC2E_PHYSICAL_ACCEPTANCE_PROTOCOL.md). Recover exact heldout48985038089 and complete desktop48985150115 results. No merge, publication, promotion, physical install or advancement without management acceptance.

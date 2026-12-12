@@ -1,0 +1,36 @@
+name: MIA 1E-F archive and Word preservation
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration/mia-092-application]
+    paths: ['.github/workflows/092-1ef-preserve.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Verify original artifact archives and append Word master
+        run: |
+          python qa/1ef_docs/preserve.py
+          python qa/1ef_docs/append_word.py | tee docs/roadmaps/evidence/092-1ec/1ef-word-provenance.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/MIA_Development_Handoff_0.8.5.docx docs/roadmaps/evidence/092-1ec
+          git commit -m "Preserve 1E-F previous raw archives and append permanent Word development master"
+          git push origin HEAD:refs/heads/integration/mia-092-application
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mia-1ef-word
+          path: |
+            docs/MIA_Development_Handoff_0.8.5.docx
+            docs/roadmaps/evidence/092-1ec/1ef-word-provenance.json
+            docs/roadmaps/evidence/092-1ec/1ef-prior-artifact-provenance.json
+          if-no-files-found: error
