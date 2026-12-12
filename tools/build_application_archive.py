@@ -3,7 +3,7 @@ Full engineering history stays in the source commit. A future release can be
 tagged at an independently approved projection commit, not the research tree.
 Only clearly development-only paths are excluded; runtime tools and assets stay.
 """
-import hashlib, json, os, subprocess, tempfile, zipfile
+import hashlib, io, json, os, subprocess, tempfile, zipfile
 from collections import defaultdict
 from pathlib import Path
 import sys
@@ -39,8 +39,65 @@ def inventory(revision):
         result[path]={"mode":mode,"blob":oid,"bytes":int(size)}
     return result
 
-def archive(revision):
+def git_archive(revision):
     return git("archive","--format=zip","--prefix=Mia-"+revision+"/",revision)
+
+def blob_digest(data):
+    return hashlib.sha1(f"blob {len(data)}\0".encode("ascii")+data).hexdigest()
+
+def archive_differences(data,revision,expected):
+    """Check raw bytes and executable mode; report failures without bypassing proof."""
+    mismatches=[];seen=set()
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        assert z.testzip() is None
+        for entry in z.infolist():
+            if entry.is_dir():continue
+            root,_,name=entry.filename.partition("/")
+            actual=z.read(entry)
+            mode="100755" if (entry.external_attr>>16)&0o111 else "100644"
+            row=expected.get(name)
+            if root!="Mia-"+revision or row is None or name in seen:
+                mismatches.append({"path":name,"reason":"unexpected or duplicate entry"});continue
+            seen.add(name)
+            digest=blob_digest(actual)
+            if digest!=row["blob"] or mode!=row["mode"]:
+                mismatches.append({"path":name,"expected_blob":row["blob"],"actual_blob":digest,
+                    "expected_mode":row["mode"],"actual_mode":mode,"expected_bytes":row["bytes"],
+                    "actual_bytes":len(actual),"crlf_to_lf_matches":blob_digest(actual.replace(b"\r\n",b"\n"))==row["blob"]})
+        mismatches.extend({"path":n,"reason":"missing entry"} for n in sorted(expected.keys()-seen))
+    return mismatches
+
+def archive(revision):
+    """Write canonical Git object bytes/modes directly, not a working-tree export.
+
+    Git archive may apply platform/attribute conversions; a delivery package
+    must reconstruct the exact approved tree, including executable bits.
+    """
+    expected=inventory(revision)
+    output=io.BytesIO()
+    with subprocess.Popen(["git","cat-file","--batch"],cwd=ROOT,stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE,stderr=subprocess.PIPE) as proc:
+        try:
+            with zipfile.ZipFile(output,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+                for path,row in sorted(expected.items()):
+                    proc.stdin.write((row["blob"]+"\n").encode("ascii"));proc.stdin.flush()
+                    header=proc.stdout.readline().decode("ascii").strip().split()
+                    assert header==[row["blob"],"blob",str(row["bytes"])],header
+                    raw=proc.stdout.read(row["bytes"])
+                    assert len(raw)==row["bytes"] and proc.stdout.read(1)==b"\n"
+                    assert blob_digest(raw)==row["blob"]
+                    entry=zipfile.ZipInfo("Mia-"+revision+"/"+path,(2026,12,12,0,0,0))
+                    entry.create_system=3
+                    entry.external_attr=int(row["mode"],8)<<16
+                    entry.compress_type=zipfile.ZIP_DEFLATED
+                    z.writestr(entry,raw)
+        finally:
+            proc.stdin.close()
+        err=proc.stderr.read()
+        assert proc.wait()==0,err
+    data=output.getvalue()
+    assert not archive_differences(data,revision,expected),"Canonical ZIP differs from its Git objects"
+    return data
 
 def archive_groups(data):
     totals=defaultdict(lambda:{"files":0,"compressed":0,"expanded":0})
@@ -67,7 +124,7 @@ def build(source,out):
     if "mia_native_touch.py" in files or "assets/keyboard/en_10000.txt" in files:
         assert {"mia_native_touch.py","mia_gesture_decoder.py","assets/keyboard/en_10000.txt",
                 "assets/keyboard/es_10000.txt","assets/keyboard/ATTRIBUTION.md"}<=kept.keys()
-    full=archive(source)
+    full=git_archive(source)
     before=archive_groups(full)
     with tempfile.TemporaryDirectory(prefix="mia-package-index-") as tmp:
         env=dict(os.environ,GIT_INDEX_FILE=str(Path(tmp)/"index"),
@@ -81,6 +138,8 @@ def build(source,out):
         revision=git("commit-tree",tree,"-p",source,env=env,
                      input=("Application-only package projection of "+source+"\n").encode()).decode().strip()
     assert inventory(revision)==kept
+    legacy_export=git_archive(revision)
+    export_differences=archive_differences(legacy_export,revision,kept)
     data=archive(revision)
     after=archive_groups(data)
     expanded=sum(x["expanded"] for x in after.values())
@@ -89,11 +148,14 @@ def build(source,out):
             "legacy_download_limit":LIMIT,"legacy_expanded_limit":EXPANDED_LIMIT,
             "full_source_archive_bytes":len(full),"full_source_groups":before,
             "package_groups":after,"kept_files":len(kept),"excluded_files":len(removed),
+            "ordinary_git_export_bytes":len(legacy_export),"ordinary_git_export_mismatch_count":len(export_differences),
+            "ordinary_git_export_mismatches":export_differences,"canonical_blob_mode_verification":True,
             "excluded_inventory":removed,
             "policy":"No ref update, release, publication or evidence deletion; local projection commit only."}
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
     (out/"package-report.json").write_text(json.dumps(report,indent=2),encoding="utf8")
-    print(json.dumps({k:v for k,v in report.items() if k!="excluded_inventory"}),flush=True)
+    print(json.dumps({k:v for k,v in report.items() if k not in ("excluded_inventory","ordinary_git_export_mismatches")}),flush=True)
+    print(json.dumps({"git_export_mismatch_examples":export_differences[:12]}),flush=True)
     assert len(data)<=LIMIT,"Projected archive still exceeds unchanged legacy download limit"
     assert expanded<=EXPANDED_LIMIT,"Projected archive exceeds unchanged legacy expanded limit"
     (out/"application.zip").write_bytes(data)
