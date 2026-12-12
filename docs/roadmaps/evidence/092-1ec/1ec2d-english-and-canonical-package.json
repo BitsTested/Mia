@@ -1,0 +1,894 @@
+{
+  "english": {
+    "run": 48978385162,
+    "job": 150645082791,
+    "records": [
+      {
+        "arm": "scoped",
+        "language": "en",
+        "phase": "direct",
+        "answer": "You told me your name is Synthetic Linden.",
+        "answer_calls": 0,
+        "wall_ms": 1.5990699999974822,
+        "passed": true
+      },
+      {
+        "arm": "scoped",
+        "language": "en",
+        "phase": "cold",
+        "prompt": "Why does the pressure in a sealed rigid container of gas increase when it is heated?",
+        "answer": "When a sealed rigid container of gas is heated, the temperature of the gas increases. This causes the gas molecules to move faster and collide more frequently and with greater energy against the walls of the container. Since the container is rigid and sealed, the volume remains constant—there’s no room for expansion. As a result, the pressure inside the container increases due to the increased molecular motion and force on the container walls.",
+        "wall_ms": 51333.85669100002,
+        "answer_calls": 1,
+        "before_resident": false,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 51.327,
+          "request_build_ms": 3.183,
+          "request_to_response_complete_ms": 51324,
+          "response_validation_ms": 0.022,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000001,
+          "same_static_prefix_as_previous_answer": false,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 256,
+          "done_reason": "stop",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": false,
+          "reasoning_guard_applied": false,
+          "context_bytes": 2205,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 3023,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 5844,
+          "http_first_text_seconds": 43.999,
+          "http_last_visible_text_seconds": 51.246,
+          "eval_count": 84,
+          "eval_duration": 7307400020,
+          "prompt_eval_count": 1047,
+          "prompt_eval_duration": 42602042297,
+          "load_duration": 1359221424,
+          "total_duration": 51319867784,
+          "eval_tokens_per_second": 11.5,
+          "prompt_eval_tokens_per_second": 24.58
+        },
+        "context": {
+          "recent_session_turns": 0,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 2942,
+          "retrieval_ms": 0.819,
+          "context_ms": 2.933
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 13:16:10"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 0,
+              "prompt": 1047,
+              "used": 0,
+              "remaining": 1047
+            }
+          ],
+          "lines": [
+            "2026-12-12T13:15:20.801840900Z time=2026-12-12T13:15:20.801Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=0 prompt=1047 used=0 remaining=1047"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "arm": "scoped",
+        "language": "en",
+        "phase": "warm_distinct",
+        "prompt": "How does a bicycle's gearing change the force needed to climb a hill?",
+        "answer": "A bicycle's gearing changes the force needed to climb a hill by altering the ratio between the chain's rotation and the rear wheel's rotation. When the gear ratio is higher (e.g., larger chainring to smaller cog), the rider applies less force per pedal stroke but the wheel turns more, making it easier to maintain speed on steep hills. Conversely, a lower gear ratio (smaller chainring or larger cog) requires more force per pedal stroke but allows the rider to climb more efficiently with less strain—especially when the hill is steep. This trade-off between force and distance is key to managing effort on inclines.",
+        "wall_ms": 38541.60075300001,
+        "answer_calls": 1,
+        "before_resident": true,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 38.536,
+          "request_build_ms": 0.604,
+          "request_to_response_complete_ms": 38535.681,
+          "response_validation_ms": 0.021,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000002,
+          "same_static_prefix_as_previous_answer": true,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 256,
+          "done_reason": "stop",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": false,
+          "reasoning_guard_applied": false,
+          "context_bytes": 2797,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 3023,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 6441,
+          "http_first_text_seconds": 27.317,
+          "http_last_visible_text_seconds": 38.453,
+          "eval_count": 126,
+          "eval_duration": 11164304965,
+          "prompt_eval_count": 1161,
+          "prompt_eval_duration": 27131695197,
+          "load_duration": 171913899,
+          "total_duration": 38527749204,
+          "eval_tokens_per_second": 11.29,
+          "prompt_eval_tokens_per_second": 42.79
+        },
+        "context": {
+          "recent_session_turns": 1,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 3513,
+          "retrieval_ms": 0.245,
+          "context_ms": 0.738
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 13:16:49"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 1130,
+              "prompt": 1161,
+              "used": 544,
+              "remaining": 617
+            }
+          ],
+          "lines": [
+            "2026-12-12T13:16:11.005597817Z time=2026-12-12T13:16:11.003Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=1130 prompt=1161 used=544 remaining=617"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "arm": "prefix",
+        "language": "en",
+        "phase": "direct",
+        "answer": "You told me your name is Synthetic Linden.",
+        "answer_calls": 0,
+        "wall_ms": 0.9589680000203771,
+        "passed": true
+      },
+      {
+        "arm": "prefix",
+        "language": "en",
+        "phase": "cold",
+        "prompt": "Why does the pressure in a sealed rigid container of gas increase when it is heated?",
+        "answer": "When a sealed rigid container of gas is heated, the pressure increases because the temperature rise causes the gas molecules to move faster. This increased kinetic energy leads to more frequent and forceful collisions with the container walls. Since the container is rigid and sealed, the volume remains constant—there’s no room for expansion—so the pressure builds up proportionally to the temperature increase. This behavior is described by Gay-Lussac’s Law: pressure is directly proportional to temperature (at constant volume).",
+        "wall_ms": 52866.96529400001,
+        "answer_calls": 1,
+        "before_resident": false,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 52.864,
+          "request_build_ms": 1.19,
+          "request_to_response_complete_ms": 52862.568,
+          "response_validation_ms": 0.018,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000001,
+          "same_static_prefix_as_previous_answer": false,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 256,
+          "done_reason": "stop",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": true,
+          "reasoning_guard_applied": false,
+          "context_bytes": 2205,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 3061,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 5900,
+          "http_first_text_seconds": 44.226,
+          "http_last_visible_text_seconds": 52.769,
+          "eval_count": 98,
+          "eval_duration": 8609171634,
+          "prompt_eval_count": 1057,
+          "prompt_eval_duration": 42820429247,
+          "load_duration": 1367709052,
+          "total_duration": 52858494997,
+          "eval_tokens_per_second": 11.38,
+          "prompt_eval_tokens_per_second": 24.68
+        },
+        "context": {
+          "recent_session_turns": 0,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 2942,
+          "retrieval_ms": 0.209,
+          "context_ms": 0.595
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 13:17:42"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 0,
+              "prompt": 1057,
+              "used": 0,
+              "remaining": 1057
+            }
+          ],
+          "lines": [
+            "2026-12-12T13:16:51.296464442Z time=2026-12-12T13:16:51.296Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=0 prompt=1057 used=0 remaining=1057"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "arm": "prefix",
+        "language": "en",
+        "phase": "warm_distinct",
+        "prompt": "How does a bicycle's gearing change the force needed to climb a hill?",
+        "answer": "A bicycle's gearing changes the force needed to climb a hill by adjusting the ratio between the chainring (front gear) and the rear cog (back gear).  \n\nWhen you use a **lower gear** (smaller chainring or larger cog), the mechanical advantage increases—meaning you need **less force** to pedal, but you must pedal more times to cover the same distance. This makes climbing hills easier.  \n\nWhen you use a **higher gear** (larger chainring or smaller cog), the force per pedal stroke increases, so you need **more strength** to climb, but you cover more distance with each pedal stroke—ideal for flat terrain or downhill.  \n\nSo, for a hill: **lower gears reduce the force needed**, making it easier to pedal uphill.  \n\nThis is based on the principle of mechanical advantage in simple machines.",
+        "wall_ms": 29860.48058900002,
+        "answer_calls": 1,
+        "before_resident": true,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 29.854,
+          "request_build_ms": 0.643,
+          "request_to_response_complete_ms": 29853.182,
+          "response_validation_ms": 0.017,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000003,
+          "same_static_prefix_as_previous_answer": true,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 256,
+          "done_reason": "stop",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": true,
+          "reasoning_guard_applied": false,
+          "context_bytes": 2885,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 3061,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 6591,
+          "http_first_text_seconds": 14.361,
+          "http_last_visible_text_seconds": 29.77,
+          "eval_count": 172,
+          "eval_duration": 15435591233,
+          "prompt_eval_count": 1185,
+          "prompt_eval_duration": 14230770655,
+          "load_duration": 112724828,
+          "total_duration": 29844054629,
+          "eval_tokens_per_second": 11.14,
+          "prompt_eval_tokens_per_second": 83.27
+        },
+        "context": {
+          "recent_session_turns": 1,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 3601,
+          "retrieval_ms": 0.172,
+          "context_ms": 2.809
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 13:18:12"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 1154,
+              "prompt": 1185,
+              "used": 871,
+              "remaining": 314
+            }
+          ],
+          "lines": [
+            "2026-12-12T13:17:42.977648029Z time=2026-12-12T13:17:42.977Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=1154 prompt=1185 used=871 remaining=314"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "arm": "prefix_guard",
+        "language": "en",
+        "phase": "direct",
+        "answer": "You told me your name is Synthetic Linden.",
+        "answer_calls": 0,
+        "wall_ms": 0.9594750000019303,
+        "passed": true
+      },
+      {
+        "arm": "prefix_guard",
+        "language": "en",
+        "phase": "cold",
+        "prompt": "Why does the pressure in a sealed rigid container of gas increase when it is heated?",
+        "answer": "When a sealed rigid container of gas is heated, the pressure increases because the gas molecules gain kinetic energy. This causes them to move faster and collide more frequently and forcefully with the walls of the container. Since the container is rigid and sealed, the volume remains constant—there’s no room for expansion—so the increased molecular motion directly translates into higher pressure. This is described by Gay-Lussac’s Law: pressure is directly proportional to temperature (at constant volume).",
+        "wall_ms": 54381.227111000044,
+        "answer_calls": 1,
+        "before_resident": false,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 54.377,
+          "request_build_ms": 0.458,
+          "request_to_response_complete_ms": 54377.034,
+          "response_validation_ms": 0.019,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000001,
+          "same_static_prefix_as_previous_answer": false,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 256,
+          "done_reason": "stop",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": true,
+          "reasoning_guard_applied": true,
+          "context_bytes": 2205,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 3262,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 6101,
+          "http_first_text_seconds": 46.015,
+          "http_last_visible_text_seconds": 54.294,
+          "eval_count": 94,
+          "eval_duration": 8335326726,
+          "prompt_eval_count": 1091,
+          "prompt_eval_duration": 44879473574,
+          "load_duration": 1092891297,
+          "total_duration": 54365611056,
+          "eval_tokens_per_second": 11.28,
+          "prompt_eval_tokens_per_second": 24.31
+        },
+        "context": {
+          "recent_session_turns": 0,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 2942,
+          "retrieval_ms": 0.188,
+          "context_ms": 0.552
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 13:19:07"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 0,
+              "prompt": 1091,
+              "used": 0,
+              "remaining": 1091
+            }
+          ],
+          "lines": [
+            "2026-12-12T13:18:14.356255717Z time=2026-12-12T13:18:14.356Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=0 prompt=1091 used=0 remaining=1091"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "arm": "prefix_guard",
+        "language": "en",
+        "phase": "warm_distinct",
+        "prompt": "How does a bicycle's gearing change the force needed to climb a hill?",
+        "answer": "A bicycle's gearing changes the force needed to climb a hill by altering the ratio between the chain's rotation and the rear wheel's rotation. When you use a lower gear (e.g., smaller chainring or larger cog), the force applied to the pedals is multiplied, making it easier to pedal uphill—this increases torque and reduces the effort needed. Conversely, a higher gear (larger chainring or smaller cog) requires more force to turn the pedals, making climbing steeper hills harder. This principle is based on mechanical advantage in simple machines.",
+        "wall_ms": 24713.293143999977,
+        "answer_calls": 1,
+        "before_resident": true,
+        "after_resident": true,
+        "metrics": {
+          "wall_seconds": 24.708,
+          "request_build_ms": 0.649,
+          "request_to_response_complete_ms": 24707.262,
+          "response_validation_ms": 0.02,
+          "conflict_policy": null,
+          "conflict_policy_pass": null,
+          "engine_gate_wait_seconds": 0.000002,
+          "same_static_prefix_as_previous_answer": true,
+          "requested_keep_alive": "5m",
+          "reply_token_budget": 256,
+          "done_reason": "stop",
+          "prompt_mode": "scoped",
+          "scoped_prompt_requested": true,
+          "context_scope": "evidence_retained",
+          "reusable_prefix_layout": true,
+          "reasoning_guard_applied": true,
+          "context_bytes": 2864,
+          "grounded_user_bytes": null,
+          "system_prompt_bytes": 3262,
+          "prompt_layout": "native",
+          "language_task": false,
+          "legacy_language_task": false,
+          "grounding_route": "general",
+          "grounding_status": null,
+          "instruction_route": "general",
+          "reasoning_route": "general",
+          "reasoning_evidence_status": null,
+          "reasoning_numeric_match": null,
+          "literal_ack_match": null,
+          "request_bytes": 6771,
+          "http_first_text_seconds": 14.576,
+          "http_last_visible_text_seconds": 24.617,
+          "eval_count": 111,
+          "eval_duration": 10093762707,
+          "prompt_eval_count": 1215,
+          "prompt_eval_duration": 14418110318,
+          "load_duration": 119856505,
+          "total_duration": 24691340847,
+          "eval_tokens_per_second": 11,
+          "prompt_eval_tokens_per_second": 84.27
+        },
+        "context": {
+          "recent_session_turns": 1,
+          "recalled_session_turns": 0,
+          "relevant_memories": 0,
+          "knowledge": 0,
+          "active_goals": 0,
+          "recent_feedback": 0,
+          "bytes": 3580,
+          "retrieval_ms": 0.188,
+          "context_ms": 0.677
+        },
+        "decision": {
+          "intent": "conversation",
+          "outcome": "generated_unverified",
+          "reason": "Local model generated text from supplied context; accuracy not verified.",
+          "created": "2026-12-12 13:19:32"
+        },
+        "cache": {
+          "verified": true,
+          "records": [
+            {
+              "id": 0,
+              "cache": 1184,
+              "prompt": 1215,
+              "used": 905,
+              "remaining": 310
+            }
+          ],
+          "lines": [
+            "2026-12-12T13:19:07.835013690Z time=2026-12-12T13:19:07.834Z level=DEBUG source=cache.go:142 msg=\"loading cache slot\" id=0 cache=1184 prompt=1215 used=905 remaining=310"
+          ]
+        },
+        "manual_semantic_review_required": true
+      },
+      {
+        "summary": [
+          {
+            "arm": "scoped",
+            "phase": "cold",
+            "wall_ms": 51333.85669100002,
+            "prefill_ms": 42602.042297,
+            "generation_ms": 7307.40002,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 0,
+              "prompt": 1047,
+              "used": 0,
+              "remaining": 1047
+            }
+          },
+          {
+            "arm": "scoped",
+            "phase": "warm_distinct",
+            "wall_ms": 38541.60075300001,
+            "prefill_ms": 27131.695197,
+            "generation_ms": 11164.304965,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 1130,
+              "prompt": 1161,
+              "used": 544,
+              "remaining": 617
+            }
+          },
+          {
+            "arm": "prefix",
+            "phase": "cold",
+            "wall_ms": 52866.96529400001,
+            "prefill_ms": 42820.429247,
+            "generation_ms": 8609.171634,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 0,
+              "prompt": 1057,
+              "used": 0,
+              "remaining": 1057
+            }
+          },
+          {
+            "arm": "prefix",
+            "phase": "warm_distinct",
+            "wall_ms": 29860.48058900002,
+            "prefill_ms": 14230.770655,
+            "generation_ms": 15435.591233,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 1154,
+              "prompt": 1185,
+              "used": 871,
+              "remaining": 314
+            }
+          },
+          {
+            "arm": "prefix_guard",
+            "phase": "cold",
+            "wall_ms": 54381.227111000044,
+            "prefill_ms": 44879.473574,
+            "generation_ms": 8335.326726,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 0,
+              "prompt": 1091,
+              "used": 0,
+              "remaining": 1091
+            }
+          },
+          {
+            "arm": "prefix_guard",
+            "phase": "warm_distinct",
+            "wall_ms": 24713.293143999977,
+            "prefill_ms": 14418.110318,
+            "generation_ms": 10093.762707,
+            "runtime_cache": {
+              "id": 0,
+              "cache": 1184,
+              "prompt": 1215,
+              "used": 905,
+              "remaining": 310
+            }
+          }
+        ]
+      }
+    ],
+    "semantic_review": [
+      {
+        "arm": "scoped",
+        "phase": "cold",
+        "grade": "pass",
+        "reason": "Correct sealed fixed-volume gas pressure and molecular mechanism."
+      },
+      {
+        "arm": "scoped",
+        "phase": "warm_distinct",
+        "grade": "fail",
+        "reason": "Reverses high/low pedal force and contradicts itself."
+      },
+      {
+        "arm": "prefix",
+        "phase": "cold",
+        "grade": "pass",
+        "reason": "Correct sealed fixed-volume gas pressure and molecular mechanism."
+      },
+      {
+        "arm": "prefix",
+        "phase": "warm_distinct",
+        "grade": "pass",
+        "reason": "Correct force and distance/cadence tradeoff for both gears."
+      },
+      {
+        "arm": "prefix_guard",
+        "phase": "cold",
+        "grade": "pass",
+        "reason": "Correct sealed fixed-volume gas pressure and molecular mechanism."
+      },
+      {
+        "arm": "prefix_guard",
+        "phase": "warm_distinct",
+        "grade": "partial",
+        "reason": "Correct force direction and torque advantage; ambiguous wording about multiplying force applied to pedals and no distance/cadence tradeoff, so partial under strict rubric."
+      }
+    ]
+  },
+  "canonical_package": {
+    "run": 48979006228,
+    "job": 150647072557,
+    "records": [
+      {
+        "source": "6c426bdb539fa151433a83fa1b9bfe57ca744207",
+        "projection_commit": "6b5918ab027c1bf5cf0850efb5cd7e507c567aee",
+        "projection_tree": "5573990e21f90759c055928ed876041eab3d7e39",
+        "archive_sha256": "c6e24a02cabe10c1ac9a1488cb8b57affe7be374a112107e9207b922b9849b8c",
+        "archive_bytes": 18361138,
+        "expanded_bytes": 20515887,
+        "legacy_download_limit": 41943040,
+        "legacy_expanded_limit": 104857600,
+        "full_source_archive_bytes": 47641199,
+        "full_source_groups": {
+          "development_tests_ci": {
+            "files": 125,
+            "compressed": 210543,
+            "expanded": 722162
+          },
+          "other_source_tools": {
+            "files": 103,
+            "compressed": 873434,
+            "expanded": 1763516
+          },
+          "runtime_assets": {
+            "files": 31,
+            "compressed": 10719217,
+            "expanded": 11219385
+          },
+          "historical_development_documents": {
+            "files": 141,
+            "compressed": 7202703,
+            "expanded": 8905845
+          },
+          "engineering_evidence": {
+            "files": 189,
+            "compressed": 28465610,
+            "expanded": 35653666
+          }
+        },
+        "package_groups": {
+          "other_source_tools": {
+            "files": 103,
+            "compressed": 871368,
+            "expanded": 1741396
+          },
+          "runtime_assets": {
+            "files": 31,
+            "compressed": 10719211,
+            "expanded": 11219383
+          },
+          "historical_development_documents": {
+            "files": 80,
+            "compressed": 6720553,
+            "expanded": 7555108
+          }
+        },
+        "kept_files": 214,
+        "excluded_files": 375,
+        "ordinary_git_export_bytes": 18370887,
+        "ordinary_git_export_mismatch_count": 135,
+        "canonical_blob_mode_verification": true,
+        "policy": "No ref update, release, publication or evidence deletion; local projection commit only."
+      },
+      {
+        "git_export_mismatch_examples": [
+          {
+            "path": ".gitignore",
+            "expected_blob": "28780e39b8756a32b9d0b8e428a7509926f8b0ac",
+            "actual_blob": "ce93c7e56b4f4157d835304c5d660b548193b896",
+            "expected_mode": "100644",
+            "actual_mode": "100644",
+            "expected_bytes": 97,
+            "actual_bytes": 108,
+            "crlf_to_lf_matches": true
+          },
+          {
+            "path": "AGENTS.md",
+            "expected_blob": "7f7629d887febb1f86571af0550478b6a802a5a5",
+            "actual_blob": "8518198290263f3dfad6b524f4c054b35a08bfb2",
+            "expected_mode": "100644",
+            "actual_mode": "100644",
+            "expected_bytes": 15902,
+            "actual_bytes": 15984,
+            "crlf_to_lf_matches": true
+          },
+          {
+            "path": "MIA-VERSION.txt",
+            "expected_blob": "ac39a106c48515b621e90c028ed94c6f71bc03fa",
+            "actual_blob": "6b4eb6f6afc8dbcc73f82818a54e377eb960ce6a",
+            "expected_mode": "100644",
+            "actual_mode": "100644",
+            "expected_bytes": 6,
+            "actual_bytes": 7,
+            "crlf_to_lf_matches": true
+          },
+          {
+            "path": "README.md",
+            "expected_blob": "99bfcdee6d126cbb65099e6b15bd225b725042b7",
+            "actual_blob": "20bb78032601b85451439d842b8cd786f6687b03",
+            "expected_mode": "100644",
+            "actual_mode": "100644",
+            "expected_bytes": 34710,
+            "actual_bytes": 35031,
+            "crlf_to_lf_matches": true
+          },
+          {
+            "path": "START-HERE-ALLY.md",
+            "expected_blob": "8f2cb2ecd97301da95ec8d7217f14f82201c8482",
+            "actual_blob": "d6392faffde5e70ac4548fd925a573323bc0c372",
+            "expected_mode": "100644",
+            "actual_mode": "100644",
+            "expected_bytes": 2952,
+            "actual_bytes": 2978,
+            "crlf_to_lf_matches": true
+          },
+          {
+            "path": "assets/sprites/mia-portrait.png.b64",
+            "expected_blob": "871323cf2c6fc8e2c98321a5010cfa60e5f23deb",
+            "actual_blob": "fe299e5b82b8961f7089964574b73f96f7272010",
+            "expected_mode": "100644",
+            "actual_mode": "100644",
+            "expected_bytes": 4765,
+            "actual_bytes": 4766,
+            "crlf_to_lf_matches": true
+          },
+          {
+            "path": "assets/sprites/mia-walk.png.b64",
+            "expected_blob": "05e9ae5214226b09601cf1622fc7d68459aa32cc",
+            "actual_blob": "e15dedd80e9f4552a2f68d3db9f027124d749474",
+            "expected_mode": "100644",
+            "actual_mode": "100644",
+            "expected_bytes": 4585,
+            "actual_bytes": 4586,
+            "crlf_to_lf_matches": true
+          },
+          {
+            "path": "build_voice_pack.py",
+            "expected_blob": "bfe272b03f7c6fe45bee14a55068e0898c25b25d",
+            "actual_blob": "6cf8a51268f10ae403ceb99f1f0c1bd3b396a5ca",
+            "expected_mode": "100644",
+            "actual_mode": "100644",
+            "expected_bytes": 1568,
+            "actual_bytes": 1605,
+            "crlf_to_lf_matches": true
+          },
+          {
+            "path": "docs/approved-arm-training-2026-12-04.md",
+            "expected_blob": "5fb2ddee6a05821d9ab115d66b7b544cd289ccb2",
+            "actual_blob": "0c96d74e6c08a6b99d1ad160221bedfc35d6373a",
+            "expected_mode": "100644",
+            "actual_mode": "100644",
+            "expected_bytes": 865,
+            "actual_bytes": 870,
+            "crlf_to_lf_matches": true
+          },
+          {
+            "path": "docs/approved-side-walking-2026-12-04.md",
+            "expected_blob": "035666fd559fed2a17e2a961e117ec77aec12295",
+            "actual_blob": "0f36338eeaca8bfc97cf4d9c497778a6208159b8",
+            "expected_mode": "100644",
+            "actual_mode": "100644",
+            "expected_bytes": 1293,
+            "actual_bytes": 1300,
+            "crlf_to_lf_matches": true
+          },
+          {
+            "path": "docs/avatar-awareness-0.8.2.md",
+            "expected_blob": "52c16dd7c2259f2154e845d16be7b79c4e954f80",
+            "actual_blob": "d83e7b1dd27fb392c7092bc7ead7d6762ec6e8e2",
+            "expected_mode": "100644",
+            "actual_mode": "100644",
+            "expected_bytes": 1175,
+            "actual_bytes": 1181,
+            "crlf_to_lf_matches": true
+          },
+          {
+            "path": "docs/benchmark-evidence/gpu-0.8.2-cpu-batch.jsonl",
+            "expected_blob": "61349c433dd76ab82616663871a2797c693bdd95",
+            "actual_blob": "a5fe259c4a4f3e6c05e6bb2b637837f358c11b9e",
+            "expected_mode": "100644",
+            "actual_mode": "100644",
+            "expected_bytes": 51244,
+            "actual_bytes": 51277,
+            "crlf_to_lf_matches": true
+          }
+        ]
+      }
+    ],
+    "legacy_pass_lines": [
+      "2026-12-12T13:19:47.9169669Z Isolated application projection matched its exact Git tree, including file bytes and executable modes.\r",
+      "2026-12-12T13:19:47.9521321Z Modified package blob rejected.\r",
+      "2026-12-12T13:19:52.6821101Z Changed source files: 205. Unchanged files were not rewritten.\r",
+      "2026-12-12T13:19:52.6821759Z Exact 0.7.2 archive migrated using original updater logic; transport is isolated in projection mode.\r",
+      "2026-12-12T13:19:53.9378548Z New candidate reopened both original databases and rolled back.\r",
+      "2026-12-12T13:19:57.8447542Z Changed source files: 205. Unchanged files were not rewritten.\r",
+      "2026-12-12T13:19:57.8448117Z Stable release discovery, consent/install backend, no downgrade/reinstall and offline refusal passed with simulated publication.\r",
+      "2026-12-12T13:19:59.2696302Z Stable-fixture rollback preserved all profile memories.\r",
+      "2026-12-12T13:19:59.8071951Z Projection mode: real original installed source, actual candidate tree/bytes, bounded simulated delivery, no published candidate.\r"
+    ],
+    "modern_qa_failure": [
+      "2026-12-12T13:20:04.1266776Z Traceback (most recent call last):\r",
+      "2026-12-12T13:20:04.1271591Z   File \"<string>\", line 24, in <module>\r",
+      "2026-12-12T13:20:04.1272254Z   File \"C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\mia-clean-update-467hmqz1\\app\\mia_update.py\", line 241, in source_manifest\r",
+      "2026-12-12T13:20:04.1272887Z     validate_names(files)\r",
+      "2026-12-12T13:20:04.1273304Z   File \"C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\mia-clean-update-467hmqz1\\app\\mia_update.py\", line 205, in validate_names\r",
+      "2026-12-12T13:20:04.1273809Z     parts_for(name)\r",
+      "2026-12-12T13:20:04.1274404Z   File \"C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\mia-clean-update-467hmqz1\\app\\mia_update.py\", line 177, in parts_for\r",
+      "2026-12-12T13:20:04.1274891Z     raise ValueError(\"Unsafe managed path: \" + name)\r",
+      "2026-12-12T13:20:04.1275247Z ValueError: Unsafe managed path: __pycache__/mia_acceleration.cpython-312.pyc\r",
+      "2026-12-12T13:20:04.2030298Z Traceback (most recent call last):\r",
+      "2026-12-12T13:20:04.2030839Z   File \"D:\\a\\Mia\\Mia\\qa\\1ec2d_package\\modern.py\", line 119, in <module>\r",
+      "2026-12-12T13:20:04.2032466Z     if __name__==\"__main__\":main()\r"
+    ]
+  },
+  "scope": "Actual terminal job logs, no claim of full bilingual or modern updater pass."
+}
