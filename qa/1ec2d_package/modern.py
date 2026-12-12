@@ -9,6 +9,8 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from tools.build_application_archive import git,archive,inventory,LIMIT,EXPANDED_LIMIT,archive_groups
 from mia_maintenance import safe_extract,verify_git_tree
+KEYBOARD_PATHS=("mia_touch_keyboard.py","mia_native_touch.py","mia_gesture_decoder.py",
+                "assets/keyboard/en_10000.txt","assets/keyboard/es_10000.txt","assets/keyboard/ATTRIBUTION.md")
 
 def successor(report):
     base=report["projection_commit"]
@@ -46,6 +48,17 @@ def main():
         root=Path(tmp);app=root/"app";app.mkdir();home=root/"home";home.mkdir()
         modes=safe_extract(package/"application.zip",app,report["projection_commit"])
         verify_git_tree(app,modes,report["projection_tree"])
+        if (app/"mia_native_touch.py").exists():
+            expected={"mia_touch_keyboard.py":"0400608b9a5377a49aad6e02e2baae48653e1c22",
+                      "mia_native_touch.py":"81bbf24267f5407b58ecf03e847f1c95ecfe7d3d",
+                      "mia_gesture_decoder.py":"75f036c16f80815d645cc2acf609123055dd9bf3",
+                      "assets/keyboard/en_10000.txt":"36cec7d29823052583e00dccc32739d44738f842",
+                      "assets/keyboard/es_10000.txt":"daece208c5fb8b787d890fe354136f374742a4d6",
+                      "assets/keyboard/ATTRIBUTION.md":"8fc92f1e06097cc6120ce8f4430b51ee875bff40"}
+            assert all(inventory(report["projection_commit"])[p]["blob"]==v for p,v in expected.items())
+            assert all((app/p).is_file() for p in KEYBOARD_PATHS)
+            assert "CC BY-SA 4.0" in (app/KEYBOARD_PATHS[-1]).read_text(encoding="utf8")
+            print("All six integrated keyboard assets exactly match accepted Git blobs.",flush=True)
         (root/"successor.zip").write_bytes(next_data)
         env=dict(os.environ,HOME=str(home),USERPROFILE=str(home),PYTHONUTF8="1")
         for key in ("GH_TOKEN","GITHUB_TOKEN","GH_ENTERPRISE_TOKEN","GITHUB_PAT"):env.pop(key,None)
@@ -58,11 +71,20 @@ from mia_desktop_session import DesktopSession
 from mia_maintenance import DATABASE,stage_update,rollback_update,ARCHIVE_URL
 from mia_update import load_manifest
 from mia_release import installed_version
+from mia_output_contract import rejection_reason
 import mia_maintenance
 root=Path.cwd()
 old=installed_version(root)
 newer,sha,tree,source_sha=sys.argv[1:]
 assert load_manifest(root) is None
+keyboard_paths=("mia_touch_keyboard.py","mia_native_touch.py","mia_gesture_decoder.py",
+                "assets/keyboard/en_10000.txt","assets/keyboard/es_10000.txt","assets/keyboard/ATTRIBUTION.md")
+keyboard_hashes={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in keyboard_paths if (root/p).exists()}
+if keyboard_hashes:
+    assert len(keyboard_hashes)==6
+    from mia_touch_keyboard import TouchKeyboard
+    import mia_native_touch,mia_gesture_decoder
+    assert rejection_reason('{"context":{"glosses":{}}}',"Explain something.","stop")
 # Start a new local profile in the clean verified application.
 session=DesktopSession(DATABASE,model=object(),speech=object())
 try:
@@ -109,6 +131,7 @@ for p in registry.list():
 assert rollback_update(root)
 assert installed_version(root)==old and load_manifest(root) is None
 assert 'isolated update fixture' not in (root/'README.md').read_text(encoding='utf8')
+assert all(hashlib.sha256((root/p).read_bytes()).hexdigest()==v for p,v in keyboard_hashes.items())
 assert marker.read_bytes()==b'preserve runtime cache'
 assert (root/'unmanaged-note.txt').read_text()=='keep'
 for p in registry.list():

@@ -958,10 +958,17 @@ def main():
             assert app.busy
             assert str(app.entry.cget("state"))=="normal"
             app.entry.insert("end"," — todavía")
+            app.keyboard_button.invoke()
+            root.update()
+            assert app.keyboard.window is not None
+            app.keyboard.navigate("space")
+            app.keyboard.navigate("backspace")
+            assert app.entry.get()=="Unsent draft: mañana — todavía"
             app.send()  # busy: cannot submit this draft
             app.mic_button.invoke()
             wait(root,lambda:app.pending and not app.busy)
             assert app.entry.get()=="Hola"
+            assert app.keyboard.window is None, "Gesture surface survived ASR buffer retarget"
             assert app.entry_value.get()=="Unsent draft: mañana — todavía"
             assert app.mic_button.cget("text")=="Mic"
             root.update()

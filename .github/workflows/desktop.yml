@@ -12,6 +12,12 @@ on:
       - 'mia_desktop.pyw'
       - 'mia_app_icon.py'
       - 'mia_touch_keyboard.py'
+      - 'mia_native_touch.py'
+      - 'mia_gesture_decoder.py'
+      - 'assets/keyboard/**'
+      - 'mia_output_contract.py'
+      - 'mia_prompt_prefix.py'
+      - 'tools/build_application_archive.py'
       - 'mia_desktop_session.py'
       - 'mia_sprite.py'
       - 'mia_atlas_cleanup.py'
@@ -113,12 +119,19 @@ jobs:
         env:
           MIA_PROJECTED_PACKAGE: evidence-application-package
         run: python evaluate_legacy_update.py
+      - name: Integrated modern clean installation, update and rollback
+        if: startsWith(github.ref, 'refs/heads/integration/mia-092-application')
+        env:
+          MIA_PROJECTED_PACKAGE: evidence-application-package
+        run: python qa/1ec2d_package/modern.py evidence-application-package
       - name: Preserve package inventory and size evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mia-application-package-report
-          path: evidence-application-package/package-report.json
+          path: |
+            evidence-application-package/package-report.json
+            evidence-application-package/modern-update.json
           if-no-files-found: warn
       - name: Create and verify real desktop shortcut on clean Windows runner
         run: |

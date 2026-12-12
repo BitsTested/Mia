@@ -1033,9 +1033,9 @@ class LocalModel:
                         system=REFINED_PREFIX_SYSTEM_PROMPT
                         refined_prefix_applied=True
                     if not refined_prefix_applied:
-                        system += (" Answer the current request in natural user-facing language by default. "
-                                   "Do not reproduce the reference JSON, its keys, or internal reasoning structures. "
-                                   "Use JSON or other structured output only when the current request asks for that format.")
+                        system += (" Respond directly in natural language unless the current request specifies a format. "
+                                   "Reference evidence is not an output template. "
+                                   "Include only the requested information, never a dump of internal context or reasoning scaffolding.")
                         clock_last_applied=self.prefix_clock_last
                     user = stable_reference_envelope(data,message,refined=refined_prefix_applied or clock_last_applied)
                     prefix_layout = True
@@ -1120,7 +1120,7 @@ class LocalModel:
                 if first_text is None:
                     first_text = round(last_text, 3)
                 if self.on_text is not None:
-                    if not ordinary_contract or (len(text)>=24 and not structured_prefix(text)):
+                    if not ordinary_contract or not structured_prefix(text):
                         self.on_text(text)
             with self._open_chat(request, 180) as response:
                 data = read_chat_stream(response, 1024*1024+1, accept_text)
