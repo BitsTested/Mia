@@ -15,3 +15,9 @@
 | Additive walking | V1 80 cells mechanically passed, visible tearing rejected; V2 correction in progress | Inspect all actual v2 frames; no promote until accepted |
 | Updater/rollback | Integrated package18,494,257 compressed/20,814,336 expanded accepted, actual previous migration/rollback | Only changed package additions verification, no public delivery |
 | GPU/Vulkan/UMA/power | Explicit combined mode implemented, no physical performance evidence | Existing eligibility and latched CPU fallback on actual Ally |
+
+## Terminal feature audit update
+- Full name/DOB two-profile restart regression passed, 523/524 (one skip); prior identity, calendar, holiday, review/drafts, profile and keyboard gates retained.
+- EN braking and both ES syringe corrected in examined bank; fixed-load hydraulic fail both arms, sealed bottle partial both arms. Warm conversational target unmet. Larger CPU batch not promoted; docked GPU experimental and physically unverified.
+- V2 40 original +40 new rendered, 44 exercises identical; remaining ghost/blur rejects visual default. Original approved art retained; no shrink.
+- Exact canonical package d8e7e7f 19,316,676/21,663,335 bytes, limits unchanged; Windows/Linux source859bf06f integrated rollback pass. Physical audio/acoustic/touch/GPU/thermal acceptance remains.
