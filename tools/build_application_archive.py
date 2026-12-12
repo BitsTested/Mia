@@ -15,7 +15,9 @@ EXCLUDED_PREFIXES=(".github/","qa/","tests/","docs/roadmaps/")
 EXCLUDED_FILES={"docs/MIA_Development_Handoff_0.8.5.docx","docs/DEVELOPMENT_HANDOFF.md"}
 REQUIRED={"MIA-VERSION.txt","mia_mind.py","mia_cognition.py","mia_desktop.pyw",
           "mia_desktop_session.py","mia_maintenance.py","mia_update.py","mia_release.py",
-          "mia_touch_keyboard.py","mia_prompt_prefix.py","Start-MIA.cmd",
+          "mia_touch_keyboard.py","mia_native_touch.py","mia_gesture_decoder.py",
+          "assets/keyboard/en_10000.txt","assets/keyboard/es_10000.txt","assets/keyboard/ATTRIBUTION.md",
+          "mia_output_contract.py","mia_prompt_prefix.py","Start-MIA.cmd",
           "Launch-MIA-Desktop.cmd","README.md","assets/sprites/character/gym.png"}
 
 def git(*args,env=None,input=None):

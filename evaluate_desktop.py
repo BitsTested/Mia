@@ -573,15 +573,15 @@ def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False, c
             patch("mia_desktop_session.device_status",return_value={
                 "external_power":not battery_trial,"battery_percent":80,
                 "available_ram_bytes":(2 if case == "low_ram" else 8)*1024**3}):
-        worker = ui.Worker(factory,runtime=runtime)
+        worker = ui.Worker(factory,runtime=runtime,coordinated_default=coordinated)
         try:
             while True:
                 event=worker.events.get(timeout=10)
                 assert event[0] not in ("error","fatal"),event
                 if event[0]=="ready":
                     break
-            if battery_trial or coordinated:
-                worker.submit("performance_single_wait" if coordinated else "performance_battery_voice")
+            if battery_trial:
+                worker.submit("performance_battery_voice")
                 while True:
                     event=worker.events.get(timeout=10)
                     assert event[0] not in ("error","fatal"),event

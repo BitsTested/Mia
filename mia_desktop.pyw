@@ -46,7 +46,8 @@ def install_runtime_zip(path):
     return install(source,home=Path.home())
 
 class Worker:
-    def __init__(self, factory=DesktopSession, runtime=None):
+    def __init__(self, factory=DesktopSession, runtime=None, *, coordinated_default=True):
+        self.coordinated_default=bool(coordinated_default)
         self.runtime=LocalRuntime() if factory is DesktopSession and runtime is None else runtime
         self.jobs=queue.Queue()
         self.events=queue.Queue()
@@ -116,11 +117,11 @@ class Worker:
             runtime_state="unchecked"
             early_voice=os.environ.get("MIA_STREAM_SPEECH")=="1"
             battery_voice=False  # separate explicit, per-session experiment
-            single_wait=False  # opt-in until physical latency and UI acceptance
+            single_wait=self.coordinated_default  # Integrated spoken replies use one coordinated wait.
             gpu_trial=None
             baseline_probe=RuntimeBaselineProbe()
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
-            initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt,session.model.reusable_prefix,session.model.reasoning_guard,session.model.refined_prefix) if initial_runner_options is not None else None
+            initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt,session.model.reusable_prefix,session.model.reasoning_guard,session.model.refined_prefix,session.model.prefix_clock_last) if initial_runner_options is not None else None
             def recover():
                 nonlocal runtime_state
                 if self.runtime is None:
@@ -193,7 +194,8 @@ class Worker:
                             report["experimental_battery_speech"]=battery_voice
                             report["reusable_prefix_candidate"]=session.model.reusable_prefix
                             report["reasoning_guard_candidate"]=session.model.reasoning_guard
-                            report["refined_prefix_candidate"]=session.model.refined_prefix
+                            report["refined_prefix_rejected"]=True
+                            report["prefix_clock_last_candidate"]=session.model.prefix_clock_last
                             report["prompt_mode"]="scoped candidate" if session.model.scoped_prompt else "lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
                             self.events.put(("runtime_detail",json.dumps(report,indent=2)))
                         elif job=="performance_preset":
@@ -232,16 +234,17 @@ class Worker:
                             mode,=args
                             if mode=="restore":
                                 (session.model.system_prompt, session.model.lean_prompt, session.model.compact_prompt,
-                                 session.model.native_chat, session.model.scoped_prompt, session.model.reusable_prefix, session.model.reasoning_guard, session.model.refined_prefix)=initial_prompt
-                            elif mode in ("lean","compact","full","scoped","prefix","prefix-guard","prefix-refined"):
-                                session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT,"scoped":COMPACT_SYSTEM_PROMPT,"prefix":COMPACT_SYSTEM_PROMPT,"prefix-guard":COMPACT_SYSTEM_PROMPT,"prefix-refined":COMPACT_SYSTEM_PROMPT}[mode]
-                                session.model.scoped_prompt=mode in ("scoped","prefix","prefix-guard","prefix-refined")
-                                session.model.reusable_prefix=mode in ("prefix","prefix-guard","prefix-refined")
+                                 session.model.native_chat, session.model.scoped_prompt, session.model.reusable_prefix, session.model.reasoning_guard, session.model.refined_prefix,session.model.prefix_clock_last)=initial_prompt
+                            elif mode in ("lean","compact","full","scoped","prefix","prefix-guard","prefix-clock"):
+                                session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT,"scoped":COMPACT_SYSTEM_PROMPT,"prefix":COMPACT_SYSTEM_PROMPT,"prefix-guard":COMPACT_SYSTEM_PROMPT,"prefix-clock":COMPACT_SYSTEM_PROMPT}[mode]
+                                session.model.scoped_prompt=mode in ("scoped","prefix","prefix-guard","prefix-clock")
+                                session.model.reusable_prefix=mode in ("prefix","prefix-guard","prefix-clock")
                                 session.model.reasoning_guard=mode=="prefix-guard"
-                                session.model.refined_prefix=mode=="prefix-refined"
+                                session.model.refined_prefix=False  # Rejected historical candidate is not selectable.
+                                session.model.prefix_clock_last=mode=="prefix-clock"
                                 session.model.lean_prompt=mode=="lean"
                                 session.model.compact_prompt=mode!="full"
-                                session.model.native_chat=True if mode in ("lean","scoped","prefix","prefix-guard","prefix-refined") else initial_prompt[3]
+                                session.model.native_chat=True if mode in ("lean","scoped","prefix","prefix-guard","prefix-clock") else initial_prompt[3]
                             else:
                                 raise ValueError("Unknown prompt mode")
                             session.model._previous_prefix=None
@@ -394,7 +397,11 @@ class Worker:
                                 self.events.put(("runtime",runtime_state))
                                 if session.model.request_policy is not None:
                                     self.events.put(("notice","Experimental answer failed. CPU-only requested for next turn; no duplicate answer generation."))
-                            result["replayable"]=not args[0].strip().startswith("/")
+                            rejected=bool(getattr(model,"last_metrics",{}).get("output_rejection") and session.voice_timings.get("neural_answer_calls",0))
+                            if rejected and early is not None:
+                                early.finish(discard=True)
+                                early=None
+                            result["replayable"]=not args[0].strip().startswith("/") and not rejected
                         published = False
                         speech_started = None
                         def publish():
@@ -737,7 +744,7 @@ class App:
         perf_menu.add_command(label="Read-only runtime baseline",command=lambda:self.performance_action("performance_baseline"))
         perf_menu.add_command(label="Toggle progressive text (experimental)",command=lambda:self.performance_action("performance_stream"))
         perf_menu.add_command(label="Toggle concurrent speech preparation (experimental)",command=lambda:self.performance_action("performance_early_voice"))
-        perf_menu.add_command(label="Coordinated single wait (experimental)",command=lambda:self.performance_action("performance_single_wait"))
+        perf_menu.add_command(label="Coordinated single wait (enabled)",state="disabled")
         perf_menu.add_command(label="Selective transcription repair (experimental)",command=lambda:self.performance_action("performance_selective_repair"))
         perf_menu.add_command(label="Toggle Z2 A battery speech trial (experimental)",command=lambda:self.performance_action("performance_battery_voice"))
         perf_menu.add_command(label="Run local comparison (experimental)",command=lambda:self.performance_action("performance_benchmark"))
@@ -751,7 +758,7 @@ class App:
         perf_menu.add_separator()
         perf_menu.add_command(label="Scoped context (experimental)",command=lambda:self.performance_action("performance_prompt","scoped"))
         perf_menu.add_command(label="Reusable context prefix (experimental)",command=lambda:self.performance_action("performance_prompt","prefix"))
-        perf_menu.add_command(label="Refined reusable prefix (experimental)",command=lambda:self.performance_action("performance_prompt","prefix-refined"))
+        perf_menu.add_command(label="Reusable prefix, clock last (experimental)",command=lambda:self.performance_action("performance_prompt","prefix-clock"))
         perf_menu.add_command(label="Reusable prefix + causal check (experimental)",command=lambda:self.performance_action("performance_prompt","prefix-guard"))
         perf_menu.add_command(label="Lean instructions (experimental)",command=lambda:self.performance_action("performance_prompt","lean"))
         perf_menu.add_command(label="Restore startup instructions",command=lambda:self.performance_action("performance_prompt","restore"))
