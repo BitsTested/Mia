@@ -56,7 +56,7 @@ from unittest.mock import patch
 from mia_cognition import CognitiveMind
 from mia_desktop_session import DesktopSession
 from mia_maintenance import DATABASE,stage_update,rollback_update,ARCHIVE_URL
-from mia_update import load_manifest,source_manifest
+from mia_update import load_manifest
 from mia_release import installed_version
 import mia_maintenance
 root=Path.cwd()
@@ -72,7 +72,12 @@ try:
     session.respond('Remember that my favorite color is orange.',lambda _:None)
 finally:session.close()
 (root/'unmanaged-note.txt').write_text('keep')
-before=source_manifest(root,source_sha)
+# Live runtime caches are deliberately not managed source. The clean
+# projected archive was already fully verified before this subprocess.
+cache=root/'__pycache__'
+cache.mkdir(exist_ok=True)
+marker=cache/'synthetic-runtime-marker'
+marker.write_bytes(b'preserve runtime cache')
 # A valid version and digest are not a substitute for the correct Git tree.
 payload=(root.parent/'successor.zip').read_bytes()
 calls=[]
@@ -93,6 +98,7 @@ with patch.object(mia_maintenance,'request_bytes',fixture):
     assert not stage_update(root,target_sha=sha,expected_version=newer,expected_tree=tree)[2]
 assert len(calls)==2,calls
 assert 'isolated update fixture' in (root/'README.md').read_text(encoding='utf8')
+assert marker.read_bytes()==b'preserve runtime cache'
 assert (root/'unmanaged-note.txt').read_text()=='keep'
 from mia_profiles import ProfileRegistry
 registry=ProfileRegistry(DATABASE)
@@ -103,6 +109,7 @@ for p in registry.list():
 assert rollback_update(root)
 assert installed_version(root)==old and load_manifest(root) is None
 assert 'isolated update fixture' not in (root/'README.md').read_text(encoding='utf8')
+assert marker.read_bytes()==b'preserve runtime cache'
 assert (root/'unmanaged-note.txt').read_text()=='keep'
 for p in registry.list():
     mind=CognitiveMind(registry.path(p['id']))
