@@ -4,7 +4,7 @@ from mia_acceleration import docked_preflight,CPU_FALLBACK,GPU_TRIALS
 from mia_runtime_probe import PINNED_TAG,PINNED_DIGEST
 from mia_runtime import LocalRuntime,PERFORMANCE_PRESETS
 from mia_mind import LocalModel
-from mia_output_contract import explanation_guidance
+from mia_output_contract import explanation_guidance, physics_reference
 
 class IntegratedAccelerationTests(unittest.TestCase):
     def setUp(self):
@@ -61,3 +61,27 @@ class IntegratedAccelerationTests(unittest.TestCase):
         self.assertEqual(explanation_guidance("Explain the result in JSON."),"")
         self.assertEqual(explanation_guidance("What is my name?"),"")
         self.assertEqual(PERFORMANCE_PRESETS["cpu-4-wide-batch"]["num_batch"],1024)
+
+    def test_physics_reference_distinguishes_fixed_load_and_fixed_input(self):
+        for question in (
+            "How does a wider driven piston change effort in a hydraulic jack?",
+            "¿Cómo cambia la fuerza de salida de un gato hidráulico con el mismo empuje en el émbolo?",
+        ):
+            reference = physics_reference(question)
+            self.assertIn("For a fixed load F_out, solve for F_in", reference)
+            self.assertIn("For a fixed applied F_in, solve for the available F_out", reference)
+            self.assertIn("A_in * d_in = A_out * d_out", reference)
+
+    def test_sealed_reference_leaves_wall_and_ambient_conditions_conditional(self):
+        for question in (
+            "Why does the pressure drop when a sealed rigid gas vessel cools?",
+            "¿Qué ocurre con la presión en un recipiente hermético flexible al enfriarse?",
+        ):
+            reference = physics_reference(question)
+            self.assertIn("gas amount stays fixed", reference)
+            self.assertIn("outside pressure greater than inside", reference)
+            self.assertIn("Do not assume initial pressure equality", reference)
+        for question in ("How does an open bottle cool?", "Explain my bottle.",
+                         "Explain pressure in a sealed bottle as JSON.", "Translate into Spanish: sealed gas"):
+            with self.subTest(question=question):
+                self.assertEqual(physics_reference(question), "")

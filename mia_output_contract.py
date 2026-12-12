@@ -45,6 +45,34 @@ def rejection_reason(answer,request,done_reason):
 
 _EXPLANATION=re.compile(r"^\s*[¿¡]?(?:why\b|how\b|explain\b|compare\b|what happens\b|what causes\b|por qué\b|por que\b|cómo\b|como\b|explica\w*\b|compara\w*\b|qué pasa\b|que pasa\b|qué ocurre\b|que ocurre\b)",re.I)
 
+_HYDRAULICS = re.compile(r"\b(?:hydraulic|hidr[aá]ulic[oa]s?)\b", re.I)
+_PISTON = re.compile(r"\b(?:pistons?|pist[oó]n(?:es)?|[eé]mbolos?)\b", re.I)
+_SEALED = re.compile(r"\b(?:sealed|airtight|cerrad[oa]s?|sellad[oa]s?|herm[eé]tic[oa]s?)\b", re.I)
+_GAS_VESSEL = re.compile(r"\b(?:air|gas|bottle|container|vessel|syringe|aire|botella|recipiente|jeringa)\b", re.I)
+_STATE = re.compile(r"\b(?:cool\w*|warm\w*|heat\w*|temperatur\w*|pressure|volume|presi[oó]n|volumen|enfr[ií]\w*|calent\w*)\b", re.I)
+
+
+def physics_reference(request):
+    """Return bounded textbook relationships for explicit explanatory questions."""
+    if not _EXPLANATION.search(request) or wants_json(request):
+        return ""
+    if _HYDRAULICS.search(request) and _PISTON.search(request):
+        return ("Ideal hydraulics: after neglecting losses and elevation head, "
+                "F_in/A_in = F_out/A_out. For a fixed load F_out, solve for F_in. "
+                "For a fixed applied F_in, solve for the available F_out instead. "
+                "For an incompressible fluid A_in * d_in = A_out * d_out, "
+                "so force advantage trades against displacement.")
+    if _SEALED.search(request) and _GAS_VESSEL.search(request) and _STATE.search(request):
+        return ("Sealed gas, assuming no phase change: gas amount stays fixed and "
+                "P_inside * V / T_absolute stays constant for an ideal gas. "
+                "In a rigid vessel volume stays fixed. For a flexible wall, "
+                "inward deformation requires outside pressure greater than inside "
+                "and sufficient difference to overcome the wall's resistance. "
+                "Do not assume initial pressure equality, fixed volume or constant "
+                "temperature unless those conditions are given or stated as assumptions.")
+    return ""
+
+
 def explanation_guidance(request):
     """Natural prose constraint for ordinary causal/quantitative explanations.
     No topic-specific rules, examples, output budget or mandatory second call.

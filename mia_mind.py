@@ -18,7 +18,8 @@ from mia_context import (rank_records, fit_context, session_context, SESSION_LIM
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_release import installed_version
 from mia_awareness import Awareness, source_summary, report, learning_priority
-from mia_output_contract import OutputContractError, rejection_reason, structured_prefix, explanation_guidance
+from mia_output_contract import (OutputContractError, rejection_reason, structured_prefix,
+                                 explanation_guidance, physics_reference)
 
 VERSION = installed_version(Path(__file__).resolve().parent)
 DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
@@ -1094,6 +1095,12 @@ class LocalModel:
                            and not reasoning and not policy and not context.get("selected_file"))
         explanation_rule=explanation_guidance(message) if ordinary_contract and not refined_prefix_applied else ""
         system += explanation_rule
+        if explanation_rule and self.native_chat:
+            reference = physics_reference(message)
+            if reference:
+                # Keep the system prefix stable. Append only application-owned
+                # evidence after the existing request and reference envelope.
+                user += "\n\nRelevant physical relationships (reference):\n" + reference
         payload = {
             "model": self.model, "stream": self.stream, "keep_alive": self.effective_keep_alive(),
             "options": {**self.runner_options, "num_predict": budget, "temperature": 0.2, "seed": 42},
