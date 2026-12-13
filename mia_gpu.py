@@ -13,6 +13,7 @@ _LLAMA_SERVER_READY = re.compile(rb'source=llama_server\.go:\d+ msg="llama-serve
 _USING_VULKAN = re.compile(rb"^llama_model_load[^ :]*:\s+using device Vulkan\d+ \(.*?\b(?:AMD|Radeon)\b", re.I)
 _LEGACY_WEIGHTS = re.compile(rb"^[A-Za-z_][A-Za-z0-9_]*:\s+(Vulkan|ROCm|CUDA|Metal|CPU)\d*(?:_Mapped)?\s+model buffer size\s*=", re.I)
 _LAYERS = re.compile(rb'\boffloaded (\d{1,3})/(\d{1,3}) layers to GPU\b')
+_CACHE_SLOT = re.compile(rb'source=cache\.go:\d+ msg="loading cache slot" .*?\bused=(\d{1,7}) remaining=(\d{1,7})\b')
 _LLAMA_FA = re.compile(rb'^llama_context:\s+flash_attn\s*=\s*(enabled|disabled)\s*$')
 _LLAMA_KV = re.compile(rb'^llama_kv_cache(?:_unified)?:\s+size\s*[:=].*?\bK\s*\((f16|q8_0|q4_0)\).*?\bV\s*\(\1\)')
 _FEATURE_REASONS = {
@@ -52,6 +53,8 @@ class EngineEvidence:
         self._generation = 0
         self._requests = {}
         self._pending_warnings = set()
+        self._cache_count = 0
+        self._cache = None
 
     def attach(self, pipe):
         if isinstance(pipe, io.BufferedIOBase):
@@ -79,6 +82,9 @@ class EngineEvidence:
                 self._discovered.add((backend, radeon))
             if _USING_VULKAN.search(line):
                 self._discovered.add(("vulkan", True))
+            if m := _CACHE_SLOT.search(line):
+                self._cache_count += 1
+                self._cache = (self._cache_count, int(m[1]), int(m[2]))
             for marker, label in _FEATURE_REASONS.items():
                 if b'msg="' + marker + b'"' in line:
                     self._pending_warnings.add(label)
@@ -115,6 +121,10 @@ class EngineEvidence:
     def listening(self, port):
         with self._lock:
             return self._port == port
+
+    def cache_observation(self):
+        with self._lock:
+            return self._cache
 
     def server_discovery(self):
         """Server-lifetime discovery only; no claim about the current model."""

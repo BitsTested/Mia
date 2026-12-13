@@ -529,12 +529,18 @@ def creator_reply_fields(grounding, language):
             "history":history,"verification":verification}
 
 
-def read_chat_stream(stream, limit, on_text):
+class AnswerCancelled(Exception):
+    """A desktop turn was invalidated and its answer must be discarded."""
+
+
+def read_chat_stream(stream, limit, on_text, cancelled=None):
     """Bound Ollama NDJSON and publish only answer text from committed frames."""
     chunks = []
     remaining = limit
     visible = ""
     while remaining:
+        if cancelled is not None and cancelled():
+            raise AnswerCancelled()
         line = stream.readline(remaining)
         if not line:
             break
@@ -555,6 +561,8 @@ def read_chat_stream(stream, limit, on_text):
                 visible = updated
                 on_text(visible)
         if event.get("done") is True:
+            if cancelled is not None and cancelled():
+                raise AnswerCancelled()
             return {**event, "message": {"content": "".join(chunks)}}
     raise ValueError("Model stream ended without a completed response")
 
@@ -598,6 +606,7 @@ class LocalModel:
         self.retention_policy=None
         self.stream=stream
         self.on_text=None
+        self.answer_cancelled=None
         self.engine_gate=Lock()
         self._engine_gate_wait_seconds=0.0
         self.api_port=api_port
@@ -701,7 +710,14 @@ class LocalModel:
         except OutputContractError:
             # A bad completed answer is not a GPU failure. No retry.
             raise
-        except Exception:
+        except AnswerCancelled:
+            self.last_metrics["transport_failure"] = "cancelled"
+            raise
+        except Exception as exc:
+            cause = exc.reason if isinstance(exc, URLError) else exc
+            self.last_metrics["transport_failure"] = (
+                "timeout" if isinstance(cause, TimeoutError) else
+                "unavailable" if isinstance(cause, OSError) else "invalid_response")
             if self.request_policy is not None:
                 self.request_policy.failed()
                 from mia_acceleration import CPU_FALLBACK
@@ -1139,7 +1155,7 @@ class LocalModel:
                 # when the next request takes its slot. Wait for the terminal
                 # timing before publishing any of that request's partial text.
                 preview_held = self._chat_ended_at_length
-                data = read_chat_stream(response, 1024*1024+1, accept_text)
+                data = read_chat_stream(response, 1024*1024+1, accept_text, self.answer_cancelled)
                 self._chat_ended_at_length = data.get("done_reason") == "length"
         else:
             raw=self._read_chat(request,180,1024*1024+1)
@@ -1147,6 +1163,8 @@ class LocalModel:
                 raise ValueError("Model response too large")
             data = json.loads(raw)
             self._chat_ended_at_length = data.get("done_reason") == "length"
+        if self.answer_cancelled is not None and self.answer_cancelled():
+            raise AnswerCancelled()
         response_complete = perf_counter()
         answer = data["message"]["content"]
         if not isinstance(answer, str) or not answer.strip():

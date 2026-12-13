@@ -1,5 +1,6 @@
 """Opt-in GPU-first candidate policy; requests are not hardware measurements."""
 from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
+from tools.install_managed_ollama import CANDIDATE_VERSION, VERSION
 
 GIB=1024**3
 GPU_TRIALS={
@@ -8,6 +9,10 @@ GPU_TRIALS={
     "hybrid-16": {"num_ctx":8192,"num_gpu":16,"num_thread":4},
 }
 CPU_FALLBACK={"num_ctx":8192,"num_gpu":0,"num_thread":4}
+
+def eligible_version(report):
+    version = report.get("ollama_version")
+    return version == VERSION or (version == CANDIDATE_VERSION and report.get("runtime_trial") is True)
 
 def installed_digest(payload, model=PINNED_TAG):
     if not isinstance(payload,dict) or not isinstance(payload.get("models"),list):
@@ -37,7 +42,7 @@ def gpu_trial_options(name,host,report,inventory):
             or report.get("radeon_vulkan_discovered") is not True
             or report.get("external_power") is not True
             or type(ram) is not int or ram<6*GIB
-            or report.get("ollama_version")!="0.12.11"
+            or not eligible_version(report)
             or installed_digest(inventory)!=PINNED_DIGEST):
         return None
     count=report.get("resident_models_count")
@@ -146,5 +151,5 @@ def docked_preflight(host,report,inventory):
             and report.get("runtime_verified_owned") is True
             and report.get("external_power") is True
             and type(ram) is int and ram>=6*GIB
-            and report.get("ollama_version")=="0.12.11"
+            and eligible_version(report)
             and installed_digest(inventory)==PINNED_DIGEST)

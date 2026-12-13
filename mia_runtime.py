@@ -16,8 +16,9 @@ from urllib.error import URLError
 from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
 from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
-from mia_acceleration import gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK
-from mia_runtime_probe import PINNED_TAG
+from mia_acceleration import gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK, installed_digest
+from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
+from tools.install_managed_ollama import CANDIDATE_VERSION, verify_candidate
 
 def local_models():
     opener=build_opener(ProxyHandler({}),NoRedirect())
@@ -309,6 +310,7 @@ class LocalRuntime:
         self.detail="Not checked yet."
         self.vulkan_override=None
         self.launched_vulkan=None
+        self.runtime_trial=False
         self.evidence=None
         self._preload_attempted=False
         self.preload_status="not_requested"
@@ -483,6 +485,12 @@ class LocalRuntime:
         return status
 
     def _inventory_result(self,models):
+        if self.runtime_trial:
+            if (not self.verified_owned() or
+                    _local_json("version").get("version") != CANDIDATE_VERSION):
+                return self._report("unavailable", "The candidate service could not be attributed to MIA.")
+            if installed_digest(_local_json("tags")) != PINNED_DIGEST:
+                return self._report("missing_model", "The candidate requires the existing verified Qwen model.")
         if DEFAULT_MODEL in models:
             return self._report("ready","Local service reachable; required model installed. Inference not yet tested.")
         return self._report("missing_model","Local service reachable; required Qwen model missing.")
@@ -503,13 +511,18 @@ class LocalRuntime:
             )
             if not refused:
                 return self._report("unavailable","Could not read an Ollama model list on local port 11434. Check the local AI service, then retry.")
-        executable=locate_ollama()
+        try:
+            executable=str(verify_candidate(Path.home())) if self.runtime_trial else locate_ollama()
+        except (OSError, ValueError, TypeError):
+            return self._report("unavailable", "The staged Ollama candidate failed integrity verification.")
         if not executable:
             return self._report("unavailable","Ollama executable not found. Check its installation.")
         progress("Starting local AI engine...")
         try:
             env=dict(os.environ,OLLAMA_HOST="127.0.0.1:11434",
                      OLLAMA_NUM_PARALLEL="1",OLLAMA_MAX_LOADED_MODELS="1")
+            if self.runtime_trial:
+                env["OLLAMA_DEBUG"]="1"  # Only parsed runner diagnostics are retained.
             # Retain the existing model cache; no download or copy at startup.
             # The engine executable may be managed by MIA or already installed.
             flags=getattr(subprocess,"CREATE_NO_WINDOW",0)
@@ -544,6 +557,9 @@ class LocalRuntime:
         while time.monotonic()<deadline:
             try:
                 models=local_models()
+                if self.runtime_trial and not self.verified_owned() and self.owned is not None and self.owned.poll() is None:
+                    time.sleep(.3)
+                    continue
                 return self._inventory_result(models)
             except (OSError,HTTPException,ValueError,KeyError,TypeError):
                 # Windows login may start its own Ollama concurrently. A child
@@ -554,6 +570,50 @@ class LocalRuntime:
         if self.owned is not None and self.owned.poll() is not None:
             self.close()
         return self._report("unavailable","Local service did not respond within the startup window. Retry is available.")
+
+    def select_runtime_trial(self, enabled, model, progress):
+        """Explicit session switch. Stage/install and default discovery are independent."""
+        if not self._resource_gate.acquire(blocking=False):
+            return False, "Local runtime work is busy."
+        try:
+            if not model.engine_gate.acquire(blocking=False):
+                return False, "Inference is busy."
+            try:
+                if enabled == self.runtime_trial:
+                    return True, "The requested runtime is already selected."
+                if enabled:
+                    if model.model != PINNED_TAG:
+                        return False, "Select the approved Qwen model before starting the runtime trial."
+                    try:
+                        verify_candidate(Path.home())
+                        _local_json("tags", timeout=.5)
+                        if not self.verified_owned():
+                            return False, "An external local engine is using the Ollama port."
+                    except URLError as exc:
+                        cause = exc.reason
+                        if not (isinstance(cause, ConnectionRefusedError) or
+                                getattr(cause, "winerror", None) == 10061):
+                            return False, "Could not safely verify the local inference port."
+                    except (OSError, HTTPException, ValueError, TypeError):
+                        return False, "Stage and verify the candidate runtime before selecting it."
+                previous = self.runtime_trial, self.vulkan_override
+                self.close()
+                self.runtime_trial = enabled
+                self.vulkan_override = False if enabled else None
+                if self.prepare(progress) != "ready":
+                    failure = self.detail
+                    self.close()
+                    self.runtime_trial, self.vulkan_override = previous
+                    state = self.prepare(progress)
+                    return False, f"Runtime switch failed. {failure} Previous selection restored ({state})."
+                model.runner_options = dict(CPU_FALLBACK)
+                model.request_policy = None
+                model._previous_prefix = None
+                return True, f"Session runtime selected. {self.detail}"
+            finally:
+                model.engine_gate.release()
+        finally:
+            self._resource_gate.release()
 
     def request_vulkan(self,enabled,progress):
         """Restart only an engine launched by this instance; never stop external Ollama."""
@@ -665,6 +725,7 @@ class LocalRuntime:
         return {**performance_snapshot(model, evidence=evidence, requested_vulkan=requested, requested_layers=requested_layers),
                 "runtime_owned": owned, "runtime_verified_owned": evidence is not None,
                 "owned_launch_vulkan_setting": self.launched_vulkan if owned else None,
+                "runtime_trial": self.runtime_trial and evidence is not None,
                 "preload_status": self.preload_status,
                 "preload_wall_seconds": self.preload_wall_seconds}
 

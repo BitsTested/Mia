@@ -18,14 +18,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--mode", choices=("compact", "scoped"), required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--port", type=int, default=11434, help="Loopback Ollama port")
+    p.add_argument("--threads", type=int, choices=(2, 4), default=4)
     p.add_argument("--forced-only", action="store_true", help="Recheck the two failed held-out forced routes")
     args = p.parse_args()
     if args.output.exists():
         p.error("Choose a new output file.")
-    digest = model_inventory_entry(DEFAULT_MODEL)["digest"].removeprefix("sha256:").lower()
+    digest = model_inventory_entry(DEFAULT_MODEL, port=args.port)["digest"].removeprefix("sha256:").lower()
     if digest != PINNED_DIGEST:
         raise RuntimeError("Pinned model mismatch")
-    model = LocalModel(DEFAULT_MODEL, context_size=8192, cpu_threads=4,
+    model = LocalModel(DEFAULT_MODEL, api_port=args.port, context_size=8192, cpu_threads=args.threads,
                        gpu_layers=0, native_chat=True, stream=True,
                        scoped_prompt=args.mode == "scoped")
     rows = []

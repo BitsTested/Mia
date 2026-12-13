@@ -1,6 +1,7 @@
 """Native MIA desktop window. Tk UI stays responsive during local inference."""
 import os
 import queue
+from collections import deque
 from time import perf_counter
 import subprocess
 from pathlib import Path
@@ -25,7 +26,8 @@ from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
 from mia_stream_speech import SpeechPreparation, early_group, complete_audio_segments, SpeechTurn
 from mia_acceleration import GPU_TRIALS, CPU_FALLBACK
-from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION
+from mia_diagnostics import export as export_diagnostics, turn_measurements
+from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION, CANDIDATE_VERSION
 
 BG="#101010"
 PANEL="#2c2c2c"
@@ -33,7 +35,7 @@ TEXT="#f2f2f2"
 MUTED="#a6a6a6"
 ACCENT="#b9a4ed"
 
-def install_runtime_zip(path):
+def install_runtime_zip(path, version=OLLAMA_IMPORT_VERSION):
     if sys.platform!="win32":
         raise ValueError("This offline engine package is for Windows x64.")
     from ctypes import windll
@@ -43,7 +45,7 @@ def install_runtime_zip(path):
     if (source.suffix.casefold()!=".zip" or not source.is_absolute() or source.drive.startswith("\\\\")
             or drive_type(source.anchor) not in (2,3) or drive_type(source.resolve().anchor) not in (2,3)):
         raise ValueError("Choose the Ollama ZIP on a local disk or USB drive.")
-    return install(source,home=Path.home())
+    return install(source,home=Path.home(),version=version)
 
 class Worker:
     def __init__(self, factory=DesktopSession, runtime=None, *, coordinated_default=True):
@@ -121,6 +123,7 @@ class Worker:
             gpu_trial=None
             integrated_docked_mode=False
             baseline_probe=RuntimeBaselineProbe()
+            diagnostic_turns=deque(maxlen=24)
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
             initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt,session.model.reusable_prefix,session.model.reasoning_guard,session.model.refined_prefix,session.model.prefix_clock_last) if initial_runner_options is not None else None
             def recover():
@@ -332,27 +335,59 @@ class Worker:
                                                 "errors":[t["error"] for t in row["trials"] if "error" in t]})
                             self.events.put(("runtime_detail",json.dumps(summary,indent=2)+"\n"+report["note"]))
                         self.events.put(("idle",None))
+                    elif job=="export_diagnostics":
+                        if self.runtime is None or initial_runner_options is None:
+                            raise RuntimeError("Local runtime diagnostics are unavailable.")
+                        snapshot=self.runtime.performance_snapshot(session.model.model,
+                            requested_layers=session.model.runner_options.get("num_gpu"))
+                        export_diagnostics(args[0],Path(__file__).resolve().parent,snapshot,diagnostic_turns)
+                        self.events.put(("runtime_detail","Diagnostic report saved with no conversation text."))
+                        self.events.put(("idle",None))
+                    elif job=="select_runtime_trial":
+                        if self.runtime is None or initial_runner_options is None:
+                            raise RuntimeError("The local engine manager is unavailable.")
+                        previous=self.runtime.runtime_trial
+                        ok,detail=self.runtime.select_runtime_trial(args[0],session.model,progress)
+                        if ok and self.runtime.runtime_trial != previous:
+                            gpu_trial=None
+                            integrated_docked_mode=False
+                            if not args[0]:
+                                session.model.runner_options=dict(initial_runner_options)
+                        runtime_state=self.runtime.status
+                        self.events.put(("runtime",runtime_state))
+                        self.events.put(("runtime_detail",detail))
+                        self.events.put(("idle",None))
                     elif job=="import_runtime":
                         if self.runtime is None:
                             raise RuntimeError("The local AI engine manager is unavailable.")
-                        progress(f"Verifying the Ollama {OLLAMA_IMPORT_VERSION} ZIP and installing the engine...")
+                        candidate=len(args)==2 and args[1]==CANDIDATE_VERSION
+                        version=CANDIDATE_VERSION if candidate else OLLAMA_IMPORT_VERSION
+                        progress(f"Verifying the Ollama {version} ZIP...")
                         try:
                             install_runtime_zip(*args)
                         except FileExistsError as exc:
                             raise RuntimeError(f"{exc} Choose Retry local AI engine to check it.") from exc
-                        state=recover()
-                        detail=f"Ollama {OLLAMA_IMPORT_VERSION} installed. {self.runtime.detail}"
-                        if state=="missing_model":
-                            detail+=" Restore the local Qwen model cache and choose Retry local AI engine."
+                        if candidate:
+                            detail=f"Ollama {version} staged. Select Try Ollama {version} to begin a session trial."
+                        else:
+                            state=recover()
+                            detail=f"Ollama {version} installed. {self.runtime.detail}"
+                            if state=="missing_model":
+                                detail+=" Restore the local Qwen model cache and choose Retry local AI engine."
                         self.events.put(("runtime_detail",detail))
                         self.events.put(("idle",None))
                     elif job=="listen":
                         self.events.put(("review",session.listen(progress,self.record_stop)))
+                        diagnostic_turns.append(turn_measurements(session.pipeline_timings,{}, {}, {}))
                     elif job in ("respond","confirm","replay","audition"):
                         early=None
                         prepare_chunk=None
                         requested_at=None
                         coordinated=False
+                        cache_before=cache_after=None
+                        evidence=getattr(self.runtime,"evidence",None)
+                        if evidence is not None:
+                            cache_before=evidence.cache_observation()
                         if job=="audition":
                             language,voice,regional=args
                             text = ("Hola, soy Mia. Estoy lista para conversar contigo. Podemos ir paso a paso." if language == "es"
@@ -400,6 +435,8 @@ class Worker:
                                                 self.events.put(("speech_preparing",None))
                                 model.on_text=stream_update
                             try:
+                                if isinstance(model,LocalModel):
+                                    model.answer_cancelled=turn.invalidated.is_set
                                 result=getattr(session,job)(*args,progress)
                                 if args[0].strip() != "/timings":
                                     self.events.put(("reply_duration",session.voice_timings["reply_generation_ms"]))
@@ -410,6 +447,9 @@ class Worker:
                             finally:
                                 if isinstance(model,LocalModel):
                                     model.on_text=None
+                                    model.answer_cancelled=None
+                            if evidence is not None and evidence is getattr(self.runtime,"evidence",None):
+                                cache_after=evidence.cache_observation()
                             if self.runtime is not None and result.get("model_status")=="responded" and session.voice_timings.get("neural_answer_calls",0):
                                 runtime_state="ready"
                                 self.events.put(("runtime","ready"))
@@ -481,6 +521,11 @@ class Worker:
                             trace["speech_cancelled"]=turn.stop.is_set()
                             if turn.cancelled_at is not None:
                                 trace["cancel_request_to_worker_complete_ms"]=round((completed_at-turn.cancelled_at)*1000,3)
+                            neural=trace.get("neural_answer_attempts")
+                            cache=cache_after if neural==1 and cache_after and cache_after[0]==(cache_before[0] if cache_before else 0)+1 else None
+                            model_metrics=getattr(session.model,"last_metrics",{}) if neural else {}
+                            diagnostic_turns.append(turn_measurements(trace,session.voice_timings,model_metrics,
+                                getattr(session.model,"runner_options",{}),cache,invalidated=turn.invalidated.is_set()))
                         self.events.put(("idle",None))
                     elif job=="read_selected_file":
                         self.events.put(("reply",session.read_selected_file(*args,progress)))
@@ -762,6 +807,7 @@ class App:
         perf_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Inference performance",menu=perf_menu)
         perf_menu.add_command(label="GPU and RAM diagnostics",command=lambda:self.performance_action("performance_report"))
+        perf_menu.add_command(label="Save diagnostics report…",command=self.save_diagnostics)
         perf_menu.add_command(label="Read-only runtime baseline",command=lambda:self.performance_action("performance_baseline"))
         perf_menu.add_command(label="Toggle progressive text (experimental)",command=lambda:self.performance_action("performance_stream"))
         perf_menu.add_command(label="Toggle concurrent speech preparation (experimental)",command=lambda:self.performance_action("performance_early_voice"))
@@ -795,6 +841,9 @@ class App:
         self.menu.add_command(label="Retry local AI engine",command=self.retry_runtime)
         if sys.platform=="win32":
             self.menu.add_command(label="Install local AI engine from ZIP",command=self.select_runtime_zip)
+            self.menu.add_command(label=f"Stage Ollama {CANDIDATE_VERSION} from ZIP",command=lambda:self.select_runtime_zip(CANDIDATE_VERSION))
+            self.menu.add_command(label=f"Try Ollama {CANDIDATE_VERSION} for this session",command=lambda:self.performance_action("select_runtime_trial",True))
+            self.menu.add_command(label="Restore standard Ollama runtime",command=lambda:self.performance_action("select_runtime_trial",False))
         self.menu.add_command(label="Device information",command=lambda:self.command("/device"))
         self.menu.add_command(label="Set reported city",command=self.set_reported_city)
         self.menu.add_command(label="Clear reported city",command=lambda:self.command("/location clear"))
@@ -1329,7 +1378,7 @@ class App:
         if job=="performance_benchmark" and not messagebox.askyesno("Local performance comparison",
                 "Run 15 short synthetic model trials? This can take several minutes or longer, reload the model, and use CPU/GPU resources. No private memories are used and no defaults are changed.",parent=self.root):
             return
-        if job in ("performance_vulkan","performance_cpu_recovery") and not messagebox.askyesno("Local inference backend",
+        if job in ("performance_vulkan","performance_cpu_recovery","select_runtime_trial") and not messagebox.askyesno("Local inference backend",
                 "Restart only a local Ollama process started by MIA? An externally started engine will not be stopped or changed. No model or memory will be deleted.",parent=self.root):
             return
         self.status.set("Checking local performance...")
@@ -1339,14 +1388,22 @@ class App:
         if not self.busy and not self.pending and not self.closing and self.profile_selected:
             self.submit("retry_runtime")
 
-    def select_runtime_zip(self):
+    def save_diagnostics(self):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
+            return
+        path=filedialog.asksaveasfilename(parent=self.root,title="Save MIA diagnostics",
+            initialfile="mia-diagnostics.json",defaultextension=".json",filetypes=[("JSON","*.json")])
+        if path:
+            self.performance_action("export_diagnostics",path)
+
+    def select_runtime_zip(self,version=OLLAMA_IMPORT_VERSION):
         if sys.platform!="win32" or self.busy or self.pending or self.closing or not self.profile_selected:
             return
         path=filedialog.askopenfilename(parent=self.root,
-            title=f"Choose the Ollama {OLLAMA_IMPORT_VERSION} Windows x64 ZIP to install",
+            title=f"Choose the Ollama {version} Windows x64 ZIP",
             filetypes=[("Ollama ZIP","*.zip")])
         if path and not self.busy and not self.pending and not self.closing and self.profile_selected:
-            self.submit("import_runtime",path)
+            self.submit("import_runtime",path) if version==OLLAMA_IMPORT_VERSION else self.submit("import_runtime",path,version)
 
     def set_reported_city(self):
         if self.busy or self.pending or self.closing or not self.profile_selected:
