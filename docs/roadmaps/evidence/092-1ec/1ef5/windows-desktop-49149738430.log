@@ -1,0 +1,7 @@
+Selected terminal lines from the exact hosted run.
+2026-12-13T18:57:57.1000239Z Ran 536 tests in 110.021s
+2026-12-13T18:57:58.0980921Z Traceback (most recent call last):
+2026-12-13T18:57:58.1000282Z     raise AssertionError(_error_message()) from cause
+2026-12-13T18:57:58.1000599Z AssertionError: expected call not found.
+2026-12-13T18:57:58.1001297Z Expected: install(WindowsPath('C:/Users/RUNNER~1/AppData/Local/Temp/mia-runtime-import-ijidjbyb/ollama-windows-amd64.zip'), home=WindowsPath('C:/Users/runneradmin'))
+2026-12-13T18:57:58.1002405Z   Actual: install(WindowsPath('C:/Users/RUNNER~1/AppData/Local/Temp/mia-runtime-import-ijidjbyb/ollama-windows-amd64.zip'), home=WindowsPath('C:/Users/runneradmin'), version='0.12.11')

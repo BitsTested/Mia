@@ -1,3 +1,11 @@
+# 1E-F.5 — controlled runtime migration and physical readiness
+
+The authorized integration branch implements a separately staged Ollama 0.15.6 Windows x64 session trial with verified startup and rollback. Standard startup remains in place. The verified Qwen GGUF and the original stream safeguards remain. The full isolated candidate scoped bilingual run passed 44/44 mechanical checks and 28/28 zero-call cases. The experimental physics results, physical GPU evidence and acceptance gates remain open.
+
+First recovery action is independent review of the exact migration, stream and bilingual evidence. Continue the remaining causal/output-completion defects and preserve the artist-quality four-direction walking and physical Ally updater requirements. [Authorization](092_1EF5_MANAGER_TO_WORKER_HANDOFF.md) · [Validation](092_1EF5_VALIDATION.md) · [Worker handoff](092_1EF5_WORKER_TO_MANAGER_HANDOFF.md) · [Feature matrix](092_1EF5_FEATURE_COMPLETENESS.md) · [Physical and diagnostic protocol](092_1EF5_PHYSICAL_PROTOCOL.md)
+
+---
+
 # 1E-F.3 — response stream isolation continuation
 
 On 13 December, the authorized integration branch reproduced stray text directly in pinned Ollama 0.12.11. Application commit `0d1f955` holds the next streamed preview after a capped turn and rejects text that arrived before prompt evaluation finished. A clean next answer still commits. Isolated Ollama 0.15.6, which contains the upstream fix, passed the targeted six-request boundary probe with the same model. The installed runtime stays pinned pending separate review.
