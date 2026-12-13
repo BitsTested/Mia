@@ -45,6 +45,8 @@ def install_runtime_zip(path, version=OLLAMA_IMPORT_VERSION):
     if (source.suffix.casefold()!=".zip" or not source.is_absolute() or source.drive.startswith("\\\\")
             or drive_type(source.anchor) not in (2,3) or drive_type(source.resolve().anchor) not in (2,3)):
         raise ValueError("Choose the Ollama ZIP on a local disk or USB drive.")
+    if version==OLLAMA_IMPORT_VERSION:
+        return install(source,home=Path.home())
     return install(source,home=Path.home(),version=version)
 
 class Worker:
