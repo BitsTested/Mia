@@ -40,12 +40,12 @@ class PhysicsTests(unittest.TestCase):
             with self.subTest(check=check):
                 self.assertIsNone(qualitative_physics(check, "en"))
 
-    def test_spanish_budget_only_changes_with_the_optional_physics_reference(self):
+    def test_guard_does_not_expand_an_ordinary_spanish_reply_budget(self):
         with patch("mia_mind.build_opener") as opener:
             response = opener.return_value.open.return_value.__enter__.return_value
             response.read.return_value = b'{"message":{"content":"Respuesta de prueba."}}'
             for guard, language, question, capacity in (
-                (True, "es", "¿Cómo cambia la presión en un sistema hidráulico ideal al mantener fija el área del pistón de entrada y aumentar el empuje aplicado?", 384),
+                (True, "es", "¿Cómo cambia la presión en un sistema hidráulico ideal al mantener fija el área del pistón de entrada y aumentar el empuje aplicado?", 256),
                 (False, "es", "¿Cómo cambia la presión en un sistema hidráulico ideal al mantener fija el área del pistón de entrada y aumentar el empuje aplicado?", 256),
                 (True, "en", "How does pressure change in a hydraulic jack?", 256),
                 (True, "es", "¿Cómo puedo cuidar mi jardín?", 256),
