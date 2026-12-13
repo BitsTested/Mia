@@ -7,6 +7,7 @@ import argparse
 import io
 import json
 import re
+import subprocess
 from pathlib import Path
 import unicodedata
 from time import perf_counter
@@ -91,10 +92,16 @@ def errors(reference, prediction):
     return row[-1]
 
 
+def read_signal(path):
+    import numpy as np
+    result=subprocess.run(["ffmpeg","-v","error","-i",str(path),"-ac","1","-ar","16000",
+                           "-f","f32le","-"],capture_output=True,check=True,timeout=20)
+    return np.frombuffer(result.stdout,dtype="<f4")
+
+
 def examine(folder, out, model_dir, acquire):
     import sys
     sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
-    from faster_whisper.audio import decode_audio
     from mia_voice import LocalSpeech
     import mia_voice
     from huggingface_hub import snapshot_download
@@ -113,7 +120,7 @@ def examine(folder, out, model_dir, acquire):
     init_ms=(perf_counter()-now)*1000
     rows=[]
     for id,text in references.items():
-        audio=decode_audio(str(folder/f"{id}.wav"),sampling_rate=16000)
+        audio=read_signal(folder/f"{id}.wav")
         for mode in ("auto","es"):
             started=perf_counter()
             result=speech.transcribe(audio,mode)
