@@ -20,14 +20,19 @@ PIPELINE = (
     "speech_prepare_and_play_ms", "reply_to_playback_ready_ms",
     "playback_ready_from_input_ms", "speech_cancelled", "speech_failed", "cancel_request_to_worker_complete_ms",
     "neural_answer_attempts",
+    "record_return_ms", "microphone_setup_ms", "capture_including_cues_ms", "audio_preprocess_ms",
+    "asr_setup_vad_ms", "asr_decode_ms", "context_ms", "retrieval_ms", "backend_review_to_confirmation_submit_ms",
 )
-VOICE = ("first_text_queued_ms", "first_audio_ready_ms", "first_playback_ready_ms", "total_response_ms")
+VOICE = ("first_text_queued_ms", "first_audio_ready_ms", "first_playback_ready_ms", "total_response_ms",
+         "voice_engine_reused", "Dora_readiness_check_ms", "Dora_synthesis_ms", "Dora_viseme_ms",
+         "Claude_readiness_check_ms", "Claude_synthesis_ms", "Claude_viseme_ms")
 MODEL = (
     "wall_seconds", "http_first_text_seconds", "request_build_ms", "engine_gate_wait_seconds",
     "load_duration", "total_duration", "eval_count", "eval_duration", "eval_tokens_per_second",
     "prompt_eval_count", "prompt_eval_duration", "prompt_eval_tokens_per_second",
     "same_static_prefix_as_previous_answer", "stream_preview_held_after_length",
-    "stream_preview_held_after_interruption",
+    "stream_preview_held_after_interruption", "response_validation_ms", "backend_admission_ms",
+    "backend_observation_ms", "reply_token_budget", "request_bytes",
 )
 OPTIONS = ("num_ctx", "num_thread", "num_gpu", "num_batch")
 BACKENDS = ("cpu", "vulkan", "rocm", "cuda", "metal")
@@ -37,12 +42,14 @@ RUNTIME = (
     "os_visible_ram_bytes", "battery_percent", "logical_cpus", "resident_models_count",
     "requested_vulkan", "cpu_fallback_observed", "offloaded_layers", "total_layers",
     "runner_threads", "runner_generation", "radeon_vulkan_discovered",
+    "runner_flash_attention", "flash_attention", "runner_batch",
 )
 FALLBACK = (
     "undocked_or_power_unknown", "insufficient_or_unknown_memory", "runtime_eligibility_lost",
     "runtime_evidence_unavailable", "pinned_inventory_unverified", "request_failed",
     "cpu_allocation_observed", "accelerator_allocation_unverified", "post_request_eligibility_lost",
     "post_request_evidence_unavailable", "docked_admission_failed",
+    "battery_reserve", "resource_cooldown",
 )
 REJECTION = ("truncated_output", "internal_reference_output", "malformed_structured_output",
              "stream_text_before_prefill")
@@ -73,6 +80,8 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
         "transport_failure": choice(model.get("transport_failure"), ("timeout", "unavailable", "invalid_response", "cancelled")),
         "output_rejection": choice(model.get("output_rejection"), REJECTION),
         "fallback_reason": choice(policy.get("fallback_reason"), FALLBACK),
+        "selected_tier": choice(policy.get("selected_tier"), ("cpu", "hybrid", "gpu")),
+        "resource_samples": metrics(policy,("available_ram_before","available_ram_after","external_power","attributed_gpu")),
         "post_request_sample": ({
             "backend": choice(policy.get("sampled_runner_backend"), BACKENDS),
             "offloaded_layers": metrics({"offloaded_layers": policy.get("runtime_reported_layers")}, ("offloaded_layers",)).get("offloaded_layers"),
@@ -118,6 +127,7 @@ def runtime_measurements(snapshot):
         "model_identity": {"tag": PINNED_TAG, "manifest_sha256": PINNED_DIGEST}
                           if isinstance(model,str) and model.removeprefix("sha256:") == PINNED_DIGEST else None,
         "kv_cache_type": choice(snapshot.get("kv_cache_type"), ("f16", "q8_0", "q4_0")),
+        "runner_kv_cache_type": choice(snapshot.get("runner_kv_cache_type"), ("f16", "q8_0", "q4_0")),
         **metrics(allocation, ALLOCATION),
         "scope": "Runner and placement sample for the recorded instant.",
     }

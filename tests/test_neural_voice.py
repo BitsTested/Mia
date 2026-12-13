@@ -409,6 +409,7 @@ class NeuralVoiceTests(unittest.TestCase):
                             patch("mia_lipsync.speak_with_visemes") as windows:
                         if route == "warm":
                             self.assertTrue(speak("First"))
+                            self.assertEqual([call.args[0] for call in ready.call_args_list],["Dora"])
                         prior_cache = dict(session.audio_cache)
                         play.reset_mock()
                         on_ready.reset_mock()
@@ -424,14 +425,16 @@ class NeuralVoiceTests(unittest.TestCase):
                         self.assertIsNone(session.voice_renderer.process)
                         self.assertEqual(session.audio_cache,prior_cache)
                         self.assertIsNone(session.voice_notice)
-                        self.assertEqual([call.args[0] for call in ready.call_args_list],["Dora"])
+                        self.assertEqual([call.args[0] for call in ready.call_args_list],[] if route=="warm" else ["Dora"])
                         for callback in (play,on_ready,session.viseme_sink,windows):
                             callback.assert_not_called()
 
                         started.unlink()
                         stop.clear()
+                        ready.reset_mock()
                         self.assertTrue(speak("Next"))
                         self.assertEqual(len(processes),2)
+                        self.assertEqual([call.args[0] for call in ready.call_args_list],["Dora"])
                         play.assert_called_once_with(audio,stop)
                         on_ready.assert_called_once_with()
                         session.viseme_sink.assert_called_once()

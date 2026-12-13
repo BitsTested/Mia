@@ -17,7 +17,8 @@ from urllib.error import URLError
 from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
 from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
-from mia_acceleration import gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK, installed_digest
+from mia_acceleration import (gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK,
+                              installed_digest, AdaptiveRadeonPolicy, managed_radeon_host)
 from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
 from tools.install_managed_ollama import CANDIDATE_VERSION, verify_candidate
 
@@ -324,6 +325,8 @@ class LocalRuntime:
         self.status="unchecked"
         self.detail="Not checked yet."
         self.vulkan_override=False if managed_cache is not None else None
+        self.flash_override=None
+        self.kv_override=None
         self.launched_vulkan=None
         self.runtime_trial=managed_cache is not None
         self.evidence=None
@@ -408,17 +411,47 @@ class LocalRuntime:
             return {}
         return result
 
+    def request_resources(self, model):
+        # Read power and verify ownership again after the loopback snapshots.
+        from mia_awareness import device_status
+        report=self.performance_snapshot(model.model,requested_layers=model.runner_options.get("num_gpu"))
+        inventory=self.runtime_json("tags",timeout=.5)
+        report.update(device_status())
+        report["runtime_verified_owned"]=self.verified_owned()
+        return report,inventory
+
     def experimental_request_policy(self,name,host,model,options,notify):
-        def observe():
-            # Request policy executes under model.engine_gate; never reacquire it.
-            # Use fresh power/RAM and ownership after the loopback reads.
-            from mia_awareness import device_status
-            report=self.performance_snapshot(model.model,requested_layers=model.runner_options.get("num_gpu"))
-            inventory=self.runtime_json("tags",timeout=.5)
-            report.update(device_status())
-            report["runtime_verified_owned"]=self.verified_owned()
-            return report,inventory
-        return ExperimentalRequestPolicy(name,host,options,observe,notify)
+        return ExperimentalRequestPolicy(name,host,options,lambda:self.request_resources(model),notify)
+
+    def activate_adaptive_radeon(self, host, model, progress, notify, *, quantized=False):
+        if not self._resource_gate.acquire(blocking=False):
+            return False, "Local runtime work is busy."
+        try:
+            if not model.engine_gate.acquire(blocking=False):
+                return False, "Inference is busy."
+            try:
+                try:
+                    report, inventory = self.request_resources(model)
+                    if model.model != PINNED_TAG or not managed_radeon_host(host, report, inventory):
+                        return False, "Adaptive Radeon requires the owned, verified 0.15.6 runtime on the base Z2 A Ally."
+                    flash, cache = (True, "q8_0") if quantized else (None, None)
+                    if self.launched_vulkan not in ("1", "True", "true") or (flash, cache) != (self.flash_override, self.kv_override):
+                        detail = self.request_vulkan(True,progress,flash=flash,cache=cache)
+                        if (not self.verified_owned() or self.launched_vulkan not in ("1", "True", "true")
+                                or (flash,cache) != (self.flash_override,self.kv_override)):
+                            return False, detail
+                    model.request_policy = AdaptiveRadeonPolicy(host, lambda:self.request_resources(model),notify)
+                    model.runner_options = dict(CPU_FALLBACK)
+                    model._previous_prefix = None
+                    model.retention_policy = self.retention
+                    model.stream = True
+                    return True, "Adaptive Radeon armed for this session. Each neural turn checks power, placement and memory."
+                except (OSError, HTTPException, ValueError, TypeError):
+                    return False, "Could not verify the managed Radeon runtime. Previous request policy retained."
+            finally:
+                model.engine_gate.release()
+        finally:
+            self._resource_gate.release()
 
     def gpu_first_trial(self, name, host, model):
         # Selection is explicit, idle and read-only. Never restart an external engine.
@@ -572,7 +605,7 @@ class LocalRuntime:
                 if sys.platform=="win32":
                     flags |= getattr(subprocess,"ABOVE_NORMAL_PRIORITY_CLASS",0x8000)
             if self.vulkan_override is not None:
-                acceleration_environment(env, vulkan=self.vulkan_override)
+                acceleration_environment(env, vulkan=self.vulkan_override, flash=self.flash_override, cache=self.kv_override)
                 env.update(OLLAMA_NUM_PARALLEL="1",OLLAMA_MAX_LOADED_MODELS="1")
             self.launched_vulkan=env.get("OLLAMA_VULKAN")
             self.evidence=EngineEvidence()
@@ -638,15 +671,16 @@ class LocalRuntime:
                             return False, "Could not safely verify the local inference port."
                     except (OSError, HTTPException, ValueError, TypeError):
                         return False, "Stage and verify the candidate runtime before selecting it."
-                previous = self.runtime_trial, self.vulkan_override
+                previous = self.runtime_trial, self.vulkan_override, self.flash_override, self.kv_override
                 owned_handoff = self.verified_owned()
                 self.close()
                 self.runtime_trial = enabled
                 self.vulkan_override = False if enabled or self.managed_cache is not None else None
+                self.flash_override = self.kv_override = None
                 if self.prepare(progress, allow_unbound_timeout=enabled or owned_handoff) != "ready":
                     failure = self.detail
                     self.close()
-                    self.runtime_trial, self.vulkan_override = previous
+                    self.runtime_trial, self.vulkan_override, self.flash_override, self.kv_override = previous
                     state = self.prepare(progress, allow_unbound_timeout=owned_handoff)
                     return False, f"Runtime switch failed. {failure} Previous selection restored ({state})."
                 model.runner_options = dict(CPU_FALLBACK)
@@ -658,7 +692,7 @@ class LocalRuntime:
         finally:
             self._resource_gate.release()
 
-    def request_vulkan(self,enabled,progress):
+    def request_vulkan(self,enabled,progress,*,flash=None,cache=None):
         """Restart only an engine launched by this instance; never stop external Ollama."""
         if type(enabled) is not bool:
             raise ValueError("Invalid Vulkan preference")
@@ -672,13 +706,15 @@ class LocalRuntime:
                 if not isinstance(cause,ConnectionRefusedError) and not (
                         isinstance(cause,OSError) and (cause.errno==errno.ECONNREFUSED or getattr(cause,"winerror",None)==10061)):
                     return "Local port did not confirm an unavailable service. Retry after checking the local engine."
-        previous=self.vulkan_override
+        acceleration_environment({},vulkan=enabled,flash=flash,cache=cache)
+        previous=self.vulkan_override,self.flash_override,self.kv_override
         self.close()
         self.vulkan_override=enabled
+        self.flash_override,self.kv_override=flash,cache
         state=self.prepare(progress)
         if state!="ready":
             self.close()
-            self.vulkan_override=previous
+            self.vulkan_override,self.flash_override,self.kv_override=previous
             state=self.prepare(progress)
             return "Experimental Vulkan request did not become ready. Previous launch configuration restored; runtime: "+state+". No external service was stopped."
         if self.owned is None or self.owned.poll() is not None:

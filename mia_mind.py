@@ -14,12 +14,12 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
                          RECENT_TURNS, question_subject, memory_subject, model_memories, terms,
-                         grounding_request, scoped_grounding, scoped_model_context)
+                         grounding_request, scoped_grounding, scoped_model_context, standalone_question)
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_release import installed_version
 from mia_awareness import Awareness, source_summary, report, learning_priority
 from mia_output_contract import (OutputContractError, rejection_reason, structured_prefix,
-                                 explanation_guidance, physics_reference)
+                                 explanation_guidance, physics_reference, wants_json)
 
 VERSION = installed_version(Path(__file__).resolve().parent)
 DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
@@ -28,6 +28,15 @@ LOCAL_CONTEXT = 8192
 LOCAL_KEEP_ALIVE = "5m"
 # Allow for reporting granularity when comparing client and runner intervals.
 STREAM_PREFILL_TOLERANCE = 0.050
+
+STANDALONE_SYSTEM_PROMPT = (
+    "You are MIA, a bilingual conversational assistant. Answer using the requested language. "
+    "For a simple question, write one short paragraph, usually two or three sentences. "
+    "Begin with the answer, explain the main mechanism once, and stop when the question is answered. "
+    "Honor requests for more detail. Avoid summaries, role commentary, and invented facts. "
+    "For comparisons, name the conditions that make the result true. For physical explanations, "
+    "state the governing relationship and distinguish the variables that change from those held fixed."
+)
 
 
 def reply_token_budget(message):
@@ -574,7 +583,7 @@ class LocalModel:
     def __init__(self, model, *, context_size=LOCAL_CONTEXT, cpu_threads=None, compact_prompt=True,
                  gpu_layers=None, native_chat=None, lean_prompt=False, num_batch=None,
                  scoped_prompt=False, reusable_prefix=False, reasoning_guard=False, refined_prefix=False, prefix_clock_last=False,
-                 keep_alive=LOCAL_KEEP_ALIVE, stream=False, api_port=11434):
+                 keep_alive=LOCAL_KEEP_ALIVE, stream=False, api_port=11434, standalone_prompt=False):
         if type(context_size) is not int or context_size not in (4096,8192):
             raise ValueError("Unsupported experimental context size")
         if cpu_threads is not None and (type(cpu_threads) is not int or not 1<=cpu_threads<=64):
@@ -594,6 +603,7 @@ class LocalModel:
         self.prefix_clock_last=prefix_clock_last
         self.reasoning_guard=reasoning_guard
         self.scoped_prompt=scoped_prompt
+        self.standalone_prompt=standalone_prompt is True
         self.system_prompt=LEAN_SYSTEM_PROMPT if lean_prompt else COMPACT_SYSTEM_PROMPT if compact_prompt else FULL_SYSTEM_PROMPT
         self.compact_prompt=compact_prompt
         self.lean_prompt=lean_prompt
@@ -611,6 +621,8 @@ class LocalModel:
         self.answer_cancelled=None
         self.engine_gate=Lock()
         self._engine_gate_wait_seconds=0.0
+        self._backend_admission_ms=0.0
+        self._backend_observation_ms=0.0
         self.api_port=api_port
         self.model = model
         self.runner_options={"num_ctx":context_size}
@@ -646,7 +658,9 @@ class LocalModel:
                 raise ValueError("Missing experimental request options")
             completed=False
             try:
+                admission_started=perf_counter()
                 effective=policy.before(self.runner_options)
+                self._backend_admission_ms=round((perf_counter()-admission_started)*1000,3)
                 if effective!=self.runner_options:
                     self._previous_prefix=None
                 self.runner_options=dict(effective)
@@ -659,7 +673,9 @@ class LocalModel:
                     yield stream
                 completed=True
             finally:
+                observation_started=perf_counter()
                 policy.after(completed)
+                self._backend_observation_ms=round((perf_counter()-observation_started)*1000,3)
                 if not policy.active:
                     from mia_acceleration import CPU_FALLBACK
                     self.runner_options=dict(CPU_FALLBACK)
@@ -734,6 +750,7 @@ class LocalModel:
     def _answer(self, message, context):
         self.last_metrics = {}
         self._engine_gate_wait_seconds=0.0
+        self._backend_admission_ms=self._backend_observation_ms=0.0
         self.answer_calls+=1
         started = perf_counter()
         system = self.system_prompt
@@ -760,6 +777,10 @@ class LocalModel:
         if not task and not grounded and acknowledgment is None and not context.get("selected_file"):
             from mia_cognition import arithmetic_evidence
             reasoning = arithmetic_evidence(message) or context.get("reasoning_evidence")
+        standalone = (self.standalone_prompt and self.system_prompt == COMPACT_SYSTEM_PROMPT
+                      and self.native_chat and not inline_task and not acknowledgment and not reasoning
+                      and context.get("language") in ("en", "es") and not wants_json(message)
+                      and not language_hints(message) and standalone_question(message, context))
         if acknowledgment is not None:
             # The model sees the current request, not unrelated persona or
             # old memories. The original message is retained by Mind.respond.
@@ -1122,10 +1143,15 @@ class LocalModel:
                 r"\b(?:final number only|only the final number|solo con el n[uú]mero final|reply with the code only|reply ok)\s*[.!?]?$",
                 message, re.I):
             budget = 48
+        if standalone:
+            system = STANDALONE_SYSTEM_PROMPT
+            language = "Spanish" if context["language"] == "es" else "English"
+            user = f"{message}\n\nAnswer in {language}."
+            context_scope = "fresh_standalone"
         ordinary_contract=(self.system_prompt in (COMPACT_SYSTEM_PROMPT,FULL_SYSTEM_PROMPT,LEAN_SYSTEM_PROMPT)
                            and not inline_task and not grounded and acknowledgment is None
                            and not reasoning and not policy and not context.get("selected_file"))
-        explanation_rule=explanation_guidance(message) if ordinary_contract and not refined_prefix_applied else ""
+        explanation_rule=explanation_guidance(message) if ordinary_contract and not (refined_prefix_applied or standalone) else ""
         system += explanation_rule
         payload = {
             "model": self.model, "stream": self.stream, "keep_alive": self.effective_keep_alive(),
@@ -1207,6 +1233,8 @@ class LocalModel:
                              "conflict_policy":policy["action"] if policy else None,
                              "conflict_policy_pass":policy_pass,
                              "engine_gate_wait_seconds":round(self._engine_gate_wait_seconds,6),
+                             "backend_admission_ms":self._backend_admission_ms,
+                             "backend_observation_ms":self._backend_observation_ms,
                              "same_static_prefix_as_previous_answer": same_prefix,
                              "stream_preview_held_after_length": boundary == "length",
                              "stream_preview_held_after_interruption": boundary == "interrupted",

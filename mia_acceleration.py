@@ -1,4 +1,7 @@
 """Opt-in GPU-first candidate policy; requests are not hardware measurements."""
+from http.client import HTTPException
+from time import monotonic
+
 from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
 from tools.install_managed_ollama import CANDIDATE_VERSION, VERSION
 
@@ -9,10 +12,17 @@ GPU_TRIALS={
     "hybrid-16": {"num_ctx":8192,"num_gpu":16,"num_thread":4},
 }
 CPU_FALLBACK={"num_ctx":8192,"num_gpu":0,"num_thread":4}
+Z2_A="ASUS ROG Xbox Ally (2025, Z2 A)"
 
 def eligible_version(report):
     version = report.get("ollama_version")
     return version == VERSION or (version == CANDIDATE_VERSION and report.get("runtime_trial") is True)
+
+
+def managed_radeon_host(host, report, inventory):
+    return (host.get("device") == Z2_A and report.get("runtime_verified_owned") is True
+            and report.get("runtime_trial") is True and report.get("ollama_version") == CANDIDATE_VERSION
+            and installed_digest(inventory) == PINNED_DIGEST)
 
 def installed_digest(payload, model=PINNED_TAG):
     if not isinstance(payload,dict) or not isinstance(payload.get("models"),list):
@@ -153,3 +163,117 @@ def docked_preflight(host,report,inventory):
             and type(ram) is int and ram>=6*GIB
             and eligible_version(report)
             and installed_digest(inventory)==PINNED_DIGEST)
+
+
+class AdaptiveRadeonPolicy:
+    """Reuse one approved runner across a stable power state. Never retry a turn."""
+
+    TIERS = {"cpu": CPU_FALLBACK, "hybrid": GPU_TRIALS["hybrid-16"],
+             "gpu": GPU_TRIALS["gpu-first-parallel"]}
+
+    def __init__(self, host, observe, notify, *, clock=monotonic):
+        self.host = dict(host)
+        self.observe = observe
+        self.notify = notify
+        self.clock = clock
+        self.active = True
+        self.tier = "cpu"
+        self.last = {}
+        self._blocked_until = 0
+        self._quarantined = False
+        self._validated_gpu = None
+
+    def _eligible(self, report):
+        ram, power = report.get("available_ram_bytes"), report.get("external_power")
+        count, allocation = report.get("resident_models_count"), report.get("allocation") or {}
+        if (report.get("radeon_vulkan_discovered") is not True
+                or report.get("owned_launch_vulkan_setting") not in ("1", "true", "True")
+                or (count == 0 and allocation.get("placement") != "not_loaded")
+                or (count == 1 and allocation.get("digest") != PINNED_DIGEST)
+                or type(count) is not int or count not in (0, 1)):
+            return "cpu", "runtime_eligibility_lost"
+        if power is not True and power is not False:
+            return "cpu", "undocked_or_power_unknown"
+        level = report.get("battery_percent")
+        if power is False and (type(level) is not int or level < 35 or level > 100):
+            return "cpu", "battery_reserve"
+        if type(ram) is not int:
+            return "cpu", "insufficient_or_unknown_memory"
+        # A matched, already verified runner needs less free headroom than a
+        # new allocation. A power transition cannot inherit that allowance.
+        if ((power is True or self.tier == "hybrid")
+                and self._validated_gpu == (self.tier, power, report.get("runner_generation"))
+                and self.tier != "cpu" and ram >= (5 if power else 6) * GIB):
+            return self.tier, None
+        if power is True and ram >= 8 * GIB:
+            return "gpu", None
+        if ram >= (6 if power else 7) * GIB:
+            return "hybrid", None
+        return "cpu", "insufficient_or_unknown_memory"
+
+    def before(self, options):
+        self.last = {"trial": "adaptive-radeon", "requested_options": dict(options),
+                     "effective_options": None, "fallback_reason": None}
+        report, inventory = self.observe()
+        if not managed_radeon_host(self.host, report, inventory):
+            self.failed("pinned_inventory_unverified")
+            raise ConnectionError("Adaptive Radeon requires the verified, owned Ollama listener.")
+        tier, reason = self._eligible(report)
+        if self._quarantined:
+            tier, reason = "cpu", "accelerator_allocation_unverified"
+        if self.tier == "cpu" and tier != "cpu" and self.clock() < self._blocked_until:
+            tier, reason = "cpu", "resource_cooldown"
+        if tier != self.tier:
+            self._validated_gpu = None
+            if tier == "cpu":
+                self._blocked_until = self.clock() + 30
+        self.tier = tier
+        self.last.update(effective_options=dict(self.TIERS[tier]),
+                         fallback_reason=reason, selected_tier=tier,
+                         external_power=report.get("external_power"),
+                         runner_generation_before=report.get("runner_generation"),
+                         available_ram_before=report.get("available_ram_bytes"))
+        return dict(self.TIERS[tier])
+
+    def after(self, completed):
+        if self.last.get("effective_options") is None:
+            return
+        if not completed:
+            self.failed()
+            return
+        try:
+            report, inventory = self.observe()
+        except (OSError, HTTPException, ValueError, TypeError):
+            self.failed("post_request_evidence_unavailable")
+            return
+        self.last.update(allocation_after=report.get("allocation"),
+                         sampled_runner_backend=report.get("backend"),
+                         runtime_reported_layers=report.get("offloaded_layers"),
+                         runner_generation_after=report.get("runner_generation"),
+                         available_ram_after=report.get("available_ram_bytes"))
+        if self.tier != "cpu":
+            generation, layers = report.get("runner_generation"), report.get("offloaded_layers")
+            if (not managed_radeon_host(self.host, report, inventory) or report.get("backend") != "vulkan"
+                    or type(generation) is not int or type(layers) is not int or layers <= 0
+                    or placement_observation({}, report) not in ("gpu_dominant_allocation", "partial_gpu_allocation")):
+                self.failed("accelerator_allocation_unverified")
+                return
+            power = report.get("external_power")
+            if power is self.last.get("external_power"):
+                self._validated_gpu = (self.tier, power, generation)
+            self.last["attributed_gpu"] = True
+        self.notify(dict(self.last))
+
+    def speech_overlap_allowed(self):
+        ram = self.last.get("available_ram_before")
+        return (self._validated_gpu == ("gpu", True, self.last.get("runner_generation_before"))
+                and self.tier == "gpu" and self.last.get("external_power") is True
+                and type(ram) is int and ram >= 6 * GIB)
+
+    def failed(self, reason="request_failed"):
+        self._quarantined = True
+        self._validated_gpu = None
+        self.last.setdefault("effective_options", None)
+        self.last["fallback_reason"] = self.last.get("fallback_reason") or reason
+        self.last["next_request_options"] = dict(CPU_FALLBACK)
+        self.notify(dict(self.last))

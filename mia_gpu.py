@@ -97,8 +97,8 @@ class EngineEvidence:
                 self._warnings=self._pending_warnings
                 self._pending_warnings=set()
                 self._requests = {}
-                if m := re.search(rb'\bFlashAttention:(true|false)\b', line):
-                    self._requests["runner_flash_attention"] = m[1] == b"true"
+                if m := re.search(rb'\bFlashAttention:(true|false|Enabled|Disabled)\b', line):
+                    self._requests["runner_flash_attention"] = m[1] in (b"true", b"Enabled")
                 if m := re.search(rb'\bKvCacheType:(f16|q8_0|q4_0)\b', line):
                     self._requests["runner_kv_cache_type"] = m[1].decode("ascii")
                 for field, key in ((b'BatchSize', "runner_batch"), (b'NumThreads', "runner_threads")):

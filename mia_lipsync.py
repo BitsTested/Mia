@@ -47,8 +47,12 @@ public static class MiaSpeechEvents {
             InstalledVoice selected = null;
             foreach (var voice in synth.GetInstalledVoices()) {
                 if (!voice.Enabled || voice.VoiceInfo.Culture.TwoLetterISOLanguageName != language) continue;
-                if (selected == null || voice.VoiceInfo.Gender == VoiceGender.Female) selected = voice;
-                if (voice.VoiceInfo.Gender == VoiceGender.Female) break;
+                bool female = voice.VoiceInfo.Gender == VoiceGender.Female;
+                if (female && voice.VoiceInfo.Culture.Name == "es-VE") {
+                    selected = voice;
+                    break;
+                }
+                if (selected == null || (female && selected.VoiceInfo.Gender != VoiceGender.Female)) selected = voice;
             }
             if (selected == null) throw new InvalidOperationException("No matching voice");
             synth.SelectVoice(selected.VoiceInfo.Name);

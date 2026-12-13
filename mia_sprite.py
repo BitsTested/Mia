@@ -18,6 +18,7 @@ from mia_character import BATHROOM_ASSET, COVERED_TRANSITIONS, enabled_outfits, 
 from mia_lipsync import mouth_frame
 import mia_animation_084 as anim084
 import mia_walk_1ef2 as walk_candidate
+import mia_walk_1ef7 as reconstructed_walk
 from mia_wardrobe import WardrobeCycle
 
 FRAME_MS = 95
@@ -114,6 +115,8 @@ class CharacterArt:
         self.gba_runtime_available = self.gba_data is not None
         self.reconciled_084_data = (anim084.load_verified() if self.gba_runtime_available and not review_exercises else None)
         self.walk_1ef2_data = walk_candidate.load_verified(self.reconciled_084_data)
+        self.walk_1ef7_data = None
+        self.walk_1ef7_clips = {}
         self.original_front_data = verified_illustration(GBA_ASSET, GBA_SHA256)
         self.review_exercises = review_exercises
         self.exercise_data = verified_illustration(EXERCISE_REVIEW_ASSET, EXERCISE_REVIEW_SHA256)
@@ -163,6 +166,7 @@ class CharacterArt:
                     "gym-arm-approved": self.arm_data,
                     anim084.SOURCE: self.reconciled_084_data,
                     walk_candidate.SOURCE: getattr(self,"walk_1ef2_data",None),
+                    reconstructed_walk.SOURCE: getattr(self,"walk_1ef7_data",None),
                     "gym-squats-anime": self.squat_anime_data,
                     "gym-cycling-anime": self.cycling_anime_data,
                     "gym-curls-anime": self.curl_anime_data,
@@ -187,6 +191,12 @@ class CharacterArt:
         return activities
 
     def source_for_frame(self, outfit, clip, index):
+        if outfit == "gym" and clip in getattr(self,"walk_1ef7_clips",{}):
+            frames = self.walk_1ef7_clips[clip]["frames"]
+            kind, phase = frames[index % len(frames)]
+            if kind == "addition":
+                return reconstructed_walk.SOURCE, phase
+            return anim084.SOURCE, anim084.position(clip,phase)
         if outfit == "gym" and getattr(self,"walk_1ef2_data",None) is not None:
             position=walk_candidate.position(clip,index)
             if position is not None:
@@ -241,7 +251,7 @@ class CharacterArt:
                     self.bathroom = self.tk.PhotoImage(master=self.root, file=BATHROOM_ASSET)
                 image.tk.call(str(image), "copy", str(self.bathroom),
                               "-zoom", factor, factor, "-subsample", reduction, reduction)
-            if outfit == "gym" and (source in (anim084.SOURCE,walk_candidate.SOURCE) or (clip in DIRECTIONS and source in ("gym-gba", "gym-original-front"))):
+            if outfit == "gym" and (source in (anim084.SOURCE,walk_candidate.SOURCE,reconstructed_walk.SOURCE) or (clip in DIRECTIONS and source in ("gym-gba", "gym-original-front"))):
                 cell = self.tk.PhotoImage(master=self.root, width=WIDTH, height=HEIGHT)
                 cell.tk.call(str(cell), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
                              "-compositingrule", "set")
@@ -305,6 +315,26 @@ class WalkingSprite:
             self.image = self.art.frame(*self.state(), self.divisor, self.in_bathroom())
             self.label.configure(image=self.image)
         self.changed()
+
+    def set_reconstructed_walk(self, enabled):
+        if self.cycle.active or self.stage or self.wardrobe.active:
+            return False
+        if enabled:
+            loaded = reconstructed_walk.load_verified(self.art.reconciled_084_data)
+            if loaded is None:
+                return False
+            self.art.walk_1ef7_data,self.art.walk_1ef7_clips = loaded
+            lengths = {d:len(clip["frames"]) for d,clip in self.art.walk_1ef7_clips.items()}
+        else:
+            self.art.walk_1ef7_data = None
+            self.art.walk_1ef7_clips = {}
+            modes = walk_candidate.MOTION_LENGTHS if self.art.walk_1ef2_data is not None else anim084.MOTION_LENGTHS
+            lengths = {d:modes[d] for d in DIRECTIONS}
+        self.art.frames.clear()
+        self.cycle.lengths = {**self.cycle.lengths, **lengths}
+        self.cycle.next_contact.update(dict.fromkeys(DIRECTIONS,0))
+        self.render()
+        return True
 
     def in_bathroom(self):
         return bool(self.stage and self.wardrobe.shower and self.stage.clip in COVERED_TRANSITIONS)
@@ -372,6 +402,9 @@ class WalkingSprite:
             interval = anim084.FRAME_MS.get(self.cycle.direction, interval)
         if getattr(getattr(self,"art",None),"walk_1ef2_data",None) is not None:
             interval=walk_candidate.FRAME_MS.get(self.cycle.direction,interval)
+        clip=getattr(getattr(self,"art",None),"walk_1ef7_clips",{}).get(self.cycle.direction)
+        if clip is not None:
+            interval=clip["ms"][self.cycle.phase]
         self.timer = self.root.after(interval, self.tick)
 
     def tick(self):

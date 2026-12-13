@@ -129,6 +129,12 @@ def build(source,out):
         report=json.loads(git("show",source+":"+walk+".json"))
         assert sha256(git("show",source+":"+walk+".png"))==report["atlas_sha256"]
         assert report["original_cells_preserved"]==40 and report["frame_count"]==80
+    reconstructed="assets/sprites/character/gym-walk-1ef7"
+    if "mia_walk_1ef7.py" in kept:
+        assert {reconstructed+".png",reconstructed+".json"} <= kept.keys()
+        poses=json.loads(git("show",source+":"+reconstructed+".json"))
+        assert sha256(git("show",source+":"+reconstructed+".png"))==poses["atlas_sha256"]
+        assert poses["cells"]==16 and poses["cell_dimensions"]==[112,176]
     # When the accepted keyboard is integrated, these become mandatory too.
     if "mia_native_touch.py" in files or "assets/keyboard/en_10000.txt" in files:
         assert {"mia_native_touch.py","mia_gesture_decoder.py","assets/keyboard/en_10000.txt",

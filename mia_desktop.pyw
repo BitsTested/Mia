@@ -25,7 +25,7 @@ from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT, REGIONAL_PREVIEW_TEXT
 from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
 from mia_stream_speech import SpeechPreparation, early_group, complete_audio_segments, SpeechTurn
-from mia_acceleration import GPU_TRIALS, CPU_FALLBACK
+from mia_acceleration import AdaptiveRadeonPolicy, GPU_TRIALS, CPU_FALLBACK
 from mia_diagnostics import export as export_diagnostics, measurement_window, turn_measurements
 from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION, CANDIDATE_VERSION
 
@@ -178,7 +178,7 @@ class Worker:
                         session.review_first=False
                         self.events.put(("runtime_detail","Selective transcription repair "+("enabled" if session.selective_repair else "disabled")+" for this session. All transcripts still require explicit review."))
                         self.events.put(("idle",None))
-                    elif job in ("performance_report","performance_baseline","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_docked_acceleration","performance_stream","performance_early_voice","performance_battery_voice","performance_retention","performance_preload","performance_single_wait"):
+                    elif job in ("performance_report","performance_baseline","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_docked_acceleration","performance_adaptive_radeon","performance_stream","performance_early_voice","performance_battery_voice","performance_retention","performance_preload","performance_single_wait"):
                         if self.runtime is None or initial_runner_options is None:
                             self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
                         elif job=="performance_baseline":
@@ -209,6 +209,17 @@ class Worker:
                             report["prefix_clock_last_candidate"]=session.model.prefix_clock_last
                             report["prompt_mode"]="scoped candidate" if session.model.scoped_prompt else "lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
                             self.events.put(("runtime_detail",json.dumps(report,indent=2)))
+                        elif job=="performance_adaptive_radeon":
+                            enabled,detail=self.runtime.activate_adaptive_radeon(session.host,session.model,progress,
+                                lambda report:self.events.put(("acceleration_observation",report)),quantized=args[0])
+                            runtime_state=self.runtime.status
+                            if enabled:
+                                gpu_trial="adaptive-radeon"
+                                integrated_docked_mode=True
+                                early_voice=True
+                                single_wait=True
+                            self.events.put(("runtime",runtime_state))
+                            self.events.put(("runtime_detail",detail))
                         elif job=="performance_docked_acceleration":
                             enabled,detail=self.runtime.activate_docked_acceleration(session.host,session.model,progress,
                                 lambda report:self.events.put(("acceleration_observation",report)))
@@ -260,11 +271,12 @@ class Worker:
                             self.events.put(("runtime_detail",("Model preload requested. " if scheduled else "No new preload started. ")+"Status: "+self.runtime.preload_status+". Only a MIA-owned ready engine with sufficient free RAM is eligible."))
                         elif job=="performance_prompt":
                             mode,=args
+                            session.model.standalone_prompt=mode=="standalone"
                             if mode=="restore":
                                 (session.model.system_prompt, session.model.lean_prompt, session.model.compact_prompt,
                                  session.model.native_chat, session.model.scoped_prompt, session.model.reusable_prefix, session.model.reasoning_guard, session.model.refined_prefix,session.model.prefix_clock_last)=initial_prompt
-                            elif mode in ("lean","compact","full","scoped","prefix","prefix-guard","prefix-clock"):
-                                session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT,"scoped":COMPACT_SYSTEM_PROMPT,"prefix":COMPACT_SYSTEM_PROMPT,"prefix-guard":COMPACT_SYSTEM_PROMPT,"prefix-clock":COMPACT_SYSTEM_PROMPT}[mode]
+                            elif mode in ("lean","compact","full","scoped","prefix","prefix-guard","prefix-clock","standalone"):
+                                session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT,"scoped":COMPACT_SYSTEM_PROMPT,"prefix":COMPACT_SYSTEM_PROMPT,"prefix-guard":COMPACT_SYSTEM_PROMPT,"prefix-clock":COMPACT_SYSTEM_PROMPT,"standalone":COMPACT_SYSTEM_PROMPT}[mode]
                                 session.model.scoped_prompt=mode in ("scoped","prefix","prefix-guard","prefix-clock")
                                 session.model.reusable_prefix=mode in ("prefix","prefix-guard","prefix-clock")
                                 session.model.reasoning_guard=mode=="prefix-guard"
@@ -272,7 +284,7 @@ class Worker:
                                 session.model.prefix_clock_last=mode=="prefix-clock"
                                 session.model.lean_prompt=mode=="lean"
                                 session.model.compact_prompt=mode!="full"
-                                session.model.native_chat=True if mode in ("lean","scoped","prefix","prefix-guard","prefix-clock") else initial_prompt[3]
+                                session.model.native_chat=True if mode in ("lean","scoped","prefix","prefix-guard","prefix-clock","standalone") else initial_prompt[3]
                             else:
                                 raise ValueError("Unknown prompt mode")
                             session.model._previous_prefix=None
@@ -440,7 +452,9 @@ class Worker:
                                             session.voice_timings["first_text_queued_ms"]=round((now-requested_at)*1000,3)
                                         last_emit=now
                                         self.events.put(("reply_partial",(text,requested_at)))
-                                    docked_overlap=(not integrated_docked_mode or (model.request_policy is not None and model.request_policy.active
+                                    policy=model.request_policy
+                                    docked_overlap=(policy.speech_overlap_allowed() if isinstance(policy,AdaptiveRadeonPolicy) else
+                                                    not integrated_docked_mode or (policy is not None and policy.active
                                                     and model.runner_options.get("num_gpu",0)>0 and model.runner_options.get("num_thread")==2))
                                     if early_voice and docked_overlap and not checked_voice and not turn.stop.is_set():
                                         prefix=early_group(text)
@@ -834,6 +848,7 @@ class App:
         self.menu.add_command(label="Saved memories",command=lambda:self.command("/memory"))
         self.menu.add_command(label="Voice settings",command=self.toggle_settings)
         self.menu.add_command(label="Performance timings",command=lambda:self.command("/timings"))
+        self.menu.add_command(label="Toggle reconstructed walking preview",command=self.toggle_reconstructed_walk)
         perf_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Inference performance",menu=perf_menu)
         perf_menu.add_command(label="GPU and RAM diagnostics",command=lambda:self.performance_action("performance_report"))
@@ -848,6 +863,8 @@ class App:
         perf_menu.add_command(label="Run local comparison (experimental)",command=lambda:self.performance_action("performance_benchmark"))
         perf_menu.add_separator()
         perf_menu.add_command(label="Docked Z2 A acceleration (experimental)",command=lambda:self.performance_action("performance_docked_acceleration"))
+        perf_menu.add_command(label="Adaptive Radeon (experimental)",command=lambda:self.performance_action("performance_adaptive_radeon",False))
+        perf_menu.add_command(label="Adaptive Radeon with q8 KV cache (experimental)",command=lambda:self.performance_action("performance_adaptive_radeon",True))
         for label,name in (("Automatic offload","automatic"),("CPU only · 4 threads","cpu-4"),
                            ("CPU only · 8 threads","cpu-8"),("CPU · 4 threads / larger prefill batch (experimental)","cpu-4-wide-batch"),("Hybrid request · 16 layers","hybrid-16"),
                            ("GPU-first request · docked Z2 A","gpu-first"),("GPU-first + CPU headroom request","gpu-first-parallel"),
@@ -855,6 +872,7 @@ class App:
                            ("Restore startup settings","restore")):
             perf_menu.add_command(label=label,command=lambda name=name:self.performance_action("performance_preset",name))
         perf_menu.add_separator()
+        perf_menu.add_command(label="Compact general questions (experimental)",command=lambda:self.performance_action("performance_prompt","standalone"))
         perf_menu.add_command(label="Scoped context (experimental)",command=lambda:self.performance_action("performance_prompt","scoped"))
         perf_menu.add_command(label="Reusable context prefix (experimental)",command=lambda:self.performance_action("performance_prompt","prefix"))
         perf_menu.add_command(label="Reusable prefix, clock last (experimental)",command=lambda:self.performance_action("performance_prompt","prefix-clock"))
@@ -1365,7 +1383,10 @@ class App:
         if not self.avatar.available or self.avatar.image is None:
             return None
         outfit,clip,index=self.avatar.state()
-        source,_=self.avatar.art.source_for_frame(outfit,clip,index)
+        if clip in self.avatar.art.walk_1ef7_clips:
+            from mia_walk_1ef7 import SOURCE as source
+        else:
+            source,_=self.avatar.art.source_for_frame(outfit,clip,index)
         return {"outfit":outfit,"clip":clip,"frame":index,"artwork":source,
                 "last_completed_activity": (dict(self.avatar.last_completed_activity)
                                             if self.avatar.last_completed_activity else None)}
@@ -1409,11 +1430,20 @@ class App:
         if job=="performance_benchmark" and not messagebox.askyesno("Local performance comparison",
                 "Run 15 short synthetic model trials? This can take several minutes or longer, reload the model, and use CPU/GPU resources. No private memories are used and no defaults are changed.",parent=self.root):
             return
-        if job in ("performance_vulkan","performance_cpu_recovery","select_runtime_trial") and not messagebox.askyesno("Local inference backend",
+        if job in ("performance_vulkan","performance_cpu_recovery","performance_adaptive_radeon","select_runtime_trial") and not messagebox.askyesno("Local inference backend",
                 "Restart only a local Ollama process started by MIA? An externally started engine will not be stopped or changed. No model or memory will be deleted.",parent=self.root):
             return
         self.status.set("Checking local performance...")
         self.submit(job,*args)
+
+    def toggle_reconstructed_walk(self):
+        if self.busy or self.pending or self.closing:
+            return
+        enabled=not bool(self.avatar.art.walk_1ef7_clips)
+        if self.avatar.set_reconstructed_walk(enabled):
+            self.status.set("Reconstructed walking preview enabled." if enabled else "Original walking restored.")
+        else:
+            self.status.set("Walking preview requires verified artwork and an idle avatar.")
 
     def retry_runtime(self):
         if not self.busy and not self.pending and not self.closing and self.profile_selected:

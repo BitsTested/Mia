@@ -290,17 +290,35 @@ def regional_phonemes(engine, voice, text, language):
         raise ValueError("No speech phonemes found.")
     return groups
 
+
+def load_engine(voice, *, threads=2):
+    """Use a bounded CPU pool for the app's one resident synthesis worker."""
+    import onnxruntime as ort
+
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = threads
+    options.inter_op_num_threads = 1
+    options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+    path = BASE / ASSETS[voice][0][0]
+    session = ort.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
+    if voice == "Dora":
+        from kokoro_onnx import Kokoro
+        return Kokoro.from_session(session,str(BASE/"voices-v1.0.bin"))
+    from piper import PiperVoice
+    from piper.config import PiperConfig
+    config=PiperConfig.from_dict(json.loads(path.with_suffix(".onnx.json").read_text(encoding="utf-8")))
+    return PiperVoice(session=session,config=config)
+
 def synthesize(text,voice,language,engines=None,*,preview=None,regional=False):
     """Generate a complete WAV in RAM; no user transcript or audio file saved."""
     validate_voice_request(text, voice, language, preview, regional)
     buffer=io.BytesIO()
     engines={} if engines is None else engines
     if voice=="Dora":
-        from kokoro_onnx import Kokoro
         import numpy as np
         if voice not in engines:
             engines.clear()
-            engines[voice]=Kokoro(str(BASE/"kokoro-v1.0.onnx"),str(BASE/"voices-v1.0.bin"))
+            engines[voice]=load_engine(voice)
         engine=engines[voice]
         if regional:
             phones = " ".join(regional_phonemes(engine, voice, text, language))
@@ -314,10 +332,9 @@ def synthesize(text,voice,language,engines=None,*,preview=None,regional=False):
             out.setnchannels(1); out.setsampwidth(2); out.setframerate(int(rate))
             out.writeframes((np.clip(samples,-1,1)*32767).astype("<i2").tobytes())
     elif voice=="Claude" and (language=="es" or preview is not None or regional):
-        from piper import PiperVoice
         if voice not in engines:
             engines.clear()
-            engines[voice]=PiperVoice.load(str(BASE/"es_MX-claude-high.onnx"))
+            engines[voice]=load_engine(voice)
         engine=engines[voice]
         with wave.open(buffer,"wb") as out:
             if preview is not None:
@@ -392,10 +409,12 @@ class WarmVoiceRenderer:
         self.process=None
         self.engine=None
         self.reused=False
+        self.verified_process=None
 
     def close(self):
         child,self.process=self.process,None
         self.engine=None
+        self.verified_process=None
         if child is None:
             return
         if child.poll() is None:
@@ -411,6 +430,9 @@ class WarmVoiceRenderer:
 
     def is_warm(self, engine):
         return self.engine == engine and self.process is not None and self.process.poll() is None
+
+    def is_verified_warm(self, engine):
+        return self.is_warm(engine) and self.verified_process is self.process
 
     def render(self,text,engine,language,*,preview=None,regional=False,cancelled=None,warm_only=False):
         validate_voice_request(text, engine, language, preview, regional)
@@ -536,13 +558,14 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
     if timings is not None:
         timings["neural_audio_cache_hit"] = bool(cached)
     available_player = sys.platform == "win32" or (sys.platform == "linux" and linux_player() is not None)
-    # Overlap may reuse the already verified, loaded voice. Rehashing the model
-    # files during inference would add disk and CPU contention for both chunks.
     cancellation = {"cancelled": cancelled} if cancelled is not None else {}
     readiness_started = perf_counter()
-    available_voice = available_player and (
-        (renderer is not None and renderer.is_warm(engine)) if warm_only else (cached or ready(engine,**cancellation))
-    )
+    owned_renderer = isinstance(renderer, WarmVoiceRenderer)
+    verified_warm = renderer.is_verified_warm(engine) if owned_renderer else (
+        renderer is not None and renderer.is_warm(engine) if warm_only else False)
+    freshly_verified = (available_player and not (warm_only or cached or verified_warm)
+                        and ready(engine,**cancellation))
+    available_voice = available_player and (verified_warm or freshly_verified or (cached and not warm_only))
     if timings is not None:
         timings[f"{engine}_readiness_check_ms"] = round((perf_counter()-readiness_started)*1000,3)
     if cancelled is not None and cancelled():
@@ -589,6 +612,10 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
                 return None
             if not cues:
                 raise ValueError("Empty speech audio.")
+            if freshly_verified and owned_renderer:
+                # Reuse the loaded model in this child only. A new process must
+                # recheck every on-disk asset, including after cancellation.
+                renderer.verified_process = renderer.process
         except (EOFError, ValueError, wave.Error):
             report(f"{engine} synthesis returned invalid audio.")
             return None

@@ -1,0 +1,119 @@
+import json
+from unittest import TestCase
+from unittest.mock import Mock, patch
+
+from mia_acceleration import AdaptiveRadeonPolicy, GIB, GPU_TRIALS, CPU_FALLBACK, Z2_A
+from mia_diagnostics import turn_measurements
+from mia_gpu import EngineEvidence
+from mia_mind import LocalModel
+from mia_runtime_probe import PINNED_TAG, PINNED_DIGEST
+import mia_animation_084 as original
+import mia_walk_1ef7 as walking
+
+
+class AdaptiveTests(TestCase):
+    def setUp(self):
+        self.now = 1
+        self.inventory = {"models": [{"name": PINNED_TAG, "digest": PINNED_DIGEST}]}
+        self.report = {"runtime_verified_owned": True, "runtime_trial": True, "ollama_version": "0.15.6",
+                       "radeon_vulkan_discovered": True, "owned_launch_vulkan_setting":"1",
+                       "external_power": True, "battery_percent": 70, "available_ram_bytes": 9*GIB,
+                       "resident_models_count": 0, "allocation": {"placement":"not_loaded"}}
+        self.notify = Mock()
+        self.policy = AdaptiveRadeonPolicy({"device":Z2_A},lambda:(self.report,self.inventory),self.notify,
+                                          clock=lambda:self.now)
+
+    def loaded(self, layers):
+        self.report.update(backend="vulkan",runner_generation=1,offloaded_layers=layers,resident_models_count=1,
+                           allocation={"digest":PINNED_DIGEST,"model_bytes":4*GIB,"gpu_bytes":3*GIB,"placement":"hybrid"})
+
+    def test_transitions_full_hybrid_cooldown_and_cpu(self):
+        self.assertEqual(self.policy.before(CPU_FALLBACK),GPU_TRIALS["gpu-first-parallel"])
+        self.loaded(37)
+        self.report["available_ram_bytes"]=6*GIB
+        self.policy.after(True)
+        self.assertTrue(self.notify.call_args.args[0]["attributed_gpu"])
+        self.assertEqual(self.policy.before(CPU_FALLBACK), GPU_TRIALS["gpu-first-parallel"])
+        self.assertTrue(self.policy.speech_overlap_allowed())
+        self.report.update(external_power=False,available_ram_bytes=7*GIB)
+        self.assertEqual(self.policy.before(CPU_FALLBACK),GPU_TRIALS["hybrid-16"])
+        self.assertFalse(self.policy.speech_overlap_allowed())
+        self.report["battery_percent"]=30
+        self.assertEqual(self.policy.before(GPU_TRIALS["hybrid-16"]),CPU_FALLBACK)
+        self.report.update(external_power=True,battery_percent=80,available_ram_bytes=10*GIB)
+        self.assertEqual(self.policy.before(CPU_FALLBACK),CPU_FALLBACK)
+        self.assertEqual(self.policy.last["fallback_reason"],"resource_cooldown")
+        self.now += 31
+        self.assertEqual(self.policy.before(CPU_FALLBACK),GPU_TRIALS["gpu-first-parallel"])
+
+    def test_same_runner_on_different_power_cannot_inherit_full_gpu_admission(self):
+        self.policy.before(CPU_FALLBACK)
+        self.loaded(37)
+        self.report.update(external_power=False,available_ram_bytes=6*GIB)
+        self.policy.after(True)
+        self.assertEqual(self.policy.before(CPU_FALLBACK),CPU_FALLBACK)
+
+    def test_unverified_execution_latches_cpu_and_external_owner_cannot_receive_requests(self):
+        self.policy.before(CPU_FALLBACK)
+        self.policy.after(True)
+        self.assertEqual(self.policy.before(CPU_FALLBACK),CPU_FALLBACK)
+        self.report["runtime_verified_owned"]=False
+        with self.assertRaises(ConnectionError):
+            self.policy.before(CPU_FALLBACK)
+
+    def test_timeout_only_latches_no_retry(self):
+        self.policy.before(CPU_FALLBACK)
+        self.policy.after(False)
+        self.assertEqual(self.notify.call_count,1)
+        self.assertEqual(self.policy.before(CPU_FALLBACK),CPU_FALLBACK)
+        export=turn_measurements({}, {}, {"acceleration":self.policy.last},{})
+        self.assertEqual(export["effective_options"]["num_gpu"],0)
+        self.assertEqual(export["selected_tier"],"cpu")
+
+
+class PromptTests(TestCase):
+    def test_only_bounded_fresh_question_uses_shorter_wire_and_keeps_budget(self):
+        question="How does a thermos keep a drink warm?"
+        model=LocalModel(PINNED_TAG,standalone_prompt=True)
+        with patch.object(model,"_read_chat",return_value=b'{"message":{"content":"It slows heat transfer."},"done_reason":"stop"}') as transport:
+            contexts = [
+                ({"language":"en","personality":{"traits":["curious"]}}, "fresh_standalone"),
+                ({"language":"en","recent_session_turns":[{"speaker":"user","text":"my old thermos"}]}, "unchanged"),
+                ({"language":"en","relevant_memories":[{"id":1,"text":"a memory"}]}, "unchanged"),
+                ({"language":"en","future_evidence":{"trigger":"safe"}}, "unchanged"),
+            ]
+            for context, expected in contexts:
+                with self.subTest(expected=expected,context=context):
+                    model.answer(question,context)
+                    self.assertEqual(model.last_metrics["context_scope"],expected)
+                    self.assertEqual(model.last_metrics["reply_token_budget"],256)
+            model.answer("¿Por qué mi nevera no enfría?",{"language":"es"})
+            self.assertEqual(model.last_metrics["context_scope"],"unchanged")
+            model.answer(question,{"language":"en","saved_operator_identity":{"name":"PRIVATE SYNTHETIC"}})
+            payload=json.loads(transport.call_args.args[0].data)
+            self.assertNotIn("PRIVATE SYNTHETIC",payload["messages"][1]["content"])
+            self.assertLess(len(transport.call_args.args[0].data),1200)
+
+    def test_enum_flash_is_runner_request_evidence(self):
+        log=EngineEvidence()
+        log.observe(b'source=runner.go:1284 msg=load request="{Operation:commit FlashAttention:Enabled KvCacheType:q8_0 NumThreads:2}"\n')
+        log.observe(b'source=server.go:1388 msg="llama runner started in 1.25 seconds"\n')
+        result=log.diagnostics({"placement":"cpu"},single_resident=True)
+        self.assertTrue(result["runner_flash_attention"])
+        self.assertEqual(result["runner_kv_cache_type"],"q8_0")
+        self.assertIsNone(result["flash_attention"])
+
+
+class WalkingTests(TestCase):
+    def test_verified_pose_map_keeps_all_existing_frames_and_cycle_duration(self):
+        self.assertIsNone(walking.load_verified(b"Changed base bytes"))
+        _,clips=walking.load_verified(original.ASSET.read_bytes())
+        additions=[]
+        for name,clip in clips.items():
+            self.assertIn(name,("up","down","left","right"))
+            phases=[index for kind,index in clip["frames"] if kind=="original"]
+            self.assertEqual(phases,list(range(10)))
+            self.assertEqual(sum(clip["ms"]),1200)
+            self.assertEqual(clip["ms"].count(60),8)
+            additions.extend(index for kind,index in clip["frames"] if kind=="addition")
+        self.assertEqual(sorted(additions),list(range(16)))

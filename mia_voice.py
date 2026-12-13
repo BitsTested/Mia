@@ -263,6 +263,7 @@ class LocalSpeech:
         self.model = None
         self.device = None
         self.last_record_metrics = {}
+        self.last_decode_metrics = {}
 
     def load(self, download=False):
         from faster_whisper import WhisperModel
@@ -317,14 +318,20 @@ class LocalSpeech:
         return audio
 
     def transcribe(self, audio, language="auto"):
+        self.last_decode_metrics = {}
         if self.model is None:
             self.load(download=False)
+        started = perf_counter()
         segments, info = self.model.transcribe(audio, task="transcribe",
             language=None if language == "auto" else language, beam_size=5,
             vad_filter=True, vad_parameters={"speech_pad_ms":400,"min_silence_duration_ms":500},
             word_timestamps=True, condition_on_previous_text=False,
             multilingual=language == "auto")
-        return summarize_segments(segments, info)
+        features_ready = perf_counter()
+        transcript = summarize_segments(segments, info)
+        self.last_decode_metrics = {"asr_setup_vad_ms": round((features_ready-started)*1000,3),
+                                    "asr_decode_ms": round((perf_counter()-features_ready)*1000,3)}
+        return transcript
 
 # Fixed PowerShell script; reply text is supplied as JSON on stdin, never executable code.
 TTS_SCRIPT = r"""
@@ -338,7 +345,8 @@ try {
     })
     if ($voices.Count -eq 0) { exit 3 }
     $female = @($voices | Where-Object { $_.VoiceInfo.Gender.ToString() -eq 'Female' })
-    $voice = if ($female.Count -gt 0) { $female[0] } else { $voices[0] }
+    $venezuelan = @($female | Where-Object { $_.VoiceInfo.Culture.Name -eq 'es-VE' })
+    $voice = if ($venezuelan.Count -gt 0) { $venezuelan[0] } elseif ($female.Count -gt 0) { $female[0] } else { $voices[0] }
     $synth.SelectVoice($voice.VoiceInfo.Name)
     $synth.Speak([string]$payload.text)
 } finally { $synth.Dispose() }

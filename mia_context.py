@@ -281,6 +281,31 @@ _EXPLANATION = re.compile(
     r"(?:explain (?:why|how|what)\s+|explica (?:por que|como|que)\s+)"
     r"[^?!.;:\r\n]{8,240}[.!]?", re.I)
 
+_STANDALONE_QUESTION = re.compile(
+    r"(?:why (?:does|would) an? |how does an? |por que un(?:a)? |como funciona un(?:a)? )"
+    r"[^?!.;:\r\n]{12,200}[?]?", re.I)
+_TURN_DEPENDENCY = re.compile(
+    r"\b(?:i|me|my|mine|you|your|it|they|our|that|this|these|those|here|there|today|tomorrow|now|"
+    r"before|again|afterward|mia|profile|saved|remember|clock|date|birthday|device|battery|local|"
+    r"yo|mi|mis|tu|tus|usted|esto|eso|ese|esa|aqui|alli|hoy|ayer|manana|ahora|"
+    r"anterior|perfil|guardado|reloj|fecha|cumpleanos|dispositivo|bateria)\b", re.I)
+
+
+def standalone_question(message, context):
+    """Admit only fresh, explicit general questions with no supplied evidence."""
+    known_background = {"identity", "language", "personality", "self_model", "active_operator_profile", "saved_operator_identity"}
+    if any(value for key, value in context.items() if key not in known_background):
+        return False
+    if any(ch in message for ch in '\"\'“”«»{}[]'):
+        return False
+    text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
+                   if not unicodedata.combining(c)).strip().lstrip("¿")
+    public = _PUBLIC_ONLY_PREFIX.match(text)
+    if public:
+        prompt = text[public.end():]
+        return bool(_EXPLANATION.fullmatch(prompt) and not _SCOPED_DEPENDENCY.search(prompt))
+    return bool(_STANDALONE_QUESTION.fullmatch(text) and not _TURN_DEPENDENCY.search(text))
+
 
 def scoped_model_context(message, context):
     """Return a fresh model-bound projection and nonprivate scope label.

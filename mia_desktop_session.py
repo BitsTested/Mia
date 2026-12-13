@@ -220,6 +220,7 @@ class DesktopSession:
         progress("Transcribing locally...")
         transcribe_started = perf_counter()
         transcript = self.speech.transcribe(audio,prefs["language"])
+        first_decode = getattr(self.speech,"last_decode_metrics",{})
         self.pipeline_timings["asr_passes_ms"].append(round((perf_counter()-transcribe_started)*1000,3))
         first_pass = transcript.text
         recognition_retry = False
@@ -234,6 +235,10 @@ class DesktopSession:
             if retry.text and retry.language in ("en","es"):
                 from mia_voice import Transcript
                 transcript=Transcript(retry.text,retry.language,0.0,retry.uncertain)
+        for key in ("asr_setup_vad_ms", "asr_decode_ms"):
+            if key in first_decode:
+                retry_ms = getattr(self.speech,"last_decode_metrics",{}).get(key,0) if recognition_retry else 0
+                self.pipeline_timings[key] = round(first_decode[key] + retry_ms,3)
         if not transcript.text or transcript.language not in ("en","es"):
             raise ValueError("No supported speech recognized. Try again or select English/Spanish in Settings.")
         self.voice_timings = {"transcription_ms":round((perf_counter() - transcribe_started) * 1000, 3)}
@@ -365,6 +370,10 @@ class DesktopSession:
             calls_after=getattr(self.model,"answer_calls",None)
             self.voice_timings["neural_answer_calls"]=(calls_after-calls_before if type(calls_before) is int and type(calls_after) is int else None)
             self.pipeline_timings["neural_answer_attempts"] = self.voice_timings["neural_answer_calls"]
+            for key in ("context_ms", "retrieval_ms"):
+                value = self.mind.context_stats.get(key)
+                if value is not None:
+                    self.pipeline_timings[key] = value
             self.pipeline_timings["reply_ready_from_input_ms"] = round((perf_counter()-self._pipeline_origin)*1000,3) if self._pipeline_origin is not None else None
             if self.voice_timings["neural_answer_calls"]==0:
                 self.voice_timings["reply_route"]="local_runtime"
