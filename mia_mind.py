@@ -722,6 +722,8 @@ class LocalModel:
             self.last_transport_failure = (
                 "timeout" if isinstance(cause, TimeoutError) else
                 "unavailable" if isinstance(cause, OSError) else "invalid_response")
+            if self.stream and isinstance(cause, TimeoutError) and self._stream_boundary is None:
+                self._stream_boundary = "interrupted"
             if self.request_policy is not None:
                 self.request_policy.failed()
                 from mia_acceleration import CPU_FALLBACK

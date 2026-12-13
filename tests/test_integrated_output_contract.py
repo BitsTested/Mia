@@ -162,3 +162,18 @@ class IntegratedOutputContractTests(unittest.TestCase):
             self.assertEqual(model.answer("Explain how a lens bends light.", {}), "A clean reply.")
         self.assertTrue(model.last_metrics["stream_preview_held_after_interruption"])
         self.assertEqual(previews, [])
+
+    def test_timeout_before_http_body_holds_the_next_preview_without_retry(self):
+        model = LocalModel(DEFAULT_MODEL, stream=True)
+        previews = []
+        model.on_text = previews.append
+        complete = BytesIO(b'{"message":{"content":"A complete response."}}\n'
+                           b'{"done":true,"done_reason":"stop","prompt_eval_duration":0}\n')
+        with patch.object(model, "_connect", side_effect=[TimeoutError(), complete]) as connect:
+            with self.assertRaises(TimeoutError):
+                model.answer("Explain how sound travels.", {})
+            self.assertEqual(model.last_transport_failure, "timeout")
+            self.assertEqual(model.answer("Explain how glass refracts light.", {}), "A complete response.")
+        self.assertTrue(model.last_metrics["stream_preview_held_after_interruption"])
+        self.assertEqual(connect.call_count, 2)
+        self.assertEqual(previews, [])
