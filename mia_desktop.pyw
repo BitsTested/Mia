@@ -1,2096 +1,237 @@
-"""Native MIA desktop window. Tk UI stays responsive during local inference."""
+"""First launch after an older updater commits the minimal delivery bridge.
+
+The review builder inserts the canonical app digest/tree and known historical
+source inventories into this file. It ships as mia_desktop.pyw in the bridge.
+"""
+from hashlib import sha256
+from io import BytesIO
 import os
-import queue
-from collections import deque
-from time import perf_counter
-import subprocess
 from pathlib import Path
-from mia_speech_rate import PLAYBACK_RATES
-from mia_release import check_release, installed_version
-from mia_runtime import LocalRuntime, boost_process, restore_process, BENCHMARK_PRESETS, PERFORMANCE_PRESETS
-from mia_runtime_probe import RuntimeBaselineProbe
-from mia_mind import LocalModel, LEAN_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT, FULL_SYSTEM_PROMPT
-import json
-from mia_update import desktop_lock, update_lock, finish, rollback_available
+import queue
 import re
+import subprocess
 import sys
+import tempfile
 import threading
-import tkinter as tk
-from tkinter import ttk, messagebox, simpledialog, filedialog
-from mia_desktop_session import DesktopSession
-from mia_cognition import normalize
-from mia_character import OUTFITS, WARDROBE_TRANSITIONS_ENABLED
-from mia_sprite import WalkingSprite, SpeakingPortrait
-from mia_neural_voice import ready as voice_ready, selected_engine
-from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW_TEXT, REGIONAL_PREVIEW_TEXT
-from mia_maintenance import create_shortcuts
-from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
-from mia_stream_speech import SpeechPreparation, early_group, complete_audio_segments, SpeechTurn
-from mia_acceleration import AdaptiveRadeonPolicy, GPU_TRIALS, CPU_FALLBACK
-from mia_diagnostics import ally_placement_status, export as export_diagnostics, measurement_window, turn_measurements
-from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION, CANDIDATE_VERSION
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+from zipfile import ZipFile
 
-BG="#101010"
-PANEL="#2c2c2c"
-TEXT="#f2f2f2"
-MUTED="#a6a6a6"
-ACCENT="#b9a4ed"
+from mia_update import desktop_lock, load_manifest, rollback, update_lock, verify_baseline_files
 
-def install_runtime_zip(path, version=OLLAMA_IMPORT_VERSION):
-    if sys.platform!="win32":
-        raise ValueError("This offline engine package is for Windows x64.")
-    from ctypes import windll
-    from tools.install_managed_ollama import install
-    source=Path(path)
-    drive_type=windll.kernel32.GetDriveTypeW
-    if (source.suffix.casefold()!=".zip" or not source.is_absolute() or source.drive.startswith("\\\\")
-            or drive_type(source.anchor) not in (2,3) or drive_type(source.resolve().anchor) not in (2,3)):
-        raise ValueError("Choose the Ollama ZIP on a local disk or USB drive.")
-    if version==OLLAMA_IMPORT_VERSION:
-        return install(source,home=Path.home())
-    return install(source,home=Path.home(),version=version)
 
-class Worker:
-    def __init__(self, factory=DesktopSession, runtime=None, *, coordinated_default=True):
-        self.coordinated_default=bool(coordinated_default)
-        self.runtime=LocalRuntime() if factory is DesktopSession and runtime is None else runtime
-        self.jobs=queue.Queue()
-        self.events=queue.Queue()
-        self.record_stop=threading.Event()
-        self.speech_stop=threading.Event()
-        self.speech_stop_requested_at=None
-        self._speech_lock=threading.Lock()
-        self._speech_turns=set()
-        self._latest_speech_turn=None
-        self.thread=threading.Thread(target=self.loop,args=(factory,),daemon=False)
-        self.thread.start()
+DELIVERY = {'archive_bytes': 24744195, 'archive_sha256': '44d67a87a81d4390614567e491d750c8c5bdf68ab9e02b742dc2b6bf14e54ae6', 'projection_commit': '63d6689026f9d22a801f4577c9eb5434d526970f', 'projection_tree': '50123fcb8b042521796019e1e2aab7c940b53aa5'}  # prepended by the review builder
+KNOWN = [{'commit': '9129c163d2aec57cd92edac249072d43327178de', 'files': {'.github/workflows/cognition.yml': '6b8533dab14f507bdc6f16a9e51706c6133002f6f1720fd2ce02901be6ae46b1', '.github/workflows/desktop.yml': '9e8d4cab90e501b7952fffe1300f5fb56d6bd04f65fd258451eadc00c8327872', '.github/workflows/face-consistency-review.yml': '8a6fbbd7dfdb94d4758e1c637aee06c6867eedfb17eb7a037672002258ae3ccb', '.github/workflows/handheld.yml': '0617710c70e01c7d42c2a4b3906bbb147ec6d9c3ef467874e72c2d10bea62744', '.github/workflows/live-model.yml': '3c09e90fb3307811734f10ab4b35b7ef47601ad2f2cbcc86510645f7d86953ed', '.github/workflows/live-voice.yml': 'b538aa3a15641dafc72c21923cf51ccbf8eaf5405525e17be863db6c4ac7b4ca', '.github/workflows/managed-runtime.yml': '5b12091c81bb2cbe687fd599870d88cdfafbadbcc2535b6425119b939d695a78', '.github/workflows/memory-stress.yml': '9ffaea46a4e0142f353e83cf0b6e15a514e0f044a96f610f42685c6fab5976aa', '.github/workflows/neural-voice.yml': '49818264708a5771b33b22cc5d764912bff833b239392326e7db36e2fc315651', '.github/workflows/publish-0.8.3-preview.yml': '174792069dc5d3292b498794adfdf8ac98f2f8babcc31021860267ff0eba48ac', '.github/workflows/publish-0.8.3.yml': '5561cc90f4c9d242c381d31b94b4b9e7196540aed946d73b014bda161dac68f9', '.github/workflows/venezuelan-voice-review.yml': '6b261ebbe786cfa12a55dd7d9bce490f2e942329a14b530076da2a3dc58a10a3', '.gitignore': 'fabc3dbd4a443c3b8d6ae0069659c968803adca5bcf08d95884a6bc96caa0dfa', 'AGENTS.md': '8fea1afd3b6da6ec781ed1f464e4387d24fbc111458cce07efb5435d5381609c', 'Backup-MIA.cmd': '5965135a1d60c7c6cdf75d9efde2677a7ba1b15a62fc0a5730027ffa66a3094f', 'Install-0.8.3-Preview.cmd': '07cafff7edbc7c62f2623307ac72032723e8630784b38dc9424753edcae358a5', 'Launch-MIA-Desktop.cmd': '60d3f900585828252ed61d318e8ce3b83062015d9e7fc9395d57a5ed0ce87b6b', 'MIA-VERSION.txt': '780363b8ef02ff7e83eb72709f6396b09dec21a26403bb44f58ea8d6757fe33d', 'README.md': '2374dd9ee04b5e442e877db0e7c5185fcbb2742441eb920b9107e436f4d6cc3e', 'START-HERE-ALLY.md': 'a87639c69801ca257c29f030b8851c37aa679c496ed00fefa7fc11334df77d51', 'Setup-Voice.cmd': '2fa93c084f1780488d1d39685feae6d2605ac5d502bc204f4dd2ad8e30c921e7', 'Start-MIA.cmd': 'ab6f4700308d9097364885410054749f3154b9e1b1ddac951ea91c75aaeddf7f', 'Update-MIA.cmd': '323ba3b9d2e81b1e99357532b70021d8413f4db601435e11b08671217e973eab', 'assets/reference/mia.jpg': 'df9fcca9b2f8cfbeabba0da699417387c37490b71357fa33b19610905cc4255c', 'assets/sprites/character/bathroom.png': 'f9656a1abf5a1185d3bdb6b92fbf70ab5381fcd7e84ee2434950481bc602c559', 'assets/sprites/character/business-navy.png': '6fbc4fcf4290fd00c8ee93c00aff1b3141f01ddd6028ca51ea70514777f7935b', 'assets/sprites/character/business-skirt.png': 'e9147dfdf6e8480372f5f9eb748cc7f2412fcd4d9a039967e9e4dadfa2a08fc7', 'assets/sprites/character/business.png': '31dd3dad3ef955a0069d0c1d248c2ef469fcfe5aaaa2f1fe042d34da3e78039e', 'assets/sprites/character/casual-dress.png': '47b86a704b769bdaa5f9e8c6d35d6eb1782d98b1221895c44413f10b24ac72b8', 'assets/sprites/character/casual-hoodie.png': '42e80d3d30b762ae37fb4dcfe213790291a83e3c226ee6f1cb1354954b1ae240', 'assets/sprites/character/casual.png': '039b2f675624245914756f4689ba7bf3e2a4b12a03e8b6f4b06c304e96c7e025', 'assets/sprites/character/gym-arm-approved.png': 'fb948c44602e5a697c64b1786ab9b9566e14b43792810d275e21336d7f87219c', 'assets/sprites/character/gym-curls-anime.png': '68875dfd18854f6049a61c3f6492a1e6992c5498b2e8335a9a3e2e79eb3b50a5', 'assets/sprites/character/gym-cycling-anime.png': 'f39fdc3f92d412547e55810dc1510408309186a3b958b36565c6f7bc7042a12a', 'assets/sprites/character/gym-exercises.png': '05c727218e73a33ac6f245dd13093ec05b9be9fc34eb912973b42a0c5973494b', 'assets/sprites/character/gym-gba.png': '586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c', 'assets/sprites/character/gym-jacket.png': '96d5bc9595aafd66c8cf6ae907fc577c99f122163698c3ff3b846dcdcf43ef0c', 'assets/sprites/character/gym-lateral-anime.png': '2b01895081ab2a11306d653ffa4431bc7bec09e2ca6e017eb0398d3417083655', 'assets/sprites/character/gym-registered-exercises.png': '8760aa85b51ff2cfcd727dda3c87151caa36169e26c9f3d9a6570c9b8853b117', 'assets/sprites/character/gym-registered.png': 'f727aa10040e83b91eb212318cd253c04a49c77add37d3a4c93e3db387973277', 'assets/sprites/character/gym-runtime.png': '2b2a315224191ee0c37edba699abed95f6a1232b7a6003347466bdadf8aa8342', 'assets/sprites/character/gym-squats-anime.png': '158c1a3ed0c0bf6cf87a3c8ca3a31bb14b5dc8d0d9d064c3042efae49ded6674', 'assets/sprites/character/gym-teal.png': '2bc702e9d082a03dde0a35fb96874280c496d67e028fbbadae1e18cab5c53361', 'assets/sprites/character/gym-triceps-anime.png': '908f298cb58d7f4ea095094976b5d2359ba5fe57fa3cc0f32c476e178e07ea12', 'assets/sprites/character/gym.png': '6a05084cc33bb6e321acf4b899a1eb79f771e7d7a347a8fe47e03dc288375d82', 'assets/sprites/character/layer-bike.png': '68b9b4668a52960076d3cc09e9209f98137075b40a9fe8858f8130f9ea8b8b45', 'assets/sprites/character/layer-cotton.png': '4d22b102ea84d7e3d7b014e69dfce847b82706cad2df2cc0e9c87ca2c28426f8', 'assets/sprites/character/layer-thermal.png': 'e6cd38b20fd92cc242a5e4bae872458b9ce1731a068a16f5bca7a6cbbe3ab3e3', 'assets/sprites/character/sleep-robe.png': '723858f7eaf051da2ca26f2fa5d802a3b8c45566aa994ef6a2ced430a9cd755a', 'assets/sprites/character/sleep-set.png': '70eb09709740b5293289e6d83712e69026daefe3d87981aa761781e8e3561c57', 'assets/sprites/character/sleep.png': 'd90ccda9b454e9bf5e662888e2c64ad003acbc80dbfe844f7d40062d0b1d167e', 'assets/sprites/mia-portrait.png.b64': 'dc66c42749c4aa02522781167e5402c96923e2754ca97efd5ae1380b5ca15d0e', 'assets/sprites/mia-walk.png.b64': '55d89ae900bbd147b4c9d9beb3a8ca9aeee374c3c0f44d198430fe1e3d9acb53', 'build_voice_pack.py': '07374ae04631b0d9078cb4bb85cf2d5bee109e63785a1cb22be590082594c5f7', 'docs/approved-arm-training-2026-12-04.md': 'baf9da46e86ec1b396e255150684b33f0c5eedec040e20c807dedc4a889fdc77', 'docs/approved-side-walking-2026-12-04.md': '16c3ac83cb066b4a4f4ada7274f5d9b0efe6800981e6ebfd84ee2c29df8e8188', 'docs/avatar-awareness-0.8.2.md': '0358dabd11b7c7ff4e829ff22e88f0f1a88ebd505373d079be7189361f24b3f0', 'docs/benchmark-evidence/gpu-0.8.2-cpu-batch.jsonl': 'a1111fbdf898efdbf59abc9b5cf498f72afdd49bf61d9cd79603e9e785367620', 'docs/benchmark-evidence/gpu-0.8.2-cpu-preload.json': 'ebd73649d9c1c1907c026cc79d00b4038ec891d772189abc4ea6a819fdb22606', 'docs/benchmark-evidence/gpu-0.8.2-cpu-vulkan-fallback.jsonl': '2ebcfa402795aa9b08f727665f97c5a30d2c55cc239d61a1e0be2574f09dfa65', 'docs/face-consistency-review.md': '5d3d18b353bebd6dc9a68eeac1d3e2b2ab4ecee78ef66ad5150c65708343aa25', 'docs/front-walk-restoration.md': 'c0d765a0c1a1cceda3f255a64bceadae336814afbf8f9704683617f91e921371', 'docs/gba-art-upgrade.md': 'b4c7760369e0aec1cabd886650afc2715e912da505fd932116fc95defc4cd78f', 'docs/gpu-vulkan-0.8.2-dev.md': '6deac6af94d6efd8dd87321ae5de2701a5a73d4a479f1364f89f0331235cfc5a', 'docs/handheld-cognitive-optimization.md': '439ff31d922a7545d900151bbac9d14d1ca328bb980b95c5f7563f67411e890c', 'docs/hardware-feedback-0.7.3.md': '88b978cfc61adcc4e7d2c717f91b553098d53d7de20e00c882140b07d1aad0ef', 'docs/hardware-validation-2026-12-02.md': '047a82244357b3940664e6f1e34943bb40915a26be4445f865b168a3371a1094', 'docs/idle-exercise-0.8.3.md': '89983a2f4387603521b0a83c3c42232e26199eafc83662c910365bc268009b5b', 'docs/keyboard-0.8.3-acceptance.md': '9167cc4526670505b7d38bbae06d7e03192b25daf407eb7cc896c296ac3e00a4', 'docs/managed-runtime-packaging.md': '851e97183fdcb8bd4f358f4d934d209d235b21dea9fdde10a7c94b5d71e7b571', 'docs/memory-architecture.md': 'ae48e9abc8710b4666e401b1f9f09130fbb32c8b42dfec94ae14e5f09bd89a01', 'docs/memory-live-recall-0.8.3.md': '3215187e27ad6849a0934ffe7a010b366cbb653f126efc587eb108abe95fe836', 'docs/memory-routing-0.8.3.md': '65f5814c2aefc32a4a725312fdb8c9b8592113f4cf64a83064264d57948c6074', 'docs/release-notes-0.8.0-dev.md': '9e8604753833607bfede36e41feec8b69ed69d64bae00895f04d7f1ae4823e7a', 'docs/release-notes-0.8.1-dev.md': '9051897a67cfbca3e59d60883e3be36a45f463127aba90a93698da20cb7cf0fa', 'docs/release-notes-0.8.2.md': 'ad445d0922c2f25e123ed537f8a642464f2f1c98035622de30ec927f48fb995b', 'docs/release-notes-0.8.3-dev.md': '0c2735f76b23d4302eda088c8f010224711541e173fd488b53f918a70c08e48c', 'docs/release-notes-0.8.3.md': 'de9ef47b8234cc1256f4e742f30b2db9e1924154118ebb1a3a8936b7d66b57c2', 'docs/release-reconciliation-0.8.3.md': 'acac61a2e33c0e8e1956baaa95e641d991e02f4146e86c89b74b4a305b05264c', 'docs/spritework-0.8.2-dev.md': '5e575c98095d48b0075890fd041011594a6f781971566ff8111a63014e587846', 'docs/venezuelan-voice-reconciliation.md': '96601dd6cb4fb2777972a35a04deeba46f697a7a3c343aff34b60fc7fef5720c', 'docs/visual-evidence/animation-candidates-0.8.3/curl-approval.md': 'fa69e5b33eb67ed73e4dc66fccc6de0ee706f12b527f5f617d1ab7c5bf50be76', 'docs/visual-evidence/animation-candidates-0.8.3/cycling-approval.md': '4d877a099a77659d9193c3dd380f28ad5036510df2d9ee137a02df9b5e6d3886', 'docs/visual-evidence/animation-candidates-0.8.3/final-arm-approval.md': '5c1f26920e49b7a33fb56ac4a525a019983a5091512083de679afa8744e57b06', 'docs/visual-evidence/animation-candidates-0.8.3/mia-curl-anime-approved.gif': '2d22240e180295d15bf50949977dc102d24c7ec0f3210dbf0a7b274d7c6d2c46', 'docs/visual-evidence/animation-candidates-0.8.3/mia-cycling-anime-approved.gif': '6ce93606cf8b277a2e0f0712942911186dad8bddc52a6f1fe0d07aad0c7978fa', 'docs/visual-evidence/animation-candidates-0.8.3/mia-lateral-anime-approved.gif': '256996eb590e710c12355951db0da7a222376f63ff8ff9f7efe9ecbc9633eb8f', 'docs/visual-evidence/animation-candidates-0.8.3/mia-squat-anime-approved.gif': '60d4db1630ab7833960d37729fa5b06c7092410e9301e20d14dc76d8aea357c5', 'docs/visual-evidence/animation-candidates-0.8.3/mia-triceps-anime-approved.gif': '55ffc345c2d447ed5cb2b0ef48d3b1251350d1e29c0fc0c7ce6be3ec7ec4e725', 'docs/visual-evidence/animation-candidates-0.8.3/squat-approval.md': '162554042503580a070da410f336fb5e97aafcb29a90ce83c9909e30d47edb6b', 'docs/visual-evidence/face-consistency/all-arm-frames-before-after.png': '7cfb08ed6f25269466fe8f7314e1fa5f43d5b3a2147f2ac13b1cc0937f0ce330', 'docs/visual-evidence/face-consistency/gym-arm-before.png': '7d786c172754a04c934fb7fa8179056c2bd956e80986ab28b1ead0405b8f6ef0', 'docs/visual-evidence/face-consistency/gym-arm-face-candidate.png': 'fb948c44602e5a697c64b1786ab9b9566e14b43792810d275e21336d7f87219c', 'docs/visual-evidence/face-consistency/representative-preview.png': '099b9b8a5e68f6fdf917565ffa9fd2315c15c0cce64bea5ce810263846ffc746', 'docs/visual-evidence/spritework-0.8.2/before-after.png': '6bcfc5007d6d8c01c2fa92dff91ef67a2a560e5f103670121e9fed9e1a06d413', 'docs/visual-evidence/spritework-0.8.2/bike-contacts.png': '686a4fa1b632b8a58cfebdc7555904efe9a96c92200744ce0026809ca38c5f9e', 'docs/visual-evidence/spritework-0.8.2/curls.gif': 'b4dfd071ccb17186e769e41f732e2b0ac449109bd2382d040dfa5b5562fb052f', 'docs/visual-evidence/spritework-0.8.2/cycling.gif': 'd1c9027eba3b31d5f9fc2e3300d0d8891516d7871354eaf90e08b4290539e16d', 'docs/visual-evidence/spritework-0.8.2/desktop-bike.png': '5cf15ad76fee7c4b7153c28dae8311033e735ed3817ebc36f31bfb5e8ad9e2cd', 'docs/visual-evidence/spritework-0.8.2/desktop-forward.png': 'f5fda6d503422699478d79982ce467be2ed161757c81032c58dfae6cda59cb38', 'docs/visual-evidence/spritework-0.8.2/desktop-idle.png': 'f623b4be53e5047e4dbbae20455a5866f65a5e294c978a3b602031b28bebc3f9', 'docs/visual-evidence/spritework-0.8.2/desktop-left.png': 'b734302fd883182c209bd3c2f322622e25d1d6ca3f043ae96be3d0b55956962e', 'docs/visual-evidence/spritework-0.8.2/desktop-rear.png': 'f8c731033113af239bfb8781d018c8de5661d86827feebc24521ce1a4fc160ad', 'docs/visual-evidence/spritework-0.8.2/desktop-right.png': '4b397262519f08813183328de84a16e4a1fc575724361d070218dd8272dd073f', 'docs/visual-evidence/spritework-0.8.2/desktop-speaking.png': '0bbdecaff22ac3df03a77408f2ab1ba299fd948916c74beb1f4d5ef6343bb2df', 'docs/visual-evidence/spritework-0.8.2/desktop-squat.png': 'e574a6e1ef7e2df4adb1d9b92d58b623764e453baaedb1300adee0ad9bd8a169', 'docs/visual-evidence/spritework-0.8.2/down.gif': 'c1077ed1fc7be7f3d6a8f41377337091e0ffce32b6b04645cf72ff42856574c3', 'docs/visual-evidence/spritework-0.8.2/grip-comparison.png': '9b1af52ffc9c7629f047eaf90be09d441aaf473141a5d99722eed58bf5febce8', 'docs/visual-evidence/spritework-0.8.2/idle.gif': '8e39e94ec9af4bf9d9bef78588ef7cd9864fbc125a7a0d7931197edc3159e72b', 'docs/visual-evidence/spritework-0.8.2/jogging.gif': '368da47cbfeb0553487a0e800d909a5596241a62c19fe9d6167064c5265be998', 'docs/visual-evidence/spritework-0.8.2/lateral_raises.gif': '75a7fc6e67ce372cf80521584712bc03da273b187dfab3568eb9e47cb346f2be', 'docs/visual-evidence/spritework-0.8.2/left.gif': '208d2a973a6726c52d75d9e7a5f160ae84f3a25c80d3dca9c0d9b1941f86967e', 'docs/visual-evidence/spritework-0.8.2/mouth-shapes.gif': 'b0ebb9aed56760ee64f82baa30e15812561555cebbcfc1849a4cc93031e39adb', 'docs/visual-evidence/spritework-0.8.2/right.gif': '80296eb0748b23a2e446ba6cfea7f6e70e19ab313950dfd8f2891b75d42476b4', 'docs/visual-evidence/spritework-0.8.2/squats.gif': '3ad95c5ef6cf859f5ee923f5b9d3dea2f3b9c7fa037d884e417c7ccd3165534e', 'docs/visual-evidence/spritework-0.8.2/standing-and-speaking.png': 'd9eece51ad881f0d5346fe21de0749adf729859c5d43190c018234845353031a', 'docs/visual-evidence/spritework-0.8.2/stationary_cycling.gif': '8c1639e15de2948187839abe663c62b6c1e739aa0d69a02d2cff50af3fefc255', 'docs/visual-evidence/spritework-0.8.2/triceps.gif': '846925803f1587dacc21df07ba31aa73172e6cb4967b0245d00fe6798ba79923', 'docs/visual-evidence/spritework-0.8.2/up.gif': '82a48cea0a7563f79bcea89511d061439f50968a9417f265837a56617e055106', 'docs/visual-evidence/spritework-0.8.2/walking.png': '55f8d8c66e1eb974a74fc3a4519ac95c5fa4c4efc73f2c4c49e525e267dd0a13', 'docs/visual-evidence/spritework-0.8.2/weights-contacts.png': '5b6a8cadb204b155795e85303003041abf5b25741b0df5bbcfe888bf2629a8f4', 'docs/visual-evidence/spritework-0.8.2/workout-review.png': '8e65013490731e1f56a68ec72ab57da008eca5ad8a47a63c446b85d9f3fa5a5b', 'docs/voice-evidence/0.8.2/claude-pronunciation-probe.jsonl': '541e41baa49a6cdf7175c793d349f67cfb0919d75bf449db079ca9ca5aad6706', 'docs/voice-evidence/0.8.2/english-comparison.wav': '618fceaf4b087d1b6f61d7193b54ff70ca1baa5db11731a4c6d3adf6ae23a987', 'docs/voice-evidence/0.8.2/microphone-cues.wav': '14a105141497f2de29a01cb6f6c6fdf6400796583b78c9cb5881c566f41b949c', 'docs/voice-evidence/0.8.2/spanglish-comparison.wav': 'ae03efd25b0993596919bfaa04ae277e0a901d4807c6ae7d22912f1d3a2b5956', 'docs/voice-evidence/0.8.2/spanish-comparison.wav': 'c3eeb76e9e68f9597a5a3030311dda2c8dac1b72e46db934cd481388a29af8c5', 'docs/voice-evidence/0.8.2/synthesis-report.json': '2a0d347a2d6ca93cfc94b035e436bac3644769266b19c2e22822e34a3c8ea2d5', 'docs/voice-evidence/0.8.2/transcription-checks.jsonl': '58b1097987c6fd8226b98ed6e862872f901c8bc7ae2b0a6955cd5beb2ed32f49', 'docs/voice-identity-evaluation.md': '75ccab6dc5124ee53c2d1a6408366c09d227a5725e48ecf7d268c8a1c6a7a085', 'docs/wardrobe-acceptance.md': 'd88a3951ac09dd5c8ecfaa1e4bd539f9335895b6f8953d7c41b9d2f54803bdcc', 'evaluate_animation_cells.py': '2e09b1618d632617a0b9789dc3dca3bc5d84d4ef02cbfaecb13df96e3a5e4f65', 'evaluate_cognitive_refresh.py': 'fb25c2d7c6224eb9c94016ce9c482d3590bfff9c4ddffb96aba446d8c64cb824', 'evaluate_context.py': '37a59c33b933409ee470bb6f50eb9015ecd3e9f75817cd95fb5afadf347d484a', 'evaluate_desktop.py': '5a8ecf60b66acc4cbbd7820d9ac337e41cfd273ce4de79fff2c1eaa962a50d62', 'evaluate_gpu.py': 'aae41878302c7c369d82f22352533ac610ef86d09fce975fbc305e3beb6b2f8e', 'evaluate_handheld.py': 'f36013ebb0d569daf5fec4d331f0e19dceda7c39faede2301b64e7c127ed22dd', 'evaluate_installed_update.py': '00667459d828175f57d7df3ed70c283c9aa113c20b028e35670a1c7308a48a68', 'evaluate_legacy_update.py': '303d326d75001b07c605a35d633fd9f4396b36e8be6f2657cfb6d9019db8949c', 'evaluate_model.py': '930443eeb091e8d395ad327f2fdc8cf7746e022d5a7e74f9a4249ec2491627b6', 'evaluate_neural_voice.py': 'ee955d4481a06d40a78fc8bff2f4618f6d7155722f54c6c35508efc67ae60c1a', 'evaluate_voice.py': '1b2af67c7630a8bcc3396b76a0ef2b8251dea7b06d849484ad73df86f7dfc2ca', 'evaluate_voice_identity.py': '383ae2f0dbf967bd24e1cde98808eb5b2376e0e953334777c57b131186dc7a72', 'index.html': '11af6d731fdb2d39c144fdefdec9b8054ff631323011d68403df30d0b89334ed', 'mia-core.js': 'acdf2596f4a453d99759a9916b13f9a28ab0f4e191181876bc7a5dff1494076f', 'mia_app_icon.py': '683a29c486bce771db468700926af0e8fdd5913385ae9743cc802ba78d0e1c57', 'mia_atlas_cleanup.py': '42a56ef8745cc835e08b5de1bdd840970a64155c6c4cff178785f2a0672e2176', 'mia_avatar_context.py': '1dbdbc1a20e06b254e4a9c1d13b28243364bf5064e8c7129ef154b0df4c9763d', 'mia_awareness.py': '05ac96fb7a6079e8c6d22ceb6713568e3342c2930cec5af65e1401ba5643316b', 'mia_character.py': '212902f9a6ed8c02ecb092bc53182d17d63c4ff69c5c13f9dfa20e5e6f232e16', 'mia_cognition.py': 'fb85da22f7d13c39a533a7a2c873cf6ce486ce21cf322314fec5c4be9f0390c6', 'mia_context.py': 'a8bc77f1a0b022d99a2bbd60992261947d277f4308564b501125447714fcfab9', 'mia_desktop.pyw': '4dc8767fc45542fc6d5928a2af306969278efabd02e192e107958e9f019994c0', 'mia_desktop_session.py': '7339fcaa4e6d59f8e68a1c18d791ec42036886d1f5fac1f8d0bc0473cfc46876', 'mia_gpu.py': 'f0247e8de259907e74caede89c4ec99a490fb388fa6aa656031e6a2ca0487d3b', 'mia_lipsync.py': 'd879b5bc7ce8639e5febb7384bf29fbfec24bff9e467c8741b776c0538186115', 'mia_maintenance.py': 'c828f0e49150aec8648c5872d04e0084ac63211afb3e03a8b1ff7de5fae47998', 'mia_memory.py': '431123b1ea762dbc3956f73ddff708fd39127ae9c9376a3e01719c9bdee2bac3', 'mia_mind.py': '6bd68f06b0fe14e209b0e3f9119bca3820c5f521e5008240c0ea65e48d117958', 'mia_neural_voice.py': '79c811200de8b2a520ba20846905342da51e617f759761499938c7b7bc85a8ee', 'mia_profiles.py': '2bc3e737261acf3ea2baa755fab21fe625eaef9a28b8689d191fbd0e6d494ef5', 'mia_release.py': 'b19cd46dd507998cba7c722bb2b4ab89f79f8f2e04e69028b8dd93abe854b56c', 'mia_runtime.py': 'b467e1b6fbfea5d93af85021f42a7c2b295b66afceed7b91ffaa4b161124ad6e', 'mia_sprite.py': '12fa12ce000b66764a12b7a6a4f92069d824f1c1217fbfe63186160428a00ce2', 'mia_start.py': '204b4ac23eecabc83d5d1292273c0882f25dff5b6e980c9988c1f4060762e152', 'mia_stream_speech.py': 'b686325335f6b6f0672d7ea8dd5d75ac1b196add2f12bcf1344a80eda9ff4971', 'mia_touch_keyboard.py': 'a36f2404804e709b734df51a9388625e604f88a18678a598fc300874622fe502', 'mia_update.py': '42d9b0dbc15170c183e4712761f976f13344df5ef8ee310039156a31a718b14d', 'mia_update_window.py': 'd63092b9bda7d7632c84909839c1eeb40d9af05482d72c3cb782442137df4f56', 'mia_venezuelan_accent.py': '87fa4820ddcb7dba8b525dc9d1e5469e67c0997a4449eca7f9c06603709a84ed', 'mia_voice.py': '601fcfe03dbeae50da70f55f79789530cee18232816c2c965ee5b55af30219b2', 'mia_wardrobe.py': '74edf0e002162c78e5217fed934e2b4c98368d41592bf3a3926c7a13aacc6ce2', 'requirements-voice.txt': '2a159dfced08c4624e0aa74e42c5d6b978e462e8d2e48caf549ae1362eb5b571', 'tests/core.test.js': '45faf2e8026219b09ca326c166633cbfd45acbff4abe4fcea08d91edd9ee60f8', 'tests/test_app_icon.py': '972de235ad0c97ced63435b7f52b54ec46a9599f022f0149186ff7af7373293e', 'tests/test_awareness.py': 'af0142fdb97029e0d2e105399aac7e48519d86c63c6e7aae6555f5e7f088e916', 'tests/test_cognition.py': 'ba643e213bf87000dc9c3ffec77cedbc170f50d88c7bf59e069e62f14386c407', 'tests/test_desktop_session.py': '6410b38917abe0dbb5c88102d45dd6edc7eedbd62ba7ce23dd8b689f2f57af1c', 'tests/test_gpu.py': '1171ea0e646c60bb8e619c70017b56b1803e3b1c722349b9a4d1babd5db25ec2', 'tests/test_hardware_feedback.py': '12335acbdbb509b1234ff7454717ea6c66db143c95401e9af029c64e495be2de', 'tests/test_language_model.py': '4cee12ad56182df60b7e1ed6664b58634ce1b3d07763d709d3f3c0f368521018', 'tests/test_lipsync.py': 'cc2f7ebcf8b9d36e0e1a9d0ec52959c10234f20324f0c54d5aa1c5b25cd846c6', 'tests/test_maintenance.py': '5a88d4c751a6c9d02479702ed6153a379539f034d51a75ccc98adeecf2100f44', 'tests/test_managed_ollama_package.py': '09cff823b058a4ee59493ab4d8e89d2df2c2806ef9cea71344b0a52af83eb6f5', 'tests/test_memory_scope_083.py': 'ab17501b64992b5a18a4d2649ecb5fca6a1a6504ad4d5bb0061bc921ec99aae3', 'tests/test_memory_stress.py': '9466ab7c904e17df3cd7e23f474d29960d2dd16c31959a5fdb882e67db0da8bf', 'tests/test_mind.py': '8acc651066f004f4fed9944ffaa8b180a1b5fe23e9398889771ba4ef174a8a74', 'tests/test_model_benchmark.py': '6c6655cd476eb69ab1d2dd826e944908040995ec19b65cc1e475f1b4d9c9f436', 'tests/test_neural_voice.py': '1fac5b2b2e16ed483d283f0af2de63112071bb32ed9ba1378e095b3e8f7a891f', 'tests/test_neurocontext.py': '5e2b886892aa56acdfe518ee629117f948f252016b639fd8a65bfa01b30c1997', 'tests/test_origin_recall.py': '2765eb4434eae11db27cd87fb0d1bafdcf237661fb32ed31147202ecb489f9db', 'tests/test_recording_cue.py': '3cbc31f679fe6f1166d7cfa2db1f5896ce5089f86421816ee86039458c62a1d4', 'tests/test_release.py': '5916f01be9b0fbcba9a53353396744bbf01661d184e8742e95bfef431ae1e888', 'tests/test_runtime.py': '4b09975da5810f96cc78bf1f15c4b1f85f77d09a376ab175b1784ee3fb9e8bb7', 'tests/test_sprite.py': '4084bd8d7f09eb4134ee2f3fd0c10355b6e451693f38b7a2dafffba7a14bdcf2', 'tests/test_startup.py': '7bffef5aa9433d750a4cdfe385cfd5143f3e279b1afec37d706108315663fd30', 'tests/test_stream_speech.py': 'dd1b676f28c663a7eb190618350ef7a654a7a153660b20b74e6be627a694643a', 'tests/test_structured_memory.py': 'beb8349d6afd1b4cb86c6816d5041ccd821af410da89691bc13c38743079ac11', 'tests/test_voice.py': '008e04da25eada153ab85460848a1e2d11d27ec9d551416dc15d4d8dd86be8ab', 'tests/test_voice_identity.py': '8ab037800db9e0ee963ae05ff5993d1acfa37fbb9b08ff6f8e2b341f2532bc7b', 'tests/test_wardrobe.py': '1e9e23270026eed86f33d1ac9df7ed81f73479aa87db70be4ee8dfd1b76b5def', 'tools/analyze_venezuelan_reference.py': 'ae209864d1bdd91dfa856a1eee17a8558bbfed997655fbbb2d2d1b82ca2a0b1a', 'tools/approved_side_walk.py': '0ab9ddca4bc71a2cc296c5bb2d5ad3276bb17b08f48f142330606505db39f90f', 'tools/art/side-walk-owner-approved.png': '2c5c8965270f5f1920b2a90d4e91fc0667e4e2c07baff2b8d8fef30c2fab422a', 'tools/art/stationary-cycling.png': '15fc2e9ee6fa0bdf7587b7d922da2641401a2fbb7e3f91c9012286bc4c84a2ed', 'tools/audition_venezuelan_voice.py': 'cb6919c60701286269c75c6d63a08ca918b3519d90e5477a00d5dceea88b9cdd', 'tools/benchmark_ally.ps1': 'cbb37449811637fe492ae70238309b0258abae540a0e2b5ae6789eb6bbefaafb', 'tools/build_character_art.py': '918c6bc5374fd70a9b3f00db22f80f22171125c9838bb0141e7c4a3033f07b0b', 'tools/install_managed_ollama.py': '93bba7095d4a99c9bba3fbea83cf431846d2f9cbaa257ce61f8a598cba325e8d', 'tools/mia_exercise_limb.py': 'd26cb0ed42caf1a072e7acc2315e1022e85ac989d7b1c3b850b0459a69b0cbed', 'tools/mia_exercise_pixels.py': 'be7a44a694b2d27349bf6a11c6f9569553247dbd8a89f5f8ceeb03697488dec3', 'tools/mia_walk_gait.py': '70b91eac8215c6de5b5d692d34acb4325b73cee9f65cc4dca42df477460c7f28', 'tools/mia_weight_grips.py': 'ba8266dd9c81455b8dc5ae68f591b1157e3acfb334781c87702afb23f6680350', 'tools/qa_face_consistency.py': 'd540c330a8461cc0c62223cdd0c7ea62ee50ea474af026fc59b188852a9792d7', 'tools/reconcile_gym_art.py': 'ff596fddf2db6fb845b84ab079c46efb5c63aff87d7861b58f535c6476470f37', 'tools/review_gym_art.py': '3b494c7af70bb4e11410f492bc5f4a5ca8fe6e4487396f39a16d542493c2c094'}}, {'commit': '14fe24cec741d90cbcc8287147a38636b91f7b3c', 'files': {'.github/workflows/084-migration.yml': 'c6372c1b3b3dff7dedba70e165e77eed4c90769153f6fd54fd3732eab36e9da6', '.github/workflows/cognition.yml': '6b8533dab14f507bdc6f16a9e51706c6133002f6f1720fd2ce02901be6ae46b1', '.github/workflows/desktop.yml': '9e8d4cab90e501b7952fffe1300f5fb56d6bd04f65fd258451eadc00c8327872', '.github/workflows/environment-5.yml': '39dc8bed323990f18f1e0e3ea017eb70d1d7a25be57b30c32f30657d0b2095bd', '.github/workflows/face-consistency-review.yml': '8a6fbbd7dfdb94d4758e1c637aee06c6867eedfb17eb7a037672002258ae3ccb', '.github/workflows/handheld.yml': 'c8673156b8caf2e38f8d7a1d0878fb6713a281f300e1cc2cc7b2832e0f1c3567', '.github/workflows/integrated-6.yml': 'c8efa359dbd0619516120e99e37fadd7b422b85da23d2d31046df4a719c0a7e8', '.github/workflows/language-grounding.yml': '8baefe758e4a829f904ea37e9815151f3c4484e8ec5b5bab9db46c91a4dd0a0a', '.github/workflows/live-model.yml': 'da351db3c16935267edbe1c3e62e484cf584bfcb019fb911764a47a1fd29d3fe', '.github/workflows/live-voice.yml': 'b538aa3a15641dafc72c21923cf51ccbf8eaf5405525e17be863db6c4ac7b4ca', '.github/workflows/managed-runtime.yml': '5b12091c81bb2cbe687fd599870d88cdfafbadbcc2535b6425119b939d695a78', '.github/workflows/matched-text-61.yml': 'a53686bd54ed922558feaf444ecafda4a46275dd00a363edac5225c365d44d7f', '.github/workflows/memory-stress.yml': '0c8939fc15cea9e4f7e166e4351bec4da066027443b064cfa4e101b5f4cefc38', '.github/workflows/neural-voice.yml': '49818264708a5771b33b22cc5d764912bff833b239392326e7db36e2fc315651', '.github/workflows/numeric-fidelity-61.yml': '493fec938af3b8e86c1c46cab016a38c1dc362e2b6472e487fe7d347771a8cc2', '.github/workflows/publish-0.8.3-preview.yml': '174792069dc5d3292b498794adfdf8ac98f2f8babcc31021860267ff0eba48ac', '.github/workflows/publish-0.8.3.yml': '5561cc90f4c9d242c381d31b94b4b9e7196540aed946d73b014bda161dac68f9', '.github/workflows/sequential-voice-6.yml': '86c2df4c1330388f6a8041382f199cd7f6824ecc16721dd242e119595e008fc7', '.github/workflows/venezuelan-voice-review.yml': '6b261ebbe786cfa12a55dd7d9bce490f2e942329a14b530076da2a3dc58a10a3', '.gitignore': 'fabc3dbd4a443c3b8d6ae0069659c968803adca5bcf08d95884a6bc96caa0dfa', 'AGENTS.md': 'aeae0f5929a876fbe9fd4f60938a9c50f2e83c16879e80aa42fd753554bae69b', 'Backup-MIA.cmd': '5965135a1d60c7c6cdf75d9efde2677a7ba1b15a62fc0a5730027ffa66a3094f', 'Install-0.8.3-Preview.cmd': '07cafff7edbc7c62f2623307ac72032723e8630784b38dc9424753edcae358a5', 'Launch-MIA-Desktop.cmd': '60d3f900585828252ed61d318e8ce3b83062015d9e7fc9395d57a5ed0ce87b6b', 'MIA-VERSION.txt': '9d8c94f1ad3ea96b1e2ac4914fda4cb93c76b4a3e0d8cc6dd8976d6c0b227d15', 'README.md': '615aa61642291ad4d0693dd8b8b3d456a028c8f24685200691ca7c962f7d6c1b', 'START-HERE-ALLY.md': 'a87639c69801ca257c29f030b8851c37aa679c496ed00fefa7fc11334df77d51', 'Setup-Voice.cmd': '2fa93c084f1780488d1d39685feae6d2605ac5d502bc204f4dd2ad8e30c921e7', 'Start-MIA.cmd': 'ab6f4700308d9097364885410054749f3154b9e1b1ddac951ea91c75aaeddf7f', 'Update-MIA.cmd': '323ba3b9d2e81b1e99357532b70021d8413f4db601435e11b08671217e973eab', 'assets/reference/mia.jpg': 'df9fcca9b2f8cfbeabba0da699417387c37490b71357fa33b19610905cc4255c', 'assets/sprites/character/bathroom.png': 'f9656a1abf5a1185d3bdb6b92fbf70ab5381fcd7e84ee2434950481bc602c559', 'assets/sprites/character/business-navy.png': '6fbc4fcf4290fd00c8ee93c00aff1b3141f01ddd6028ca51ea70514777f7935b', 'assets/sprites/character/business-skirt.png': 'e9147dfdf6e8480372f5f9eb748cc7f2412fcd4d9a039967e9e4dadfa2a08fc7', 'assets/sprites/character/business.png': '31dd3dad3ef955a0069d0c1d248c2ef469fcfe5aaaa2f1fe042d34da3e78039e', 'assets/sprites/character/casual-dress.png': '47b86a704b769bdaa5f9e8c6d35d6eb1782d98b1221895c44413f10b24ac72b8', 'assets/sprites/character/casual-hoodie.png': '42e80d3d30b762ae37fb4dcfe213790291a83e3c226ee6f1cb1354954b1ae240', 'assets/sprites/character/casual.png': '039b2f675624245914756f4689ba7bf3e2a4b12a03e8b6f4b06c304e96c7e025', 'assets/sprites/character/gym-arm-approved.png': 'fb948c44602e5a697c64b1786ab9b9566e14b43792810d275e21336d7f87219c', 'assets/sprites/character/gym-curls-anime.png': '68875dfd18854f6049a61c3f6492a1e6992c5498b2e8335a9a3e2e79eb3b50a5', 'assets/sprites/character/gym-cycling-anime.png': 'f39fdc3f92d412547e55810dc1510408309186a3b958b36565c6f7bc7042a12a', 'assets/sprites/character/gym-exercises.png': '05c727218e73a33ac6f245dd13093ec05b9be9fc34eb912973b42a0c5973494b', 'assets/sprites/character/gym-gba.png': '586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c', 'assets/sprites/character/gym-jacket.png': '96d5bc9595aafd66c8cf6ae907fc577c99f122163698c3ff3b846dcdcf43ef0c', 'assets/sprites/character/gym-lateral-anime.png': '2b01895081ab2a11306d653ffa4431bc7bec09e2ca6e017eb0398d3417083655', 'assets/sprites/character/gym-reconciled-084.png': '9a86870ba709cfedf0fa2e42cacbf24488c7b43695668a47633035676313754e', 'assets/sprites/character/gym-registered-exercises.png': '8760aa85b51ff2cfcd727dda3c87151caa36169e26c9f3d9a6570c9b8853b117', 'assets/sprites/character/gym-registered.png': 'f727aa10040e83b91eb212318cd253c04a49c77add37d3a4c93e3db387973277', 'assets/sprites/character/gym-runtime.png': '2b2a315224191ee0c37edba699abed95f6a1232b7a6003347466bdadf8aa8342', 'assets/sprites/character/gym-squats-anime.png': '158c1a3ed0c0bf6cf87a3c8ca3a31bb14b5dc8d0d9d064c3042efae49ded6674', 'assets/sprites/character/gym-teal.png': '2bc702e9d082a03dde0a35fb96874280c496d67e028fbbadae1e18cab5c53361', 'assets/sprites/character/gym-triceps-anime.png': '908f298cb58d7f4ea095094976b5d2359ba5fe57fa3cc0f32c476e178e07ea12', 'assets/sprites/character/gym.png': '6a05084cc33bb6e321acf4b899a1eb79f771e7d7a347a8fe47e03dc288375d82', 'assets/sprites/character/layer-bike.png': '68b9b4668a52960076d3cc09e9209f98137075b40a9fe8858f8130f9ea8b8b45', 'assets/sprites/character/layer-cotton.png': '4d22b102ea84d7e3d7b014e69dfce847b82706cad2df2cc0e9c87ca2c28426f8', 'assets/sprites/character/layer-thermal.png': 'e6cd38b20fd92cc242a5e4bae872458b9ce1731a068a16f5bca7a6cbbe3ab3e3', 'assets/sprites/character/sleep-robe.png': '723858f7eaf051da2ca26f2fa5d802a3b8c45566aa994ef6a2ced430a9cd755a', 'assets/sprites/character/sleep-set.png': '70eb09709740b5293289e6d83712e69026daefe3d87981aa761781e8e3561c57', 'assets/sprites/character/sleep.png': 'd90ccda9b454e9bf5e662888e2c64ad003acbc80dbfe844f7d40062d0b1d167e', 'assets/sprites/mia-portrait.png.b64': 'dc66c42749c4aa02522781167e5402c96923e2754ca97efd5ae1380b5ca15d0e', 'assets/sprites/mia-walk.png.b64': '55d89ae900bbd147b4c9d9beb3a8ca9aeee374c3c0f44d198430fe1e3d9acb53', 'build_voice_pack.py': '07374ae04631b0d9078cb4bb85cf2d5bee109e63785a1cb22be590082594c5f7', 'docs/DEVELOPMENT_HANDOFF.md': '9d4dbd69bcb451ba28d78d919a71956fa90f5cde95a2fe51fa17d5ec4bbf0224', 'docs/MIA_Development_Handoff_0.8.5.docx': '1f5fddcf0e4828626fb06b415ca5420a929d571dc4316b5f63cf77ea1f8783e6', 'docs/approved-arm-training-2026-12-04.md': 'baf9da46e86ec1b396e255150684b33f0c5eedec040e20c807dedc4a889fdc77', 'docs/approved-side-walking-2026-12-04.md': '16c3ac83cb066b4a4f4ada7274f5d9b0efe6800981e6ebfd84ee2c29df8e8188', 'docs/avatar-awareness-0.8.2.md': '0358dabd11b7c7ff4e829ff22e88f0f1a88ebd505373d079be7189361f24b3f0', 'docs/benchmark-evidence/gpu-0.8.2-cpu-batch.jsonl': 'a1111fbdf898efdbf59abc9b5cf498f72afdd49bf61d9cd79603e9e785367620', 'docs/benchmark-evidence/gpu-0.8.2-cpu-preload.json': 'ebd73649d9c1c1907c026cc79d00b4038ec891d772189abc4ea6a819fdb22606', 'docs/benchmark-evidence/gpu-0.8.2-cpu-vulkan-fallback.jsonl': '2ebcfa402795aa9b08f727665f97c5a30d2c55cc239d61a1e0be2574f09dfa65', 'docs/face-consistency-review.md': '5d3d18b353bebd6dc9a68eeac1d3e2b2ab4ecee78ef66ad5150c65708343aa25', 'docs/front-walk-restoration.md': 'c0d765a0c1a1cceda3f255a64bceadae336814afbf8f9704683617f91e921371', 'docs/gait-qa-0.8.5.md': 'f576757bb407ac03e985d12cd0aec41a51c495237941320902ebf467a92e88de', 'docs/gba-art-upgrade.md': 'b4c7760369e0aec1cabd886650afc2715e912da505fd932116fc95defc4cd78f', 'docs/gpu-vulkan-0.8.2-dev.md': '6deac6af94d6efd8dd87321ae5de2701a5a73d4a479f1364f89f0331235cfc5a', 'docs/handheld-cognitive-optimization.md': '439ff31d922a7545d900151bbac9d14d1ca328bb980b95c5f7563f67411e890c', 'docs/hardware-feedback-0.7.3.md': '88b978cfc61adcc4e7d2c717f91b553098d53d7de20e00c882140b07d1aad0ef', 'docs/hardware-validation-2026-12-02.md': '047a82244357b3940664e6f1e34943bb40915a26be4445f865b168a3371a1094', 'docs/idle-exercise-0.8.3.md': '89983a2f4387603521b0a83c3c42232e26199eafc83662c910365bc268009b5b', 'docs/keyboard-0.8.3-acceptance.md': '9167cc4526670505b7d38bbae06d7e03192b25daf407eb7cc896c296ac3e00a4', 'docs/managed-runtime-packaging.md': '851e97183fdcb8bd4f358f4d934d209d235b21dea9fdde10a7c94b5d71e7b571', 'docs/memory-architecture.md': 'ae48e9abc8710b4666e401b1f9f09130fbb32c8b42dfec94ae14e5f09bd89a01', 'docs/memory-live-recall-0.8.3.md': '3215187e27ad6849a0934ffe7a010b366cbb653f126efc587eb108abe95fe836', 'docs/memory-routing-0.8.3.md': '65f5814c2aefc32a4a725312fdb8c9b8592113f4cf64a83064264d57948c6074', 'docs/recovery-0.8.5.md': '0816715b20b286acc889997db7984ddcdb1bd6237e8b60c5fd39362a178628f5', 'docs/release-notes-0.8.0-dev.md': '9e8604753833607bfede36e41feec8b69ed69d64bae00895f04d7f1ae4823e7a', 'docs/release-notes-0.8.1-dev.md': '9051897a67cfbca3e59d60883e3be36a45f463127aba90a93698da20cb7cf0fa', 'docs/release-notes-0.8.2.md': 'ad445d0922c2f25e123ed537f8a642464f2f1c98035622de30ec927f48fb995b', 'docs/release-notes-0.8.3-dev.md': '0c2735f76b23d4302eda088c8f010224711541e173fd488b53f918a70c08e48c', 'docs/release-notes-0.8.3.md': 'de9ef47b8234cc1256f4e742f30b2db9e1924154118ebb1a3a8936b7d66b57c2', 'docs/release-notes-0.8.4.md': 'd59e4263e8515dd1f3c5c392244b852782c7e15c91be663ab4ca13b827051028', 'docs/release-reconciliation-0.8.3.md': 'acac61a2e33c0e8e1956baaa95e641d991e02f4146e86c89b74b4a305b05264c', 'docs/roadmaps/3F1_MIGRATION_BRIDGE.md': '8df340dffeebaf5acceefe1444e3c5a049fc4a8fc145d0d84f8a0ed704bfec58', 'docs/roadmaps/3F_VALIDATION.md': '3372dbafbe9e263843de0d842c9caeb81208b79ebee52032f7e97637ee666f18', 'docs/roadmaps/3G_HARDWARE_ACCEPTANCE.md': '7088459fc082bba2b9039f16f55ae4a4e72708fe7cd1f7eebb60f3854c61d9f8', 'docs/roadmaps/4A1_FINAL_GROUNDING.md': '89f43c683d8f38a3485cb99c771f4e5ccbff2fdf051392bda7a8ea29b58cd665', 'docs/roadmaps/4A_GROUNDED_RECALL.md': '37bd5be71e2ff18f96435c10617dba546bdf312ac50673a8973e87af7228aac6', 'docs/roadmaps/4B1_FINAL_CONTEXT_LANGUAGE.md': 'a50244c59f42e6726667dfbcf03cc3ceabc47c6a2a33a12befdd838be952fabb', 'docs/roadmaps/4B_CONTEXTUAL_REASONING.md': 'd44e54771886be4d7087d0143d644b2e15f05fda76fd37b738a9a01662d0fcf3', 'docs/roadmaps/4B_IMPLEMENTATION_EVIDENCE.md': 'e33a14ddbaaa70e9c1217fb7e198b99785d83184822ee879dfc6e1ec0adb9b8f', 'docs/roadmaps/4C_BILINGUAL_SPEECH.md': '0660f12a66b2d355841258a00c26244f526c090526ca3502a17ea77899b1a4f8', 'docs/roadmaps/4_COGNITIVE_ASSIGNMENT.md': 'a6e19d7be245eec784ca9864a7930b25bf754f295a01a58e4b9b8f9dd4f30161', 'docs/roadmaps/5_ENVIRONMENTAL_AWARENESS.md': 'fff0a01c576ec1db79c9db9e6d4189289f7874717ae5d6abb3eb2fe2ffe3bb48', 'docs/roadmaps/6_1_FINAL_BLOCKERS.md': '49b4e417d06a0639c71847d7b5faea8738861af5815c01f3d3f18915fcf9b34f', 'docs/roadmaps/6_1_PHYSICAL_SPEECH_PROTOCOL.md': '3ccb0f242049213c02a17d8e279e50f4eb452ec12c9841ef50e109433af8ba65', 'docs/roadmaps/6_INTEGRATED_REGRESSION.md': '194a8ac056a972a64331e124f8650f34be2395cdf07305bfc70a5d927ef46744', 'docs/roadmaps/CURRENT.md': '8c56fef811f978d907012d5fedfef115fac817565696606b16bdcdcaebf2ecf6', 'docs/roadmaps/START_HERE.md': '333c90b0534a5000be266c04278c87995ea865d4625440f0158cc67944c9ef36', 'docs/roadmaps/evidence/5/checkpoint.json': '285176ce2b2871a71aae45db6eb387e3f3f691025952ac81a81ab5140d61dc83', 'docs/roadmaps/evidence/5/linux-initial-47714800586.jsonl': '16ebc35ae9280ff59499be1d0f8f77e8edc02a39aeb24301f9d6eb60c8adced4', 'docs/roadmaps/evidence/5/windows-47714922885.jsonl': '69273ee3c13b26ac0eae7d65f652fc8c82cb3c8e8a11cad2ecb53652bf9fb67a', 'docs/roadmaps/evidence/6.1/ci-checkpoint.json': 'd312b9d6304f74de8e2f9aba24bf4d1f6cdbfb3481b4867e8b0ed64e537dce41', 'docs/roadmaps/evidence/6.1/final-ci-checkpoint.json': 'afc236faf2a252fa5cbc0d201e35bc5f0582d192243e88860dfa1e1bf8074516', 'docs/roadmaps/evidence/6.1/final-held-out-146355056728.jsonl': '99f2981fc9ab4a493f63b9d3393ad49639d44a7ed5960b3521925f68c1f0be9b', 'docs/roadmaps/evidence/6.1/first-compact-baseline-146352397300.jsonl': '15f530edd753e302012372203293037792bae757cc96d3aee7d20703bcb0876d', 'docs/roadmaps/evidence/6.1/first-compact-context-146352397425.jsonl': '7f035e28f80ef65ad64c106bf9df7bdb1a14a899dbff92a48de9fa980f44e8d2', 'docs/roadmaps/evidence/6.1/first-expanded-compact-146352397624.jsonl': '8862d90870e9065bfa8ef2a40545edd51cf9317fd97ff1b3cddc05aedbf5cc5c', 'docs/roadmaps/evidence/6.1/first-expanded-full-146352397667.jsonl': '4c550f976e22cf5a737638127c953752ef79357e6480745d68dcceb1cd878c4e', 'docs/roadmaps/evidence/6.1/first-expanded-lean-legacy-146352397230.jsonl': '568d6057808b916bc050fb9a242ecd2c490063a651e60bf951f99ef30c775814', 'docs/roadmaps/evidence/6.1/first-expanded-lean-native-146352397490.jsonl': 'b0e9ca14a5e86dd81b1f5801b1b51d70b93c7aa5c3f1819dbb1e73bb7ca28885', 'docs/roadmaps/evidence/6.1/first-full-legacy-146352397237.jsonl': '8f64b92c890f3ce3227ff1131dee711a1fdd560817148e253bd8e7de2b84cfee', 'docs/roadmaps/evidence/6.1/first-lean-legacy-146352397477.jsonl': 'b4ac7f87434049e8c12b522205777a2651971d6b5700f7d7f7591f433654077f', 'docs/roadmaps/evidence/6.1/first-lean-memory-146352396862.jsonl': '80a5d8cde500849fc5a96fae6ce70c6adee1d531ebe48987189cc93f8e562ca6', 'docs/roadmaps/evidence/6.1/first-lean-native-146352397145.jsonl': '89ae20254e2da2513eeab7634ee11c517ac8cbe87a5af7166615cd7624f209c2', 'docs/roadmaps/evidence/6.1/held-out-numeric-146352397497.jsonl': 'd2b4bccb27f9ae0899301c39d866878712769a090bdbd8ce44ea1b73063a9a28', 'docs/roadmaps/evidence/6.1/matched-text-146352939587.jsonl': '51f7a48d8b26b4f8f40a6834dd8a46dbc102d894f08c7d860d38db9fc537ccb6', 'docs/roadmaps/evidence/6.1/prior-090-compact-memory-146302279459.jsonl': '15ff31262b082c5125a6bd8798b459554fe474cfa59d7be6cccae1140d2b9794', 'docs/roadmaps/evidence/6.1/prior-090-default-context-146302279134.jsonl': 'fd750eed0ef0d485209c2b600d43170583c28382de441b6898765e22e0275457', 'docs/roadmaps/evidence/6.1/prior-090-lean-memory-146302279350.jsonl': 'b8557b8c5ad25a81cf8c8db77c3f75006c362d7467fbb5f1eda7f296f16ffd00', 'docs/roadmaps/evidence/6/base-original-146302278871.jsonl': '854cc51e302df3431451777ea9d2d97a9e9e94509d917dcb8eda861709887409', 'docs/roadmaps/evidence/6/base-strict-146302279262.jsonl': '2e014963982c7f297e31a1e818e04cf2e57bc8a7d9c0a289c5e7d9284c1cfe34', 'docs/roadmaps/evidence/6/compact-baseline-146301060455.jsonl': 'c7a87b24c4b4bce99ffb8790499c705f9baa7cf6ab590db48b68155350628551', 'docs/roadmaps/evidence/6/compact-context-146301060352.jsonl': '7bd16294c1da081bdb4d0931c58b72cf160eda4e3468f4a7a2909e4646cb3085', 'docs/roadmaps/evidence/6/full-legacy-146301060410.jsonl': '1cfaa020ad0973d111a227fa0d47b46943cebe7c12c378ac0ca2d46e1ba636c3', 'docs/roadmaps/evidence/6/integrated-compact-memory-146301060526.jsonl': '5492c2c12f7e28dd1269ba601e48ac143516c62c60b551e62d22ab46e1738c72', 'docs/roadmaps/evidence/6/integrated-default-context-146301060393.jsonl': 'e69551662d1e9c24ea8f225a1d0f82be1805de7b00655f778adb9d11963ae963', 'docs/roadmaps/evidence/6/integrated-language-compact-146301060179.jsonl': 'ba1d5b1a7753ea713c12793b00d078db170cde5e0e8b0b02db7d8b7c61a5a9e8', 'docs/roadmaps/evidence/6/integrated-language-full-146301059873.jsonl': 'b7c51bdbeca7058fb466d3f4df1fa09f2e4c53807cd0b137a79c108d0f374009', 'docs/roadmaps/evidence/6/integrated-language-lean-legacy-146301060153.jsonl': '786a4068fb56bfa85a3cd166deb88884d7b44a44cf8d5a55232bfab72da492f8', 'docs/roadmaps/evidence/6/integrated-language-lean-native-146301060127.jsonl': '938c8ee0b2f7d4bfe36dcd3b8464b45119e5ffb914b776c1f3f5b9e919d89b5b', 'docs/roadmaps/evidence/6/integrated-lean-memory-146301060564.jsonl': '273182593a9f20bcf4c23287e3b124946d15fee0d74ffa57f3a3471fe523f595', 'docs/roadmaps/evidence/6/lean-legacy-146301060390.jsonl': 'ca5cee8fbd8f1ffd8a3519ccc830e13f2fd01559e5ef2cdbe248e0af2b7d0e6d', 'docs/roadmaps/evidence/6/lean-native-146301060428.jsonl': 'e65ce8e786d38ce8bb942a762cad595ed3097ebaaf5e33c0706f2be539de0a02', 'docs/roadmaps/evidence/6/migration-146302279024.txt': 'ce123b95c661aa50f552a37b29ee3dd24a33692505a2a34b1cdf3826b263bdb3', 'docs/roadmaps/evidence/6/neural-voice-146302279231.jsonl': '2aea8ad0376cabee8e55712f0e9c4ac42d4a6873865d119bb3f08336a7a93aba', 'docs/roadmaps/evidence/6/sequential-146302850476.jsonl': '91fc29eb7d5fb410d90d254da2d6a8cfc6f410744626280fd59b4c1ef23c27e9', 'docs/spritework-0.8.2-dev.md': '5e575c98095d48b0075890fd041011594a6f781971566ff8111a63014e587846', 'docs/venezuelan-voice-reconciliation.md': '96601dd6cb4fb2777972a35a04deeba46f697a7a3c343aff34b60fc7fef5720c', 'docs/visual-evidence/animation-candidates-0.8.3/curl-approval.md': 'fa69e5b33eb67ed73e4dc66fccc6de0ee706f12b527f5f617d1ab7c5bf50be76', 'docs/visual-evidence/animation-candidates-0.8.3/cycling-approval.md': '4d877a099a77659d9193c3dd380f28ad5036510df2d9ee137a02df9b5e6d3886', 'docs/visual-evidence/animation-candidates-0.8.3/final-arm-approval.md': '5c1f26920e49b7a33fb56ac4a525a019983a5091512083de679afa8744e57b06', 'docs/visual-evidence/animation-candidates-0.8.3/mia-curl-anime-approved.gif': '2d22240e180295d15bf50949977dc102d24c7ec0f3210dbf0a7b274d7c6d2c46', 'docs/visual-evidence/animation-candidates-0.8.3/mia-cycling-anime-approved.gif': '6ce93606cf8b277a2e0f0712942911186dad8bddc52a6f1fe0d07aad0c7978fa', 'docs/visual-evidence/animation-candidates-0.8.3/mia-lateral-anime-approved.gif': '256996eb590e710c12355951db0da7a222376f63ff8ff9f7efe9ecbc9633eb8f', 'docs/visual-evidence/animation-candidates-0.8.3/mia-squat-anime-approved.gif': '60d4db1630ab7833960d37729fa5b06c7092410e9301e20d14dc76d8aea357c5', 'docs/visual-evidence/animation-candidates-0.8.3/mia-triceps-anime-approved.gif': '55ffc345c2d447ed5cb2b0ef48d3b1251350d1e29c0fc0c7ce6be3ec7ec4e725', 'docs/visual-evidence/animation-candidates-0.8.3/squat-approval.md': '162554042503580a070da410f336fb5e97aafcb29a90ce83c9909e30d47edb6b', 'docs/visual-evidence/face-consistency/all-arm-frames-before-after.png': '7cfb08ed6f25269466fe8f7314e1fa5f43d5b3a2147f2ac13b1cc0937f0ce330', 'docs/visual-evidence/face-consistency/gym-arm-before.png': '7d786c172754a04c934fb7fa8179056c2bd956e80986ab28b1ead0405b8f6ef0', 'docs/visual-evidence/face-consistency/gym-arm-face-candidate.png': 'fb948c44602e5a697c64b1786ab9b9566e14b43792810d275e21336d7f87219c', 'docs/visual-evidence/face-consistency/representative-preview.png': '099b9b8a5e68f6fdf917565ffa9fd2315c15c0cce64bea5ce810263846ffc746', 'docs/visual-evidence/spritework-0.8.2/before-after.png': '6bcfc5007d6d8c01c2fa92dff91ef67a2a560e5f103670121e9fed9e1a06d413', 'docs/visual-evidence/spritework-0.8.2/bike-contacts.png': '686a4fa1b632b8a58cfebdc7555904efe9a96c92200744ce0026809ca38c5f9e', 'docs/visual-evidence/spritework-0.8.2/curls.gif': 'b4dfd071ccb17186e769e41f732e2b0ac449109bd2382d040dfa5b5562fb052f', 'docs/visual-evidence/spritework-0.8.2/cycling.gif': 'd1c9027eba3b31d5f9fc2e3300d0d8891516d7871354eaf90e08b4290539e16d', 'docs/visual-evidence/spritework-0.8.2/desktop-bike.png': '5cf15ad76fee7c4b7153c28dae8311033e735ed3817ebc36f31bfb5e8ad9e2cd', 'docs/visual-evidence/spritework-0.8.2/desktop-forward.png': 'f5fda6d503422699478d79982ce467be2ed161757c81032c58dfae6cda59cb38', 'docs/visual-evidence/spritework-0.8.2/desktop-idle.png': 'f623b4be53e5047e4dbbae20455a5866f65a5e294c978a3b602031b28bebc3f9', 'docs/visual-evidence/spritework-0.8.2/desktop-left.png': 'b734302fd883182c209bd3c2f322622e25d1d6ca3f043ae96be3d0b55956962e', 'docs/visual-evidence/spritework-0.8.2/desktop-rear.png': 'f8c731033113af239bfb8781d018c8de5661d86827feebc24521ce1a4fc160ad', 'docs/visual-evidence/spritework-0.8.2/desktop-right.png': '4b397262519f08813183328de84a16e4a1fc575724361d070218dd8272dd073f', 'docs/visual-evidence/spritework-0.8.2/desktop-speaking.png': '0bbdecaff22ac3df03a77408f2ab1ba299fd948916c74beb1f4d5ef6343bb2df', 'docs/visual-evidence/spritework-0.8.2/desktop-squat.png': 'e574a6e1ef7e2df4adb1d9b92d58b623764e453baaedb1300adee0ad9bd8a169', 'docs/visual-evidence/spritework-0.8.2/down.gif': 'c1077ed1fc7be7f3d6a8f41377337091e0ffce32b6b04645cf72ff42856574c3', 'docs/visual-evidence/spritework-0.8.2/grip-comparison.png': '9b1af52ffc9c7629f047eaf90be09d441aaf473141a5d99722eed58bf5febce8', 'docs/visual-evidence/spritework-0.8.2/idle.gif': '8e39e94ec9af4bf9d9bef78588ef7cd9864fbc125a7a0d7931197edc3159e72b', 'docs/visual-evidence/spritework-0.8.2/jogging.gif': '368da47cbfeb0553487a0e800d909a5596241a62c19fe9d6167064c5265be998', 'docs/visual-evidence/spritework-0.8.2/lateral_raises.gif': '75a7fc6e67ce372cf80521584712bc03da273b187dfab3568eb9e47cb346f2be', 'docs/visual-evidence/spritework-0.8.2/left.gif': '208d2a973a6726c52d75d9e7a5f160ae84f3a25c80d3dca9c0d9b1941f86967e', 'docs/visual-evidence/spritework-0.8.2/mouth-shapes.gif': 'b0ebb9aed56760ee64f82baa30e15812561555cebbcfc1849a4cc93031e39adb', 'docs/visual-evidence/spritework-0.8.2/right.gif': '80296eb0748b23a2e446ba6cfea7f6e70e19ab313950dfd8f2891b75d42476b4', 'docs/visual-evidence/spritework-0.8.2/squats.gif': '3ad95c5ef6cf859f5ee923f5b9d3dea2f3b9c7fa037d884e417c7ccd3165534e', 'docs/visual-evidence/spritework-0.8.2/standing-and-speaking.png': 'd9eece51ad881f0d5346fe21de0749adf729859c5d43190c018234845353031a', 'docs/visual-evidence/spritework-0.8.2/stationary_cycling.gif': '8c1639e15de2948187839abe663c62b6c1e739aa0d69a02d2cff50af3fefc255', 'docs/visual-evidence/spritework-0.8.2/triceps.gif': '846925803f1587dacc21df07ba31aa73172e6cb4967b0245d00fe6798ba79923', 'docs/visual-evidence/spritework-0.8.2/up.gif': '82a48cea0a7563f79bcea89511d061439f50968a9417f265837a56617e055106', 'docs/visual-evidence/spritework-0.8.2/walking.png': '55f8d8c66e1eb974a74fc3a4519ac95c5fa4c4efc73f2c4c49e525e267dd0a13', 'docs/visual-evidence/spritework-0.8.2/weights-contacts.png': '5b6a8cadb204b155795e85303003041abf5b25741b0df5bbcfe888bf2629a8f4', 'docs/visual-evidence/spritework-0.8.2/workout-review.png': '8e65013490731e1f56a68ec72ab57da008eca5ad8a47a63c446b85d9f3fa5a5b', 'docs/voice-evidence/0.8.2/claude-pronunciation-probe.jsonl': '541e41baa49a6cdf7175c793d349f67cfb0919d75bf449db079ca9ca5aad6706', 'docs/voice-evidence/0.8.2/english-comparison.wav': '618fceaf4b087d1b6f61d7193b54ff70ca1baa5db11731a4c6d3adf6ae23a987', 'docs/voice-evidence/0.8.2/microphone-cues.wav': '14a105141497f2de29a01cb6f6c6fdf6400796583b78c9cb5881c566f41b949c', 'docs/voice-evidence/0.8.2/spanglish-comparison.wav': 'ae03efd25b0993596919bfaa04ae277e0a901d4807c6ae7d22912f1d3a2b5956', 'docs/voice-evidence/0.8.2/spanish-comparison.wav': 'c3eeb76e9e68f9597a5a3030311dda2c8dac1b72e46db934cd481388a29af8c5', 'docs/voice-evidence/0.8.2/synthesis-report.json': '2a0d347a2d6ca93cfc94b035e436bac3644769266b19c2e22822e34a3c8ea2d5', 'docs/voice-evidence/0.8.2/transcription-checks.jsonl': '58b1097987c6fd8226b98ed6e862872f901c8bc7ae2b0a6955cd5beb2ed32f49', 'docs/voice-identity-evaluation.md': '75ccab6dc5124ee53c2d1a6408366c09d227a5725e48ecf7d268c8a1c6a7a085', 'docs/wardrobe-acceptance.md': 'd88a3951ac09dd5c8ecfaa1e4bd539f9335895b6f8953d7c41b9d2f54803bdcc', 'evaluate_084_bridge.py': '98b725cd49e5c98c8eb029467ebd50cf31f85712579d75446e54e4080aa83979', 'evaluate_084_migration.py': 'eb85ce17a23a0e52c0d7b2c030c688eb6392204b7d6d739e3399bff1b18f5096', 'evaluate_090_release.py': 'f644aa71a9d44461d42b3768bcf41b2edcbd86e0b6f9e91589dabfb891758a3f', 'evaluate_animation_cells.py': '2e09b1618d632617a0b9789dc3dca3bc5d84d4ef02cbfaecb13df96e3a5e4f65', 'evaluate_cognitive_refresh.py': 'fb25c2d7c6224eb9c94016ce9c482d3590bfff9c4ddffb96aba446d8c64cb824', 'evaluate_context.py': '450ffa3ff705f3704f409b1b7a03170c0869db6d229242a0f1825d562b87ceb2', 'evaluate_contextual_language_quality.py': '3dd94654b56392492a5923964c026ccf4f76d9e04164ec24490671360636e613', 'evaluate_desktop.py': '3d00b7cca96518ed21e9027b5574a8b803e0db4923e7afd4c14a3de549bef344', 'evaluate_environment.py': 'c946429b0201dc604fa559f3b43665e5ba7271db512848bb74c8046bc2f30959', 'evaluate_gpu.py': 'f168542371403ff23c42ba3617954b4c9c42c4d386da275ab929471ae076fde0', 'evaluate_grounding_quality.py': '175cb475f8969193d36253059126d44f26e963673f853b03e8cbeb293d6974c6', 'evaluate_handheld.py': 'd2c92da57897569745374b6170a561b5fc3b7d0c308d1be62d75586bbbdd45e5', 'evaluate_installed_update.py': '00667459d828175f57d7df3ed70c283c9aa113c20b028e35670a1c7308a48a68', 'evaluate_integrated_speech.py': 'd9af601489680cee35246b4bfc8eb816937de8f4091b5b00ee3749551d38f37c', 'evaluate_legacy_update.py': '303d326d75001b07c605a35d633fd9f4396b36e8be6f2657cfb6d9019db8949c', 'evaluate_local_routes.py': '409ed1501c76169987e6fc313b4de0a45ff27ed119ef0be6eb6da4b96e52424a', 'evaluate_matched_text_61.py': '7196f6166ddf6448dc55fe776d1ce2d2248fbf1b65579b512612aa85479d46b6', 'evaluate_model.py': '22cfba3793482f111da1cda0dbd89568c484cf8481b890a5b9565d8846e45495', 'evaluate_neural_voice.py': 'ee955d4481a06d40a78fc8bff2f4618f6d7155722f54c6c35508efc67ae60c1a', 'evaluate_numeric_fidelity_61.py': '1c957bd3949271605dd9091be1f11b06cf85f0d6da4a8623abb77417c86dc5ef', 'evaluate_reasoning_quality.py': '5add8615b5ce27771c1a2594978735068db84dedbd1b02e2a3f03d7e568c83b2', 'evaluate_sequential_voice_6.py': '9aa065457ea51f7ba4af487154768d0d211166dca3f84050d1a3154df7f1a6da', 'evaluate_voice.py': '1b2af67c7630a8bcc3396b76a0ef2b8251dea7b06d849484ad73df86f7dfc2ca', 'evaluate_voice_identity.py': '383ae2f0dbf967bd24e1cde98808eb5b2376e0e953334777c57b131186dc7a72', 'index.html': '11af6d731fdb2d39c144fdefdec9b8054ff631323011d68403df30d0b89334ed', 'mia-core.js': 'acdf2596f4a453d99759a9916b13f9a28ab0f4e191181876bc7a5dff1494076f', 'mia_084_bridge.py': '324cb5f7086ea2d95b5cb532f77f735d324a371591e5af2c21f45f3e455cbd7b', 'mia_animation_084.py': '9431a00b5a1bc1d658aed045b1231737d54a0a055bb7f4be49cc49d8c59eb72d', 'mia_app_icon.py': '683a29c486bce771db468700926af0e8fdd5913385ae9743cc802ba78d0e1c57', 'mia_atlas_cleanup.py': '42a56ef8745cc835e08b5de1bdd840970a64155c6c4cff178785f2a0672e2176', 'mia_avatar_context.py': '1d94fc466acabf2204c5f3436bdff324236dbbd742b11070f8dd3a25a75c48d1', 'mia_awareness.py': '82dc871d868d0e06568e83e5eb66ce349810d528b365d0122f341a13c92643cc', 'mia_character.py': '212902f9a6ed8c02ecb092bc53182d17d63c4ff69c5c13f9dfa20e5e6f232e16', 'mia_cognition.py': 'c4bbc01edbb48e5842e7d8581800f8effe28384e6cec3e86029145e3e3bb7dfe', 'mia_context.py': '319d91e1443fd2f1f158871f3afe92078b8c2d6aa1086c38d8443144d1013241', 'mia_desktop.pyw': '92cb7698b9e98f0cec858528522010f8767314509088fd30fffb118654472657', 'mia_desktop_session.py': 'a7e9a18c5c2bedb0ea827424304aa783968fb01a0d5a13156516e70e7dbb38a9', 'mia_gpu.py': 'e043005d83d92b88de84f18e6cfd9e1bfcffd5b3e6823622d916a60359dfdb63', 'mia_lipsync.py': 'd879b5bc7ce8639e5febb7384bf29fbfec24bff9e467c8741b776c0538186115', 'mia_maintenance.py': 'c201ece5d7a7db9156c29c4133255fa73069531555e2d4da53287aaa172481f7', 'mia_memory.py': '94e2667faeb1c5a988b2d1dad7d9c768ade1bf49b08bda16f65f5a4e7146b04d', 'mia_mind.py': '56b3ef63f125a734bdb8e2bee2f86e0e4dee7403ff26c57eebffea7c016b7a33', 'mia_neural_voice.py': '65f00950d62674f61f43038766857913ab5518da0dfacefc87c9e3bd2bc0d200', 'mia_profiles.py': '2bc3e737261acf3ea2baa755fab21fe625eaef9a28b8689d191fbd0e6d494ef5', 'mia_release.py': '3fc75be6d4e6f8eccba73e8784dd80813a19480d0cdb32ddb71623628fd28605', 'mia_runtime.py': '096f5ebfe2b0aed076e85929283ba3f96cd88e06e632f0ea51c75f2760b3eb0c', 'mia_sprite.py': '5703b6757e6fcc8e408762983442ba89764126ddb1ee7398b07e1d08e0e31ddd', 'mia_start.py': '204b4ac23eecabc83d5d1292273c0882f25dff5b6e980c9988c1f4060762e152', 'mia_stream_speech.py': '3d3ac8c0685311c2d2b00e17862062482ff37d1aac592a90f510c74326ecac86', 'mia_touch_keyboard.py': 'a36f2404804e709b734df51a9388625e604f88a18678a598fc300874622fe502', 'mia_update.py': 'ef1cde273041ac8cca1569c9bf0aef6a2b5e46dcaa8400afaa84a9f7e3921d5a', 'mia_update_window.py': '940eb52ca1b5681762ea22c2d11779c6c6a2ca10d45de856f0a30d7491e7e1a7', 'mia_venezuelan_accent.py': '87fa4820ddcb7dba8b525dc9d1e5469e67c0997a4449eca7f9c06603709a84ed', 'mia_voice.py': '601fcfe03dbeae50da70f55f79789530cee18232816c2c965ee5b55af30219b2', 'mia_wardrobe.py': '74edf0e002162c78e5217fed934e2b4c98368d41592bf3a3926c7a13aacc6ce2', 'qa/4c/evaluate_bilingual_speech.py': '45f1d9dfd9a17c979e372f5d20882ba0bf12305bcafae71f4f5346098a0c1df1', 'requirements-voice.txt': '2a159dfced08c4624e0aa74e42c5d6b978e462e8d2e48caf549ae1362eb5b571', 'tests/core.test.js': '45faf2e8026219b09ca326c166633cbfd45acbff4abe4fcea08d91edd9ee60f8', 'tests/test_084_bridge.py': 'b61d9a39ed97cb1bc07468bb88308c51af6a05cd732632452d5371e69b525efc', 'tests/test_animation_084.py': '8719e62281977e8015ea5ba12bd36fe8c2b958e04dd2f5ef07dd3254dda9a4e2', 'tests/test_app_icon.py': '972de235ad0c97ced63435b7f52b54ec46a9599f022f0149186ff7af7373293e', 'tests/test_awareness.py': 'af0142fdb97029e0d2e105399aac7e48519d86c63c6e7aae6555f5e7f088e916', 'tests/test_cognition.py': '36f20c94946b4b58f7f07f51eb8f8e91554c8229322c33348cc831b1e96d9ab7', 'tests/test_desktop_session.py': '847eab73d5b05f40a85ebd7e43edd41ea527907ac5e53edad2b2a8ad89002499', 'tests/test_environment_5.py': 'f68cf37ab542669d959408eab3c99c7d29beab9f65c541e15401ada84d683a6b', 'tests/test_gpu.py': '94f5ebc73e54c031e526198d68945f5da2faa5b7221c8bcdf39565b416485405', 'tests/test_grounded_recall_4a.py': '67bdcaf176551edf0d52e113f932c4a293fd94a4151c7874f03bc9731f46fc12', 'tests/test_grounding_corrections_4a1.py': 'c646ceb9b355793d6ae6b89ab5fcbe2b443643a326ae25cd78aaf403fbaf8096', 'tests/test_hardware_feedback.py': '12335acbdbb509b1234ff7454717ea6c66db143c95401e9af029c64e495be2de', 'tests/test_identity_recall_085.py': '1bd57816292c4e82fae60d788180c8aa8b6bfa37dae8cf756145052ad7773671', 'tests/test_language_grounding_4b1.py': '8661791f1e9ed6a6c2a35d887f068d8b9e9479ef268f8e8f2dcf7082093e919e', 'tests/test_language_model.py': 'a0e2f45b24a74f8e639dae46b7afe590ca576c16b80c7e2edc06f8dc1f86080a', 'tests/test_lipsync.py': 'cc2f7ebcf8b9d36e0e1a9d0ec52959c10234f20324f0c54d5aa1c5b25cd846c6', 'tests/test_maintenance.py': '5a88d4c751a6c9d02479702ed6153a379539f034d51a75ccc98adeecf2100f44', 'tests/test_managed_ollama_package.py': '09cff823b058a4ee59493ab4d8e89d2df2c2806ef9cea71344b0a52af83eb6f5', 'tests/test_memory_scope_083.py': 'ab17501b64992b5a18a4d2649ecb5fca6a1a6504ad4d5bb0061bc921ec99aae3', 'tests/test_memory_stress.py': '9466ab7c904e17df3cd7e23f474d29960d2dd16c31959a5fdb882e67db0da8bf', 'tests/test_mind.py': '8acc651066f004f4fed9944ffaa8b180a1b5fe23e9398889771ba4ef174a8a74', 'tests/test_model_benchmark.py': '6c6655cd476eb69ab1d2dd826e944908040995ec19b65cc1e475f1b4d9c9f436', 'tests/test_neural_voice.py': '0af8508a7bee454ec2b9a71a80da93ecfff2fd7280af870ff522bcf0ddcd6772', 'tests/test_neurocontext.py': '5e2b886892aa56acdfe518ee629117f948f252016b639fd8a65bfa01b30c1997', 'tests/test_numeric_fidelity_61.py': '6f1e810b116edf38e7d7ce10b81662818f3e5b6f3e455df93e82521ac42c804b', 'tests/test_origin_recall.py': '2765eb4434eae11db27cd87fb0d1bafdcf237661fb32ed31147202ecb489f9db', 'tests/test_reasoning_4b.py': '279f0ae18272d77d1f88a761811d3ad4387adf41cea7ae7848d1216b11463bf1', 'tests/test_recording_cue.py': '3cbc31f679fe6f1166d7cfa2db1f5896ce5089f86421816ee86039458c62a1d4', 'tests/test_release.py': 'a5bdde8188b6d69fa87db16292bca2d294d35ddce87f92894049d5d3ee9ca887', 'tests/test_runtime.py': '539feff8b0d3c72b253954f4c5b7659d4520d6c0b28f6053539f8d945f55e142', 'tests/test_sprite.py': '4084bd8d7f09eb4134ee2f3fd0c10355b6e451693f38b7a2dafffba7a14bdcf2', 'tests/test_startup.py': '7bffef5aa9433d750a4cdfe385cfd5143f3e279b1afec37d706108315663fd30', 'tests/test_stream_speech.py': '57d98c19e8751ae67cfd190849e164c3c7efdb8fd2bb892b75ab1da57101f173', 'tests/test_structured_memory.py': 'beb8349d6afd1b4cb86c6816d5041ccd821af410da89691bc13c38743079ac11', 'tests/test_voice.py': '008e04da25eada153ab85460848a1e2d11d27ec9d551416dc15d4d8dd86be8ab', 'tests/test_voice_identity.py': '8ab037800db9e0ee963ae05ff5993d1acfa37fbb9b08ff6f8e2b341f2532bc7b', 'tests/test_wardrobe.py': '1e9e23270026eed86f33d1ac9df7ed81f73479aa87db70be4ee8dfd1b76b5def', 'tools/analyze_venezuelan_reference.py': 'ae209864d1bdd91dfa856a1eee17a8558bbfed997655fbbb2d2d1b82ca2a0b1a', 'tools/approved_side_walk.py': '0ab9ddca4bc71a2cc296c5bb2d5ad3276bb17b08f48f142330606505db39f90f', 'tools/art/side-walk-owner-approved.png': '2c5c8965270f5f1920b2a90d4e91fc0667e4e2c07baff2b8d8fef30c2fab422a', 'tools/art/stationary-cycling.png': '15fc2e9ee6fa0bdf7587b7d922da2641401a2fbb7e3f91c9012286bc4c84a2ed', 'tools/audition_venezuelan_voice.py': 'cb6919c60701286269c75c6d63a08ca918b3519d90e5477a00d5dceea88b9cdd', 'tools/benchmark_ally.ps1': 'cbb37449811637fe492ae70238309b0258abae540a0e2b5ae6789eb6bbefaafb', 'tools/build_character_art.py': '918c6bc5374fd70a9b3f00db22f80f22171125c9838bb0141e7c4a3033f07b0b', 'tools/install_managed_ollama.py': '93bba7095d4a99c9bba3fbea83cf431846d2f9cbaa257ce61f8a598cba325e8d', 'tools/mia_exercise_limb.py': 'd26cb0ed42caf1a072e7acc2315e1022e85ac989d7b1c3b850b0459a69b0cbed', 'tools/mia_exercise_pixels.py': 'be7a44a694b2d27349bf6a11c6f9569553247dbd8a89f5f8ceeb03697488dec3', 'tools/mia_walk_gait.py': '70b91eac8215c6de5b5d692d34acb4325b73cee9f65cc4dca42df477460c7f28', 'tools/mia_weight_grips.py': 'ba8266dd9c81455b8dc5ae68f591b1157e3acfb334781c87702afb23f6680350', 'tools/qa_face_consistency.py': 'd540c330a8461cc0c62223cdd0c7ea62ee50ea474af026fc59b188852a9792d7', 'tools/reconcile_gym_art.py': 'ff596fddf2db6fb845b84ab079c46efb5c63aff87d7861b58f535c6476470f37', 'tools/review_gym_art.py': '3b494c7af70bb4e11410f492bc5f4a5ca8fe6e4487396f39a16d542493c2c094'}}, {'commit': '166e76b04c12f9d3785f19a7c97682256c936b9f', 'files': {'.gitignore': 'fabc3dbd4a443c3b8d6ae0069659c968803adca5bcf08d95884a6bc96caa0dfa', 'AGENTS.md': 'aeae0f5929a876fbe9fd4f60938a9c50f2e83c16879e80aa42fd753554bae69b', 'Backup-MIA.cmd': '5965135a1d60c7c6cdf75d9efde2677a7ba1b15a62fc0a5730027ffa66a3094f', 'Install-0.8.3-Preview.cmd': '07cafff7edbc7c62f2623307ac72032723e8630784b38dc9424753edcae358a5', 'Launch-MIA-Desktop.cmd': '60d3f900585828252ed61d318e8ce3b83062015d9e7fc9395d57a5ed0ce87b6b', 'MIA-VERSION.txt': '9d8c94f1ad3ea96b1e2ac4914fda4cb93c76b4a3e0d8cc6dd8976d6c0b227d15', 'README.md': '615aa61642291ad4d0693dd8b8b3d456a028c8f24685200691ca7c962f7d6c1b', 'START-HERE-ALLY.md': 'a87639c69801ca257c29f030b8851c37aa679c496ed00fefa7fc11334df77d51', 'Setup-Voice.cmd': '2fa93c084f1780488d1d39685feae6d2605ac5d502bc204f4dd2ad8e30c921e7', 'Start-MIA.cmd': 'ab6f4700308d9097364885410054749f3154b9e1b1ddac951ea91c75aaeddf7f', 'Update-MIA.cmd': '323ba3b9d2e81b1e99357532b70021d8413f4db601435e11b08671217e973eab', 'Validate-MIA-Experimental.cmd': 'cdd12d2d6fe4c5f2be0d8a40575ebefdc92483b3dc979d6c58d163b0c89c4b35', 'assets/keyboard/ATTRIBUTION.md': 'e55360710a489cadbda48223a0c6e48186f9b6c6d41f51bec2d12b637e634708', 'assets/keyboard/en_10000.txt': '8697e086895f913fcc57aec28038a35fca619560349ee573755abdba6ef48f11', 'assets/keyboard/es_10000.txt': '5660213cded2bf032e319077fbbc2fd563f59a65c33a9c3a4c9eb413016b3a37', 'assets/reference/mia.jpg': 'df9fcca9b2f8cfbeabba0da699417387c37490b71357fa33b19610905cc4255c', 'assets/sprites/character/bathroom.png': 'f9656a1abf5a1185d3bdb6b92fbf70ab5381fcd7e84ee2434950481bc602c559', 'assets/sprites/character/business-navy.png': '6fbc4fcf4290fd00c8ee93c00aff1b3141f01ddd6028ca51ea70514777f7935b', 'assets/sprites/character/business-skirt.png': 'e9147dfdf6e8480372f5f9eb748cc7f2412fcd4d9a039967e9e4dadfa2a08fc7', 'assets/sprites/character/business.png': '31dd3dad3ef955a0069d0c1d248c2ef469fcfe5aaaa2f1fe042d34da3e78039e', 'assets/sprites/character/casual-dress.png': '47b86a704b769bdaa5f9e8c6d35d6eb1782d98b1221895c44413f10b24ac72b8', 'assets/sprites/character/casual-hoodie.png': '42e80d3d30b762ae37fb4dcfe213790291a83e3c226ee6f1cb1354954b1ae240', 'assets/sprites/character/casual.png': '039b2f675624245914756f4689ba7bf3e2a4b12a03e8b6f4b06c304e96c7e025', 'assets/sprites/character/gym-arm-approved.png': 'fb948c44602e5a697c64b1786ab9b9566e14b43792810d275e21336d7f87219c', 'assets/sprites/character/gym-curls-anime.png': '68875dfd18854f6049a61c3f6492a1e6992c5498b2e8335a9a3e2e79eb3b50a5', 'assets/sprites/character/gym-cycling-anime.png': 'f39fdc3f92d412547e55810dc1510408309186a3b958b36565c6f7bc7042a12a', 'assets/sprites/character/gym-exercises.png': '05c727218e73a33ac6f245dd13093ec05b9be9fc34eb912973b42a0c5973494b', 'assets/sprites/character/gym-gba.png': '586811aa458606113941c3fdd10dc1d22069e2835a0c21c8b776e0e62637857c', 'assets/sprites/character/gym-jacket.png': '96d5bc9595aafd66c8cf6ae907fc577c99f122163698c3ff3b846dcdcf43ef0c', 'assets/sprites/character/gym-lateral-anime.png': '2b01895081ab2a11306d653ffa4431bc7bec09e2ca6e017eb0398d3417083655', 'assets/sprites/character/gym-reconciled-084.png': '9a86870ba709cfedf0fa2e42cacbf24488c7b43695668a47633035676313754e', 'assets/sprites/character/gym-registered-exercises.png': '8760aa85b51ff2cfcd727dda3c87151caa36169e26c9f3d9a6570c9b8853b117', 'assets/sprites/character/gym-registered.png': 'f727aa10040e83b91eb212318cd253c04a49c77add37d3a4c93e3db387973277', 'assets/sprites/character/gym-runtime.png': '2b2a315224191ee0c37edba699abed95f6a1232b7a6003347466bdadf8aa8342', 'assets/sprites/character/gym-squats-anime.png': '158c1a3ed0c0bf6cf87a3c8ca3a31bb14b5dc8d0d9d064c3042efae49ded6674', 'assets/sprites/character/gym-teal.png': '2bc702e9d082a03dde0a35fb96874280c496d67e028fbbadae1e18cab5c53361', 'assets/sprites/character/gym-triceps-anime.png': '908f298cb58d7f4ea095094976b5d2359ba5fe57fa3cc0f32c476e178e07ea12', 'assets/sprites/character/gym-walk-1ef2.json': 'be55d265e66ea92193685401b7ea5113f9e8d6909d73e73892e42fc2f6d33ff0', 'assets/sprites/character/gym-walk-1ef2.png': '771892010481e15ba44fb691bb16fc52fe74fa6282007ab0f26dd622d1c7edd3', 'assets/sprites/character/gym.png': '6a05084cc33bb6e321acf4b899a1eb79f771e7d7a347a8fe47e03dc288375d82', 'assets/sprites/character/layer-bike.png': '68b9b4668a52960076d3cc09e9209f98137075b40a9fe8858f8130f9ea8b8b45', 'assets/sprites/character/layer-cotton.png': '4d22b102ea84d7e3d7b014e69dfce847b82706cad2df2cc0e9c87ca2c28426f8', 'assets/sprites/character/layer-thermal.png': 'e6cd38b20fd92cc242a5e4bae872458b9ce1731a068a16f5bca7a6cbbe3ab3e3', 'assets/sprites/character/sleep-robe.png': '723858f7eaf051da2ca26f2fa5d802a3b8c45566aa994ef6a2ced430a9cd755a', 'assets/sprites/character/sleep-set.png': '70eb09709740b5293289e6d83712e69026daefe3d87981aa761781e8e3561c57', 'assets/sprites/character/sleep.png': 'd90ccda9b454e9bf5e662888e2c64ad003acbc80dbfe844f7d40062d0b1d167e', 'assets/sprites/mia-portrait.png.b64': 'dc66c42749c4aa02522781167e5402c96923e2754ca97efd5ae1380b5ca15d0e', 'assets/sprites/mia-walk.png.b64': '55d89ae900bbd147b4c9d9beb3a8ca9aeee374c3c0f44d198430fe1e3d9acb53', 'build_voice_pack.py': '07374ae04631b0d9078cb4bb85cf2d5bee109e63785a1cb22be590082594c5f7', 'docs/approved-arm-training-2026-12-04.md': 'baf9da46e86ec1b396e255150684b33f0c5eedec040e20c807dedc4a889fdc77', 'docs/approved-side-walking-2026-12-04.md': '16c3ac83cb066b4a4f4ada7274f5d9b0efe6800981e6ebfd84ee2c29df8e8188', 'docs/avatar-awareness-0.8.2.md': '0358dabd11b7c7ff4e829ff22e88f0f1a88ebd505373d079be7189361f24b3f0', 'docs/benchmark-evidence/gpu-0.8.2-cpu-batch.jsonl': 'a1111fbdf898efdbf59abc9b5cf498f72afdd49bf61d9cd79603e9e785367620', 'docs/benchmark-evidence/gpu-0.8.2-cpu-preload.json': 'ebd73649d9c1c1907c026cc79d00b4038ec891d772189abc4ea6a819fdb22606', 'docs/benchmark-evidence/gpu-0.8.2-cpu-vulkan-fallback.jsonl': '2ebcfa402795aa9b08f727665f97c5a30d2c55cc239d61a1e0be2574f09dfa65', 'docs/face-consistency-review.md': '5d3d18b353bebd6dc9a68eeac1d3e2b2ab4ecee78ef66ad5150c65708343aa25', 'docs/front-walk-restoration.md': 'c0d765a0c1a1cceda3f255a64bceadae336814afbf8f9704683617f91e921371', 'docs/gait-qa-0.8.5.md': 'f576757bb407ac03e985d12cd0aec41a51c495237941320902ebf467a92e88de', 'docs/gba-art-upgrade.md': 'b4c7760369e0aec1cabd886650afc2715e912da505fd932116fc95defc4cd78f', 'docs/gpu-vulkan-0.8.2-dev.md': '6deac6af94d6efd8dd87321ae5de2701a5a73d4a479f1364f89f0331235cfc5a', 'docs/handheld-cognitive-optimization.md': '439ff31d922a7545d900151bbac9d14d1ca328bb980b95c5f7563f67411e890c', 'docs/hardware-feedback-0.7.3.md': '88b978cfc61adcc4e7d2c717f91b553098d53d7de20e00c882140b07d1aad0ef', 'docs/hardware-validation-2026-12-02.md': '047a82244357b3940664e6f1e34943bb40915a26be4445f865b168a3371a1094', 'docs/idle-exercise-0.8.3.md': '89983a2f4387603521b0a83c3c42232e26199eafc83662c910365bc268009b5b', 'docs/keyboard-0.8.3-acceptance.md': '9167cc4526670505b7d38bbae06d7e03192b25daf407eb7cc896c296ac3e00a4', 'docs/managed-runtime-packaging.md': '851e97183fdcb8bd4f358f4d934d209d235b21dea9fdde10a7c94b5d71e7b571', 'docs/memory-architecture.md': 'ae48e9abc8710b4666e401b1f9f09130fbb32c8b42dfec94ae14e5f09bd89a01', 'docs/memory-live-recall-0.8.3.md': '3215187e27ad6849a0934ffe7a010b366cbb653f126efc587eb108abe95fe836', 'docs/memory-routing-0.8.3.md': '65f5814c2aefc32a4a725312fdb8c9b8592113f4cf64a83064264d57948c6074', 'docs/recovery-0.8.5.md': '0816715b20b286acc889997db7984ddcdb1bd6237e8b60c5fd39362a178628f5', 'docs/release-notes-0.8.0-dev.md': '9e8604753833607bfede36e41feec8b69ed69d64bae00895f04d7f1ae4823e7a', 'docs/release-notes-0.8.1-dev.md': '9051897a67cfbca3e59d60883e3be36a45f463127aba90a93698da20cb7cf0fa', 'docs/release-notes-0.8.2.md': 'ad445d0922c2f25e123ed537f8a642464f2f1c98035622de30ec927f48fb995b', 'docs/release-notes-0.8.3-dev.md': '0c2735f76b23d4302eda088c8f010224711541e173fd488b53f918a70c08e48c', 'docs/release-notes-0.8.3.md': 'de9ef47b8234cc1256f4e742f30b2db9e1924154118ebb1a3a8936b7d66b57c2', 'docs/release-notes-0.8.4.md': 'd59e4263e8515dd1f3c5c392244b852782c7e15c91be663ab4ca13b827051028', 'docs/release-reconciliation-0.8.3.md': 'acac61a2e33c0e8e1956baaa95e641d991e02f4146e86c89b74b4a305b05264c', 'docs/spritework-0.8.2-dev.md': '5e575c98095d48b0075890fd041011594a6f781971566ff8111a63014e587846', 'docs/venezuelan-voice-reconciliation.md': '96601dd6cb4fb2777972a35a04deeba46f697a7a3c343aff34b60fc7fef5720c', 'docs/visual-evidence/animation-candidates-0.8.3/curl-approval.md': 'fa69e5b33eb67ed73e4dc66fccc6de0ee706f12b527f5f617d1ab7c5bf50be76', 'docs/visual-evidence/animation-candidates-0.8.3/cycling-approval.md': '4d877a099a77659d9193c3dd380f28ad5036510df2d9ee137a02df9b5e6d3886', 'docs/visual-evidence/animation-candidates-0.8.3/final-arm-approval.md': '5c1f26920e49b7a33fb56ac4a525a019983a5091512083de679afa8744e57b06', 'docs/visual-evidence/animation-candidates-0.8.3/mia-curl-anime-approved.gif': '2d22240e180295d15bf50949977dc102d24c7ec0f3210dbf0a7b274d7c6d2c46', 'docs/visual-evidence/animation-candidates-0.8.3/mia-cycling-anime-approved.gif': '6ce93606cf8b277a2e0f0712942911186dad8bddc52a6f1fe0d07aad0c7978fa', 'docs/visual-evidence/animation-candidates-0.8.3/mia-lateral-anime-approved.gif': '256996eb590e710c12355951db0da7a222376f63ff8ff9f7efe9ecbc9633eb8f', 'docs/visual-evidence/animation-candidates-0.8.3/mia-squat-anime-approved.gif': '60d4db1630ab7833960d37729fa5b06c7092410e9301e20d14dc76d8aea357c5', 'docs/visual-evidence/animation-candidates-0.8.3/mia-triceps-anime-approved.gif': '55ffc345c2d447ed5cb2b0ef48d3b1251350d1e29c0fc0c7ce6be3ec7ec4e725', 'docs/visual-evidence/animation-candidates-0.8.3/squat-approval.md': '162554042503580a070da410f336fb5e97aafcb29a90ce83c9909e30d47edb6b', 'docs/visual-evidence/face-consistency/all-arm-frames-before-after.png': '7cfb08ed6f25269466fe8f7314e1fa5f43d5b3a2147f2ac13b1cc0937f0ce330', 'docs/visual-evidence/face-consistency/gym-arm-before.png': '7d786c172754a04c934fb7fa8179056c2bd956e80986ab28b1ead0405b8f6ef0', 'docs/visual-evidence/face-consistency/gym-arm-face-candidate.png': 'fb948c44602e5a697c64b1786ab9b9566e14b43792810d275e21336d7f87219c', 'docs/visual-evidence/face-consistency/representative-preview.png': '099b9b8a5e68f6fdf917565ffa9fd2315c15c0cce64bea5ce810263846ffc746', 'docs/visual-evidence/spritework-0.8.2/before-after.png': '6bcfc5007d6d8c01c2fa92dff91ef67a2a560e5f103670121e9fed9e1a06d413', 'docs/visual-evidence/spritework-0.8.2/bike-contacts.png': '686a4fa1b632b8a58cfebdc7555904efe9a96c92200744ce0026809ca38c5f9e', 'docs/visual-evidence/spritework-0.8.2/curls.gif': 'b4dfd071ccb17186e769e41f732e2b0ac449109bd2382d040dfa5b5562fb052f', 'docs/visual-evidence/spritework-0.8.2/cycling.gif': 'd1c9027eba3b31d5f9fc2e3300d0d8891516d7871354eaf90e08b4290539e16d', 'docs/visual-evidence/spritework-0.8.2/desktop-bike.png': '5cf15ad76fee7c4b7153c28dae8311033e735ed3817ebc36f31bfb5e8ad9e2cd', 'docs/visual-evidence/spritework-0.8.2/desktop-forward.png': 'f5fda6d503422699478d79982ce467be2ed161757c81032c58dfae6cda59cb38', 'docs/visual-evidence/spritework-0.8.2/desktop-idle.png': 'f623b4be53e5047e4dbbae20455a5866f65a5e294c978a3b602031b28bebc3f9', 'docs/visual-evidence/spritework-0.8.2/desktop-left.png': 'b734302fd883182c209bd3c2f322622e25d1d6ca3f043ae96be3d0b55956962e', 'docs/visual-evidence/spritework-0.8.2/desktop-rear.png': 'f8c731033113af239bfb8781d018c8de5661d86827feebc24521ce1a4fc160ad', 'docs/visual-evidence/spritework-0.8.2/desktop-right.png': '4b397262519f08813183328de84a16e4a1fc575724361d070218dd8272dd073f', 'docs/visual-evidence/spritework-0.8.2/desktop-speaking.png': '0bbdecaff22ac3df03a77408f2ab1ba299fd948916c74beb1f4d5ef6343bb2df', 'docs/visual-evidence/spritework-0.8.2/desktop-squat.png': 'e574a6e1ef7e2df4adb1d9b92d58b623764e453baaedb1300adee0ad9bd8a169', 'docs/visual-evidence/spritework-0.8.2/down.gif': 'c1077ed1fc7be7f3d6a8f41377337091e0ffce32b6b04645cf72ff42856574c3', 'docs/visual-evidence/spritework-0.8.2/grip-comparison.png': '9b1af52ffc9c7629f047eaf90be09d441aaf473141a5d99722eed58bf5febce8', 'docs/visual-evidence/spritework-0.8.2/idle.gif': '8e39e94ec9af4bf9d9bef78588ef7cd9864fbc125a7a0d7931197edc3159e72b', 'docs/visual-evidence/spritework-0.8.2/jogging.gif': '368da47cbfeb0553487a0e800d909a5596241a62c19fe9d6167064c5265be998', 'docs/visual-evidence/spritework-0.8.2/lateral_raises.gif': '75a7fc6e67ce372cf80521584712bc03da273b187dfab3568eb9e47cb346f2be', 'docs/visual-evidence/spritework-0.8.2/left.gif': '208d2a973a6726c52d75d9e7a5f160ae84f3a25c80d3dca9c0d9b1941f86967e', 'docs/visual-evidence/spritework-0.8.2/mouth-shapes.gif': 'b0ebb9aed56760ee64f82baa30e15812561555cebbcfc1849a4cc93031e39adb', 'docs/visual-evidence/spritework-0.8.2/right.gif': '80296eb0748b23a2e446ba6cfea7f6e70e19ab313950dfd8f2891b75d42476b4', 'docs/visual-evidence/spritework-0.8.2/squats.gif': '3ad95c5ef6cf859f5ee923f5b9d3dea2f3b9c7fa037d884e417c7ccd3165534e', 'docs/visual-evidence/spritework-0.8.2/standing-and-speaking.png': 'd9eece51ad881f0d5346fe21de0749adf729859c5d43190c018234845353031a', 'docs/visual-evidence/spritework-0.8.2/stationary_cycling.gif': '8c1639e15de2948187839abe663c62b6c1e739aa0d69a02d2cff50af3fefc255', 'docs/visual-evidence/spritework-0.8.2/triceps.gif': '846925803f1587dacc21df07ba31aa73172e6cb4967b0245d00fe6798ba79923', 'docs/visual-evidence/spritework-0.8.2/up.gif': '82a48cea0a7563f79bcea89511d061439f50968a9417f265837a56617e055106', 'docs/visual-evidence/spritework-0.8.2/walking.png': '55f8d8c66e1eb974a74fc3a4519ac95c5fa4c4efc73f2c4c49e525e267dd0a13', 'docs/visual-evidence/spritework-0.8.2/weights-contacts.png': '5b6a8cadb204b155795e85303003041abf5b25741b0df5bbcfe888bf2629a8f4', 'docs/visual-evidence/spritework-0.8.2/workout-review.png': '8e65013490731e1f56a68ec72ab57da008eca5ad8a47a63c446b85d9f3fa5a5b', 'docs/voice-evidence/0.8.2/claude-pronunciation-probe.jsonl': '541e41baa49a6cdf7175c793d349f67cfb0919d75bf449db079ca9ca5aad6706', 'docs/voice-evidence/0.8.2/english-comparison.wav': '618fceaf4b087d1b6f61d7193b54ff70ca1baa5db11731a4c6d3adf6ae23a987', 'docs/voice-evidence/0.8.2/microphone-cues.wav': '14a105141497f2de29a01cb6f6c6fdf6400796583b78c9cb5881c566f41b949c', 'docs/voice-evidence/0.8.2/spanglish-comparison.wav': 'ae03efd25b0993596919bfaa04ae277e0a901d4807c6ae7d22912f1d3a2b5956', 'docs/voice-evidence/0.8.2/spanish-comparison.wav': 'c3eeb76e9e68f9597a5a3030311dda2c8dac1b72e46db934cd481388a29af8c5', 'docs/voice-evidence/0.8.2/synthesis-report.json': '2a0d347a2d6ca93cfc94b035e436bac3644769266b19c2e22822e34a3c8ea2d5', 'docs/voice-evidence/0.8.2/transcription-checks.jsonl': '58b1097987c6fd8226b98ed6e862872f901c8bc7ae2b0a6955cd5beb2ed32f49', 'docs/voice-identity-evaluation.md': '75ccab6dc5124ee53c2d1a6408366c09d227a5725e48ecf7d268c8a1c6a7a085', 'docs/wardrobe-acceptance.md': 'd88a3951ac09dd5c8ecfaa1e4bd539f9335895b6f8953d7c41b9d2f54803bdcc', 'evaluate_084_bridge.py': '98b725cd49e5c98c8eb029467ebd50cf31f85712579d75446e54e4080aa83979', 'evaluate_084_migration.py': 'eb85ce17a23a0e52c0d7b2c030c688eb6392204b7d6d739e3399bff1b18f5096', 'evaluate_090_release.py': 'f644aa71a9d44461d42b3768bcf41b2edcbd86e0b6f9e91589dabfb891758a3f', 'evaluate_1c_scoped.py': '70cd4a96625fdcfb9b0aab7f7d33759e0990e108217bf5614ad233bb1d03f9e0', 'evaluate_1d1_validation.py': '04ea571ac5096e0159d8535ffb13790fc86c1cbd161f3ce79d0c6ce5578c23ec', 'evaluate_1d2_validation.py': '030ee8c01ac7e97529fec9961e2d80fdbe01726af9d8c8728be3d4b5be89a014', 'evaluate_1d_memory.py': '6156797854fbe28075eefa1d3e8312bfe091b2b577a9ee54069656d55659dd0d', 'evaluate_1ea_pipeline.py': '5cc3ebdd52d6fc24e099ff96bf292355f4aa24775f5846e0b2dd31d40d9d5b69', 'evaluate_1eb2_attribution.py': '69cd53e636313d24acfd78a031273e8362fde57e8a4a0360a19e0e303aa8d1cd', 'evaluate_1eb2a_bidirectional.py': '9fc363a80f3ec69a9f7ae2daebc123fabd187d650e9953ef04211b427395d828', 'evaluate_1eb_acceleration.py': '0da194095f448fa0663f60d30d172d8c091325627028071ad0c9e5cfc21fcd16', 'evaluate_animation_cells.py': '2e09b1618d632617a0b9789dc3dca3bc5d84d4ef02cbfaecb13df96e3a5e4f65', 'evaluate_cognitive_refresh.py': 'fb25c2d7c6224eb9c94016ce9c482d3590bfff9c4ddffb96aba446d8c64cb824', 'evaluate_context.py': '2bf142065fae29119bcbbc844d1ab6c8d267c70d74332cbd0180bb8a6cd47bc7', 'evaluate_contextual_language_quality.py': '906c98f67a6c97a1337193fb7dee5d86b0d4afe10e778c874a2c62398cfbc2d3', 'evaluate_desktop.py': 'fed33f09bc966b0cd3aebc13e317d17d592828a95ad1300dba5f88f2b32120ab', 'evaluate_environment.py': 'c946429b0201dc604fa559f3b43665e5ba7271db512848bb74c8046bc2f30959', 'evaluate_gpu.py': 'f168542371403ff23c42ba3617954b4c9c42c4d386da275ab929471ae076fde0', 'evaluate_grounding_quality.py': '3249c8b32f5dd35f74314281635ff6dacdfffe54e932a455210580b9281ec7ba', 'evaluate_handheld.py': 'd2c92da57897569745374b6170a561b5fc3b7d0c308d1be62d75586bbbdd45e5', 'evaluate_installed_update.py': '7f1c54f4a4bfe28b037ec5e4ec0d58926ddd8253607922d687a6029ebd4a4058', 'evaluate_integrated_speech.py': 'd9af601489680cee35246b4bfc8eb816937de8f4091b5b00ee3749551d38f37c', 'evaluate_legacy_update.py': '653b98bd1109034ad95521d183006cd131614025b8021dbb02610ae4eb14e046', 'evaluate_local_routes.py': '409ed1501c76169987e6fc313b4de0a45ff27ed119ef0be6eb6da4b96e52424a', 'evaluate_matched_text_61.py': '7196f6166ddf6448dc55fe776d1ce2d2248fbf1b65579b512612aa85479d46b6', 'evaluate_model.py': '9a6ed81793ce11ea7d1630b4822eb4c0dbc86365acc7befd20353bb94a5f1253', 'evaluate_neural_voice.py': 'ee955d4481a06d40a78fc8bff2f4618f6d7155722f54c6c35508efc67ae60c1a', 'evaluate_numeric_fidelity_61.py': '1c957bd3949271605dd9091be1f11b06cf85f0d6da4a8623abb77417c86dc5ef', 'evaluate_reasoning_quality.py': 'f8101f99fc4decb17811fe95721b2834755310b2a05c093307434a773826a40e', 'evaluate_sequential_voice_6.py': '9aa065457ea51f7ba4af487154768d0d211166dca3f84050d1a3154df7f1a6da', 'evaluate_voice.py': '1b2af67c7630a8bcc3396b76a0ef2b8251dea7b06d849484ad73df86f7dfc2ca', 'evaluate_voice_identity.py': '383ae2f0dbf967bd24e1cde98808eb5b2376e0e953334777c57b131186dc7a72', 'index.html': '11af6d731fdb2d39c144fdefdec9b8054ff631323011d68403df30d0b89334ed', 'mia-core.js': 'acdf2596f4a453d99759a9916b13f9a28ab0f4e191181876bc7a5dff1494076f', 'mia_084_bridge.py': '324cb5f7086ea2d95b5cb532f77f735d324a371591e5af2c21f45f3e455cbd7b', 'mia_acceleration.py': '6088f83ef841b17906925a7c29f3e217b2388b2829a9ace5643e8e7d46a86e61', 'mia_animation_084.py': '9431a00b5a1bc1d658aed045b1231737d54a0a055bb7f4be49cc49d8c59eb72d', 'mia_app_icon.py': '683a29c486bce771db468700926af0e8fdd5913385ae9743cc802ba78d0e1c57', 'mia_atlas_cleanup.py': '42a56ef8745cc835e08b5de1bdd840970a64155c6c4cff178785f2a0672e2176', 'mia_auto_segments.py': '027adce7cda1d97d696355bf30e558bbd12ece91d7ddc1cedc1bf47250a36f2d', 'mia_avatar_context.py': '6d97057634664ee709dd78819e762fff4a21391e0bdd7e8183d9bfeae50ebe8e', 'mia_awareness.py': '3f88e0b74008c79ff6ff4860218bdb6f66f739e14cb054750633e4fa83cbcfcb', 'mia_bilingual_barrier.py': 'a7f630b7771415541fb884878062f3acfa4dee0bf6733f148bca67d17fd6a1be', 'mia_bilingual_voice.py': '432a01bbb34360d146aa065d6bac278f113596b4cd143b3cd5c4a2253f7576b6', 'mia_character.py': '212902f9a6ed8c02ecb092bc53182d17d63c4ff69c5c13f9dfa20e5e6f232e16', 'mia_cognition.py': '4eaab85e88a431059bb41948d5aa993c6de123c0aa03aaf26eb95f1f71996508', 'mia_context.py': '2c0a027c5631815a84fbf81bfda8d25a15697489f786c03c1cc7b66f7fc9b7a1', 'mia_desktop.pyw': 'b131d72f2da752d0d53f722238f7e4668b78980f72729429e2cd2b0f9d125214', 'mia_desktop_session.py': '6bdaedc9edcd8e7866fef19e8ffb930c1bde8eb9149b0b492073307a92675181', 'mia_diagnostics.py': '15ac1a4747ab6d5e08f3069a25a37a75b49d5633045780ca0d1b6cf0e3e8508c', 'mia_gesture_decoder.py': '5eea8816731d8e71b5fc764b6fb3552499f26dc0cfc53e98c315eed7e6b5f4c6', 'mia_gpu.py': 'e9535dfcccee5385d95bca2a410bb6005b373b436b1a2c4c30e27363dea7cb00', 'mia_lipsync.py': 'd879b5bc7ce8639e5febb7384bf29fbfec24bff9e467c8741b776c0538186115', 'mia_maintenance.py': 'c201ece5d7a7db9156c29c4133255fa73069531555e2d4da53287aaa172481f7', 'mia_memory.py': '94e2667faeb1c5a988b2d1dad7d9c768ade1bf49b08bda16f65f5a4e7146b04d', 'mia_mind.py': '22b7bef26021403ffa1de4dd933469eb03d7fe8a7d8adca3e0ffad49aa205b5d', 'mia_native_touch.py': '6022d1bdd452fd7960b6f1720fc81cacc0c565abf0967eada36fc2106d2956d6', 'mia_neural_voice.py': 'c7126d2d2174c0c48c33f31710286411def85a4e3152ce310853d4899efa3977', 'mia_output_contract.py': '79ccdfc3132f669cac7b2ed9aa889065a0b462e5aadfc55496fcc69f0a4ae545', 'mia_plan_testimony.py': '404b319f3d05b2dd5005d7ec919b741373baf8d67bb4077c9adffd0b0c214719', 'mia_profiles.py': '2bc3e737261acf3ea2baa755fab21fe625eaef9a28b8689d191fbd0e6d494ef5', 'mia_prompt_prefix.py': 'd17931b84da4d97b534667ce6063adf221924e5f4e8ca8708d19e62836ec6821', 'mia_release.py': '3fc75be6d4e6f8eccba73e8784dd80813a19480d0cdb32ddb71623628fd28605', 'mia_runtime.py': '56c414d19c406df7415fb2bdbd28577ce2bfaad1603aa7127ca269a7991f9c5f', 'mia_runtime_probe.py': '57ae98a95bacde01b6a3bcfb9be07ba30d411a7bab868d6e09a9a70ba2ee28fd', 'mia_speech_policy.py': '290877fcd3ed82fe3ab2cd25b7481630468f99a1be468373bd1909d7a60d10ac', 'mia_sprite.py': '031d126811488e64f0be52c1622774db82c40edc61b901891051f8e8ab781999', 'mia_start.py': '204b4ac23eecabc83d5d1292273c0882f25dff5b6e980c9988c1f4060762e152', 'mia_stream_speech.py': 'fd9c860730e4b246e81d46b9c15de3484a0500cb73a7b0e50972fe81fe5a3702', 'mia_touch_keyboard.py': '0bd06d73e9da8a100691ec363b5ada088cabcdfffc1e36989bcb6529509b6e0c', 'mia_update.py': 'ef1cde273041ac8cca1569c9bf0aef6a2b5e46dcaa8400afaa84a9f7e3921d5a', 'mia_update_window.py': '940eb52ca1b5681762ea22c2d11779c6c6a2ca10d45de856f0a30d7491e7e1a7', 'mia_venezuelan_accent.py': '87fa4820ddcb7dba8b525dc9d1e5469e67c0997a4449eca7f9c06603709a84ed', 'mia_voice.py': '6fe68e3354c4d4599580c6a660ca75939c16e3dd1d31691d09deedfbb5cdd15d', 'mia_walk_1ef2.py': '9052eae035adc96534f51d57fd5cf424610bb73f7a0d86d000314c46806885c1', 'mia_wardrobe.py': '74edf0e002162c78e5217fed934e2b4c98368d41592bf3a3926c7a13aacc6ce2', 'models/mia-neural-manifest.json': '8a3914c63805385c721f45ff9d758fff6c10a13c7ab6cb9a831a7103ff8ceda6', 'requirements-voice.txt': '2a159dfced08c4624e0aa74e42c5d6b978e462e8d2e48caf549ae1362eb5b571', 'tools/acquire_pinned_model.py': '106d749547820387ebe8b3cd9957c9ede00989e60200beeaf02988ff8f856aea', 'tools/analyze_venezuelan_reference.py': 'ae209864d1bdd91dfa856a1eee17a8558bbfed997655fbbb2d2d1b82ca2a0b1a', 'tools/approved_side_walk.py': '0ab9ddca4bc71a2cc296c5bb2d5ad3276bb17b08f48f142330606505db39f90f', 'tools/art/side-walk-owner-approved.png': '2c5c8965270f5f1920b2a90d4e91fc0667e4e2c07baff2b8d8fef30c2fab422a', 'tools/art/stationary-cycling.png': '15fc2e9ee6fa0bdf7587b7d922da2641401a2fbb7e3f91c9012286bc4c84a2ed', 'tools/audition_venezuelan_voice.py': 'cb6919c60701286269c75c6d63a08ca918b3519d90e5477a00d5dceea88b9cdd', 'tools/benchmark_ally.ps1': 'cbb37449811637fe492ae70238309b0258abae540a0e2b5ae6789eb6bbefaafb', 'tools/build_application_archive.py': '3e18d42ea23b3e7bd0546b61cb2dcee916b7adc3a470916056e7ab96f1e83c5a', 'tools/build_character_art.py': '918c6bc5374fd70a9b3f00db22f80f22171125c9838bb0141e7c4a3033f07b0b', 'tools/install_managed_ollama.py': 'b0a0aa2b51208346c70a5d23f72748df1aad810171f40b0cff9dfcca53a1465d', 'tools/mia_exercise_limb.py': 'd26cb0ed42caf1a072e7acc2315e1022e85ac989d7b1c3b850b0459a69b0cbed', 'tools/mia_exercise_pixels.py': 'be7a44a694b2d27349bf6a11c6f9569553247dbd8a89f5f8ceeb03697488dec3', 'tools/mia_walk_gait.py': '70b91eac8215c6de5b5d692d34acb4325b73cee9f65cc4dca42df477460c7f28', 'tools/mia_weight_grips.py': 'ba8266dd9c81455b8dc5ae68f591b1157e3acfb334781c87702afb23f6680350', 'tools/qa_face_consistency.py': 'd540c330a8461cc0c62223cdd0c7ea62ee50ea474af026fc59b188852a9792d7', 'tools/reconcile_gym_art.py': 'ff596fddf2db6fb845b84ab079c46efb5c63aff87d7861b58f535c6476470f37', 'tools/review_gym_art.py': '3b494c7af70bb4e11410f492bc5f4a5ca8fe6e4487396f39a16d542493c2c094'}}]
+ASSET = 'https://github.com/BitsTested/Mia/releases/download/v0.9.5/application.zip'
 
-    def play_reply(self, session, result, prefix, prepare, playback_ready, *, coordinated=False, stop=None, trusted_plan=None):
-        if stop is None:
-            stop=self.speech_stop
-        # Isolated 1E-C.2 hook. No ordinary reply supplies a trusted plan;
-        # never interpret generated text/metadata as application annotation.
-        if (coordinated and trusted_plan is None and getattr(session,"automatic_bilingual",False)
-                and result.get("speak") and not result.get("audition") and not stop.is_set()):
-            from mia_auto_segments import automatic_plan
-            trusted_plan=automatic_plan(session.active_profile,result["text"],turn_token=stop)
-        if coordinated and trusted_plan is not None:
-            from mia_bilingual_barrier import play_coordinated_annotated
-            return play_coordinated_annotated(session,result,trusted_plan,prefix,playback_ready,stop)
-        if prefix is None:
-            return session.say(result,on_ready=playback_ready)
-        if coordinated:
-            segments=complete_audio_segments(prefix,result,prepare,stop)
-            if stop.is_set():
-                return True
-            if segments is None:
-                return session.say(result,on_ready=playback_ready)
-            session.voice_timings["audio_pipeline"]="coordinated"
-            # The complete final text and all approved WAVs are ready before playback.
-            for index,audio in enumerate(segments):
-                if stop.is_set():return True
-                if not session.play_stream_audio(audio,playback_ready if index==0 else lambda:None):
-                    return False
-                self.events.put(("audio_segment_finished",None))
-            return True
-        tail = (prefix.remainder(result["text"],result["language"])
-                if result.get("model_status")=="responded" else None)
-        audio = prefix.finish(discard=tail is None)
-        if audio is None:
-            return session.say(result,on_ready=playback_ready)
 
-        session.voice_timings["audio_pipeline"]="concurrent"
-        continuation = SpeechPreparation(tail,result["language"],prepare,stop) if tail else None
-        played = False
+def check_url(url):
+    parsed = urlsplit(url)
+    if (parsed.scheme != "https" or parsed.port not in (None, 443) or parsed.username or parsed.password
+            or parsed.hostname not in ("github.com", "release-assets.githubusercontent.com",
+                                      "objects.githubusercontent.com")):
+        raise ValueError("The verified application download left its approved delivery hosts.")
+
+
+class Redirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch(progress, cancel):
+    size = DELIVERY["archive_bytes"]
+    if type(size) is not int or not 0 < size <= 40 * 1024**2:
+        raise ValueError("The canonical application exceeds the legacy download limit.")
+    check_url(ASSET)
+    result = bytearray()
+    with build_opener(Redirect()).open(Request(ASSET, headers={"User-Agent": "MIA-legacy-bootstrap/1"}),
+                                     timeout=15) as response:
+        while len(result) < size:
+            if cancel.is_set():
+                raise InterruptedError("Setup was cancelled.")
+            chunk = response.read(min(1024**2, size - len(result)))
+            if not chunk:
+                raise ConnectionError("The application download ended early.")
+            result.extend(chunk)
+            progress("Downloading the verified application", len(result), size)
+        if response.read(1):
+            raise ValueError("Application download exceeded the approved size.")
+    return bytes(result)
+
+
+def prepare_runner(canonical, directory):
+    """Extract the byte-verified canonical package in a scratch folder."""
+    if (len(canonical) != DELIVERY["archive_bytes"] or sha256(canonical).hexdigest() != DELIVERY["archive_sha256"]):
+        raise ValueError("Application download failed its exact SHA-256 check.")
+    root = directory / "app"
+    root.mkdir()
+    expected = "Mia-" + DELIVERY["projection_commit"]
+    if not re.fullmatch(r"Mia-[a-f0-9]{40}", expected):
+        raise ValueError("Invalid canonical application identity.")
+    expanded = 0
+    modes = {}
+    with ZipFile(BytesIO(canonical)) as package:
+        for entry in package.infolist():
+            path = entry.orig_filename.split("/")
+            if (entry.is_dir() or entry.orig_filename != entry.filename or path[0] != expected
+                    or len(path) <= 1 or any(not re.fullmatch(r"[A-Za-z0-9._ -]+", p) or p in (".", "..") for p in path[1:])):
+                raise ValueError("Invalid canonical package member.")
+            expanded += entry.file_size
+            if expanded > 100 * 1024**2:
+                raise ValueError("Expanded application exceeded the legacy limit.")
+            target = root.joinpath(*path[1:])
+            modes["/".join(path[1:])] = "100755" if (entry.external_attr >> 16) & 0o111 else "100644"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("xb") as output:
+                output.write(package.read(entry))
+    return root, modes
+
+
+def switch_to_canonical(root, progress, cancel, commit, *, acquire=fetch, configure=None):
+    """Download and stage before leaving the reversible legacy bridge."""
+    with desktop_lock(), update_lock(root, "application.lock"), update_lock(root) as control:
+        if load_manifest(root) is None:
+            raise ValueError("The verified legacy bridge is not installed.")
+        restored = False
         try:
-            played = session.play_stream_audio(audio,lambda:playback_ready(prefix.ready_at))
-        finally:
-            self.events.put(("audio_segment_finished",None))
-            if continuation is not None:
-                tail_audio = continuation.finish(discard=not played)
-        if not played or not tail or stop.is_set():
-            return played
-        if tail_audio is not None:
-            return session.play_stream_audio(tail_audio,playback_ready)
-        # The first part has played. Recover only the still-unspoken text.
-        return session.say(dict(result,text=tail),on_ready=playback_ready)
-
-    def loop(self,factory):
-        session=None
-        try:
-            session=factory()
-            runtime_state="unchecked"
-            early_voice=os.environ.get("MIA_STREAM_SPEECH")=="1"
-            battery_voice=False  # separate explicit, per-session experiment
-            single_wait=self.coordinated_default  # Integrated spoken replies use one coordinated wait.
-            gpu_trial=None
-            integrated_docked_mode=False
-            baseline_probe=RuntimeBaselineProbe()
-            diagnostic_turns=deque(maxlen=128)
-            diagnostic_window=0
-            managed_ally=False
-
-            def acceleration_update(report):
-                self.events.put(("acceleration_observation", report))
-
-            def rearm_ally():
-                return (isinstance(self.runtime, LocalRuntime)
-                        and self.runtime.rearm_ally(session.host, session.model, acceleration_update))
-
-            if isinstance(session.model,LocalModel) and getattr(self.runtime,"managed_cache",None) is not None:
-                session.model.api_port=self.runtime.port
-                session.model.runner_options=dict(CPU_FALLBACK)
-                if isinstance(self.runtime, LocalRuntime):
-                    managed_ally=self.runtime.configure_ally(session.host, session.model, acceleration_update)
-            initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
-            initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt,session.model.reusable_prefix,session.model.reasoning_guard,session.model.refined_prefix,session.model.prefix_clock_last,session.model.ordinary_prompt,session.model.standalone_prompt) if initial_runner_options is not None else None
-            def recover():
-                nonlocal runtime_state
-                if self.runtime is None:
-                    return "unavailable"
-                progress = lambda value: self.events.put(("status", value))
-                if isinstance(self.runtime, LocalRuntime) and isinstance(session.model, LocalModel):
-                    runtime_state = self.runtime.start_configured(session.model, progress)
+            with tempfile.TemporaryDirectory(prefix="mia-legacy-candidate-") as directory:
+                directory = Path(directory)
+                data = acquire(progress, cancel)
+                unpacked, modes = prepare_runner(data, directory)
+                # Run trusted code outside both the old source and bridge root.
+                # A small request file carries only the verified inventories.
+                request = directory / "request.json"
+                import json
+                request.write_text(json.dumps({"release": DELIVERY,"modes": modes}), encoding="utf-8")
+                if configure is None:
+                    # Real preflight imports must not add managed paths to the
+                    # tree it has just verified.
+                    args = [sys.executable, "-B", str(unpacked / "mia_legacy_install.py"), "prepare", str(request)]
+                    child = subprocess.Popen(args, cwd=unpacked, text=True, stdout=subprocess.PIPE,
+                                             env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
+                                             stderr=subprocess.DEVNULL, creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+                    finished = threading.Event()
+                    def forward_cancel():
+                        while not finished.wait(.2):
+                            if cancel.is_set():
+                                request.with_suffix(".cancel").touch()
+                                return
+                    forwarding = threading.Thread(target=forward_cancel)
+                    forwarding.start()
+                    try:
+                        for line in child.stdout:
+                            if line.startswith("MIA_PROGRESS "):
+                                progress(*json.loads(line.removeprefix("MIA_PROGRESS ")))
+                        if child.wait() != 0:
+                            raise RuntimeError("Required application dependencies did not pass preparation.")
+                    finally:
+                        finished.set()
+                        forwarding.join()
+                        child.stdout.close()
                 else:
-                    runtime_state = self.runtime.prepare(progress)
-                session.mind.awareness.model_status={"ready":"configured_unchecked","missing_model":"missing_model","unavailable":"last_call_failed"}.get(runtime_state,"configured_unchecked")
-                self.events.put(("runtime",runtime_state))
-                return runtime_state
-            def observe_failure(kind):
-                nonlocal runtime_state
-                state, observed = self.runtime.health_after_failure(kind)
-                if state is not None:
-                    runtime_state = state
-                    self.events.put(("runtime", state))
-                return observed
-            if self.runtime is not None:
-                if hasattr(session.model,"recover_runtime"):
-                    session.model.recover_runtime=recover
-                    session.model.ensure_runtime=lambda: "ready" if (runtime_state=="ready" and
-                        (not getattr(self.runtime,"runtime_trial",False) or self.runtime.verified_owned())) else recover()
-                if isinstance(session.model, LocalModel) and isinstance(self.runtime, LocalRuntime):
-                    session.model.failure_health = observe_failure
-                recover()
-                if isinstance(session.model,LocalModel):
-                    self.runtime.warm_owned_async(session.model)
-            session.speech_stop=self.speech_stop
-            session.viseme_sink=lambda event:self.events.put(("viseme",event)) if not session.speech_stop.is_set() else None
-            self.events.put(("ready",session.profile_info()))
-            while True:
-                job,args,submitted_at,turn=self.jobs.get()
-                if job=="close":
-                    break
-                priority=boost_process() if job in ("listen","respond","confirm","replay","audition","read_selected_file","performance_benchmark") else None
-                try:
-                    if turn is not None:
-                        session.speech_stop=turn.stop
-                        if turn.invalidated.is_set():
-                            self.events.put(("idle", None))
-                            continue
-                    progress=lambda text:self.events.put(("status",text))
-                    if job in ("listen","respond","confirm"):
-                        session._submission_at=submitted_at
-                    if job in ("respond","confirm") and len(args)==2:
-                        text,render_state=args
-                        session.mind.awareness.observe_render_state(render_state)
-                        args=(text,)
-                    if job=="retry_runtime":
-                        recover()
-                        detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
-                        self.events.put(("runtime_detail",detail))
-                        self.events.put(("idle",None))
-                    elif job=="performance_selective_repair":
-                        session.selective_repair=not session.selective_repair
-                        session.review_first=False
-                        self.events.put(("runtime_detail","Selective transcription repair "+("enabled" if session.selective_repair else "disabled")+" for this session. All transcripts still require explicit review."))
-                        self.events.put(("idle",None))
-                    elif job=="performance_repair_mode":
-                        mode,=args
-                        if mode not in ("selective", "review_first", "legacy"):
-                            raise ValueError("Unsupported transcription repair mode.")
-                        session.selective_repair=mode=="selective"
-                        session.review_first=mode=="review_first"
-                        detail={"selective":"Selective transcription repair enabled.",
-                                "review_first":"Transcription review uses the local recognition draft.",
-                                "legacy":"0.9.3 transcription repair enabled for this session."}
-                        self.events.put(("runtime_detail",detail[mode]+" All transcripts require explicit review."))
-                        self.events.put(("idle",None))
-                    elif job in ("performance_report","performance_baseline","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_docked_acceleration","performance_adaptive_radeon","performance_stream","performance_early_voice","performance_battery_voice","performance_retention","performance_preload","performance_single_wait"):
-                        if self.runtime is None or initial_runner_options is None:
-                            self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
-                        elif job=="performance_baseline":
-                            from mia_awareness import device_status
-                            report=baseline_probe.capture(self.runtime,session.model.model,
-                                session.model.runner_options,lambda endpoint:self.runtime.runtime_json(endpoint,timeout=.5),device_status)
-                            self.events.put(("runtime_detail",json.dumps(report,indent=2)))
-                        elif job=="performance_report":
-                            report=self.runtime.performance_snapshot(session.model.model,
-                                requested_layers=session.model.runner_options.get("num_gpu"))
-                            report["requested_runner_options"]=dict(session.model.runner_options)
-                            report["keep_alive"]=session.model.keep_alive
-                            report["adaptive_retention_enabled"]=session.model.retention_policy is not None
-                            report["next_requested_keep_alive"]=session.model.effective_keep_alive()
-                            report["progressive_text"]=session.model.stream
-                            report["early_neural_speech"]=early_voice
-                            report["single_wait_candidate"]=single_wait
-                            report["selective_transcription_repair"]=session.selective_repair
-                            report["gpu_trial_candidate"]=gpu_trial
-                            policy=session.model.request_policy
-                            if managed_ally:
-                                status=ally_placement_status(report, policy.last if policy is not None else {})
-                                report={"ally_offload_status":status, **report}
-                            report["experimental_request_policy"]=dict(policy.last) if policy is not None else None
-                            # An installed policy can choose CPU or block a turn.
-                            report["experimental_gpu_eligible"]=(policy.active and not policy.last.get("fallback_reason")
-                                and (policy.last.get("effective_options") or {}).get("num_gpu",0)>0
-                                if policy is not None and policy.last else None)
-                            report["model_backend_binding"]="unverified; allocation and runner discovery are observations only"
-                            report["experimental_battery_speech"]=battery_voice
-                            report["reusable_prefix_candidate"]=session.model.reusable_prefix
-                            report["reasoning_guard_candidate"]=session.model.reasoning_guard
-                            report["refined_prefix_rejected"]=True
-                            report["prefix_clock_last_candidate"]=session.model.prefix_clock_last
-                            report["prompt_mode"]="scoped candidate" if session.model.scoped_prompt else "lean" if session.model.lean_prompt else "compact" if session.model.compact_prompt else "full"
-                            self.events.put(("runtime_detail",json.dumps(report,indent=2)))
-                        elif job=="performance_adaptive_radeon":
-                            enabled,detail=self.runtime.activate_adaptive_radeon(session.host,session.model,progress,
-                                lambda report:self.events.put(("acceleration_observation",report)),quantized=args[0])
-                            runtime_state=self.runtime.status
-                            if enabled:
-                                gpu_trial="adaptive-radeon"
-                                integrated_docked_mode=True
-                                early_voice=True
-                                single_wait=True
-                            self.events.put(("runtime",runtime_state))
-                            self.events.put(("runtime_detail",detail))
-                        elif job=="performance_docked_acceleration":
-                            enabled,detail=self.runtime.activate_docked_acceleration(session.host,session.model,progress,
-                                lambda report:self.events.put(("acceleration_observation",report)))
-                            runtime_state=self.runtime.status
-                            if enabled:
-                                integrated_docked_mode=True
-                                gpu_trial="gpu-first-parallel"
-                                # Existing warm-voice and memory/power gates still control overlap.
-                                early_voice=True
-                                single_wait=True
-                            self.events.put(("runtime",runtime_state))
-                            self.events.put(("runtime_detail",detail))
-                        elif job=="performance_preset":
-                            name,=args
-                            if name in GPU_TRIALS:
-                                options=self.runtime.gpu_first_trial(name,session.host,session.model)
-                            elif name=="hardware-aware":
-                                from mia_runtime import hardware_candidate
-                                observed=self.runtime.performance_snapshot(session.model.model,
-                                    requested_layers=session.model.runner_options.get("num_gpu"))
-                                options=hardware_candidate(session.host,observed)
-                            elif name=="cpu-4-wide-batch":
-                                from mia_awareness import device_status
-                                ram=device_status().get("available_ram_bytes")
-                                options=PERFORMANCE_PRESETS[name] if type(ram) is int and ram>=6*1024**3 else None
-                            else:
-                                options=initial_runner_options if name=="restore" else PERFORMANCE_PRESETS[name]
-                            if name in ("restore","automatic") and managed_ally:
-                                gpu_trial=None
-                                integrated_docked_mode=False
-                                if rearm_ally():
-                                    detail="Automatic Ally settings restored. The next request will check Radeon and memory availability."
-                                else:
-                                    session.model.runner_options=dict(CPU_FALLBACK)
-                                    session.model.request_policy=None
-                                    detail="CPU only. Request Vulkan on the verified MIA engine to enable automatic Radeon checks."
-                                self.events.put(("runtime_detail",detail))
-                            elif options is None:
-                                self.events.put(("runtime_detail","No evidence-backed handheld candidate available. Current runner settings retained."))
-                            else:
-                                session.model.runner_options=dict(options)
-                                integrated_docked_mode=False
-                                gpu_trial=name if name in GPU_TRIALS else ("hybrid-16" if name=="hardware-aware" and options.get("num_gpu",0)>0 else None)
-                                if gpu_trial is not None:
-                                    session.model.request_policy=self.runtime.experimental_request_policy(
-                                        gpu_trial,session.host,session.model,options,
-                                        lambda report:self.events.put(("acceleration_observation",report)))
-                                else:
-                                    session.model.request_policy=None
-                                self.events.put(("runtime_detail","Experimental session preset: "+name+". Applies to next neural request; not a measured speedup. "+json.dumps(options)))
-                        elif job=="performance_retention":
-                            mode,=args
-                            if mode not in ("adaptive","standard"):
-                                raise ValueError("Unknown retention mode")
-                            session.model.retention_policy=self.runtime.retention if mode=="adaptive" else None
-                            self.events.put(("runtime_detail","Session retention: "+mode+". Next neural request asks for "+str(session.model.effective_keep_alive())+". Model retention is not proof of prefix caching."))
-                        elif job=="performance_preload":
-                            scheduled=self.runtime.warm_owned_async(session.model,explicit=True)
-                            self.events.put(("runtime_detail",("Model preload requested. " if scheduled else "No new preload started. ")+"Status: "+self.runtime.preload_status+". Only a MIA-owned ready engine with sufficient free RAM is eligible."))
-                        elif job=="performance_prompt":
-                            mode,=args
-                            session.model.standalone_prompt=mode=="standalone"
-                            session.model.ordinary_prompt=False
-                            if mode=="restore":
-                                (session.model.system_prompt, session.model.lean_prompt, session.model.compact_prompt,
-                                 session.model.native_chat, session.model.scoped_prompt, session.model.reusable_prefix,
-                                 session.model.reasoning_guard, session.model.refined_prefix, session.model.prefix_clock_last,
-                                 session.model.ordinary_prompt, session.model.standalone_prompt)=initial_prompt
-                            elif mode in ("lean","compact","full","scoped","prefix","prefix-guard","prefix-clock","standalone"):
-                                session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT,"scoped":COMPACT_SYSTEM_PROMPT,"prefix":COMPACT_SYSTEM_PROMPT,"prefix-guard":COMPACT_SYSTEM_PROMPT,"prefix-clock":COMPACT_SYSTEM_PROMPT,"standalone":COMPACT_SYSTEM_PROMPT}[mode]
-                                session.model.scoped_prompt=mode in ("scoped","prefix","prefix-guard","prefix-clock")
-                                session.model.reusable_prefix=mode in ("prefix","prefix-guard","prefix-clock")
-                                session.model.reasoning_guard=mode=="prefix-guard"
-                                session.model.refined_prefix=False  # Rejected historical candidate is not selectable.
-                                session.model.prefix_clock_last=mode=="prefix-clock"
-                                session.model.lean_prompt=mode=="lean"
-                                session.model.compact_prompt=mode!="full"
-                                session.model.native_chat=True if mode in ("lean","scoped","prefix","prefix-guard","prefix-clock","standalone") else initial_prompt[3]
-                            else:
-                                raise ValueError("Unknown prompt mode")
-                            session.model._previous_prefix=None
-                            self.events.put(("runtime_detail","Session prompt mode: "+mode+". Saved memories and model weights unchanged."))
-                        elif job=="performance_stream":
-                            session.model.stream=not session.model.stream
-                            if not session.model.stream:
-                                early_voice=False
-                            setting="enabled" if session.model.stream else "disabled"
-                            self.events.put(("runtime_detail",f"Progressive text {setting} for this session."))
-                        elif job=="performance_single_wait":
-                            single_wait=not single_wait
-                            if single_wait:
-                                early_voice=True
-                                session.model.stream=True
-                            self.events.put(("runtime_detail","Coordinated single-wait candidate "+("enabled" if single_wait else "disabled")+". Speech overlap remains resource-gated; no provisional spoken text in this mode."))
-                        elif job=="performance_early_voice":
-                            early_voice=not early_voice
-                            if early_voice:
-                                session.model.stream=True
-                            setting="enabled" if early_voice else "disabled"
-                            self.events.put(("runtime_detail",f"Concurrent speech preparation {setting} for this session. Normally requires a warm neural voice, external power and 6 GiB available RAM; battery trials require separate opt-in."))
-                        elif job=="performance_battery_voice":
-                            battery_voice=not battery_voice
-                            if battery_voice:
-                                early_voice=True
-                                session.model.stream=True
-                            setting="enabled" if battery_voice else "disabled"
-                            self.events.put(("runtime_detail",f"Experimental battery speech preparation {setting}. Requires verified Z2 A, owned Vulkan runner, at most 4 verified CPU threads, 6 GiB free RAM and at least 40% battery. Unknown evidence uses sequential speech. No measured battery speedup."))
-                        elif job in ("performance_vulkan","performance_cpu_recovery"):
-                            if job=="performance_cpu_recovery":
-                                gpu_trial=None
-                                integrated_docked_mode=False
-                                session.model.request_policy=None
-                                session.model.runner_options={**initial_runner_options,"num_gpu":0}
-                                detail=self.runtime.request_vulkan(False,progress)
-                                detail+=" CPU-only inference is set for the next request in this MIA session."
-                            else:
-                                detail=self.runtime.request_vulkan(args[0],progress)
-                                if args[0] and managed_ally and rearm_ally():
-                                    gpu_trial=None
-                                    integrated_docked_mode=False
-                                    detail+=" Automatic Ally offload checks are active for the next reply."
-                            runtime_state=self.runtime.status
-                            self.events.put(("runtime",runtime_state))
-                            self.events.put(("runtime_detail",detail))
-                        elif runtime_state!="ready" and recover()!="ready":
-                            self.events.put(("runtime_detail","Local model unavailable; benchmark not started."))
-                        else:
-                            report=self.runtime.comparison(session.model,progress)
-                            # Synthetic results contain no profile data. Keep the detailed
-                            # report in RAM and present the comparison without changing defaults.
-                            session.performance_report=report
-                            summary=[]
-                            for row in report["results"]:
-                                placements=[t["after"]["allocation"]["placement"] for t in row["trials"]]
-                                summary.append({"preset":row["preset"],"quality_pass":row["all_quality_pass"],
-                                                "median_seconds":row["subsequent_median_seconds"],
-                                                "first_trial_seconds":row["first_trial_seconds"],
-                                                "subsequent_quality_pass_samples":row["subsequent_quality_pass_samples"],
-                                                "http_first_text_seconds":row["subsequent_http_first_text_seconds"],
-                                                "prompt_ms":row["subsequent_prompt_ms"],
-                                                "decode_ms":row["subsequent_decode_ms"],
-                                                "model_load_ms":row["subsequent_model_load_ms"],
-                                                "prompt_tokens_per_second":row["subsequent_prompt_tokens_per_second"],
-                                                "decode_tokens_per_second":row["subsequent_decode_tokens_per_second"],
-                                                "requested":row["requested"],"placement":placements,
-                                                "backend":[t["after"].get("backend") for t in row["trials"]],
-                                                "verified_placement":[t.get("placement_verified") for t in row["trials"]],
-                                                "layers":[t["after"].get("offloaded_layers") for t in row["trials"]],
-                                                "available_ram_bytes":[t["after"].get("available_ram_bytes") for t in row["trials"]],
-                                                "observed_retention_expiry":[t["after"]["allocation"].get("expires_at") for t in row["trials"]],
-                                                "errors":[t["error"] for t in row["trials"] if "error" in t]})
-                            self.events.put(("runtime_detail",json.dumps(summary,indent=2)+"\n"+report["note"]))
-                        self.events.put(("idle",None))
-                    elif job in ("mark_diagnostics","export_diagnostics"):
-                        if self.runtime is None or initial_runner_options is None:
-                            raise RuntimeError("Local runtime diagnostics are unavailable.")
-                        snapshot=self.runtime.performance_snapshot(session.model.model,
-                            requested_layers=session.model.runner_options.get("num_gpu"))
-                        from mia_acceleration import installed_digest
+                    configure(unpacked, DELIVERY["projection_commit"], progress, cancel)
+                commit()
+                if not rollback(root,control):
+                    raise RuntimeError("The exact pre-update installation could not be restored for migration.")
+                restored = True
+                prior = load_manifest(root)
+                if prior is None:
+                    verified = None
+                    for baseline in KNOWN:
                         try:
-                            snapshot["model_digest"]=installed_digest(self.runtime.runtime_json("tags",timeout=.5))
+                            verify_baseline_files(root,baseline)
                         except (OSError,ValueError):
-                            pass
-                        if job=="mark_diagnostics":
-                            diagnostic_window+=1
-                            diagnostic_turns.append(measurement_window(snapshot,session.model.runner_options,diagnostic_window))
-                            self.events.put(("runtime_detail",f"Diagnostic window {diagnostic_window} marked."))
-                        else:
-                            export_diagnostics(args[0],Path(__file__).resolve().parent,snapshot,diagnostic_turns,
-                                               args[1],animation=args[2] if len(args) > 2 else None,
-                                               comparison=getattr(session,"performance_report",None))
-                            self.events.put(("runtime_detail","Diagnostic report saved with no conversation text."))
-                        self.events.put(("idle",None))
-                    elif job=="select_runtime_trial":
-                        if self.runtime is None or initial_runner_options is None:
-                            raise RuntimeError("The local engine manager is unavailable.")
-                        previous=self.runtime.runtime_trial
-                        ok,detail=self.runtime.select_runtime_trial(args[0],session.model,progress)
-                        if ok and self.runtime.runtime_trial != previous:
-                            gpu_trial=None
-                            integrated_docked_mode=False
-                            if not args[0]:
-                                session.model.runner_options=dict(initial_runner_options)
-                        runtime_state=self.runtime.status
-                        diagnostic_turns.append({"event":"runtime_selection", "candidate_requested":args[0],
-                            "candidate_active":self.runtime.runtime_trial, "success":ok})
-                        self.events.put(("runtime",runtime_state))
-                        self.events.put(("runtime_detail",detail))
-                        self.events.put(("idle",None))
-                    elif job=="import_runtime":
-                        if self.runtime is None:
-                            raise RuntimeError("The local AI engine manager is unavailable.")
-                        candidate=len(args)==2 and args[1]==CANDIDATE_VERSION
-                        version=CANDIDATE_VERSION if candidate else OLLAMA_IMPORT_VERSION
-                        progress(f"Verifying the Ollama {version} ZIP...")
-                        try:
-                            install_runtime_zip(*args)
-                        except FileExistsError as exc:
-                            raise RuntimeError(f"{exc} Choose Retry local AI engine to check it.") from exc
-                        if candidate:
-                            detail=f"Ollama {version} staged. Select Try Ollama {version} to begin a session trial."
-                        else:
-                            state=recover()
-                            detail=f"Ollama {version} installed. {self.runtime.detail}"
-                            if state=="missing_model":
-                                detail+=" Restore the local Qwen model cache and choose Retry local AI engine."
-                        self.events.put(("runtime_detail",detail))
-                        self.events.put(("idle",None))
-                    elif job=="listen":
-                        self.events.put(("review",session.listen(progress,self.record_stop)))
-                        diagnostic_turns.append(turn_measurements(session.pipeline_timings,{}, {}, {}))
-                    elif job in ("respond","confirm","replay","audition"):
-                        early=None
-                        prepare_chunk=None
-                        requested_at=None
-                        coordinated=False
-                        cache_before=cache_after=None
-                        runner_before=runner_after=None
-                        evidence=getattr(self.runtime,"evidence",None)
-                        if evidence is not None:
-                            cache_before=evidence.cache_observation()
-                            runner_before=evidence.active_generation()
-                        if job=="audition":
-                            language,voice,regional=args
-                            text = ("Hola, soy Mia. Estoy lista para conversar contigo. Podemos ir paso a paso." if language == "es"
-                                    else "Hello, I'm Mia. I'm ready to talk whenever you are. We can take it one step at a time.")
-                            if regional:
-                                text = REGIONAL_PREVIEW_TEXT[language]
-                            elif (voice, language) == ("Claude", "en"):
-                                text = CLAUDE_ENGLISH_PREVIEW_TEXT
-                            result = {"text":text,"language":language,"speak":True,"audition":True,
-                                      "audition_voice":voice,"regional_audition":regional}
-                        elif job=="replay":
-                            result=dict(args[0],speak=True,wardrobe=None)
-                        else:
-                            model=session.model
-                            coordinated=single_wait and bool(session.preferences()["spoken"])
-                            requested_at=perf_counter() if not args[0].strip().startswith("/") else None
-                            if requested_at is not None:
-                                for key in ("first_playback_ready_ms","first_audio_ready_ms","first_text_queued_ms","total_response_ms"):
-                                    session.voice_timings.pop(key,None)
-                                session.voice_timings["audio_pipeline"]="silent"
-                            if isinstance(model,LocalModel) and model.stream and requested_at is not None:
-                                last_emit=0.0
-                                checked_voice=False
-                                generating=False
-                                def stream_update(text):
-                                    nonlocal last_emit, checked_voice, early, prepare_chunk, generating
-                                    now=perf_counter()
-                                    if not generating and not turn.invalidated.is_set():
-                                        generating=True
-                                        self.events.put(("inference_generating", None))
-                                    if not coordinated and not turn.invalidated.is_set() and (not last_emit or now-last_emit>=.08):
-                                        if not last_emit:
-                                            session.voice_timings["first_text_queued_ms"]=round((now-requested_at)*1000,3)
-                                        last_emit=now
-                                        self.events.put(("reply_partial",(text,requested_at)))
-                                    policy=model.request_policy
-                                    overlap=(policy.speech_overlap_allowed(battery=battery_voice) if isinstance(policy,AdaptiveRadeonPolicy) else
-                                             not integrated_docked_mode or (policy is not None and policy.active
-                                             and model.runner_options.get("num_gpu",0)>0 and model.runner_options.get("num_thread")==2))
-                                    if early_voice and overlap and not checked_voice and not turn.stop.is_set():
-                                        prefix=early_group(text)
-                                        if prefix is not None:
-                                            checked_voice=True
-                                            if battery_voice and self.runtime is not None:
-                                                prepare_chunk,language=session.streaming_voice(args[0],battery_evidence=lambda:
-                                                    self.runtime.battery_speech_evidence(model.model,requested_layers=model.runner_options.get("num_gpu")))
-                                            else:
-                                                prepare_chunk,language=session.streaming_voice(args[0])
-                                            if prepare_chunk is not None:
-                                                early=SpeechPreparation(prefix,language,prepare_chunk,turn.stop)
-                                                self.events.put(("speech_preparing",None))
-                                model.on_text=stream_update
-                            try:
-                                if isinstance(model,LocalModel):
-                                    model.answer_cancelled=turn.invalidated.is_set
-                                    model.cancel_event=turn.invalidated
-                                    if requested_at is not None:
-                                        model.on_request=lambda: self.events.put(("inference_started", None))
-                                result=getattr(session,job)(*args,progress)
-                                if args[0].strip() != "/timings":
-                                    self.events.put(("reply_duration",session.voice_timings["reply_generation_ms"]))
-                            except Exception:
-                                if early is not None:
-                                    early.finish(discard=True)
-                                raise
-                            finally:
-                                if isinstance(model,LocalModel):
-                                    model.on_text=None
-                                    model.on_request=None
-                                    model.answer_cancelled=None
-                                    model.cancel_event=None
-                            if evidence is not None and evidence is getattr(self.runtime,"evidence",None):
-                                cache_after=evidence.cache_observation()
-                                runner_after=evidence.active_generation()
-                            if self.runtime is not None and result.get("model_status")=="responded" and session.voice_timings.get("neural_answer_calls",0):
-                                runtime_state="ready"
-                                self.events.put(("runtime","ready"))
-                            elif result.get("inference_failure") not in (None, "cancelled") and model.request_policy is not None:
-                                self.events.put(("notice","The local reply failed. The next request will use CPU recovery."))
-                            rejected=bool(getattr(model,"last_metrics",{}).get("output_rejection") and session.voice_timings.get("neural_answer_calls",0))
-                            if (rejected or result.get("inference_failure") or turn.invalidated.is_set()) and early is not None:
-                                early.finish(discard=True)
-                                early=None
-                            result["replayable"]=not (args[0].strip().startswith("/") or rejected or result.get("inference_failure"))
-                        published = False
-                        speech_started = None
-                        speech_failed = False
-                        def publish():
-                            nonlocal published
-                            if not published and not turn.invalidated.is_set() and job in ("respond","confirm"):
-                                published = True
-                                if requested_at is not None:
-                                    session.voice_timings.setdefault("first_text_queued_ms",round((perf_counter()-requested_at)*1000,3))
-                                    result["requested_at"]=requested_at
-                                self.events.put(("reply",result))
-                        def playback_ready(prepared_at=None):
-                            publish()
-                            if not turn.stop.is_set():
-                                if requested_at is not None:
-                                    now=perf_counter()
-                                    session.voice_timings.setdefault("first_audio_ready_ms",
-                                        round(((prepared_at if prepared_at is not None else now)-requested_at)*1000,3))
-                                    session.voice_timings.setdefault("first_playback_ready_ms",round((now-requested_at)*1000,3))
-                                    session.pipeline_timings.setdefault("playback_ready_from_input_ms",
-                                        round((now-session._pipeline_origin)*1000,3))
-                                    if speech_started is not None:
-                                        session.pipeline_timings.setdefault("reply_to_playback_ready_ms",round((now-speech_started)*1000,3))
-                                self.events.put(("playback_ready",result.get("audition_voice")))
-                        if result["speak"]:
-                            speech_started=perf_counter()
-                            session.voice_notice=None
-                            if requested_at is not None:
-                                session.voice_timings["audio_pipeline"]="sequential"
-                            progress("MIA is preparing her reply...")
-                            if early is not None and not coordinated:
-                                publish()
-                            try:
-                                played=self.play_reply(session,result,early,prepare_chunk,playback_ready,coordinated=coordinated,stop=turn.stop)
-                            finally:
-                                publish()
-                            if turn.stop.is_set():
-                                self.events.put(("speech_stopped",None))
-                            elif not played:
-                                if job=="audition":
-                                    self.events.put(("audition_failed",session.voice_notice or "Could not play this voice preview. Check the installed voice and audio output."))
-                                else:
-                                    speech_failed = True
-                                    self.events.put(("speech_failed","Speech playback failed."))
-                            if session.voice_notice and job!="audition":
-                                self.events.put(("notice",session.voice_notice))
-                        else:
-                            if early is not None:
-                                early.finish(discard=True)
-                            publish()
-                        if requested_at is not None:
-                            completed_at=perf_counter()
-                            session.voice_timings["total_response_ms"]=round((completed_at-requested_at)*1000,3)
-                            trace=session.pipeline_timings
-                            trace["worker_complete_from_input_ms"]=round((completed_at-session._pipeline_origin)*1000,3)
-                            if speech_started is not None:
-                                trace["speech_prepare_and_play_ms"]=round((completed_at-speech_started)*1000,3)
-                            trace["speech_cancelled"]=turn.stop.is_set()
-                            trace["speech_failed"]=speech_failed
-                            if turn.cancelled_at is not None:
-                                trace["cancel_request_to_worker_complete_ms"]=round((completed_at-turn.cancelled_at)*1000,3)
-                            neural=trace.get("neural_answer_attempts")
-                            cache=cache_after if neural==1 and cache_after and cache_after[0]==(cache_before[0] if cache_before else 0)+1 else None
-                            model_metrics=({**getattr(session.model,"last_metrics",{}),
-                                "transport_failure":getattr(session.model,"last_transport_failure",None)} if neural else {})
-                            measurement=turn_measurements(trace,session.voice_timings,model_metrics,
-                                getattr(session.model,"runner_options",{}),cache,invalidated=turn.invalidated.is_set(),
-                                runner_before=runner_before,runner_after=runner_after)
-                            diagnostic_turns.append(dict(measurement,_turn_started_at=requested_at))
-                        self.events.put(("idle",None))
-                    elif job=="read_selected_file":
-                        self.events.put(("reply",session.read_selected_file(*args,progress)))
-                        self.events.put(("idle",None))
-                    elif job in ("switch_profile","create_profile","rename_profile"):
-                        self.events.put(("profile",getattr(session,job)(*args)))
-                    elif job=="microphones":
-                        self.events.put(("devices",session.microphones()))
-                    elif job=="choose_voice":
-                        voice,install,*mode=args
-                        regional=mode[0] if mode else None
-                        selected=session.choose_voice(voice,install,progress,regional=regional)
-                        self.events.put(("voice_selected",(selected,session.preferences()["regional_voice"])))
-                    elif job=="set_regional_voice":
-                        self.events.put(("regional_voice",session.set_regional_voice(*args)))
-                    elif job=="set_outfit":
-                        self.events.put(("outfit_saved",session.set_outfit(*args)))
-                    elif job=="desktop_shortcut":
-                        result=create_shortcuts(desktop_only=True,refresh_mia=True)
-                        self.events.put(("shortcut_ready",result))
-                    elif job=="configure":
-                        session.configure(*args)
-                        self.events.put(("idle",None))
-                    elif job=="discard":
-                        session.discard()
-                        self.events.put(("idle",None))
-                except Exception as exc:
-                    self.events.put(("error",str(exc)[:350] or type(exc).__name__))
-                finally:
-                    if turn is not None:
-                        with self._speech_lock:
-                            self._speech_turns.discard(turn)
-                    restore_process(priority)
-        except Exception as exc:
-            self.events.put(("fatal",str(exc)[:350]))
-        finally:
-            try:
-                if session:
-                    session.close()
-            finally:
-                if self.runtime is not None:
-                    self.runtime.close()
-                self.events.put(("closed",None))
+                            continue
+                        verified = baseline
+                        break
+                    if verified is None:
+                        raise ValueError("The prior app could not be attributed to a supported exact source archive.")
+                else:
+                    verified = None
+                from mia_update import apply
+                if not apply(root, control, unpacked, DELIVERY["projection_commit"],
+                             verified_baseline=verified)[0]:
+                    raise RuntimeError("Canonical application did not commit.")
+        except BaseException:
+            if not restored:
+                rollback(root,control)
+            raise
 
-    def submit(self,job,*args):
-        # Notify before enqueue: a queued foreground action must beat optional
-        # startup preload even before its model answer begins.
-        if self.runtime is not None and job in ("respond","confirm","listen","read_selected_file",
-                                                 "replay","audition","close","switch_profile",
-                                                 "create_profile","rename_profile","performance_benchmark",
-                                                 "performance_vulkan","performance_cpu_recovery"):
-            self.runtime.note_foreground_request()
-        turn=None
-        with self._speech_lock:
-            if job in ("switch_profile","create_profile","rename_profile","close"):
-                for pending in self._speech_turns:
-                    pending.cancel(invalidate=True)
-            if job in ("respond","confirm","replay","audition"):
-                turn=SpeechTurn()
-                self._speech_turns.add(turn)
-                self._latest_speech_turn=turn
-                self.speech_stop=turn.stop
-                self.speech_stop_requested_at=None
-            self.jobs.put((job,args,perf_counter(),turn))
-
-    def cancel_speech(self):
-        with self._speech_lock:
-            for turn in self._speech_turns:
-                turn.cancel()
-            self.speech_stop.set()
-            self.speech_stop_requested_at=perf_counter()
-
-    def cancel_response(self):
-        with self._speech_lock:
-            if self._latest_speech_turn in self._speech_turns:
-                self._latest_speech_turn.cancel(invalidate=True)
-
-class App:
-    def __init__(self,root,check_on_start=True,*,runtime=None,on_ready=None):
-        self.root=root
-        self.worker=Worker() if runtime is None else Worker(runtime=runtime)
-        self.on_ready=on_ready
-        self.busy=True
-        self.closing=False
-        self.pending=False
-        self.recording=False
-        self.last_visible_text_seconds=None
-        self.diagnostic_visibility=deque(maxlen=128)
-        self.requested_timings=False
-        self.devices={}
-        self.saved_mic=None
-        self.selected_voice="Dora"
-        self.pending_wardrobe=None
-        self.audition_on_home=False
-        self.replay_reply=None
-        self.reset_on_reply=False
-        self.settings_open=False
-        self.profile_selected=False
-        self.profile_names={}
-        self.active_name=None
-        self.active_id=None
-        self.current_job=None
-        self.update_target=None
-        self.runtime_state="unchecked"
-        self.update_checking=False
-        self.update_install_on_result=False
-        self.restart_release=None
-        self.rollback_requested=False
-        self.install_dir=Path(__file__).resolve().parent
-        self.build_version=installed_version(self.install_dir)
-        root.title("Project Mia · "+str(self.build_version))
-        from mia_app_icon import apply_icon
-        try:
-            self.app_icon=apply_icon(root)
-        except (OSError,ValueError,tk.TclError):
-            self.app_icon=None  # An icon failure must not block the mind.
-        root.geometry("920x560")
-        root.minsize(560,420)
-        root.configure(bg=BG)
-        root.protocol("WM_DELETE_WINDOW",self.close)
-        style=ttk.Style()
-        style.theme_use("clam")
-        style.configure("TFrame",background=BG)
-        style.configure("TLabel",background=BG,foreground=TEXT,font=("Segoe UI",11))
-        style.configure("TButton",font=("Segoe UI",11),padding=(12,9),background=PANEL,foreground=TEXT,borderwidth=0)
-        style.map("TButton",background=[("active","#414141"),("disabled","#242424")],foreground=[("disabled","#777777")])
-        style.configure("TCheckbutton",background=BG,foreground=TEXT,font=("Segoe UI",11))
-        style.configure("TCombobox",padding=7,fieldbackground=PANEL,background=PANEL,foreground=TEXT,arrowcolor=TEXT,bordercolor="#404040",lightcolor=PANEL,darkcolor=PANEL)
-        style.map("TCombobox",fieldbackground=[("readonly",PANEL),("disabled","#202020")],foreground=[("disabled",MUTED),("readonly",TEXT)],selectbackground=[("readonly",PANEL)],selectforeground=[("readonly",TEXT)])
-        root.option_add("*TCombobox*Listbox.background",PANEL)
-        root.option_add("*TCombobox*Listbox.foreground",TEXT)
-        root.option_add("*TCombobox*Listbox.selectBackground","#505050")
-        style.configure("Exercise.TButton",font=("Segoe UI",10),padding=(9,4))
-        style.configure("Send.TButton",background="#e6e6e6",foreground="#151515",padding=(14,9))
-        style.map("Send.TButton",background=[("disabled","#343434"),("active","#ffffff")],foreground=[("disabled","#808080")])
-        style.configure("Vertical.TScrollbar",background="#393939",troughcolor=BG,bordercolor=BG,arrowcolor=MUTED,lightcolor=BG,darkcolor=BG)
-        style.map("TCheckbutton",background=[("active",BG)],foreground=[("disabled",MUTED)])
-        outer=ttk.Frame(root,padding=16)
-        outer.pack(fill="both",expand=True)
-        outer.columnconfigure(0,weight=1)
-        outer.rowconfigure(2,weight=1,minsize=88)
-        header=ttk.Frame(outer)
-        header.grid(row=0,column=0,sticky="ew")
-        self.menu_button=ttk.Button(header,text="☰",width=3,command=self.open_menu)
-        self.menu_button.pack(side="left")
-        ttk.Label(header,text="MIA",font=("Segoe UI",18,"bold")).pack(side="left",padx=12)
-        ttk.Button(header,text="Settings",command=self.toggle_settings).pack(side="right")
-        self.profile=tk.StringVar(value="Choose profile")
-        self.profile_box=ttk.Combobox(header,textvariable=self.profile,state="disabled",width=15)
-        self.profile_box.pack(side="right",padx=5)
-        self.profile_box.bind("<<ComboboxSelected>>",lambda _:self.choose_profile())
-        self.status=tk.StringVar(value="Opening MIA...")
-        activity=ttk.Frame(outer)
-        activity.grid(row=1,column=0,sticky="ew",pady=(8,4))
-        self.avatar_label=ttk.Label(activity)
-        self.avatar_label.pack(side="left",padx=(0,10))
-        self.status_label=ttk.Label(activity,textvariable=self.status,foreground=MUTED,wraplength=800)
-        self.update_button=ttk.Button(activity,text="Check updates",command=self.update_action)
-        self.update_button.pack(side="right",padx=(8,0))
-        self.elapsed_label=tk.StringVar()
-        self.elapsed_times={}
-        self.elapsed_phase=None
-        ttk.Label(activity,textvariable=self.elapsed_label,width=22,foreground=MUTED,
-                  font=("Segoe UI",9)).pack(side="right",padx=(8,0))
-        self.status_label.pack(side="left",fill="x",expand=True)
-        self.avatar=WalkingSprite(root,self.avatar_label)
-        if not self.avatar.available:
-            self.avatar_label.pack_forget()
-        # Only one of the welcome screen and conversation view is visible.
-        self.stage=ttk.Frame(outer,height=88,width=1)
-        self.stage.grid(row=2,column=0,sticky="nsew")
-        self.stage.columnconfigure(0,weight=1)
-        self.stage.rowconfigure(0,weight=1,minsize=88)
-        self.stage.grid_propagate(False)
-        self.home=ttk.Frame(self.stage,width=1,height=88)
-        greeting=ttk.Frame(self.home)
-        greeting.place(relx=.5,rely=.46,anchor="center",relwidth=.95)
-        self.greeting=tk.StringVar(value="Who is speaking?")
-        ttk.Label(greeting,textvariable=self.greeting,font=("Segoe UI",26,"normal"),anchor="center").pack(fill="x")
-        self.profile_hint=tk.StringVar(value="Choose your profile above.")
-        ttk.Label(greeting,textvariable=self.profile_hint,font=("Segoe UI",17),foreground=MUTED,anchor="center").pack(fill="x",pady=(8,0))
-        self.home.place(x=0,y=0,relwidth=1,relheight=1)
-        self.chat_frame=ttk.Frame(self.stage)
-        self.chat_frame.columnconfigure(0,weight=1)
-        self.chat_frame.rowconfigure(0,weight=1)
-        self.chat=tk.Text(self.chat_frame,wrap="word",bg=BG,fg=TEXT,insertbackground=TEXT,
-                          relief="flat",padx=12,pady=12,font=("Segoe UI",12),state="disabled",highlightthickness=0,width=1,height=1,selectbackground="#49415b")
-        self.chat.grid(row=0,column=0,sticky="nsew")
-        scrollbar=ttk.Scrollbar(self.chat_frame,orient="vertical",command=self.chat.yview)
-        scrollbar.grid(row=0,column=1,sticky="ns",padx=(4,0))
-        self.chat.configure(yscrollcommand=scrollbar.set)
-        self.portrait_label=ttk.Label(self.chat_frame)
-        self.portrait=SpeakingPortrait(root,self.portrait_label,self.avatar)
-        self.avatar.changed=self.portrait.render
-        self.avatar.wardrobe_failed=self.wardrobe_failed
-        self.keyboard_visible=False
-        self.stage.bind("<Configure>",self.resize_portrait)
-        self.chat.tag_config("speaker",foreground=ACCENT,font=("Segoe UI",10,"bold"),spacing1=8)
-        self.chat.tag_config("user_label",foreground=MUTED,font=("Segoe UI",10,"bold"),justify="right",rmargin=6,spacing1=8)
-        self.chat.tag_config("user",background=PANEL,justify="right",lmargin1=120,lmargin2=120,rmargin=6,spacing1=7,spacing3=7)
-        self.chat.tag_config("assistant",lmargin1=4,lmargin2=4,rmargin=45,spacing1=3,spacing3=5)
-        self.chat.tag_config("notice",foreground=MUTED)
-        self.review=tk.StringVar(value="")
-        self.review_label=ttk.Label(outer,textvariable=self.review,foreground=ACCENT,wraplength=800)
-        self.review_label.grid(row=3,column=0,sticky="ew",pady=(4,0))
-        # Rounded outer composer; native input and controls sit inside the inset.
-        self.composer=tk.Canvas(outer,bg=BG,height=118,highlightthickness=0)
-        self.composer.grid(row=4,column=0,sticky="ew",pady=(4,0))
-        self.composer_body=tk.Frame(self.composer,bg=PANEL)
-        self.composer_window=self.composer.create_window(14,10,anchor="nw",window=self.composer_body)
-        self.composer.bind("<Configure>",self.resize_composer)
-        self.composer_body.bind("<Configure>",self.fit_composer)
-        self.entry_value=tk.StringVar()
-        self.transcript_value=tk.StringVar()  # Separate from the unsent conversation draft.
-        entryrow=tk.Frame(self.composer_body,bg=PANEL)
-        entryrow.pack(fill="x")
-        self.entry=tk.Entry(entryrow,textvariable=self.entry_value,font=("Segoe UI",14),bg=PANEL,fg=TEXT,
-                            insertbackground=TEXT,relief="flat",highlightthickness=0,disabledbackground=PANEL,disabledforeground=MUTED)
-        self.entry.pack(side="left",fill="x",expand=True,ipady=5)
-        self.keyboard=TouchKeyboard(root,self.entry,self.can_draft,self.send,
-                                    avoid=self.avatar_bounds,on_visibility=self.keyboard_visibility)
-        self.keyboard_button=ttk.Button(entryrow,text="Keyboard",command=self.keyboard.toggle)
-        self.keyboard_button.pack(side="right",padx=(4,0))
-        self.question_button=ttk.Button(entryrow,text="Question form")
-        self.entry.bind("<Return>",lambda _:self.send())
-        self.placeholder=tk.Label(entryrow,text="Ask MIA",bg=PANEL,fg=MUTED,font=("Segoe UI",14),cursor="xterm")
-        self.placeholder.bind("<Button-1>",self.touch_entry)
-        self.entry.bind("<Button-1>",self.touch_entry,add="+")
-        self.entry_value.trace_add("write",lambda *_:self.update_placeholder())
-        self.transcript_value.trace_add("write",lambda *_:self.update_placeholder())
-        self.entry.bind("<FocusIn>",lambda _:self.update_placeholder())
-        self.entry.bind("<FocusOut>",lambda _:self.update_placeholder())
-        actions=tk.Frame(self.composer_body,bg=PANEL)
-        actions.pack(fill="x",pady=(5,0))
-        ttk.Label(actions,text="MIA Local",background=PANEL,foreground=MUTED,font=("Segoe UI",10,"bold")).pack(side="left",padx=4)
-        self.replay_button=ttk.Button(actions,text="Speak aloud",command=self.replay_voice)
-        self.replay_button.pack(side="left",padx=(4,0))
-        self.send_button=ttk.Button(actions,text="Send",style="Send.TButton",command=self.send)
-        self.send_button.pack(side="right")
-        self.mic_button=ttk.Button(actions,text="Mic",command=self.mic_action)
-        self.mic_button.pack(side="right",padx=(0,6))
-        self.cancel_button=ttk.Button(actions,text="Discard",command=self.discard)
-        self.cancel_button.pack(side="right",padx=(0,6))
-        self.cancel_outfit_button=ttk.Button(actions,text="Cancel change",command=self.cancel_outfit)
-        self.language=tk.StringVar(value="auto")
-        self.spoken=tk.BooleanVar(value=False)
-        self.mic=tk.StringVar(value="System default")
-        self.options=ttk.Frame(outer)
-        voice_row=ttk.Frame(self.options)
-        voice_row.pack(fill="x")
-        self.language_box=ttk.Combobox(voice_row,textvariable=self.language,values=("auto","en","es"),state="readonly",width=6)
-        self.language_box.pack(side="left",padx=(0,8))
-        self.language_box.bind("<<ComboboxSelected>>",lambda _:self.save_settings())
-        self.spoken_box=ttk.Checkbutton(actions,text="Auto speak",variable=self.spoken,command=self.save_settings)
-        self.spoken_box.pack(side="left",padx=(6,0))
-        self.mic_box=ttk.Combobox(voice_row,textvariable=self.mic,values=("System default",),state="readonly",width=18)
-        self.mic_box.pack(side="left",fill="x",expand=True)
-        self.mic_box.bind("<<ComboboxSelected>>",lambda _:self.select_mic())
-        self.refresh_button=ttk.Button(voice_row,text="Mics",command=self.refresh_mics)
-        self.refresh_button.pack(side="left",padx=6)
-        self.speech_rate=tk.StringVar(value="1×")
-        ttk.Label(voice_row,text="Playback").pack(side="left",padx=(4,4))
-        self.speech_rate_box=ttk.Combobox(voice_row,textvariable=self.speech_rate,
-                                         values=tuple(PLAYBACK_RATES),state="readonly",width=5)
-        self.speech_rate_box.pack(side="left")
-        self.speech_rate_box.bind("<<ComboboxSelected>>",lambda _:self.save_settings())
-        keyboard_row=ttk.Frame(self.options)
-        keyboard_row.pack(fill="x",pady=(4,0))
-        self.keyboard_modes={"Automatic":"automatic","Always pop up":"always","Off (manual only)":"manual"}
-        self.keyboard_mode=tk.StringVar(value="Automatic")
-        ttk.Label(keyboard_row,text="Keyboard pop-up").pack(side="left",padx=(0,8))
-        self.keyboard_mode_box=ttk.Combobox(keyboard_row,textvariable=self.keyboard_mode,
-                                           values=tuple(self.keyboard_modes),state="readonly",width=19)
-        self.keyboard_mode_box.pack(side="left")
-        self.keyboard_mode_box.bind("<<ComboboxSelected>>",lambda _:self.save_settings())
-        footer_row=ttk.Frame(outer)
-        footer_row.grid(row=6,column=0,sticky="ew",pady=(6,0))
-        self.stop_exercise_button=ttk.Button(footer_row,text="Stop",style="Exercise.TButton",
-                                             command=self.stop_exercise,state="disabled")
-        self.stop_exercise_button.pack(side="right")
-        self.exercise_button=ttk.Button(footer_row,text="Exercise",width=13,style="Exercise.TButton",
-                                        command=self.next_exercise,state="disabled")
-        self.exercise_button.pack(side="right",padx=(4,4))
-        self.footer=ttk.Label(footer_row,text="Local conversation · "+self.build_version,foreground=MUTED,font=("Segoe UI",9),anchor="center")
-        self.footer.pack(side="left",fill="x",expand=True)
-        self.menu=tk.Menu(root,tearoff=False,bg=PANEL,fg=TEXT,activebackground="#414141",activeforeground=TEXT)
-        self.menu.add_command(label="New chat",command=lambda:self.command("/newchat"))
-        self.menu.add_command(label="Saved memories",command=lambda:self.command("/memory"))
-        self.menu.add_command(label="Voice settings",command=self.toggle_settings)
-        self.menu.add_command(label="Performance timings",command=lambda:self.command("/timings"))
-        self.menu.add_command(label="Switch approved and legacy walking",command=self.toggle_reconstructed_walk)
-        perf_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
-        self.menu.add_cascade(label="Inference performance",menu=perf_menu)
-        perf_menu.add_command(label="GPU and RAM diagnostics",command=lambda:self.performance_action("performance_report"))
-        perf_menu.add_command(label="Mark diagnostic window",command=lambda:self.performance_action("mark_diagnostics"))
-        perf_menu.add_command(label="Save diagnostics report…",command=self.save_diagnostics)
-        perf_menu.add_command(label="Read-only runtime baseline",command=lambda:self.performance_action("performance_baseline"))
-        perf_menu.add_command(label="Toggle progressive text (experimental)",command=lambda:self.performance_action("performance_stream"))
-        perf_menu.add_command(label="Toggle concurrent speech preparation (experimental)",command=lambda:self.performance_action("performance_early_voice"))
-        perf_menu.add_command(label="Coordinated single wait (enabled)",state="disabled")
-        repair_menu=tk.Menu(perf_menu,tearoff=False,bg=PANEL,fg=TEXT)
-        perf_menu.add_cascade(label="Transcription repair",menu=repair_menu)
-        for label, mode in (("Selective (default)", "selective"), ("Review only", "review_first"),
-                            ("Compare with 0.9.3 repair", "legacy")):
-            repair_menu.add_command(label=label,command=lambda selected=mode:self.performance_action("performance_repair_mode", selected))
-        perf_menu.add_command(label="Toggle Z2 A battery speech trial (experimental)",command=lambda:self.performance_action("performance_battery_voice"))
-        perf_menu.add_command(label="Run local comparison (experimental)",command=lambda:self.performance_action("performance_benchmark"))
-        perf_menu.add_separator()
-        perf_menu.add_command(label="Docked Z2 A acceleration (experimental)",command=lambda:self.performance_action("performance_docked_acceleration"))
-        perf_menu.add_command(label="Adaptive Radeon (experimental)",command=lambda:self.performance_action("performance_adaptive_radeon",False))
-        perf_menu.add_command(label="Adaptive Radeon with q8 KV cache (experimental)",command=lambda:self.performance_action("performance_adaptive_radeon",True))
-        for label,name in (("Automatic offload","automatic"),("CPU only · 4 threads","cpu-4"),
-                           ("CPU only · 8 threads","cpu-8"),("CPU · 4 threads / larger prefill batch (experimental)","cpu-4-wide-batch"),("Hybrid request · 16 layers","hybrid-16"),
-                           ("GPU-first request · docked Z2 A","gpu-first"),("GPU-first + CPU headroom request","gpu-first-parallel"),
-                           ("Hardware-aware candidate (experimental)","hardware-aware"),
-                           ("Restore startup settings","restore")):
-            perf_menu.add_command(label=label,command=lambda name=name:self.performance_action("performance_preset",name))
-        perf_menu.add_separator()
-        perf_menu.add_command(label="Compact everyday replies (experimental)",command=lambda:self.performance_action("performance_prompt","standalone"))
-        perf_menu.add_command(label="Compare with 0.9.3 context",command=lambda:self.performance_action("performance_prompt","compact"))
-        perf_menu.add_command(label="Scoped context (experimental)",command=lambda:self.performance_action("performance_prompt","scoped"))
-        perf_menu.add_command(label="Reusable context prefix (experimental)",command=lambda:self.performance_action("performance_prompt","prefix"))
-        perf_menu.add_command(label="Reusable prefix, clock last (experimental)",command=lambda:self.performance_action("performance_prompt","prefix-clock"))
-        perf_menu.add_command(label="Reusable prefix + causal check (experimental)",command=lambda:self.performance_action("performance_prompt","prefix-guard"))
-        perf_menu.add_command(label="Lean instructions (experimental)",command=lambda:self.performance_action("performance_prompt","lean"))
-        perf_menu.add_command(label="Restore startup instructions",command=lambda:self.performance_action("performance_prompt","restore"))
-        perf_menu.add_separator()
-        perf_menu.add_command(label="Adaptive model retention (experimental)",command=lambda:self.performance_action("performance_retention","adaptive"))
-        perf_menu.add_command(label="Restore startup model retention",command=lambda:self.performance_action("performance_retention","standard"))
-        perf_menu.add_command(label="Preload local model (MIA-owned engine)",command=lambda:self.performance_action("performance_preload"))
-        perf_menu.add_separator()
-        perf_menu.add_command(label="Request Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",True))
-        perf_menu.add_command(label="Disable Vulkan (MIA-owned engine)",command=lambda:self.performance_action("performance_vulkan",False))
-        perf_menu.add_command(label="Recover with CPU only",command=lambda:self.performance_action("performance_cpu_recovery"))
-        self.menu.add_command(label="Retry local AI engine",command=self.retry_runtime)
-        if sys.platform=="win32":
-            self.menu.add_command(label="Install local AI engine from ZIP",command=self.select_runtime_zip)
-            self.menu.add_command(label=f"Stage Ollama {CANDIDATE_VERSION} from ZIP",command=lambda:self.select_runtime_zip(CANDIDATE_VERSION))
-            self.menu.add_command(label=f"Try Ollama {CANDIDATE_VERSION} for this session",command=lambda:self.performance_action("select_runtime_trial",True))
-            self.menu.add_command(label="Restore standard Ollama runtime",command=lambda:self.performance_action("select_runtime_trial",False))
-        self.menu.add_command(label="Device information",command=lambda:self.command("/device"))
-        self.menu.add_command(label="Set reported city",command=self.set_reported_city)
-        self.menu.add_command(label="Clear reported city",command=lambda:self.command("/location clear"))
-        self.menu.add_command(label="Read selected text file",command=self.select_text_file)
-        self.voice_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
-        self.menu.add_cascade(label="Speaking voice",menu=self.voice_menu)
-        self.voice_choice=tk.StringVar(value="Dora")
-        for voice in ("Dora","Claude","Windows"):
-            self.voice_menu.add_radiobutton(label=voice,value=voice,variable=self.voice_choice,command=lambda v=voice:self.select_voice(v))
-        self.voice_menu.add_separator()
-        self.voice_previews=tk.Menu(self.voice_menu,tearoff=False,bg=PANEL,fg=TEXT)
-        self.voice_menu.add_cascade(label="Preview legacy voices",menu=self.voice_previews)
-        for voice,language,label in (
-            ("Dora","en","Dora · English (experimental)"),
-            ("Dora","es","Dora · Español"),
-            ("Claude","en","Claude · English greeting"),
-            ("Claude","es","Claude · Español (México)"),
-            ("Windows","en","Windows · English"),
-            ("Windows","es","Windows · Español"),
-        ):
-            self.voice_previews.add_command(label=label,command=lambda v=voice,lang=language:self.audition(lang,v))
-        self.regional_previews=tk.Menu(self.voice_menu,tearoff=False,bg=PANEL,fg=TEXT)
-        self.voice_menu.add_cascade(label="Preview Venezuelan-influenced voices",menu=self.regional_previews)
-        for voice in ("Dora","Claude"):
-            for language,label in (("en","English"),("es","Español"),("mixed","Spanglish")):
-                self.regional_previews.add_command(label=f"{voice} · {label}",
-                    command=lambda v=voice,lang=language:self.audition(lang,v,regional=True))
-        use_accent=tk.Menu(self.voice_menu,tearoff=False,bg=PANEL,fg=TEXT)
-        self.voice_menu.add_cascade(label="Use accented voice in replies",menu=use_accent)
-        for voice in ("Dora","Claude"):
-            use_accent.add_command(label=voice,command=lambda v=voice:self.select_voice(v,regional=True))
-        self.regional_voice=tk.BooleanVar(value=False)
-        self.regional_voice_enabled=False
-        self.voice_menu.add_checkbutton(label="Use Venezuelan-influenced pronunciation",
-                                        variable=self.regional_voice,command=self.toggle_regional_voice)
-        if WARDROBE_TRANSITIONS_ENABLED:
-            wardrobe_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
-            self.menu.add_cascade(label="Wardrobe",menu=wardrobe_menu)
-            wardrobe_menu.add_command(label="Shuffle outfits",command=lambda:self.command("shuffle your wardrobe"))
-            for category, title, request in (("gym","Gym","change into gym attire"),
-                                              ("business","Business","change into business attire"),
-                                              ("casual","Casual","change into casual clothes"),
-                                              ("sleep","Sleepwear","change into sleepwear"),
-                                              ("layers","Base layers","change into base layers")):
-                group = tk.Menu(wardrobe_menu,tearoff=False,bg=PANEL,fg=TEXT)
-                wardrobe_menu.add_cascade(label=title,menu=group)
-                group.add_command(label="Surprise me",command=lambda q=request:self.command(q))
-                group.add_separator()
-                for outfit in self.avatar.wardrobe.available:
-                    kind, name, _ = OUTFITS[outfit]
-                    if kind == category:
-                        group.add_command(label=name,command=lambda q="wear "+name:self.command(q))
-            wardrobe_menu.add_command(label="Shower",command=lambda:self.command("take a shower"))
-        self.menu.add_separator()
-        self.menu.add_command(label="Add profile",command=self.add_profile)
-        self.menu.add_command(label="Rename current profile",command=self.rename_profile)
-        self.menu.add_separator()
-        self.menu.add_command(label="Create desktop shortcut",command=self.create_desktop_shortcut)
-        self.menu.add_command(label="Restore previous version",command=self.restore_previous)
-        self.rollback_item=self.menu.index("end")
-        self.menu.add_separator()
-        self.menu.add_command(label="Save and quit",command=self.close)
-        self.set_busy(True)
-        self.update_placeholder()
-        root.bind("<Configure>",self.resize_labels,add="+")
-        root.bind("<Escape>",lambda _event:self.cancel_outfit(),add="+")
-        self.poll_after = root.after(20,self.poll)
-        self.update_after = root.after(400,self.startup_update) if check_on_start else None
-        self.last_display=display_state(root)
-        self.display_after=root.after(750,self.check_display)
-        root.bind("<Destroy>",self.cancel_window_timers,add="+")
-
-    def startup_update(self):
-        self.update_after = None
-        self.check_updates()
-
-    def cancel_window_timers(self, event):
-        if event.widget is self.root:
-            # Cancel the keyboard controller callback as well on forced window destruction.
-            if self.keyboard.controller_timer is not None:
-                self.root.after_cancel(self.keyboard.controller_timer)
-                self.keyboard.controller_timer=None
-            for timer in (self.poll_after,self.update_after,self.display_after):
-                if timer is not None:
-                    self.root.after_cancel(timer)
-            self.avatar.clear_timer()
-            self.portrait.cancel_timers()
-
-    def check_display(self):
-        self.display_after=None
-        if self.closing:
-            return
-        try:
-            current=display_state(self.root)
-            if current!=self.last_display:
-                self.last_display=current
-                # A genuine display transition overrides the keyboard-only scale
-                # lock. Never restart inference, discard a draft or change OS settings.
-                self.root.update_idletasks()
-                self.reflow_display()
-                if (self.keyboard.window is not None and self.keyboard.auto_opened
-                        and self.keyboard_modes[self.keyboard_mode.get()]=="automatic"):
-                    self.keyboard.handle_external_keyboard(external_keyboard_present())
-        finally:
-            if not self.closing:
-                self.display_after=self.root.after(750,self.check_display)
-
-    def reflow_display(self):
-        self.portrait.resize(self.stage.winfo_height(),self.stage.winfo_width())
-        self.avatar.resize(self.root.winfo_height())
-        self.root.update_idletasks()
-        if self.keyboard.window is not None:
-            self.keyboard.reposition(self.last_display[0])
-
-    def choose_profile(self):
-        if self.busy or self.pending or self.closing:
-            return
-        key=self.profile_names.get(self.profile.get())
-        if key=="__new__":
-            self.add_profile()
-        elif key:
-            self.profile_selected=False
-            self.status.set("Opening selected profile...")
-            self.submit("switch_profile",key)
-
-    def profile_name_dialog(self,title,initial=""):
-        """Use MIA's own keyboard in a modal name dialog, including first run."""
-        self.keyboard.hide()
-        dialog=tk.Toplevel(self.root,name="profile_name_dialog")
-        dialog.title(title)
-        dialog.transient(self.root)
-        dialog.resizable(False,False)
-        panel=ttk.Frame(dialog,padding=12)
-        panel.pack(fill="both",expand=True)
-        ttk.Label(panel,text="Enter a display name:").pack(anchor="w")
-        entry=ttk.Entry(panel,name="display_name",width=30)
-        entry.pack(fill="x",pady=8)
-        entry.insert(0,initial or "")
-        result=[None]
-        def finish():
-            value=entry.get().strip()
-            if value:
-                result[0]=value
-                dialog.destroy()
-        keyboard=TouchKeyboard(dialog,entry,lambda:bool(dialog.winfo_exists()),finish,
-                               avoid=self.avatar_bounds,submit_label="Confirm")
-        # Destroy the overlay before its modal parent and cancel controller polls.
-        def close(accept=False):
-            if accept and not entry.get().strip():
-                entry.focus_set()
-                return
-            keyboard.hide()
-            if accept:
-                finish()
-            else:
-                dialog.destroy()
-        keyboard.send=lambda:close(True)
-        buttons=ttk.Frame(panel)
-        buttons.pack(fill="x")
-        ttk.Button(buttons,text="Keyboard",command=keyboard.toggle).pack(side="left")
-        ttk.Button(buttons,text="Cancel",command=close).pack(side="right")
-        ttk.Button(buttons,text="Confirm",command=lambda:close(True)).pack(side="right",padx=6)
-        dialog.protocol("WM_DELETE_WINDOW",close)
-        dialog.bind("<Escape>",lambda _:close())
-        entry.bind("<Return>",lambda _:close(True))
-        def touch(_=None):
-            mode=self.keyboard_modes[self.keyboard_mode.get()]
-            if mode=="always":
-                keyboard.show()
-            elif mode=="automatic" and sys.platform=="win32":
-                if external_keyboard_present():keyboard.handle_external_keyboard(True)
-                else:keyboard.show(automatic=True)
-        entry.bind("<Button-1>",touch,add="+")
-        dialog.update_idletasks()
-        dialog.geometry("+%d+%d"%(self.root.winfo_rootx()+max(0,(self.root.winfo_width()-dialog.winfo_reqwidth())//2),
-                                  self.root.winfo_rooty()+max(0,(self.root.winfo_height()-dialog.winfo_reqheight())//2)))
-        dialog.wait_visibility()
-        dialog.grab_set()
-        entry.focus_set()
-        if initial:
-            entry.selection_range(0,"end")
-        touch()
-        self.root.wait_window(dialog)
-        return result[0]
-
-    def add_profile(self):
-        if self.busy or self.pending:
-            return
-        name=self.profile_name_dialog("New profile")
-        if name:
-            self.status.set("Creating local profile...")
-            self.submit("create_profile",name)
-        else:
-            self.profile.set(self.active_name or "Choose profile")
-
-    def rename_profile(self):
-        if self.busy or self.pending or not self.profile_selected:
-            return
-        name=self.profile_name_dialog("Rename profile",self.active_name)
-        if name:
-            self.submit("rename_profile",name)
-
-    def apply_profile(self,info,selected):
-        self.profile_names={p["name"]:p["id"] for p in info["profiles"]}
-        self.profile_names["＋ Create profile"]="__new__"
-        self.profile_box.configure(values=list(self.profile_names))
-        self.profile_selected=selected
-        self.active_name=info["name"] if selected else None
-        self.active_id=info["active"] if selected else None
-        self.profile.set(self.active_name or "Choose profile")
-        prefs=info["preferences"]
-        self.avatar.last_completed_activity = None
-        self.avatar.load_outfit(info["outfit"] if selected else "gym")
-        self.language.set(prefs["language"])
-        self.spoken.set(prefs["spoken"])
-        self.speech_rate.set(prefs["speech_rate"])
-        self.keyboard_mode.set(next((label for label,mode in self.keyboard_modes.items() if mode==prefs.get("keyboard_mode","automatic")),"Automatic"))
-        self.selected_voice=prefs.get("voice","Dora")
-        self.voice_choice.set(self.selected_voice)
-        self.regional_voice_enabled=prefs.get("regional_voice",True)
-        self.regional_voice.set(self.regional_voice_enabled)
-        self.saved_mic=prefs["microphone"]
-        self.greeting.set(("Hola, " if prefs["language"]=="es" else "Hi, ")+self.active_name+"." if selected else "Who is speaking?")
-        self.profile_hint.set(("¿Qué te gustaría explorar?" if prefs["language"]=="es" else "What are you curious about?") if selected else "Choose your profile above.")
-        self.pending=False
-        self.reset_on_reply=False
-        self.clear_chat()
-        self.restore_draft()
-        self.entry_value.set("")
-        self.review.set("")
-        self.set_busy(False)
-        if selected:
-            self.status.set("Ready — "+self.active_name+" · local profile")
-            self.refresh_mics()
-        else:
-            self.status.set("Select a profile to start a conversation.")
-
-    def fit_composer(self,event=None):
-        # Measure native widgets rather than assuming a fixed pixel height at every DPI.
-        needed=self.composer_body.winfo_reqheight()+24
-        if int(self.composer.cget("height"))!=needed:
-            self.composer.configure(height=needed)
-
-    def avatar_bounds(self):
-        label = self.portrait_label
-        if not label.winfo_viewable():
-            label = self.avatar_label
-        if not label.winfo_viewable():
-            return None
-        x,y=label.winfo_rootx(),label.winfo_rooty()
-        return x,y,x+label.winfo_width(),y+label.winfo_height()
-
-    def keyboard_visibility(self,visible):
-        # The keyboard is a separate floating window, not a composer row.
-        # Keep both existing avatar scales while typing; reflow on dismissal.
-        self.keyboard_visible=visible
-        if not visible and self.root.winfo_exists():
-            self.portrait.resize(self.stage.winfo_height(),self.stage.winfo_width())
-            self.avatar.resize(self.root.winfo_height())
-
-    def resize_portrait(self,event):
-        if not self.keyboard_visible:
-            self.portrait.resize(event.height,event.width)
-        elif self.portrait.image and self.portrait.image.height()>event.height:
-            # If the actual application is resized, fit the full body rather
-            # than clipping it. Opening the overlay alone changes no geometry.
-            self.portrait.resize(event.height,event.width)
-
-    def resize_labels(self,event):
-        if event.widget is self.root:
-            width=max(300,event.width-45)
-            self.review_label.configure(wraplength=width)
-            self.status_label.configure(wraplength=max(220,width-90))
-            if not self.keyboard_visible:
-                self.avatar.resize(event.height)
-
-    def resize_composer(self,event):
-        w,h=event.width,event.height
-        r=23
-        if w<2*r or h<2*r:
-            return
-        self.composer.delete("shell")
-        self.composer.create_polygon(r,1,w-r,1,w-1,1,w-1,r,w-1,h-r,w-1,h-1,w-r,h-1,r,h-1,1,h-1,1,h-r,1,r,1,1,r,1,
-                                     smooth=True,splinesteps=24,fill=PANEL,outline="#3e3e3e",tags="shell")
-        self.composer.tag_lower("shell")
-        self.composer.itemconfigure(self.composer_window,width=w-28,height=0)
-        self.fit_composer()
-
-    def can_draft(self):
-        # One serialized worker job; editing does not submit a second request.
-        return (self.profile_selected and not self.closing
-                and (not self.busy or (not self.pending and self.current_job in
-                     ("respond","confirm","replay","listen"))))
-
-    def begin_transcript_review(self,suggestion,question=None):
-        if not self.busy or self.current_job!="listen" or self.pending:
-            return False
-        self.keyboard.hide()  # Cancel gesture/selection anchored to the other buffer.
-        self.transcript_value.set(suggestion)
-        self.pending=True
-        self.entry.configure(textvariable=self.transcript_value)
-        if question is not None:
-            self.question_button.configure(command=lambda:self.apply_question_option(suggestion,question))
-            self.question_button.pack(side="right",padx=(4,0))
-        self.set_busy(False)
-        self.update_placeholder()
-        return True
-
-    def apply_question_option(self, suggestion, question):
-        if self.pending and not self.busy and self.transcript_value.get()==suggestion:
-            self.transcript_value.set(question)
-            self.question_button.pack_forget()
-            self.entry.focus_set()
-
-    def restore_draft(self):
-        self.keyboard.hide()
-        self.pending=False
-        self.entry.configure(textvariable=self.entry_value)
-        self.transcript_value.set("")
-        self.question_button.pack_forget()
-        self.update_placeholder()
-
-    def touch_entry(self,event=None):
-        if self.can_draft():
-            self.entry.focus_set()
-            mode=self.keyboard_modes[self.keyboard_mode.get()]
-            if mode=="always":
-                self.keyboard.show()
-            elif mode=="automatic" and sys.platform=="win32":
-                if external_keyboard_present():self.keyboard.handle_external_keyboard(True)
-                else:self.keyboard.show(automatic=True)
-
-    def update_placeholder(self):
-        if not self.entry.get() and self.root.focus_get()!=self.entry:
-            self.placeholder.place(x=2,rely=.5,anchor="w")
-        else:
-            self.placeholder.place_forget()
-
-    def open_menu(self):
-        if self.busy or self.pending or self.closing:
-            return
-        try:
-            self.menu.entryconfigure(self.rollback_item,
-                                     state="normal" if rollback_available(self.install_dir) else "disabled")
-            self.menu.tk_popup(self.menu_button.winfo_rootx(),self.menu_button.winfo_rooty()+self.menu_button.winfo_height())
-        finally:
-            self.menu.grab_release()
-
-    def create_desktop_shortcut(self):
-        if self.busy or self.pending or self.closing:
-            return
-        if messagebox.askyesno("MIA Desktop shortcut","Create a Windows desktop shortcut to this installation? An existing recognized MIA shortcut will be refreshed.",parent=self.root):
-            self.status.set("Creating desktop shortcut...")
-            self.submit("desktop_shortcut")
-
-    def select_voice(self,voice,*,regional=None):
-        if self.busy or self.pending or self.closing or not self.profile_selected:
-            self.voice_choice.set(self.selected_voice)
-            return
-        install=voice!="Windows" and not voice_ready(voice)
-        if install and not messagebox.askyesno("Prepare "+voice,"Download the optional local neural voice and its dependencies? Internet is needed for setup only. Existing memories and speech recognition are preserved."):
-            self.voice_choice.set(self.selected_voice)
-            return
-        self.submit("choose_voice",voice,install,regional)
-
-    def toggle_regional_voice(self):
-        enabled=self.regional_voice.get()
-        self.regional_voice.set(self.regional_voice_enabled)
-        if not self.busy and not self.pending and not self.closing and self.profile_selected:
-            self.submit("set_regional_voice",enabled)
-
-    def toggle_settings(self):
-        self.settings_open=not self.settings_open
-        if self.settings_open:
-            self.options.grid(row=5,column=0,sticky="ew",pady=(8,0))
-        else:
-            self.options.grid_remove()
-
-    def show_chat(self):
-        self.home.place_forget()
-        self.chat_frame.place(x=0,y=0,relwidth=1,relheight=1)
-        self.chat_frame.tkraise()
-        self.portrait.show_idle(True)
-
-    def clear_chat(self):
-        self.replay_reply=None
-        self.replay_button.configure(state="disabled")
-        self.chat.configure(state="normal")
-        self.chat.mark_unset("mia_partial")
-        self.chat.delete("1.0","end")
-        self.chat.configure(state="disabled")
-        self.chat_frame.place_forget()
-        self.portrait.show_idle(False)
-        self.home.place(x=0,y=0,relwidth=1,relheight=1)
-        self.home.tkraise()
-
-    def append(self,speaker,text):
-        self.show_chat()
-        self.chat.configure(state="normal")
-        self.chat.insert("end",speaker+"\n","user_label" if speaker=="You" else "speaker")
-        self.chat.insert("end",str(text)+"\n","user" if speaker=="You" else ("notice" if speaker=="System" else "assistant"))
-        self.chat.insert("end","\n")
-        self.chat.configure(state="disabled")
-        self.chat.see("end")
-
-    def replace_stream_reply(self, text, *, final=False):
-        self.show_chat()
-        self.chat.configure(state="normal")
-        if "mia_partial" not in self.chat.mark_names():
-            self.chat.mark_set("mia_partial", "end-1c")
-            self.chat.mark_gravity("mia_partial", "left")
-        self.chat.delete("mia_partial", "end-1c")
-        self.chat.insert("end", "MIA\n", "speaker")
-        self.chat.insert("end", text, "assistant")
-        if final:
-            self.chat.insert("end", "\n\n")
-            self.chat.mark_unset("mia_partial")
-        self.chat.configure(state="disabled")
-        self.chat.see("end")
-
-    def drop_stream_reply(self):
-        if "mia_partial" in self.chat.mark_names():
-            self.chat.configure(state="normal")
-            self.chat.delete("mia_partial","end-1c")
-            self.chat.mark_unset("mia_partial")
-            self.chat.configure(state="disabled")
-
-    def refresh_exercise_controls(self):
-        active=self.avatar.preview_active
-        enabled=(not self.busy and not self.pending and not self.closing and self.profile_selected
-                 and bool(self.avatar.available_exercises())
-                 and (not self.avatar.cycle.active or active))
-        self.exercise_button.configure(text="Next exercise" if active else "Exercise",
-                                       state="normal" if enabled else "disabled")
-        self.stop_exercise_button.configure(state="normal" if enabled and active else "disabled")
-
-    def next_exercise(self):
-        if self.busy or self.pending or self.closing or not self.profile_selected:
-            return
-        from mia_sprite import EXERCISE_LABELS
-        clip=self.avatar.start_exercise_preview(self.exercise_finished)
-        if clip is not None:
-            # Reveal the full-body portrait even on the welcome screen. No chat turn.
-            self.show_chat()
-            self.status.set("Exercise · "+EXERCISE_LABELS[clip])
-        self.refresh_exercise_controls()
-
-    def exercise_finished(self):
-        if not self.busy and not self.pending and not self.closing:
-            self.status.set("Ready")
-        self.refresh_exercise_controls()
-
-    def stop_exercise(self):
-        if self.avatar.preview_active:
-            self.avatar.stop()
-            self.exercise_finished()
-
-    def set_busy(self,busy):
-        if busy and self.avatar.preview_active:
-            self.avatar.stop()  # Record real completed loops; no overlap with a new job.
-        self.busy=busy
-        if not busy:
-            self.avatar.timing_phase="idle"
-        self.refresh_exercise_controls()
-        self.update_button.configure(state="disabled" if busy or self.pending or self.update_checking else "normal")
-        locked=busy or not self.profile_selected
-        self.profile_box.configure(state="disabled" if busy or self.pending else "readonly")
-        for widget in (self.mic_button,self.refresh_button,self.spoken_box,self.menu_button):
-            widget.configure(state="disabled" if locked or self.pending else "normal")
-        for widget in (self.language_box,self.mic_box,self.keyboard_mode_box,self.speech_rate_box):
-            widget.configure(state="disabled" if locked or self.pending else "readonly")
-        self.replay_button.configure(text="Speak aloud",command=self.replay_voice,state="normal" if not locked and not self.pending and self.replay_reply else "disabled")
-        self.send_button.configure(state="disabled" if locked else "normal")
-        draft_locked=not self.can_draft()
-        self.entry.configure(state="disabled" if draft_locked else "normal")
-        self.keyboard_button.configure(state="disabled" if draft_locked else "normal")
-        if draft_locked:
-            self.keyboard.hide()
-        if not busy:
-            self.recording=False
-            self.mic_button.configure(text="Mic")
-        self.cancel_button.configure(state="normal" if self.pending and not busy else "disabled")
-        if self.pending:
-            self.cancel_button.pack(side="right",before=self.mic_button,padx=(0,6))
-        else:
-            self.cancel_button.pack_forget()
-
-    def submit(self,job,*args):
-        self.current_job=job
-        self.response_cancelled=False
-        self.set_busy(True)
-        self.avatar.timing_phase = {"respond": "inference", "confirm": "inference",
-                                    "listen": "capture", "replay": "speech", "audition": "speech"}.get(job, "idle")
-        if job in ("respond","confirm"):
-            incoming=args[0].strip()
-            if not incoming.startswith("/"):
-                self.last_visible_text_seconds=None
-            if not incoming.startswith("/") or incoming.casefold().startswith("/chat "):
-                self.avatar.schedule_thinking_activity()
-            self.worker.submit(job,*args,self.avatar_snapshot())
-        else:
-            self.worker.submit(job,*args)
-
-    def avatar_snapshot(self):
-        # Read current renderer metadata, not screenshot pixels. No frame streaming.
-        if not self.avatar.available or self.avatar.image is None:
-            return None
-        outfit,clip,index=self.avatar.state()
-        if clip in self.avatar.art.walk_1ef7_clips:
-            from mia_walk_1ef7 import SOURCE as source
-        else:
-            source,_=self.avatar.art.source_for_frame(outfit,clip,index)
-        return {"outfit":outfit,"clip":clip,"frame":index,"artwork":source,
-                "last_completed_activity": (dict(self.avatar.last_completed_activity)
-                                            if self.avatar.last_completed_activity else None)}
-
-    def send(self):
-        if self.busy or self.closing or not self.profile_selected:
-            return
-        text=self.entry.get().strip()
-        if not text or len(text)>4000:
-            return
-        if self.pending and text.startswith("/"):
-            self.status.set("Edit the spoken sentence, or discard it. Commands must be typed separately.")
-            return
-        if text.casefold()=="/quit" and not self.pending:
-            self.close()
-            return
-        job="confirm" if self.pending else "respond"
-        if self.pending:
-            self.restore_draft()
-        else:
-            self.entry.delete(0,"end")
-        self.requested_timings=text=="/timings"
-        request = re.sub(r"^mia(?:\s*[,!:]\s*|\s+)", "", text, count=1, flags=re.I)
-        self.reset_on_reply = normalize(request).strip("¿?¡!., ") in ("/newchat", "new chat", "start a new chat", "nueva conversacion")
-        if not self.reset_on_reply:
-            self.append("You",text)
-        self.review.set("")
-        self.status.set("MIA is thinking...")
-        self.submit(job,text)
-
-    def command(self,cmd):
-        if not self.busy and not self.pending and self.profile_selected:
-            self.reset_on_reply=(cmd=="/newchat")
-            self.requested_timings=cmd=="/timings"
-            self.status.set("Reading local state...")
-            self.submit("respond",cmd)
-
-    def performance_action(self,job,*args):
-        if self.busy or self.pending or self.closing or not self.profile_selected:
-            return
-        if job=="performance_benchmark" and not messagebox.askyesno("Local performance comparison",
-                f"Run up to {3 * len(BENCHMARK_PRESETS)} short synthetic model trials? "
-                "This can take several minutes and reload the model. It uses no private memories and changes no defaults.",parent=self.root):
-            return
-        if job in ("performance_vulkan","performance_cpu_recovery","performance_adaptive_radeon","select_runtime_trial") and not messagebox.askyesno("Local inference backend",
-                "Restart only a local Ollama process started by MIA? An externally started engine will not be stopped or changed. No model or memory will be deleted.",parent=self.root):
-            return
-        self.status.set("Checking local performance...")
-        self.submit(job,*args)
-
-    def toggle_reconstructed_walk(self):
-        if self.busy or self.pending or self.closing:
-            return
-        enabled=not bool(self.avatar.art.walk_1ef7_clips)
-        if self.avatar.set_reconstructed_walk(enabled):
-            self.status.set("Approved walking enabled." if enabled else "Legacy walking enabled for this session.")
-        else:
-            self.status.set("Walking preview requires verified artwork and an idle avatar.")
-
-    def retry_runtime(self):
-        if not self.busy and not self.pending and not self.closing and self.profile_selected:
-            self.submit("retry_runtime")
-
-    def save_diagnostics(self):
-        if self.busy or self.pending or self.closing or not self.profile_selected:
-            return
-        path=filedialog.asksaveasfilename(parent=self.root,title="Save MIA diagnostics",
-            initialfile="mia-diagnostics.json",defaultextension=".json",filetypes=[("JSON","*.json")])
-        if path:
-            self.performance_action("export_diagnostics",path,dict(self.diagnostic_visibility),self.avatar.timing_summary())
-
-    def select_runtime_zip(self,version=OLLAMA_IMPORT_VERSION):
-        if sys.platform!="win32" or self.busy or self.pending or self.closing or not self.profile_selected:
-            return
-        path=filedialog.askopenfilename(parent=self.root,
-            title=f"Choose the Ollama {version} Windows x64 ZIP",
-            filetypes=[("Ollama ZIP","*.zip")])
-        if path and not self.busy and not self.pending and not self.closing and self.profile_selected:
-            self.submit("import_runtime",path) if version==OLLAMA_IMPORT_VERSION else self.submit("import_runtime",path,version)
-
-    def set_reported_city(self):
-        if self.busy or self.pending or self.closing or not self.profile_selected:
-            return
-        city=simpledialog.askstring("Reported device location","City and region (not live GPS):",parent=self.root)
-        if city and city.strip():
-            self.command("/location "+city.strip())
-
-    def select_text_file(self):
-        if self.busy or self.pending or self.closing or not self.profile_selected:
-            return
-        path=filedialog.askopenfilename(parent=self.root,title="Select a local text file",
-                                        filetypes=[("Text files","*.txt *.md *.csv *.json *.log")])
-        if not path:
-            return
-        question=simpledialog.askstring("Read selected file","What would you like to know about this file?",parent=self.root)
-        if not question or not question.strip():
-            return
-        if not messagebox.askyesno("Read only","Send this selected file to the local AI for one response? It will not be saved to MIA's memory.",parent=self.root):
-            return
-        self.replay_reply=None
-        self.reset_on_reply=False
-        self.append("You","Selected file: "+Path(path).name+" — "+question.strip())
-        self.submit("read_selected_file",path,question.strip())
-
-    def stop_talking(self):
-        if self.busy and self.current_job in ("respond","confirm","replay","audition"):
-            self.worker.cancel_speech()
-            self.replay_button.configure(state="disabled")
-            self.portrait.stop()
-            self.status.set("Stopping speech...")
-
-    def cancel_response(self):
-        if self.busy and self.current_job in ("respond", "confirm"):
-            self.response_cancelled=True
-            self.worker.cancel_response()
-            self.drop_stream_reply()
-            self.replay_button.configure(state="disabled")
-            self.status.set("Cancelling reply...")
-
-    def replay_voice(self):
-        if self.busy or self.pending or self.closing or not self.profile_selected or self.replay_reply is None:
-            return
-        self.status.set("Preparing voice replay...")
-        self.submit("replay",dict(self.replay_reply))
-
-    def audition(self, language, voice=None, *, regional=False):
-        if not self.busy and not self.pending and not self.closing and self.profile_selected:
-            self.audition_on_home = not self.chat_frame.winfo_manager()
-            self.show_chat()
-            self.status.set("Preparing voice test...")
-            self.submit("audition",language,voice or selected_engine(self.selected_voice,language),regional)
-
-    def mic_action(self):
-        if self.recording and self.busy and self.current_job=="listen":
-            self.recording=False
-            self.worker.record_stop.set()
-            self.mic_button.configure(text="Mic",state="disabled")
-            self.status.set("Finishing recording...")
-        else:
-            self.listen()
-
-    def listen(self):
-        if not self.busy and not self.pending and self.profile_selected and not self.closing:
-            self.worker.record_stop.clear()
-            self.status.set("Preparing microphone...")
-            self.submit("listen")
-
-    def discard(self):
-        if self.busy or not self.pending or self.closing or not self.profile_selected:
-            return
-        self.restore_draft()
-        self.review.set("")
-        self.submit("discard")
-
-    def save_settings(self):
-        if not self.busy and self.profile_selected:
-            self.submit("configure",self.language.get(),self.spoken.get(),self.saved_mic,self.keyboard_modes[self.keyboard_mode.get()],
-                        self.speech_rate.get())
-
-    def select_mic(self):
-        self.saved_mic=self.devices.get(self.mic.get())
-        self.save_settings()
-
-    def refresh_mics(self):
-        if not self.busy and self.profile_selected:
-            self.submit("microphones")
-
-    def check_updates(self, install_on_result=False):
-        if self.closing or self.update_checking:
-            return
-        self.update_checking=True
-        self.update_install_on_result=install_on_result
-        self.update_target=None
-        self.update_button.configure(text="Checking…",state="disabled")
-        def work():
-            try:
-                self.worker.events.put(("update_result",check_release(self.install_dir)))
-            except Exception as exc:
-                detail=f"{type(exc).__name__}: {exc}"
-                try:
-                    logfile=Path.home()/".mia"/"update-last-error.txt"
-                    logfile.parent.mkdir(parents=True,exist_ok=True)
-                    logfile.write_text(detail,encoding="utf-8")
-                except OSError:
-                    pass
-                self.worker.events.put(("update_unavailable",detail[:1000]))
-        threading.Thread(target=work,daemon=True).start()
-
-    def update_action(self):
-        if self.busy or self.pending or self.closing:
-            messagebox.showinfo("MIA updates","Finish the current conversation turn before updating.")
-            return
-        # A click always discovers the current published version, even if the
-        # startup check cached a different release. A single confirmation then
-        # hands the exact pinned version to the existing transactional updater.
-        self.check_updates(install_on_result=True)
-
-    def approve_update(self, release):
-        if self.busy or self.pending or self.closing:
-            messagebox.showinfo("MIA updates","A newer release is available. Finish the current turn, then press Update again.",parent=self.root)
-            return
-        warning = "\n\nThis is a development preview, not a certified stable release." if release.version.endswith("-dev") else ""
-        if not messagebox.askyesno("Update MIA",
-            f"Install MIA v{release.version}?{warning}\n\nMIA will download any required components, back up saved profiles and memories, and reopen after installation."):
-            return
-        self.restart_release=release
-        self.close()
-
-    def restore_previous(self):
-        if self.busy or self.pending or self.closing or not rollback_available(self.install_dir):
-            return
-        if messagebox.askyesno("Restore previous Project Mia version",
-                "Restore the previous application files and reopen Project Mia? Your saved memories, profiles and local models will be kept.",
-                parent=self.root):
-            self.rollback_requested=True
-            self.close()
-
-    def show_elapsed(self):
-        readings=dict(self.elapsed_times)
-        if self.elapsed_phase is not None:
-            label, started=self.elapsed_phase
-            readings[label]=perf_counter()-started
-        display="\n".join(f"{label}  {readings[label]:.1f} s"
-                           for label in ("Transcription","Reply") if label in readings)
-        if self.elapsed_label.get()!=display:
-            self.elapsed_label.set(display)
-
-    def poll(self):
-        self.poll_after = None
-        self.avatar.note_ui_poll()
-        try:
-            while True:
-                kind,value=self.worker.events.get_nowait()
-                if kind=="closed":
-                    self.avatar.stop()
-                    self.portrait.stop()
-                    self.root.destroy()
-                    return
-                if self.closing:
-                    continue
-                if kind=="update_result":
-                    install=self.update_install_on_result
-                    self.update_install_on_result=False
-                    self.update_checking=False
-                    self.update_target=value
-                    self.update_button.configure(text=f"Update to v{value.version}" if value else "No newer release · Check again",state="disabled" if self.busy or self.pending else "normal")
-                    if install:
-                        if value is None:
-                            messagebox.showinfo("MIA updates",f"MIA v{installed_version(self.install_dir)} is up to date.",parent=self.root)
-                        else:
-                            self.approve_update(value)
-                elif kind=="update_unavailable":
-                    install=self.update_install_on_result
-                    self.update_install_on_result=False
-                    self.update_checking=False
-                    self.update_target=None
-                    self.update_button.configure(text="Update check unavailable · Retry",state="disabled" if self.busy or self.pending else "normal")
-                    if install:
-                        messagebox.showerror("MIA updates","Could not check for updates. Your installed version is unchanged. Retry when online.\n\n"+str(value),parent=self.root)
-                elif kind=="shortcut_ready":
-                    self.set_busy(False)
-                    self.status.set("Project Mia shortcut ready")
-                    messagebox.showinfo("Project Mia","Your desktop shortcut is ready. Double-click Project Mia on your Windows desktop.",parent=self.root)
-                elif kind=="voice_selected":
-                    voice,regional=value
-                    self.selected_voice=voice
-                    self.voice_choice.set(voice)
-                    self.regional_voice_enabled=regional
-                    self.regional_voice.set(regional)
-                    self.set_busy(False)
-                    if regional and voice!="Windows":
-                        self.status.set(voice+" accent selected")
-                    elif voice=="Claude":
-                        self.status.set("Claude selected. Standard English uses Dora.")
-                    else:
-                        self.status.set("Speaking voice: "+voice)
-                elif kind=="regional_voice":
-                    self.regional_voice_enabled=value
-                    self.regional_voice.set(value)
-                    self.set_busy(False)
-                    if value:
-                        self.status.set("Venezuelan-influenced pronunciation enabled")
-                    elif self.selected_voice=="Claude":
-                        self.status.set("Claude selected. Standard English uses Dora.")
-                    else:
-                        self.status.set("Using installed voice pronunciation")
-                elif kind=="outfit_saved":
-                    self.avatar.commit_wardrobe(value)
-                    self.set_busy(False)
-                    self.status.set("Ready · "+OUTFITS[value][1])
-                elif kind=="runtime":
-                    self.runtime_state=value
-                    descriptions={"ready":"Local AI model available","missing_model":"Local AI model missing · Basic features available","unavailable":"Local AI engine unavailable · Basic features available"}
-                    self.footer.configure(text=descriptions.get(value,"Local conversation")+" · "+str(self.build_version))
-                elif kind=="runtime_detail":
-                    self.append("MIA",value)
-                elif kind=="ready":
-                    self.avatar.stop()
-                    self.apply_profile(value,False)
-                    if self.on_ready and self.runtime_state=="ready":
-                        self.on_ready()
-                        self.on_ready=None
-                elif kind=="profile":
-                    self.avatar.stop()
-                    self.apply_profile(value,True)
-                elif kind=="devices":
-                    self.devices={"System default":None}
-                    self.devices.update({f"{i}: {name}":f"{i}: {name}" for i,name in value})
-                    if self.saved_mic and self.saved_mic not in self.devices:
-                        self.status.set("Saved microphone unavailable. Choose another input.")
-                        self.mic.set("Select microphone")
-                    else:
-                        self.mic.set(self.saved_mic or "System default")
-                        self.status.set("Ready — microphone list loaded")
-                    self.mic_box.configure(values=list(self.devices))
-                    self.set_busy(False)
-                elif kind=="status":
-                    if getattr(self, "response_cancelled", False) and self.current_job in ("respond", "confirm"):
-                        continue
-                    self.status.set(value)
-                    if self.current_job=="listen" and value=="Transcribing locally...":
-                        self.avatar.timing_phase="transcription"
-                        self.elapsed_phase=("Transcription",perf_counter())
-                    elif (self.current_job in ("respond","confirm") and not self.requested_timings
-                          and value=="MIA is thinking..."):
-                        self.elapsed_phase=("Reply",perf_counter())
-                    if self.current_job=="listen" and self.busy:
-                        if value.startswith("Listening") and not self.worker.record_stop.is_set():
-                            self.recording=True
-                            self.mic_button.configure(text="Done",state="normal")
-                        else:
-                            self.recording=False
-                            self.mic_button.configure(text="Mic",state="disabled")
-                    if value in ("MIA is preparing her reply...","MIA is speaking...") and not self.worker.speech_stop.is_set():
-                        self.avatar.timing_phase="speech"
-                        self.replay_button.configure(text="Stop talking",command=self.stop_talking,state="normal")
-                elif kind=="inference_generating":
-                    if not getattr(self, "response_cancelled", False):
-                        self.status.set("MIA is generating a reply...")
-                elif kind=="inference_started":
-                    if not getattr(self, "response_cancelled", False):
-                        self.status.set("Waiting for the local model. You can cancel the reply.")
-                        self.replay_button.configure(text="Cancel reply",command=self.cancel_response,state="normal")
-                elif kind=="playback_ready":
-                    if self.worker.speech_stop.is_set():
-                        continue
-                    self.status.set(f"Playing {value} preview..." if value else "MIA is speaking...")
-                    self.avatar.timing_phase="speech"
-                    self.replay_button.configure(text="Stop talking",command=self.stop_talking,state="normal")
-                    if self.chat_frame.winfo_manager():
-                        self.portrait.start()
-                elif kind=="speech_preparing":
-                    if not self.worker.speech_stop.is_set():
-                        self.replay_button.configure(text="Stop talking",command=self.stop_talking,state="normal")
-                elif kind=="audio_segment_finished":
-                    self.portrait.stop()
-                elif kind=="viseme":
-                    if not self.worker.speech_stop.is_set():
-                        self.portrait.event(value)
-                elif kind=="reply_partial":
-                    if getattr(self, "response_cancelled", False):
-                        continue
-                    text,requested_at=value
-                    self.replace_stream_reply(text)
-                    if self.last_visible_text_seconds is None:
-                        self.root.update_idletasks()
-                        self.last_visible_text_seconds=perf_counter()-requested_at
-                        self.diagnostic_visibility.append((requested_at,round(self.last_visible_text_seconds*1000,3)))
-                elif kind=="acceleration_observation":
-                    # The detailed nonprivate record is available in /timings and diagnostics.
-                    self.last_acceleration_observation=value
-                    if value.get("fallback_reason"):
-                        self.status.set("Experimental GPU request: CPU fallback or blocked. See performance diagnostics.")
-                elif kind=="reply":
-                    if getattr(self, "response_cancelled", False):
-                        continue
-                    self.pending_wardrobe=value.get("wardrobe")
-                    self.avatar.stop()
-                    if self.requested_timings:
-                        self.requested_timings=False
-                        try:
-                            timing_report=json.loads(value["text"])
-                            timing_report["voice"]["first_visible_reply_ms"]=(
-                                round(self.last_visible_text_seconds*1000,3)
-                                if self.last_visible_text_seconds is not None else None)
-                            value["text"]=json.dumps(timing_report,ensure_ascii=False,indent=2)
-                        except (ValueError,TypeError):
-                            pass
-                    if self.reset_on_reply:
-                        self.clear_chat()
-                        self.reset_on_reply=False
-                    else:
-                        if "mia_partial" in self.chat.mark_names():
-                            self.replace_stream_reply(value["text"],final=True)
-                        else:
-                            self.append("MIA",value["text"])
-                        if value.get("requested_at") is not None and self.last_visible_text_seconds is None:
-                            self.root.update_idletasks()
-                            self.last_visible_text_seconds=perf_counter()-value["requested_at"]
-                            self.diagnostic_visibility.append((value["requested_at"],round(self.last_visible_text_seconds*1000,3)))
-                        if value.get("replayable"):
-                            self.replay_reply={key:value[key] for key in ("text","language")}
-                elif kind=="reply_duration":
-                    self.elapsed_times["Reply"]=value/1000
-                    self.elapsed_phase=None
-                elif kind=="review":
-                    if not self.begin_transcript_review(value["suggestion"],value.get("question_option")):
-                        continue
-                    self.elapsed_times["Transcription"]=value["transcription_ready_ms"]/1000
-                    self.elapsed_phase=None
-                    details="Review what MIA heard: "+value["original"]
-                    if value.get("recognition_retry"):
-                        details+=" | Local recognition used a second language pass"
-                    if value["uncertain"]:
-                        details+=" | Possibly misheard: "+", ".join(value["uncertain"])
-                    if value["language_probability"]<0.75:
-                        details+=" | Language uncertain"
-                    if value.get("interface_suggested"):
-                        details+=" | Contextual word correction suggested — review before sending"
-                    if value.get("model_suggested"):
-                        details+=" | Suggested correction — review before sending"
-                    self.review.set(details)
-                    self.status.set("Review speech, then Send or Discard. Your typed draft is preserved.")
-                    self.entry.focus_set()
-                elif kind=="idle":
-                    self.elapsed_phase=None
-                    self.portrait.stop()
-                    self.avatar.stop()
-                    target,self.pending_wardrobe=self.pending_wardrobe,None
-                    if target:
-                        if self.avatar.change_outfit(target,self.status.set,self.finish_wardrobe):
-                            if self.avatar.wardrobe.active:
-                                self.cancel_outfit_button.pack(side="right",before=self.mic_button,padx=(0,6))
-                        else:
-                            self.set_busy(False)
-                            self.status.set("Wardrobe artwork unavailable.")
-                    else:
-                        if self.audition_on_home and not self.chat.get("1.0","end").strip():
-                            self.clear_chat()
-                        self.audition_on_home=False
-                        self.set_busy(False)
-                        self.status.set("Reply cancelled." if getattr(self, "response_cancelled", False) else "Ready")
-                elif kind == "speech_stopped":
-                    self.portrait.stop()
-                    self.pending_wardrobe=None
-                    self.status.set("Speech stopped.")
-                elif kind == "speech_failed":
-                    self.pending_wardrobe = None
-                    self.append("System",value)
-                elif kind == "audition_failed":
-                    if not self.closing:
-                        messagebox.showwarning("Voice preview",value,parent=self.root)
-                elif kind in ("notice","error","fatal"):
-                    if kind!="notice":
-                        self.elapsed_phase=None
-                        self.drop_stream_reply()
-                    self.portrait.stop()
-                    self.avatar.stop()
-                    if kind=="error" and self.current_job in ("switch_profile","create_profile","rename_profile"):
-                        self.profile_selected=False
-                        self.active_name=None
-                        self.active_id=None
-                        self.clear_chat()
-                        self.restore_draft()
-                        self.entry_value.set("")
-                        self.review.set("")
-                        self.greeting.set("Who is speaking?")
-                        self.profile_hint.set("Choose your profile above.")
-                        self.profile.set("Choose profile")
-                        self.set_busy(False)
-                        self.status.set("Profile not opened: "+value)
-                        continue
-                    if kind=="error" and self.current_job=="choose_voice":
-                        self.voice_choice.set(self.selected_voice)
-                        self.set_busy(False)
-                        self.status.set("Voice setup failed: "+value)
-                        continue
-                    if kind=="error" and self.current_job=="microphones":
-                        self.set_busy(False)
-                        self.status.set("Microphone unavailable. You can still type.")
-                        continue
-                    if kind=="error" and self.current_job=="import_runtime":
-                        self.append("System",value)
-                        self.set_busy(False)
-                        self.status.set("Local AI engine import failed · See message above")
-                        continue
-                    self.append("System",value)
-                    if kind=="error":
-                        self.cancel_outfit_button.pack_forget()
-                        self.avatar.cancel_wardrobe()
-                        self.pending_wardrobe=None
-                        if self.pending:
-                            self.restore_draft()
-                            self.review.set("")
-                        self.reset_on_reply=False
-                        self.profile.set(self.active_name or "Choose profile")
-                        self.set_busy(False)
-                        self.status.set("Check message above.")
-                    elif kind=="fatal":
-                        self.status.set("Could not start MIA.")
-                        messagebox.showerror("MIA",value)
-        except queue.Empty:
-            pass
-        self.show_elapsed()
-        self.poll_after = self.root.after(20,self.poll)
-
-    def finish_wardrobe(self, outfit):
-        if not self.closing:
-            self.cancel_outfit_button.pack_forget()
-            self.status.set("Saving outfit…")
-            self.submit("set_outfit",outfit)
-
-    def cancel_outfit(self):
-        if self.avatar.stage is not None and not self.closing:
-            self.avatar.cancel_wardrobe()
-            self.cancel_outfit_button.pack_forget()
-            self.set_busy(False)
-            self.status.set("Outfit change canceled.")
-
-    def wardrobe_failed(self):
-        self.cancel_outfit_button.pack_forget()
-        self.set_busy(False)
-        self.status.set("Could not finish the animation. The previous outfit is still saved.")
-
-    def close(self):
-        if self.closing:
-            return
-        if self.busy and not messagebox.askyesno("Close MIA","Finish the current operation and close?"):
-            return
-        self.closing=True
-        self.worker.record_stop.set()
-        self.worker.speech_stop.set()
-        self.keyboard.hide()
-        self.pending_wardrobe=None
-        self.avatar.cancel_wardrobe()
-        self.portrait.stop()
-        self.avatar.stop()
-        self.set_busy(True)
-        self.status.set("Finishing current operation and closing saved state...")
-        self.worker.submit("close")
 
 def main():
-    directory=Path(__file__).resolve().parent
-    release=None
-    restore=False
-    restart=False
-    interpreter=None
-    try:
-        with desktop_lock(), update_lock(directory,"application.lock"):
-            with update_lock(directory) as control:
-                finish(directory,control)
-            from mia_installation import PORT, bootstrap_updated_app, installation_status, model_path
-            from mia_start import environment_python, installation_voice_dir
-            from mia_update_window import notify, progress_window
-            checkpoint, requirements=installation_status(directory)
-            if checkpoint and requirements is None:
-                _,error=progress_window("Completing MIA setup",lambda progress,cancel,_commit:
-                    bootstrap_updated_app(directory,checkpoint,progress,cancel))
-                if error is not None:
-                    notify("MIA setup",f"{error}\n\nMIA will reopen the previous version if it was available.")
-                    restart=installation_status(directory)[0] != checkpoint
-                    if not restart:
-                        return
-                else:
-                    checkpoint,requirements=installation_status(directory)
-            runtime=None
-            if requirements is not None:
-                voice_dir=installation_voice_dir(Path.home(),requirements["speech"])
-                if Path(sys.prefix).resolve() != voice_dir.resolve():
-                    interpreter=environment_python(voice_dir).with_name("pythonw.exe")
-                    if not interpreter.is_file():
-                        raise ValueError("The verified speech environment is unavailable.")
-                    restart=True
-                runtime=LocalRuntime(port=PORT,managed_cache=model_path(Path.home(),requirements["model_mode"]))
-            if not restart:
-                root=tk.Tk()
-                ready_path=os.environ.pop("MIA_RESTART_ACK",None)
-                app=App(root,runtime=runtime,on_ready=lambda: Path(ready_path).touch() if ready_path else None)
-                root.title("Project Mia — "+installed_version(directory))
-                root.mainloop()
-                release=app.restart_release
-                restore=app.rollback_requested
-    except (OSError,ValueError,RuntimeError) as exc:
-        root=tk.Tk()
-        root.withdraw()
-        messagebox.showerror("MIA","MIA is already running or needs update recovery.\n"+str(exc),parent=root)
-        root.destroy()
-        return
-    if restart or restore or release is not None:
-        try:
-            if restart:
-                from mia_update_window import reopen
-                reopen(directory,interpreter)
-            else:
-                arguments = ("rollback",) if restore else (release.version, release.sha, release.tree)
-                subprocess.Popen([sys.executable,str(directory/"mia_update_window.py"),*arguments],cwd=str(directory))
-        except OSError as exc:
-            root=tk.Tk()
-            root.withdraw()
-            messagebox.showerror("MIA","Could not start the updater. Open MIA and try again.\n"+str(exc),parent=root)
-            root.destroy()
+    import tkinter as tk
+    from tkinter import ttk, messagebox
 
-if __name__=="__main__":
+    root = tk.Tk()
+    root.title("Project Mia — Completing update")
+    root.geometry("510x180")
+    events = queue.Queue()
+    cancelled = threading.Event()
+    committing = threading.Event()
+    guard = threading.Lock()
+    message = tk.StringVar(value="Preparing the verified application…")
+    ttk.Label(root, textvariable=message, wraplength=465).pack(padx=20,pady=25)
+
+    def request_cancel():
+        with guard:
+            if not committing.is_set():
+                cancelled.set()
+                message.set("Cancelling and restoring the previous app…")
+                button.state(["disabled"])
+
+    button = ttk.Button(root,text="Cancel",command=request_cancel)
+    button.pack()
+    root.protocol("WM_DELETE_WINDOW",request_cancel)
+
+    def commit():
+        with guard:
+            if cancelled.is_set():
+                raise InterruptedError("Update cancelled.")
+            committing.set()
+        events.put(("progress","Installing and verifying the application"))
+
+    app_path = Path(__file__).resolve().parent
+    def work():
+        try:
+            switch_to_canonical(app_path,
+                lambda phase, *amount: events.put(("progress",phase if not amount or amount[1] is None else
+                    f"{phase} — {amount[0]/1024**2:.1f} of {amount[1]/1024**2:.1f} MiB")),
+                cancelled, commit)
+            from mia_update_window import reopen_checked
+            try:
+                reopen_checked(app_path)
+            except (OSError,RuntimeError,ValueError) as error:
+                with desktop_lock(), update_lock(app_path,"application.lock"), update_lock(app_path) as control:
+                    rollback(app_path, control)
+                raise RuntimeError(f"{error} The previous application was restored.") from error
+        except Exception as error:
+            events.put(("failed",str(error)))
+        else:
+            events.put(("done",None))
+
+    def poll():
+        try:
+            kind, text = events.get_nowait()
+        except queue.Empty:
+            root.after(80,poll)
+            return
+        if kind == "progress":
+            if not cancelled.is_set():
+                message.set(text)
+            if committing.is_set():
+                button.state(["disabled"])
+            root.after(10,poll)
+            return
+        if kind == "failed":
+            messagebox.showinfo("MIA update",text,parent=root)
+            subprocess.Popen([sys.executable, str(app_path / "mia_desktop.pyw")], cwd=app_path)
+        root.destroy()
+
+    threading.Thread(target=work).start()
+    root.after(80,poll)
+    root.mainloop()
+
+
+if __name__ == "__main__":
     main()
