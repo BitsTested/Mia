@@ -25,6 +25,7 @@ MODEL = (
     "load_duration", "total_duration", "eval_count", "eval_duration", "eval_tokens_per_second",
     "prompt_eval_count", "prompt_eval_duration", "prompt_eval_tokens_per_second",
     "same_static_prefix_as_previous_answer", "stream_preview_held_after_length",
+    "stream_preview_held_after_interruption",
 )
 OPTIONS = ("num_ctx", "num_thread", "num_gpu", "num_batch")
 RUNTIME = (

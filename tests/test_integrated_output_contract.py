@@ -1,11 +1,12 @@
 import json
+from io import BytesIO
 from contextlib import contextmanager
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch,Mock
 from mia_output_contract import rejection_reason,OutputContractError,structured_prefix,wants_json
-from mia_mind import LocalModel,DEFAULT_MODEL
+from mia_mind import AnswerCancelled, LocalModel, DEFAULT_MODEL
 from mia_cognition import CognitiveMind
 
 class IntegratedOutputContractTests(unittest.TestCase):
@@ -135,4 +136,29 @@ class IntegratedOutputContractTests(unittest.TestCase):
         with patch.object(model, "_connect", return_value=response):
             self.assertEqual(model.answer(request, {"language": "en"}), answer)
         self.assertTrue(model.last_metrics["stream_preview_held_after_length"])
+        self.assertEqual(previews, [])
+
+    def test_invalidated_stream_is_discarded_and_next_stream_waits_for_completion(self):
+        model = LocalModel(DEFAULT_MODEL, stream=True)
+        invalidated = False
+        def invalidate(_):
+            nonlocal invalidated
+            invalidated = True
+        model.on_text = invalidate
+        model.answer_cancelled = lambda: invalidated
+        incomplete = BytesIO(b'{"message":{"content":"Earlier profile"}}\n')
+        with patch.object(model, "_connect", return_value=incomplete):
+            with self.assertRaises(AnswerCancelled):
+                model.answer("Explain how a prism works.", {})
+        self.assertEqual(model.last_transport_failure, "cancelled")
+        self.assertEqual(model.last_metrics, {})
+        self.assertTrue(incomplete.closed)
+        model.answer_cancelled = None
+        previews = []
+        model.on_text = previews.append
+        complete = BytesIO(b'{"message":{"content":"A clean reply."}}\n'
+                           b'{"done":true,"done_reason":"stop","prompt_eval_duration":0}\n')
+        with patch.object(model, "_connect", return_value=complete):
+            self.assertEqual(model.answer("Explain how a lens bends light.", {}), "A clean reply.")
+        self.assertTrue(model.last_metrics["stream_preview_held_after_interruption"])
         self.assertEqual(previews, [])

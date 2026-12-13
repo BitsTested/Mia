@@ -137,7 +137,8 @@ class Worker:
             if self.runtime is not None:
                 if hasattr(session.model,"recover_runtime"):
                     session.model.recover_runtime=recover
-                    session.model.ensure_runtime=lambda: "ready" if runtime_state=="ready" else recover()
+                    session.model.ensure_runtime=lambda: "ready" if (runtime_state=="ready" and
+                        (not getattr(self.runtime,"runtime_trial",False) or self.runtime.verified_owned())) else recover()
                 recover()
                 if isinstance(session.model,LocalModel):
                     self.runtime.warm_owned_async(session.model)
@@ -523,7 +524,8 @@ class Worker:
                                 trace["cancel_request_to_worker_complete_ms"]=round((completed_at-turn.cancelled_at)*1000,3)
                             neural=trace.get("neural_answer_attempts")
                             cache=cache_after if neural==1 and cache_after and cache_after[0]==(cache_before[0] if cache_before else 0)+1 else None
-                            model_metrics=getattr(session.model,"last_metrics",{}) if neural else {}
+                            model_metrics=({**getattr(session.model,"last_metrics",{}),
+                                "transport_failure":getattr(session.model,"last_transport_failure",None)} if neural else {})
                             diagnostic_turns.append(turn_measurements(trace,session.voice_timings,model_metrics,
                                 getattr(session.model,"runner_options",{}),cache,invalidated=turn.invalidated.is_set()))
                         self.events.put(("idle",None))

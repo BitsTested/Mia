@@ -50,6 +50,8 @@ _PISTON = re.compile(r"\b(?:pistons?|pist[oó]n(?:es)?|[eé]mbolos?)\b", re.I)
 _SEALED = re.compile(r"\b(?:sealed|airtight|cerrad[oa]s?|sellad[oa]s?|herm[eé]tic[oa]s?)\b", re.I)
 _GAS_VESSEL = re.compile(r"\b(?:air|gas|bottle|container|vessel|syringe|aire|botella|recipiente|jeringa)\b", re.I)
 _STATE = re.compile(r"\b(?:cool\w*|warm\w*|heat\w*|temperatur\w*|pressure|volume|presi[oó]n|volumen|enfr[ií]\w*|calent\w*)\b", re.I)
+_RIGID = re.compile(r"\b(?:rigid|stiff|r[ií]gid[oa]s?)\b", re.I)
+_FLEXIBLE = re.compile(r"\b(?:flexible|compliant|deformable|el[aá]stic[oa]s?)\b", re.I)
 
 
 def physics_reference(request):
@@ -58,17 +60,26 @@ def physics_reference(request):
         return ""
     if _HYDRAULICS.search(request) and _PISTON.search(request):
         return ("An unchanged piston specifies its area, not a fixed force, pressure or stroke. "
-                "For an ideal jack neglecting losses and elevation head, required input effort "
+                "For ideal hydraulics neglecting losses and elevation head, pressure is force divided by area. "
+                "Select the balance from what the question actually holds fixed. Required input effort "
                 "F_in = load * A_in/A_out. Available output force F_out = applied F_in * A_out/A_in. "
                 "At a specified lift distance d_out, input stroke d_in = d_out * A_out/A_in "
                 "by conservation of fluid volume. Force balance alone does not set either stroke.")
     if _SEALED.search(request) and _GAS_VESSEL.search(request) and _STATE.search(request):
-        return ("Sealed ideal gas with no phase change: gas amount stays fixed and "
-                "P_inside * V / T_absolute stays constant. Pressure varies directly with temperature "
-                "only at fixed volume. A flexible wall can change volume as the gas cools. "
-                "Outside pressure is an independent condition, unspecified unless given. "
-                "Inward collapse requires outside pressure greater than inside by enough to "
-                "overcome wall resistance. Cooling alone establishes neither onset nor rate.")
+        common = ("For a sealed ideal gas with no phase change, gas amount stays fixed and "
+                  "P_inside * V / T_absolute stays constant. Outside pressure is an independent condition. "
+                  "If unspecified, its initial value and whether it changed are unknown. ")
+        rigid = ("A rigid vessel fixes V, so internal pressure varies directly with absolute temperature. "
+                 "The rigid wall can sustain a pressure difference; no pressure equality is implied.")
+        flexible = ("A flexible wall can change V, so P_inside depends on both temperature and volume. "
+                    "Inward collapse requires outside pressure greater than inside by enough to overcome wall resistance. "
+                    "Temperature alone establishes neither the final direction of deformation nor its timing.")
+        rigid_mentioned, flexible_mentioned = _RIGID.search(request), _FLEXIBLE.search(request)
+        if rigid_mentioned and not flexible_mentioned:
+            return common + rigid
+        if flexible_mentioned and not rigid_mentioned:
+            return common + flexible
+        return common + rigid + " " + flexible
     return ""
 
 

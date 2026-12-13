@@ -75,15 +75,16 @@ class IntegratedAccelerationTests(unittest.TestCase):
             self.assertIn("d_in = d_out * A_out/A_in", reference)
 
     def test_sealed_reference_leaves_wall_and_ambient_conditions_conditional(self):
-        for question in (
-            "Why does the pressure drop when a sealed rigid gas vessel cools?",
-            "¿Qué ocurre con la presión en un recipiente hermético flexible al enfriarse?",
-        ):
-            reference = physics_reference(question)
+        rigid = physics_reference("Why does the pressure drop when a sealed rigid gas vessel cools?")
+        flexible = physics_reference("¿Qué ocurre con la presión en un recipiente hermético flexible al enfriarse?")
+        for reference in (rigid, flexible):
             self.assertIn("gas amount stays fixed", reference)
-            self.assertIn("outside pressure greater than inside", reference)
             self.assertIn("Outside pressure is an independent condition", reference)
-            self.assertIn("only at fixed volume", reference)
+            self.assertIn("whether it changed are unknown", reference)
+        self.assertIn("A rigid vessel fixes V", rigid)
+        self.assertNotIn("Inward collapse", rigid)
+        self.assertIn("outside pressure greater than inside", flexible)
+        self.assertNotIn("fixes V", flexible)
         for question in ("How does an open bottle cool?", "Explain my bottle.",
                          "Explain pressure in a sealed bottle as JSON.", "Translate into Spanish: sealed gas"):
             with self.subTest(question=question):

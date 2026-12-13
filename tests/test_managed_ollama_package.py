@@ -1,5 +1,6 @@
 import hashlib
 import json
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -80,3 +81,24 @@ class ManagedOllamaPackageTests(unittest.TestCase):
             self.assertFalse(list(self.root.glob("stage-*")))
             destination = package.install(self.archive, home=self.home)
             self.assertTrue((destination / "ollama.exe").is_file())
+
+    def test_candidate_stages_beside_legacy_and_rechecks_files_on_selection(self):
+        with self.make_zip():
+            legacy = package.install(self.archive, home=self.home)
+        pe = b"MZ" + b"\0" * 58 + struct.pack("<I", 64) + b"PE\0\0\x64\x86"
+        with ZipFile(self.archive, "w") as archive:
+            for name in sorted(package.RUNTIME_FILES):
+                archive.writestr(name, pe)
+        data = self.archive.read_bytes()
+        with patch.multiple(package, CANDIDATE_SIZE=len(data), CANDIDATE_SHA256=hashlib.sha256(data).hexdigest()):
+            staged = package.install(self.archive, home=self.home, version=package.CANDIDATE_VERSION)
+            self.assertNotEqual(staged, legacy)
+            self.assertEqual(package.verify_candidate(self.home), staged / "ollama.exe")
+            (staged / "extra.dll").write_bytes(pe)
+            with self.assertRaisesRegex(ValueError, "Unexpected file"):
+                package.verify_candidate(self.home)
+            (staged / "extra.dll").unlink()
+            (staged / "ollama.exe").write_bytes(pe + b"changed")
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                package.verify_candidate(self.home)
+        self.assertEqual((legacy / "ollama.exe").read_bytes(), b"test binary for ollama.exe")

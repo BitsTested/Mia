@@ -495,7 +495,7 @@ class LocalRuntime:
             return self._report("ready","Local service reachable; required model installed. Inference not yet tested.")
         return self._report("missing_model","Local service reachable; required Qwen model missing.")
 
-    def prepare(self,progress):
+    def prepare(self,progress, *, owned_handoff=False):
         try:
             models=local_models()
             return self._inventory_result(models)
@@ -504,12 +504,15 @@ class LocalRuntime:
                 return self.wait_ready(progress)
             self.close()
             cause=exc.reason if isinstance(exc,URLError) else exc
-            if isinstance(cause,TimeoutError):
+            if isinstance(cause,TimeoutError) and not owned_handoff:
                 return self._report("unavailable","Timed out checking the local AI engine. Retry when it is ready.")
             refused=isinstance(cause,ConnectionRefusedError) or (
                 isinstance(cause,OSError) and (cause.errno==errno.ECONNREFUSED or getattr(cause,"winerror",None)==10061)
             )
-            if not refused:
+            # Windows can time out while the verified child releases its port.
+            # The new serve must win the bind and prove its own listener before
+            # the candidate becomes ready. Pre-existing listeners are untouched.
+            if not refused and not (owned_handoff and isinstance(cause, TimeoutError)):
                 return self._report("unavailable","Could not read an Ollama model list on local port 11434. Check the local AI service, then retry.")
         try:
             executable=str(verify_candidate(Path.home())) if self.runtime_trial else locate_ollama()
@@ -597,14 +600,15 @@ class LocalRuntime:
                     except (OSError, HTTPException, ValueError, TypeError):
                         return False, "Stage and verify the candidate runtime before selecting it."
                 previous = self.runtime_trial, self.vulkan_override
+                owned_handoff = self.verified_owned()
                 self.close()
                 self.runtime_trial = enabled
                 self.vulkan_override = False if enabled else None
-                if self.prepare(progress) != "ready":
+                if self.prepare(progress, owned_handoff=owned_handoff) != "ready":
                     failure = self.detail
                     self.close()
                     self.runtime_trial, self.vulkan_override = previous
-                    state = self.prepare(progress)
+                    state = self.prepare(progress, owned_handoff=owned_handoff)
                     return False, f"Runtime switch failed. {failure} Previous selection restored ({state})."
                 model.runner_options = dict(CPU_FALLBACK)
                 model.request_policy = None

@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 from time import perf_counter
+from functools import partial
 from urllib.error import URLError
 from urllib.request import Request, build_opener, ProxyHandler
 
@@ -27,6 +28,7 @@ def main():
     model = LocalModel(PINNED_TAG, cpu_threads=4, gpu_layers=0, stream=True)
     report = {}
     opener = build_opener(ProxyHandler({}), NoRedirect())
+    progress = partial(print, flush=True)
 
     def request(prompt, budget, timeout=90):
         payload = {"model": PINNED_TAG, "stream": True, "options": {
@@ -48,13 +50,14 @@ def main():
         output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     try:
-        assert runtime.prepare(print) in ("ready", "missing_model"), runtime.detail
+        assert runtime.prepare(progress) in ("ready", "missing_model"), runtime.detail
         assert runtime.verified_owned() and _local_json("version")["version"] == VERSION
         subprocess.run([str(old / "ollama.exe"), "pull", PINNED_TAG], check=True,
                        env={**os.environ, "OLLAMA_HOST": "127.0.0.1:11434"}, timeout=250)
         report["model"] = verify_cache(os.environ["OLLAMA_MODELS"])
-        assert runtime.prepare(print) == "ready"
-        selected, detail = runtime.select_runtime_trial(True, model, print)
+        assert runtime.prepare(progress) == "ready"
+        selected, detail = runtime.select_runtime_trial(True, model, progress)
+        report["candidate_selection"] = {"success": selected, "detail": detail, "status": runtime.status}
         assert selected and runtime.runtime_trial, detail
         start = runtime.owned.pid
         assert _local_json("version")["version"] == CANDIDATE_VERSION
@@ -112,7 +115,8 @@ def main():
         report["candidate_snapshot"] = runtime.performance_snapshot(PINNED_TAG, requested_layers=0)
         assert report["candidate_snapshot"]["backend"] == "cpu"
         assert report["candidate_snapshot"]["runtime_verified_owned"]
-        restored, detail = runtime.select_runtime_trial(False, model, print)
+        restored, detail = runtime.select_runtime_trial(False, model, progress)
+        report["rollback_selection"] = {"success": restored, "detail": detail, "status": runtime.status}
         assert restored and _local_json("version")["version"] == VERSION, detail
         assert runtime.verified_owned() and runtime.owned.pid != start
         report["restored_standard_version"] = VERSION

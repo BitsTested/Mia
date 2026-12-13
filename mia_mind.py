@@ -544,6 +544,8 @@ def read_chat_stream(stream, limit, on_text, cancelled=None):
         line = stream.readline(remaining)
         if not line:
             break
+        if cancelled is not None and cancelled():
+            raise AnswerCancelled()
         remaining -= len(line)
         if not remaining:
             raise ValueError("Streamed model response too large")
@@ -619,8 +621,9 @@ class LocalModel:
         if num_batch is not None:
             self.runner_options["num_batch"]=num_batch
         self.last_metrics = {}
+        self.last_transport_failure = None
         self._previous_prefix = None
-        self._chat_ended_at_length = False
+        self._stream_boundary = None
         self.answer_calls=0
         self.recover_runtime=None
         self.ensure_runtime=None
@@ -705,17 +708,18 @@ class LocalModel:
         return loaded.get("load_duration")
 
     def answer(self, message, context):
+        self.last_transport_failure = None
         try:
             return self._answer(message,context)
         except OutputContractError:
             # A bad completed answer is not a GPU failure. No retry.
             raise
         except AnswerCancelled:
-            self.last_metrics["transport_failure"] = "cancelled"
+            self.last_transport_failure = "cancelled"
             raise
         except Exception as exc:
             cause = exc.reason if isinstance(exc, URLError) else exc
-            self.last_metrics["transport_failure"] = (
+            self.last_transport_failure = (
                 "timeout" if isinstance(cause, TimeoutError) else
                 "unavailable" if isinstance(cause, OSError) else "invalid_response")
             if self.request_policy is not None:
@@ -1047,7 +1051,9 @@ class LocalModel:
                     if reference:
                         data["physical_relationships"] = reference
                         system += (" Apply the relevant physical_relationships in the reference data. "
-                                   "Choose the relationship using the constraints in the current question.")
+                                   "Choose the relationship using the constraints in the current question. "
+                                   "Explain the result once in natural prose, using any equation only where it helps. "
+                                   "Separate values the question supplies from quantities it leaves unknown.")
                     reasoning_guard_applied = True
                 if scoped_route and self.reusable_prefix:
                     from mia_prompt_prefix import stable_reference_envelope
@@ -1140,29 +1146,30 @@ class LocalModel:
         request_ready = perf_counter()
         first_text = None
         last_text = None
-        preview_held = False
+        boundary = None
         if self.stream:
             def accept_text(text):
                 nonlocal first_text, last_text
                 last_text = perf_counter() - started
                 if first_text is None:
                     first_text = last_text
-                if self.on_text is not None and not preview_held:
+                if self.on_text is not None and boundary is None:
                     if not ordinary_contract or not structured_prefix(text):
                         self.on_text(text)
             with self._open_chat(request, 180) as response:
                 # A capped Ollama sequence may still have a token in flight
                 # when the next request takes its slot. Wait for the terminal
                 # timing before publishing any of that request's partial text.
-                preview_held = self._chat_ended_at_length
+                boundary = self._stream_boundary
+                self._stream_boundary = "interrupted"
                 data = read_chat_stream(response, 1024*1024+1, accept_text, self.answer_cancelled)
-                self._chat_ended_at_length = data.get("done_reason") == "length"
+                self._stream_boundary = "length" if data.get("done_reason") == "length" else None
         else:
             raw=self._read_chat(request,180,1024*1024+1)
             if len(raw) > 1024 * 1024:
                 raise ValueError("Model response too large")
             data = json.loads(raw)
-            self._chat_ended_at_length = data.get("done_reason") == "length"
+            self._stream_boundary = "length" if data.get("done_reason") == "length" else None
         if self.answer_cancelled is not None and self.answer_cancelled():
             raise AnswerCancelled()
         response_complete = perf_counter()
@@ -1173,7 +1180,7 @@ class LocalModel:
         prefill_ns = data.get("prompt_eval_duration")
         # The runner's prefill interval starts after we submit the request.
         # Client-to-first-text time must include that interval for this turn.
-        if (preview_held and first_text is not None and type(prefill_ns) is int
+        if (boundary is not None and first_text is not None and type(prefill_ns) is int
                 and first_text - (request_ready - started) + STREAM_PREFILL_TOLERANCE < prefill_ns / 1e9):
             output_rejection = "stream_text_before_prefill"
         # Policy may have changed actual runner options or latched fallback.
@@ -1199,7 +1206,8 @@ class LocalModel:
                              "conflict_policy_pass":policy_pass,
                              "engine_gate_wait_seconds":round(self._engine_gate_wait_seconds,6),
                              "same_static_prefix_as_previous_answer": same_prefix,
-                             "stream_preview_held_after_length": preview_held,
+                             "stream_preview_held_after_length": boundary == "length",
+                             "stream_preview_held_after_interruption": boundary == "interrupted",
                              "requested_keep_alive": payload["keep_alive"],
                              "reply_token_budget":payload["options"]["num_predict"],
                              "done_reason":data.get("done_reason","unreported"),
