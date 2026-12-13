@@ -9,6 +9,7 @@ from datetime import datetime
 from time import perf_counter
 
 from mia_mind import Mind, VERSION, inline_language_task, main
+from mia_physics import qualitative_physics
 from mia_awareness import CHARACTER_IDENTITY, PROJECT_ORIGIN
 from mia_memory import interpret_fact, memory_key, preference, personal_identity_fact
 from mia_context import rank_records, possessive_subject
@@ -2107,6 +2108,12 @@ class CognitiveMind(Mind):
             return super().respond(value)
         if cmd == "/help":
             return super().respond(message) + "\n/en /es /learn TOPIC = FACT /correct TOPIC = FACT /ask TOPIC /knowledge /forgetknowledge TOPIC /calculate EXPRESSION /order TASKS /ordenar TAREAS /plan GOAL /curiosity /study /autostudy on|off /chat QUESTION /device /environment /resources /calendar /location CITY /location clear"
+        if not cmd.startswith("/"):
+            language = conversational_language(message, self.language)
+            physics = qualitative_physics(message, language)
+            if physics is not None:
+                self._language(language)
+                return self._record("physics", "verified_rule", "Applied a bounded qualitative physics rule.", physics)
         if not cmd.startswith("/") and self.model is None:
             self._gap("open_conversation")
             return self._record("conversation", "limited", "No model; record generic gap only.",

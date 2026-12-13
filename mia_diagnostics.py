@@ -4,6 +4,7 @@ import json
 import math
 import os
 import re
+import statistics
 import subprocess
 import tempfile
 
@@ -17,7 +18,8 @@ PIPELINE = (
     "transcript_repair_ms", "repair_attempts", "routing_context_and_reply_ms",
     "reply_ready_from_input_ms", "worker_complete_from_input_ms",
     "speech_prepare_and_play_ms", "reply_to_playback_ready_ms",
-    "playback_ready_from_input_ms", "speech_cancelled", "cancel_request_to_worker_complete_ms",
+    "playback_ready_from_input_ms", "speech_cancelled", "speech_failed", "cancel_request_to_worker_complete_ms",
+    "neural_answer_attempts",
 )
 VOICE = ("first_text_queued_ms", "first_audio_ready_ms", "first_playback_ready_ms", "total_response_ms")
 MODEL = (
@@ -28,6 +30,8 @@ MODEL = (
     "stream_preview_held_after_interruption",
 )
 OPTIONS = ("num_ctx", "num_thread", "num_gpu", "num_batch")
+BACKENDS = ("cpu", "vulkan", "rocm", "cuda", "metal")
+ALLOCATION = ("model_bytes", "cpu_bytes", "gpu_bytes", "context_length")
 RUNTIME = (
     "runtime_verified_owned", "runtime_trial", "external_power", "available_ram_bytes",
     "os_visible_ram_bytes", "battery_percent", "logical_cpus", "resident_models_count",
@@ -62,11 +66,18 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
         "pipeline": metrics(pipeline, PIPELINE),
         "response": metrics(voice, VOICE),
         "inference": metrics(model, MODEL),
-        "requested_options": metrics(policy.get("effective_options") or options, OPTIONS),
+        "requested_options": metrics(policy.get("requested_options") or options, OPTIONS),
+        "effective_options": (metrics(policy.get("effective_options") or {}, OPTIONS) if policy
+                              else metrics(options, OPTIONS) if model else {}),
         "done_reason": choice(model.get("done_reason"), ("stop", "length")),
         "transport_failure": choice(model.get("transport_failure"), ("timeout", "unavailable", "invalid_response", "cancelled")),
         "output_rejection": choice(model.get("output_rejection"), REJECTION),
         "fallback_reason": choice(policy.get("fallback_reason"), FALLBACK),
+        "post_request_sample": ({
+            "backend": choice(policy.get("sampled_runner_backend"), BACKENDS),
+            "offloaded_layers": metrics({"offloaded_layers": policy.get("runtime_reported_layers")}, ("offloaded_layers",)).get("offloaded_layers"),
+            **metrics(policy.get("allocation_after") or {}, ALLOCATION),
+        } if policy.get("allocation_after") else None),
         "invalidated": bool(invalidated),
         "runner_generation_before": runner_before,
         "runner_generation_after": runner_after,
@@ -92,25 +103,105 @@ def application_checkpoint(root):
     return None
 
 
-def export(path, root, snapshot, turns):
+def runtime_measurements(snapshot):
     version = snapshot.get("ollama_version")
     allocation = snapshot.get("allocation") or {}
+    from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
+    model = snapshot.get("model_digest") or allocation.get("digest")
+    return {
+        **metrics(snapshot, RUNTIME),
+        "version": version if isinstance(version, str) and re.fullmatch(r"\d+\.\d+\.\d+", version) else None,
+        "backend": choice(snapshot.get("backend"), BACKENDS),
+        "backend_evidence": choice(snapshot.get("backend_evidence"),
+                                   ("resident model reports zero GPU bytes", "loaded runner weights and resident GPU allocation")),
+        "placement": choice(allocation.get("placement"), ("cpu", "gpu", "hybrid", "not_loaded")),
+        "model_identity": {"tag": PINNED_TAG, "manifest_sha256": PINNED_DIGEST}
+                          if isinstance(model,str) and model.removeprefix("sha256:") == PINNED_DIGEST else None,
+        "kv_cache_type": choice(snapshot.get("kv_cache_type"), ("f16", "q8_0", "q4_0")),
+        **metrics(allocation, ALLOCATION),
+        "scope": "Runner and placement sample for the recorded instant.",
+    }
+
+
+def measurement_window(snapshot, options, number):
+    return {"event": "measurement_window", "number": number,
+            "runtime": runtime_measurements(snapshot), "requested_options": metrics(options, OPTIONS)}
+
+
+def _distribution(values):
+    sample = sorted(v for v in values if type(v) in (int, float) and math.isfinite(v) and v >= 0)
+    if not sample:
+        return {"count": 0}
+    return {"count": len(sample), "median": statistics.median(sample),
+            "p95": sample[math.ceil(.95 * len(sample)) - 1], "max": sample[-1]}
+
+
+def summarize_window(events):
+    start = None
+    groups = {"runner_started": [], "same_runner": [], "unknown_residency": [], "local": []}
+    transcription = []
+    failed = cancelled = 0
+    for event in events:
+        if event.get("event") == "measurement_window":
+            start = event
+            for group in groups.values():
+                group.clear()
+            transcription.clear()
+            failed = cancelled = 0
+        if start is None or "pipeline" not in event:
+            continue
+        pipeline = event["pipeline"]
+        if "asr_total_ms" in pipeline and "worker_complete_from_input_ms" not in pipeline:
+            transcription.append(pipeline["asr_total_ms"])
+        if event.get("invalidated") or pipeline.get("speech_cancelled"):
+            cancelled += 1
+            continue
+        if event.get("output_rejection") or event.get("transport_failure") or pipeline.get("speech_failed"):
+            failed += 1
+            continue
+        attempts = pipeline.get("neural_answer_attempts")
+        if attempts == 0:
+            groups["local"].append(event)
+        elif attempts == 1 and "wall_seconds" in event["inference"]:
+            before, after = event.get("runner_generation_before"), event.get("runner_generation_after")
+            group = ("runner_started" if after is not None and before != after else
+                     "same_runner" if after is not None else "unknown_residency")
+            groups[group].append(event)
+    if start is None:
+        return None
+    return {
+        "start": start, "failures": failed, "cancellations": cancelled,
+        "transcription_ms": _distribution(transcription),
+        "completed": {name: {
+            "count": len(rows),
+            "reply_ready_from_input_ms": _distribution(r["pipeline"].get("reply_ready_from_input_ms") for r in rows),
+            "first_visible_reply_ms": _distribution(r["response"].get("first_visible_reply_ms") for r in rows),
+            "first_audio_ready_ms": _distribution(r["response"].get("first_audio_ready_ms") for r in rows),
+            "worker_complete_from_input_ms": _distribution(r["pipeline"].get("worker_complete_from_input_ms") for r in rows),
+            "prompt_tokens_per_second": _distribution(r["inference"].get("prompt_eval_tokens_per_second") for r in rows),
+            "decode_tokens_per_second": _distribution(r["inference"].get("eval_tokens_per_second") for r in rows),
+        } for name, rows in groups.items()},
+    }
+
+
+def export(path, root, snapshot, turns, first_visible=None):
+    from mia_installation import lifecycle
+    first_visible = first_visible or {}
+    events = []
+    for turn in turns:
+        event = dict(turn)
+        visible = first_visible.get(event.pop("_turn_started_at", None))
+        if visible is not None:
+            event["response"] = dict(event["response"], first_visible_reply_ms=visible)
+        events.append(event)
     report = {
-        "schema": 1,
+        "schema": 2,
         "application_version": installed_version(root),
         "application_checkpoint": application_checkpoint(root),
-        "runtime": {
-            **metrics(snapshot, RUNTIME),
-            "version": version if isinstance(version, str) and re.fullmatch(r"\d+\.\d+\.\d+", version) else None,
-            "backend": choice(snapshot.get("backend"), ("cpu", "vulkan", "rocm", "cuda", "metal")),
-            "backend_evidence": choice(snapshot.get("backend_evidence"),
-                                       ("resident model reports zero GPU bytes", "loaded runner weights and resident GPU allocation")),
-            "placement": choice(allocation.get("placement"), ("cpu", "gpu", "hybrid", "not_loaded")),
-            "kv_cache_type": choice(snapshot.get("kv_cache_type"), ("f16", "q8_0", "q4_0")),
-            **metrics(allocation, ("model_bytes", "cpu_bytes", "gpu_bytes", "context_length")),
-            "scope": "Export-time runner and placement sample. Unknown fields are unverified.",
-        },
-        "turns": list(turns),
+        "runtime": runtime_measurements(snapshot),
+        "latest_measurement_window": summarize_window(events),
+        "latest_installation": lifecycle(),
+        "turns": events,
     }
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=Path(path).parent,
                                      prefix=".mia-diagnostics-", delete=False) as output:

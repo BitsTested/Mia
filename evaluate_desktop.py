@@ -725,7 +725,7 @@ def check_runtime_baseline_menu():
         root=tk.Tk()
         app=None
         try:
-            with patch.object(ui,"_local_json",side_effect=read), \
+            with patch.object(runtime,"runtime_json",side_effect=read), \
                     patch.object(ui,"RuntimeBaselineProbe",return_value=probe), \
                     patch("mia_awareness.device_status",return_value={"available_ram_bytes":8*1024**3,
                           "ram_bytes":16*1024**3,"external_power":True,"private_path":"private-fixture-not-for-output"}):

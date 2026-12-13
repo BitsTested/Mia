@@ -223,16 +223,19 @@ def prior_release_blobs(version, fetch=None):
     return blobs
 
 
-def stage_update(install_dir, source=DATABASE, backups=BACKUPS, target_sha=None, expected_version=None, expected_tree=None):
+def stage_update(install_dir, source=DATABASE, backups=BACKUPS, target_sha=None, expected_version=None, expected_tree=None,
+                 *, prepare=None, progress=None, before_commit=None):
     root=Path(install_dir).resolve()
     with mia_update.update_lock(root,"application.lock"):
         if expected_version is not None:
             from mia_release import installed_version, version_key
             if version_key(expected_version)<=version_key(installed_version(root)):
                 return root,None,False
-        return _stage_update(root,source,backups,target_sha,expected_version,expected_tree)
+        return _stage_update(root,source,backups,target_sha,expected_version,expected_tree,
+                             prepare,progress,before_commit)
 
-def _stage_update(install_dir, source, backups, target_sha, expected_version, expected_tree):
+def _stage_update(install_dir, source, backups, target_sha, expected_version, expected_tree,
+                  prepare=None, progress=None, before_commit=None):
     install_dir = Path(install_dir).resolve()
     if not (install_dir / "mia_cognition.py").is_file() or (install_dir / ".git").exists():
         raise ValueError("Use the extracted MIA application folder, not a Git checkout.")
@@ -244,7 +247,11 @@ def _stage_update(install_dir, source, backups, target_sha, expected_version, ex
         with tempfile.TemporaryDirectory(prefix="stage-", dir=control) as folder:
             scratch = Path(folder)
             archive = scratch / "source.zip"
+            if progress:
+                progress("Downloading application")
             archive.write_bytes(request_bytes(ARCHIVE_URL + sha, MAX_DOWNLOAD))
+            if progress:
+                progress("Verifying the application Git tree")
             unpacked = scratch / "app"
             unpacked.mkdir()
             archive_modes = safe_extract(archive, unpacked, sha)
@@ -267,8 +274,15 @@ def _stage_update(install_dir, source, backups, target_sha, expected_version, ex
                 changes = mia_update.plan(install_dir, new, known_sources=known_sources)
             if not changes and mia_update.load_manifest(install_dir) == new:
                 return install_dir, None, False
+            if prepare:
+                if expected_tree is None:
+                    raise ValueError("Dependency setup requires a verified release Git tree.")
+                prepare(unpacked, sha)
+            if progress:
+                progress("Backing up memories and profiles")
             backup = backup_profiles(source, Path(backups) / "automatic")
-            created, count = mia_update.apply(install_dir, control, unpacked, sha, known_sources=known_sources)
+            created, count = mia_update.apply(install_dir, control, unpacked, sha,
+                                             before_write=before_commit, known_sources=known_sources)
             print(f"Changed source files: {count}. Unchanged files were not rewritten.")
             if created and backup:
                 prune_automatic(backup)
@@ -280,16 +294,16 @@ def rollback_update(install_dir):
         return mia_update.rollback(root, control)
 
 
-def create_shortcuts(*, desktop_only=False, refresh_mia=False):
+def create_shortcuts(*, desktop_only=False, refresh_mia=False, install_dir=None, interpreter=None):
     """Create Windows shortcuts; refresh only recognized MIA links with consent."""
     import os
     import base64
     import subprocess
     if sys.platform != "win32":
         raise ValueError("Desktop shortcut setup is for Windows only.")
-    root = Path(__file__).resolve().parent
+    root = Path(install_dir) if install_dir is not None else Path(__file__).resolve().parent
     voice = BASE / "voice-venv" / "Scripts" / "python.exe"
-    python = voice if voice.is_file() else Path(sys.executable)
+    python = Path(interpreter) if interpreter is not None else voice if voice.is_file() else Path(sys.executable)
     # Desktop UI uses pythonw; maintenance remains a separate console operation.
     gui_python = python.with_name("pythonw.exe")
     if not gui_python.is_file():

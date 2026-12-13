@@ -21,9 +21,9 @@ from mia_acceleration import gpu_trial_options, ExperimentalRequestPolicy, docke
 from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
 from tools.install_managed_ollama import CANDIDATE_VERSION, verify_candidate
 
-def local_models():
+def local_models(port=11434):
     opener=build_opener(ProxyHandler({}),NoRedirect())
-    req=Request("http://127.0.0.1:11434/api/tags")
+    req=Request(f"http://127.0.0.1:{port}/api/tags")
     with opener.open(req,timeout=2) as response:
         raw=response.read(1024*1024+1)
     if len(raw)>1024*1024:
@@ -34,13 +34,13 @@ def local_models():
     return {item["name"] for item in payload["models"] if isinstance(item,dict) and isinstance(item.get("name"),str)}
 
 
-def loopback_port_unbound():
+def loopback_port_unbound(port=11434):
     """Check whether Windows can bind the address after a probe times out."""
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
             if sys.platform == "win32":
                 listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-            listener.bind(("127.0.0.1", 11434))
+            listener.bind(("127.0.0.1", port))
     except OSError:
         return False
     return True
@@ -133,7 +133,7 @@ def performance_snapshot(model=DEFAULT_MODEL, *, port=11434, evidence=None, requ
             "logical_cpus":os.cpu_count(),
             **observed}
 
-def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None):
+def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,port=11434):
     """Explicit local synthetic A/B probe. No user memories, no model downloads.
     Requests may reload the existing model; never change its stored settings.
     """
@@ -146,7 +146,7 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None):
     results=[]
     pressure_stop=False
     for name,options in BENCHMARK_PRESETS.items():
-        adapter=LocalModel(model,context_size=options["num_ctx"],
+        adapter=LocalModel(model,api_port=port,context_size=options["num_ctx"],
                            cpu_threads=options.get("num_thread"),
                            gpu_layers=options.get("num_gpu"),stream=True)
         rows=[]
@@ -316,14 +316,16 @@ def restore_process(token):
 
 
 class LocalRuntime:
-    def __init__(self):
+    def __init__(self, *, port=11434, managed_cache=None):
+        self.port=port
+        self.managed_cache=managed_cache
         self.owned=None
         self._close_tree=None
         self.status="unchecked"
         self.detail="Not checked yet."
-        self.vulkan_override=None
+        self.vulkan_override=False if managed_cache is not None else None
         self.launched_vulkan=None
-        self.runtime_trial=False
+        self.runtime_trial=managed_cache is not None
         self.evidence=None
         self._preload_attempted=False
         self.preload_status="not_requested"
@@ -336,12 +338,23 @@ class LocalRuntime:
         self._foreground_requested=Event()
         self.preload_wall_seconds=None
 
+    def models(self):
+        return local_models() if self.port == 11434 else local_models(self.port)
+
+    def port_unbound(self):
+        return loopback_port_unbound() if self.port == 11434 else loopback_port_unbound(self.port)
+
+    def runtime_json(self, endpoint, **options):
+        if self.port == 11434:
+            return _local_json(endpoint, **options)
+        return _local_json(endpoint, self.port, **options)
+
     def note_foreground_request(self):
         self._foreground_requested.set()
 
     def verified_owned(self):
         return (self.owned is not None and self.owned.poll() is None
-                and self.evidence is not None and self.evidence.listening(11434))
+                and self.evidence is not None and self.evidence.listening(self.port))
 
     def retention(self):
         from mia_awareness import device_status
@@ -363,7 +376,7 @@ class LocalRuntime:
                 generation=evidence.active_generation()
                 if type(generation) is not int or generation<1:
                     return
-                payload=_local_json("ps",timeout=.25)
+                payload=self.runtime_json("ps",timeout=.25)
                 allocation=model_allocation(model,payload)
                 count=len(payload["models"]) if isinstance(payload.get("models"),list) else None
                 observed=evidence.diagnostics(allocation,requested_layers=requested_layers,
@@ -401,7 +414,7 @@ class LocalRuntime:
             # Use fresh power/RAM and ownership after the loopback reads.
             from mia_awareness import device_status
             report=self.performance_snapshot(model.model,requested_layers=model.runner_options.get("num_gpu"))
-            inventory=_local_json("tags",timeout=.5)
+            inventory=self.runtime_json("tags",timeout=.5)
             report.update(device_status())
             report["runtime_verified_owned"]=self.verified_owned()
             return report,inventory
@@ -418,7 +431,7 @@ class LocalRuntime:
                 if not self.verified_owned():
                     return None
                 report=self.performance_snapshot(model.model)
-                return gpu_trial_options(name,host,report,_local_json("tags"))
+                return gpu_trial_options(name,host,report,self.runtime_json("tags"))
             except (OSError,HTTPException,ValueError,TypeError,KeyError,AttributeError):
                 return None
             finally:
@@ -442,7 +455,7 @@ class LocalRuntime:
                 if not self.verified_owned():
                     return False,"MIA-owned engine could not be verified; no restart or change."
                 report=self.performance_snapshot(model.model)
-                inventory=_local_json("tags",timeout=.5)
+                inventory=self.runtime_json("tags",timeout=.5)
                 if not docked_preflight(host,report,inventory):
                     return False,"Docked Z2 A, pinned runtime/model and memory headroom are required."
                 if report.get("owned_launch_vulkan_setting") not in ("1","true","True"):
@@ -450,7 +463,7 @@ class LocalRuntime:
                     if not self.verified_owned() or self.status!="ready":
                         return False,detail
                 report=self.performance_snapshot(model.model)
-                inventory=_local_json("tags",timeout=.5)
+                inventory=self.runtime_json("tags",timeout=.5)
                 options=gpu_trial_options("gpu-first-parallel",host,report,inventory)
                 if options is None:
                     # No implicit offload after an unsuccessful eligibility check.
@@ -485,7 +498,7 @@ class LocalRuntime:
             if not model.engine_gate.acquire(blocking=False):
                 return busy()
             try:
-                return quick_performance_benchmark(progress,model.model,
+                return quick_performance_benchmark(progress,model.model,port=self.port,
                     snapshot=lambda layers:self.performance_snapshot(model.model,requested_layers=layers))
             finally:
                 model.engine_gate.release()
@@ -498,19 +511,23 @@ class LocalRuntime:
         return status
 
     def _inventory_result(self,models):
+        if self.managed_cache is not None and not self.verified_owned():
+            return self._report("unavailable", "The managed inference port is occupied by an unowned service.")
         if self.runtime_trial:
             if (not self.verified_owned() or
-                    _local_json("version").get("version") != CANDIDATE_VERSION):
+                    self.runtime_json("version").get("version") != CANDIDATE_VERSION):
                 return self._report("unavailable", "The candidate service could not be attributed to MIA.")
-            if installed_digest(_local_json("tags")) != PINNED_DIGEST:
+            if installed_digest(self.runtime_json("tags")) != PINNED_DIGEST:
                 return self._report("missing_model", "The candidate requires the existing verified Qwen model.")
+        elif self.managed_cache is not None and installed_digest(self.runtime_json("tags")) != PINNED_DIGEST:
+            return self._report("missing_model", "The managed runtime requires the verified Qwen model.")
         if DEFAULT_MODEL in models:
             return self._report("ready","Local service reachable; required model installed. Inference not yet tested.")
         return self._report("missing_model","Local service reachable; required Qwen model missing.")
 
     def prepare(self,progress, *, allow_unbound_timeout=False):
         try:
-            models=local_models()
+            models=self.models()
             return self._inventory_result(models)
         except (OSError,HTTPException,ValueError,KeyError,TypeError) as exc:
             if self.owned is not None and self.owned.poll() is None:
@@ -519,7 +536,7 @@ class LocalRuntime:
             cause=exc.reason if isinstance(exc,URLError) else exc
             unbound_timeout=False
             if isinstance(cause,TimeoutError):
-                unbound_timeout=(allow_unbound_timeout or self.runtime_trial) and loopback_port_unbound()
+                unbound_timeout=(allow_unbound_timeout or self.runtime_trial) and self.port_unbound()
                 if not unbound_timeout:
                     return self._report("unavailable","Timed out checking the local AI engine. Retry when it is ready.")
             refused=isinstance(cause,ConnectionRefusedError) or (
@@ -529,7 +546,7 @@ class LocalRuntime:
             # The new serve must win the bind and prove its own listener before
             # the candidate becomes ready. Pre-existing listeners are untouched.
             if not refused and not unbound_timeout:
-                return self._report("unavailable","Could not read an Ollama model list on local port 11434. Check the local AI service, then retry.")
+                return self._report("unavailable","Could not read an Ollama model list on the local inference port. Check the local AI service, then retry.")
         try:
             executable=str(verify_candidate(Path.home())) if self.runtime_trial else locate_ollama()
         except (OSError, ValueError, TypeError):
@@ -538,8 +555,10 @@ class LocalRuntime:
             return self._report("unavailable","Ollama executable not found. Check its installation.")
         progress("Starting local AI engine...")
         try:
-            env=dict(os.environ,OLLAMA_HOST="127.0.0.1:11434",
+            env=dict(os.environ,OLLAMA_HOST=f"127.0.0.1:{self.port}",
                      OLLAMA_NUM_PARALLEL="1",OLLAMA_MAX_LOADED_MODELS="1")
+            if self.managed_cache is not None:
+                env["OLLAMA_MODELS"]=str(self.managed_cache)
             if self.runtime_trial:
                 env["OLLAMA_DEBUG"]="1"  # Only parsed runner diagnostics are retained.
             # Retain the existing model cache; no download or copy at startup.
@@ -565,7 +584,7 @@ class LocalRuntime:
         except OSError:
             # A login-started service might have become available meanwhile.
             try:
-                return self._inventory_result(local_models())
+                return self._inventory_result(self.models())
             except (OSError,HTTPException,ValueError,KeyError,TypeError):
                 return self._report("unavailable","Could not start the installed Ollama executable.")
         return self.wait_ready(progress)
@@ -575,7 +594,7 @@ class LocalRuntime:
         deadline=time.monotonic()+30
         while time.monotonic()<deadline:
             try:
-                models=local_models()
+                models=self.models()
                 if self.runtime_trial and not self.verified_owned() and self.owned is not None and self.owned.poll() is None:
                     time.sleep(.3)
                     continue
@@ -605,17 +624,17 @@ class LocalRuntime:
                         return False, "Select the approved Qwen model before starting the runtime trial."
                     try:
                         verify_candidate(Path.home())
-                        _local_json("tags", timeout=.5)
+                        self.runtime_json("tags", timeout=.5)
                         if not self.verified_owned():
                             return False, "An external local engine is using the Ollama port."
                     except URLError as exc:
                         cause = exc.reason
                         if not (isinstance(cause, ConnectionRefusedError) or
                                 getattr(cause, "winerror", None) == 10061 or
-                                (isinstance(cause, TimeoutError) and loopback_port_unbound())):
+                                (isinstance(cause, TimeoutError) and self.port_unbound())):
                             return False, "Could not safely verify the local inference port."
                     except TimeoutError:
-                        if not loopback_port_unbound():
+                        if not self.port_unbound():
                             return False, "Could not safely verify the local inference port."
                     except (OSError, HTTPException, ValueError, TypeError):
                         return False, "Stage and verify the candidate runtime before selecting it."
@@ -623,7 +642,7 @@ class LocalRuntime:
                 owned_handoff = self.verified_owned()
                 self.close()
                 self.runtime_trial = enabled
-                self.vulkan_override = False if enabled else None
+                self.vulkan_override = False if enabled or self.managed_cache is not None else None
                 if self.prepare(progress, allow_unbound_timeout=enabled or owned_handoff) != "ready":
                     failure = self.detail
                     self.close()
@@ -645,7 +664,7 @@ class LocalRuntime:
             raise ValueError("Invalid Vulkan preference")
         if self.owned is None or self.owned.poll() is not None:
             try:
-                models=local_models()
+                models=self.models()
                 self._inventory_result(models)
                 return "Existing Ollama service is external to MIA; no restart or backend change performed. Its Vulkan support depends on its installed version and startup configuration."
             except (OSError,HTTPException,ValueError,KeyError,TypeError) as exc:
@@ -676,7 +695,7 @@ class LocalRuntime:
         if not (explicit or (performance_enabled() and os.environ.get("MIA_PRELOAD") == "1")):
             return False
         if not (self.status == "ready" and self.owned is not None and self.owned.poll() is None
-                and self.evidence is not None and self.evidence.listening(11434)):
+                and self.evidence is not None and self.evidence.listening(self.port)):
             self.preload_status="skipped_unowned_or_not_ready"
             return False
         from mia_awareness import device_status
@@ -687,6 +706,7 @@ class LocalRuntime:
         from mia_mind import LocalModel
         options=dict(model.runner_options)
         loader=LocalModel(model.model, keep_alive=model.effective_keep_alive())
+        loader.api_port=self.port
         process=self.owned
         answer_calls=model.answer_calls
         self._preload_attempted=True
@@ -742,11 +762,11 @@ class LocalRuntime:
 
     def performance_snapshot(self, model, *, requested_layers=None):
         owned = self.owned is not None and self.owned.poll() is None
-        evidence = self.evidence if owned and self.evidence is not None and self.evidence.listening(11434) else None
+        evidence = self.evidence if owned and self.evidence is not None and self.evidence.listening(self.port) else None
         requested = None
         if evidence is not None and self.launched_vulkan is not None:
             requested = self.launched_vulkan.strip().lower() in ("1","true")
-        return {**performance_snapshot(model, evidence=evidence, requested_vulkan=requested, requested_layers=requested_layers),
+        return {**performance_snapshot(model, port=self.port, evidence=evidence, requested_vulkan=requested, requested_layers=requested_layers),
                 "runtime_owned": owned, "runtime_verified_owned": evidence is not None,
                 "owned_launch_vulkan_setting": self.launched_vulkan if owned else None,
                 "runtime_trial": self.runtime_trial and evidence is not None,

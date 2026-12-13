@@ -75,7 +75,7 @@ def check_release(root,fetch=None):
     except (KeyError, TypeError) as exc:
         raise ValueError("GitHub did not supply the approved release's Git tree.") from exc
 
-def install_release(root,release):
+def install_release(root,release,**installation):
     from mia_maintenance import stage_update
     current = installed_version(root)
     if release.version.endswith("-dev") and not current.endswith("-dev"):
@@ -84,5 +84,6 @@ def install_release(root,release):
         return False
     if release.tree is None:
         raise ValueError("This release has no approved Git tree. Check for updates again.")
-    _,_,changed=stage_update(root,target_sha=release.sha,expected_version=release.version,expected_tree=release.tree)
+    _,_,changed=stage_update(root,target_sha=release.sha,expected_version=release.version,
+                             expected_tree=release.tree,**installation)
     return changed

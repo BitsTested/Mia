@@ -741,6 +741,7 @@ class LocalModel:
         context_scope = "unchanged"
         prefix_layout = False
         reasoning_guard_applied = False
+        physical_guidance_applied = False
         refined_prefix_applied = False
         clock_last_applied = False
         user = message
@@ -1052,6 +1053,7 @@ class LocalModel:
                     reference = physics_reference(message)
                     if reference:
                         data["physical_relationships"] = reference
+                        physical_guidance_applied = True
                         system += (" Apply the relevant physical_relationships in the reference data. "
                                    "Choose the relationship using the constraints in the current question. "
                                    "Explain the result once in natural prose, using any equation only where it helps. "
@@ -1103,6 +1105,10 @@ class LocalModel:
         # A narrowly requested literal/number does not need 256 output tokens.
         # Preserve long-form, translation and code paths without truncation.
         budget = reply_token_budget(message)
+        if physical_guidance_applied and context.get("language") == "es":
+            # Spanish explanations in this opt-in path reached the 256-token cap
+            # after the governing relation but before the conclusion.
+            budget = max(budget, 384)
         if acknowledgment is not None:
             budget = min(96,max(24,len(acknowledgment.encode("utf-8"))+8))
         if policy is not None:

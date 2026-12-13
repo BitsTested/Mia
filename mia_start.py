@@ -29,11 +29,13 @@ def approve(prompt):
     except (EOFError, KeyboardInterrupt):
         return False
 
-def prepare_voice(*, directory=VOICE_ENV, base_python=None, ask=approve):
+def prepare_voice(*, directory=VOICE_ENV, base_python=None, ask=approve, app=None, execute=None):
+    app = ROOT if app is None else app
+    execute = run if execute is None else execute
     directory = Path(directory)
     base = str(base_python or sys.executable)
     python = environment_python(directory)
-    requirements = ROOT / "requirements-voice.txt"
+    requirements = app / "requirements-voice.txt"
     fingerprint = hashlib.sha256(requirements.read_bytes()).hexdigest()
     marker = directory / ".mia-voice-requirements"
     if python.is_file():
@@ -41,7 +43,7 @@ def prepare_voice(*, directory=VOICE_ENV, base_python=None, ask=approve):
             same_requirements = marker.read_text(encoding="ascii").strip() == fingerprint
         except OSError:
             same_requirements = False
-        status = run([python, ROOT / "mia_voice.py", "--check"], quiet=True, timeout=60)
+        status = execute([python, app / "mia_voice.py", "--check"], quiet=True, timeout=60)
         if status == 0 and same_requirements:
             print("Voice ready (offline).")
             return str(python), True
@@ -56,23 +58,62 @@ def prepare_voice(*, directory=VOICE_ENV, base_python=None, ask=approve):
     if not ask("Prepare or repair MIA voice now? Internet is needed only for missing components"):
         return base, False
     if not python.is_file():
-        if run([base, "-m", "venv", directory], timeout=180) != 0 or not python.is_file():
+        if execute([base, "-m", "venv", directory], timeout=180) != 0 or not python.is_file():
             print("Voice environment could not be created. Typed mode remains available.")
             return base, False
     if status != 3 or not same_requirements:
-        if run([python, "-m", "pip", "install", "-r", requirements], timeout=900) != 0:
+        if execute([python, "-m", "pip", "install", "-r", requirements], timeout=900) != 0:
             print("Voice dependency installation failed. Typed mode remains available.")
             return base, False
-    if run([python, ROOT / "mia_voice.py", "--check"], quiet=True, timeout=60) != 0:
-        if run([python, ROOT / "mia_voice.py", "--prepare"], timeout=900) != 0:
+    if execute([python, app / "mia_voice.py", "--check"], quiet=True, timeout=60) != 0:
+        if execute([python, app / "mia_voice.py", "--prepare"], timeout=900) != 0:
             print("Voice model setup failed. Typed mode remains available.")
             return base, False
-    if run([python, ROOT / "mia_voice.py", "--check"], quiet=True, timeout=60) != 0:
+    if execute([python, app / "mia_voice.py", "--check"], quiet=True, timeout=60) != 0:
         print("Voice readiness check failed. Typed mode remains available.")
         return base, False
     marker.write_text(fingerprint, encoding="ascii")
     print("Voice installed and ready. No microphone recording has occurred.")
     return str(python), True
+
+def installation_voice_dir(home, mode):
+    from mia_update import checked
+    return checked(home, (".mia", "voice-venv" if mode == "existing" else "voice-venv-092"))
+
+def prepare_installation_speech(app, home, cancel):
+    from mia_dependency_download import check_cancel
+    from mia_gpu import own_windows_process_tree
+
+    def execute(args, *, quiet=False, timeout):
+        check_cancel(cancel)
+        proc = subprocess.Popen([str(a) for a in args], cwd=app,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        close_tree = own_windows_process_tree(proc)
+        try:
+            deadline = time.monotonic() + timeout
+            while proc.poll() is None and time.monotonic() < deadline:
+                cancel.wait(.2)
+                check_cancel(cancel)
+            return proc.returncode if proc.returncode is not None else 1
+        finally:
+            if close_tree is not None:
+                close_tree()
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+
+    existing = installation_voice_dir(home, "existing")
+    python = environment_python(existing)
+    compatible = python.is_file() and execute([python, "-c", "import sys; sys.exit(sys.version_info[:2] != (3, 12))"], timeout=10) == 0
+    if compatible and execute([python, app / "mia_voice.py", "--check"], timeout=60) == 0:
+        return "existing"
+    managed = installation_voice_dir(home, "managed")
+    _, ready = prepare_voice(directory=managed, base_python=sys._base_executable,
+                             ask=lambda _: True, app=app, execute=execute)
+    if not ready:
+        raise RuntimeError("Required speech recognition could not be prepared and verified.")
+    return "managed"
 
 def main():
     if not (3,10) <= sys.version_info[:2] <= (3,13):

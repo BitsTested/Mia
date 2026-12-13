@@ -6,7 +6,7 @@ from time import perf_counter
 import subprocess
 from pathlib import Path
 from mia_release import check_release, installed_version
-from mia_runtime import LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS, _local_json
+from mia_runtime import LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS
 from mia_runtime_probe import RuntimeBaselineProbe
 from mia_mind import LocalModel, LEAN_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT, FULL_SYSTEM_PROMPT
 import json
@@ -26,7 +26,7 @@ from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
 from mia_stream_speech import SpeechPreparation, early_group, complete_audio_segments, SpeechTurn
 from mia_acceleration import GPU_TRIALS, CPU_FALLBACK
-from mia_diagnostics import export as export_diagnostics, turn_measurements
+from mia_diagnostics import export as export_diagnostics, measurement_window, turn_measurements
 from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION, CANDIDATE_VERSION
 
 BG="#101010"
@@ -125,7 +125,11 @@ class Worker:
             gpu_trial=None
             integrated_docked_mode=False
             baseline_probe=RuntimeBaselineProbe()
-            diagnostic_turns=deque(maxlen=24)
+            diagnostic_turns=deque(maxlen=128)
+            diagnostic_window=0
+            if isinstance(session.model,LocalModel) and getattr(self.runtime,"managed_cache",None) is not None:
+                session.model.api_port=self.runtime.port
+                session.model.runner_options=dict(CPU_FALLBACK)
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
             initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt,session.model.reusable_prefix,session.model.reasoning_guard,session.model.refined_prefix,session.model.prefix_clock_last) if initial_runner_options is not None else None
             def recover():
@@ -180,7 +184,7 @@ class Worker:
                         elif job=="performance_baseline":
                             from mia_awareness import device_status
                             report=baseline_probe.capture(self.runtime,session.model.model,
-                                session.model.runner_options,lambda endpoint:_local_json(endpoint,timeout=.5),device_status)
+                                session.model.runner_options,lambda endpoint:self.runtime.runtime_json(endpoint,timeout=.5),device_status)
                             self.events.put(("runtime_detail",json.dumps(report,indent=2)))
                         elif job=="performance_report":
                             report=self.runtime.performance_snapshot(session.model.model,
@@ -338,13 +342,23 @@ class Worker:
                                                 "errors":[t["error"] for t in row["trials"] if "error" in t]})
                             self.events.put(("runtime_detail",json.dumps(summary,indent=2)+"\n"+report["note"]))
                         self.events.put(("idle",None))
-                    elif job=="export_diagnostics":
+                    elif job in ("mark_diagnostics","export_diagnostics"):
                         if self.runtime is None or initial_runner_options is None:
                             raise RuntimeError("Local runtime diagnostics are unavailable.")
                         snapshot=self.runtime.performance_snapshot(session.model.model,
                             requested_layers=session.model.runner_options.get("num_gpu"))
-                        export_diagnostics(args[0],Path(__file__).resolve().parent,snapshot,diagnostic_turns)
-                        self.events.put(("runtime_detail","Diagnostic report saved with no conversation text."))
+                        from mia_acceleration import installed_digest
+                        try:
+                            snapshot["model_digest"]=installed_digest(self.runtime.runtime_json("tags",timeout=.5))
+                        except (OSError,ValueError):
+                            pass
+                        if job=="mark_diagnostics":
+                            diagnostic_window+=1
+                            diagnostic_turns.append(measurement_window(snapshot,session.model.runner_options,diagnostic_window))
+                            self.events.put(("runtime_detail",f"Diagnostic window {diagnostic_window} marked."))
+                        else:
+                            export_diagnostics(args[0],Path(__file__).resolve().parent,snapshot,diagnostic_turns,args[1])
+                            self.events.put(("runtime_detail","Diagnostic report saved with no conversation text."))
                         self.events.put(("idle",None))
                     elif job=="select_runtime_trial":
                         if self.runtime is None or initial_runner_options is None:
@@ -473,6 +487,7 @@ class Worker:
                             result["replayable"]=not args[0].strip().startswith("/") and not rejected
                         published = False
                         speech_started = None
+                        speech_failed = False
                         def publish():
                             nonlocal published
                             if not published and not turn.invalidated.is_set() and job in ("respond","confirm"):
@@ -512,6 +527,7 @@ class Worker:
                                 if job=="audition":
                                     self.events.put(("audition_failed",session.voice_notice or "Could not play this voice preview. Check the installed voice and audio output."))
                                 else:
+                                    speech_failed = True
                                     self.events.put(("speech_failed","Speech playback failed."))
                             if session.voice_notice and job!="audition":
                                 self.events.put(("notice",session.voice_notice))
@@ -527,15 +543,17 @@ class Worker:
                             if speech_started is not None:
                                 trace["speech_prepare_and_play_ms"]=round((completed_at-speech_started)*1000,3)
                             trace["speech_cancelled"]=turn.stop.is_set()
+                            trace["speech_failed"]=speech_failed
                             if turn.cancelled_at is not None:
                                 trace["cancel_request_to_worker_complete_ms"]=round((completed_at-turn.cancelled_at)*1000,3)
                             neural=trace.get("neural_answer_attempts")
                             cache=cache_after if neural==1 and cache_after and cache_after[0]==(cache_before[0] if cache_before else 0)+1 else None
                             model_metrics=({**getattr(session.model,"last_metrics",{}),
                                 "transport_failure":getattr(session.model,"last_transport_failure",None)} if neural else {})
-                            diagnostic_turns.append(turn_measurements(trace,session.voice_timings,model_metrics,
+                            measurement=turn_measurements(trace,session.voice_timings,model_metrics,
                                 getattr(session.model,"runner_options",{}),cache,invalidated=turn.invalidated.is_set(),
-                                runner_before=runner_before,runner_after=runner_after))
+                                runner_before=runner_before,runner_after=runner_after)
+                            diagnostic_turns.append(dict(measurement,_turn_started_at=requested_at))
                         self.events.put(("idle",None))
                     elif job=="read_selected_file":
                         self.events.put(("reply",session.read_selected_file(*args,progress)))
@@ -609,14 +627,16 @@ class Worker:
             self.speech_stop_requested_at=perf_counter()
 
 class App:
-    def __init__(self,root,check_on_start=True):
+    def __init__(self,root,check_on_start=True,*,runtime=None,on_ready=None):
         self.root=root
-        self.worker=Worker()
+        self.worker=Worker() if runtime is None else Worker(runtime=runtime)
+        self.on_ready=on_ready
         self.busy=True
         self.closing=False
         self.pending=False
         self.recording=False
         self.last_visible_text_seconds=None
+        self.diagnostic_visibility=deque(maxlen=128)
         self.requested_timings=False
         self.devices={}
         self.saved_mic=None
@@ -817,6 +837,7 @@ class App:
         perf_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Inference performance",menu=perf_menu)
         perf_menu.add_command(label="GPU and RAM diagnostics",command=lambda:self.performance_action("performance_report"))
+        perf_menu.add_command(label="Mark diagnostic window",command=lambda:self.performance_action("mark_diagnostics"))
         perf_menu.add_command(label="Save diagnostics report…",command=self.save_diagnostics)
         perf_menu.add_command(label="Read-only runtime baseline",command=lambda:self.performance_action("performance_baseline"))
         perf_menu.add_command(label="Toggle progressive text (experimental)",command=lambda:self.performance_action("performance_stream"))
@@ -1404,7 +1425,7 @@ class App:
         path=filedialog.asksaveasfilename(parent=self.root,title="Save MIA diagnostics",
             initialfile="mia-diagnostics.json",defaultextension=".json",filetypes=[("JSON","*.json")])
         if path:
-            self.performance_action("export_diagnostics",path)
+            self.performance_action("export_diagnostics",path,dict(self.diagnostic_visibility))
 
     def select_runtime_zip(self,version=OLLAMA_IMPORT_VERSION):
         if sys.platform!="win32" or self.busy or self.pending or self.closing or not self.profile_selected:
@@ -1529,7 +1550,7 @@ class App:
             return
         warning = "\n\nThis is a development preview, not a certified stable release." if release.version.endswith("-dev") else ""
         if not messagebox.askyesno("Update MIA",
-            f"Install MIA v{release.version}?{warning}\n\nSaved memories and profiles will be backed up. This chat will close, the application files will be updated, and MIA will reopen."):
+            f"Install MIA v{release.version}?{warning}\n\nMIA will download any required components, back up saved profiles and memories, and reopen after installation."):
             return
         self.restart_release=release
         self.close()
@@ -1624,6 +1645,9 @@ class App:
                 elif kind=="ready":
                     self.avatar.stop()
                     self.apply_profile(value,False)
+                    if self.on_ready and self.runtime_state=="ready":
+                        self.on_ready()
+                        self.on_ready=None
                 elif kind=="profile":
                     self.avatar.stop()
                     self.apply_profile(value,True)
@@ -1675,6 +1699,7 @@ class App:
                     if self.last_visible_text_seconds is None:
                         self.root.update_idletasks()
                         self.last_visible_text_seconds=perf_counter()-requested_at
+                        self.diagnostic_visibility.append((requested_at,round(self.last_visible_text_seconds*1000,3)))
                 elif kind=="acceleration_observation":
                     # The detailed nonprivate record is available in /timings and diagnostics.
                     self.last_acceleration_observation=value
@@ -1704,6 +1729,7 @@ class App:
                         if value.get("requested_at") is not None and self.last_visible_text_seconds is None:
                             self.root.update_idletasks()
                             self.last_visible_text_seconds=perf_counter()-value["requested_at"]
+                            self.diagnostic_visibility.append((value["requested_at"],round(self.last_visible_text_seconds*1000,3)))
                         if value.get("replayable"):
                             self.replay_reply={key:value[key] for key in ("text","language")}
                 elif kind=="reply_duration":
@@ -1849,26 +1875,57 @@ def main():
     directory=Path(__file__).resolve().parent
     release=None
     restore=False
+    restart=False
+    interpreter=None
     try:
         with desktop_lock(), update_lock(directory,"application.lock"):
             with update_lock(directory) as control:
                 finish(directory,control)
-            root=tk.Tk()
-            app=App(root)
-            root.title("Project Mia — "+installed_version(directory))
-            root.mainloop()
-            release=app.restart_release
-            restore=app.rollback_requested
+            from mia_installation import PORT, bootstrap_updated_app, installation_status, model_path
+            from mia_start import environment_python, installation_voice_dir
+            from mia_update_window import notify, progress_window
+            checkpoint, requirements=installation_status(directory)
+            if checkpoint and requirements is None:
+                _,error=progress_window("Completing MIA setup",lambda progress,cancel,_commit:
+                    bootstrap_updated_app(directory,checkpoint,progress,cancel))
+                if error is not None:
+                    notify("MIA setup",f"{error}\n\nMIA will reopen the previous version if it was available.")
+                    restart=installation_status(directory)[0] != checkpoint
+                    if not restart:
+                        return
+                else:
+                    checkpoint,requirements=installation_status(directory)
+            runtime=None
+            if requirements is not None:
+                voice_dir=installation_voice_dir(Path.home(),requirements["speech"])
+                if Path(sys.prefix).resolve() != voice_dir.resolve():
+                    interpreter=environment_python(voice_dir).with_name("pythonw.exe")
+                    if not interpreter.is_file():
+                        raise ValueError("The verified speech environment is unavailable.")
+                    restart=True
+                runtime=LocalRuntime(port=PORT,managed_cache=model_path(Path.home(),requirements["model_mode"]))
+            if not restart:
+                root=tk.Tk()
+                ready_path=os.environ.pop("MIA_RESTART_ACK",None)
+                app=App(root,runtime=runtime,on_ready=lambda: Path(ready_path).touch() if ready_path else None)
+                root.title("Project Mia — "+installed_version(directory))
+                root.mainloop()
+                release=app.restart_release
+                restore=app.rollback_requested
     except (OSError,ValueError,RuntimeError) as exc:
         root=tk.Tk()
         root.withdraw()
         messagebox.showerror("MIA","MIA is already running or needs update recovery.\n"+str(exc),parent=root)
         root.destroy()
         return
-    if restore or release is not None:
+    if restart or restore or release is not None:
         try:
-            arguments = ("rollback",) if restore else (release.version, release.sha, release.tree)
-            subprocess.Popen([sys.executable,str(directory/"mia_update_window.py"),*arguments],cwd=str(directory))
+            if restart:
+                from mia_update_window import reopen
+                reopen(directory,interpreter)
+            else:
+                arguments = ("rollback",) if restore else (release.version, release.sha, release.tree)
+                subprocess.Popen([sys.executable,str(directory/"mia_update_window.py"),*arguments],cwd=str(directory))
         except OSError as exc:
             root=tk.Tk()
             root.withdraw()
