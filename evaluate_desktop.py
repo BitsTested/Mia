@@ -81,9 +81,12 @@ def check_rollback_relaunch(folder):
     staged = folder / "staged"
     app_dir.mkdir()
     staged.mkdir()
-    for name in ("mia_update_window.py","mia_update.py","mia_release.py","mia_maintenance.py"):
-        shutil.copyfile(ROOT/name, app_dir/name)
-        shutil.copyfile(ROOT/name, staged/name)
+    dependencies = (*ROOT.glob("mia_*.py"), ROOT / "mia-qwen-manifest.json")
+    for dest in (app_dir, staged):
+        for dependency in dependencies:
+            shutil.copyfile(dependency, dest / dependency.name)
+        (dest / "tools").mkdir()
+        shutil.copyfile(ROOT / "tools/install_managed_ollama.py", dest / "tools/install_managed_ollama.py")
     launch = app_dir/"mia_desktop.pyw"
     launch.write_text("from pathlib import Path\nPath('reopened.txt').write_text('restored')\n", encoding="utf-8")
     (staged/launch.name).write_text("raise RuntimeError('Wrong launcher')\n", encoding="utf-8")

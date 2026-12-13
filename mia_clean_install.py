@@ -12,7 +12,6 @@ from mia_maintenance import backup_profiles, create_shortcuts, safe_extract, ver
 from mia_release import installed_version
 from mia_start import environment_python, installation_voice_dir
 from mia_update import (COMMIT_MARKER, MANIFEST, checked, desktop_lock, source_manifest, write_json)
-from mia_update_window import notify, progress_window, reopen
 
 
 def install_clean(archive, receipt, destination, progress, cancel, commit):
@@ -53,6 +52,7 @@ def install_clean(archive, receipt, destination, progress, cancel, commit):
 
 
 def main():
+    from mia_update_window import notify, progress_window, reopen_checked
     archive, metadata = map(Path, sys.argv[1:])
     with metadata.open("rb") as source:
         receipt = json.loads(source.read(16385))
@@ -62,7 +62,12 @@ def main():
     if error is not None:
         notify("MIA setup", str(error))
         return 1
-    reopen(destination)
+    try:
+        reopen_checked(destination)
+    except (OSError,RuntimeError,ValueError) as error:
+        record_lifecycle("failed",receipt["projection_commit"])
+        notify("MIA setup",str(error))
+        return 1
     return 0
 
 

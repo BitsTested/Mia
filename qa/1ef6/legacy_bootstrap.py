@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from mia_maintenance import safe_extract
+from mia_update import MANIFEST, digest
 from tools.build_application_archive import archive, git
 
 WRAPPER = r"""
@@ -17,14 +18,17 @@ from pathlib import Path
 from unittest.mock import patch
 import mia_maintenance as old
 root=Path.cwd()
-package, revision, tree, previous= sys.argv[1:]
+package, revision, tree, expected= sys.argv[1:]
 payload = Path(package).read_bytes()
-# The extracted old archive owns no installation manifest. Use the published
-# installed-version blob inventory from its exact Git commit, as GitHub would.
-original = json.loads(Path(previous).read_text(encoding="utf-8"))
-with patch.object(old, "request_bytes", return_value=payload), \
-     patch.object(old, "prior_release_blobs", return_value=original):
-    _, _, changed=old.stage_update(root, target_sha=revision, expected_tree=tree, expected_version="0.9.2")
+with patch.object(old, "request_bytes", return_value=payload):
+    try:
+        _, _, changed=old.stage_update(root, target_sha=revision, expected_tree=tree, expected_version="0.9.2")
+    except ValueError as error:
+        if expected == "restored" or "unmanaged local file" not in str(error):
+            raise
+        assert (root / "MIA-VERSION.txt").read_text().strip() == "0.8.3"
+        sys.exit(0)
+assert expected == "restored"
 assert changed and (root / "mia-dependencies.json").is_file()
 assert (root / "MIA-VERSION.txt").read_text().strip() == "0.9.2"
 assert (root / "MIA-SOURCE-MANIFEST.json").is_file()
@@ -62,22 +66,23 @@ def main(path):
         app.mkdir()
         package = folder / "old.zip"
         package.write_bytes(archive(older))
-        modes = safe_extract(package, app, older)
-        # Use the exact installed files' Git object IDs. No ownership is claimed
-        # for anything outside the verified older archive.
-        actual = {name: git("rev-parse", f"{older}:{name}").decode().strip() for name in modes}
-        blobs = folder / "old-blobs.json"
-        blobs.write_text(json.dumps(actual), encoding="utf-8")
+        contents = safe_extract(package, app, older)
         home = folder / "home"
         home.mkdir()
         env = dict(os.environ, USERPROFILE=str(home), PYTHONUTF8="1")
         if os.name != "nt":
             env["HOME"] = str(home)
-        with_backup = [str(path / "application.zip"), report["projection_commit"], report["projection_tree"], str(blobs)]
-        subprocess.run([sys.executable,"-c",WRAPPER,*with_backup],cwd=app, env=env,check=True)
+        with_backup = [str(path / "application.zip"), report["projection_commit"], report["projection_tree"]]
+        subprocess.run([sys.executable,"-c",WRAPPER,*with_backup,"refusal"],cwd=app,env=env,check=True)
+        # Represent a verified installed copy with the exact existing updater's
+        # source ownership format. The raw extracted build was examined above.
+        files = {name: digest(app / name) for name in contents}
+        (app / MANIFEST).write_text(json.dumps({"commit": older, "files": files}), encoding="utf-8")
+        subprocess.run([sys.executable,"-c",WRAPPER,*with_backup,"restored"],cwd=app,env=env,check=True)
         subprocess.run([sys.executable,"-c",BOOTSTRAP,report["projection_commit"]],cwd=app,env=env,check=True)
     (path / "legacy-bootstrap.json").write_text(json.dumps({"published_start": older,
-        "fixture_target": report["projection_commit"], "old_updater_verified_and_committed": True,
+        "fixture_target": report["projection_commit"], "raw_extracted_install_refused_unknown_ownership": True,
+        "old_updater_with_verified_ownership_committed": True,
         "failed_dependency_bootstrap_restored_previous_source": True, "delivery": "controlled fixture"},indent=2))
 
 
