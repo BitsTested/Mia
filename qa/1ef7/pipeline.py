@@ -27,7 +27,8 @@ def run(args):
     if not all(voice.asset_matches(args.voice_assets/name,name) for name,_ in voice.ASSETS["Claude"]):
         raise ValueError("Pinned Claude audio asset missing.")
     start=perf_counter()
-    path=Path(snapshot_download("Systran/faster-whisper-base",revision=PIN,cache_dir=args.whisper,local_files_only=True))
+    path=Path(snapshot_download("Systran/faster-whisper-base",revision=PIN,cache_dir=args.whisper,
+                                local_files_only=True,allow_patterns=["*.json","*.bin","*.txt"]))
     with (path/"model.bin").open("rb") as file:
         if hashlib.file_digest(file,"sha256").hexdigest()!=SHA:
             raise ValueError("Recognition model digest mismatch.")
@@ -48,7 +49,10 @@ def run(args):
             spoken_complete=perf_counter()
             review=session.listen(lambda _status:None)
             first_review=perf_counter()
-            result=session.confirm(review["original"],lambda _status:None)
+            confirmed=review.get("question_option") if args.question_form else review["original"]
+            if confirmed is None:
+                raise RuntimeError("This fixture did not offer an alternative question form.")
+            result=session.confirm(confirmed,lambda _status:None)
             text_ready=perf_counter()
             if session.mind.turn_outcome!="generated_unverified":
                 raise RuntimeError(result["text"])
@@ -59,7 +63,7 @@ def run(args):
             data={"recognition":"pinned Base CPU int8; WAV injected at capture boundary",
                   "runtime":_local_json("version",args.port)["version"],"model_manifest":PINNED_DIGEST,
                   "voice":"pinned Claude CPU 2 threads, regional phoneme layer","target_input_seconds":len(audio)/16000,
-                  "recognized":review["original"],"explicit_confirmation":True,"answer":result["text"],
+                  "recognized":review["original"],"confirmed_text":confirmed,"explicit_confirmation":True,"answer":result["text"],
                   "first_audio_prepared_ms":round((audio_ready-spoken_complete)*1000,3),
                   "transcription_to_review_ms":round((first_review-spoken_complete)*1000,3),
                   "review_to_text_ms":round((text_ready-first_review)*1000,3),
@@ -76,6 +80,7 @@ if __name__=="__main__":
     p.add_argument("--port",type=int,required=True)
     p.add_argument("--whisper",type=Path,required=True)
     p.add_argument("--voice-assets",type=Path,required=True)
+    p.add_argument("--question-form",action="store_true")
     p.add_argument("input",type=Path)
     p.add_argument("output",type=Path)
     run(p.parse_args())

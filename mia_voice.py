@@ -124,6 +124,14 @@ def interface_transcript_suggestion(text):
     return re.sub(r"\bammunition\b",lambda m:"Animation" if m[0][0].isupper() else "animation",text,flags=re.I)
 
 
+def transcript_question_option(text, language):
+    """Offer the homophone as a review choice, never replace the spoken text."""
+    if language != "es":
+        return None
+    match=re.fullmatch(r"porque\s+(un(?:a|os|as)?\s+[^¿?!.;:\n]{12,180})\.?",text.strip(),re.I)
+    return f"¿Por qué {match[1]}?" if match else None
+
+
 def transcript_words(text):
     return re.findall(r"\w+(?:[.,]\d+|['-]\w+)*", text.replace("’", "'").casefold())
 

@@ -15,7 +15,8 @@ from mia_wardrobe import command as wardrobe_command, normalized
 from mia_neural_voice import (VOICES, selected_engine, speak_neural, prepare, ready, WarmVoiceRenderer,
                               prepare_neural, play_prepared)
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
-from mia_voice import LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion, repairable_uncertain_words, interface_transcript_suggestion
+from mia_voice import (LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion,
+                       repairable_uncertain_words, interface_transcript_suggestion, transcript_question_option)
 from mia_stream_speech import overlap_allowed, battery_headroom, battery_runner_allowed
 
 class DesktopSession:
@@ -286,6 +287,7 @@ class DesktopSession:
         self.pipeline_timings["review_backend_ready_ms"] = round((self._review_ready-self._pipeline_origin)*1000,3)
         return {"original":first_pass or transcript.text,"recognition_retry":recognition_retry,
                 "suggestion":suggestion,"uncertain":list(transcript.uncertain),
+                "question_option":transcript_question_option(suggestion,transcript.language),
                 "language":transcript.language,"language_probability":transcript.language_probability,
                 "model_suggested":repaired,"interface_suggested":interface_corrected,
                 "transcription_ready_ms":(perf_counter()-transcribe_started)*1000}

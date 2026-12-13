@@ -7,6 +7,7 @@ from mia_diagnostics import turn_measurements
 from mia_gpu import EngineEvidence
 from mia_mind import LocalModel
 from mia_runtime_probe import PINNED_TAG, PINNED_DIGEST
+from mia_voice import transcript_question_option
 import mia_animation_084 as original
 import mia_walk_1ef7 as walking
 
@@ -117,3 +118,13 @@ class WalkingTests(TestCase):
             self.assertEqual(clip["ms"].count(60),8)
             additions.extend(index for kind,index in clip["frames"] if kind=="addition")
         self.assertEqual(sorted(additions),list(range(16)))
+
+
+class TranscriptChoicesTests(TestCase):
+    def test_question_option_preserves_words_and_does_not_change_declarative_answers(self):
+        observed="Porque una botella pierde 25 mililitros durante la prueba."
+        self.assertEqual(transcript_question_option(observed,"es"),
+                         "¿Por qué una botella pierde 25 mililitros durante la prueba?")
+        self.assertIsNone(transcript_question_option(observed,"en"))
+        self.assertIsNone(transcript_question_option("Lo hice porque tenía tiempo.","es"))
+        self.assertIsNone(transcript_question_option("Porque me dijeron que esperara.","es"))

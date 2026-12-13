@@ -788,6 +788,7 @@ class App:
                                     avoid=self.avatar_bounds,on_visibility=self.keyboard_visibility)
         self.keyboard_button=ttk.Button(entryrow,text="Keyboard",command=self.keyboard.toggle)
         self.keyboard_button.pack(side="right",padx=(4,0))
+        self.question_button=ttk.Button(entryrow,text="Question form")
         self.entry.bind("<Return>",lambda _:self.send())
         self.placeholder=tk.Label(entryrow,text="Ask MIA",bg=PANEL,fg=MUTED,font=("Segoe UI",14),cursor="xterm")
         self.placeholder.bind("<Button-1>",self.touch_entry)
@@ -1186,22 +1187,32 @@ class App:
                 and (not self.busy or (not self.pending and self.current_job in
                      ("respond","confirm","replay","listen"))))
 
-    def begin_transcript_review(self,suggestion):
+    def begin_transcript_review(self,suggestion,question=None):
         if not self.busy or self.current_job!="listen" or self.pending:
             return False
         self.keyboard.hide()  # Cancel gesture/selection anchored to the other buffer.
         self.transcript_value.set(suggestion)
         self.pending=True
         self.entry.configure(textvariable=self.transcript_value)
+        if question is not None:
+            self.question_button.configure(command=lambda:self.apply_question_option(suggestion,question))
+            self.question_button.pack(side="right",padx=(4,0))
         self.set_busy(False)
         self.update_placeholder()
         return True
+
+    def apply_question_option(self, suggestion, question):
+        if self.pending and not self.busy and self.transcript_value.get()==suggestion:
+            self.transcript_value.set(question)
+            self.question_button.pack_forget()
+            self.entry.focus_set()
 
     def restore_draft(self):
         self.keyboard.hide()
         self.pending=False
         self.entry.configure(textvariable=self.entry_value)
         self.transcript_value.set("")
+        self.question_button.pack_forget()
         self.update_placeholder()
 
     def touch_entry(self,event=None):
@@ -1766,7 +1777,7 @@ class App:
                     self.elapsed_times["Reply"]=value/1000
                     self.elapsed_phase=None
                 elif kind=="review":
-                    if not self.begin_transcript_review(value["suggestion"]):
+                    if not self.begin_transcript_review(value["suggestion"],value.get("question_option")):
                         continue
                     self.elapsed_times["Transcription"]=value["transcription_ready_ms"]/1000
                     self.elapsed_phase=None

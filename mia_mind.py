@@ -1147,6 +1147,9 @@ class LocalModel:
             system = STANDALONE_SYSTEM_PROMPT
             language = "Spanish" if context["language"] == "es" else "English"
             user = f"{message}\n\nAnswer in {language}."
+            if re.search(r"\b(?:more|less|better|worse|faster|slower|higher|lower|m[aá]s|menos|mejor|peor)\b",message,re.I):
+                user += (" If the comparison depends on conditions, start by naming the conditions under which "
+                         "it holds. Do not assume conditions that the question does not specify.")
             context_scope = "fresh_standalone"
         ordinary_contract=(self.system_prompt in (COMPACT_SYSTEM_PROMPT,FULL_SYSTEM_PROMPT,LEAN_SYSTEM_PROMPT)
                            and not inline_task and not grounded and acknowledgment is None

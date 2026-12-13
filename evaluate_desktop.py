@@ -1099,6 +1099,18 @@ def main():
             assert app.entry.get()=="Unsent draft: mañana — todavía"
             assert not app.pending and app.transcript_value.get()==""
             assert not app.begin_transcript_review("stale review")
+            spoken="Porque una botella pierde 25 mililitros durante la prueba."
+            question="¿Por qué una botella pierde 25 mililitros durante la prueba?"
+            app.current_job="listen"
+            app.set_busy(True)
+            assert app.begin_transcript_review(spoken,question)
+            assert app.entry.get()==spoken
+            app.question_button.invoke()
+            assert app.entry.get()==question and app.pending and not app.worker.jobs.qsize()
+            assert app.entry_value.get()=="Unsent draft: mañana — todavía"
+            app.restore_draft()
+            app.set_busy(False)
+            assert app.entry.get()=="Unsent draft: mañana — todavía"
             app.entry.delete(0,"end")
             assert {"Transcription", "Reply"} == set(app.elapsed_times)
             assert "Reply" in app.elapsed_label.get() and app.elapsed_phase is None
