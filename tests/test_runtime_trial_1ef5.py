@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from mia_diagnostics import export, turn_measurements
 from mia_mind import LocalModel
@@ -31,8 +31,8 @@ class RuntimeTrialTests(unittest.TestCase):
         options = dict(model.runner_options)
         observed = []
 
-        def prepare(_, *, owned_handoff):
-            self.assertTrue(owned_handoff)
+        def prepare(_, *, allow_unbound_timeout):
+            self.assertTrue(allow_unbound_timeout)
             observed.append((runtime.runtime_trial, runtime.vulkan_override))
             return "unavailable" if runtime.runtime_trial else "ready"
 
@@ -47,6 +47,17 @@ class RuntimeTrialTests(unittest.TestCase):
     def test_candidate_acceleration_needs_explicit_managed_trial(self):
         self.assertFalse(eligible_version({"ollama_version": CANDIDATE_VERSION}))
         self.assertTrue(eligible_version({"ollama_version": CANDIDATE_VERSION, "runtime_trial": True}))
+
+    def test_owned_handoff_can_launch_after_timeout_only_if_port_is_unbound(self):
+        for available in (False, True):
+            with self.subTest(available=available), \
+                    patch("mia_runtime.local_models", side_effect=[TimeoutError(), {PINNED_TAG}]), \
+                    patch("mia_runtime.loopback_port_unbound", return_value=available), \
+                    patch("mia_runtime.locate_ollama", return_value="ollama"), \
+                    patch("mia_runtime.subprocess.Popen", return_value=Mock()) as launch:
+                state = LocalRuntime().prepare(lambda _: None, allow_unbound_timeout=True)
+                self.assertEqual(state, "ready" if available else "unavailable")
+                self.assertEqual(launch.called, available)
 
     def test_export_excludes_inputs_and_identifiers(self):
         private = "private conversation, name and transcript"

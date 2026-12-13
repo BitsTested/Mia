@@ -50,7 +50,7 @@ def main():
         output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     try:
-        assert runtime.prepare(progress) in ("ready", "missing_model"), runtime.detail
+        assert runtime.prepare(progress, allow_unbound_timeout=True) in ("ready", "missing_model"), runtime.detail
         assert runtime.verified_owned() and _local_json("version")["version"] == VERSION
         subprocess.run([str(old / "ollama.exe"), "pull", PINNED_TAG], check=True,
                        env={**os.environ, "OLLAMA_HOST": "127.0.0.1:11434"}, timeout=250)

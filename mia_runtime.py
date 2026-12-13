@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -31,6 +32,18 @@ def local_models():
     if not isinstance(payload,dict) or not isinstance(payload.get("models"),list):
         raise ValueError("Invalid local model inventory.")
     return {item["name"] for item in payload["models"] if isinstance(item,dict) and isinstance(item.get("name"),str)}
+
+
+def loopback_port_unbound():
+    """Check whether Windows can bind the address after a probe times out."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+            if sys.platform == "win32":
+                listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            listener.bind(("127.0.0.1", 11434))
+    except OSError:
+        return False
+    return True
 
 # Experimental presets retain the full context for ordinary conversation.
 # The compact candidate is benchmark-only until recall quality is validated.
@@ -495,7 +508,7 @@ class LocalRuntime:
             return self._report("ready","Local service reachable; required model installed. Inference not yet tested.")
         return self._report("missing_model","Local service reachable; required Qwen model missing.")
 
-    def prepare(self,progress, *, owned_handoff=False):
+    def prepare(self,progress, *, allow_unbound_timeout=False):
         try:
             models=local_models()
             return self._inventory_result(models)
@@ -504,15 +517,18 @@ class LocalRuntime:
                 return self.wait_ready(progress)
             self.close()
             cause=exc.reason if isinstance(exc,URLError) else exc
-            if isinstance(cause,TimeoutError) and not owned_handoff:
-                return self._report("unavailable","Timed out checking the local AI engine. Retry when it is ready.")
+            unbound_timeout=False
+            if isinstance(cause,TimeoutError):
+                unbound_timeout=(allow_unbound_timeout or self.runtime_trial) and loopback_port_unbound()
+                if not unbound_timeout:
+                    return self._report("unavailable","Timed out checking the local AI engine. Retry when it is ready.")
             refused=isinstance(cause,ConnectionRefusedError) or (
                 isinstance(cause,OSError) and (cause.errno==errno.ECONNREFUSED or getattr(cause,"winerror",None)==10061)
             )
             # Windows can time out while the verified child releases its port.
             # The new serve must win the bind and prove its own listener before
             # the candidate becomes ready. Pre-existing listeners are untouched.
-            if not refused and not (owned_handoff and isinstance(cause, TimeoutError)):
+            if not refused and not unbound_timeout:
                 return self._report("unavailable","Could not read an Ollama model list on local port 11434. Check the local AI service, then retry.")
         try:
             executable=str(verify_candidate(Path.home())) if self.runtime_trial else locate_ollama()
@@ -595,7 +611,11 @@ class LocalRuntime:
                     except URLError as exc:
                         cause = exc.reason
                         if not (isinstance(cause, ConnectionRefusedError) or
-                                getattr(cause, "winerror", None) == 10061):
+                                getattr(cause, "winerror", None) == 10061 or
+                                (isinstance(cause, TimeoutError) and loopback_port_unbound())):
+                            return False, "Could not safely verify the local inference port."
+                    except TimeoutError:
+                        if not loopback_port_unbound():
                             return False, "Could not safely verify the local inference port."
                     except (OSError, HTTPException, ValueError, TypeError):
                         return False, "Stage and verify the candidate runtime before selecting it."
@@ -604,11 +624,11 @@ class LocalRuntime:
                 self.close()
                 self.runtime_trial = enabled
                 self.vulkan_override = False if enabled else None
-                if self.prepare(progress, owned_handoff=owned_handoff) != "ready":
+                if self.prepare(progress, allow_unbound_timeout=enabled or owned_handoff) != "ready":
                     failure = self.detail
                     self.close()
                     self.runtime_trial, self.vulkan_override = previous
-                    state = self.prepare(progress, owned_handoff=owned_handoff)
+                    state = self.prepare(progress, allow_unbound_timeout=owned_handoff)
                     return False, f"Runtime switch failed. {failure} Previous selection restored ({state})."
                 model.runner_options = dict(CPU_FALLBACK)
                 model.request_policy = None
