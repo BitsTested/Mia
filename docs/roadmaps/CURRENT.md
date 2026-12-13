@@ -1,3 +1,13 @@
+# 1E-F.6 — Unified installation and physical candidate review
+
+The authoritative branch remains `integration/mia-092-application`, with PR #23 as the engineering reference. The exact application and setup source is `25f4d1aa6f90bab0f5f9cd888e3b0b8c05486f37`. The candidate stages verified Ollama 0.15.6, reuses the pinned Qwen weights or acquires exact blobs, and uses the existing canonical application transaction and CPU control. Diagnostics capture native display and coordinated response timing. All approved artwork remains intact.
+
+**First incomplete action.** Verify the Director's installed source identity and plan authorized delivery. The automatic bridge now verifies and migrates the exact raw v0.8.3 and projected 0.9.0 installations in controlled fixtures. The official Windows dependency job passed. Use source and package evidence for independent review. Actual GPU execution, under-15-second warm ordinary conversation, additive walking, physical input and speech, and physical update/rollback remain acceptance gates. No production merge, publication or physical installation is authorized.
+
+[Manager authorization](092_1EF6_MANAGER_TO_WORKER_HANDOFF.md) · [Validation and package receipt](092_1EF6_VALIDATION.md) · [Worker handoff](092_1EF6_WORKER_TO_MANAGER_HANDOFF.md) · [Feature matrix](092_1EF6_FEATURE_COMPLETENESS.md) · [Physical protocol](092_1EF6_PHYSICAL_PROTOCOL.md)
+
+---
+
 # 1E-F.5 — controlled runtime migration and physical readiness
 
 The authorized integration branch implements a separately staged Ollama 0.15.6 Windows x64 session trial with verified startup and rollback. Standard startup remains in place. The verified Qwen GGUF and the original stream safeguards remain. The full isolated candidate scoped bilingual run passed 44/44 mechanical checks and 28/28 zero-call cases. The experimental physics results, physical GPU evidence and acceptance gates remain open.

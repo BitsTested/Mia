@@ -1,0 +1,309 @@
+installation	Set up job	﻿2026-12-13T20:59:13.4354016Z Current runner version: '2.338.2'
+installation	Set up job	2026-12-13T20:59:13.4393226Z ##[group]Runner Image Provisioner
+installation	Set up job	2026-12-13T20:59:13.4393963Z Hosted Compute Agent
+installation	Set up job	2026-12-13T20:59:13.4394436Z Version: 20261207.648
+installation	Set up job	2026-12-13T20:59:13.4394898Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+installation	Set up job	2026-12-13T20:59:13.4395446Z Build Date: 2026-12-07T12:11:09Z
+installation	Set up job	2026-12-13T20:59:13.4395953Z Worker ID: {fc6738c4-0195-491e-b5b8-9a826ab27ee2}
+installation	Set up job	2026-12-13T20:59:13.4396463Z Region: westus2
+installation	Set up job	2026-12-13T20:59:13.4397290Z Cloud: Azure
+installation	Set up job	2026-12-13T20:59:13.4397704Z ##[endgroup]
+installation	Set up job	2026-12-13T20:59:13.4398761Z ##[group]Operating System
+installation	Set up job	2026-12-13T20:59:13.4399234Z Microsoft Windows Server 2025
+installation	Set up job	2026-12-13T20:59:13.4399708Z 10.0.26100
+installation	Set up job	2026-12-13T20:59:13.4400123Z Datacenter
+installation	Set up job	2026-12-13T20:59:13.4400525Z ##[endgroup]
+installation	Set up job	2026-12-13T20:59:13.4400919Z ##[group]Runner Image
+installation	Set up job	2026-12-13T20:59:13.4401397Z Image: windows-2025-vs2026
+installation	Set up job	2026-12-13T20:59:13.4401916Z Version: 20261207.335.1
+installation	Set up job	2026-12-13T20:59:13.4402801Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md
+installation	Set up job	2026-12-13T20:59:13.4404365Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335
+installation	Set up job	2026-12-13T20:59:13.4405114Z ##[endgroup]
+installation	Set up job	2026-12-13T20:59:13.4405985Z ##[group]GITHUB_TOKEN Permissions
+installation	Set up job	2026-12-13T20:59:13.4407608Z Contents: read
+installation	Set up job	2026-12-13T20:59:13.4408118Z Metadata: read
+installation	Set up job	2026-12-13T20:59:13.4408557Z ##[endgroup]
+installation	Set up job	2026-12-13T20:59:13.4410164Z Secret source: Actions
+installation	Set up job	2026-12-13T20:59:13.4410875Z Cache mode: write
+installation	Set up job	2026-12-13T20:59:13.4411429Z Prepare workflow directory
+installation	Set up job	2026-12-13T20:59:13.4716462Z Prepare all required actions
+installation	Set up job	2026-12-13T20:59:13.4755317Z Getting action download info
+installation	Set up job	2026-12-13T20:59:13.9039515Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+installation	Set up job	2026-12-13T20:59:14.0182863Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+installation	Set up job	2026-12-13T20:59:14.1570609Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+installation	Set up job	2026-12-13T20:59:14.4832809Z Complete job name: installation
+installation	Run actions/checkout@v4	﻿2026-12-13T20:59:14.6456063Z ##[group]Run actions/checkout@v4
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6457269Z with:
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6457963Z   repository: BitsTested/Mia
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6463700Z   token: ***
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6464329Z   ssh-strict: true
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6464932Z   ssh-user: git
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6465538Z   persist-credentials: true
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6466211Z   clean: true
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6466824Z   sparse-checkout-cone-mode: true
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6467631Z   fetch-depth: 1
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6468220Z   fetch-tags: false
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6468841Z   show-progress: true
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6469442Z   lfs: false
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6470001Z   submodules: false
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6470620Z   set-safe-directory: true
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6471310Z   allow-unsafe-pr-checkout: false
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6472561Z env:
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6473121Z   PYTHONUTF8: 1
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.6473692Z ##[endgroup]
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.7655442Z Syncing repository: BitsTested/Mia
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.7659226Z ##[group]Getting Git version info
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.7660657Z Working directory is 'D:\a\Mia\Mia'
+installation	Run actions/checkout@v4	2026-12-13T20:59:14.8542012Z [command]"C:\Program Files\Git\bin\git.exe" version
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.0527424Z git version 2.56.1.windows.2
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.0563708Z ##[endgroup]
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.0578667Z Temporarily overriding HOME='D:\a\_temp\ea4adbf8-7f91-4ef6-8cee-368692771147' before making global git config changes
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.0579547Z Adding repository directory to the temporary git global config as a safe directory
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.0587024Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Mia\Mia
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.1107550Z Deleting the contents of 'D:\a\Mia\Mia'
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.1112427Z ##[group]Initializing the repository
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.1119413Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\Mia\Mia
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.2902621Z Initialized empty Git repository in D:/a/Mia/Mia/.git/
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.2947381Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/BitsTested/Mia
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.3756383Z ##[endgroup]
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.3756843Z ##[group]Disabling automatic garbage collection
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.3765192Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.4094045Z ##[endgroup]
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.4094579Z ##[group]Setting up auth
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.4104519Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+installation	Run actions/checkout@v4	2026-12-13T20:59:16.4388264Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+installation	Run actions/checkout@v4	2026-12-13T20:59:18.8694383Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+installation	Run actions/checkout@v4	2026-12-13T20:59:18.8984807Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+installation	Run actions/checkout@v4	2026-12-13T20:59:19.3090265Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+installation	Run actions/checkout@v4	2026-12-13T20:59:19.3377922Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+installation	Run actions/checkout@v4	2026-12-13T20:59:19.7540191Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+installation	Run actions/checkout@v4	2026-12-13T20:59:19.7823182Z ##[endgroup]
+installation	Run actions/checkout@v4	2026-12-13T20:59:19.7823562Z ##[group]Fetching the repository
+installation	Run actions/checkout@v4	2026-12-13T20:59:19.7832760Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +12214538e64c416a76aa16d5c9e22e4a513044fd:refs/remotes/origin/integration/mia-092-application
+installation	Run actions/checkout@v4	2026-12-13T20:59:25.8007906Z From https://github.com/BitsTested/Mia
+installation	Run actions/checkout@v4	2026-12-13T20:59:25.8008929Z  * [new ref]         12214538e64c416a76aa16d5c9e22e4a513044fd -> origin/integration/mia-092-application
+installation	Run actions/checkout@v4	2026-12-13T20:59:25.8043458Z ##[endgroup]
+installation	Run actions/checkout@v4	2026-12-13T20:59:25.8043943Z ##[group]Determining the checkout info
+installation	Run actions/checkout@v4	2026-12-13T20:59:25.8046100Z ##[endgroup]
+installation	Run actions/checkout@v4	2026-12-13T20:59:25.8058412Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+installation	Run actions/checkout@v4	2026-12-13T20:59:25.9130007Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+installation	Run actions/checkout@v4	2026-12-13T20:59:25.9413475Z ##[group]Checking out the ref
+installation	Run actions/checkout@v4	2026-12-13T20:59:25.9423371Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B integration/mia-092-application refs/remotes/origin/integration/mia-092-application
+installation	Run actions/checkout@v4	2026-12-13T20:59:26.5640734Z Switched to a new branch 'integration/mia-092-application'
+installation	Run actions/checkout@v4	2026-12-13T20:59:26.5899177Z branch 'integration/mia-092-application' set up to track 'origin/integration/mia-092-application'.
+installation	Run actions/checkout@v4	2026-12-13T20:59:26.5991298Z ##[endgroup]
+installation	Run actions/checkout@v4	2026-12-13T20:59:26.6583990Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+installation	Run actions/checkout@v4	2026-12-13T20:59:26.6952153Z 12214538e64c416a76aa16d5c9e22e4a513044fd
+installation	Run actions/setup-python@v5	﻿2026-12-13T20:59:26.7414813Z ##[group]Run actions/setup-python@v5
+installation	Run actions/setup-python@v5	2026-12-13T20:59:26.7415180Z with:
+installation	Run actions/setup-python@v5	2026-12-13T20:59:26.7415351Z   python-version: 3.12
+installation	Run actions/setup-python@v5	2026-12-13T20:59:26.7415528Z   check-latest: false
+installation	Run actions/setup-python@v5	2026-12-13T20:59:26.7417582Z   token: ***
+installation	Run actions/setup-python@v5	2026-12-13T20:59:26.7417770Z   update-environment: true
+installation	Run actions/setup-python@v5	2026-12-13T20:59:26.7417981Z   allow-prereleases: false
+installation	Run actions/setup-python@v5	2026-12-13T20:59:26.7418151Z   freethreaded: false
+installation	Run actions/setup-python@v5	2026-12-13T20:59:26.7418306Z env:
+installation	Run actions/setup-python@v5	2026-12-13T20:59:26.7418449Z   PYTHONUTF8: 1
+installation	Run actions/setup-python@v5	2026-12-13T20:59:26.7418598Z ##[endgroup]
+installation	Run actions/setup-python@v5	2026-12-13T20:59:26.8868545Z ##[group]Installed versions
+installation	Run actions/setup-python@v5	2026-12-13T20:59:27.0867117Z (node:9872) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+installation	Run actions/setup-python@v5	2026-12-13T20:59:27.0868099Z (Use `node --trace-deprecation ...` to show where the warning was created)
+installation	Run actions/setup-python@v5	2026-12-13T20:59:27.0868617Z Successfully set up CPython (3.12.10)
+installation	Run actions/setup-python@v5	2026-12-13T20:59:27.0869313Z ##[endgroup]
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	﻿2026-12-13T20:59:27.1125931Z ##[group]Run python -m unittest discover -s tests
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T20:59:27.1126359Z [36;1mpython -m unittest discover -s tests[0m
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T20:59:27.1672538Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T20:59:27.1672871Z env:
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T20:59:27.1673038Z   PYTHONUTF8: 1
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T20:59:27.1673276Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T20:59:27.1673743Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T20:59:27.1674227Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T20:59:27.1674686Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T20:59:27.1675030Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T20:59:27.1675303Z ##[endgroup]
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2438792Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2439582Z You: What is 18 + 6 * 4?
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2440172Z MIA: The result is 42.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2440598Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2441344Z You: ¿Cuánto es (12 + 8) / 4?
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2441615Z MIA: El resultado es 5.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2441773Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2441912Z You: Calcula 9 × 7
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2442137Z MIA: El resultado es 63.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2442265Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2442385Z You: Calculate -5 + 8
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2442615Z MIA: The result is 3.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2442731Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2442946Z You: /order publish <- edit; draft; edit <- draft
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2443377Z MIA: A valid order is: draft → edit → publish
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2443573Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2443722Z You: /ordenar publicar <- editar; escribir; editar <- escribir
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2444437Z MIA: Un orden válido es: escribir → editar → publicar
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2444669Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2444776Z You: Hello
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2445054Z MIA: Hello! I'm Mia. What could we explore or learn together?
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2445270Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2445376Z You: Who are you?
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2445955Z MIA: I'm Mia, Metacognitive Intelligent Architecture. I'm designed to be curious, learn from feedback and recognize my limits. My memory and reasoning are part of my architecture.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2446466Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2446543Z You: Hola
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2446865Z MIA: ¡Hola! Soy Mia. ¿Qué podemos explorar o aprender juntos?
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2447110Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2447292Z You: ¿Quién eres?
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2448022Z MIA: Soy Mia, una arquitectura inteligente metacognitiva. Estoy diseñada para aprender, explorar y reconocer mis límites. Mi memoria y mi razonamiento forman parte de mi arquitectura.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2448569Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2448715Z You: ¿Qué quieres aprender?
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2449258Z MIA: Mi objetivo es mejorar mi conocimiento y razonamiento. Tengo 0 categorías de dudas. Podemos aprender un tema o usar /study.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2449630Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2449747Z You: What do you want to learn?
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2450247Z MIA: My learning objective is to improve my knowledge and reasoning. I have 0 tracked gap categories. We can study a new topic or run /study.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2450667Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2450912Z After restart: Me enseñaste: un cubo rojo (sin verificar de forma independiente)
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2451344Z Actual GBA edge fragment pixels removed: {53: 20, 56: 20, 62: 26, 63: 26}
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2451761Z Changed source files: 4. Unchanged files were not rewritten.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2452119Z Changed source files: 6. Unchanged files were not rewritten.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:08.2455502Z 3F synthetic contention: {"conflict_policy": null, "conflict_policy_pass": null, "context_bytes": 40, "context_scope": "unchanged", "done_reason": "unreported", "engine_gate_wait_seconds": 0.120096, "explanation_guidance_applied": true, "grounded_user_bytes": null, "grounding_route": "general", "grounding_status": null, "instruction_route": "general", "language_task": false, "legacy_language_task": false, "literal_ack_match": null, "ordinary_output_contract": true, "output_rejection": null, "prefix_clock_last_applied": false, "prompt_layout": "native", "prompt_mode": "compact", "reasoning_evidence_status": null, "reasoning_guard_applied": false, "reasoning_numeric_match": null, "reasoning_route": "general", "refined_prefix_applied": false, "reply_token_budget": 512, "request_build_ms": 0.502, "request_bytes": 5934, "request_to_response_complete_ms": 120.238, "requested_keep_alive": "5m", "response_validation_ms": 0.032, "reusable_prefix_layout": false, "same_static_prefix_as_previous_answer": false, "scoped_prompt_requested": false, "stream_preview_held_after_interruption": false, "stream_preview_held_after_length": false, "system_prompt_bytes": 5540, "wall_seconds": 0.121}
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6815931Z .......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6817592Z ----------------------------------------------------------------------
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6818133Z Ran 551 tests in 170.422s
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6818360Z 
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6818557Z OK
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6818890Z MIA can install her local speech recognition and supporting packages.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6819326Z Voice installed and ready. No microphone recording has occurred.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6819728Z MIA can install her local speech recognition and supporting packages.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6820116Z MIA can install her local speech recognition and supporting packages.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6820506Z Voice dependency installation failed. Typed mode remains available.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6820907Z MIA can install her local speech recognition and supporting packages.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6821298Z Voice installed and ready. No microphone recording has occurred.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6821623Z Voice ready (offline).
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6821898Z Starting MIA: neural language + voice
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6822241Z Ollama not found. Install Ollama and reopen MIA for neural conversation.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6822618Z Starting MIA: limited rule-based + typed input
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6822958Z Changed source files: 3. Unchanged files were not rewritten.
+installation	Run Windows unified installation, failure, recovery and cognitive regressions	2026-12-13T21:02:20.6823311Z Changed source files: 3. Unchanged files were not rewritten.
+installation	Exercise native Windows desktop	﻿2026-12-13T21:02:20.8099350Z ##[group]Run python evaluate_desktop.py
+installation	Exercise native Windows desktop	2026-12-13T21:02:20.8099736Z [36;1mpython evaluate_desktop.py[0m
+installation	Exercise native Windows desktop	2026-12-13T21:02:20.8157427Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+installation	Exercise native Windows desktop	2026-12-13T21:02:20.8157760Z env:
+installation	Exercise native Windows desktop	2026-12-13T21:02:20.8157970Z   PYTHONUTF8: 1
+installation	Exercise native Windows desktop	2026-12-13T21:02:20.8158261Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Exercise native Windows desktop	2026-12-13T21:02:20.8158690Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+installation	Exercise native Windows desktop	2026-12-13T21:02:20.8159103Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Exercise native Windows desktop	2026-12-13T21:02:20.8159468Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Exercise native Windows desktop	2026-12-13T21:02:20.8159831Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Exercise native Windows desktop	2026-12-13T21:02:20.8160160Z ##[endgroup]
+installation	Exercise native Windows desktop	2026-12-13T21:02:29.1167746Z Scoped context native menu, restore, and unchanged inference settings passed.
+installation	Exercise native Windows desktop	2026-12-13T21:02:29.3149915Z Runtime baseline native menu/worker: success, timeout, busy, no late report, privacy, typed/reviewed voice and cancel passed.
+installation	Exercise native Windows desktop	2026-12-13T21:02:34.3388599Z Offline engine import menu and worker passed with a synthetic importer.
+installation	Exercise native Windows desktop	2026-12-13T21:02:34.3389274Z Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9775389Z {
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9776005Z   "note": "Synthetic streamed text, WAV preparation and playback delays. First text is worker-queued, before Tk rendering.",
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9776501Z   "trials_per_mode": 5,
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9776734Z   "median_ms": {
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9776950Z     "sequential": {
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9777180Z       "first_text_queued_ms": 2.472,
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9777447Z       "first_audio_ready_ms": 222.435,
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9778003Z       "first_playback_ready_ms": 222.435,
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9778346Z       "total_response_ms": 337.987
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9778703Z     },
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9778970Z     "concurrent": {
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9779282Z       "first_text_queued_ms": 2.632,
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9779658Z       "first_audio_ready_ms": 83.521,
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9780017Z       "first_playback_ready_ms": 143.568,
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9780391Z       "total_response_ms": 258.743
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9780740Z     }
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9781025Z   }
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9781282Z }
+installation	Exercise native Windows desktop	2026-12-13T21:04:37.9781721Z 0.8.4 live atlas: every clip, all audio mouth groups and four scales rendered.
+installation	Exercise native Windows desktop	2026-12-13T21:04:41.3206705Z All five approved gym exercises use their verified anime atlases. The new stationary-bike art occupies the cycling slot; the old road bike remains a fallback. Other review-only clips remain quarantined.
+installation	Exercise native Windows desktop	2026-12-13T21:04:44.6217816Z Historical six front slots contain 4 unique rendered poses.
+installation	Exercise native Windows desktop	2026-12-13T21:04:44.6218629Z Restored six original front-walk slots match at all four rendering scales; other directions preserved.
+installation	Exercise native Windows desktop	2026-12-13T21:04:44.8345075Z Progressive text updated one native chat reply and discarded abandoned text.
+installation	Exercise native Windows desktop	2026-12-13T21:04:47.5838096Z Idle Exercise/Next/Stop cycles all verified exercises, completes real loops, and yields to chat without inference.
+installation	Exercise native Windows desktop	2026-12-13T21:04:48.9149501Z Native timer played and wrapped 10 frames for down in both views.
+installation	Exercise native Windows desktop	2026-12-13T21:04:50.3906588Z Native timer played and wrapped 10 frames for left in both views.
+installation	Exercise native Windows desktop	2026-12-13T21:04:51.8669893Z Native timer played and wrapped 10 frames for right in both views.
+installation	Exercise native Windows desktop	2026-12-13T21:04:53.3459859Z Native timer played and wrapped 10 frames for up in both views.
+installation	Exercise native Windows desktop	2026-12-13T21:04:54.8807794Z Native timer played and wrapped 8 frames for curls in both views.
+installation	Exercise native Windows desktop	2026-12-13T21:04:56.4172542Z Native timer played and wrapped 8 frames for triceps in both views.
+installation	Exercise native Windows desktop	2026-12-13T21:04:57.9838542Z Native timer played and wrapped 8 frames for lateral_raises in both views.
+installation	Exercise native Windows desktop	2026-12-13T21:04:59.5171963Z Native timer played and wrapped 8 frames for squats in both views.
+installation	Exercise native Windows desktop	2026-12-13T21:05:01.0253654Z Native timer played and wrapped 12 frames for cycling in both views.
+installation	Exercise native Windows desktop	2026-12-13T21:05:05.0238051Z Simulated monitor transitions preserved keyboard, conversation and draft.
+installation	Exercise native Windows desktop	2026-12-13T21:05:06.2146662Z Update button: discovery, decline, approved close dispatch and offline error passed.
+installation	Exercise native Windows desktop	2026-12-13T21:05:06.2147549Z Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.
+installation	Exercise native Windows desktop	2026-12-13T21:05:06.2148267Z Windowed rollback reopened the restored launcher with memory intact.
+installation	Exercise native Windows desktop	2026-12-13T21:05:09.5447654Z Native layout passed at 125% Tk scaling.
+installation	Exercise native Windows desktop	2026-12-13T21:05:13.0883593Z Native layout passed at 150% Tk scaling.
+installation	Verify the canonical package and exact supported legacy-updater transition	﻿2026-12-13T21:05:13.3358816Z ##[group]Run python tools/build_application_archive.py HEAD review-application
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:13.3359456Z [36;1mpython tools/build_application_archive.py HEAD review-application[0m
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:13.3359884Z [36;1mpython qa/1ef6/legacy_bootstrap.py review-application[0m
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:13.3417135Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:13.3418046Z env:
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:13.3418256Z   PYTHONUTF8: 1
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:13.3418541Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:13.3418970Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:13.3419376Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:13.3419745Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:13.3420111Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:13.3420452Z ##[endgroup]
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:18.1311775Z {"source": "12214538e64c416a76aa16d5c9e22e4a513044fd", "projection_commit": "80ac6b18693093bf155be027feb254c4902c5a16", "projection_tree": "067296f742b0d372bdf669b2c24a0679ed145109", "archive_sha256": "85c8c1f6bdcf7fc28e3339f62f5ad7d69843841021d434c9ef299c1228307b32", "archive_bytes": 19343167, "expanded_bytes": 21742599, "legacy_download_limit": 41943040, "legacy_expanded_limit": 104857600, "full_source_archive_bytes": 56360123, "full_source_groups": {"development_tests_ci": {"files": 177, "compressed": 303154, "expanded": 980099}, "other_source_tools": {"files": 115, "compressed": 911761, "expanded": 1891623}, "runtime_assets": {"files": 36, "compressed": 11661511, "expanded": 12341193}, "historical_development_documents": {"files": 174, "compressed": 7312443, "expanded": 9160013}, "engineering_evidence": {"files": 374, "compressed": 35909746, "expanded": 45231905}}, "package_groups": {"other_source_tools": {"files": 115, "compressed": 909575, "expanded": 1867132}, "runtime_assets": {"files": 36, "compressed": 11659377, "expanded": 12320359}, "historical_development_documents": {"files": 80, "compressed": 6720553, "expanded": 7555108}}, "kept_files": 231, "excluded_files": 645, "ordinary_git_export_bytes": 19355910, "ordinary_git_export_mismatch_count": 150, "canonical_blob_mode_verification": true, "policy": "No ref update, release, publication or evidence deletion; local projection commit only."}
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:18.1323772Z {"git_export_mismatch_examples": [{"path": ".gitignore", "expected_blob": "28780e39b8756a32b9d0b8e428a7509926f8b0ac", "actual_blob": "ce93c7e56b4f4157d835304c5d660b548193b896", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 97, "actual_bytes": 108, "crlf_to_lf_matches": true}, {"path": "AGENTS.md", "expected_blob": "7f7629d887febb1f86571af0550478b6a802a5a5", "actual_blob": "8518198290263f3dfad6b524f4c054b35a08bfb2", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 15902, "actual_bytes": 15984, "crlf_to_lf_matches": true}, {"path": "MIA-VERSION.txt", "expected_blob": "2003b639c40025a4216b7b765e800b872a9052cd", "actual_blob": "1a09f04d8dada93540f8d612174bfcd3b9bd37e3", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 6, "actual_bytes": 7, "crlf_to_lf_matches": true}, {"path": "README.md", "expected_blob": "99bfcdee6d126cbb65099e6b15bd225b725042b7", "actual_blob": "20bb78032601b85451439d842b8cd786f6687b03", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 34710, "actual_bytes": 35031, "crlf_to_lf_matches": true}, {"path": "START-HERE-ALLY.md", "expected_blob": "8f2cb2ecd97301da95ec8d7217f14f82201c8482", "actual_blob": "d6392faffde5e70ac4548fd925a573323bc0c372", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 2952, "actual_bytes": 2978, "crlf_to_lf_matches": true}, {"path": "assets/keyboard/ATTRIBUTION.md", "expected_blob": "8fc92f1e06097cc6120ce8f4430b51ee875bff40", "actual_blob": "fd37d92d38a071e21fdbcd1b80460696a745eaa4", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 1599, "actual_bytes": 1612, "crlf_to_lf_matches": true}, {"path": "assets/keyboard/en_10000.txt", "expected_blob": "36cec7d29823052583e00dccc32739d44738f842", "actual_blob": "b9f1a1e1bc24fbec85f957884eff01032b18dba7", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 127244, "actual_bytes": 137244, "crlf_to_lf_matches": true}, {"path": "assets/keyboard/es_10000.txt", "expected_blob": "daece208c5fb8b787d890fe354136f374742a4d6", "actual_blob": "a04ad5be8c1a159b263c2b538475b8cc034d2ff6", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 133537, "actual_bytes": 143537, "crlf_to_lf_matches": true}, {"path": "assets/sprites/character/gym-walk-1ef2.json", "expected_blob": "0a49a5c21bf95650bdf3abb32be019df8360b5fd", "actual_blob": "23bb6a3f00e58917155aae1812f9828feef9d296", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 19409, "actual_bytes": 20228, "crlf_to_lf_matches": true}, {"path": "assets/sprites/mia-portrait.png.b64", "expected_blob": "871323cf2c6fc8e2c98321a5010cfa60e5f23deb", "actual_blob": "fe299e5b82b8961f7089964574b73f96f7272010", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 4765, "actual_bytes": 4766, "crlf_to_lf_matches": true}, {"path": "assets/sprites/mia-walk.png.b64", "expected_blob": "05e9ae5214226b09601cf1622fc7d68459aa32cc", "actual_blob": "e15dedd80e9f4552a2f68d3db9f027124d749474", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 4585, "actual_bytes": 4586, "crlf_to_lf_matches": true}, {"path": "build_voice_pack.py", "expected_blob": "bfe272b03f7c6fe45bee14a55068e0898c25b25d", "actual_blob": "6cf8a51268f10ae403ceb99f1f0c1bd3b396a5ca", "expected_mode": "100644", "actual_mode": "100644", "expected_bytes": 1568, "actual_bytes": 1605, "crlf_to_lf_matches": true}]}
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:19.0927676Z From https://github.com/BitsTested/Mia
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:19.0928081Z  * [new tag]         v0.8.3     -> v0.8.3
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:19.0928366Z  * [new tag]         v0.8.2     -> v0.8.2
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:19.0928730Z  * [new tag]         v0.8.3-dev -> v0.8.3-dev
+installation	Verify the canonical package and exact supported legacy-updater transition	2026-12-13T21:05:22.6566631Z Changed source files: 126. Unchanged files were not rewritten.
+installation	Run actions/upload-artifact@v4	﻿2026-12-13T21:05:23.5476668Z ##[group]Run actions/upload-artifact@v4
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5477047Z with:
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5477293Z   name: mia-unified-installation-evidence
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5478055Z   path: review-application/package-report.json
+installation	Run actions/upload-artifact@v4	review-application/legacy-bootstrap.json
+installation	Run actions/upload-artifact@v4	
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5478484Z   if-no-files-found: warn
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5478759Z   compression-level: 6
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5478985Z   overwrite: false
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5479182Z   include-hidden-files: false
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5479366Z env:
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5479537Z   PYTHONUTF8: 1
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5480080Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5480784Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5481320Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5482058Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5482587Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.5482960Z ##[endgroup]
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.6986902Z (node:4964) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.6987613Z (Use `node --trace-deprecation ...` to show where the warning was created)
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.7032907Z Multiple search paths detected. Calculating the least common ancestor of all paths
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.7035302Z The least common ancestor is D:\a\Mia\Mia\review-application. This will be the root directory of the artifact
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.7036019Z With the provided path, there will be 2 files uploaded
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.7040336Z Artifact name is valid!
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:23.7041859Z Root directory input is valid!
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:24.0956389Z Beginning upload of artifact content to blob storage
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:24.1193412Z (node:4964) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:24.4434853Z Uploaded bytes 37391
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:24.5183502Z Finished uploading artifact content to blob storage!
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:24.5184371Z SHA256 digest of uploaded artifact zip is 27d0b27ccf731260f20011a556187778c92ac153f7f7569fd7af0bb96c204d81
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:24.5186324Z Finalizing artifact upload
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:24.8920743Z Artifact mia-unified-installation-evidence.zip successfully finalized. Artifact ID 16697425580
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:24.8921635Z Artifact mia-unified-installation-evidence has been successfully uploaded! Final size is 37391 bytes. Artifact ID is 16697425580
+installation	Run actions/upload-artifact@v4	2026-12-13T21:05:24.8930969Z Artifact download URL: https://github.com/BitsTested/Mia/actions/runs/49162983438/artifacts/16697425580
+installation	Post Run actions/setup-python@v5	﻿2026-12-13T21:05:24.9213219Z Post job cleanup.
+installation	Post Run actions/setup-python@v5	2026-12-13T21:05:25.0346290Z (node:7780) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+installation	Post Run actions/setup-python@v5	2026-12-13T21:05:25.0346915Z (Use `node --trace-deprecation ...` to show where the warning was created)
+installation	Post Run actions/checkout@v4	﻿2026-12-13T21:05:25.0591485Z Post job cleanup.
+installation	Post Run actions/checkout@v4	2026-12-13T21:05:25.2167893Z [command]"C:\Program Files\Git\bin\git.exe" version
+installation	Post Run actions/checkout@v4	2026-12-13T21:05:25.2443538Z git version 2.56.1.windows.2
+installation	Post Run actions/checkout@v4	2026-12-13T21:05:25.2495843Z Temporarily overriding HOME='D:\a\_temp\1af3eea5-eef2-4128-b9b3-2c1c88fa9a14' before making global git config changes
+installation	Post Run actions/checkout@v4	2026-12-13T21:05:25.2496795Z Adding repository directory to the temporary git global config as a safe directory
+installation	Post Run actions/checkout@v4	2026-12-13T21:05:25.2504827Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\Mia\Mia
+installation	Post Run actions/checkout@v4	2026-12-13T21:05:25.2791786Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+installation	Post Run actions/checkout@v4	2026-12-13T21:05:25.3074312Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+installation	Post Run actions/checkout@v4	2026-12-13T21:05:25.7745563Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+installation	Post Run actions/checkout@v4	2026-12-13T21:05:25.8002216Z http.https://github.com/.extraheader
+installation	Post Run actions/checkout@v4	2026-12-13T21:05:25.8036662Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+installation	Post Run actions/checkout@v4	2026-12-13T21:05:25.8323357Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+installation	Post Run actions/checkout@v4	2026-12-13T21:05:26.2315315Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+installation	Post Run actions/checkout@v4	2026-12-13T21:05:26.2601176Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+installation	Complete job	﻿2026-12-13T21:05:26.7115270Z Cleaning up orphan processes
+installation	Complete job	2026-12-13T21:05:26.7345410Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
