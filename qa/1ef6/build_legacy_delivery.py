@@ -27,7 +27,10 @@ def fingerprint(bundle, checkpoint):
 
 
 def create(delivery, directory):
-    report = json.loads((delivery / "installation-receipt.json").read_text(encoding="utf8"))
+    receipt = delivery / "installation-receipt.json"
+    if not receipt.exists():
+        receipt = delivery / "package-report.json"
+    report = json.loads(receipt.read_text(encoding="utf8"))
     candidate = report["projection_commit"]
     source = report["source"]
     # Narrow bootstrap allowlist based on known exact prior bytes.

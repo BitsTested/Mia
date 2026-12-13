@@ -1,7 +1,9 @@
 """Exercise the two-stage delivery through unmodified raw legacy updaters."""
+from contextlib import closing
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -27,8 +29,7 @@ from importlib.machinery import SourceFileLoader
 from pathlib import Path
 from threading import Event
 import sys
-from mia_release import installed_version
-from mia_update import load_manifest
+from mia_update import load_manifest,rollback,update_lock
 bridge=SourceFileLoader("bridge","mia_desktop.pyw").load_module()
 root=Path.cwd()
 canonical, state, prior = sys.argv[1:]
@@ -40,10 +41,13 @@ try:
     bridge.switch_to_canonical(root,lambda *a:None,Event(),lambda:None,
         acquire=lambda *_:Path(canonical).read_bytes(),configure=preflight)
 except ConnectionError:
-    assert state == "offline" and installed_version(root) == prior and load_manifest(root) is None
+    assert state == "offline" and (root/"MIA-VERSION.txt").read_text().strip() == prior and load_manifest(root) is None
 else:
-    assert state == "success" and installed_version(root) == "0.9.2"
+    assert state == "success" and (root/"MIA-VERSION.txt").read_text().strip() == "0.9.2"
     assert load_manifest(root)["commit"] == bridge.DELIVERY["projection_commit"]
+    with update_lock(root) as control:
+        assert rollback(root,control)
+    assert (root/"MIA-VERSION.txt").read_text().strip() == prior and load_manifest(root) is None
 """
 def main(delivery):
     bridge = create(delivery,delivery)
@@ -65,6 +69,14 @@ def main(delivery):
                 version = (instance/"MIA-VERSION.txt").read_text().strip()
                 home = instance.parent / (instance.name+"-home")
                 home.mkdir()
+                user_data = home / ".mia"
+                user_data.mkdir()
+                memory = user_data / "mind.sqlite3"
+                with closing(sqlite3.connect(memory)) as database:
+                    database.execute("CREATE TABLE fixture (test_record TEXT)")
+                    database.execute("INSERT INTO fixture VALUES ('synthetic installation record')")
+                    database.commit()
+                original = memory.read_bytes()
                 env = dict(os.environ, USERPROFILE=str(home), PYTHONUTF8="1")
                 if os.name != "nt":
                     env["HOME"] = str(home)
@@ -72,7 +84,9 @@ def main(delivery):
                     bridge["bridge"],bridge["bridge_tree"]],cwd=instance,env=env,check=True)
                 subprocess.run([sys.executable,"-c",FOLLOW,str(delivery/"application.zip"),state,version],
                                cwd=instance,env=env,check=True)
-                cases.append({"baseline":previous,"version":version,"dependency_outcome":state,"passed":True})
+                assert original == memory.read_bytes()
+                cases.append({"baseline":previous,"version":version,"dependency_outcome":state,
+                              "original_profile_preserved":True,"rolled_back":True,"passed":True})
         (delivery/"legacy-delivery-tests.json").write_text(json.dumps(cases,indent=2)+"\n",encoding="utf8")
 
 if __name__ == "__main__":

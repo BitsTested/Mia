@@ -6,6 +6,10 @@ on:
         description: Check the real managed runtime and acquire a fresh pinned model
         type: boolean
         default: false
+      legacy_only:
+        description: Run only the canonical packaging and legacy bridge regression
+        type: boolean
+        default: false
   push:
     branches: [integration/mia-092-application]
     paths:
@@ -31,13 +35,17 @@ jobs:
         with:
           python-version: '3.12'
       - name: Run Windows unified installation, failure, recovery and cognitive regressions
+        if: ${{ !inputs.legacy_only }}
         run: python -m unittest discover -s tests
       - name: Exercise native Windows desktop
+        if: ${{ !inputs.legacy_only }}
         run: python evaluate_desktop.py
       - name: Verify the canonical package and exact supported legacy-updater transition
         run: |
           python tools/build_application_archive.py HEAD review-application
           python qa/1ef6/legacy_bootstrap.py review-application
+          git fetch --no-tags --depth=1 origin b9e1085335d754237551a5ffa9ed3f9b9e3e7649
+          python qa/1ef6/exercise_legacy_delivery.py review-application
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -45,6 +53,8 @@ jobs:
           path: |
             review-application/package-report.json
             review-application/legacy-bootstrap.json
+            review-application/legacy-delivery.json
+            review-application/legacy-delivery-tests.json
           if-no-files-found: warn
   official-dependencies:
     if: ${{ inputs.official_dependencies }}
