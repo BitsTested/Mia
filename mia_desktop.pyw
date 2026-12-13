@@ -355,6 +355,8 @@ class Worker:
                             if not args[0]:
                                 session.model.runner_options=dict(initial_runner_options)
                         runtime_state=self.runtime.status
+                        diagnostic_turns.append({"event":"runtime_selection", "candidate_requested":args[0],
+                            "candidate_active":self.runtime.runtime_trial, "success":ok})
                         self.events.put(("runtime",runtime_state))
                         self.events.put(("runtime_detail",detail))
                         self.events.put(("idle",None))
@@ -386,9 +388,11 @@ class Worker:
                         requested_at=None
                         coordinated=False
                         cache_before=cache_after=None
+                        runner_before=runner_after=None
                         evidence=getattr(self.runtime,"evidence",None)
                         if evidence is not None:
                             cache_before=evidence.cache_observation()
+                            runner_before=evidence.active_generation()
                         if job=="audition":
                             language,voice,regional=args
                             text = ("Hola, soy Mia. Estoy lista para conversar contigo. Podemos ir paso a paso." if language == "es"
@@ -451,6 +455,7 @@ class Worker:
                                     model.answer_cancelled=None
                             if evidence is not None and evidence is getattr(self.runtime,"evidence",None):
                                 cache_after=evidence.cache_observation()
+                                runner_after=evidence.active_generation()
                             if self.runtime is not None and result.get("model_status")=="responded" and session.voice_timings.get("neural_answer_calls",0):
                                 runtime_state="ready"
                                 self.events.put(("runtime","ready"))
@@ -527,7 +532,8 @@ class Worker:
                             model_metrics=({**getattr(session.model,"last_metrics",{}),
                                 "transport_failure":getattr(session.model,"last_transport_failure",None)} if neural else {})
                             diagnostic_turns.append(turn_measurements(trace,session.voice_timings,model_metrics,
-                                getattr(session.model,"runner_options",{}),cache,invalidated=turn.invalidated.is_set()))
+                                getattr(session.model,"runner_options",{}),cache,invalidated=turn.invalidated.is_set(),
+                                runner_before=runner_before,runner_after=runner_after))
                         self.events.put(("idle",None))
                     elif job=="read_selected_file":
                         self.events.put(("reply",session.read_selected_file(*args,progress)))

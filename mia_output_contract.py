@@ -52,6 +52,7 @@ _GAS_VESSEL = re.compile(r"\b(?:air|gas|bottle|container|vessel|syringe|aire|bot
 _STATE = re.compile(r"\b(?:cool\w*|warm\w*|heat\w*|temperatur\w*|pressure|volume|presi[oó]n|volumen|enfr[ií]\w*|calent\w*)\b", re.I)
 _RIGID = re.compile(r"\b(?:rigid|stiff|r[ií]gid[oa]s?)\b", re.I)
 _FLEXIBLE = re.compile(r"\b(?:flexible|compliant|deformable|el[aá]stic[oa]s?)\b", re.I)
+_GAUGE = re.compile(r"\b(?:gauge|man[oó]metro|presi[oó]n manom[eé]trica)\b", re.I)
 
 
 def physics_reference(request):
@@ -63,17 +64,21 @@ def physics_reference(request):
                 "For ideal hydraulics neglecting losses and elevation head, pressure is force divided by area. "
                 "Select the balance from what the question actually holds fixed. Required input effort "
                 "F_in = load * A_in/A_out. Available output force F_out = applied F_in * A_out/A_in. "
-                "At a specified lift distance d_out, input stroke d_in = d_out * A_out/A_in "
-                "by conservation of fluid volume. Force balance alone does not set either stroke.")
-    if _SEALED.search(request) and _GAS_VESSEL.search(request) and _STATE.search(request):
+                "At a specified lift distance d_out, input stroke d_in = d_out * A_out/A_in. "
+                "It grows with the output/input area ratio because the displaced fluid volumes match.")
+    gauge = _GAUGE.search(request)
+    if _SEALED.search(request) and _GAS_VESSEL.search(request) and (_STATE.search(request) or gauge):
         common = ("For a sealed ideal gas with no phase change, gas amount stays fixed and "
                   "P_inside * V / T_absolute stays constant. Outside pressure is an independent condition. "
                   "If unspecified, its initial value and whether it changed are unknown. ")
+        if gauge:
+            common += ("A differential gauge reads inside pressure minus its reference pressure. "
+                       "Either side can change the reading. A gauge reading alone does not separate them. ")
         rigid = ("A rigid vessel fixes V, so internal pressure varies directly with absolute temperature. "
                  "The rigid wall can sustain a pressure difference; no pressure equality is implied.")
-        flexible = ("A flexible wall can change V, so P_inside depends on both temperature and volume. "
+        flexible = ("A flexible wall can change V, so temperature alone cannot determine P_inside. "
                     "Inward collapse requires outside pressure greater than inside by enough to overcome wall resistance. "
-                    "Temperature alone establishes neither the final direction of deformation nor its timing.")
+                    "Use the final pressure difference as well as the initial pressures and wall behavior.")
         rigid_mentioned, flexible_mentioned = _RIGID.search(request), _FLEXIBLE.search(request)
         if rigid_mentioned and not flexible_mentioned:
             return common + rigid

@@ -53,7 +53,8 @@ def choice(value, allowed):
     return value if isinstance(value, str) and value in allowed else None
 
 
-def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidated=False):
+def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidated=False,
+                      runner_before=None, runner_after=None):
     policy = model.get("acceleration") or {}
     return {
         "input": choice(pipeline.get("input"), ("typed", "voice", "confirmed_voice")),
@@ -67,6 +68,8 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
         "output_rejection": choice(model.get("output_rejection"), REJECTION),
         "fallback_reason": choice(policy.get("fallback_reason"), FALLBACK),
         "invalidated": bool(invalidated),
+        "runner_generation_before": runner_before,
+        "runner_generation_after": runner_after,
         "runner_cache_sample": ({"retained_tokens": cache[1], "remaining_tokens": cache[2]}
                                 if cache is not None else None),
     }
@@ -103,6 +106,7 @@ def export(path, root, snapshot, turns):
             "backend_evidence": choice(snapshot.get("backend_evidence"),
                                        ("resident model reports zero GPU bytes", "loaded runner weights and resident GPU allocation")),
             "placement": choice(allocation.get("placement"), ("cpu", "gpu", "hybrid", "not_loaded")),
+            "kv_cache_type": choice(snapshot.get("kv_cache_type"), ("f16", "q8_0", "q4_0")),
             **metrics(allocation, ("model_bytes", "cpu_bytes", "gpu_bytes", "context_length")),
             "scope": "Export-time runner and placement sample. Unknown fields are unverified.",
         },

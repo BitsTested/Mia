@@ -85,6 +85,9 @@ class IntegratedAccelerationTests(unittest.TestCase):
         self.assertNotIn("Inward collapse", rigid)
         self.assertIn("outside pressure greater than inside", flexible)
         self.assertNotIn("fixes V", flexible)
+        for question in ("Why does a gauge reading change in a sealed rigid gas bottle?",
+                         "¿Cómo cambia la lectura del manómetro en un recipiente rígido sellado con gas?"):
+            self.assertIn("Either side can change the reading", physics_reference(question))
         for question in ("How does an open bottle cool?", "Explain my bottle.",
                          "Explain pressure in a sealed bottle as JSON.", "Translate into Spanish: sealed gas"):
             with self.subTest(question=question):
