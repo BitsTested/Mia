@@ -38,9 +38,6 @@ jobs:
         run: |
           python tools/build_application_archive.py HEAD review-application
           python qa/1ef6/legacy_bootstrap.py review-application
-      - name: Verify the official dependency transaction
-        if: ${{ inputs.official_dependencies }}
-        run: python qa/1ef6/official_installation.py windows-dependencies.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -48,5 +45,23 @@ jobs:
           path: |
             review-application/package-report.json
             review-application/legacy-bootstrap.json
-            windows-dependencies.json
+          if-no-files-found: warn
+  official-dependencies:
+    if: ${{ inputs.official_dependencies }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the official dependency transaction
+        run: python qa/1ef6/official_installation.py windows-dependencies.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-official-dependency-verification
+          path: windows-dependencies.json
           if-no-files-found: warn

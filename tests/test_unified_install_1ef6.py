@@ -1,8 +1,8 @@
+from contextlib import closing
 import hashlib
 import io
 import json
 from pathlib import Path
-import shutil
 import sqlite3
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -66,9 +66,10 @@ class UnifiedInstallationTests(unittest.TestCase):
         self.app = self.root / "app"
         self.app.mkdir()
         self.db = self.home / "profile.sqlite3"
-        with sqlite3.connect(self.db) as conn:
+        with closing(sqlite3.connect(self.db)) as conn:
             conn.execute("CREATE TABLE fixture (value TEXT)")
             conn.execute("INSERT INTO fixture VALUES ('synthetic profile')")
+            conn.commit()
         self.files = {
             "mia_cognition.py": b"new cognition\n",
             "mia_mind.py": b"new mind\n",
@@ -146,7 +147,7 @@ class UnifiedInstallationTests(unittest.TestCase):
         self.assertTrue(self.staged_install(lambda *_: None)[2])
         self.assertTrue(maintenance.rollback_update(self.app))
         self.assertEqual(mia_update.load_manifest(self.app)["commit"], self.previous)
-        with sqlite3.connect(self.db) as conn:
+        with closing(sqlite3.connect(self.db)) as conn:
             self.assertEqual(conn.execute("SELECT value FROM fixture").fetchone()[0], "synthetic profile")
 
     def test_legacy_handoff_rolls_back_if_first_launch_setup_fails(self):
