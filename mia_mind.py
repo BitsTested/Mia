@@ -26,6 +26,8 @@ DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
 # Match runner options for chat and repair to avoid context-size switching.
 LOCAL_CONTEXT = 8192
 LOCAL_KEEP_ALIVE = "5m"
+# Allow for reporting granularity when comparing client and runner intervals.
+STREAM_PREFILL_TOLERANCE = 0.050
 
 
 def reply_token_budget(message):
@@ -609,6 +611,7 @@ class LocalModel:
             self.runner_options["num_batch"]=num_batch
         self.last_metrics = {}
         self._previous_prefix = None
+        self._chat_ended_at_length = False
         self.answer_calls=0
         self.recover_runtime=None
         self.ensure_runtime=None
@@ -1121,38 +1124,51 @@ class LocalModel:
         request_ready = perf_counter()
         first_text = None
         last_text = None
+        preview_held = False
         if self.stream:
             def accept_text(text):
                 nonlocal first_text, last_text
                 last_text = perf_counter() - started
                 if first_text is None:
-                    first_text = round(last_text, 3)
-                if self.on_text is not None:
+                    first_text = last_text
+                if self.on_text is not None and not preview_held:
                     if not ordinary_contract or not structured_prefix(text):
                         self.on_text(text)
             with self._open_chat(request, 180) as response:
+                # A capped Ollama sequence may still have a token in flight
+                # when the next request takes its slot. Wait for the terminal
+                # timing before publishing any of that request's partial text.
+                preview_held = self._chat_ended_at_length
                 data = read_chat_stream(response, 1024*1024+1, accept_text)
+                self._chat_ended_at_length = data.get("done_reason") == "length"
         else:
             raw=self._read_chat(request,180,1024*1024+1)
             if len(raw) > 1024 * 1024:
                 raise ValueError("Model response too large")
             data = json.loads(raw)
+            self._chat_ended_at_length = data.get("done_reason") == "length"
         response_complete = perf_counter()
         answer = data["message"]["content"]
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError("Empty or invalid model reply")
+        output_rejection=rejection_reason(answer,message,data.get("done_reason")) if ordinary_contract else None
+        prefill_ns = data.get("prompt_eval_duration")
+        # The runner's prefill interval starts after we submit the request.
+        # Client-to-first-text time must include that interval for this turn.
+        if (preview_held and first_text is not None and type(prefill_ns) is int
+                and first_text - (request_ready - started) + STREAM_PREFILL_TOLERANCE < prefill_ns / 1e9):
+            output_rejection = "stream_text_before_prefill"
         # Policy may have changed actual runner options or latched fallback.
         if self.request_policy is not None and (not self.request_policy.active or
                 self.request_policy.last.get("effective_options")!={k:v for k,v in payload["options"].items() if k in self.runner_options}):
             same_prefix=False
             self._previous_prefix=None
         else:
-            self._previous_prefix = prefix if payload["keep_alive"] != 0 else None
+            self._previous_prefix = prefix if not output_rejection and payload["keep_alive"] != 0 else None
         policy_pass=None
         if policy is not None:
             from mia_cognition import validate_policy_output
             policy_pass=validate_policy_output(policy,answer,data.get("done_reason"))
-        output_rejection=rejection_reason(answer,message,data.get("done_reason")) if ordinary_contract else None
         self.last_metrics = {"wall_seconds": round(perf_counter() - started, 3),
                              "ordinary_output_contract":ordinary_contract,
                              "explanation_guidance_applied":bool(explanation_rule),
@@ -1165,6 +1181,7 @@ class LocalModel:
                              "conflict_policy_pass":policy_pass,
                              "engine_gate_wait_seconds":round(self._engine_gate_wait_seconds,6),
                              "same_static_prefix_as_previous_answer": same_prefix,
+                             "stream_preview_held_after_length": preview_held,
                              "requested_keep_alive": payload["keep_alive"],
                              "reply_token_budget":payload["options"]["num_predict"],
                              "done_reason":data.get("done_reason","unreported"),
@@ -1189,8 +1206,8 @@ class LocalModel:
                              "literal_ack_match":answer.strip()==acknowledgment if acknowledgment is not None else None,
                              "request_bytes":len(request.data)}
         if first_text is not None:
-            self.last_metrics["http_first_text_seconds"] = first_text
-            # Last delivered visible text update, not an exact token timestamp.
+            self.last_metrics["http_first_text_seconds"] = round(first_text, 3)
+            # Last visible text received from the runner, before UI gating.
             self.last_metrics["http_last_visible_text_seconds"] = round(last_text,3)
         for key in ("eval_count", "eval_duration", "prompt_eval_count", "prompt_eval_duration", "load_duration", "total_duration"):
             if type(data.get(key)) is int and data[key] >= 0:

@@ -1,4 +1,5 @@
 import json
+from contextlib import contextmanager
 import tempfile
 import unittest
 from pathlib import Path
@@ -65,3 +66,73 @@ class IntegratedOutputContractTests(unittest.TestCase):
                     self.assertEqual(model.answer_calls,1)
                     self.assertEqual(mind.awareness.model_status,"responded")
             finally:mind.close()
+
+    def test_text_arriving_before_prefill_after_cap_is_neither_previewed_nor_remembered(self):
+        now = 0.0
+
+        @contextmanager
+        def replay(frames):
+            class Stream:
+                def readline(self, _limit):
+                    nonlocal now
+                    delay, event = next(events)
+                    now += delay
+                    return json.dumps(event).encode() + b"\n"
+
+            events = iter(frames)
+            yield Stream()
+
+        turns = [
+            replay([(1, {"message": {"content": "Partial previous reply"}}),
+                    (1, {"done": True, "done_reason": "length"})]),
+            replay([(.1, {"message": {"content": "stale"}}),
+                    (2, {"message": {"content": "The pressure drops."}}),
+                    (.2, {"done": True, "done_reason": "stop", "prompt_eval_duration": 2_000_000_000})]),
+            replay([(1, {"message": {"content": "The next reply is clean."}}),
+                    (.2, {"done": True, "done_reason": "stop", "prompt_eval_duration": 900_000_000})]),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            model = LocalModel(DEFAULT_MODEL, stream=True)
+            previews = []
+            model.on_text = previews.append
+            mind = CognitiveMind(Path(tmp) / "fixture.sqlite3", model)
+            try:
+                with patch("mia_mind.perf_counter", side_effect=lambda: now), patch.object(model, "_connect", side_effect=turns):
+                    before = len(mind.session_turns)
+                    self.assertIn("incomplete", mind.respond("Explain how a prism works."))
+                    previews.clear()
+                    self.assertIn("incomplete", mind.respond("Why does pressure change?"))
+                    self.assertEqual(mind.turn_outcome, "output_rejected")
+                    self.assertEqual(len(mind.session_turns), before)
+                    self.assertEqual(previews, [])
+                    self.assertTrue(model.last_metrics["stream_preview_held_after_length"])
+                    self.assertEqual(model.last_metrics["output_rejection"], "stream_text_before_prefill")
+                    self.assertAlmostEqual(model.last_metrics["http_first_text_seconds"], .1)
+                    self.assertEqual(mind.respond("Explain what a lens does."), "The next reply is clean.")
+                    self.assertEqual(previews, ["The next reply is clean."])
+                    self.assertEqual(model.answer_calls, 3)
+            finally:
+                mind.close()
+
+    def test_clean_stream_after_nonstream_cap_is_committed_without_a_preview(self):
+        model = LocalModel(DEFAULT_MODEL)
+        previews = []
+        model.on_text = previews.append
+        request = "Return a JSON object with a context field."
+        with patch.object(model, "_read_chat", return_value=b'{"message":{"content":"partial"},"done_reason":"length"}'):
+            with self.assertRaisesRegex(OutputContractError, "truncated_output"):
+                model.answer(request, {"language": "en"})
+
+        model.stream = True
+        response = Mock()
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=False)
+        answer = '{"context":"requested"}'
+        response.readline.side_effect = [
+            json.dumps({"message": {"content": answer}}).encode(),
+            b'{"done":true,"done_reason":"stop","prompt_eval_duration":0}',
+        ]
+        with patch.object(model, "_connect", return_value=response):
+            self.assertEqual(model.answer(request, {"language": "en"}), answer)
+        self.assertTrue(model.last_metrics["stream_preview_held_after_length"])
+        self.assertEqual(previews, [])
