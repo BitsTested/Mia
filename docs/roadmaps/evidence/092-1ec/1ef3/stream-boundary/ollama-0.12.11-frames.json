@@ -1,0 +1,992 @@
+[
+  {
+    "name": "length",
+    "request": {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "stream": true,
+      "keep_alive": "5m",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are testing a text transport. Respond to the current request only. Do not write analysis or preambles."
+        },
+        {
+          "role": "user",
+          "content": "Write a numbered list of twelve ordinary playground activities, one per line."
+        }
+      ],
+      "options": {
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 2,
+        "num_predict": 2,
+        "temperature": 0.2,
+        "seed": 42
+      }
+    },
+    "frames": [
+      {
+        "at_ms": 16601.862,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:17.361090994Z",
+          "message": {
+            "role": "assistant",
+            "content": "1"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16601.901,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:17.361147428Z",
+          "message": {
+            "role": "assistant",
+            "content": ""
+          },
+          "done": true,
+          "done_reason": "length",
+          "total_duration": 16599037655,
+          "load_duration": 12729192280,
+          "prompt_eval_count": 50,
+          "prompt_eval_duration": 3816434070,
+          "eval_count": 2,
+          "eval_duration": -8079041
+        }
+      }
+    ]
+  },
+  {
+    "name": "english-after-length",
+    "request": {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "stream": true,
+      "keep_alive": "5m",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are testing a text transport. Respond to the current request only. Do not write analysis or preambles."
+        },
+        {
+          "role": "user",
+          "content": "Copy exactly this one sentence and nothing else: English text starts here. Background padding is unrelated: item1 item2 item3 item4 item5 item6 item7 item8 item9 item10 item11 item12 item13 item14 item15 item16 item17 item18 item19 item20 item21 item22 item23 item24 item25 item26 item27 item28 item29 item30 item31 item32 item33 item34 item35 item36 item37 item38 item39 item40 item41 item42 item43 item44 item45 item46 item47 item48 item49 item50 item51 item52 item53 item54 item55 item56 item57 item58 item59 item60 item61 item62 item63 item64 item65 item66 item67 item68 item69 item70 item71 item72 item73 item74 item75 item76 item77"
+        }
+      ],
+      "options": {
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 2,
+        "num_predict": 18,
+        "temperature": 0.2,
+        "seed": 42
+      }
+    },
+    "frames": [
+      {
+        "at_ms": 16731.72,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:34.094068891Z",
+          "message": {
+            "role": "assistant",
+            "content": "English"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16834.852,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:34.197373877Z",
+          "message": {
+            "role": "assistant",
+            "content": " text"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16940.767,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:34.303260211Z",
+          "message": {
+            "role": "assistant",
+            "content": " starts"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17092.625,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:34.455104824Z",
+          "message": {
+            "role": "assistant",
+            "content": " here"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17199.985,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:34.562500157Z",
+          "message": {
+            "role": "assistant",
+            "content": "."
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17310.164,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:34.672525374Z",
+          "message": {
+            "role": "assistant",
+            "content": " Background"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17477.591,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:34.840051214Z",
+          "message": {
+            "role": "assistant",
+            "content": " padding"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17584.648,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:34.947095183Z",
+          "message": {
+            "role": "assistant",
+            "content": " is"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17738.127,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:35.100556375Z",
+          "message": {
+            "role": "assistant",
+            "content": " unrelated"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17837.477,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:35.199988825Z",
+          "message": {
+            "role": "assistant",
+            "content": ":"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17942.224,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:35.304502147Z",
+          "message": {
+            "role": "assistant",
+            "content": " item"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 18049.157,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:35.411636196Z",
+          "message": {
+            "role": "assistant",
+            "content": "1"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 18176.068,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:35.538575919Z",
+          "message": {
+            "role": "assistant",
+            "content": " item"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 18286.005,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:35.648525568Z",
+          "message": {
+            "role": "assistant",
+            "content": "2"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 18427.071,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:35.789458373Z",
+          "message": {
+            "role": "assistant",
+            "content": " item"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 18578.469,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:35.940958918Z",
+          "message": {
+            "role": "assistant",
+            "content": "3"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 18725.01,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:36.087517607Z",
+          "message": {
+            "role": "assistant",
+            "content": " item"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 18725.065,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:36.087524076Z",
+          "message": {
+            "role": "assistant",
+            "content": ""
+          },
+          "done": true,
+          "done_reason": "length",
+          "total_duration": 18724434987,
+          "load_duration": 240901128,
+          "prompt_eval_count": 277,
+          "prompt_eval_duration": 16487837998,
+          "eval_count": 18,
+          "eval_duration": 1981434806
+        }
+      }
+    ]
+  },
+  {
+    "name": "length",
+    "request": {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "stream": true,
+      "keep_alive": "5m",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are testing a text transport. Respond to the current request only. Do not write analysis or preambles."
+        },
+        {
+          "role": "user",
+          "content": "Write a paragraph of three sentences about how to bake a basic loaf of bread."
+        }
+      ],
+      "options": {
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 2,
+        "num_predict": 3,
+        "temperature": 0.2,
+        "seed": 42
+      }
+    },
+    "frames": [
+      {
+        "at_ms": 187.051,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:36.275098838Z",
+          "message": {
+            "role": "assistant",
+            "content": "4"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 1418.341,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:37.506560832Z",
+          "message": {
+            "role": "assistant",
+            "content": "Pre"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 1544.289,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:37.632494951Z",
+          "message": {
+            "role": "assistant",
+            "content": "heat"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 1544.334,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:37.632638996Z",
+          "message": {
+            "role": "assistant",
+            "content": ""
+          },
+          "done": true,
+          "done_reason": "length",
+          "total_duration": 1543658038,
+          "load_duration": 154384674,
+          "prompt_eval_count": 52,
+          "prompt_eval_duration": 1232266923,
+          "eval_count": 3,
+          "eval_duration": 124246695
+        }
+      }
+    ]
+  },
+  {
+    "name": "spanish-after-length",
+    "request": {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "stream": true,
+      "keep_alive": "5m",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are testing a text transport. Respond to the current request only. Do not write analysis or preambles."
+        },
+        {
+          "role": "user",
+          "content": "Copia solamente esta frase: El texto en español comienza aquí. Estos son datos ajenos al ejercicio: item1 item2 item3 item4 item5 item6 item7 item8 item9 item10 item11 item12 item13 item14 item15 item16 item17 item18 item19 item20 item21 item22 item23 item24 item25 item26 item27 item28 item29 item30 item31 item32 item33 item34 item35 item36 item37 item38 item39 item40 item41 item42 item43 item44 item45 item46 item47 item48 item49 item50 item51 item52 item53 item54 item55 item56 item57 item58 item59 item60 item61 item62 item63 item64 item65 item66 item67 item68 item69 item70 item71 item72 item73 item74 item75 item76 item77"
+        }
+      ],
+      "options": {
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 2,
+        "num_predict": 20,
+        "temperature": 0.2,
+        "seed": 42
+      }
+    },
+    "frames": [
+      {
+        "at_ms": 15877.939,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:53.515158114Z",
+          "message": {
+            "role": "assistant",
+            "content": "El"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 15984.505,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:53.621866182Z",
+          "message": {
+            "role": "assistant",
+            "content": " texto"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16089.386,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:53.72654559Z",
+          "message": {
+            "role": "assistant",
+            "content": " en"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16195.885,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:53.833243418Z",
+          "message": {
+            "role": "assistant",
+            "content": " español"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16298.449,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:53.935635206Z",
+          "message": {
+            "role": "assistant",
+            "content": " com"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16410.6,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:54.047943858Z",
+          "message": {
+            "role": "assistant",
+            "content": "ienza"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16523.047,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:54.156605974Z",
+          "message": {
+            "role": "assistant",
+            "content": " aquí"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16648.925,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:54.286256648Z",
+          "message": {
+            "role": "assistant",
+            "content": "."
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16753.734,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:54.390344725Z",
+          "message": {
+            "role": "assistant",
+            "content": " Est"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16890.988,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:54.52823398Z",
+          "message": {
+            "role": "assistant",
+            "content": "os"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17006.723,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:54.644079244Z",
+          "message": {
+            "role": "assistant",
+            "content": " son"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17129.699,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:54.767047866Z",
+          "message": {
+            "role": "assistant",
+            "content": " datos"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17240.488,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:54.877783333Z",
+          "message": {
+            "role": "assistant",
+            "content": " a"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17397.418,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:55.033967902Z",
+          "message": {
+            "role": "assistant",
+            "content": "jen"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17527.879,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:55.164637043Z",
+          "message": {
+            "role": "assistant",
+            "content": "os"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17639.522,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:55.276883167Z",
+          "message": {
+            "role": "assistant",
+            "content": " al"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17751.905,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:55.389241283Z",
+          "message": {
+            "role": "assistant",
+            "content": " ejercicio"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17861.349,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:55.498670462Z",
+          "message": {
+            "role": "assistant",
+            "content": ":"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17963.496,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:55.600752819Z",
+          "message": {
+            "role": "assistant",
+            "content": " item"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 17963.597,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:55.600886348Z",
+          "message": {
+            "role": "assistant",
+            "content": ""
+          },
+          "done": true,
+          "done_reason": "length",
+          "total_duration": 17963039716,
+          "load_duration": 149263151,
+          "prompt_eval_count": 283,
+          "prompt_eval_duration": 15725297491,
+          "eval_count": 20,
+          "eval_duration": 2077124533
+        }
+      }
+    ]
+  },
+  {
+    "name": "stop-control",
+    "request": {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "stream": true,
+      "keep_alive": "5m",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are testing a text transport. Respond to the current request only. Do not write analysis or preambles."
+        },
+        {
+          "role": "user",
+          "content": "Copy exactly this word: Aluminum"
+        }
+      ],
+      "options": {
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 2,
+        "num_predict": 16,
+        "temperature": 0.2,
+        "seed": 42
+      }
+    },
+    "frames": [
+      {
+        "at_ms": 806.042,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:56.405815163Z",
+          "message": {
+            "role": "assistant",
+            "content": "Al"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 955.433,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:56.558208775Z",
+          "message": {
+            "role": "assistant",
+            "content": "uminum"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 1093.274,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:41:56.695842586Z",
+          "message": {
+            "role": "assistant",
+            "content": ""
+          },
+          "done": true,
+          "done_reason": "stop",
+          "total_duration": 1091939010,
+          "load_duration": 168322919,
+          "prompt_eval_count": 42,
+          "prompt_eval_duration": 630955989,
+          "eval_count": 3,
+          "eval_duration": 290285509
+        }
+      }
+    ]
+  },
+  {
+    "name": "after-stop",
+    "request": {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "stream": true,
+      "keep_alive": "5m",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are testing a text transport. Respond to the current request only. Do not write analysis or preambles."
+        },
+        {
+          "role": "user",
+          "content": "Copy exactly this one sentence and nothing else: Another response starts here. Background padding is unrelated: item1 item2 item3 item4 item5 item6 item7 item8 item9 item10 item11 item12 item13 item14 item15 item16 item17 item18 item19 item20 item21 item22 item23 item24 item25 item26 item27 item28 item29 item30 item31 item32 item33 item34 item35 item36 item37 item38 item39 item40 item41 item42 item43 item44 item45 item46 item47 item48 item49 item50 item51 item52 item53 item54 item55 item56 item57 item58 item59 item60 item61 item62 item63 item64 item65 item66 item67 item68 item69 item70 item71 item72 item73 item74 item75 item76 item77"
+        }
+      ],
+      "options": {
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_thread": 2,
+        "num_predict": 18,
+        "temperature": 0.2,
+        "seed": 42
+      }
+    },
+    "frames": [
+      {
+        "at_ms": 14518.324,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:11.215424927Z",
+          "message": {
+            "role": "assistant",
+            "content": "Another"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 14626.038,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:11.323267642Z",
+          "message": {
+            "role": "assistant",
+            "content": " response"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 14739.326,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:11.436556194Z",
+          "message": {
+            "role": "assistant",
+            "content": " starts"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 14848.575,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:11.545826716Z",
+          "message": {
+            "role": "assistant",
+            "content": " here"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 14952.318,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:11.649598462Z",
+          "message": {
+            "role": "assistant",
+            "content": "."
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 15107.585,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:11.804572773Z",
+          "message": {
+            "role": "assistant",
+            "content": " Background"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 15213.872,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:11.911150451Z",
+          "message": {
+            "role": "assistant",
+            "content": " padding"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 15320.115,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:12.017333512Z",
+          "message": {
+            "role": "assistant",
+            "content": " is"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 15452.492,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:12.149694243Z",
+          "message": {
+            "role": "assistant",
+            "content": " unrelated"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 15557.464,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:12.254538486Z",
+          "message": {
+            "role": "assistant",
+            "content": ":"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 15685.32,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:12.382525465Z",
+          "message": {
+            "role": "assistant",
+            "content": " item"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 15791.412,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:12.488364931Z",
+          "message": {
+            "role": "assistant",
+            "content": "1"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 15913.25,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:12.610461539Z",
+          "message": {
+            "role": "assistant",
+            "content": " item"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16057.821,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:12.755094571Z",
+          "message": {
+            "role": "assistant",
+            "content": "2"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16167.034,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:12.86428729Z",
+          "message": {
+            "role": "assistant",
+            "content": " item"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16279.226,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:12.976524848Z",
+          "message": {
+            "role": "assistant",
+            "content": "3"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16383.598,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:13.080917948Z",
+          "message": {
+            "role": "assistant",
+            "content": " item"
+          },
+          "done": false
+        }
+      },
+      {
+        "at_ms": 16383.855,
+        "event": {
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "created_at": "2026-12-13T15:42:13.081212026Z",
+          "message": {
+            "role": "assistant",
+            "content": ""
+          },
+          "done": true,
+          "done_reason": "length",
+          "total_duration": 16383287457,
+          "load_duration": 142596999,
+          "prompt_eval_count": 277,
+          "prompt_eval_duration": 14367957024,
+          "eval_count": 18,
+          "eval_duration": 1855213269
+        }
+      }
+    ]
+  }
+]

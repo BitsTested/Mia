@@ -1,3 +1,11 @@
+# 1E-F.3 — response stream isolation continuation
+
+On 13 December, the authorized integration branch reproduced stray text directly in pinned Ollama 0.12.11. Application commit `0d1f955` holds the next streamed preview after a capped turn and rejects text that arrived before prompt evaluation finished. A clean next answer still commits. Isolated Ollama 0.15.6, which contains the upstream fix, passed the targeted six-request boundary probe with the same model. The installed runtime stays pinned pending separate review.
+
+The first open item is independent review of the stream safeguard and the four archived guarded answers. The ordinary latency target, four-direction walking additions, and physical Ally updater acceptance remain release gates. See [validation](roadmaps/092_1EF3_VALIDATION.md), [worker handoff](roadmaps/092_1EF3_WORKER_TO_MANAGER_HANDOFF.md), and [feature matrix](roadmaps/092_1EF3_FEATURE_COMPLETENESS.md).
+
+---
+
 # 1E-F.3 — integrated inference and readiness review
 
 Authorized branch `integration/mia-092-application`, recovery `0d96e8ed27d4b207e8dedca1a9b0563997acdbb8`, submission on PR #23. Recovered the exact 1E-F.2 Windows desktop log and verified archived packaging and updater evidence. Guarded engineering at `401a422` and exact QA at `77613f7` compared the same pinned Qwen model across isolated native and integrated runners. Final desktop and cognitive checks passed. Live guarded reasoning scored one complete, one partial and two failed answers, with 71.507 and 75.485 second warm replies. The standard inference configuration and all approved walking and exercise artwork remain in use. Lean and docked acceleration remain experimental.

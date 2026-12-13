@@ -1,0 +1,50 @@
+[
+  {
+    "name": "length",
+    "runner_prefix": "1",
+    "preview_count": 1,
+    "accepted": null,
+    "rejection": "truncated_output",
+    "held_after_length": false
+  },
+  {
+    "name": "english-after-length",
+    "runner_prefix": "English text starts here",
+    "preview_count": 0,
+    "accepted": null,
+    "rejection": "truncated_output",
+    "held_after_length": true
+  },
+  {
+    "name": "length",
+    "runner_prefix": "4Preheat",
+    "preview_count": 0,
+    "accepted": null,
+    "rejection": "stream_text_before_prefill",
+    "held_after_length": true
+  },
+  {
+    "name": "spanish-after-length",
+    "runner_prefix": "El texto en espa\u00f1ol comi",
+    "preview_count": 0,
+    "accepted": null,
+    "rejection": "truncated_output",
+    "held_after_length": true
+  },
+  {
+    "name": "stop-control",
+    "runner_prefix": "Aluminum",
+    "preview_count": 0,
+    "accepted": "Aluminum",
+    "rejection": null,
+    "held_after_length": true
+  },
+  {
+    "name": "after-stop",
+    "runner_prefix": "Another response starts ",
+    "preview_count": 17,
+    "accepted": null,
+    "rejection": "truncated_output",
+    "held_after_length": false
+  }
+]
