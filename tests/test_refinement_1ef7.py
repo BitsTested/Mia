@@ -143,19 +143,30 @@ class PromptTests(TestCase):
 
 
 class WalkingTests(TestCase):
-    def test_verified_pose_map_keeps_all_existing_frames_and_cycle_duration(self):
+    def test_verified_gait_has_even_strides_and_no_standing_reset(self):
         self.assertIsNone(walking.load_verified(b"Changed base bytes"))
-        _,clips=walking.load_verified(original.ASSET.read_bytes())
-        additions=[]
-        for name,clip in clips.items():
-            self.assertIn(name,("up","down","left","right"))
-            phases=[index for kind,index in clip["frames"] if kind=="original"]
-            self.assertEqual(phases,list(range(10)))
-            self.assertEqual(sum(clip["ms"]),1200)
-            self.assertEqual(len(clip["frames"]),22 if name=="down" else 16)
-            self.assertEqual(clip["frames"][-1][0],"addition")
-            additions.extend(index for kind,index in clip["frames"] if kind=="addition")
-        self.assertEqual(sorted(additions),list(range(30)))
+        _, clips = walking.load_verified(original.ASSET.read_bytes())
+        metadata = json.loads(walking.INDEX.read_text(encoding="utf-8"))
+        self.assertEqual(metadata["source_sha256"], original.ATLAS_SHA256)
+        additions = []
+        for name, clip in clips.items():
+            with self.subTest(direction=name):
+                self.assertEqual(len(clip["frames"]) % 2, 0)
+                self.assertEqual(len(clip["frames"]), len(clip["ms"]))
+                self.assertEqual(len(clip["frames"]), len(clip["prior_poses"]))
+                middle = len(clip["ms"]) // 2
+                self.assertEqual(sum(clip["ms"][:middle]), 600)
+                self.assertEqual(sum(clip["ms"][middle:]), 600)
+                self.assertNotIn(["original", 0], clip["frames"])
+                approved_poses = [index for kind, index in clip["frames"] if kind == "original"]
+                self.assertTrue(all(0 < index < len(original.SLOTS[name]) for index in approved_poses))
+                if name == "down":
+                    self.assertEqual(clip["prior_poses"][0], [1])
+                    self.assertEqual(clip["prior_poses"][middle], [12])
+                    self.assertFalse(any(11 in pose[:2] for pose in clip["prior_poses"]))
+                additions.extend(index for kind, index in clip["frames"] if kind == "addition")
+        self.assertEqual(sorted(additions), list(range(metadata["cells"])))
+        self.assertEqual(len(set(metadata["rgba_sha256"])), metadata["cells"])
 
 
 class TranscriptChoicesTests(TestCase):

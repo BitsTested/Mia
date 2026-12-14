@@ -1,4 +1,5 @@
 """Render the additive four-direction candidate at its native size inside Tk."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -13,7 +14,7 @@ import evaluate_desktop as desktop
 from mia_character import DIRECTIONS, WIDTH, HEIGHT
 
 
-def run(output):
+def run(output, cycles=3, rates=(1,), capture_walk=False):
     import tkinter as tk
     output.mkdir(parents=True,exist_ok=True)
     audit={}
@@ -73,28 +74,61 @@ def run(output):
                                   "native_render_and_capture_ms":round((time.perf_counter()-clock)*1000,3)}
                 avatar.stop()
                 avatar.cycle.next_contact[direction]=0
-                ticks=[]
                 previous_callback=avatar.changed
-                def note_render():
-                    previous_callback()
-                    if avatar.cycle.active:
-                        ticks.append(time.perf_counter())
-                avatar.changed=note_render
-                try:
-                    assert avatar.start(direction)
-                    desktop.wait(root,lambda:len(ticks)>=3*len(frames)+1,seconds=8)
-                    audit[direction]["observed_loops_ms"]=[
-                        round((ticks[(n+1)*len(frames)]-ticks[n*len(frames)])*1000,3)
-                        for n in range(3)]
-                    audit[direction]["observed_intervals_ms"]=[round((b-a)*1000,3) for a,b in zip(ticks,ticks[1:])]
-                    assert avatar.cycle.direction==direction
-                    assert avatar.activity_ticks>=3*len(frames)
-                finally:
-                    avatar.stop()
-                    avatar.changed=previous_callback
-                assert not avatar.cycle.active and avatar.timer is None
-                assert avatar.state()[1]=="idle"
+                audit[direction]["playback"]={}
+                for rate in rates:
+                    ticks=[]
+                    intervals=metadata["ms"]
+                    avatar.cycle.next_contact[direction]=0
+                    metadata["ms"]=[ms*rate for ms in intervals]
+
+                    def note_render():
+                        previous_callback()
+                        if avatar.cycle.active:
+                            ticks.append(time.perf_counter())
+
+                    avatar.changed=note_render
+                    try:
+                        cpu_started=time.process_time()
+                        assert avatar.start(direction)
+                        desktop.wait(root,lambda:len(ticks)>=cycles*len(frames)+1,
+                                     seconds=cycles*1.2*rate+5)
+                        limit=cycles*len(frames)
+                        observed=[round((ticks[(n+1)*len(frames)]-ticks[n*len(frames)])*1000,3)
+                                  for n in range(cycles)]
+                        assert avatar.cycle.direction==direction
+                        assert avatar.activity_ticks>=limit
+                        assert all(abs(ms-1200*rate)<120 for ms in observed)
+                        audit[direction]["playback"][str(rate)]={
+                            "target_cycle_ms":1200*rate,
+                            "observed_loops_ms":observed,
+                            "observed_intervals_ms":[round((b-a)*1000,3)
+                                for a,b in zip(ticks[:limit],ticks[1:limit+1])],
+                            "cpu_ms":round((time.process_time()-cpu_started)*1000,3),
+                            "cached_frames":len(avatar.art.frames),
+                        }
+                    finally:
+                        avatar.stop()
+                        avatar.changed=previous_callback
+                        metadata["ms"]=intervals
+                    assert not avatar.cycle.active and avatar.timer is None
+                    assert avatar.state()[1]=="idle"
                 audit[direction]["start_direction_and_stop"]=True
+                if capture_walk:
+                    captures=[]
+                    avatar.cycle.next_contact[direction]=0
+                    assert avatar.start(direction)
+                    avatar.clear_timer()
+                    for _ in frames:
+                        root.update_idletasks()
+                        x=max(root.winfo_rootx()+144,avatar.label.winfo_rootx()+avatar.label.winfo_width()//2)
+                        y=avatar.label.winfo_rooty()+avatar.label.winfo_height()//2
+                        captures.append(ImageGrab.grab(bbox=(x-144,y-98,x+144,y+98)))
+                        avatar.cycle.advance()
+                        avatar.render()
+                    avatar.stop()
+                    captures[0].save(output/f"{direction}-in-app.gif",save_all=True,
+                                     append_images=captures[1:],duration=metadata["ms"],loop=0)
                 columns=(len(frames)+1)//2
                 sheet=Image.new("RGB",(columns*WIDTH,2*(HEIGHT+14)),"#272e3d")
                 draw=ImageDraw.Draw(sheet)
@@ -143,6 +177,10 @@ def run(output):
                         assert hashlib.sha256(frame.tk.call(str(frame),"data","-format","png")).hexdigest()==expected
             assert avatar.set_reconstructed_walk(False)
             assert all(avatar.cycle.lengths[d]==10 for d in DIRECTIONS)
+            for direction in DIRECTIONS:
+                for index, expected in enumerate(original[direction]):
+                    frame=avatar.art.frame("gym",direction,index,1)
+                    assert hashlib.sha256(frame.tk.call(str(frame),"data","-format","png")).hexdigest()==expected
         finally:
             ui.Worker=worker
             if app is not None:
@@ -156,4 +194,10 @@ def run(output):
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]))
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--cycles", type=int, default=3)
+    parser.add_argument("--half", action="store_true")
+    parser.add_argument("--capture-walk", action="store_true")
+    args=parser.parse_args()
+    run(args.output, args.cycles, (1,2) if args.half else (1,), args.capture_walk)
