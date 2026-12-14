@@ -328,7 +328,7 @@ class DesktopSessionTests(unittest.TestCase):
         self.session=DesktopSession(self.path,self.model,self.speech)
         self.assertIn("blue",self.session.respond("/memory",self.progress.append)["text"])
         self.assertEqual(self.session.preferences(),{"language":"es","spoken":True,"microphone":"5: Realtek",
-                                                     "voice":"Dora","keyboard_mode":"automatic","regional_voice":True})
+                                                     "voice":"Dora","keyboard_mode":"automatic","regional_voice":True,"speech_rate":"1×"})
     def test_compound_identity_questions_stay_in_active_profile(self):
         self.session.respond("Remember that my name is Alex.",self.progress.append)
         self.session.respond("Remember that my birthday is June 12, 1994.",self.progress.append)

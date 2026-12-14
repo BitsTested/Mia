@@ -448,7 +448,7 @@ class DesktopSession:
         task=inline_language_task(message)
         language=task[0] if task else self.mind.language
         regional=prefs["regional_voice"]
-        rate=PLAYBACK_RATES[prefs["speech_rate"]]
+        rate=PLAYBACK_RATES.get(prefs.get("speech_rate"),1.0)
         engine=selected_engine(prefs["voice"],language,regional=regional)
         renderer=self.voice_renderer
         if not renderer.is_warm(engine):
@@ -510,7 +510,7 @@ class DesktopSession:
         return prepare_chunk, language
 
     def play_stream_audio(self, prepared, on_ready):
-        rate = PLAYBACK_RATES[self.preferences()["speech_rate"]]
+        rate = PLAYBACK_RATES.get(self.preferences().get("speech_rate"),1.0)
         options = {"rate":rate} if rate != 1.0 else {}
         return play_prepared(prepared,emit=self.viseme_sink,on_ready=on_ready,stop=self.speech_stop,**options)
 
@@ -522,7 +522,7 @@ class DesktopSession:
         audition=reply.get("audition",False)
         audition_voice=reply.get("audition_voice") if audition else None
         prefs=self.preferences()
-        rate=1.0 if audition else PLAYBACK_RATES[prefs["speech_rate"]]
+        rate=1.0 if audition else PLAYBACK_RATES.get(prefs.get("speech_rate"),1.0)
         voice=audition_voice if audition_voice is not None else prefs["voice"]
         regional=voice!="Windows" and (reply.get("regional_audition",False) if audition else prefs["regional_voice"])
         language=reply["language"]
