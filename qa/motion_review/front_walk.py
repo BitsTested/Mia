@@ -73,7 +73,13 @@ def fit_row(row, original_span, new_span):
     scale = (original_span[1] - original_span[0]) / (new_span[1] - new_span[0])
     x = X[0]
     positions = original_span[0] + (x - new_span[0]) * scale
-    return np.stack([np.interp(positions, x, values) for values in row.T], axis=1)
+    premultiplied = row.astype(float)
+    premultiplied[:, :3] *= premultiplied[:, 3:] / 255
+    fitted = np.stack([np.interp(positions, x, values) for values in premultiplied.T], axis=1)
+    alpha = fitted[:, 3:]
+    fitted[:, :3] = np.divide(fitted[:, :3] * 255, alpha,
+                             out=np.zeros_like(fitted[:, :3]), where=alpha > 0)
+    return fitted
 
 
 def attach_legs(upper, legs, bob):
@@ -105,8 +111,7 @@ def attach_legs(upper, legs, bob):
         solid = (fitted_original[:, 3] > 128) & (joined[:, 3] > 128)
         joined[solid, :3] = fitted_original[solid, :3] * (1 - weight) + joined[solid, :3] * weight
         if weight < 0.5:
-            uncovered = (fitted_original[:, 3] > 0) & (joined[:, 3] < 30)
-            joined[uncovered, :3] = fitted_original[uncovered, :3]
+            joined[~solid, :3] = fitted_original[~solid, :3]
             joined[:, 3] = fitted_original[:, 3]
         frame[y] = np.rint(joined).clip(0, 255).astype(np.uint8)
 

@@ -8,7 +8,7 @@ from mia_character import DIRECTIONS, WIDTH, HEIGHT
 SOURCE = "gym-walk-front"
 ASSET = original.ASSET.with_name(SOURCE + ".png")
 INDEX = ASSET.with_suffix(".json")
-INDEX_SHA256 = "099f61cd6768569a75fb7a3474896bdfc071632d85c48bd4bdd446b3f3787638"
+INDEX_SHA256 = "4b89e3c0a7a122ebf1af806d48bfcd6fb7ffbc72ccd11f453370967799f396fd"
 
 
 def load_verified(base):
