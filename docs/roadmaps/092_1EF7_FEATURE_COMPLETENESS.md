@@ -15,3 +15,15 @@
 | Native input and application behavior | Baseline preserved | Full run wraps desktop regression, profile selection, voice review, cancellation, input, and updater paths. Physical touch/controller and shipped spoken acceptance remain gated. |
 
 [Validation](092_1EF7_VALIDATION.md) · [Worker handoff](092_1EF7_WORKER_TO_MANAGER_HANDOFF.md) · [Protocol](092_1EF7_PHYSICAL_PROTOCOL.md)
+
+## Playtest refinement disposition
+
+| Requirement | Disposition | Evidence |
+| --- | --- | --- |
+| Under-60-second ordinary Ally replies | Physical and semantic gates remain | Eight hosted optional-mode replies under 30 s, four measured against the prior build, with follow-up quality failures documented. Standard general route remains available. |
+| Playback speeds and Stop | Implemented with remote regression | Profile-persisted 1×, 1.5× and 2×. Fully written answer remains, timed audio and cues agree, stop cancels preparation or playback. On-device hearing and mouth motion remain open. |
+| Dated recall | Remotely verified | English and Spanish saved-memory queries after restart, profile isolation, missing day response, ordinary explicit recall and offline U.S. holidays. |
+| Four walking previews | Complete evidence, visual approval open | Four native-scale GIFs with a constant background, decoded frame checks and separate seam review. Original 40 walking and 44 exercise frames verified. Some steps land abruptly. |
+| Unified setup and rollback | Controlled package accepted earlier; exact package validation repeated | No new prerequisite, model or runtime replacement. Physical delivery remains a release gate. |
+
+[Latest implementation and detailed results](092_PLAYTEST_REFINEMENT_VALIDATION.md)

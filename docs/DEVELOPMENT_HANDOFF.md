@@ -1,3 +1,13 @@
+# 0.9.2 playtest refinement — playback, dated recall and fresh bilingual replies
+
+Application checkpoint `7f6f169b9085e32f19a11c3ba8c45a046a3cb3a5` on `integration/mia-092-application`. Interrupted 1E-F.7 recovery and evidence are preserved at `348b81f`. The review candidate adds profile playback speeds, dated private saved-memory lookup and four native-size GIF previews. The standard CPU route and unified installer remain in use.
+
+Eight optional Compact everyday turns finished in 7.850–29.213 s on hosted CPU. The four matched ordinary questions and follow-ups had a 20.728 s candidate median and a 121.162 s prior-build median. Some follow-ups remain overconfident or repetitive. The first incomplete objective is to close those semantic failures on fresh contextual turns and independently review the optional mode. The under-60-second Ally gate, physical acceleration, audible playback, genuine Venezuelan accent, animation art approval and physical updating remain open. No merge, release or installation.
+
+[Worker handoff](roadmaps/092_PLAYTEST_REFINEMENT_HANDOFF.md) · [Validation](roadmaps/092_PLAYTEST_REFINEMENT_VALIDATION.md) · [All measured replies](roadmaps/evidence/092-1ec/playtest-refinement/actual-replies.md) · [Feature matrix](roadmaps/092_1EF7_FEATURE_COMPLETENESS.md)
+
+---
+
 # 1E-F.7 — Adaptive inference, speech and four-direction walking evidence
 
 The integration branch is `integration/mia-092-application`. The recovered application checkpoint is `5c6c310`. The opt-in Radeon and compact-prompt trials retain standard CPU startup. The explicit Spanish transcript question choice is active. Both unaccepted comparison-prompt variants were removed after actual generated answers exposed unsupported environmental claims.
