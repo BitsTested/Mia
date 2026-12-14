@@ -1,3 +1,4 @@
+from hashlib import sha256
 import json
 from unittest import TestCase
 from unittest.mock import Mock, patch
@@ -190,6 +191,29 @@ class WalkingTests(TestCase):
             for kind, slot in clips[direction]["frames"]:
                 self.assertEqual(kind, "addition")
                 self.assertNotEqual(current["rgba_sha256"][slot], prior["rgba_sha256"][slot])
+
+
+    def test_front_revision_preserves_other_frames_and_cadence(self):
+        _, clips = walking.load_verified(original.ASSET.read_bytes())
+        current = json.loads(walking.INDEX.read_bytes())
+        prior_bytes = walking.INDEX.with_name("gym-walk-grounded.json").read_bytes()
+        prior = json.loads(prior_bytes)
+        self.assertEqual(clips, prior["clips"])
+        self.assertEqual(current["front_motion"]["grounded_index_sha256"],
+                         sha256(prior_bytes).hexdigest())
+
+        changed = {index for index, (before, after) in
+                   enumerate(zip(prior["rgba_sha256"], current["rgba_sha256"], strict=True))
+                   if before != after}
+        self.assertEqual(changed, {slot for kind, slot in clips["down"]["frames"]
+                                   if kind == "addition"})
+
+        bob = current["front_motion"]["bob_per_step_px"]
+        self.assertEqual(len(bob), 10)
+        self.assertEqual((min(bob), max(bob)), (-1, 1))
+        self.assertEqual(bob[0], 0)
+        self.assertLess(bob.index(1), bob.index(-1))
+        self.assertTrue(all(abs(a - b) <= 1 for a, b in zip(bob, bob[1:] + bob[:1])))
 
 
 class TranscriptChoicesTests(TestCase):
