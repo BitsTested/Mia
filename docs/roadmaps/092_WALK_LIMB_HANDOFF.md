@@ -18,4 +18,6 @@ The atlas rebuilt byte for byte. Authoring checks covered the front upper-body p
 
 Hosted Tk playback completed all 80 measured loops, ten for each direction at each speed. Native starts, stops, direction changes, and fallback to original walking and exercise art passed. [Native audit](evidence/092-1ec/limb-walk/native-audit.json) · [Desktop log](evidence/092-1ec/limb-walk/linux-desktop.log) · [Package receipt](evidence/092-1ec/limb-walk/package-receipt.json)
 
+Exact Windows Python 3.12 passed 571/571. Native desktop, packaging and the controlled legacy-updater transition passed. The Windows and Linux archives matched byte for byte by SHA-256. Exact cognitive CI also passed 33 deterministic cases. [Windows artifact](https://github.com/BitsTested/Mia/actions/runs/49412349151/artifacts/16819905228) · [CI receipts](evidence/092-1ec/limb-walk/ci-receipts.json)
+
 The first open item is Director review of these three specific movements in the enlarged loops. Earlier videos remain historical comparisons. All work is on the integration branch.
