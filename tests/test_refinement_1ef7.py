@@ -181,6 +181,17 @@ class WalkingTests(TestCase):
             self.assertEqual(clips[direction]["ms"], reference["clips"][direction]["ms"])
 
 
+    def test_grounded_candidate_updates_only_the_three_failed_clips(self):
+        _, clips = walking.load_verified(original.ASSET.read_bytes())
+        current = json.loads(walking.INDEX.read_bytes())
+        prior = json.loads(walking.INDEX.with_name("gym-walk-targeted.json").read_bytes())
+        self.assertEqual(clips, prior["clips"])
+        for direction in ("down", "left", "right"):
+            for kind, slot in clips[direction]["frames"]:
+                self.assertEqual(kind, "addition")
+                self.assertNotEqual(current["rgba_sha256"][slot], prior["rgba_sha256"][slot])
+
+
 class TranscriptChoicesTests(TestCase):
     def test_question_option_preserves_words_and_does_not_change_declarative_answers(self):
         observed="Porque una botella pierde 25 mililitros durante la prueba."
