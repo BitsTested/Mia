@@ -24,6 +24,8 @@ Hosted Tk playback completed 80 measured cycles, with ten per direction at each 
 
 The independent canonical archive is 22,986,346 bytes within the current 41,943,040-byte download limit. ZIP CRC and canonical Git blob verification passed. [Package receipt](evidence/092-1ec/front-walk/package-receipt.json)
 
+Windows Python 3.12 passed 570/570. Native desktop, the canonical archive and the controlled legacy-updater transition passed. Independently built Windows and Linux archives matched in byte count and SHA-256. The official dependency download job was skipped for this animation-only increment. [Windows CI](https://github.com/BitsTested/Mia/actions/runs/49381233372) · [Package and updater artifact](https://github.com/BitsTested/Mia/actions/runs/49381233372/artifacts/16803154951) · [Exact CI receipts](evidence/092-1ec/front-walk/ci-receipts.json)
+
 ## First incomplete objective
 
 Review the front wrap at normal speed for the heel-to-toe exchange and confirm the restrained shoulder motion reads as a whole-body stride. Contact sheet frames 19, 20, 1, and 2 isolate the transition. Use source and evidence from this handoff. Separately tracked side art and physical Ally playback remain open.
