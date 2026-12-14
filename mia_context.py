@@ -327,10 +327,11 @@ def _public_followup(message):
             and _FOLLOWUP_PRIVATE.search(text) is None)
 
 
-def standalone_followup(message, context):
-    """Carry up to two complete public exchanges without dropping evidence."""
+def standalone_followup(message, context, *, full_window=False):
+    """Carry complete public exchanges without dropping earlier context."""
     recent = context.get("recent_session_turns")
-    if not isinstance(recent, list) or not 1 <= len(recent) <= 2 or not _public_followup(message):
+    limit = RECENT_TURNS if full_window else RECENT_TURNS-1
+    if not isinstance(recent, list) or not 1 <= len(recent) <= limit or not _public_followup(message):
         return None
     if any(turn.get("status") != "unverified" or not 0 < len(turn.get("mia", "")) < 1500
            for turn in recent):

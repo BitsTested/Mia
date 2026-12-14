@@ -346,6 +346,7 @@ class WalkingSprite:
             self.render()
 
     def clear_timer(self):
+        self._walk_deadline = None
         if self.timer is not None:
             self.root.after_cancel(self.timer)
             self.timer = None
@@ -405,6 +406,14 @@ class WalkingSprite:
         clip=getattr(getattr(self,"art",None),"walk_1ef7_clips",{}).get(self.cycle.direction)
         if clip is not None:
             interval=clip["ms"][self.cycle.phase]
+            now=monotonic()
+            previous=getattr(self,"_walk_deadline",None)
+            # Keep normal draw time from accumulating in the loop. After a
+            # stall, resume from the current pose without a burst of updates.
+            if previous is None or now-previous>=interval/1000:
+                previous=now
+            self._walk_deadline=previous+interval/1000
+            interval=max(1,round((self._walk_deadline-now)*1000))
         self.timer = self.root.after(interval, self.tick)
 
     def tick(self):

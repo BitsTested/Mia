@@ -82,19 +82,27 @@ def run(output):
                 avatar.changed=note_render
                 try:
                     assert avatar.start(direction)
-                    desktop.wait(root,lambda:len(ticks)>=len(frames)+1,seconds=5)
-                    audit[direction]["observed_loop_ms"]=round((ticks[len(frames)]-ticks[0])*1000,3)
+                    desktop.wait(root,lambda:len(ticks)>=3*len(frames)+1,seconds=8)
+                    audit[direction]["observed_loops_ms"]=[
+                        round((ticks[(n+1)*len(frames)]-ticks[n*len(frames)])*1000,3)
+                        for n in range(3)]
                     audit[direction]["observed_intervals_ms"]=[round((b-a)*1000,3) for a,b in zip(ticks,ticks[1:])]
+                    assert avatar.cycle.direction==direction
+                    assert avatar.activity_ticks>=3*len(frames)
                 finally:
                     avatar.stop()
                     avatar.changed=previous_callback
-                sheet=Image.new("RGB",(7*WIDTH,2*(HEIGHT+14)),"#272e3d")
+                assert not avatar.cycle.active and avatar.timer is None
+                assert avatar.state()[1]=="idle"
+                audit[direction]["start_direction_and_stop"]=True
+                columns=(len(frames)+1)//2
+                sheet=Image.new("RGB",(columns*WIDTH,2*(HEIGHT+14)),"#272e3d")
                 draw=ImageDraw.Draw(sheet)
                 preview=[]
                 for i,frame in enumerate(frames):
-                    background=Image.new("RGBA",frame.size,"#272e3d" if i<7 else "#e8eaef")
+                    background=Image.new("RGBA",frame.size,"#272e3d" if i<columns else "#e8eaef")
                     slide=Image.alpha_composite(background,frame).convert("RGB")
-                    x,y=i%7*WIDTH,i//7*(HEIGHT+14)
+                    x,y=i%columns*WIDTH,i//columns*(HEIGHT+14)
                     sheet.paste(slide,(x,y))
                     draw.text((x+4,y+HEIGHT),f"{i+1} {metadata['frames'][i][0]}",fill="white")
                     preview.append(Image.alpha_composite(Image.new("RGBA",frame.size,"#272e3d"),frame).convert("RGB"))

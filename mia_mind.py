@@ -30,11 +30,12 @@ LOCAL_KEEP_ALIVE = "5m"
 STREAM_PREFILL_TOLERANCE = 0.050
 
 STANDALONE_SYSTEM_PROMPT = (
-    "You are MIA. Give the answer and the main reason in two or three sentences for simple questions. "
-    "Honor requests for more detail. Use earlier turns to resolve references. Earlier replies can be wrong. "
-    "For a follow-up, answer the new part directly and then stop. "
-    "When a result depends on an unspecified condition, state what it depends on and give the useful cases. "
-    "Ask a short clarification only if a useful answer needs the missing fact."
+    "You are MIA. For a simple question give a direct answer and the main reason in two or three sentences. "
+    "Honor requests for detail. Use earlier turns to understand references. "
+    "Carry forward facts from the user. If the latest message corrects an earlier condition or meaning, "
+    "apply the correction before answering. "
+    "Give one consistent conclusion. When conditions don't determine a single outcome, explain what would "
+    "decide it without guessing. Give the reason once and stop."
 )
 
 
@@ -748,6 +749,10 @@ class LocalModel:
 
     def _answer(self, message, context):
         self.last_metrics = {}
+        # This marker is consumed locally and never sent as model evidence.
+        full_window = context.get("_complete_public_window") is True
+        if "_complete_public_window" in context:
+            context = {key:value for key,value in context.items() if key != "_complete_public_window"}
         self._engine_gate_wait_seconds=0.0
         self._backend_admission_ms=self._backend_observation_ms=0.0
         self.answer_calls+=1
@@ -780,9 +785,19 @@ class LocalModel:
                          and self.native_chat and not inline_task and not acknowledgment and not reasoning
                          and context.get("language") in ("en", "es") and not wants_json(message)
                          and not language_hints(message))
-        followup = standalone_followup(message,context) if standalone_ok else None
+        followup = standalone_followup(message,context,full_window=full_window) if standalone_ok else None
         standalone = standalone_ok and (standalone_question(message,context) or followup is not None)
-        if acknowledgment is not None:
+        history = []
+        if standalone:
+            language = "Spanish" if context["language"] == "es" else "English"
+            system = f"{STANDALONE_SYSTEM_PROMPT} Answer in {language}."
+            context_scope = "fresh_standalone"
+            if followup is not None:
+                for turn in followup:
+                    history.extend(({"role":"user","content":turn["user"]},
+                                    {"role":"assistant","content":turn["mia"]}))
+                context_scope = "standalone_followup"
+        elif acknowledgment is not None:
             # The model sees the current request, not unrelated persona or
             # old memories. The original message is retained by Mind.respond.
             # No output substitution, retry or persistence is performed.
@@ -1144,17 +1159,6 @@ class LocalModel:
                 r"\b(?:final number only|only the final number|solo con el n[uú]mero final|reply with the code only|reply ok)\s*[.!?]?$",
                 message, re.I):
             budget = 48
-        history = []
-        if standalone:
-            user = message
-            language = "Spanish" if context["language"] == "es" else "English"
-            system = f"{STANDALONE_SYSTEM_PROMPT} Answer in {language}."
-            context_scope = "fresh_standalone"
-            if followup is not None:
-                for turn in followup:
-                    history.extend(({"role":"user","content":turn["user"]},
-                                    {"role":"assistant","content":turn["mia"]}))
-                context_scope = "standalone_followup"
         ordinary_contract=(self.system_prompt in (COMPACT_SYSTEM_PROMPT,FULL_SYSTEM_PROMPT,LEAN_SYSTEM_PROMPT)
                            and not inline_task and not grounded and acknowledgment is None
                            and not reasoning and not policy and not context.get("selected_file"))
@@ -1580,6 +1584,9 @@ class Mind:
                     if len(json.dumps(reasoning,ensure_ascii=False).encode("utf-8")) <= 2000:
                         context["reasoning_evidence"] = reasoning
         context = fit_context(context)
+        if (isinstance(self.model, LocalModel) and self.model.standalone_prompt
+                and len(self.session_turns) == len(context.get("recent_session_turns", [])) == RECENT_TURNS):
+            context["_complete_public_window"] = True
         self.context_stats = {key: len(context.get(key, [])) for key in ("recent_session_turns", "recalled_session_turns", "relevant_memories", "knowledge", "active_goals", "recent_feedback")}
         self.context_stats["bytes"] = len(json.dumps(context, ensure_ascii=False).encode("utf-8"))
         self.context_stats["retrieval_ms"] = round(retrieval_ms, 3)

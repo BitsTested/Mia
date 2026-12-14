@@ -121,6 +121,16 @@ class PromptTests(TestCase):
                 self.assertEqual(model.last_metrics["context_scope"],"unchanged")
             model.answer("What if my appointment is earlier?",context)
             self.assertEqual(model.last_metrics["context_scope"],"unchanged")
+            longer = [prior,earlier_followup,dict(earlier_followup,user="What if that happens twice?")]
+            model.answer(question,context|{"recent_session_turns":longer,"_complete_public_window":True})
+            request=json.loads(transport.call_args.args[0].data)
+            self.assertEqual(len(request["messages"]),8)
+            self.assertEqual(model.last_metrics["context_scope"],"standalone_followup")
+            model.answer("What if my appointment is earlier?",context|{"recent_session_turns":longer,
+                                                                     "_complete_public_window":True})
+            request=json.loads(transport.call_args.args[0].data)
+            self.assertNotIn("_complete_public_window",request["messages"][-1]["content"])
+            self.assertEqual(model.last_metrics["context_scope"],"unchanged")
 
     def test_enum_flash_is_runner_request_evidence(self):
         log=EngineEvidence()
@@ -142,9 +152,10 @@ class WalkingTests(TestCase):
             phases=[index for kind,index in clip["frames"] if kind=="original"]
             self.assertEqual(phases,list(range(10)))
             self.assertEqual(sum(clip["ms"]),1200)
-            self.assertEqual(clip["ms"].count(60),8)
+            self.assertEqual(len(clip["frames"]),20 if name=="down" else 16)
+            self.assertEqual(clip["frames"][-1][0],"addition")
             additions.extend(index for kind,index in clip["frames"] if kind=="addition")
-        self.assertEqual(sorted(additions),list(range(16)))
+        self.assertEqual(sorted(additions),list(range(28)))
 
 
 class TranscriptChoicesTests(TestCase):
