@@ -7,6 +7,8 @@ Application `7f6f169b9085e32f19a11c3ba8c45a046a3cb3a5`. Prior integrated applica
 | Check | Observed |
 | --- | --- |
 | Full local Python suite | 565 passed, one historical skip |
+| Exact Windows Python 3.12.10 | 566 passed, including installer fault and rollback fixtures |
+| Exact native Windows desktop and legacy installation | Passed. The canonical package tree and archive digest match the local records |
 | Browser cognitive core | 11 passed |
 | Hosted native Linux | Desktop, transcript confirmation, editing during inference and playback, actual Stop button, no duplicated written text, updater fixture and 125%/150% layout passed |
 | Focused playback | Per-profile restart and 1× default; accelerated reply and replay; exact PCM frame counts; test tone pitch within 6 Hz of 223 Hz at both rates; waveform-derived cues; stops before audio and during playback |
@@ -44,3 +46,7 @@ Every answer and detailed model measurement is available in the examination reco
 ### Follow-up revision rejected
 
 A second isolated prompt asked the model to identify missing conditions and avoid recaps. It reused the exact accepted opening answers and changed the follow-up instruction only. The English spoon turn rose from 23.218 s to **38.378 s** and still overgeneralized the effects of thickness. The Spanish cloud turn rose from 29.213 s to **42.069 s** and repeated an incomplete optical explanation. Neither revision was applied to the application. [Actual follow-up revision replies](evidence/092-1ec/playtest-refinement/focused-followup-trial.json) · [Exact isolated prompt change](evidence/092-1ec/playtest-refinement/rejected-followup.diff)
+
+## Terminal Windows evidence
+
+Workflow [49209690316](https://github.com/BitsTested/Mia/actions/runs/49209690316) succeeded at the exact application commit. The Windows Python suite passed all 566 tests. The native desktop exercise and exact legacy updater transitions passed. Windows reported the same canonical archive SHA-256 and tree as the local clean/update/rollback exercise. The official dependency-download job was omitted because prior accepted evidence covers those unchanged dependencies. The artifact was uploaded. Its direct download was unavailable from this workspace, so this receipt uses the terminal job and logged package output. [Verified Windows receipt](evidence/092-1ec/playtest-refinement/windows-ci-receipt.json)

@@ -1,0 +1,73 @@
+{
+  "application": "7f6f169b9085e32f19a11c3ba8c45a046a3cb3a5",
+  "workflow": "https://github.com/BitsTested/Mia/actions/runs/49209690316",
+  "conclusion": "success",
+  "python": {
+    "passed": 566,
+    "skipped": 0,
+    "seconds": 213.24
+  },
+  "jobs": [
+    {
+      "name": "installation",
+      "job": "https://github.com/BitsTested/Mia/actions/runs/49209690316/job/151386243160",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run Windows unified installation, failure, recovery and cognitive regressions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Exercise native Windows desktop",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify the canonical package and exact supported legacy-updater transition",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "official-dependencies",
+      "job": "https://github.com/BitsTested/Mia/actions/runs/49209690316/job/151386244900",
+      "conclusion": "skipped",
+      "steps": []
+    }
+  ],
+  "canonical_package": {
+    "source": "7f6f169b9085e32f19a11c3ba8c45a046a3cb3a5",
+    "projection_tree": "33c2cd19e64ca74683fcd565743ff3dfeb0b7c82",
+    "archive_sha256": "e01cdab39909b32a9dd4181d45d5120ae8e0284a77b881a40b05506e8fe863dc",
+    "archive_bytes": 19554478,
+    "canonical_blob_mode_verification": true
+  },
+  "basis": "Terminal workflow, actual full job log, matching local package receipt."
+}
