@@ -1,3 +1,5 @@
+See the [1E-F.7 performance, speech and walking examination](092_1EF7_PHYSICAL_PROTOCOL.md) for the additive candidate and adaptive Radeon trial.
+
 # Integrated physical acceptance — not authorized to execute yet
 
 **Current 1E-F.6 installation and diagnostic sequence.** Start with the [unified candidate protocol](092_1EF6_PHYSICAL_PROTOCOL.md). The exact one-action migration and independent review must close before Director-authorized installation. Continue to apply the baseline gates below.

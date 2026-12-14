@@ -1,3 +1,13 @@
+# 1E-F.7 — Adaptive inference, speech and four-direction walking evidence
+
+The integration branch is `integration/mia-092-application`. The recovered application checkpoint is `5c6c310`. The opt-in Radeon and compact-prompt trials retain standard CPU startup. The explicit Spanish transcript question choice is active. Both unaccepted comparison-prompt variants were removed after actual generated answers exposed unsupported environmental claims.
+
+The first remaining application gate is repeatable ordinary bilingual replies and follow-ups under 60 seconds for the Director’s playtest candidate. The recovered hosted record only supports a faster isolated prompt path. Authentic Venezuelan acoustic approval, physical Radeon attribution, final walking art review and physical update acceptance remain open.
+
+[Authorization](092_1EF7_MANAGER_TO_WORKER_HANDOFF.md) · [Validation](092_1EF7_VALIDATION.md) · [Worker handoff](092_1EF7_WORKER_TO_MANAGER_HANDOFF.md) · [Feature matrix](092_1EF7_FEATURE_COMPLETENESS.md) · [Physical protocol](092_1EF7_PHYSICAL_PROTOCOL.md)
+
+---
+
 # 1E-F.6 — Unified installation and physical candidate review
 
 The authoritative branch remains `integration/mia-092-application`, with PR #23 as the engineering reference. The exact application and setup source is `25f4d1aa6f90bab0f5f9cd888e3b0b8c05486f37`. The candidate stages verified Ollama 0.15.6, reuses the pinned Qwen weights or acquires exact blobs, and uses the existing canonical application transaction and CPU control. Diagnostics capture native display and coordinated response timing. All approved artwork remains intact.
