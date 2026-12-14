@@ -169,6 +169,18 @@ class WalkingTests(TestCase):
         self.assertEqual(len(set(metadata["rgba_sha256"])), metadata["cells"])
 
 
+    def test_director_approved_rear_map_timing_and_pixels_are_preserved(self):
+        _, clips = walking.load_verified(original.ASSET.read_bytes())
+        current = json.loads(walking.INDEX.read_bytes())
+        reference = json.loads(walking.INDEX.with_name("gym-walk-continuous.json").read_bytes())
+        self.assertEqual(clips["up"], reference["clips"]["up"])
+        for kind, index in clips["up"]["frames"]:
+            if kind == "addition":
+                self.assertEqual(current["rgba_sha256"][index], reference["rgba_sha256"][index])
+        for direction in ("down", "left", "right"):
+            self.assertEqual(clips[direction]["ms"], reference["clips"][direction]["ms"])
+
+
 class TranscriptChoicesTests(TestCase):
     def test_question_option_preserves_words_and_does_not_change_declarative_answers(self):
         observed="Porque una botella pierde 25 mililitros durante la prueba."
