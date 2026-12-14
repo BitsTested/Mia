@@ -194,8 +194,8 @@ class WalkingTests(TestCase):
 
 
     def test_front_revision_preserves_other_frames_and_cadence(self):
-        _, clips = walking.load_verified(original.ASSET.read_bytes())
-        current = json.loads(walking.INDEX.read_bytes())
+        current = json.loads(walking.INDEX.with_name("gym-walk-front.json").read_bytes())
+        clips = current["clips"]
         prior_bytes = walking.INDEX.with_name("gym-walk-grounded.json").read_bytes()
         prior = json.loads(prior_bytes)
         self.assertEqual(clips, prior["clips"])
@@ -214,6 +214,20 @@ class WalkingTests(TestCase):
         self.assertEqual(bob[0], 0)
         self.assertLess(bob.index(1), bob.index(-1))
         self.assertTrue(all(abs(a - b) <= 1 for a, b in zip(bob, bob[1:] + bob[:1])))
+
+    def test_limb_revision_limits_changes_to_front_and_side_cells(self):
+        _, clips = walking.load_verified(original.ASSET.read_bytes())
+        current = json.loads(walking.INDEX.read_bytes())
+        prior_bytes = walking.INDEX.with_name("gym-walk-front.json").read_bytes()
+        prior = json.loads(prior_bytes)
+        self.assertEqual(clips, prior["clips"])
+        self.assertEqual(current["limb_revision_parent"], sha256(prior_bytes).hexdigest())
+        self.assertEqual(current["front_motion"], prior["front_motion"])
+        allowed = {slot for direction in ("down", "left", "right")
+                   for kind, slot in clips[direction]["frames"] if kind == "addition"}
+        before, after = prior["rgba_sha256"], current["rgba_sha256"]
+        self.assertEqual({slot for slot, hashes in enumerate(zip(before, after, strict=True))
+                          if hashes[0] != hashes[1]}, allowed)
 
 
 class TranscriptChoicesTests(TestCase):

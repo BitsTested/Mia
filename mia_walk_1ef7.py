@@ -5,10 +5,10 @@ import json
 import mia_animation_084 as original
 from mia_character import DIRECTIONS, WIDTH, HEIGHT
 
-SOURCE = "gym-walk-front"
+SOURCE = "gym-walk-limbs"
 ASSET = original.ASSET.with_name(SOURCE + ".png")
 INDEX = ASSET.with_suffix(".json")
-INDEX_SHA256 = "4b89e3c0a7a122ebf1af806d48bfcd6fb7ffbc72ccd11f453370967799f396fd"
+INDEX_SHA256 = "b82d54c72d0faa5cd85c071db4429454626e74c5de220fbfa9712c0a97a4e5c3"
 
 
 def load_verified(base):
