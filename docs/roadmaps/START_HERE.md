@@ -1,3 +1,13 @@
+# 0.9.2 | Front leg tracking and side arm correction
+
+Exact preview source `9cf28de67459c5568bff12b215a8d3ecc509f974` on `integration/mia-092-application`. The left wrist now rises and travels in front of the torso, with a shorter backswing. The right arm uses isolated artwork and the far forearm is covered by the body. The front knees and shoes track closer to straight lanes. The approved chest, rear walk, avatar size and cadence are preserved.
+
+The first open item is Director review of those movements in the new enlarged native renders. Physical Ally playback remains open.
+
+[Updated loops, comparison videos and exact verification](092_WALK_LIMB_HANDOFF.md)
+
+---
+
 # 0.9.2 | Front walking footfall and torso correction
 
 Exact animation source `90e01ffb2a31b99410a6914f80b6417a571b3f66` on `integration/mia-092-application`. The front now holds the approved chest and neckline centered while a shared footfall drives the hips and upper body. The shoulders and forearms move in opposition outside the protected bodice area. The join follows the original costume and the lower-body silhouette continuously. All three other direction clips and their rendered GIFs match their previous versions byte for byte.

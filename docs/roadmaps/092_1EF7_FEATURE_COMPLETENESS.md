@@ -90,3 +90,14 @@ The optional Compact everyday route now includes up to two eligible public excha
 | Other directions and approved art | Retained | Other GIFs and their timeline match byte for byte. Standard source atlases remain in use for fallback. |
 
 [Front walking handoff](092_FRONT_WALK_HANDOFF.md)
+
+## Directed walking limb corrections
+
+| Requirement | Disposition | Evidence |
+|---|---|---|
+| Left forward reach and shorter backswing | Revised, review pending | The forward wrist rises and clears the leotard. |
+| Right arm outline | Revised, review pending | Independent arm layer and occlusion of the far forearm. |
+| Front leg tracking | Revised, review pending | Reduced lateral shoe drift with original upper body and foot lift preserved. |
+| Rear walk | Director-approved | Exact existing clip and rendered GIF. |
+
+[Targeted limb handoff](092_WALK_LIMB_HANDOFF.md)
