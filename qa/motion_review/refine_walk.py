@@ -72,12 +72,16 @@ def build(output):
         frames=[]
         if direction=="down":
             frames.extend(["original",phase] for phase in range(10))
+            trailing=original(direction,9)
+            recovery=pose(trailing,((49,145,48,151),(64,156,65,156)))
+            frames.append(add(recovery))
             for phase,axis in enumerate(FRONT_AXES):
                 approved=original(direction,phase)
                 opposite=opposite_front(approved,axis)
                 assert approved.crop((0,0,WIDTH,78)).tobytes()==opposite.crop((0,0,WIDTH,78)).tobytes()
                 frames.append(add(opposite))
-            timings=[60]*len(frames)
+            frames.append(add(opposite_front(recovery,FRONT_AXES[-1])))
+            timings=[50,50,50,60,60,60,60,60,50,50,50]*2
         else:
             for phase in range(10):
                 frames.append(["original",phase])

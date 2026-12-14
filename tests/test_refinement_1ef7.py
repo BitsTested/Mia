@@ -7,7 +7,7 @@ from mia_diagnostics import turn_measurements
 from mia_gpu import EngineEvidence
 from mia_mind import LocalModel
 from mia_runtime_probe import PINNED_TAG, PINNED_DIGEST
-from mia_voice import transcript_question_option
+from mia_voice import recognition_cpu_threads, transcript_question_option
 import mia_animation_084 as original
 import mia_walk_1ef7 as walking
 
@@ -152,10 +152,10 @@ class WalkingTests(TestCase):
             phases=[index for kind,index in clip["frames"] if kind=="original"]
             self.assertEqual(phases,list(range(10)))
             self.assertEqual(sum(clip["ms"]),1200)
-            self.assertEqual(len(clip["frames"]),20 if name=="down" else 16)
+            self.assertEqual(len(clip["frames"]),22 if name=="down" else 16)
             self.assertEqual(clip["frames"][-1][0],"addition")
             additions.extend(index for kind,index in clip["frames"] if kind=="addition")
-        self.assertEqual(sorted(additions),list(range(28)))
+        self.assertEqual(sorted(additions),list(range(30)))
 
 
 class TranscriptChoicesTests(TestCase):
@@ -166,3 +166,13 @@ class TranscriptChoicesTests(TestCase):
         self.assertIsNone(transcript_question_option(observed,"en"))
         self.assertIsNone(transcript_question_option("Lo hice porque tenía tiempo.","es"))
         self.assertIsNone(transcript_question_option("Porque me dijeron que esperara.","es"))
+
+
+class RecognitionBudgetTests(TestCase):
+    def test_hosted_quota_limits_threads_and_preserves_windows_default(self):
+        with (patch("mia_voice.sys.platform","linux"),
+              patch("mia_voice.os.sched_getaffinity",return_value=set(range(12)),create=True),
+              patch("mia_voice.Path.read_text",return_value="200000 100000")):
+            self.assertEqual(recognition_cpu_threads(),2)
+        with patch("mia_voice.sys.platform","win32"):
+            self.assertEqual(recognition_cpu_threads(),4)

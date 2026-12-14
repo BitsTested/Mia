@@ -263,6 +263,25 @@ def capture_input(stream, rate, seconds, report, stop=None, cue=recording_tone, 
     report("Recording complete.")
     return chunks
 
+def recognition_cpu_threads():
+    """Keep the existing four-thread ceiling within visible Linux CPU limits."""
+    threads=4
+    if sys.platform!="linux":
+        return threads
+    try:
+        threads=max(1,min(threads,len(os.sched_getaffinity(0))))
+    except (AttributeError,OSError):
+        pass
+    try:
+        quota,period=Path("/sys/fs/cgroup/cpu.max").read_text(encoding="ascii").split()
+        if quota!="max":
+            period=int(period)
+            threads=max(1,min(threads,(int(quota)+period-1)//period))
+    except (OSError,ValueError,ZeroDivisionError):
+        pass
+    return threads
+
+
 class LocalSpeech:
     def __init__(self, model_name=MODEL_NAME):
         if model_name not in QA_MODEL_NAMES:
@@ -276,7 +295,7 @@ class LocalSpeech:
     def load(self, download=False):
         from faster_whisper import WhisperModel
         self.model = WhisperModel(self.model_name, device="cpu", compute_type="int8",
-                                  cpu_threads=4, download_root=str(MODEL_CACHE),
+                                  cpu_threads=recognition_cpu_threads(), download_root=str(MODEL_CACHE),
                                   local_files_only=not download)
         return self.model
 
