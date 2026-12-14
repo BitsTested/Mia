@@ -1,3 +1,13 @@
+# 0.9.2 | Targeted front and side walking corrections
+
+Exact animation and QA source `e8ddab85e0ec7d70585f75f17b67ce8c795e2a3a` on `integration/mia-092-application`. The Director-approved rear GIF, poses and timing match byte for byte. The opt-in candidate corrects the front and side contact poses at the same frame counts and cadence. Ten hosted native cycles at each speed passed mechanically. The front needs visual review, while the left and right still fall short of the approved rear.
+
+The first incomplete objective is to draw the left passing shoe and knee through displayed frames 6–8 while preserving the planted sole, then apply the same check to the opposite contact and the right wrist and heel. Physical Ally playback remains open.
+
+[Worker handoff and media](roadmaps/092_TARGETED_WALK_HANDOFF.md) · [Validation](roadmaps/092_TARGETED_WALK_VALIDATION.md)
+
+---
+
 # 0.9.2 playtest refinement — compact bilingual continuity
 
 Application checkpoint `755ec70682facfe4b6ba1f53205c72d7e5f5ec33` on `integration/mia-092-application`. The optional Compact everyday route retains two eligible earlier public exchanges in native conversation roles. Playback controls, dated private recall, and the four walking previews carry forward from recovered head `8a6887a`. The normal startup route is preserved.

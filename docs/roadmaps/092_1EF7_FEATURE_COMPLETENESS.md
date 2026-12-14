@@ -58,3 +58,14 @@ The optional Compact everyday route now includes up to two eligible public excha
 | Approved art and existing functionality | Preserved | Exact archive additions and optional pose map. Original 40 walking and 44 exercise renders match after fallback. Other engineering requirements carry forward. |
 
 [Evidence and review instructions](092_CONTINUOUS_WALK_HANDOFF.md)
+
+## Targeted front and side correction
+
+| Requirement | Disposition | Evidence |
+|---|---|---|
+| Rear walking | Director-approved | Exact poses, durations and rendered GIF retained. |
+| Front walking | Revised, still awaiting art review | More continuous transfer, with a quick heel and arm change at half speed. |
+| Left and right walking | Revised, release art gate open | Smaller peak frame changes and better placement. A left shoe plant and right wrist/leg transfer still need drawn corrections. |
+| Native walking controls and original artwork | Hosted validation passed | Ten cycles per speed and direction, start, stop, direction switching, 40 original walking cells and 44 exercise cells verified. Ally playback remains open. |
+
+[Targeted walking handoff](092_TARGETED_WALK_HANDOFF.md)
