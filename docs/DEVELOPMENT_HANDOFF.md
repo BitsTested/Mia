@@ -1,3 +1,13 @@
+# 0.9.2 playtest refinement — compact bilingual continuity
+
+Application checkpoint `755ec70682facfe4b6ba1f53205c72d7e5f5ec33` on `integration/mia-092-application`. The optional Compact everyday route retains two eligible earlier public exchanges in native conversation roles. Playback controls, dated private recall, and the four walking previews carry forward from recovered head `8a6887a`. The normal startup route is preserved.
+
+Matched hosted CPU full typed replies fell from a 26.005 s median / 176.747 s worst case to a 13.362 s median / 21.007 s worst case. All ten current replies were under 60 s. Review still found unsupported or contradictory conclusions in some conditional follow-ups. The first open objective is to improve those answers without losing the short continuation path. Longer and spoken turns, physical Ally latency and Radeon attribution, audible playback, authentic Venezuelan accent, animation art approval, and physical updating remain open.
+
+[Worker handoff](roadmaps/092_PUBLIC_CONTINUITY_HANDOFF.md) · [Current validation](roadmaps/092_PUBLIC_CONTINUITY_VALIDATION.md) · [Full matched answers](roadmaps/evidence/092-1ec/public-continuity/full-replies.md) · [Previous playback, recall and walking evidence](roadmaps/092_PLAYTEST_REFINEMENT_HANDOFF.md)
+
+---
+
 # 0.9.2 playtest refinement — playback, dated recall and fresh bilingual replies
 
 Application checkpoint `7f6f169b9085e32f19a11c3ba8c45a046a3cb3a5` on `integration/mia-092-application`. Interrupted 1E-F.7 recovery and evidence are preserved at `348b81f`. The review candidate adds profile playback speeds, dated private saved-memory lookup and four native-size GIF previews. The standard CPU route and unified installer remain in use.

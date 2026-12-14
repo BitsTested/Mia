@@ -27,3 +27,7 @@
 | Unified setup and rollback | Controlled package accepted earlier; exact package validation repeated | No new prerequisite, model or runtime replacement. Physical delivery remains a release gate. |
 
 [Latest implementation and detailed results](092_PLAYTEST_REFINEMENT_VALIDATION.md)
+
+## Hosted continuity follow-up
+
+The optional Compact everyday route now includes up to two eligible public exchanges in order. Ten new warm hosted typed replies completed in 9.504–21.007 s. The previous mode took 173.846 s and 176.747 s on the two third-turn fallbacks. Conditional factual quality remains mixed. The physical under-60-second criterion and longer/full-context and spoken response timing remain open. [Exact source, tests and full bilingual evidence](092_PUBLIC_CONTINUITY_VALIDATION.md)

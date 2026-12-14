@@ -1,0 +1,14 @@
+{
+  "source": "755ec70682facfe4b6ba1f53205c72d7e5f5ec33",
+  "platform": "Hosted Linux with Xvfb",
+  "command": "xvfb-run -a --server-args=-screen 0 1600x1000x24 python evaluate_desktop.py",
+  "exit_code": 0,
+  "selected_terminal_lines": [
+    "Scoped context native menu, restore, and unchanged inference settings passed.",
+    "Progressive text updated one native chat reply and discarded abandoned text.",
+    "Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.",
+    "Windowed rollback reopened the restored launcher with memory intact.",
+    "Native layout passed at 125% Tk scaling.",
+    "Native layout passed at 150% Tk scaling."
+  ]
+}
