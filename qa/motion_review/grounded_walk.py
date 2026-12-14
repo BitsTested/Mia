@@ -24,6 +24,9 @@ from targeted_walk import tile_position, read_cell
 
 PRIOR_INDEX_SHA256 = "0ddb7cddb2ecb8c27ff5bbb15bc52558d838ee58032b745744f12c1895adde62"
 FRAME_COUNT = 20
+# Align each new side pose to the face center of the existing optical
+# registration. This preserves the actor's anchor when changing direction.
+SIDE_REGISTRATION_X = {"left": -3, "right": 6}
 SIZE = (WIDTH, HEIGHT)
 Y, X = np.indices((HEIGHT, WIDTH))
 GRID = np.stack((X, Y), axis=-1)
@@ -336,6 +339,21 @@ def render_front(seq):
     return output
 
 
+def aligned_side(direction):
+    frames = render_side(direction)
+    offset = SIDE_REGISTRATION_X[direction]
+    output = []
+    for frame in frames:
+        if offset > 0:
+            assert frame.getbbox()[2] + offset <= WIDTH
+        else:
+            assert frame.getbbox()[0] + offset >= 0
+        aligned = Image.new("RGBA", SIZE)
+        aligned.paste(frame, (offset, 0))
+        output.append(aligned)
+    return output
+
+
 def build(output):
     assets = approved.ASSET.parent
     source = assets / "gym-walk-targeted.png"
@@ -351,8 +369,8 @@ def build(output):
         down = [cells[slot] for _, slot in clips["down"]["frames"]]
 
     for direction, frames in (("down", render_front(down)),
-                              ("left", render_side("left")),
-                              ("right", render_side("right"))):
+                              ("left", aligned_side("left")),
+                              ("right", aligned_side("right"))):
         assert len(frames) == len(clips[direction]["frames"])
         for (kind, slot), frame in zip(clips[direction]["frames"], frames):
             assert kind == "addition"
