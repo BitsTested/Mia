@@ -69,3 +69,14 @@ The optional Compact everyday route now includes up to two eligible public excha
 | Native walking controls and original artwork | Hosted validation passed | Ten cycles per speed and direction, start, stop, direction switching, 40 original walking cells and 44 exercise cells verified. Ally playback remains open. |
 
 [Targeted walking handoff](092_TARGETED_WALK_HANDOFF.md)
+
+## Grounded walking review after the Director's screenshots
+
+| Requirement | Disposition | Evidence |
+|---|---|---|
+| Front costume consistency | Verified in hosted preview | Exact approved bodice and neckline across 20 registered phases. Full walking art approval remains open. |
+| Left and right stride mechanics | Revised, review pending | Independent shoe stance, phase opposition and consistent sole baseline. Side passing, wrist action and the right wrap need review. |
+| Rear walk | Director-approved | Unchanged GIF bytes and exact frame map. |
+| Native playback and original artwork | Hosted evidence | Captured at native resolution with original and amended previews available. Physical Ally playback is still unmeasured. |
+
+[Grounded walking handoff](092_GROUNDED_WALK_HANDOFF.md)
