@@ -6,7 +6,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
-from PIL import Image, ImageGrab, ImageDraw
+from PIL import Image, ImageChops, ImageGrab, ImageDraw
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 import evaluate_desktop as desktop
@@ -97,10 +97,37 @@ def run(output):
                     x,y=i%7*WIDTH,i//7*(HEIGHT+14)
                     sheet.paste(slide,(x,y))
                     draw.text((x+4,y+HEIGHT),f"{i+1} {metadata['frames'][i][0]}",fill="white")
-                    preview.append(slide)
+                    preview.append(Image.alpha_composite(Image.new("RGBA",frame.size,"#272e3d"),frame).convert("RGB"))
                 sheet.save(output/f"{direction}-contact.png")
-                preview[0].save(output/f"{direction}-cycle.gif",save_all=True,append_images=preview[1:],
-                                duration=metadata["ms"],loop=0)
+                # One palette and one background for the whole loop. Light
+                # backgrounds in the contact sheet are for halo inspection.
+                palette_atlas=Image.new("RGB",(len(preview)*WIDTH,HEIGHT))
+                for i,frame in enumerate(preview):
+                    palette_atlas.paste(frame,(i*WIDTH,0))
+                palette=palette_atlas.quantize(colors=256)
+                indexed=[frame.quantize(palette=palette,dither=Image.Dither.NONE) for frame in preview]
+                gif=output/f"{direction}-cycle.gif"
+                indexed[0].save(gif,save_all=True,append_images=indexed[1:],
+                                duration=metadata["ms"],loop=0,optimize=False)
+                with Image.open(gif) as decoded:
+                    assert decoded.n_frames==len(frames) and decoded.info["loop"]==0
+                    for i,duration in enumerate(metadata["ms"]):
+                        decoded.seek(i)
+                        assert decoded.info["duration"]==duration
+                        assert ImageChops.difference(decoded.convert("RGB"),indexed[i].convert("RGB")).getbbox() is None
+                bounds=[frame.getchannel("A").getbbox() for frame in frames]
+                changes=[]
+                for i,frame in enumerate(frames):
+                    difference=ImageChops.difference(preview[i-1],preview[i]).convert("L")
+                    changes.append(sum(difference.histogram()[16:]))
+                audit[direction]["wrap"]={"end_bbox":bounds[-1],"start_bbox":bounds[0],
+                    "wrap_changed_pixels":changes[0],"internal_changed_pixels":changes[1:]}
+                seam=Image.new("RGB",(4*WIDTH,HEIGHT+18),"#272e3d")
+                seam_labels=("second-to-last","last","first","second")
+                for slot, i in enumerate((-2,-1,0,1)):
+                    seam.paste(preview[i],(slot*WIDTH,0))
+                    ImageDraw.Draw(seam).text((slot*WIDTH+4,HEIGHT+2),seam_labels[slot],fill="white")
+                seam.save(output/f"{direction}-seam.png")
             for exercise, hashes in original.items():
                 if exercise not in DIRECTIONS:
                     for i, expected in enumerate(hashes):

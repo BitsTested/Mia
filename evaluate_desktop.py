@@ -1163,7 +1163,7 @@ def main():
             app.entry.insert("end"," — Draft during playback: español")
             assert str(app.send_button.cget("state"))=="disabled"
             assert str(app.mic_button.cget("state"))=="disabled"
-            assert str(app.top_voice.cget("state"))=="disabled"
+            assert not hasattr(app,"top_voice")
             assert str(app.update_button.cget("state"))=="disabled"
             app.send()
             app.listen()
@@ -1181,6 +1181,11 @@ def main():
             speech_release.clear()
             speech_mode["pcm"]=True
             root.geometry("1280x720")
+            assert app.speech_rate.get()=="1×"
+            app.speech_rate_box.set("1.5×")
+            app.speech_rate_box.event_generate("<<ComboboxSelected>>")
+            wait(root,lambda:not app.busy)
+            assert app.speech_rate.get()=="1.5×"
             app.replay_voice()
             wait(root,lambda:speech_started.is_set() and app.portrait.active and app.portrait.index==2)
             assert app.busy and str(app.replay_button.cget("state"))=="normal"

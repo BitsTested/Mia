@@ -1,6 +1,7 @@
 """Local memory schema and conservative bilingual fact interpretation."""
 from contextlib import closing
 from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 import re
 import sqlite3
@@ -172,6 +173,48 @@ CREATE TABLE IF NOT EXISTS memory_metadata (
 """
 
 
+_DAY_NAMES = {
+    name: index
+    for days in (("monday","tuesday","wednesday","thursday","friday","saturday","sunday"),
+                 ("lunes","martes","miercoles","jueves","viernes","sabado","domingo"))
+    for index, name in enumerate(days)
+}
+_DATE_SPAN = r"(?:today|yesterday|hoy|ayer|\d{4}-\d{2}-\d{2}|\d{1,3} days? ago|hace \d{1,3} dias?|last (?:%s)|(?:%s) pasad[oa])" % (
+    "|".join(_DAY_NAMES), "|".join(_DAY_NAMES))
+_DATE_RECALL_EN = re.compile(
+    r"(?:(?:can|could) you |please )?(?:remind me )?(?:what (?:did i (?:tell you|say|share|mention|ask you to save)|"
+    r"i (?:told you|said|shared|mentioned|asked you to save))|what do you remember (?:me saying|that i said))"
+    r" (?:on )?(?P<when>"+_DATE_SPAN+r")")
+_DATE_RECALL_ES = re.compile(
+    r"(?:(?:me puedes |puedes )?recordar(?:me)? |recuerdame )?(?:que (?:te (?:dije|conte|comente|mencione|comparti)|"
+    r"dije|te pedi guardar)|de que te hable) (?:el )?(?P<when>"+_DATE_SPAN+r")")
+
+
+def dated_recall_request(message, today):
+    """Return the user's requested local day and language for explicit date recall."""
+    text = memory_key(message).strip("¿?¡!., ")
+    for pattern, language in ((_DATE_RECALL_EN,"en"),(_DATE_RECALL_ES,"es")):
+        match = pattern.fullmatch(text)
+        if match is None:
+            continue
+        value = match["when"]
+        if value in ("today","hoy"):
+            return today, language
+        if value in ("yesterday","ayer"):
+            return today-timedelta(days=1), language
+        day_name = next((part for part in value.split() if part in _DAY_NAMES), None)
+        if day_name is not None:
+            return today-timedelta(days=(today.weekday()-_DAY_NAMES[day_name]) % 7 or 7), language
+        try:
+            if "-" in value:
+                return date.fromisoformat(value), language
+            count = int(re.search(r"\d+",value)[0])
+            return today-timedelta(days=count), language
+        except (OverflowError, ValueError):
+            return None, language
+    return None
+
+
 class MemoryMetadata:
     def __init__(self, db, profile_id, scope="profile"):
         self.db = db
@@ -227,6 +270,18 @@ class MemoryMetadata:
                     self.db.execute("DELETE FROM memories WHERE id=?", (row["id"],))
                     self.remove(row["id"])
             return len(rows)
+
+    def saved_on(self, day, limit=10):
+        """Read current, explicitly saved profile records within the local day."""
+        def utc_boundary(local_day):
+            return datetime.combine(local_day,time.min).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        low, high = utc_boundary(day), utc_boundary(day+timedelta(days=1))
+        return self.db.execute("""
+            SELECT d.original_statement FROM memory_metadata d JOIN memories m ON m.id=d.memory_id
+            WHERE d.scope='profile' AND d.source_profile=? AND m.text=d.original_statement
+              AND COALESCE(d.modified_at,d.created_at)>=? AND COALESCE(d.modified_at,d.created_at)<?
+            ORDER BY COALESCE(d.modified_at,d.created_at),m.id LIMIT ?
+        """,(self.profile_id,low,high,limit)).fetchall()
 
     def records(self, relationship):
         return [dict(row) for row in self.db.execute(

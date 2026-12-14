@@ -332,7 +332,7 @@ def standalone_followup(message, context):
         return None
     text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
                    if not unicodedata.combining(c)).strip().lstrip("¿")
-    if (any(ch in message for ch in '\"“”«»{}[]') or not _FOLLOWUP.fullmatch(text)
+    if (any(ch in message for ch in '"“”«»{}[]') or not _FOLLOWUP.fullmatch(text.replace("¿",""))
             or _FOLLOWUP_PRIVATE.search(text)):
         return None
     return previous

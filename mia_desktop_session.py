@@ -13,10 +13,11 @@ from mia_memory import GeneralMemory, general_path, prepare_profile_storage
 from mia_character import enabled_outfits, WARDROBE_TRANSITIONS_ENABLED
 from mia_wardrobe import command as wardrobe_command, normalized
 from mia_neural_voice import (VOICES, selected_engine, speak_neural, prepare, ready, WarmVoiceRenderer,
-                              prepare_neural, play_prepared)
+                              prepare_neural, play_prepared, retime_prepared)
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import (LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion,
                        repairable_uncertain_words, interface_transcript_suggestion, transcript_question_option)
+from mia_speech_rate import PLAYBACK_RATES
 from mia_stream_speech import overlap_allowed, battery_headroom, battery_runner_allowed
 
 class DesktopSession:
@@ -119,7 +120,7 @@ class DesktopSession:
 
     def preferences(self):
         values = {"language":"auto", "spoken":self.active_profile=="owner", "microphone":None,
-                  "voice":"Dora","keyboard_mode":"automatic","regional_voice":True}
+                  "voice":"Dora","keyboard_mode":"automatic","regional_voice":True,"speech_rate":"1×"}
         for key,value in self.mind.db.execute("SELECT key,value FROM desktop_preferences"):
             # The former key was an opt-in trial. Use the new default when
             # opening old profiles, while honoring choices saved in this build.
@@ -138,9 +139,11 @@ class DesktopSession:
             values["keyboard_mode"]="automatic"
         if type(values["regional_voice"]) is not bool:
             values["regional_voice"]=True
+        if values["speech_rate"] not in tuple(PLAYBACK_RATES):
+            values["speech_rate"]="1×"
         return values
 
-    def configure(self, language, spoken, microphone, keyboard_mode=None):
+    def configure(self, language, spoken, microphone, keyboard_mode=None, speech_rate=None):
         if language not in ("auto","en","es") or type(spoken) is not bool:
             raise ValueError("Invalid voice preferences.")
         if microphone is not None and (not isinstance(microphone,str) or len(microphone)>300 or microphone not in self.device_labels()):
@@ -150,6 +153,10 @@ class DesktopSession:
         settings={"language":language,"spoken":spoken,"microphone":microphone}
         if keyboard_mode is not None:
             settings["keyboard_mode"]=keyboard_mode
+        if speech_rate is not None:
+            if speech_rate not in tuple(PLAYBACK_RATES):
+                raise ValueError("Invalid speech playback speed.")
+            settings["speech_rate"]=speech_rate
         for key,value in settings.items():
             self.mind.db.execute("INSERT INTO desktop_preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(key,json.dumps(value)))
         self.mind.db.commit()
@@ -441,6 +448,7 @@ class DesktopSession:
         task=inline_language_task(message)
         language=task[0] if task else self.mind.language
         regional=prefs["regional_voice"]
+        rate=PLAYBACK_RATES[prefs["speech_rate"]]
         engine=selected_engine(prefs["voice"],language,regional=regional)
         renderer=self.voice_renderer
         if not renderer.is_warm(engine):
@@ -494,13 +502,17 @@ class DesktopSession:
                 return None
             audio=prepare_neural(text,engine,spoken_language,renderer=renderer,
                                 regional=regional,cancelled=guarded,warm_only=True)
+            if audio is not None and rate != 1.0:
+                audio=retime_prepared(audio,rate,cancelled=guarded)
             # Never accept a final draft on a cached 500 ms status sample.
             return None if guarded(force=True,full=True) else audio
 
         return prepare_chunk, language
 
     def play_stream_audio(self, prepared, on_ready):
-        return play_prepared(prepared,emit=self.viseme_sink,on_ready=on_ready,stop=self.speech_stop)
+        rate = PLAYBACK_RATES[self.preferences()["speech_rate"]]
+        options = {"rate":rate} if rate != 1.0 else {}
+        return play_prepared(prepared,emit=self.viseme_sink,on_ready=on_ready,stop=self.speech_stop,**options)
 
     def say(self, reply, on_ready=None):
         stop=getattr(self,"speech_stop",None)
@@ -510,6 +522,7 @@ class DesktopSession:
         audition=reply.get("audition",False)
         audition_voice=reply.get("audition_voice") if audition else None
         prefs=self.preferences()
+        rate=1.0 if audition else PLAYBACK_RATES[prefs["speech_rate"]]
         voice=audition_voice if audition_voice is not None else prefs["voice"]
         regional=voice!="Windows" and (reply.get("regional_audition",False) if audition else prefs["regional_voice"])
         language=reply["language"]
@@ -531,6 +544,8 @@ class DesktopSession:
             preview_options = {"preview": preview} if preview else {"regional":True} if regional else {}
             if stop is not None:
                 preview_options["stop"]=stop
+            if rate != 1.0:
+                preview_options["rate"]=rate
             played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=None if audition else self.audio_cache,renderer=self.voice_renderer,**preview_options)
             if stop is not None and stop.is_set():
                 return True
@@ -554,6 +569,9 @@ class DesktopSession:
         if stop is not None and stop.is_set():
             return True
         self.voice_renderer.close()
+        if rate != 1.0:
+            from mia_lipsync import play_windows_faster
+            return play_windows_faster(reply["text"],language,sink,rate,stop,on_ready)
         # Windows voice exposes no pre-rendered WAV in this path. Signal just
         # before the existing synchronous speaker/viseme bridge starts.
         if on_ready is not None:

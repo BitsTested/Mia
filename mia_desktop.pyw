@@ -5,6 +5,7 @@ from collections import deque
 from time import perf_counter
 import subprocess
 from pathlib import Path
+from mia_speech_rate import PLAYBACK_RATES
 from mia_release import check_release, installed_version
 from mia_runtime import LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS
 from mia_runtime_probe import RuntimeBaselineProbe
@@ -710,8 +711,6 @@ class App:
         self.menu_button.pack(side="left")
         ttk.Label(header,text="MIA",font=("Segoe UI",18,"bold")).pack(side="left",padx=12)
         ttk.Button(header,text="Settings",command=self.toggle_settings).pack(side="right")
-        self.top_voice=ttk.Button(header,text="Voice",command=self.listen)
-        self.top_voice.pack(side="right",padx=6)
         self.profile=tk.StringVar(value="Choose profile")
         self.profile_box=ttk.Combobox(header,textvariable=self.profile,state="disabled",width=15)
         self.profile_box.pack(side="right",padx=5)
@@ -825,6 +824,12 @@ class App:
         self.mic_box.bind("<<ComboboxSelected>>",lambda _:self.select_mic())
         self.refresh_button=ttk.Button(voice_row,text="Mics",command=self.refresh_mics)
         self.refresh_button.pack(side="left",padx=6)
+        self.speech_rate=tk.StringVar(value="1×")
+        ttk.Label(voice_row,text="Playback").pack(side="left",padx=(4,4))
+        self.speech_rate_box=ttk.Combobox(voice_row,textvariable=self.speech_rate,
+                                         values=tuple(PLAYBACK_RATES),state="readonly",width=5)
+        self.speech_rate_box.pack(side="left")
+        self.speech_rate_box.bind("<<ComboboxSelected>>",lambda _:self.save_settings())
         keyboard_row=ttk.Frame(self.options)
         keyboard_row.pack(fill="x",pady=(4,0))
         self.keyboard_modes={"Automatic":"automatic","Always pop up":"always","Off (manual only)":"manual"}
@@ -873,7 +878,7 @@ class App:
                            ("Restore startup settings","restore")):
             perf_menu.add_command(label=label,command=lambda name=name:self.performance_action("performance_preset",name))
         perf_menu.add_separator()
-        perf_menu.add_command(label="Compact general questions (experimental)",command=lambda:self.performance_action("performance_prompt","standalone"))
+        perf_menu.add_command(label="Compact everyday replies (experimental)",command=lambda:self.performance_action("performance_prompt","standalone"))
         perf_menu.add_command(label="Scoped context (experimental)",command=lambda:self.performance_action("performance_prompt","scoped"))
         perf_menu.add_command(label="Reusable context prefix (experimental)",command=lambda:self.performance_action("performance_prompt","prefix"))
         perf_menu.add_command(label="Reusable prefix, clock last (experimental)",command=lambda:self.performance_action("performance_prompt","prefix-clock"))
@@ -1109,6 +1114,7 @@ class App:
         self.avatar.load_outfit(info["outfit"] if selected else "gym")
         self.language.set(prefs["language"])
         self.spoken.set(prefs["spoken"])
+        self.speech_rate.set(prefs["speech_rate"])
         self.keyboard_mode.set(next((label for label,mode in self.keyboard_modes.items() if mode==prefs.get("keyboard_mode","automatic")),"Automatic"))
         self.selected_voice=prefs.get("voice","Dora")
         self.voice_choice.set(self.selected_voice)
@@ -1358,9 +1364,9 @@ class App:
         self.update_button.configure(state="disabled" if busy or self.pending or self.update_checking else "normal")
         locked=busy or not self.profile_selected
         self.profile_box.configure(state="disabled" if busy or self.pending else "readonly")
-        for widget in (self.mic_button,self.top_voice,self.refresh_button,self.spoken_box,self.menu_button):
+        for widget in (self.mic_button,self.refresh_button,self.spoken_box,self.menu_button):
             widget.configure(state="disabled" if locked or self.pending else "normal")
-        for widget in (self.language_box,self.mic_box,self.keyboard_mode_box):
+        for widget in (self.language_box,self.mic_box,self.keyboard_mode_box,self.speech_rate_box):
             widget.configure(state="disabled" if locked or self.pending else "readonly")
         self.replay_button.configure(text="Speak aloud",command=self.replay_voice,state="normal" if not locked and not self.pending and self.replay_reply else "disabled")
         self.send_button.configure(state="disabled" if locked else "normal")
@@ -1545,7 +1551,8 @@ class App:
 
     def save_settings(self):
         if not self.busy and self.profile_selected:
-            self.submit("configure",self.language.get(),self.spoken.get(),self.saved_mic,self.keyboard_modes[self.keyboard_mode.get()])
+            self.submit("configure",self.language.get(),self.spoken.get(),self.saved_mic,self.keyboard_modes[self.keyboard_mode.get()],
+                        self.speech_rate.get())
 
     def select_mic(self):
         self.saved_mic=self.devices.get(self.mic.get())

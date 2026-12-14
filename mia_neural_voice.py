@@ -526,7 +526,7 @@ def serve_voice(voice):
     return 0
 
 
-def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_ready=None,cache=None,renderer=None,stop=None,*,preview=None,regional=False):
+def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_ready=None,cache=None,renderer=None,stop=None,*,preview=None,regional=False,rate=1.0):
     """True=played or stopped, None=not started/fallback safe, False=playback uncertain.
     Never repeat speech after an uncertain playback failure.
     """
@@ -540,7 +540,7 @@ def speak_neural(text,voice,language,emit=None,diagnostic=None,timings=None,on_r
     if prepared is None:
         return None
     return play_prepared(prepared,emit=emit,diagnostic=diagnostic,timings=timings,on_ready=on_ready,
-                         cache=cache if preview is None else None,stop=stop)
+                         cache=cache if preview is None else None,stop=stop,rate=rate)
 
 
 def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None,renderer=None,
@@ -622,11 +622,34 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
     return {"key":key,"audio":audio,"cues":cues}
 
 
-def play_prepared(prepared,*,emit=None,diagnostic=None,timings=None,on_ready=None,cache=None,stop=None):
+def retime_prepared(prepared, rate, *, cancelled=None):
+    """Return a playable clip with cues derived from the PCM that will play."""
+    if prepared.get("rate",1.0) == rate:
+        return prepared
+    from mia_speech_rate import faster_wav
+    audio = faster_wav(prepared["audio"],rate,cancelled=cancelled)
+    if audio is None:
+        return None
+    cues = wave_visemes(audio,cancelled=cancelled)
+    if cues is None:
+        return None
+    return dict(prepared,audio=audio,cues=cues,rate=rate)
+
+
+def play_prepared(prepared,*,emit=None,diagnostic=None,timings=None,on_ready=None,cache=None,stop=None,rate=1.0):
     """Play a prepared WAV with its own viseme timeline."""
     if stop is not None and stop.is_set():
         return True
     engine=prepared["key"][1]
+    try:
+        adjusted = retime_prepared(prepared,rate,cancelled=stop.is_set if stop is not None else None)
+    except (ValueError,wave.Error,EOFError):
+        if diagnostic is not None:
+            diagnostic(f"{engine} could not prepare the selected playback speed.")
+        return False
+    if adjusted is None:
+        return True
+    audio, cues = adjusted["audio"], adjusted["cues"]
     # Notify the UI only after the complete WAV and mouth cues are ready.
     if on_ready is not None:
         on_ready()
@@ -635,10 +658,10 @@ def play_prepared(prepared,*,emit=None,diagnostic=None,timings=None,on_ready=Non
     started = perf_counter()
     try:
         if emit is not None:
-            emit({"wave_visemes": prepared["cues"]})
+            emit({"wave_visemes":cues})
         if stop is None:
-            play_audio(prepared["audio"])
-        elif not play_audio(prepared["audio"],stop):
+            play_audio(audio)
+        elif not play_audio(audio,stop):
             return True  # User stopped playback; do not replay or cache partial audio.
     except (OSError, RuntimeError):
         if diagnostic is not None:

@@ -42,7 +42,7 @@ $source = @'
 using System;
 using System.Speech.Synthesis;
 public static class MiaSpeechEvents {
-    public static void Speak(string text, string language) {
+    public static void Speak(string text, string language, bool prepare) {
         using (var synth = new SpeechSynthesizer()) {
             InstalledVoice selected = null;
             foreach (var voice in synth.GetInstalledVoices()) {
@@ -56,6 +56,18 @@ public static class MiaSpeechEvents {
             }
             if (selected == null) throw new InvalidOperationException("No matching voice");
             synth.SelectVoice(selected.VoiceInfo.Name);
+            if (prepare) {
+                using (var audio = new System.IO.MemoryStream()) {
+                    var format = new System.Speech.AudioFormat.SpeechAudioFormatInfo(
+                        22050,System.Speech.AudioFormat.AudioBitsPerSample.Sixteen,
+                        System.Speech.AudioFormat.AudioChannel.Mono);
+                    synth.SetOutputToWaveStream(audio,format);
+                    synth.Speak(text);
+                    synth.SetOutputToNull();
+                    Console.WriteLine(Convert.ToBase64String(audio.ToArray()));
+                }
+                return;
+            }
             synth.VisemeReached += delegate(object sender, VisemeReachedEventArgs e) {
                 Console.WriteLine("V|{0}|{1}|{2}", e.Viseme,
                     (long)e.AudioPosition.TotalMilliseconds, (long)e.Duration.TotalMilliseconds);
@@ -73,8 +85,35 @@ public static class MiaSpeechEvents {
 '@
 $assembly = [System.Speech.Synthesis.SpeechSynthesizer].Assembly.Location
 Add-Type -TypeDefinition $source -ReferencedAssemblies @($assembly)
-[MiaSpeechEvents]::Speak([string]$payload.text,[string]$payload.language)
+[MiaSpeechEvents]::Speak([string]$payload.text,[string]$payload.language,[bool]$payload.prepare)
 """
+
+def _speech_command():
+    exe=Path(os.environ.get("SystemRoot",r"C:\Windows"))/"System32/WindowsPowerShell/v1.0/powershell.exe"
+    encoded=base64.b64encode(SCRIPT.encode("utf-16le")).decode("ascii")
+    return [str(exe),"-NoProfile","-NonInteractive","-EncodedCommand",encoded]
+
+
+def play_windows_faster(text, language, emit, rate, stop=None, on_ready=None):
+    """Render Windows speech in RAM and reuse the pitch-preserving PCM path."""
+    if sys.platform!="win32" or language not in ("en","es"):
+        return False
+    from mia_neural_voice import run_cancellable, play_prepared
+    stopped = stop.is_set if stop is not None else lambda: False
+    payload = json.dumps({"text":text,"language":language,"prepare":True}).encode("ascii")
+    try:
+        result = run_cancellable(_speech_command(),payload,max(180,len(text)//5+60),
+                                 stopped,stdout=subprocess.PIPE)
+        if result is None or stopped():
+            return True
+        if result.returncode:
+            return False
+        audio = base64.b64decode(result.stdout.strip(),validate=True)
+        return play_prepared({"key":(text,"Windows",language),"audio":audio,"cues":None},
+                             emit=emit,on_ready=on_ready,rate=rate,stop=stop)
+    except (OSError,ValueError,subprocess.SubprocessError):
+        return False
+
 
 def speak_with_visemes(text,language,emit,stop=None):
     from mia_voice import speak_local
@@ -82,8 +121,6 @@ def speak_with_visemes(text,language,emit,stop=None):
         return False
     if stop is not None and stop.is_set():
         return True
-    exe=Path(os.environ.get("SystemRoot",r"C:\Windows"))/"System32/WindowsPowerShell/v1.0/powershell.exe"
-    encoded=base64.b64encode(SCRIPT.encode("utf-16le")).decode("ascii")
     started=threading.Event()
     ended=threading.Event()
     proc=None
@@ -103,7 +140,7 @@ def speak_with_visemes(text,language,emit,stop=None):
         except (OSError,ValueError):
             pass
     try:
-        proc=subprocess.Popen([str(exe),"-NoProfile","-NonInteractive","-EncodedCommand",encoded],
+        proc=subprocess.Popen(_speech_command(),
                               stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
                               text=True,encoding="ascii",errors="replace",bufsize=1,
                               creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))

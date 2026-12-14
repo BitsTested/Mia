@@ -1355,6 +1355,26 @@ class CognitiveMind(Mind):
         session_reply = self._session_definition(natural)
         if session_reply is not None:
             return session_reply
+        from mia_memory import dated_recall_request
+        dated_request = dated_recall_request(natural,datetime.now().astimezone().date())
+        if dated_request is not None:
+            self.awaiting_memory = False
+            day, lang = dated_request
+            self._language(lang)
+            if day is None or day.year not in range(2,9999):
+                return self._record("dated_memory","not_found","Date could not be resolved.",
+                                    self.say("Which valid date did you mean?","¿A qué fecha válida te refieres?"))
+            saved = self.memory_metadata.saved_on(day,limit=11)
+            if not saved:
+                return self._record("dated_memory","not_found","No dated private records.",
+                    self.say(f"I have no saved entries for {day}.",
+                             f"No tengo recuerdos guardados para el {day}."))
+            heading = self.say(f"Entries from your profile saved or updated on {day}",
+                               f"Recuerdos de tu perfil guardados o actualizados el {day}")
+            reply = heading+"\n"+"\n".join("• "+row[0] for row in saved[:10])
+            if len(saved)>10:
+                reply += "\n"+self.say("More entries are available for that date.","Hay más recuerdos para esa fecha.")
+            return self._record("dated_memory","ok","Read dated private records.",reply)
         shared_query = re.fullmatch(
             r"(what do you remember from general memory about|qu[eé] recuerdas de la memoria general sobre)\s+(.+?)[?!.]*",
             natural, re.I)
