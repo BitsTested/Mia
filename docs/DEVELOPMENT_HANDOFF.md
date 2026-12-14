@@ -839,3 +839,12 @@ Production 0f1025de11a8986e01dab32e1fe29de9e9adef19; QA 89c91394aecdaff69dc45bd4
 
 ---
 
+
+
+## 0.9.2 | Walking refinement and sustained conversation review — December 14, 2026
+
+Exact integrated application source is `7a40c323540be9f7d21480bf69fb959f61f4f7a2` on `integration/mia-092-application`. The optional walking preview now alternates front strides, adds side and rear contact and recovery poses, and wraps at the same 1.200 s target in all four directions. Native playback covered three repeats per direction, starts, stops and switches. All 40 original walking and 44 exercise renders match. Rear remains the visual reference. Side shoe drift and a sharp front plant remain open to review.
+
+Actual hosted CPU comparison across seven fresh matched typed turns produced 17.395 s median and 28.037 s worst case on the refined opt-in route. The corrected fourth turn took 20.885 s after a 180.127 s previous-build timeout. Unsupported conditional claims and repetition remain. A reference-prompt comparison was rejected and archived. Two-thread host speech fixtures reached prepared playback in 11.316 s English and 18.146 s Spanish, with no physical audio or accent acceptance. Exact cognitive, native Linux and controlled Windows package results are in the validation record.
+
+First incomplete engineering objective is bilingual conditional grounding and continuity beyond four turns using the recorded answers and exact branch. Physical use at 15 W, Radeon attribution, acoustic authenticity, input and physical update/rollback are separate acceptance gates. [Worker handoff](roadmaps/092_MOTION_REVIEW_HANDOFF.md) · [Validation and package evidence](roadmaps/092_MOTION_REVIEW_VALIDATION.md) · [GIFs and native evidence](roadmaps/evidence/092-1ec/motion-review/)

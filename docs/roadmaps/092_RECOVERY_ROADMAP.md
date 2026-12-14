@@ -1,3 +1,13 @@
+# 0.9.2 | Walking refinement and sustained conversation review
+
+Exact application source `7a40c323540be9f7d21480bf69fb959f61f4f7a2` on `integration/mia-092-application`. The four opt-in loops retain all approved cells and add opposing forward strides with directional contact and recovery poses. Native three-cycle playback, starts, stops and switches passed. The rear remains the clearest loop. Side contacts and one front plant still need art review.
+
+Seven new matched typed turns finished on hosted CPU in 10.654–28.037 s, with a 17.395 s median. The fourth-turn correction previously timed out after 180.127 s and now completes in 20.885 s. Some replies remain repetitive or overconfident. The first open engineering item is conditional grounding and longer bilingual continuity, beginning with the raw replies and rejected comparison in the validation record. Physical latency, GPU execution, sound and Venezuelan authenticity, and physical update acceptance remain open.
+
+[Worker handoff](092_MOTION_REVIEW_HANDOFF.md) · [Validation](092_MOTION_REVIEW_VALIDATION.md) · [Four GIFs and native evidence](evidence/092-1ec/motion-review/) · [Feature matrix](092_1EF7_FEATURE_COMPLETENESS.md)
+
+---
+
 # 0.9.2 playtest refinement — compact bilingual continuity
 
 Application checkpoint `755ec70682facfe4b6ba1f53205c72d7e5f5ec33` on `integration/mia-092-application`. The optional Compact everyday route retains two eligible earlier public exchanges in native conversation roles. Playback controls, dated private recall, and the four walking previews carry forward from recovered head `8a6887a`. The normal startup route is preserved.

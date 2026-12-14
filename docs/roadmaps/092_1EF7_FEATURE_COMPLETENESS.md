@@ -31,3 +31,19 @@
 ## Hosted continuity follow-up
 
 The optional Compact everyday route now includes up to two eligible public exchanges in order. Ten new warm hosted typed replies completed in 9.504–21.007 s. The previous mode took 173.846 s and 176.747 s on the two third-turn fallbacks. Conditional factual quality remains mixed. The physical under-60-second criterion and longer/full-context and spoken response timing remain open. [Exact source, tests and full bilingual evidence](092_PUBLIC_CONTINUITY_VALIDATION.md)
+
+
+## Walking refinement and sustained conversation disposition
+
+| Requirement | Disposition | Evidence or open requirement |
+|---|---|---|
+| Under-60-second ordinary Ally replies | Physical validation required | 7/7 matched hosted CPU turns under 60 s, median 17.395 s. The fourth turn completed in 20.885 s after a prior timeout. Physical 15 W latency remains unmeasured. |
+| Conditional conversational intelligence | Remotely correctable | Correctly retains a fourth-turn user correction. Unsupported gauge and seed-temperature explanations persist. Rejected short physics reference is archived. Longer and more varied bilingual conversations remain open. |
+| Four-direction walking | Experimental, final visual acceptance open | 70 unique poses, three measured native cycles and starts/stops/switches per direction. All 40 original and 44 exercise renders matched. Side shoe drift and firmer front contact still merit work. |
+| Live speech and Venezuelan ASR | Targeted hosted validation | Actual Whisper on nine inputs, seven native Venezuelan reads. Four versus two threads had identical word errors. Two-thread prepared audio at 11.316 s English and 18.146 s Spanish after virtual capture. Physical noise, spontaneous speech and microphone remain open. |
+| Spanish voice, rate, Stop and lip synchronization | Hosted regression and physical validation required | Existing es-MX voice with regional rules and actual audio sample. Automated transport covers rates and stopping. Native Venezuelan listening and on-device acoustic, pitch and mouth acceptance remain open. |
+| Extended application stability | Synthetic native loop accepted in scope | 60 real worker submissions with synthetic replies and 60 movement interactions. No accumulating queued work. A combined real ASR, LLM, TTS and input soak on the Ally remains open. |
+| Radeon and power profiles | Experimental | Existing managed attribution, memory and power gates and CPU fallback retained. No GPU device on hosted CPU. Physical offload, memory, battery and thermals still require a 15 W trial. |
+| Native UI and data integrity | Hosted regression checked | Linux real Tk plus simulated devices and controlled Windows installer. Physical touch, controller, docking and actual update delivery remain open. |
+
+[Exact validation](092_MOTION_REVIEW_VALIDATION.md) · [Handoff](092_MOTION_REVIEW_HANDOFF.md)
