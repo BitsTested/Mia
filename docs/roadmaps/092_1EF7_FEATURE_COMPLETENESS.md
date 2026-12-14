@@ -47,3 +47,14 @@ The optional Compact everyday route now includes up to two eligible public excha
 | Native UI and data integrity | Hosted regression checked | Linux real Tk plus simulated devices and controlled Windows installer. Physical touch, controller, docking and actual update delivery remain open. |
 
 [Exact validation](092_MOTION_REVIEW_VALIDATION.md) · [Handoff](092_MOTION_REVIEW_HANDOFF.md)
+
+
+## Continuous four-direction walking review
+
+| Requirement | Disposition | Evidence |
+|---|---|---|
+| Native four-direction loop and consistent cadence | Hosted engineering verified | Ten native cycles at normal and test-only half speed per direction. Starts, stops, directional selection and stable timing confirmed. Four 112 × 176 GIFs and native captures are retained. |
+| Seamless, anatomically convincing gait | Independent visual approval open | Forward standing poses omitted and opposed strides preserved. Rear is strongest. Left passing occlusion, right heel extension and front heel exchange still show abrupt motion. |
+| Approved art and existing functionality | Preserved | Exact archive additions and optional pose map. Original 40 walking and 44 exercise renders match after fallback. Other engineering requirements carry forward. |
+
+[Evidence and review instructions](092_CONTINUOUS_WALK_HANDOFF.md)

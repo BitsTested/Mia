@@ -848,3 +848,12 @@ Exact integrated application source is `7a40c323540be9f7d21480bf69fb959f61f4f7a2
 Actual hosted CPU comparison across seven fresh matched typed turns produced 17.395 s median and 28.037 s worst case on the refined opt-in route. The corrected fourth turn took 20.885 s after a 180.127 s previous-build timeout. Unsupported conditional claims and repetition remain. A reference-prompt comparison was rejected and archived. Two-thread host speech fixtures reached prepared playback in 11.316 s English and 18.146 s Spanish, with no physical audio or accent acceptance. Exact cognitive, native Linux and controlled Windows package results are in the validation record.
 
 First incomplete engineering objective is bilingual conditional grounding and continuity beyond four turns using the recorded answers and exact branch. Physical use at 15 W, Radeon attribution, acoustic authenticity, input and physical update/rollback are separate acceptance gates. [Worker handoff](roadmaps/092_MOTION_REVIEW_HANDOFF.md) · [Validation and package evidence](roadmaps/092_MOTION_REVIEW_VALIDATION.md) · [GIFs and native evidence](roadmaps/evidence/092-1ec/motion-review/)
+
+
+## 0.9.2 | Continuous four-direction walking — December 14, 2026
+
+Exact source `cc3eb058c386ffd9bc90d7c87349bf03920f8191` on `integration/mia-092-application`. The optional 1.200 s preview omits both front standing resets and refines side and rear support changes. The revised right transition uses anatomically guided approach and contact poses after visual review caught tearing in an earlier trial. Original 40 walking and 44 exercise render checksums match. The normal artwork path remains available.
+
+Ten native cycles per direction at normal and half speed were examined. Four looping GIFs, two synchronized review videos, frame sheets, seam comparisons, native application captures and raw movement evidence are linked below. Remaining visible jank is concentrated around the front heel exchange and side passing and extension. Rear remains the reference. Begin the next art pass at left frames 6–8 and right frames 18–20. Independent visual assessment and physical Ally playback are open.
+
+[Worker handoff and visual evidence](roadmaps/092_CONTINUOUS_WALK_HANDOFF.md) · [Exact validation](roadmaps/092_CONTINUOUS_WALK_VALIDATION.md)

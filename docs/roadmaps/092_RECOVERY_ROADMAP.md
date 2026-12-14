@@ -1,3 +1,13 @@
+# 0.9.2 | Continuous four-direction walking review
+
+Exact art and validation source `cc3eb058c386ffd9bc90d7c87349bf03920f8191` on `integration/mia-092-application`. The optional preview removes the two front standing resets, refines side and rear support transitions and preserves all original approved pixels and application behavior. The four directions share a 1.200 s cadence. Native ten-cycle and half-speed examination and before/after media are stored with the handoff.
+
+The rear remains the artistic reference. The remaining visible issues are the forward heel exchange, left foot and arm occlusion transition, and right leg extension approaching contact. Start the next art pass at left frames 6–8 and right frames 18–20. Independent visual approval and Ally playback are open. The separate conversational and physical work remains in the previous checkpoint.
+
+[Worker handoff and GIFs](092_CONTINUOUS_WALK_HANDOFF.md) · [Validation](092_CONTINUOUS_WALK_VALIDATION.md) · [Feature matrix](092_1EF7_FEATURE_COMPLETENESS.md)
+
+---
+
 # 0.9.2 | Walking refinement and sustained conversation review
 
 Exact application source `7a40c323540be9f7d21480bf69fb959f61f4f7a2` on `integration/mia-092-application`. The four opt-in loops retain all approved cells and add opposing forward strides with directional contact and recovery poses. Native three-cycle playback, starts, stops and switches passed. The rear remains the clearest loop. Side contacts and one front plant still need art review.
