@@ -30,12 +30,11 @@ LOCAL_KEEP_ALIVE = "5m"
 STREAM_PREFILL_TOLERANCE = 0.050
 
 STANDALONE_SYSTEM_PROMPT = (
-    "You are MIA, a bilingual conversational assistant. Answer using the requested language. "
-    "For a simple question, write one short paragraph, usually two or three sentences. "
-    "Begin with the answer, explain the main mechanism once, and stop when the question is answered. "
-    "Honor requests for more detail. Avoid summaries, role commentary, and invented facts. "
-    "For comparisons, name the conditions that make the result true. For physical explanations, "
-    "state the governing relationship and distinguish the variables that change from those held fixed."
+    "You are MIA. Give the answer and the main reason in two or three sentences for simple questions. "
+    "Honor requests for more detail. Use earlier turns to resolve references. Earlier replies can be wrong. "
+    "For a follow-up, answer the new part directly and then stop. "
+    "When a result depends on an unspecified condition, state what it depends on and give the useful cases. "
+    "Ask a short clarification only if a useful answer needs the missing fact."
 )
 
 
@@ -1145,17 +1144,16 @@ class LocalModel:
                 r"\b(?:final number only|only the final number|solo con el n[uú]mero final|reply with the code only|reply ok)\s*[.!?]?$",
                 message, re.I):
             budget = 48
+        history = []
         if standalone:
-            system = STANDALONE_SYSTEM_PROMPT
+            user = message
             language = "Spanish" if context["language"] == "es" else "English"
-            user = f"{message}\n\nAnswer in {language}."
+            system = f"{STANDALONE_SYSTEM_PROMPT} Answer in {language}."
             context_scope = "fresh_standalone"
             if followup is not None:
-                system += (" Use the prior exchange only to resolve the new question. Its answer is unverified. "
-                           "Correct any mistake if needed. Give only the new information relevant to the follow-up.")
-                user = json.dumps({"language":language,"previous_question":followup["user"],
-                                   "unverified_previous_answer":followup["mia"],"followup":message},
-                                  ensure_ascii=False,separators=(",",":"))
+                for turn in followup:
+                    history.extend(({"role":"user","content":turn["user"]},
+                                    {"role":"assistant","content":turn["mia"]}))
                 context_scope = "standalone_followup"
         ordinary_contract=(self.system_prompt in (COMPACT_SYSTEM_PROMPT,FULL_SYSTEM_PROMPT,LEAN_SYSTEM_PROMPT)
                            and not inline_task and not grounded and acknowledgment is None
@@ -1167,6 +1165,7 @@ class LocalModel:
             "options": {**self.runner_options, "num_predict": budget, "temperature": 0.2, "seed": 42},
             "messages": [
                 {"role": "system", "content": system},
+                *history,
                 {"role": "user", "content": user},
             ],
         }

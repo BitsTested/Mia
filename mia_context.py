@@ -319,23 +319,28 @@ _FOLLOWUP_PRIVATE = re.compile(
     r"ayer|manana|hoy|ubicacion|cita|dispositivo|bateria)\b", re.I)
 
 
+def _public_followup(message):
+    text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
+                   if not unicodedata.combining(c)).strip().replace("¿", "")
+    return (not any(ch in message for ch in '"“”«»{}[]')
+            and _FOLLOWUP.fullmatch(text) is not None
+            and _FOLLOWUP_PRIVATE.search(text) is None)
+
+
 def standalone_followup(message, context):
-    """Carry one complete prior public exchange through the optional short route."""
+    """Carry up to two complete public exchanges without dropping evidence."""
     recent = context.get("recent_session_turns")
-    if not isinstance(recent, list) or len(recent) != 1:
+    if not isinstance(recent, list) or not 1 <= len(recent) <= 2 or not _public_followup(message):
         return None
-    previous = recent[0]
-    if previous.get("status") != "unverified" or not previous.get("mia") or len(previous["mia"]) >= 1500:
+    if any(turn.get("status") != "unverified" or not 0 < len(turn.get("mia", "")) < 1500
+           for turn in recent):
         return None
     other = {key: value for key, value in context.items() if key != "recent_session_turns"}
-    if not standalone_question(previous.get("user", ""), other):
+    if not standalone_question(recent[0].get("user", ""), other):
         return None
-    text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
-                   if not unicodedata.combining(c)).strip().lstrip("¿")
-    if (any(ch in message for ch in '"“”«»{}[]') or not _FOLLOWUP.fullmatch(text.replace("¿",""))
-            or _FOLLOWUP_PRIVATE.search(text)):
+    if any(not _public_followup(turn.get("user", "")) for turn in recent[1:]):
         return None
-    return previous
+    return recent
 
 
 def scoped_model_context(message, context):

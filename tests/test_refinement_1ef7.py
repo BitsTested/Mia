@@ -103,11 +103,19 @@ class PromptTests(TestCase):
         with patch.object(model,"_read_chat",return_value=b'{"message":{"content":"There is less abrasion."},"done_reason":"stop"}') as transport:
             context = {"language":"en","recent_session_turns":[prior]}
             model.answer(question,context)
-            content = json.loads(transport.call_args.args[0].data)["messages"][1]["content"]
-            self.assertEqual(json.loads(content)["unverified_previous_answer"],prior["mia"])
+            messages = json.loads(transport.call_args.args[0].data)["messages"]
+            self.assertEqual(messages[1:],[{"role":"user","content":prior["user"]},
+                                           {"role":"assistant","content":prior["mia"]},
+                                           {"role":"user","content":question}])
+            self.assertEqual(model.last_metrics["context_scope"],"standalone_followup")
+            earlier_followup = dict(prior,user=question,mia="Less force can mean fewer collisions.")
+            model.answer("What if it flows faster after rain?",context|{"recent_session_turns":[prior,earlier_followup]})
+            messages = json.loads(transport.call_args.args[0].data)["messages"]
+            self.assertEqual(messages[4],{"role":"assistant","content":earlier_followup["mia"]})
             self.assertEqual(model.last_metrics["context_scope"],"standalone_followup")
             for changes in ({"relevant_memories":[{"id":1,"text":"Water test results"}]},
                             {"recent_session_turns":[prior,prior]},
+                            {"recent_session_turns":[prior,earlier_followup,earlier_followup]},
                             {"recent_session_turns":[dict(prior,status="operator_statement")]}):
                 model.answer(question,context|changes)
                 self.assertEqual(model.last_metrics["context_scope"],"unchanged")
