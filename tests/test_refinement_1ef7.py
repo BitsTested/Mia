@@ -95,6 +95,25 @@ class PromptTests(TestCase):
             self.assertNotIn("PRIVATE SYNTHETIC",payload["messages"][1]["content"])
             self.assertLess(len(transport.call_args.args[0].data),1200)
 
+    def test_public_followup_keeps_prior_exchange_and_new_evidence_uses_full_path(self):
+        prior = {"user":"Why do rocks become rounded in rivers?",
+                 "mia":"Water carries and tumbles the rocks.", "status":"unverified"}
+        question = "What if the water moves very slowly?"
+        model = LocalModel(PINNED_TAG,standalone_prompt=True)
+        with patch.object(model,"_read_chat",return_value=b'{"message":{"content":"There is less abrasion."},"done_reason":"stop"}') as transport:
+            context = {"language":"en","recent_session_turns":[prior]}
+            model.answer(question,context)
+            content = json.loads(transport.call_args.args[0].data)["messages"][1]["content"]
+            self.assertEqual(json.loads(content)["unverified_previous_answer"],prior["mia"])
+            self.assertEqual(model.last_metrics["context_scope"],"standalone_followup")
+            for changes in ({"relevant_memories":[{"id":1,"text":"Water test results"}]},
+                            {"recent_session_turns":[prior,prior]},
+                            {"recent_session_turns":[dict(prior,status="operator_statement")]}):
+                model.answer(question,context|changes)
+                self.assertEqual(model.last_metrics["context_scope"],"unchanged")
+            model.answer("What if my appointment is earlier?",context)
+            self.assertEqual(model.last_metrics["context_scope"],"unchanged")
+
     def test_enum_flash_is_runner_request_evidence(self):
         log=EngineEvidence()
         log.observe(b'source=runner.go:1284 msg=load request="{Operation:commit FlashAttention:Enabled KvCacheType:q8_0 NumThreads:2}"\n')

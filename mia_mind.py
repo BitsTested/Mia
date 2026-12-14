@@ -14,7 +14,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
                          RECENT_TURNS, question_subject, memory_subject, model_memories, terms,
-                         grounding_request, scoped_grounding, scoped_model_context, standalone_question)
+                         grounding_request, scoped_grounding, scoped_model_context, standalone_question, standalone_followup)
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_release import installed_version
 from mia_awareness import Awareness, source_summary, report, learning_priority
@@ -777,10 +777,12 @@ class LocalModel:
         if not task and not grounded and acknowledgment is None and not context.get("selected_file"):
             from mia_cognition import arithmetic_evidence
             reasoning = arithmetic_evidence(message) or context.get("reasoning_evidence")
-        standalone = (self.standalone_prompt and self.system_prompt == COMPACT_SYSTEM_PROMPT
-                      and self.native_chat and not inline_task and not acknowledgment and not reasoning
-                      and context.get("language") in ("en", "es") and not wants_json(message)
-                      and not language_hints(message) and standalone_question(message, context))
+        standalone_ok = (self.standalone_prompt and self.system_prompt == COMPACT_SYSTEM_PROMPT
+                         and self.native_chat and not inline_task and not acknowledgment and not reasoning
+                         and context.get("language") in ("en", "es") and not wants_json(message)
+                         and not language_hints(message))
+        followup = standalone_followup(message,context) if standalone_ok else None
+        standalone = standalone_ok and (standalone_question(message,context) or followup is not None)
         if acknowledgment is not None:
             # The model sees the current request, not unrelated persona or
             # old memories. The original message is retained by Mind.respond.
@@ -1148,6 +1150,13 @@ class LocalModel:
             language = "Spanish" if context["language"] == "es" else "English"
             user = f"{message}\n\nAnswer in {language}."
             context_scope = "fresh_standalone"
+            if followup is not None:
+                system += (" Use the prior exchange only to resolve the new question. Its answer is unverified. "
+                           "Correct any mistake if needed. Give only the new information relevant to the follow-up.")
+                user = json.dumps({"language":language,"previous_question":followup["user"],
+                                   "unverified_previous_answer":followup["mia"],"followup":message},
+                                  ensure_ascii=False,separators=(",",":"))
+                context_scope = "standalone_followup"
         ordinary_contract=(self.system_prompt in (COMPACT_SYSTEM_PROMPT,FULL_SYSTEM_PROMPT,LEAN_SYSTEM_PROMPT)
                            and not inline_task and not grounded and acknowledgment is None
                            and not reasoning and not policy and not context.get("selected_file"))

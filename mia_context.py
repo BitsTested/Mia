@@ -282,7 +282,8 @@ _EXPLANATION = re.compile(
     r"[^?!.;:\r\n]{8,240}[.!]?", re.I)
 
 _STANDALONE_QUESTION = re.compile(
-    r"(?:why (?:does|would) an? |how does an? |por que un(?:a)? |como funciona un(?:a)? )"
+    r"(?:why (?:do|does|would) |how (?:do|does|can) |what is (?:a|an|the) |"
+    r"por que |como funciona |que (?:puedo|se puede) )"
     r"[^?!.;:\r\n]{12,200}[?]?", re.I)
 _TURN_DEPENDENCY = re.compile(
     r"\b(?:i|me|my|mine|you|your|it|they|our|that|this|these|those|here|there|today|tomorrow|now|"
@@ -305,6 +306,36 @@ def standalone_question(message, context):
         prompt = text[public.end():]
         return bool(_EXPLANATION.fullmatch(prompt) and not _SCOPED_DEPENDENCY.search(prompt))
     return bool(_STANDALONE_QUESTION.fullmatch(text) and not _TURN_DEPENDENCY.search(text))
+
+
+_FOLLOWUP = re.compile(
+    r"(?:what if |how (?:would|could) |would |what about |which (?:one|part) |"
+    r"y (?:si |por que |como |que )|si [^?!.;:]+, (?:cual|que|como) )"
+    r"[^?!.;:\r\n]{8,220}[?]?", re.I)
+_FOLLOWUP_PRIVATE = re.compile(
+    r"\b(?:remember|memory|memories|saved|profile|birthday|identity|mia|calendar|holiday|"
+    r"yesterday|tomorrow|today|location|appointment|device|battery|"
+    r"recuerd\w*|memoria|perfil|cumpleanos|identidad|calendario|feriado|"
+    r"ayer|manana|hoy|ubicacion|cita|dispositivo|bateria)\b", re.I)
+
+
+def standalone_followup(message, context):
+    """Carry one complete prior public exchange through the optional short route."""
+    recent = context.get("recent_session_turns")
+    if not isinstance(recent, list) or len(recent) != 1:
+        return None
+    previous = recent[0]
+    if previous.get("status") != "unverified" or not previous.get("mia") or len(previous["mia"]) >= 1500:
+        return None
+    other = {key: value for key, value in context.items() if key != "recent_session_turns"}
+    if not standalone_question(previous.get("user", ""), other):
+        return None
+    text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
+                   if not unicodedata.combining(c)).strip().lstrip("¿")
+    if (any(ch in message for ch in '\"“”«»{}[]') or not _FOLLOWUP.fullmatch(text)
+            or _FOLLOWUP_PRIVATE.search(text)):
+        return None
+    return previous
 
 
 def scoped_model_context(message, context):
