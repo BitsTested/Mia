@@ -82,12 +82,12 @@ def resample(source, coordinates):
     return np.rint(data).clip(0, 255).astype(np.uint8)
 
 
-def wrist_pose(source, anchors):
+def articulate(source, anchors, radius=21):
     points = np.array(anchors, dtype=np.float32)
     start, moved = points[:, :2], points[:, 2:]
 
     def weight(distance):
-        unit = np.minimum(distance / 21, 1)
+        unit = np.minimum(distance / radius, 1)
         return (1 - unit) ** 4 * (4 * unit + 1)
 
     neighborhood = weight(np.linalg.norm(moved[:, None] - moved[None, :], axis=-1))
@@ -147,6 +147,22 @@ def handoff(source, target, count, *, hold_contact=False):
     return min(product(*candidates), key=compare)
 
 
+def right_contact(frames):
+    # When the shoes overlap, a generic correspondence can mistake the
+    # visible support shoe for the opposite shoe and tear the calf. Use the
+    # original approach art with two small ankle and knee adjustments.
+    passing = frames[4][2]
+    extending = frames[6][2]
+    return (
+        articulate(passing, ((43, 155, 48, 156), (69, 149, 64, 149),
+                             (44, 159, 49, 161), (72, 155, 67, 155),
+                             (58, 114, 58, 114)), 24),
+        articulate(extending, ((37, 155, 42, 155), (71, 150, 69, 148),
+                               (34, 162, 39, 162), (75, 157, 72, 155),
+                               (57, 116, 57, 116)), 24),
+    )
+
+
 def build(output):
     cv2.setNumThreads(1)
     prior = prior_frames()
@@ -162,7 +178,7 @@ def build(output):
         frames = prior[direction]
         if direction == "right":
             for index, points in RIGHT_WRIST.items():
-                frames[index] = ("addition", None, wrist_pose(frames[index][2], points))
+                frames[index] = ("addition", None, articulate(frames[index][2], points))
         exposures = []
         phases = []
         for index, (key, count) in enumerate(anchors):
@@ -171,7 +187,10 @@ def build(output):
             exposures.append(["original", slot] if kind == "original" else store(source))
             phases.append([key])
             if count:
-                poses = handoff(source, frames[following][2], count, hold_contact=direction == "down")
+                if direction == "right" and (key, following) == (2, 6):
+                    poses = right_contact(frames)
+                else:
+                    poses = handoff(source, frames[following][2], count, hold_contact=direction == "down")
                 for step, pose in enumerate(poses, 1):
                     exposures.append(store(pose))
                     phases.append([key, following, step, count])
