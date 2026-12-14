@@ -80,3 +80,13 @@ The optional Compact everyday route now includes up to two eligible public excha
 | Native playback and original artwork | Hosted evidence | Captured at native resolution with original and amended previews available. Physical Ally playback is still unmeasured. |
 
 [Grounded walking handoff](092_GROUNDED_WALK_HANDOFF.md)
+
+## Front walk footfall and torso correction
+
+| Requirement | Disposition | Evidence |
+|---|---|---|
+| Approved centered chest and neckline | Verified in the front preview | Exact protected pixels at every footfall, with a shared pelvis and chest bob. |
+| Front stride and arm continuity | Revised, review pending | Whole-silhouette thigh join, alternating shoulder projection and consistent step timing. The final heel exchange remains open for art review. |
+| Other directions and approved art | Retained | Other GIFs and their timeline match byte for byte. Standard source atlases remain in use for fallback. |
+
+[Front walking handoff](092_FRONT_WALK_HANDOFF.md)

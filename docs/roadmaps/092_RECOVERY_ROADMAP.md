@@ -1,3 +1,13 @@
+# 0.9.2 | Front walking footfall and torso correction
+
+Exact animation source `90e01ffb2a31b99410a6914f80b6417a571b3f66` on `integration/mia-092-application`. The front now holds the approved chest and neckline centered while a shared footfall drives the hips and upper body. The shoulders and forearms move in opposition outside the protected bodice area. The join follows the original costume and the lower-body silhouette continuously. All three other direction clips and their rendered GIFs match their previous versions byte for byte.
+
+The first open objective is visual review of the last-to-first front foot exchange and the restrained upper-body motion. Physical Ally playback and the earlier side art review remain open.
+
+[Front GIFs, exact QA and handoff](092_FRONT_WALK_HANDOFF.md)
+
+---
+
 # 0.9.2 | Grounded side walking and front bodice correction
 
 Exact animation source `007d00455f5ba1b4a51df50a06fea55c0922ebc4` on `integration/mia-092-application`. The Director's follow-up screenshots showed side walking with loose stride movement and a changing front chest. The candidate keeps the exact approved front bodice through all phases and reconstructs side stance, swing, arm motion and shoe placement. Both side clips hold the same ground row. The Director-approved rear GIF remains byte-for-byte identical.
