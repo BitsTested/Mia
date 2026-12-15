@@ -10,6 +10,10 @@ on:
         description: Exercise official Ollama and pinned Qwen acquisition separately
         type: boolean
         default: false
+      fixture_only:
+        description: Repeat only the controlled release checks after a fixture change
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,6 +34,7 @@ jobs:
       - name: Fetch the exact supported updater baselines
         run: git fetch --no-tags origin $env:FROZEN_SOURCE 14fe24cec741d90cbcc8287147a38636b91f7b3c b9e1085335d754237551a5ffa9ed3f9b9e3e7649 9129c163d2aec57cd92edac249072d43327178de
       - name: Run full Windows regressions and native desktop smoke
+        if: ${{ !inputs.fixture_only }}
         run: |
           python -m unittest discover -s tests
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
