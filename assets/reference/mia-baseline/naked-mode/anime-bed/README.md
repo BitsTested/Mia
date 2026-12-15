@@ -2,6 +2,8 @@
 
 Eight views of adult Mia in the same folded bed pose. The cel-shaded render uses warm skin tones, simplified nude anatomy, chestnut hair resting on the pillow, and lavender bedding. The angle sequence follows the approved white-clay turnaround.
 
+[Handheld shower animation](shower-loop/README.md)
+
 [Folded turnaround and corrected shower grip](folded-turnaround/README.md)
 
 [Natural-light skin and wider folded pose](natural-skin/README.md)
