@@ -1,5 +1,13 @@
 # MIA 0.9.2 | Frozen update and release acceptance
 
+## Publication disposition — December 15, 2026, 20:05 UTC
+
+The Director explicitly requested the official in-app update channel after the installed 0.9.0 could not discover the unpublished candidate. Published [MIA v0.9.2](https://github.com/BitsTested/Mia/releases/tag/v0.9.2) as the latest numbered stable-channel **owner-directed acceptance release**, not hardware certification. Physical Ally acceptance and previously unresolved quality gates remain open; this publication does not claim they passed.
+
+The generated historical bridge commit `085be37d9f3364171eb24c27f2021308f6a88c27` was not reachable on GitHub (API 422). Restored exactly the seven validated source blobs from the controlled Windows kit, independently reconstructed Git tree `7ab45271871fa993a814959a858af48ca74e2949`, and published it under new commit `c7cc6281e5efbf5f56a0e1800adfcc3f20124f3a` with parent `62d10d5846f9b35a7d182a7265a0542737ddcecb` on `delivery/v0.9.2-verified-bridge`. All seven remote blob IDs matched the verified tree. No feature or bridge code changed. The stock 0.9.0 updater uses the SHA and tree resolved from the release tag, not a fixed historical bridge SHA; its controlled success, interrupted, corrupt and offline-dependency transactions were repeated with the new commit identity and exact payload tree, with restoration and synthetic SQLite byte preservation in all four cases.
+
+GitHub public endpoint results after publication: latest and paginated release list both return the non-draft, non-prerelease `v0.9.2`; commit lookup for the tag resolves the restored commit and exact verified tree; release asset `application.zip` is uploaded, 24,711,053 bytes, digest `sha256:8ea1b2724c50ed15b916e839f4077213201a8945e5ad641b00370bfe259c64fa`, identical to the independently extracted and CRC-checked Windows artifact. The public CDN byte-download and physical user device update were not independently observed in this session. User must back up the actual private data, then use the existing Check updates control and verify source, profile recall, device performance, audio, controls and rollback as applicable. The historic controlled test kit and all previous failures remain preserved.
+
 Feature development is frozen by Director directive. Candidate application source and packaging input is `62d10d5846f9b35a7d182a7265a0542737ddcecb` on `integration/mia-092-application`. Later changes prepare delivery, test the freeze and document acceptance. All four Director-approved walking directions remain part of the candidate.
 
 ## What is verified
