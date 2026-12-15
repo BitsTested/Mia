@@ -48,7 +48,7 @@ def shift_y(image, displacement):
     return as_image(shifted)
 
 
-def upper_pose(approved_front, phase, bob):
+def arm_displacement(phase):
     # Trace along the inside of the original sleeves and wrist cuffs.
     # The vertical shoulder counter-motion is confined to the outside
     # of the approved neckline and the forearm motion tapers at the hand.
@@ -61,7 +61,11 @@ def upper_pose(approved_front, phase, bob):
 
     shoulder = smoothstep((Y - 74) / 7) * (1 - smoothstep((Y - 85) / 8))
     forearm = smoothstep((Y - 75) / 35) * (1 - smoothstep((Y - 113) / 9))
-    return shift_y(approved_front, bob + opposite * (0.60 * shoulder - 4.2 * forearm))
+    return opposite * (0.60 * shoulder - 4.2 * forearm)
+
+
+def upper_pose(approved_front, phase, bob):
+    return shift_y(approved_front, bob + arm_displacement(phase))
 
 
 def outline(row):

@@ -122,14 +122,14 @@ def behind_body(arm, body):
     return back
 
 
-def side_cycle(direction):
+def side_cycle(direction, *, torso_art=art.side_body, arm_painter=place_arm):
     arm, pivot, neutral = trace_arm(direction)
     far = np.array(arm)
     far[..., :3] = np.rint(far[..., :3] * 0.83).astype(np.uint8)
     far = Image.fromarray(far)
     if direction == "right":
         far = right_far_arm()
-    torso = art.side_body(direction)
+    torso = torso_art(direction)
     anchor = np.array(ARM_TRACES[direction]["anchor"], dtype=float)
     facing = -1 if direction == "left" else 1
     stride = []
@@ -149,18 +149,18 @@ def side_cycle(direction):
         if direction == "left":
             near_turn = neutral + math.radians(12.5 - 27.5 * swing)
             far_turn = neutral + math.radians(7 + 19 * swing)
-            background = place_arm(far, pivot, body_pivot + (-6, 1), far_turn, 0.88)
+            background = arm_painter(far, pivot, body_pivot + (-6, 1), far_turn, 0.88)
         else:
             near_turn = neutral + math.radians(15) * swing
-            background = place_arm(far, np.array([62, 82]), body_pivot + (5, 3),
-                                   math.radians(19 - 15 * swing))
+            background = arm_painter(far, np.array([62, 82]), body_pivot + (5, 3),
+                                     math.radians(19 - 15 * swing))
             # The right profile hides the far forearm behind the chest
             # and abdomen. Expose only the cuff/hand at the hip. A thin
             # separate strip along the torso reads as a second arm.
             hidden_forearm = np.array(background)
             hidden_forearm[:108 + bob, :, 3] = 0
             background = Image.fromarray(hidden_forearm)
-        foreground = place_arm(arm, pivot, body_pivot, near_turn)
+        foreground = arm_painter(arm, pivot, body_pivot, near_turn)
         pose = Image.new("RGBA", art.SIZE)
         pose.alpha_composite(art.build_leg(direction, "far", (phase + 0.5) % 1, far_hip))
         pose.alpha_composite(art.build_leg(direction, "near", phase, near_hip))
