@@ -892,8 +892,9 @@ def main():
             root.update()
             assert app.composer.winfo_width()>500
             check_layout(root,app)
+            assert app.send_button.cget("text")=="Send"
             app.entry.insert(0,"/chat Explain learning")
-            app.send()
+            app.send_button.invoke()
             assert app.busy
             assert app.avatar.cycle.active, "Thinking sprite did not start"
             direction=app.avatar.cycle.direction

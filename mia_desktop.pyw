@@ -801,7 +801,7 @@ class App:
         ttk.Label(actions,text="MIA Local",background=PANEL,foreground=MUTED,font=("Segoe UI",10,"bold")).pack(side="left",padx=4)
         self.replay_button=ttk.Button(actions,text="Speak aloud",command=self.replay_voice)
         self.replay_button.pack(side="left",padx=(4,0))
-        self.send_button=ttk.Button(actions,text="Send ↑",style="Send.TButton",command=self.send)
+        self.send_button=ttk.Button(actions,text="Send",style="Send.TButton",command=self.send)
         self.send_button.pack(side="right")
         self.mic_button=ttk.Button(actions,text="Mic",command=self.mic_action)
         self.mic_button.pack(side="right",padx=(0,6))
