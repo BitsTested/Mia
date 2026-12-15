@@ -4,6 +4,8 @@ Candidate source `1edb696fe4cfa524690b74a31e41bfb24460a013` on `integration/mia-
 
 [Worker handoff](roadmaps/092_FINAL_OPTIMIZATION_WORKER_TO_MANAGER_HANDOFF.md) · [Validation](roadmaps/092_FINAL_OPTIMIZATION_VALIDATION.md) · [Physical protocol](roadmaps/092_FINAL_OPTIMIZATION_PHYSICAL_PROTOCOL.md)
 
+Composer polish at `2d4b157ef3f9827ed17784f264f9475e4d55f43b` uses the plain **Send** label. The button and Enter still submit through the same handler.
+
 ---
 
 # 0.9.2 | Front left arm repair and three-direction QA

@@ -16,6 +16,10 @@ Windows Python 578/578, Windows native desktop and controlled legacy rollback pa
 
 The optional Spanish typed opening improved from 156.234 to 19.266 seconds. The six-turn revised typed bank had a median of 19.306 seconds and a worst case of 22.431 seconds. The runner-cold Spanish speech fixture improved from 163.675 to 30.348 seconds to prepared audio. These are hosted timings. All trace distributions and full replies are archived. The unified application archive, unchanged official dependency mechanism and the controlled transition provide a software-ready diagnostic candidate after authorization. Verify the Director's actual installed checkpoint, delivery, existing data and rollback on the target system before updater acceptance.
 
+## Composer label follow-up
+
+Composer polish at `2d4b157ef3f9827ed17784f264f9475e4d55f43b` uses the plain **Send** label. The button and Enter still submit through the same handler. The native Linux smoke verified the label and invoked the actual button. Python passed 577 tests with one historical skip, and all 11 browser cognitive checks passed.
+
 ## Disposition and first open objective
 
 Retain the standard default configuration and hold persona/Venezuelan authenticity acceptance. In the optional route, the measured Spanish routing gain is valuable. Both persona variants leave quality issues, including a contradictory saturated-air follow-up. The first open engineering objective is a generalizable fix for preserving conditional premises across multi-turn answers. Begin with the exact rejected and revised transcripts in the validation report, then test new English and Spanish cases and keep the standard fallback. The specific improvements in this pass can be examined physically only after separate authorization.
