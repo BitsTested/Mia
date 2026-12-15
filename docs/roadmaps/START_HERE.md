@@ -1,3 +1,9 @@
+# 0.9.3 | Published delivery-only repair (December 15, 2026)
+
+Owner-directed latest stable release [v0.9.3](https://github.com/BitsTested/Mia/releases/tag/v0.9.3) supersedes the failed 0.9.2 delivery. Physical Ally hit an unsafe managed `__pycache__` path after preflight imports. The replacement bridge `d53aab1612a66c6111ab744c893bf6a91dceba8a` suppresses bytecode; canonical `42fe8f99a49c6df40d2ed80af1aa60f4246123ce` changes only version markers. Exact controlled Linux Python 3.12 test reproduced the old error, then passed the 0.9.3 upgrade/rollback and synthetic memory preservation (dependency acquisition mocked). Public release API and asset digest verified. Actual Ally acceptance remains open. Next: physical playtest and reconcile the fix into the delivery builder with a real-import regression. [Failure, release receipts and next steps](092_FROZEN_RELEASE_ACCEPTANCE.md).
+
+---
+
 # 0.9.2 | Frozen release acceptance
 
 Director froze feature development at application source `62d10d5846f9b35a7d182a7265a0542737ddcecb`. The delivery bridge now recognizes the Director’s exact issued 0.9.0 archive. The controlled native test exercised Check updates, version 0.9.2 restart, and restore to 0.9.0. Independent review, actual Ally acceptance and explicit Director confirmation remain the publication gates.
