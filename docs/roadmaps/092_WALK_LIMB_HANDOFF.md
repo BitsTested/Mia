@@ -12,7 +12,7 @@ The enlarged GIFs use nearest-neighbor display magnification of the native captu
 
 ## Verification
 
-I reviewed the actual before-and-after videos at native phase timing and half speed, with close sampling through the forward reach, weight transfer and loop seam. The newest left reach is visibly forward. The right silhouette follows the wrist as the arm passes the torso. The front footfalls track straighter, with some knee crossover still visible during passing. Final visual approval and physical Ally playback remain open. [Normal speed comparison](evidence/092-1ec/limb-walk/comparison-normal.mp4) · [Half speed comparison](evidence/092-1ec/limb-walk/comparison-half.mp4) · [Frame measurements](evidence/092-1ec/limb-walk/pose-measurements.json)
+I reviewed the actual before-and-after videos at native phase timing and half speed, with close sampling through the forward reach, weight transfer and loop seam. The newest left reach is visibly forward. The right silhouette follows the wrist as the arm passes the torso. The front footfalls track straighter, with some knee crossover still visible during passing. The Director subsequently reported GPT approval for this walking motion. Physical Ally playback remains open. [Normal speed comparison](evidence/092-1ec/limb-walk/comparison-normal.mp4) · [Half speed comparison](evidence/092-1ec/limb-walk/comparison-half.mp4) · [Frame measurements](evidence/092-1ec/limb-walk/pose-measurements.json)
 
 The atlas rebuilt byte for byte. Authoring checks covered the front upper-body pixels, left wrist position and rise, and disconnected silhouette fragments. The focused suite passed 14/14. Hosted Linux passed 570 tests with one historical skip, 11 browser checks and native desktop smoke. [Cognitive CI](https://github.com/BitsTested/Mia/actions/runs/49412344357) · [Windows verification](https://github.com/BitsTested/Mia/actions/runs/49412349151)
 
@@ -20,4 +20,4 @@ Hosted Tk playback completed all 80 measured loops, ten for each direction at ea
 
 Exact Windows Python 3.12 passed 571/571. Native desktop, packaging and the controlled legacy-updater transition passed. The Windows and Linux archives matched byte for byte by SHA-256. Exact cognitive CI also passed 33 deterministic cases. [Windows artifact](https://github.com/BitsTested/Mia/actions/runs/49412349151/artifacts/16819905228) · [CI receipts](evidence/092-1ec/limb-walk/ci-receipts.json)
 
-The first open item is Director review of these three specific movements in the enlarged loops. Earlier videos remain historical comparisons. All work is on the integration branch.
+The Director requested a follow-up sprite cleanup after reporting GPT approval. [Cleanup handoff](092_WALK_SPRITE_CLEANUP.md)

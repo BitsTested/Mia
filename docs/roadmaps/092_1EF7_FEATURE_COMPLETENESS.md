@@ -101,3 +101,7 @@ The optional Compact everyday route now includes up to two eligible public excha
 | Rear walk | Director-approved | Exact existing clip and rendered GIF. |
 
 [Targeted limb handoff](092_WALK_LIMB_HANDOFF.md)
+
+## Walking motion approval and sprite cleanup
+
+The Director reported GPT approval for the motion at `9cf28de67459c5568bff12b215a8d3ecc509f974`. The follow-up front arm and side sprite cleanup preserves the silhouettes, cadence and rear frames. Its visual review and physical Ally playback remain open. [Cleanup evidence](092_WALK_SPRITE_CLEANUP.md)

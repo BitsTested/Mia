@@ -1,3 +1,11 @@
+# 0.9.2 | Front arm and side sprite cleanup
+
+Source `148fb78a68cb52ed0a1bafff0a2372e5b1c54ccf` on `integration/mia-092-application`. The Director reported GPT approval of the preceding walking motion and requested localized cleanup. This increment restores front arm detail and cleans side wrist and costume colors within the exact existing silhouettes and timing. The next open item is Director review of those details. Physical Ally playback remains open.
+
+[Cleaned loops, comparisons and validation](092_WALK_SPRITE_CLEANUP.md)
+
+---
+
 # 0.9.2 | Front leg tracking and side arm correction
 
 Exact preview source `9cf28de67459c5568bff12b215a8d3ecc509f974` on `integration/mia-092-application`. The left wrist now rises and travels in front of the torso, with a shorter backswing. The right arm uses isolated artwork and the far forearm is covered by the body. The front knees and shoes track closer to straight lanes. The approved chest, rear walk, avatar size and cadence are preserved.
