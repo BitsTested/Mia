@@ -105,8 +105,11 @@ def switch_to_canonical(root, progress, cancel, commit, *, acquire=fetch, config
                 import json
                 request.write_text(json.dumps({"release": DELIVERY,"modes": modes}), encoding="utf-8")
                 if configure is None:
-                    args = [sys.executable, str(unpacked / "mia_legacy_install.py"), "prepare", str(request)]
+                    # Imports in the verified scratch payload must not create managed
+                    # __pycache__ files. Keep the source path allowlist strict.
+                    args = [sys.executable, "-B", str(unpacked / "mia_legacy_install.py"), "prepare", str(request)]
                     child = subprocess.Popen(args, cwd=unpacked, text=True, stdout=subprocess.PIPE,
+                                             env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
                                              stderr=subprocess.DEVNULL, creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
                     finished = threading.Event()
                     def forward_cancel():
