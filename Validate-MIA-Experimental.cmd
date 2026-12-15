@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title MIA 0.9.2 - Isolated experimental validation
+title MIA 0.9.3 - Isolated experimental validation
 if /I not "%USERNAME%"=="MIA-Validation" (
   echo STOP: Sign into the separate local Windows account MIA-Validation first.
   echo Never run this launcher in your normal MIA account.
