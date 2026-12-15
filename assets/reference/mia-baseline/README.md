@@ -12,6 +12,8 @@ The [pixel-art pose review](pose-qa/README.md) uses the unclothed figure referen
 
 The [animation master specification](../../../docs/visual-reconciliation.md#animation-masters) defines the body-first workflow for both media. Approve the editable unclothed 2D drawings and the 3D body and rig here before using them for animation. Keep clothing and props on independent layers so each outfit follows the same body and frame registration.
 
+[Concept-driven standing figure and 360° views](naked-mode/concept-360/README.md)
+
 ## Unclothed reference boards
 
 - [Character anatomy and expressions](anatomy-boards/character/character-anatomy-board.png) brings together the five registered standing views and nine expressions from the owner’s illustrated board. The [editable OpenRaster](anatomy-boards/character/character-anatomy-board.ora) contains independent figure and expression layers.
