@@ -19,6 +19,8 @@ The first two sheets are complementary: use the turnaround for the physical silh
 
 Previously supplied photographic inspiration is not a production asset. Use original or appropriately licensed non-explicit anatomy references for general athletic proportions and avoid reproducing a real person's intimate likeness.
 
+For the [portrait contour study](mia-baseline/naked-mode/portrait-refinement/README.md), the fourth, fifth, and eleventh screenshots in [the earlier photo series](https://github.com/BitsTested/Mia/commit/33561853345604c3509b5fcb31aa3a36b1b74e62#commitcomment-213070593) supplied face-only contour cues. The approved age-35 board remains the character likeness reference.
+
 ## Shared anatomy standard
 
 Use the same fictional MIA anatomy in native pixel art, detailed illustration, and polygonal models. Match her established shoulder, waist, hip, and thigh proportions, skin undertone, and face. Keep nipple and areola placement and pigment consistent across changes in pose and perspective. Place the external vulvar contours along the anterior pelvis and maintain their relationship to the perineum and posterior landmarks. Let the pose and camera determine which contours are visible.
