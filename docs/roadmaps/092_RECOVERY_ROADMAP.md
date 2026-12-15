@@ -1,3 +1,11 @@
+# 0.9.2 | Final optimization, persona and Venezuelan speech
+
+Candidate source `3cac0ed5987fea53424265f4aeef72175a4e465a` on `integration/mia-092-application`. All four walking directions are Director-approved. The final pass isolates the Spanish glossary fix, optional public follow-up and persona work, and experimental guarded battery speech coordination. The hosted ordinary comparison improved the Spanish opening from 156.234 s to 19.266 s, with conditional-reasoning quality and physical performance still open. The prior standard persona remains the default.
+
+[Worker handoff](092_FINAL_OPTIMIZATION_WORKER_TO_MANAGER_HANDOFF.md) · [Validation](092_FINAL_OPTIMIZATION_VALIDATION.md) · [Physical protocol](092_FINAL_OPTIMIZATION_PHYSICAL_PROTOCOL.md)
+
+---
+
 # 0.9.2 | Front left arm repair and three-direction QA
 
 Animation source `18b7371390983f5e24bd9ca17e5c02b9af33d384` on `integration/mia-092-application`. The front forearm and hand use approved artwork and follow the existing body bounce. The Director approved the left and right walks, whose native GIFs match the approved versions byte for byte. The rear remains identical to its approved version. The Director approved the front correction, completing visual approval of all four directions. Physical Ally playback remains open.

@@ -108,7 +108,8 @@ def recognize(corpus, auditions, model_cache, output):
             return self.engine.transcribe(audio, **(options | {"beam_size": self.width}))
 
     snapshot = Path(snapshot_download("Systran/faster-whisper-base", revision=PIN,
-                                      cache_dir=model_cache, local_files_only=True))
+                                      cache_dir=model_cache, local_files_only=True,
+                                      allow_patterns=["*.json", "*.bin", "*.txt"]))
     with (snapshot / "model.bin").open("rb") as model_file:
         if file_digest(model_file, "sha256").hexdigest() != SHA:
             raise ValueError("Unverified recognition model.")

@@ -116,3 +116,17 @@ The Director reported GPT approval for the motion at `9cf28de67459c5568bff12b215
 | Hosted playback controls | Passed | Normal and half-speed cycling, starts, stops and turns passed inside native Tk. Physical Ally playback remains unverified. |
 
 [Front arm repair and three-direction QA](092_STEADY_FRONT_ARM_HANDOFF.md)
+
+## Final optimization and persona disposition
+
+| Requirement | Disposition | Evidence |
+| --- | --- | --- |
+| Approved walking and exercise motion | Director-approved walking | All four exact walking directions retained. Physical Ally playback remains open. |
+| Ordinary performance and under-60-second playtest gate | Targeted hosted improvement, physical validation required | Matched Spanish opening improved from 156.234 s to 19.266 s. Revised optional median 19.306 s in six hosted typed turns. Semantic failures remain. |
+| Persona and bilingual follow-ups | Experimental | Reversible public-question trial only. Original default persona remains. The rejected trial and sustained continuity defects are archived. |
+| Vulkan and 15 W speech overlap | Experimental | Conservative hybrid speech admission is implemented and tested with synthetic resource records. Actual Radeon performance, battery and headroom remain open. |
+| Venezuelan recognition | Expanded remote evidence | Pinned Whisper ran eight held-out native reads, the same inputs with noise, and a synthetic code-switch stress case. The lower beam is rejected on noisy critical words. |
+| Venezuelan acoustic voice | Release-blocking quality requirement | Synthetic matched es-MX base and regional phoneme pairs are available for listening. No authenticated offline Venezuelan acoustic alternative is established. |
+| Unified delivery and rollback | Controlled remote validation | Retain the exact accepted dependency path and controlled legacy update. Verify actual installation and update on the Ally after separate authorization. |
+
+[Validation](092_FINAL_OPTIMIZATION_VALIDATION.md) · [Exact handoff](092_FINAL_OPTIMIZATION_WORKER_TO_MANAGER_HANDOFF.md)
