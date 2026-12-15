@@ -312,6 +312,10 @@ _FOLLOWUP = re.compile(
     r"(?:what if |how (?:would|could) |would |what about |which (?:one|part) |"
     r"y (?:si |por que |como |que )|si [^?!.;:]+, (?:cual|que|como) )"
     r"[^?!.;:\r\n]{8,220}[?]?", re.I)
+_PUBLIC_CORRECTION = re.compile(
+    r"(?:actually,?\s+(?:assume|suppose)|correction:\s*(?:assume|suppose)|"
+    r"(?:en realidad,?\s+|correccion:\s*)(?:supongamos|supon|asume))(?: que)? "
+    r"([^?!.;:\r\n]{8,200})[.!?]?", re.I)
 _FOLLOWUP_PRIVATE = re.compile(
     r"\b(?:remember|memory|memories|saved|profile|birthday|identity|mia|calendar|holiday|"
     r"yesterday|tomorrow|today|location|appointment|device|battery|"
@@ -322,9 +326,11 @@ _FOLLOWUP_PRIVATE = re.compile(
 def _public_followup(message):
     text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
                    if not unicodedata.combining(c)).strip().replace("¿", "")
-    return (not any(ch in message for ch in '"“”«»{}[]')
-            and _FOLLOWUP.fullmatch(text) is not None
-            and _FOLLOWUP_PRIVATE.search(text) is None)
+    if any(ch in message for ch in '"“”«»{}[]') or _FOLLOWUP_PRIVATE.search(text):
+        return False
+    correction = _PUBLIC_CORRECTION.fullmatch(text)
+    return (_FOLLOWUP.fullmatch(text) is not None
+            or (correction is not None and _TURN_DEPENDENCY.search(correction[1]) is None))
 
 
 def standalone_followup(message, context, *, full_window=False):

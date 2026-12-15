@@ -90,6 +90,28 @@ class AdaptiveTests(TestCase):
 
 
 class PromptTests(TestCase):
+    def test_public_correction_preserves_history_without_omitting_private_context(self):
+        for language, opener, correction, private in (
+            ("en", "Why do metal spoons cool faster outdoors?", "Actually, assume still air.",
+             "Actually, assume my appointment was cancelled."),
+            ("es", "¿Por qué se enfrían rápido las bebidas calientes?", "Corrección: supón que hay aire quieto.",
+             "En realidad, supón que mi cita se canceló."),
+        ):
+            model = LocalModel(PINNED_TAG,standalone_prompt=True)
+            context = {"language":language,"recent_session_turns":[
+                {"user":opener,"mia":"Airflow can matter.","status":"unverified"}]}
+            raw = b'{"message":{"content":"Airflow is absent."},"done_reason":"stop"}'
+            with patch.object(model,"_read_chat",return_value=raw) as transport:
+                model.answer(correction,context)
+                messages = json.loads(transport.call_args.args[0].data)["messages"]
+                self.assertEqual(messages[1]["content"], opener)
+                self.assertEqual(messages[-1]["content"], correction)
+                self.assertEqual(model.last_metrics["context_scope"],"standalone_followup")
+                for q, ctx in ((private, context),
+                               (correction, context|{"relevant_memories":[{"text":"private fixture"}]})):
+                    model.answer(q,ctx)
+                    self.assertEqual(model.last_metrics["context_scope"],"unchanged")
+
     def test_spanish_article_does_not_trigger_the_colloquial_agreement_gloss(self):
         self.assertEqual(language_hints("De una, vamos.")[0]["term"], "de una")
         self.assertEqual(language_hints("Vamos de una")[0]["term"], "de una")
@@ -100,7 +122,7 @@ class PromptTests(TestCase):
             model.answer(question,{"language":"es"})
         self.assertEqual(model.last_metrics["context_scope"],"fresh_standalone")
 
-    def test_native_conversation_keeps_one_persona_in_both_routes_and_languages(self):
+    def test_bilingual_persona_prefix_stays_in_the_optional_public_route(self):
         response = b'{"message":{"content":"A simple answer."},"done_reason":"stop"}'
         for standalone in (False, True):
             model = LocalModel(PINNED_TAG,standalone_prompt=standalone)
@@ -112,7 +134,7 @@ class PromptTests(TestCase):
                     for index, question in enumerate(questions):
                         model.answer(question,{"language":language})
                         messages = json.loads(transport.call_args.args[0].data)["messages"]
-                        self.assertTrue(messages[0]["content"].startswith(COMPANION_STYLE))
+                        self.assertEqual(messages[0]["content"].startswith(COMPANION_STYLE), standalone)
                         self.assertEqual(model.last_metrics["same_static_prefix_as_previous_answer"], bool(index)
                                          if standalone else (index > 0 or language == "es"))
 
