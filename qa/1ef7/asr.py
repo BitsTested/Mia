@@ -27,8 +27,10 @@ IDS = tuple(CRITICAL)
 
 
 class RangedArchive(io.RawIOBase):
-    def __init__(self):
+    def __init__(self, url=URL, size=SIZE):
         self.offset = 0
+        self.url = url
+        self.size = size
 
     def tell(self):
         return self.offset
@@ -37,13 +39,13 @@ class RangedArchive(io.RawIOBase):
         return True
 
     def seek(self, offset, whence=0):
-        self.offset = (0,self.offset,SIZE)[whence] + offset
+        self.offset = (0,self.offset,self.size)[whence] + offset
         if self.offset < 0:
             raise ValueError("Invalid archive offset.")
         return self.offset
 
     def read(self, count=-1):
-        count = min(SIZE-self.offset,count) if count >= 0 else SIZE-self.offset
+        count = min(self.size-self.offset,count) if count >= 0 else self.size-self.offset
         if count <= 0:
             return b""
         if count > 4*1024**2:
@@ -51,9 +53,9 @@ class RangedArchive(io.RawIOBase):
         # The range-specific query avoids a proxy cache sending a response for
         # a different Range header. The response still has to match exactly.
         bounds=f"{self.offset}-{self.offset+count-1}"
-        req=Request(URL+"?mia_range="+bounds,headers={"Range":"bytes="+bounds,"Accept-Encoding":"identity"})
+        req=Request(self.url+"?mia_range="+bounds,headers={"Range":"bytes="+bounds,"Accept-Encoding":"identity"})
         with urlopen(req,timeout=30) as response:
-            if response.status != 206 or response.headers.get("Content-Range") != f"bytes {bounds}/{SIZE}":
+            if response.status != 206 or response.headers.get("Content-Range") != f"bytes {bounds}/{self.size}":
                 raise ValueError("Corpus mirror did not return the requested WAV range.")
             data=response.read(count+1)
         if len(data)!=count:

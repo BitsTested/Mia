@@ -231,6 +231,7 @@ class AdaptiveRadeonPolicy:
         self.last.update(effective_options=dict(self.TIERS[tier]),
                          fallback_reason=reason, selected_tier=tier,
                          external_power=report.get("external_power"),
+                         battery_percent_before=report.get("battery_percent"),
                          runner_generation_before=report.get("runner_generation"),
                          available_ram_before=report.get("available_ram_bytes"))
         return dict(self.TIERS[tier])
@@ -264,11 +265,17 @@ class AdaptiveRadeonPolicy:
             self.last["attributed_gpu"] = True
         self.notify(dict(self.last))
 
-    def speech_overlap_allowed(self):
+    def speech_overlap_allowed(self, *, battery=False):
         ram = self.last.get("available_ram_before")
-        return (self._validated_gpu == ("gpu", True, self.last.get("runner_generation_before"))
-                and self.tier == "gpu" and self.last.get("external_power") is True
-                and type(ram) is int and ram >= 6 * GIB)
+        power = self.last.get("external_power")
+        generation = self.last.get("runner_generation_before")
+        if self._validated_gpu != (self.tier, power, generation) or type(ram) is not int:
+            return False
+        if power is True:
+            return self.tier == "gpu" and ram >= 6 * GIB
+        level = self.last.get("battery_percent_before")
+        return (battery and power is False and self.tier == "hybrid"
+                and ram >= 7 * GIB and type(level) is int and 40 <= level <= 100)
 
     def failed(self, reason="request_failed"):
         self._quarantined = True

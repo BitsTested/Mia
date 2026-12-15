@@ -454,10 +454,10 @@ class Worker:
                                         last_emit=now
                                         self.events.put(("reply_partial",(text,requested_at)))
                                     policy=model.request_policy
-                                    docked_overlap=(policy.speech_overlap_allowed() if isinstance(policy,AdaptiveRadeonPolicy) else
-                                                    not integrated_docked_mode or (policy is not None and policy.active
-                                                    and model.runner_options.get("num_gpu",0)>0 and model.runner_options.get("num_thread")==2))
-                                    if early_voice and docked_overlap and not checked_voice and not turn.stop.is_set():
+                                    overlap=(policy.speech_overlap_allowed(battery=battery_voice) if isinstance(policy,AdaptiveRadeonPolicy) else
+                                             not integrated_docked_mode or (policy is not None and policy.active
+                                             and model.runner_options.get("num_gpu",0)>0 and model.runner_options.get("num_thread")==2))
+                                    if early_voice and overlap and not checked_voice and not turn.stop.is_set():
                                         prefix=early_group(text)
                                         if prefix is not None:
                                             checked_voice=True

@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 from mia_acceleration import AdaptiveRadeonPolicy, GIB, GPU_TRIALS, CPU_FALLBACK, Z2_A
 from mia_diagnostics import turn_measurements
 from mia_gpu import EngineEvidence
-from mia_mind import LocalModel
+from mia_mind import COMPANION_STYLE, LocalModel, language_hints
 from mia_runtime_probe import PINNED_TAG, PINNED_DIGEST
 from mia_voice import recognition_cpu_threads, transcript_question_option
 import mia_animation_084 as original
@@ -55,6 +55,22 @@ class AdaptiveTests(TestCase):
         self.policy.after(True)
         self.assertEqual(self.policy.before(CPU_FALLBACK),CPU_FALLBACK)
 
+    def test_battery_voice_requires_opt_in_and_verified_resident_hybrid(self):
+        self.report.update(external_power=False,available_ram_bytes=7*GIB)
+        self.policy.before(CPU_FALLBACK)
+        self.assertFalse(self.policy.speech_overlap_allowed(battery=True))
+        self.loaded(16)
+        self.policy.after(True)
+        self.policy.before(CPU_FALLBACK)
+        self.assertTrue(self.policy.speech_overlap_allowed(battery=True))
+        self.assertFalse(self.policy.speech_overlap_allowed())
+        self.report["battery_percent"]=39
+        self.policy.before(CPU_FALLBACK)
+        self.assertFalse(self.policy.speech_overlap_allowed(battery=True))
+        self.report.update(battery_percent=70,available_ram_bytes=6*GIB)
+        self.policy.before(CPU_FALLBACK)
+        self.assertFalse(self.policy.speech_overlap_allowed(battery=True))
+
     def test_unverified_execution_latches_cpu_and_external_owner_cannot_receive_requests(self):
         self.policy.before(CPU_FALLBACK)
         self.policy.after(True)
@@ -74,6 +90,32 @@ class AdaptiveTests(TestCase):
 
 
 class PromptTests(TestCase):
+    def test_spanish_article_does_not_trigger_the_colloquial_agreement_gloss(self):
+        self.assertEqual(language_hints("De una, vamos.")[0]["term"], "de una")
+        self.assertEqual(language_hints("Vamos de una")[0]["term"], "de una")
+        question = "¿Cómo funciona el aislamiento térmico de una botella?"
+        self.assertEqual(language_hints(question), [])
+        model = LocalModel(PINNED_TAG,standalone_prompt=True)
+        with patch.object(model,"_read_chat",return_value=b'{"message":{"content":"Reduce el paso de calor."}}'):
+            model.answer(question,{"language":"es"})
+        self.assertEqual(model.last_metrics["context_scope"],"fresh_standalone")
+
+    def test_native_conversation_keeps_one_persona_in_both_routes_and_languages(self):
+        response = b'{"message":{"content":"A simple answer."},"done_reason":"stop"}'
+        for standalone in (False, True):
+            model = LocalModel(PINNED_TAG,standalone_prompt=standalone)
+            with patch.object(model,"_read_chat",return_value=response) as transport:
+                for language, questions in (
+                    ("en", ("How does a wind turbine generate electricity?", "Why do leaves turn red in autumn?")),
+                    ("es", ("¿Cómo funciona el aislamiento térmico?", "¿Por qué cambia el color de las hojas?")),
+                ):
+                    for index, question in enumerate(questions):
+                        model.answer(question,{"language":language})
+                        messages = json.loads(transport.call_args.args[0].data)["messages"]
+                        self.assertTrue(messages[0]["content"].startswith(COMPANION_STYLE))
+                        self.assertEqual(model.last_metrics["same_static_prefix_as_previous_answer"], bool(index)
+                                         if standalone else (index > 0 or language == "es"))
+
     def test_only_bounded_fresh_question_uses_shorter_wire_and_keeps_budget(self):
         question="How does a thermos keep a drink warm?"
         model=LocalModel(PINNED_TAG,standalone_prompt=True)

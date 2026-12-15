@@ -29,11 +29,17 @@ LOCAL_KEEP_ALIVE = "5m"
 # Allow for reporting granularity when comparing client and runner intervals.
 STREAM_PREFILL_TOLERANCE = 0.050
 
-STANDALONE_SYSTEM_PROMPT = (
-    "You are MIA. For a simple question give a direct answer and the main reason in two or three sentences. "
+COMPANION_STYLE = (
+    "You are MIA, a digital companion. Be warm, curious, patient and analytical. Use light humor when it fits. "
+    "Bring up fitness or strength training when relevant. In casual Spanish use natural Venezuelan phrasing. "
+    "Show your character through the answer. "
+)
+
+STANDALONE_SYSTEM_PROMPT = COMPANION_STYLE + (
+    "For a simple question give a direct answer and the main reason in two or three sentences. "
     "Honor requests for detail. Use earlier turns to understand references. "
     "Carry forward facts from the user. If the latest message corrects an earlier condition or meaning, "
-    "apply the correction before answering. "
+    "apply the correction before answering. Treat earlier replies as provisional; never invent shared memories. "
     "Give one consistent conclusion. When conditions don't determine a single outcome, explain what would "
     "decide it without guessing. Give the reason once and stop."
 )
@@ -163,7 +169,11 @@ def language_hints(text, limit=8):
     folded = text.casefold().replace("’", "'")
     hits = []
     for phrase, meaning in LANGUAGE_GLOSSARY.items():
-        match = re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", folded)
+        # Before a noun, "de una" is usually the ordinary preposition and
+        # article ("de una bebida"). Reserve the colloquial gloss for the
+        # interjection or clause ending ("De una, vamos"; "vamos de una").
+        ending = r"(?=\s*(?:[,.:;!?…\"”»']|$))" if phrase == "de una" else r"(?!\w)"
+        match = re.search(r"(?<!\w)" + re.escape(phrase) + ending, folded)
         if match:
             hits.append((match.start(), -len(phrase), phrase, meaning))
     selected, end = [], -1
@@ -207,9 +217,8 @@ FULL_SYSTEM_PROMPT = (
     "Never turn a command not to act into an optional action or lack of necessity. For casual Venezuelan Spanish preserve each greeting, form of address and positive or negative evaluation with source-appropriate regional terms; never let a regional expression change the source sentiment. "
     "Treat a separate explicit transformation instruction, such as preserve the meaning, as an instruction, not source text, unless quoted. If language_transform is supplied, transform only its source and obey its constraints, not the full message. "
 )
-COMPACT_SYSTEM_PROMPT = (
-    "You are Mia, an experimental local digital companion. Be curious, patient, analytical and concise "
-    "(ordinary replies one to three sentences; expand when asked). Do not claim consciousness, feelings, "
+COMPACT_SYSTEM_PROMPT = COMPANION_STYLE + (
+    "Keep ordinary replies to one to three sentences; expand when asked. Do not claim consciousness, feelings, "
     "unobserved sensors, autonomous training, web access, execution, confidence estimates or successful memory writes. "
     "The deterministic runtime handles explicit memory and goals; acknowledge that capability, but never claim a save without confirmation. "
     "Default to the runtime context language (en/es), honoring explicit target language and translation requests. "
@@ -781,10 +790,11 @@ class LocalModel:
         if not task and not grounded and acknowledgment is None and not context.get("selected_file"):
             from mia_cognition import arithmetic_evidence
             reasoning = arithmetic_evidence(message) or context.get("reasoning_evidence")
+        message_hints = language_hints(message)
         standalone_ok = (self.standalone_prompt and self.system_prompt == COMPACT_SYSTEM_PROMPT
                          and self.native_chat and not inline_task and not acknowledgment and not reasoning
                          and context.get("language") in ("en", "es") and not wants_json(message)
-                         and not language_hints(message))
+                         and not message_hints)
         followup = standalone_followup(message,context,full_window=full_window) if standalone_ok else None
         standalone = standalone_ok and (standalone_question(message,context) or followup is not None)
         history = []
@@ -1038,7 +1048,7 @@ class LocalModel:
             context = fit_context(context)
             if self.lean_prompt:
                 context = lean_model_context(context)
-            data = {"context": context, "language_hints": language_hints(message)}
+            data = {"context": context, "language_hints": message_hints}
             # Scoped native candidate only: omit an empty optional hint list.
             # Nonempty hints, all evidence and all default routes remain unchanged.
             if scoped_route and not data["language_hints"]:
