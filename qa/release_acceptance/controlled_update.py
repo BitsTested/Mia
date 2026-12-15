@@ -1,0 +1,198 @@
+"""Run the frozen 0.9.2 update through the stock 0.9.0 UI on a disposable copy."""
+import argparse
+from hashlib import file_digest
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.request import urlopen
+from zipfile import ZipFile
+
+BASELINE = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
+BASELINE_SHA256 = "a27bf530558f3dc4215286983ab0ac06e4c61a5d0eb853ab872d31f2a47860ec"
+HERE = Path(__file__).resolve().parent
+
+SEED = """
+from pathlib import Path
+from mia_desktop_session import DesktopSession
+s = DesktopSession(Path.home()/".mia"/"mind.sqlite3", model=object(), speech=object())
+try:
+    s.respond("Remember that my favorite color is emerald.", lambda _:None)
+    s.configure("es", False, None)
+    s.choose_voice("Claude", False, lambda _:None)
+    s.create_profile("Release acceptance fixture")
+    s.respond("Remember that my favorite color is orange.", lambda _:None)
+finally:
+    s.close()
+"""
+
+VERIFY = """
+from pathlib import Path
+import sys
+from mia_desktop_session import DesktopSession
+from mia_release import installed_version
+assert installed_version(Path.cwd()) == sys.argv[1]
+s = DesktopSession(Path.home()/".mia"/"mind.sqlite3", model=object(), speech=object())
+try:
+    assert s.preferences()["voice"] == "Claude" and s.preferences()["language"] == "es"
+    assert "emerald" in s.respond("/memory", lambda _:None)["text"]
+    alternate = next(p["id"] for p in s.profiles() if p["name"] == "Release acceptance fixture")
+    s.switch_profile(alternate)
+    assert "orange" in s.respond("/memory", lambda _:None)["text"]
+finally:
+    s.close()
+"""
+
+
+def sha(path):
+    with path.open("rb") as file:
+        return file_digest(file, "sha256").hexdigest()
+
+
+def build_kit(delivery, kit):
+    kit.mkdir(parents=True)
+    baseline = kit / "MIA-0.9.0.zip"
+    with urlopen("https://codeload.github.com/BitsTested/Mia/zip/" + BASELINE, timeout=40) as response:
+        baseline.write_bytes(response.read(40 * 1024**2 + 1))
+    if sha(baseline) != BASELINE_SHA256:
+        raise ValueError("The exact issued 0.9.0 archive did not match its verified digest.")
+    package = json.loads((delivery / "package-report.json").read_text(encoding="utf-8"))
+    bridge = json.loads((delivery / "legacy-delivery.json").read_text(encoding="utf-8"))
+    assert BASELINE in bridge["legacy_baselines"]
+    assert bridge["canonical"] == package["projection_commit"]
+    for name in ("application.zip", "legacy-bridge.zip"):
+        shutil.copyfile(delivery / name, kit / name)
+    meta = {**bridge, **{key:package[key] for key in ("source","projection_commit","projection_tree",
+                                                      "archive_sha256","archive_bytes","expanded_bytes")}}
+    meta.update(baseline=BASELINE, baseline_sha256=BASELINE_SHA256)
+    (kit / "acceptance.json").write_text(json.dumps(meta, indent=2)+"\n", encoding="utf-8")
+    for name in ("controlled_update.py","sitecustomize.py","Start-Controlled-Update.cmd"):
+        shutil.copyfile(HERE / name, kit / name)
+
+
+def check_kit(kit):
+    meta = json.loads((kit/"acceptance.json").read_text(encoding="utf-8"))
+    assert meta["baseline"] == BASELINE
+    for name, expected in (
+        ("MIA-0.9.0.zip", BASELINE_SHA256),
+        ("legacy-bridge.zip", meta["bridge_zip_sha256"]),
+        ("application.zip", meta["archive_sha256"]),
+    ):
+        if sha(kit / name) != expected:
+            raise ValueError("Controlled update kit failed the SHA-256 check for " + name)
+    return meta
+
+
+def verify_installed(kit, installed):
+    check_kit(kit)
+    with ZipFile(kit / "MIA-0.9.0.zip") as archive:
+        for entry in archive.infolist():
+            if entry.is_dir():
+                continue
+            relative = entry.filename.split("/", 1)[1]
+            file = installed / relative
+            if file.is_symlink() or not file.is_file() or file.read_bytes() != archive.read(entry):
+                raise ValueError("Installed source differs from the exact 0.9.0 archive at " + relative)
+    print("Exact issued 0.9.0 source matched. Source check only.")
+
+def verify_candidate_assets(kit, installed, commit):
+    with ZipFile(kit / "application.zip") as archive:
+        prefix = f"Mia-{commit}/"
+        sprites = [name for name in archive.namelist()
+                   if name.startswith(prefix + "assets/sprites/")]
+        assert sprites
+        for name in sprites:
+            relative = name.removeprefix(prefix)
+            assert (installed / relative).read_bytes() == archive.read(name)
+
+
+def launch(kit, work, *, automatic=False, model_cache=None):
+    meta = check_kit(kit)
+    work.mkdir(parents=True)
+    home = work / "home"
+    home.mkdir()
+    with ZipFile(kit/"MIA-0.9.0.zip") as archive:
+        # The exact known source archive was hash-verified above.
+        archive.extractall(work)
+    app = work / "app"
+    (work / ("Mia-" + BASELINE)).rename(app)
+    env = dict(os.environ, HOME=str(home), USERPROFILE=str(home),
+               APPDATA=str(home/"AppData"/"Roaming"), LOCALAPPDATA=str(home/"AppData"/"Local"),
+               PYTHONPATH=str(kit), PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1",
+               MIA_CONTROLLED_KIT=str(kit), MIA_CONTROLLED_WORK=str(work))
+    for key in ("GH_TOKEN","GITHUB_TOKEN","GH_ENTERPRISE_TOKEN","GITHUB_PAT","OLLAMA_MODELS",
+                "MIA_RESTART_ACK","MIA_CONTROLLED_AUTOMATE"):
+        env.pop(key,None)
+    if model_cache:
+        env["OLLAMA_MODELS"] = str(model_cache.resolve(strict=True))
+    if automatic:
+        env["MIA_CONTROLLED_AUTOMATE"] = "1"
+    subprocess.run([sys.executable, "-c", SEED], cwd=app, env=env, check=True, timeout=30)
+    if automatic:
+        (app / "acceptance-local.txt").write_text("local fixture",encoding="ascii")
+        (home / ".ollama").mkdir()
+        model = home / ".ollama" / "model-fixture"
+        model.write_bytes(b"existing model fixture")
+        expected = sha(model)
+    with (work/"launcher.log").open("w",encoding="utf-8") as log:
+        child = subprocess.Popen([sys.executable,str(app/"mia_desktop.pyw")], cwd=app, env=env,
+                                 stdout=log, stderr=log)
+    if not automatic:
+        print("Controlled update opened. Use Check updates in the copy.")
+        print(f"Disposable rehearsal directory: {work}")
+        return
+
+    deadline = time.monotonic() + 180
+    while not (work / "previous-window-reopened").exists():
+        error = work / "ui-error.txt"
+        if error.is_file():
+            raise RuntimeError(error.read_text(encoding="utf-8"))
+        if (work / "canonical-window-reopened").exists() and not (work / "canonical-verified").exists():
+            subprocess.run([sys.executable,"-c",VERIFY,"0.9.2"],cwd=app,env=env,check=True,timeout=30)
+            verify_candidate_assets(kit, app, meta["projection_commit"])
+            assert sha(model) == expected
+            (work / "canonical-verified").touch()
+        if time.monotonic() >= deadline:
+            if child.poll() is None:
+                child.terminate()
+            log = (work/"launcher.log").read_text(encoding="utf-8")
+            raise TimeoutError("Controlled app cycle did not complete.\n" + log[-2500:])
+        time.sleep(.25)
+    assert all((work/name).exists() for name in
+               ("confirmed-upgrade","confirmed-rollback","canonical-window-reopened"))
+    assert sha(model) == expected
+    assert (app / "acceptance-local.txt").read_text(encoding="ascii") == "local fixture"
+    verify_installed(kit, app)
+    subprocess.run([sys.executable,"-c",VERIFY,"0.9.0"],cwd=app,env=env,check=True,timeout=30)
+    (work / "controlled-ui.json").write_text(json.dumps({
+        "source":meta["source"], "baseline":BASELINE, "bridge":meta["bridge"],
+        "canonical":meta["projection_commit"], "system":sys.platform,
+        "stock_check_updates_clicked_and_confirmed":True, "new_window_reopened":True,
+        "stock_restore_confirmed":True, "old_window_reopened":True,
+        "original_source_verified_after_restore":True, "two_profiles_and_preferences_verified":True,
+        "candidate_sprite_bytes_verified":True, "model_fixture_and_local_file_preserved":True,
+        "delivery":"controlled release and archives",
+        "runtime_and_audio":"outside this automated GUI fixture",
+    },indent=2)+"\n",encoding="utf-8")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--make-kit", nargs=2, type=Path, metavar=("PACKAGE_DIRECTORY", "KIT"))
+    parser.add_argument("--kit", type=Path, default=HERE)
+    parser.add_argument("--work", type=Path)
+    parser.add_argument("--verify-installed", type=Path)
+    parser.add_argument("--model-cache", type=Path)
+    parser.add_argument("--automate", action="store_true")
+    args = parser.parse_args()
+    if args.make_kit:
+        build_kit(*args.make_kit)
+    elif args.verify_installed:
+        verify_installed(args.kit.resolve(), args.verify_installed.resolve())
+    else:
+        work = args.work or Path(tempfile.mkdtemp(prefix="mia-092-rehearsal-")) / "session"
+        launch(args.kit.resolve(), work.resolve(), automatic=args.automate, model_cache=args.model_cache)

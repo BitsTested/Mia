@@ -12,6 +12,8 @@ from tools.build_application_archive import archive, build, git, inventory, sha2
 
 PREDECESSORS = (
     ("9129c163d2aec57cd92edac249072d43327178de", False),
+    # The Director's issued 0.9.0 archive predates the later projection.
+    ("14fe24cec741d90cbcc8287147a38636b91f7b3c", False),
     ("b9e1085335d754237551a5ffa9ed3f9b9e3e7649", True),
 )
 REQUIRED = ("MIA-VERSION.txt", "mia_cognition.py", "mia_mind.py", "mia_update.py", "README.md", "Start-MIA.cmd")

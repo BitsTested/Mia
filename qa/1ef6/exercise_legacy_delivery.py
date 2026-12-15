@@ -17,12 +17,35 @@ from tools.build_application_archive import archive, build
 INSTALL = r"""
 from pathlib import Path
 from unittest.mock import patch
-import sys
-from mia_maintenance import stage_update
+import json, sys
+from mia_maintenance import ARCHIVE_URL
+from mia_release import API, check_release, install_release
 package, revision, tree = sys.argv[1:]
-with patch("mia_maintenance.request_bytes",return_value=Path(package).read_bytes()):
-    _, _, changed = stage_update(Path.cwd(),target_sha=revision,expected_tree=tree,expected_version="0.9.2")
-assert changed
+inventory = [
+    {"tag_name":"v0.9.3","draft":True,"prerelease":False},
+    {"tag_name":"v0.9.3-dev","draft":False,"prerelease":True},
+    {"tag_name":"v0.8.3","draft":False,"prerelease":False},
+]
+def fixture(url, limit):
+    if url == API + "/releases?per_page=100&page=1":
+        data = json.dumps(inventory).encode()
+    elif url == API + "/releases/latest":
+        data = json.dumps(inventory[-1]).encode()
+    elif url == API + "/commits/v0.9.2":
+        data = json.dumps({"sha":revision,"commit":{"tree":{"sha":tree}}}).encode()
+    elif url == ARCHIVE_URL + revision:
+        data = Path(package).read_bytes()
+    else:
+        raise AssertionError("Unexpected delivery endpoint: " + url)
+    assert len(data) <= limit
+    return data
+with patch("mia_maintenance.request_bytes", fixture):
+    assert check_release(Path.cwd()) is None
+    inventory.append({"tag_name":"v0.9.2","draft":False,"prerelease":False})
+    release = check_release(Path.cwd())
+    assert (release.version, release.sha, release.tree) == ("0.9.2", revision, tree)
+    assert install_release(Path.cwd(), release)
+    assert check_release(Path.cwd()) is None
 """
 FOLLOW = r"""
 from importlib.machinery import SourceFileLoader
@@ -86,6 +109,7 @@ def main(delivery):
                                cwd=instance,env=env,check=True)
                 assert original == memory.read_bytes()
                 cases.append({"baseline":previous,"version":version,"dependency_outcome":state,
+                              "stable_discovery":True,"draft_preview_and_duplicate_excluded":True,
                               "original_profile_preserved":True,"rolled_back":True,"passed":True})
         (delivery/"legacy-delivery-tests.json").write_text(json.dumps(cases,indent=2)+"\n",encoding="utf8")
 

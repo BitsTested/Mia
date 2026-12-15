@@ -1,0 +1,84 @@
+name: MIA 0.9.2 frozen update acceptance
+
+on:
+  push:
+    branches: [integration/mia-092-application]
+    paths: ['.github/workflows/092-frozen-acceptance.yml']
+  workflow_dispatch:
+    inputs:
+      official_dependencies:
+        description: Exercise official Ollama and pinned Qwen acquisition separately
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  FROZEN_SOURCE: 62d10d5846f9b35a7d182a7265a0542737ddcecb
+  PYTHONUTF8: '1'
+
+jobs:
+  windows-update:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch the exact supported updater baselines
+        run: git fetch --no-tags origin $env:FROZEN_SOURCE 14fe24cec741d90cbcc8287147a38636b91f7b3c b9e1085335d754237551a5ffa9ed3f9b9e3e7649 9129c163d2aec57cd92edac249072d43327178de
+      - name: Run full Windows regressions and native desktop smoke
+        run: |
+          python -m unittest discover -s tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/core.test.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python evaluate_desktop.py
+      - name: Verify frozen archive, controlled update, restart and rollback
+        run: |
+          python tools/build_application_archive.py $env:FROZEN_SOURCE review-application
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/1ef6/exercise_legacy_delivery.py review-application
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/1ef6/legacy_bootstrap.py review-application
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/release_acceptance/controlled_update.py --make-kit review-application review-kit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/release_acceptance/controlled_update.py --kit review-kit --work review-scratch --automate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mia-092-controlled-windows-update-kit
+          path: review-kit/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-092-frozen-update-evidence
+          path: |
+            review-application/*.json
+            review-scratch/controlled-ui.json
+            review-scratch/launcher.log
+            review-scratch/ui-error.txt
+          if-no-files-found: warn
+
+  official-dependencies:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    if: github.event_name == 'push' || inputs.official_dependencies
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 62d10d5846f9b35a7d182a7265a0542737ddcecb
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify official dependency clean acquisition and model reuse
+        run: python qa/1ef6/official_installation.py windows-dependencies.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-092-frozen-official-dependency-evidence
+          path: windows-dependencies.json
+          if-no-files-found: warn
