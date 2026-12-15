@@ -1,3 +1,11 @@
+# 0.9.2 | Front left arm repair and three-direction QA
+
+Animation source `18b7371390983f5e24bd9ca17e5c02b9af33d384` on `integration/mia-092-application`. The front forearm and hand use approved artwork and follow the existing body bounce. The Director approved the left and right walks, whose native GIFs match the approved versions byte for byte. The rear remains identical to its approved version. First open item is Director visual review of the front correction. Physical Ally playback remains open.
+
+[Three-direction motion, pixel QA and handoff](092_STEADY_FRONT_ARM_HANDOFF.md)
+
+---
+
 # 0.9.2 | Front arm and side sprite cleanup
 
 Source `148fb78a68cb52ed0a1bafff0a2372e5b1c54ccf` on `integration/mia-092-application`. The Director reported GPT approval of the preceding walking motion and requested localized cleanup. This increment restores front arm detail and cleans side wrist and costume colors within the exact existing silhouettes and timing. The next open item is Director review of those details. Physical Ally playback remains open.

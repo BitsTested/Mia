@@ -17,3 +17,5 @@ The focused suite passed 15/15. Linux passed 571 Python tests with one historica
 Windows Python 3.12 passed 572/572. Native desktop, canonical packaging, and the controlled legacy-updater transition passed. The Windows package matched the independently built Linux archive in bytes and SHA-256. The hosted cognitive run also passed all 33 deterministic cases. [Windows artifact](https://github.com/BitsTested/Mia/actions/runs/49463071577/artifacts/16844605422) · [Exact CI receipts](evidence/092-1ec/walk-cleanup/ci-receipts.json)
 
 First open item is Director review of the follow-up color and edge cleanup. GPT approval applies to the preceding motion revision, as reported by the Director.
+
+The Director subsequently approved the left and right walks and reported remaining vertical blur in the front left forearm. [Front arm repair and three-direction recheck](092_STEADY_FRONT_ARM_HANDOFF.md).

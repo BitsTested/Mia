@@ -105,3 +105,14 @@ The optional Compact everyday route now includes up to two eligible public excha
 ## Walking motion approval and sprite cleanup
 
 The Director reported GPT approval for the motion at `9cf28de67459c5568bff12b215a8d3ecc509f974`. The follow-up front arm and side sprite cleanup preserves the silhouettes, cadence and rear frames. Its visual review and physical Ally playback remain open. [Cleanup evidence](092_WALK_SPRITE_CLEANUP.md)
+
+## Front left arm repair and three-direction recheck
+
+| Requirement | Disposition | Evidence |
+| --- | --- | --- |
+| Front left forearm | Narrow repair, Director visual review open | Approved forearm, cuff and hand pixels follow the torso's existing one-pixel vertical range either side of rest. The chest, opposite arm and existing footfalls are retained. |
+| Left and right walking | Director-approved | Exact approved GIFs and animation payload retained. The left boot has documented pre-existing single-pixel edge flecks under magnification. |
+| Rear walking | Director-approved | Exact approved reference retained. |
+| Hosted playback controls | Passed | Normal and half-speed cycling, starts, stops and turns passed inside native Tk. Physical Ally playback remains unverified. |
+
+[Front arm repair and three-direction QA](092_STEADY_FRONT_ARM_HANDOFF.md)
