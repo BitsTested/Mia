@@ -1,6 +1,6 @@
 # 0.9.2 | Front left arm repair and three-direction QA
 
-Animation source `18b7371390983f5e24bd9ca17e5c02b9af33d384` on `integration/mia-092-application`. The front forearm and hand use approved artwork and follow the existing body bounce. The Director approved the left and right walks, whose native GIFs match the approved versions byte for byte. The rear remains identical to its approved version. First open item is Director visual review of the front correction. Physical Ally playback remains open.
+Animation source `18b7371390983f5e24bd9ca17e5c02b9af33d384` on `integration/mia-092-application`. The front forearm and hand use approved artwork and follow the existing body bounce. The Director approved the left and right walks, whose native GIFs match the approved versions byte for byte. The rear remains identical to its approved version. The Director approved the front correction, completing visual approval of all four directions. Physical Ally playback remains open.
 
 [Three-direction motion, pixel QA and handoff](roadmaps/092_STEADY_FRONT_ARM_HANDOFF.md)
 
