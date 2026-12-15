@@ -789,7 +789,8 @@ def check_runtime_baseline_menu():
                 wait(root,lambda:app.pending and not app.busy)
                 assert app.entry.get()=="Hola"
                 app.send()
-                wait(root,lambda:speaking.is_set() and app.busy)
+                wait(root,lambda:speaking.is_set() and app.busy
+                     and app.replay_button.cget("text")=="Stop talking")
                 app.replay_button.invoke()
                 wait(root,lambda:not app.busy)
                 assert app.worker.speech_stop.is_set()
