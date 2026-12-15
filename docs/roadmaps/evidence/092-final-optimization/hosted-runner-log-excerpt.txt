@@ -1,0 +1,15 @@
+loaded CPU backend libggml-cpu-icelake.so
+time=2026-12-15T05:10:43.512Z level=INFO source=ggml.go:494 msg="offloaded 0/37 layers to GPU"
+time=2026-12-15T05:10:43.517Z level=INFO source=device.go:256 msg="kv cache" device=CPU size="1.1 GiB"
+time=2026-12-15T05:10:43.517Z level=INFO source=device.go:272 msg="total memory" size="3.8 GiB"
+time=2026-12-15T05:10:51.880Z level=INFO source=server.go:1388 msg="llama runner started in 11.42 seconds"
+loaded CPU backend libggml-cpu-icelake.so
+time=2026-12-15T05:21:00.958Z level=INFO source=device.go:256 msg="kv cache" device=CPU size="1.1 GiB"
+time=2026-12-15T05:21:00.958Z level=INFO source=device.go:272 msg="total memory" size="3.8 GiB"
+time=2026-12-15T05:21:00.958Z level=INFO source=ggml.go:494 msg="offloaded 0/37 layers to GPU"
+time=2026-12-15T05:21:05.313Z level=INFO source=server.go:1388 msg="llama runner started in 5.51 seconds"
+loaded CPU backend libggml-cpu-icelake.so
+time=2026-12-15T05:26:14.700Z level=INFO source=device.go:256 msg="kv cache" device=CPU size="1.1 GiB"
+time=2026-12-15T05:26:14.700Z level=INFO source=device.go:272 msg="total memory" size="3.8 GiB"
+time=2026-12-15T05:26:14.700Z level=INFO source=ggml.go:494 msg="offloaded 0/37 layers to GPU"
+time=2026-12-15T05:26:16.967Z level=INFO source=server.go:1388 msg="llama runner started in 4.00 seconds"

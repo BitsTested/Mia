@@ -177,3 +177,65 @@ My local reply was incomplete or incorrectly formatted. I did not save it as an 
 **Outcome** `output_rejected`
 
 My local reply was incomplete or incorrectly formatted. I did not save it as an answer.
+
+## Explicit public correction sequences
+
+### EN 1.1 · 20.430 s
+
+**Prompt** Why do wet towels usually dry slower in closed rooms?
+
+Wet towels dry slower in closed rooms because the air is saturated with moisture, reducing the space for evaporation. In a closed room, humidity stays high, and the air can't absorb as much water vapor from the towel. This means the towel loses water more slowly, since the evaporation process depends on the difference between the moisture in the towel and the moisture in the air. The drier the air, the faster the towel dries. In a closed room, that difference is small, so drying is slow.
+
+### EN 1.2 · 13.188 s
+
+**Prompt** Actually, assume an extractor provides strong dry airflow.
+
+If an extractor provides strong dry airflow, it significantly speeds up towel drying—even in a closed room—because the air is continuously pulled and replaced with drier air. This reduces humidity around the towel and increases the evaporation rate. The strong airflow removes moisture from the surface of the towel faster than the air can hold it, effectively creating a low-humidity environment locally. So, despite the room being closed, the extractor acts like an open-air drying system by maintaining a low moisture level in the air near the towel.
+
+### EN 1.3 · 13.719 s
+
+**Prompt** What if the room becomes cooler but ventilation stays constant?
+
+If the room becomes cooler but ventilation stays constant, towel drying will slow down. Cooler air holds less moisture, which means the air is more likely to be saturated at a given humidity level—so evaporation is less efficient. Even with constant ventilation, the lower temperature reduces the air’s capacity to absorb water vapor, making it harder for the towel to lose moisture. The key factor is that evaporation rate decreases with temperature, regardless of airflow. So, while ventilation keeps the air moving, the cooler temperature limits how much moisture the air can take in, slowing drying.
+
+### EN 1.4 · 14.880 s
+
+**Prompt** What if the outside air becomes nearly saturated?
+
+If the outside air becomes nearly saturated with moisture, it means the air holds almost all the water vapor it can at that temperature—so it can’t absorb much more moisture from the towel. Even with ventilation, if outside air is nearly saturated, the incoming air has very low capacity to take up water vapor. This reduces the evaporation rate significantly, because the difference in moisture between the towel and the air is minimal. As a result, the towel dries much more slowly, regardless of airflow strength. The main reason: saturated air cannot absorb more moisture, so evaporation is limited.
+
+### ES 2.1 · 15.973 s
+
+**Prompt** ¿Por qué el metal suele sentirse más frío que la madera?
+
+El metal suele sentirse más frío que la madera porque conduce el calor mucho mejor. Cuando tocas un objeto frío, como un trozo de metal, este absorbe rápidamente el calor de tu piel y lo transmite más rápido, lo que hace que sientas que está más frío. La madera, en cambio, es un aislante térmico, por lo que no conduce el calor tan bien y, por tanto, no se enfría tanto al contacto con tu piel.
+
+No es que el metal esté realmente más frío, sino que su capacidad para transferir calor hace que se sienta así.
+
+### ES 2.2 · 18.145 s
+
+**Prompt** Corrección: supón que ambos materiales están tibios.
+
+Si ambos materiales están tibios, el metal aún suele sentirse más frío que la madera, aunque estén a la misma temperatura. Esto ocurre porque el metal conduce el calor mucho mejor que la madera. Al tocar el metal, su calor se transmite rápidamente a tu piel, lo que provoca una sensación de frío inmediata. La madera, al ser un aislante térmico, no transmite el calor tan rápido, por lo que tu piel pierde menos calor y siente menos frío.
+
+Así, aunque la temperatura sea la misma, la sensación de frío depende de cómo el material transmite el calor a la piel.
+
+### ES 2.3 · 19.908 s
+
+**Prompt** ¿Y si también hay una capa delgada de tela entre la mano y el metal?
+
+Si hay una capa delgada de tela entre la mano y el metal, la sensación de frío disminuye significativamente. La tela actúa como un aislante térmico, reduciendo la transferencia de calor entre la piel y el metal.
+
+Como la tela no conduce bien el calor, el metal no puede absorber rápidamente el calor de tu piel. Por eso, aunque el metal esté tibio, no se siente tan frío como cuando está directamente en contacto con la piel.
+
+En resumen: la tela reduce la conducción del calor, lo que hace que el metal se sienta más cálido, aunque su temperatura real no cambie.
+
+### ES 2.4 · 26.555 s
+
+**Prompt** ¿Y si después el aire del cuarto se enfría pero las superficies siguen tibias?
+
+Si el aire del cuarto se enfría pero las superficies siguen tibias, el metal seguirá sintiéndose más frío que la madera, aunque ambas estén a la misma temperatura.
+
+Esto ocurre porque el metal conduce el calor mejor, y aunque esté tibio, su superficie se enfría más rápidamente al contacto con la piel. La madera, al ser un aislante térmico, no transmite el calor tan rápido, por lo que tu piel pierde menos calor y siente menos frío.
+
+El hecho de que el aire esté frío no cambia la conductividad del material, pero sí puede aumentar la sensación general de frío. Así, aunque las superficies sean tibias, el metal seguirá pareciéndose más a una superficie fría por la forma en que transmite el calor a la piel.

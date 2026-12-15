@@ -1,6 +1,6 @@
 # 0.9.2 | Final optimization, persona and Venezuelan speech
 
-Candidate source `3cac0ed5987fea53424265f4aeef72175a4e465a` on `integration/mia-092-application`. All four walking directions are Director-approved. The final pass isolates the Spanish glossary fix, optional public follow-up and persona work, and experimental guarded battery speech coordination. The hosted ordinary comparison improved the Spanish opening from 156.234 s to 19.266 s, with conditional-reasoning quality and physical performance still open. The prior standard persona remains the default.
+Candidate source `1edb696fe4cfa524690b74a31e41bfb24460a013` on `integration/mia-092-application`. All four walking directions are Director-approved. The final pass isolates the Spanish glossary fix, optional public follow-up and persona work, a separately confirmable Spanish question repair, and guarded battery speech coordination. The hosted ordinary comparison improved the Spanish opening from 156.234 s to 19.266 s, with conditional-reasoning quality and physical performance still open. The prior standard persona remains the default.
 
 [Worker handoff](092_FINAL_OPTIMIZATION_WORKER_TO_MANAGER_HANDOFF.md) · [Validation](092_FINAL_OPTIMIZATION_VALIDATION.md) · [Physical protocol](092_FINAL_OPTIMIZATION_PHYSICAL_PROTOCOL.md)
 
