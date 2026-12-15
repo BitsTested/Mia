@@ -321,6 +321,16 @@ class WalkingTests(TestCase):
 
 
 class TranscriptChoicesTests(TestCase):
+    def test_split_spanish_question_is_only_an_alternate_and_preserves_content(self):
+        split = "¿Cómo funciona? El aislamiento de un termo de 2 litros."
+        self.assertEqual(transcript_question_option(split,"es"),
+                         "¿Cómo funciona el aislamiento de un termo de 2 litros?")
+        self.assertIsNone(transcript_question_option(split,"en"))
+        for original in ("¿Cómo funciona? No me acuerdo.",
+                         "¿Cómo funciona? El termo se cayó. Llama a Marta.",
+                         "¿Cómo funciona? ¿El termo de Marta?"):
+            self.assertIsNone(transcript_question_option(original,"es"))
+
     def test_question_option_preserves_words_and_does_not_change_declarative_answers(self):
         observed="Porque una botella pierde 25 mililitros durante la prueba."
         self.assertEqual(transcript_question_option(observed,"es"),

@@ -125,11 +125,22 @@ def interface_transcript_suggestion(text):
 
 
 def transcript_question_option(text, language):
-    """Offer the homophone as a review choice, never replace the spoken text."""
+    """Offer a separately confirmable Spanish question without changing the draft."""
     if language != "es":
         return None
-    match=re.fullmatch(r"porque\s+(un(?:a|os|as)?\s+[^¿?!.;:\n]{12,180})\.?",text.strip(),re.I)
-    return f"¿Por qué {match[1]}?" if match else None
+    text = text.strip()
+    match = re.fullmatch(r"porque\s+(un(?:a|os|as)?\s+[^¿?!.;:\n]{12,180})\.?",text,re.I)
+    if match:
+        return f"¿Por qué {match[1]}?"
+    # Recognition sometimes inserts a sentence break between an incomplete
+    # "How does it work?" and its subject. Only offer the joined question
+    # for that complete short pattern. Keep every word in its original order.
+    match = re.fullmatch(r"¿(cómo funciona)\?[ \t]+(el|la|un|una)[ \t]+([^¿?!.;:\r\n]{3,180})\.?",
+                         text, re.I)
+    if match:
+        intro, article, subject = match.groups()
+        return f"¿{intro} {article.lower()} {subject}?"
+    return None
 
 
 def transcript_words(text):
