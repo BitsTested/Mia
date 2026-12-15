@@ -10,6 +10,12 @@ Branch `integration/mia-092-application`. Integrated application source `1edb696
 - Offering to join a narrow class of split Spanish questions in review preserves the original draft, word sequence, names and quantities. The operator explicitly selects the alternative and confirms before MIA acts.
 - Added matched speech and conversation evidence tooling. Piper/Claude remains the approved pinned es-MX base with its existing regional layer. No new runtime, voice dependency or model data is shipped.
 
+## Remote verification and installation readiness
+
+Windows Python 578/578, Windows native desktop and controlled legacy rollback passed on the exact application source. Linux Python passed 577 with one historical skip, browser core 11/11, cognitive deterministic 33/33 and 21 focused tests passed. Native Linux smoke passed with the UI control synchronization fix in QA commit `4c3c205f0d565b935087f364942512f3242ec4b8`. The 60-turn synthetic UI soak retained drafts and queued no accumulating work. The package matched across Windows and Linux. Exact terminal receipts and source mapping are in the validation report.
+
+The optional Spanish typed opening improved from 156.234 to 19.266 seconds. The six-turn revised typed bank had a median of 19.306 seconds and a worst case of 22.431 seconds. The runner-cold Spanish speech fixture improved from 163.675 to 30.348 seconds to prepared audio. These are hosted timings. All trace distributions and full replies are archived. The unified application archive, unchanged official dependency mechanism and the controlled transition provide a software-ready diagnostic candidate after authorization. Verify the Director's actual installed checkpoint, delivery, existing data and rollback on the target system before updater acceptance.
+
 ## Disposition and first open objective
 
 Retain the standard default configuration and hold persona/Venezuelan authenticity acceptance. In the optional route, the measured Spanish routing gain is valuable. Both persona variants leave quality issues, including a contradictory saturated-air follow-up. The first open engineering objective is a generalizable fix for preserving conditional premises across multi-turn answers. Begin with the exact rejected and revised transcripts in the validation report, then test new English and Spanish cases and keep the standard fallback. The specific improvements in this pass can be examined physically only after separate authorization.
