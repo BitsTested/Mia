@@ -1,3 +1,11 @@
+# 0.9.2 | Frozen release acceptance
+
+Director froze feature development at application source `62d10d5846f9b35a7d182a7265a0542737ddcecb`. The delivery bridge now recognizes the Director’s exact issued 0.9.0 archive. The controlled native test exercised Check updates, version 0.9.2 restart, and restore to 0.9.0. Independent review, actual Ally acceptance and explicit Director confirmation remain the publication gates.
+
+[Frozen candidate, controlled kit and physical procedure](092_FROZEN_RELEASE_ACCEPTANCE.md)
+
+---
+
 # 0.9.2 | Final optimization, persona and Venezuelan speech
 
 Candidate source `1edb696fe4cfa524690b74a31e41bfb24460a013` on `integration/mia-092-application`. All four walking directions are Director-approved. The final pass isolates the Spanish glossary fix, optional public follow-up and persona work, a separately confirmable Spanish question repair, and guarded battery speech coordination. The hosted ordinary comparison improved the Spanish opening from 156.234 s to 19.266 s, with conditional-reasoning quality and physical performance still open. The prior standard persona remains the default.

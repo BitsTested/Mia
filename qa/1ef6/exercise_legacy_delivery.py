@@ -49,8 +49,10 @@ with patch("mia_maintenance.request_bytes", fixture):
 """
 FOLLOW = r"""
 from importlib.machinery import SourceFileLoader
+from io import BytesIO
 from pathlib import Path
 from threading import Event
+from unittest.mock import patch
 import sys
 from mia_update import load_manifest,rollback,update_lock
 bridge=SourceFileLoader("bridge","mia_desktop.pyw").load_module()
@@ -60,11 +62,23 @@ def preflight(tree, commit, _progress, _cancel):
     assert (tree/"mia-dependencies.json").is_file()
     if state == "offline":
         raise ConnectionError("controlled unavailable runtime")
+payload = Path(canonical).read_bytes()
+if state == "interrupted":
+    payload = payload[:len(payload)//2]
+elif state == "corrupt":
+    payload = bytes([payload[0]^1]) + payload[1:]
+class FixtureOpener:
+    def open(self, request, *, timeout):
+        assert request.full_url == bridge.ASSET
+        return BytesIO(payload)
 try:
-    bridge.switch_to_canonical(root,lambda *a:None,Event(),lambda:None,
-        acquire=lambda *_:Path(canonical).read_bytes(),configure=preflight)
-except ConnectionError:
-    assert state == "offline" and (root/"MIA-VERSION.txt").read_text().strip() == prior and load_manifest(root) is None
+    with patch.object(bridge,"build_opener",return_value=FixtureOpener()):
+        bridge.switch_to_canonical(root,lambda *a:None,Event(),lambda:None,configure=preflight)
+except (ConnectionError, ValueError) as error:
+    expected = {"offline":"controlled unavailable runtime",
+                "interrupted":"ended early", "corrupt":"exact SHA-256"}
+    assert expected[state] in str(error)
+    assert (root/"MIA-VERSION.txt").read_text().strip() == prior and load_manifest(root) is None
 else:
     assert state == "success" and (root/"MIA-VERSION.txt").read_text().strip() == "0.9.2"
     assert load_manifest(root)["commit"] == bridge.DELIVERY["projection_commit"]
@@ -85,7 +99,7 @@ def main(delivery):
                 old.write_bytes((tmp/"application.zip").read_bytes())
             else:
                 old.write_bytes(archive(previous))
-            for state in ("offline","success"):
+            for state in ("offline","interrupted","corrupt","success"):
                 instance = tmp/(previous[:8]+"-"+state)
                 instance.mkdir()
                 safe_extract(old,instance,previous)

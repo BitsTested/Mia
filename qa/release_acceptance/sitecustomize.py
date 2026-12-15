@@ -89,6 +89,8 @@ def automate(work, meta):
         if title == "Restore previous Project Mia version":
             record("confirmed-rollback")
             return True
+        if title == "Close MIA" and (work / "confirmed-rollback").exists():
+            return True
         return False
 
     def report(title, detail, **options):
