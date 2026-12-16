@@ -1,5 +1,6 @@
 """Small, deterministic avatar and local-calendar awareness helpers."""
 from datetime import date, timedelta
+import re
 
 ACTIVITY = {
     "curls": ("some dumbbell curls—working my biceps", "unos curls con mancuernas, trabajando los bíceps"),
@@ -96,3 +97,49 @@ def observed_context(today):
     rows=federal_observed(today.year-1)|federal_observed(today.year)|federal_observed(today.year+1)
     return {"today":rows.get(today),"next":rows[min(d for d in rows if d>today)],
             "source":"usual US federal Monday-Friday schedule; not employer calendar"}
+
+
+_MONTH = {
+    name: month
+    for names in (("january","february","march","april","may","june","july","august","september","october","november","december"),
+                  ("enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"))
+    for month, name in enumerate(names, 1)
+}
+_MONTH_PATTERN = "|".join(_MONTH)
+_ISO = r"\d{4}-\d{2}-\d{2}"
+_HOLIDAY_EN = re.compile(
+    rf"what (?:is the )?(?:us )?(?P<federal>federal )?(?P<observed>observed )?holiday "
+    rf"(?:is |falls )?on (?:(?P<iso>{_ISO})|(?P<month>{_MONTH_PATTERN}) (?P<day>\d{{1,2}}),? (?P<year>\d{{4}}))")
+_HOLIDAY_ES = re.compile(
+    rf"que feriado (?P<federal>federal )?(?P<observed>observado )?(?:es |cae )?"
+    rf"el (?:(?P<iso>{_ISO})|(?P<day>\d{{1,2}}) de (?P<month>{_MONTH_PATTERN}) de (?P<year>\d{{4}}))")
+
+
+def holiday_on_request(text):
+    """Identify a complete date-specific holiday question using built-in US rules."""
+    for pattern, language in ((_HOLIDAY_EN, "en"), (_HOLIDAY_ES, "es")):
+        match = pattern.fullmatch(text)
+        if not match:
+            continue
+        try:
+            day = date.fromisoformat(match["iso"]) if match["iso"] else date(
+                int(match["year"]), _MONTH[match["month"]], int(match["day"]))
+        except ValueError:
+            day = None
+        return day, language, bool(match["federal"]), bool(match["observed"])
+    return None
+
+
+def holiday_on(day, *, federal=False, observed=False):
+    """Return actual and observed dates separately, including across New Year."""
+    if observed:
+        rows = federal_observed(day.year - 1) | federal_observed(day.year) | federal_observed(day.year + 1)
+        return rows.get(day)
+    names = holidays(day.year).get(day)
+    if names is None:
+        return None
+    federal_row = next((row for row in federal_observed(day.year).values()
+                        if row["actual_date"] == day.isoformat()), None)
+    if federal:
+        return federal_row
+    return federal_row or {"en": names[0], "es": names[1], "actual_date": day.isoformat(), "date": None}

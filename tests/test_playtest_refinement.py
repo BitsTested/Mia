@@ -118,6 +118,8 @@ class DatedRecallTests(TestCase):
                          (date(2026,7,2),"es"))
         self.assertEqual(dated_recall_request("¿Qué te conté hace 2 días?",today),(date(2026,7,2),"es"))
         self.assertEqual(dated_recall_request("What did I say on 2026-02-30?",today),(None,"en"))
+        self.assertEqual(dated_recall_request("What did I say earlier today?",today),(today,"en"))
+        self.assertEqual(dated_recall_request("¿Qué te comenté hoy temprano?",today),(today,"es"))
         self.assertIsNone(dated_recall_request("What did I say about last Thursday?",today))
 
     def test_saved_dates_restart_isolation_misses_explicit_recall_and_us_holiday(self):
@@ -153,6 +155,13 @@ class DatedRecallTests(TestCase):
                 self.assertIn("wooden star",ask("/recall wooden star"))
                 self.assertIn("no saved entries",ask("What did I share last Monday?"))
                 self.assertIn("Independence Day",ask("Is today a holiday?"))
+                holiday = ask("What is the federal holiday on July 4, 2026?")
+                self.assertIn("Independence Day (2026-07-04)", holiday)
+                self.assertIn("observance: 2026-07-03", holiday)
+                observed = ask("¿Qué feriado federal observado es el 31 de diciembre de 2021?")
+                self.assertIn("Año Nuevo (2022-01-01)", observed)
+                self.assertIn("Observancia federal: 2021-12-31", observed)
+                self.assertIn("fecha válida", ask("¿Qué feriado es el 2026-02-30?"))
                 session.switch_profile(alt)
                 spanish=ask("¿De qué te hablé el jueves pasado?")
                 self.assertIn("telón violeta",spanish)

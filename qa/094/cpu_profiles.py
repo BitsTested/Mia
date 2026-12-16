@@ -1,0 +1,86 @@
+"""Measure cold and warm CPU options against one isolated listener and model."""
+import argparse
+from contextlib import closing
+import json
+from pathlib import Path
+import re
+import sys
+from tempfile import TemporaryDirectory
+from threading import Event
+from time import perf_counter
+from urllib.request import Request, urlopen
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--port", type=int, default=11597)
+    parser.add_argument("--log", type=Path, required=True)
+    parser.add_argument("--quantized", action="store_true", help="Examine the separate flash/q8 listener with the matched control.")
+    args = parser.parse_args()
+    sys.path.insert(0, str(args.source.resolve()))
+    from mia_acceleration import installed_digest
+    from mia_desktop_session import DesktopSession
+    from mia_mind import LocalModel
+    from mia_runtime import _local_json, model_allocation
+    from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
+
+    assert _local_json("version", args.port)["version"] == "0.15.6"
+    assert installed_digest(_local_json("tags", args.port)) == PINNED_DIGEST
+    variants = [
+        ("cpu4-8192", 4, 8192, 512), ("cpu8-8192", 8, 8192, 512),
+        ("cpu-auto-8192", None, 8192, 512), ("cpu4-4096", 4, 4096, 512),
+        ("cpu4-2048", 4, 2048, 512), ("cpu4-batch256", 4, 8192, 256),
+    ]
+    if args.quantized:
+        variants = variants[:1]
+    report = {"comparison": "isolated hosted CPU, equal prompts, cold load then warm follow-up",
+              "runtime": "0.15.6", "digest": PINNED_DIGEST,
+              "flash_and_q8_requested": args.quantized, "profiles": []}
+    for name, threads, context, batch in variants:
+        # This CLI is used only with the isolated engineering listener.
+        request = Request(f"http://127.0.0.1:{args.port}/api/generate",
+                          json.dumps({"model": PINNED_TAG, "keep_alive": 0}).encode(),
+                          {"Content-Type": "application/json"})
+        with urlopen(request, timeout=15) as response:
+            assert json.load(response)["done"]
+        assert model_allocation(PINNED_TAG, _local_json("ps", args.port))["placement"] == "not_loaded"
+        offset = args.log.stat().st_size
+        model = LocalModel(PINNED_TAG, api_port=args.port, cpu_threads=threads, context_size=context,
+                           num_batch=batch, gpu_layers=0, ordinary_prompt=True, stream=True)
+        model.cancel_event = Event()
+        profile = {"name": name, "requests": model.runner_options, "turns": []}
+        with TemporaryDirectory() as directory, closing(DesktopSession(
+                Path(directory) / "cpu-test.sqlite3", model=model, speech=object())) as session:
+            for label, language, prompt in (("cold", "en", "Hey MIA, how are you doing?"),
+                                            ("warm", "es", "Hola MIA, ¿me oyes?")):
+                session.configure(language, False, None)
+                before = model_allocation(PINNED_TAG, _local_json("ps", args.port))
+                started = perf_counter()
+                result = session.respond(prompt, lambda _: None)
+                profile["turns"].append({"trial": label, "prompt": prompt, "answer": result["text"],
+                                         "wall_seconds": round(perf_counter() - started, 3),
+                                         "outcome": session.mind.turn_outcome, "metrics": model.last_metrics,
+                                         "before": before, "after": model_allocation(PINNED_TAG, _local_json("ps", args.port))})
+        with args.log.open("r", encoding="utf-8", errors="replace") as output:
+            output.seek(offset)
+            # Keep attribution lines only. Do not persist unrelated runtime
+            # paths, network addresses, or environment from a debug log.
+            excerpt = output.read()
+            expressions = {
+                "cpu_library": r"libggml-cpu-[A-Za-z0-9_-]+\.so",
+                "offloaded_layers": r"offloaded \d+/\d+ layers to GPU",
+                "kv_cache": r"K \((?:q8_0|q4_0|f16)\).+V \((?:q8_0|q4_0|f16)\)",
+                "flash_attention": r'FlashAttention:(?:Auto|Enabled|Disabled)',
+                "runner_threads": r"Threads:\d+",
+            }
+            profile["runner_evidence"] = {key: sorted(set(re.findall(pattern, excerpt)))
+                                          for key, pattern in expressions.items()}
+        report["profiles"].append(profile)
+        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(name, [(row["wall_seconds"], row["outcome"]) for row in profile["turns"]], flush=True)
+
+
+if __name__ == "__main__":
+    main()

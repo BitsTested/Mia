@@ -179,7 +179,7 @@ _DAY_NAMES = {
                  ("lunes","martes","miercoles","jueves","viernes","sabado","domingo"))
     for index, name in enumerate(days)
 }
-_DATE_SPAN = r"(?:today|yesterday|hoy|ayer|\d{4}-\d{2}-\d{2}|\d{1,3} days? ago|hace \d{1,3} dias?|last (?:%s)|(?:%s) pasad[oa])" % (
+_DATE_SPAN = r"(?:today|earlier today|yesterday|hoy|hoy temprano|ayer|\d{4}-\d{2}-\d{2}|\d{1,3} days? ago|hace \d{1,3} dias?|last (?:%s)|(?:%s) pasad[oa])" % (
     "|".join(_DAY_NAMES), "|".join(_DAY_NAMES))
 _DATE_RECALL_EN = re.compile(
     r"(?:(?:can|could) you |please )?(?:remind me )?(?:what (?:did i (?:tell you|say|share|mention|ask you to save)|"
@@ -198,7 +198,7 @@ def dated_recall_request(message, today):
         if match is None:
             continue
         value = match["when"]
-        if value in ("today","hoy"):
+        if value in ("today","earlier today","hoy","hoy temprano"):
             return today, language
         if value in ("yesterday","ayer"):
             return today-timedelta(days=1), language

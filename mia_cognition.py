@@ -1610,6 +1610,24 @@ class CognitiveMind(Mind):
             "/calendar":("calendar",None),
         }
         cq=calendar_queries.get(n)
+        from mia_avatar_context import holiday_on, holiday_on_request
+        requested_holiday = holiday_on_request(n)
+        if requested_holiday is not None:
+            day, lang, federal, observed = requested_holiday
+            self.awaiting_memory=False
+            self._language(lang)
+            if day is None or not 2 <= day.year <= 9998:
+                reply = self.say("Which valid date did you mean?", "¿A qué fecha válida te refieres?")
+            else:
+                row = holiday_on(day, federal=federal, observed=observed)
+                if row is None:
+                    reply = self.say(f"My US calendar has no matching holiday on {day}.",
+                                     f"Mi calendario de EE. UU. no registra un feriado de ese tipo el {day}.")
+                else:
+                    reply = row[lang] + f" ({row['actual_date']})."
+                    if row["date"] is not None and row["date"] != row["actual_date"]:
+                        reply += self.say(f" Federal observance: {row['date']}.", f" Observancia federal: {row['date']}.")
+            return self._record("calendar", "verified_rule", "Built-in US holiday date and federal observance.", reply)
         if cq:
             from datetime import timedelta
             from mia_avatar_context import calendar_context,observed_context
