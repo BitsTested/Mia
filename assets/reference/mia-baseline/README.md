@@ -1,5 +1,7 @@
 # MIA age-35 master for approval
 
+[Face and hair review, with Blender model and expressions video](naked-mode/face-and-hair-review/README.md)
+
 ## Base for nude 3D work
 
 Use the [folded turnaround](naked-mode/anime-bed/folded-turnaround/README.md) for MIA’s nude 3D studies. The [manifest](naked-mode/base-3d.json) identifies the exact Blender file, scene, material and source revision. Preserve the rig and pose the character in a working copy. The 2D atlas and app remain unchanged.
