@@ -10,13 +10,25 @@ from unittest.mock import Mock, patch
 
 from mia_context import everyday_check_in
 from mia_desktop_session import DesktopSession
-from mia_mind import AnswerCancelled, DEFAULT_MODEL, InferenceFailure, LocalModel, reported_inference_failure
+from mia_mind import AnswerCancelled, DEFAULT_MODEL, InferenceFailure, LocalModel, literal_ack_request, reported_inference_failure
 from mia_output_contract import OutputContractError
 from mia_runtime import LocalRuntime
 
 
 class OrdinaryContextTests(TestCase):
     response = b'{"message":{"content":"A complete reply."},"done_reason":"stop"}'
+
+    def test_desktop_cpu_probes_use_literal_payload_without_reference_context(self):
+        model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
+        for prompt, code in (("Reply with the exact code ONLY: violet-731.", "violet-731"),
+                             ("Responde solo con el código exacto: azul-482.", "azul-482")):
+            self.assertEqual(literal_ack_request(prompt), code)
+            raw = json.dumps({"message": {"content": code}, "done_reason": "stop"}).encode()
+            with patch.object(model, "_read_chat", return_value=raw) as send:
+                self.assertEqual(model.answer(prompt, {"language": "en", "self_model": {"host": "unused"}}), code)
+                self.assertNotIn(b"unused", send.call_args.args[0].data)
+                self.assertEqual(model.last_metrics["instruction_route"], "literal_acknowledgment")
+        self.assertIsNone(literal_ack_request("Reply with the exact code ONLY: violet-731. Then save it."))
 
     def test_check_in_matches_a_whole_request(self):
         self.assertEqual(everyday_check_in("Hey MIA, good morning! How’s it going?"), "social_check_in")

@@ -536,6 +536,11 @@ def literal_ack_request(message):
     """
     if "\n" in message or "\r" in message:
         return None
+    explicit_code = re.fullmatch(
+        r'(?:reply with the exact code only|responde solo con el c[oó]digo exacto):\s*'
+        r'([a-záéíóúüñ0-9][a-záéíóúüñ0-9_-]{0,23})[.!]?', message.strip(), re.I)
+    if explicit_code:
+        return explicit_code[1]
     match = re.fullmatch(
         r'(?:(?P<statement>.+[.!])\s+)?(?:reply|respond|answer|responde|contesta)'
         r'(?:\s+(?:exactly|only|exactamente|solo))?(?:\s+(?:with|con))?\s+'

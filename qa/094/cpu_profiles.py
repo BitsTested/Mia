@@ -8,7 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Event
 from time import perf_counter, sleep
-from urllib.request import Request, urlopen
+from urllib.request import ProxyHandler, Request, build_opener
 
 
 def main():
@@ -19,11 +19,13 @@ def main():
     parser.add_argument("--log", type=Path, required=True)
     parser.add_argument("--quantized", action="store_true", help="Examine the separate flash/q8 listener with the matched control.")
     parser.add_argument("--flash-off", action="store_true", help="Examine the separate f16 listener with flash attention disabled.")
+    parser.add_argument("--micro", action="store_true", help="Use short synthetic literal-marker requests to measure allocation.")
+    parser.add_argument("--control-only", action="store_true", help="Run the matched four-thread control only.")
     args = parser.parse_args()
     sys.path.insert(0, str(args.source.resolve()))
     from mia_acceleration import installed_digest
     from mia_desktop_session import DesktopSession
-    from mia_mind import LocalModel
+    from mia_mind import LocalModel, literal_ack_request
     from mia_runtime import _local_json, model_allocation
     from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
 
@@ -34,17 +36,25 @@ def main():
         ("cpu-auto-8192", None, 8192, 512), ("cpu4-4096", 4, 4096, 512),
         ("cpu4-2048", 4, 2048, 512), ("cpu4-batch256", 4, 8192, 256),
     ]
-    if args.quantized or args.flash_off:
+    if args.quantized or args.flash_off or args.control_only:
         variants = variants[:1]
     report = {"comparison": "isolated hosted CPU, equal prompts, cold load then warm follow-up",
               "runtime": "0.15.6", "digest": PINNED_DIGEST,
-              "flash_and_q8_requested": args.quantized, "flash_off_requested": args.flash_off, "profiles": []}
+              "flash_and_q8_requested": args.quantized, "flash_off_requested": args.flash_off,
+              "synthetic_literal_probes": args.micro, "profiles": []}
+    probes = (("cold", "en", "Hey MIA, how are you doing?"), ("warm", "es", "Hola MIA, ¿me oyes?"))
+    if args.micro:
+        probes = (("cold", "en", 'Reply only with "violet-731".'),
+                  ("warm", "es", 'Responde solo con "azul-482".'))
+        if any(literal_ack_request(prompt) is None for _, _, prompt in probes):
+            raise ValueError("A synthetic probe fell outside the short literal request path.")
+    opener = build_opener(ProxyHandler({}))
     for name, threads, context, batch in variants:
         # This CLI is used only with the isolated engineering listener.
         request = Request(f"http://127.0.0.1:{args.port}/api/generate",
                           json.dumps({"model": PINNED_TAG, "keep_alive": 0}).encode(),
                           {"Content-Type": "application/json"})
-        with urlopen(request, timeout=15) as response:
+        with opener.open(request, timeout=15) as response:
             assert json.load(response)["done"]
         deadline = perf_counter() + 15
         while model_allocation(PINNED_TAG, _local_json("ps", args.port))["placement"] != "not_loaded":
@@ -58,8 +68,7 @@ def main():
         profile = {"name": name, "requests": model.runner_options, "turns": []}
         with TemporaryDirectory() as directory, closing(DesktopSession(
                 Path(directory) / "cpu-test.sqlite3", model=model, speech=object())) as session:
-            for label, language, prompt in (("cold", "en", "Hey MIA, how are you doing?"),
-                                            ("warm", "es", "Hola MIA, ¿me oyes?")):
+            for label, language, prompt in probes:
                 session.configure(language, False, None)
                 before = model_allocation(PINNED_TAG, _local_json("ps", args.port))
                 started = perf_counter()
