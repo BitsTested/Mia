@@ -1,5 +1,7 @@
 # MIA face design review
 
+See the [fitted-head comparison](../fitted-head-review/README.md) for the revision addressing the difference between the face design and the earlier Blender study.
+
 ![MIA face design in front, three-quarter, and profile views](face-design.png)
 
 The new face sheet returns to the age-35 design with a tapered oval, warm brown eyes, dark brows, swept chestnut waves, and gold hoops. The relaxed closed-mouth smile is the expression target. This is an original concept generated from the character sheets and facial contour cues.
