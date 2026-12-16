@@ -1,3 +1,9 @@
+# 0.9.5 | Director-authorized performance-only feature freeze (December 16, 2026)
+
+No new features. The Director's exclusive current use platform is the base ROG Xbox Ally. Fix the actual conversation engine and performance regression before any expansion. First isolate direct Ollama performance versus the exact application, reproduce missed conversational intent and prompt-scope failures, and establish safe memory-aware CPU/Radeon use. Current 0.9.4 physical gate failed. [Binding performance recovery mandate](095_PERFORMANCE_RECOVERY_MANDATE.md). No publication or merge without specific approval.
+
+---
+
 # 0.9.4 | Physical diagnostics and reproduced greeting misroute (December 16, 2026)
 
 The Director supplied schema-2 diagnostics after the successful physical 0.9.4 update. Exact canonical checkpoint `3420b71195d8641e48f2614b73b7011b9e91acf1`, installation bridge `1aca5f803d568da6f436c5057c8f9ca5001fe2b3`. Three completed voice-turn records: 180.086 s routing/reply timeout, 10.357 ms local reply with zero neural attempts, and 183.174 s routing/reply timeout. Both failed turns had one neural attempt, no transcript repair, and no completed inference metrics; the first cache sample retained zero and had 1857 remaining tokens. Verified owned Ollama 0.15.6, exact pinned Qwen, CPU only, 4/8 logical CPU threads, 8192 context, batch 512, Flash Attention enabled, 0/37 layers offloaded and zero GPU bytes. At report instant 1.17 GiB available of 9.70 GiB OS-visible RAM (0.9.3 report 1.88 GiB available), 3.82 GiB model allocation, external power connected. Those are instantaneous samples, not proof of paging or sustained load. ASR 1.35–4.45 s; zero repair calls. Local reply Dora synthesis 10.606 s, playback-ready ~11.172 s after reply dispatch. Actual audio onset not recorded. Walking style approved, no interval samples; no smoothness claim.
