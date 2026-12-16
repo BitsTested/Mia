@@ -905,7 +905,7 @@ class LocalModel:
         refined_prefix_applied = False
         clock_last_applied = False
         user = message
-        reference = {}
+        sent_context = {}
         inline_task = inline_language_task(message) if not context.get("selected_file") else None
         task = inline_task if self.native_chat else None
         grounding = context.get("grounded_recall")
@@ -949,7 +949,9 @@ class LocalModel:
             language = "Spanish" if context["language"] == "es" else "English"
             style = ORDINARY_SYSTEM_PROMPT if self.ordinary_prompt else STANDALONE_SYSTEM_PROMPT
             if self.ordinary_prompt:
-                relationship = phase_change_reference(message, [turn["user"] for turn in followup or ()])
+                previous_questions = [turn["user"] for turn in followup or ()]
+                relationship = (physics_reference(" ".join((*previous_questions, message)), scenario=True)
+                                or phase_change_reference(message, previous_questions))
                 if relationship:
                     style += " Apply this relationship when it is relevant to the question. " + relationship
                 if situation_advice(followup[0]["user"] if followup else message):
@@ -1204,7 +1206,7 @@ class LocalModel:
             context = fit_context(context)
             if self.lean_prompt:
                 context = lean_model_context(context)
-            reference = context
+            sent_context = context
             data = {"context": context, "language_hints": message_hints}
             # Scoped native candidate only: omit an empty optional hint list.
             # Nonempty hints, all evidence and all default routes remain unchanged.
@@ -1437,7 +1439,7 @@ class LocalModel:
                              "grounded_user_bytes":len(user.encode("utf-8")) if grounded else None,
                              "system_prompt_bytes":len(system.encode("utf-8")),
                              "prompt_input_bytes":prompt_input_sizes(
-                                 "" if check_in == "message_check_in" else message, user, history, reference),
+                                 "" if check_in == "message_check_in" else message, user, history, sent_context),
                              "prompt_layout":"native" if self.native_chat else "legacy",
                              "language_task":task is not None,
                              "legacy_language_task":inline_task is not None and not self.native_chat,

@@ -84,6 +84,18 @@ class OrdinaryContextTests(TestCase):
             system = json.loads(send.call_args.args[0].data)["messages"][0]["content"]
             self.assertIn("cannot by itself restore net evaporation at equilibrium", system)
 
+    def test_bounded_gas_scenario_keeps_unknown_initial_conditions(self):
+        model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
+        question = ("Dos recipientes sellados contienen gas a la misma temperatura. "
+                    "Uno es rígido y otro se puede deformar. Si los calentamos, ¿qué presión se puede calcular?")
+        with patch.object(model, "_read_chat", return_value=self.response) as send:
+            model.answer(question, {"language": "es"})
+            messages = json.loads(send.call_args.args[0].data)["messages"]
+            self.assertEqual(model.last_metrics["context_scope"], "fresh_standalone")
+            self.assertIn("temperature alone cannot determine", messages[0]["content"])
+            self.assertIn("do not establish equal initial pressures", messages[0]["content"])
+            self.assertEqual(messages[-1]["content"], question)
+
     def test_independent_scenarios_preserve_the_question_and_guard_evidence(self):
         model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
         with patch.object(model, "_read_chat", return_value=self.response) as send:

@@ -51,7 +51,7 @@ _SEALED = re.compile(r"\b(?:sealed|airtight|cerrad[oa]s?|sellad[oa]s?|herm[eé]t
 _GAS_VESSEL = re.compile(r"\b(?:air|gas|bottle|container|vessel|syringe|aire|botella|recipiente|jeringa)\b", re.I)
 _STATE = re.compile(r"\b(?:cool\w*|warm\w*|heat\w*|temperatur\w*|pressure|volume|presi[oó]n|volumen|enfr[ií]\w*|calent\w*)\b", re.I)
 _RIGID = re.compile(r"\b(?:rigid|stiff|r[ií]gid[oa]s?)\b", re.I)
-_FLEXIBLE = re.compile(r"\b(?:flexible|compliant|deformable|el[aá]stic[oa]s?)\b", re.I)
+_FLEXIBLE = re.compile(r"\b(?:flexible|compliant|deform\w*|el[aá]stic[oa]s?)\b", re.I)
 _GAUGE = re.compile(r"\b(?:gauge|man[oó]metro|presi[oó]n manom[eé]trica)\b", re.I)
 _WATER = re.compile(r"\b(?:water|wet|damp|humidity|humid|agua|humedad|h[uú]med\w*|mojad\w*)\b", re.I)
 _DRYING = re.compile(r"\b(?:dries|drying|dry faster|evaporat\w*|seca|secan|secar(?:se)?|secad[oa]s?|evapor\w*)\b", re.I)
@@ -73,9 +73,9 @@ def phase_change_reference(question, previous_questions=()):
     return ""
 
 
-def physics_reference(request):
+def physics_reference(request, *, scenario=False):
     """Return bounded textbook relationships for explicit explanatory questions."""
-    if not _EXPLANATION.search(request) or wants_json(request):
+    if (not scenario and not _EXPLANATION.search(request)) or wants_json(request):
         return ""
     if _HYDRAULICS.search(request) and _PISTON.search(request):
         return ("An unchanged piston specifies its area, not a fixed force, pressure or stroke. "
@@ -96,7 +96,9 @@ def physics_reference(request):
                  "The rigid wall can sustain a pressure difference; no pressure equality is implied.")
         flexible = ("A flexible wall can change V, so temperature alone cannot determine P_inside. "
                     "Inward collapse requires outside pressure greater than inside by enough to overcome wall resistance. "
-                    "Use the final pressure difference as well as the initial pressures and wall behavior.")
+                    "Use the final pressure difference as well as the initial pressures and wall behavior. "
+                    "The same gas and starting temperature do not establish equal initial pressures. "
+                    "Do not rank the pressures of separate vessels without the required initial and boundary conditions.")
         rigid_mentioned, flexible_mentioned = _RIGID.search(request), _FLEXIBLE.search(request)
         if rigid_mentioned and not flexible_mentioned:
             return common + rigid
