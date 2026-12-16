@@ -631,11 +631,20 @@ class IntegratedPriorityTests(unittest.TestCase):
         started=Event()
         result=[]
         payload=json.dumps({"message":{"content":"fixture reply"},"done":True}).encode()
-        def run():
+        # Signal the actual acquire attempt. Prompt construction under CPU
+        # contention used to consume most of the artificial hold interval.
+        from contextlib import contextmanager
+        real_gate=model.engine_gate
+        @contextmanager
+        def observed_gate():
             started.set()
+            with real_gate:
+                yield
+        def run():
             result.append(model.answer("Explain a fictional hiking route.",{"language":"en"}))
-        with patch.object(model,"_connect",side_effect=lambda *_:io.BytesIO(payload)):
-            with model.engine_gate:
+        with patch.object(model,"_connect",side_effect=lambda *_:io.BytesIO(payload)), \
+                patch.object(model,"engine_gate",observed_gate()):
+            with real_gate:
                 thread=Thread(target=run)
                 thread.start()
                 self.assertTrue(started.wait(2))

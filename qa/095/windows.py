@@ -21,7 +21,7 @@ from mia_runtime import LocalRuntime, CPU_FALLBACK
 from mia_acceleration import Z2_A
 from mia_mind import LocalModel
 from mia_desktop_session import DesktopSession
-from mia_diagnostics import runtime_measurements, turn_measurements
+from mia_diagnostics import runtime_measurements, turn_measurements, comparison_measurements
 
 OUT = ROOT / "windows-095"
 SOURCE = os.environ["GITHUB_SHA"]
@@ -64,6 +64,20 @@ def exercise(home, cache):
             subprocess.run([sys.executable,str(ROOT/"qa/095/compare.py"),mode,str(OUT/(name+".json")),
                             "--isolated-port",str(port),"--log",str(log),"--threads","4","--source",str(path),
                             "--checkpoint",checkpoint,"--short"],check=True,timeout=410)
+        # One-token probes measure allocation / dispatch only, never answer speed.
+        assert runtime.verified_owned()
+        subprocess.run([sys.executable,str(ROOT/"qa/094/cpu_profiles.py"),str(ROOT),
+                        str(OUT/"allocation.json"),"--port",str(port),"--log",str(log),"--allocation"],
+                       check=True,timeout=650)
+        # Same gated comparison as the UI, with an injected SKU. The real
+        # driver, power and available memory determine admissibility.
+        from unittest.mock import patch
+        with patch("mia_awareness.host_identity",return_value=host):
+            comparison=runtime.comparison(model,print)
+        data["comparison"]=comparison_measurements(comparison)
+        save()
+        with runtime._resource_gate, model.engine_gate:
+            assert runtime.release_for_comparison()
         with closing(DesktopSession(home/"fixture.sqlite3",model=model,speech=object())) as session:
             for stmt in ("my favorite color is green", "my full name is Ivy Z. Vale", "my favorite sport is tennis"):
                 session.respond("Remember that " + stmt + ".", print)

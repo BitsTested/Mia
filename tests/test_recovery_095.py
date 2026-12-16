@@ -10,9 +10,9 @@ from unittest.mock import Mock, patch
 
 from mia_acceleration import AllyRequestPolicy, CPU_FALLBACK, GIB, Z2_A, context_requirement
 from mia_desktop_session import DesktopSession
-from mia_diagnostics import turn_measurements
+from mia_diagnostics import turn_measurements, comparison_measurements, summarize_window
 from mia_mind import LocalModel
-from mia_runtime import LocalRuntime
+from mia_runtime import LocalRuntime, quick_performance_benchmark
 from mia_runtime_probe import PINNED_TAG, PINNED_DIGEST
 from qa.release_acceptance import controlled_update
 
@@ -99,12 +99,96 @@ class ManagedAllyTests(TestCase):
         self.assertEqual(options,CPU_FALLBACK)
         self.assertEqual(self.policy.last["fallback_reason"],"resize_needs_headroom")
 
+    def test_partial_placement_cannot_validate_full_request_or_enable_overlap(self):
+        self.policy.before_payload(CPU_FALLBACK,SHORT)
+        self.report.update(runner_generation=1,offloaded_layers=16,backend="vulkan",resident_models_count=1,
+                           allocation={"placement":"hybrid","gpu_bytes":GIB,"model_bytes":3*GIB,
+                                       "context_length":4096,"digest":PINNED_DIGEST})
+        self.policy.after(True)
+        self.assertFalse(self.policy.last.get("attributed_gpu"))
+        self.assertFalse(self.policy.speech_overlap_allowed())
+        self.assertEqual(self.policy.before_payload(CPU_FALLBACK,SHORT)["num_gpu"],0)
+
     def test_no_discovery_selects_cpu_and_preserves_large_window(self):
         self.report.update(radeon_vulkan_discovered=False,available_ram_bytes=5*GIB)
         self.assertEqual(self.policy.before_payload(CPU_FALLBACK,SHORT),CPU_FALLBACK | {"num_ctx":2048})
         self.assertEqual(self.policy.last["fallback_reason"],"radeon_not_discovered")
         self.assertEqual(context_requirement({"prompt":""}),8192)
         self.assertEqual(self.policy.before_payload(CPU_FALLBACK,SHORT | {"options":{"num_predict":4096}}),CPU_FALLBACK)
+
+
+    def test_comparison_releases_only_owned_single_pinned_allocation(self):
+        with patch("mia_runtime.build_opener") as opener, patch.object(self.runtime,"verified_owned",return_value=False) as owned, \
+                patch.object(self.runtime,"runtime_json") as inventory:
+            self.assertFalse(self.runtime.release_for_comparison())
+            inventory.assert_not_called()
+            owned.return_value = True
+            for response in ({}, {"models":[{}]}, {"models":INVENTORY["models"]+[{}]}):
+                inventory.return_value=response
+                self.assertFalse(self.runtime.release_for_comparison())
+            opener.assert_not_called()
+            inventory.side_effect=[INVENTORY,{"models":[]}]
+            opener.return_value.open.return_value=BytesIO(b'{"done":true,"done_reason":"unload"}')
+            self.assertTrue(self.runtime.release_for_comparison())
+            req=opener.return_value.open.call_args.args[0]
+            self.assertEqual(req.full_url,"http://127.0.0.1:11771/api/generate")
+            self.assertEqual(json.loads(req.data),{"model":PINNED_TAG,"keep_alive":0,"stream":False})
+
+    def test_no_offload_credit_for_wrong_layer_count_or_stale_runner(self):
+        with patch.object(self.runtime,"verified_owned",return_value=True), \
+                patch.object(self.runtime,"runtime_json",return_value=INVENTORY):
+            check = self.runtime.comparison_admitted
+            self.assertTrue(check(self.report,37,None))
+            battery=self.report | dict(external_power=False,available_ram_bytes=7*GIB)
+            self.assertTrue(check(battery,16,None))
+            self.assertFalse(check(battery,37,None))
+            self.assertFalse(check(battery | {"battery_percent":31},16,None))
+            self.assertFalse(check(self.report | {"available_ram_bytes":7*GIB},37,None))
+            self.assertFalse(check(self.report | {"radeon_vulkan_discovered":False},16,None))
+            self.assertFalse(check(self.report | {"resident_models_count":None},0,None))
+            warm=self.report | dict(runner_generation=6,offloaded_layers=16,total_layers=37,backend="vulkan",
+                available_ram_bytes=4*GIB,resident_models_count=1,
+                allocation={"digest":PINNED_DIGEST,"model_bytes":3*GIB,"gpu_bytes":GIB,"context_length":4096})
+            self.assertTrue(check(warm,16,warm))
+            self.assertFalse(check(warm,16,warm | dict(runner_generation=4)))
+            self.assertFalse(check(warm,37,warm))
+
+    def test_matching_cpu_partial_and_full_trials_require_actual_placement(self):
+        calls=[]
+        def snapshots(n):
+            calls.append(n)
+            if len(calls) in (1,7,13):
+                return self.report
+            # Full trial silently falls back to CPU. Its timing must not be counted.
+            n=0 if n==37 else n
+            return self.report | dict(backend="vulkan" if n else "cpu",
+                       runner_generation=1,offloaded_layers=n,total_layers=37,resident_models_count=1,
+                       allocation={"digest":PINNED_DIGEST,"context_length":4096,"model_bytes":3*GIB,
+                                   "gpu_bytes":GIB if n else 0})
+        with patch.object(self.runtime,"verified_owned",return_value=True), \
+                patch.object(self.runtime,"runtime_json",return_value=INVENTORY), \
+                patch.object(self.runtime,"release_for_comparison",return_value=True) as release, \
+                patch.object(LocalModel,"answer",side_effect=["violet-731","azul-482","orange-629"]*3) as ask:
+            results=quick_performance_benchmark(Mock(),managed_comparison=self.runtime,snapshot=snapshots)
+        self.assertEqual(ask.call_count,7)
+        self.assertEqual(release.call_count,3)
+        self.assertEqual([r["all_quality_pass"] for r in results["results"]],[True,True,False])
+        self.assertEqual([r["requested"]["num_gpu"] for r in results["results"]],[0,16,37])
+        self.assertTrue(all(r["requested"]["num_ctx"]==4096 for r in results["results"]))
+        results["results"][0]["trials"][0]["metrics"]["secret"]="PRIVATE"
+        safe=comparison_measurements(results)
+        self.assertNotIn("PRIVATE",json.dumps(safe))
+        self.assertFalse(safe[2]["trials"][0]["placement_verified"])
+        self.assertTrue(safe[1]["trials"][1]["placement_verified"])
+
+    def test_failures_stay_in_attempt_wait_distribution(self):
+        marker={"event":"measurement_window"}
+        timeout={"pipeline":{"neural_answer_attempts":1},"transport_failure":"timeout",
+                 "inference":{"wall_seconds":180.1}}
+        result=summarize_window([marker,timeout])
+        self.assertEqual(result["failures"],1)
+        self.assertEqual(result["neural_attempt_wait_seconds"]["max"],180.1)
+        self.assertEqual(result["completed"]["unknown_residency"]["count"],0)
 
 
 class ConversationTests(TestCase):
@@ -183,3 +267,55 @@ class ConversationTests(TestCase):
         self.assertEqual(digest,"d84ddba7936f99c000216606b626513d7228062f5d3ee831de4da1435ded3310")
         self.assertEqual(version,"0.9.4")
         self.assertTrue(url.endswith("/v0.9.4/application.zip"))
+
+    def test_new_public_subject_and_native_spanish_followup(self):
+        self.s.mind.clear_context()
+        self.s.configure("es",False,None)
+        self.s.mind.remember_turn("I am away for three days. What about my garden?", "Check the pots.")
+        raw=b'{"message":{"content":"El vapor se vuelve agua."},"done_reason":"stop"}'
+        with patch.object(self.model,"_read_chat",return_value=raw) as send:
+            topic = "¿Qué hace que el pan se endurezca al enfriarse?"
+            self.s.respond(topic,Mock())
+            wire=json.loads(send.call_args.args[0].data)
+            self.assertNotIn("garden",str(wire))
+            self.assertEqual(wire["messages"][-1]["content"],topic)
+            followup = "¿Es mejor congelarlo o refrigerarlo?"
+            self.s.respond(followup,Mock())
+            messages=json.loads(send.call_args.args[0].data)["messages"]
+            self.assertEqual([m["role"] for m in messages],["system","user","assistant","user"])
+            self.assertEqual([m["content"] for m in messages[1:]],[topic,"El vapor se vuelve agua.",followup])
+            self.assertNotIn("garden",str(messages))
+            self.assertGreater(self.model.last_metrics["prompt_input_bytes"]["history"],0)
+
+    def test_short_phase_change_grounding_preserves_general_conditionals(self):
+        from mia_output_contract import phase_change_reference
+        text=phase_change_reference("¿Por qué se empaña un cristal?")
+        self.assertIn("condenses into liquid droplets", text)
+        self.assertNotIn("Ventilation",text)
+        qualified=phase_change_reference("Can ventilation clear condensation at equal humidity?")
+        self.assertIn("Equal relative humidity",qualified)
+        self.assertEqual(phase_change_reference("What causes leaves to turn red?"),"")
+
+
+class DiscoveryTests(TestCase):
+    def test_pinned_log_separates_discovery_from_placement_without_names(self):
+        from mia_gpu import EngineEvidence
+        from mia_diagnostics import runtime_measurements
+        reader=EngineEvidence()
+        for line in (
+                b'level=DEBUG source=runner.go:124 msg="evaluating which, if any, devices to filter out" initial_count=2',
+                b'level=DEBUG source=runner.go:229 msg="dropping duplicate device" id=private library=Vulkan',
+                b'level=INFO source=types.go:42 msg="inference compute" id=p library=Vulkan description="AMD Radeon private" type=iGPU'):
+            reader.observe(line)
+        sample=runtime_measurements(reader.diagnostics({},requested_vulkan=True))
+        self.assertEqual(sample["devices_before_filtering"],2)
+        self.assertTrue(sample["duplicate_vulkan_filtered"])
+        self.assertTrue(sample["integrated_radeon_vulkan"])
+        self.assertIsNone(sample["backend"])
+        self.assertNotIn("private",json.dumps(sample))
+        reader=EngineEvidence()
+        reader.observe(b'level=DEBUG source=runner.go:124 msg="evaluating which, if any, devices to filter out" initial_count=0')
+        sample=runtime_measurements(reader.diagnostics({},requested_vulkan=True))
+        self.assertEqual(sample["devices_before_filtering"],0)
+        self.assertFalse(sample["radeon_vulkan_discovered"])
+        self.assertNotIn("discovery_runner_error",sample)

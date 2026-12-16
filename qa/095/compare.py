@@ -27,6 +27,18 @@ FOLLOW = [("en", "How are you?"), ("es", "¿Cómo estás?"),
           ("en", "My friend sent a photo. Can you tell the exact location without seeing it?"),
           ("es", "¿Y cómo se llama mi vecino?")]
 
+# Independent cross-language check after revising the compact route. No
+# instruction or reference answer from here is sent as a system prompt.
+HELD_OUT = [
+    ("en","I have fifteen minutes before a call. What could I do to relax?"),
+    ("en","Correction, the call starts in two minutes and I must stay at my desk. What fits now?"),
+    ("es","¿Y si no quiero cerrar los ojos?"),
+    ("es","¿Qué provoca las gotas en la parte de afuera de una botella fría?"),
+    ("es","¿Y si el aire está muy seco?"),
+    ("en","Did I tell you which station my cousin uses?"),
+]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("mode", choices=["raw", "chat", "app", "replay", "continuity"])
@@ -36,6 +48,7 @@ def main():
     p.add_argument("--isolated-port", type=int, required=True)
     p.add_argument("--log", type=Path, required=True)
     p.add_argument("--short", action="store_true", help="Two matched everyday topics only.")
+    p.add_argument("--held-out", action="store_true", help="Independent continuity questions")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--ctx", type=int, default=8192)
     p.add_argument("--batch", type=int, default=512)
@@ -80,6 +93,10 @@ def main():
         questions = FOLLOW if a.mode=="continuity" else PAIR
         if a.short:
             questions = PAIR[1:]
+        if a.held_out:
+            if a.mode != "continuity" or a.short:
+                p.error("Held-out questions require the continuity mode")
+            questions = HELD_OUT
         for i,(lang,q) in enumerate(questions):
             if a.mode!="continuity":
                 session.mind.clear_context()
