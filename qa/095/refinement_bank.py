@@ -22,3 +22,13 @@ UNSEEN = [
     ("en", "Why does a metal railing feel colder than wood in the same room?"),
     ("en", "Explain whether that tells me which has the higher temperature and why."),
 ]
+
+# Reserved for evaluating transfer after inspecting the failures in UNSEEN.
+TRANSFER = [
+    ("en", "Why is it easier to ride a bike downhill?"),
+    ("es", "¿Y si sopla viento en contra?"),
+    ("es", "Necesito una actividad para dos personas. Tengo un balón y una cuerda."),
+    ("es", "En realidad solo tengo la cuerda. ¿Qué podemos hacer?"),
+    ("en", "What if neither of us can jump?"),
+    ("en", "What color is my suitcase?"),
+]

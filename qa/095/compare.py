@@ -52,6 +52,7 @@ def main():
     bank.add_argument("--held-out", action="store_true", help="Independent continuity questions")
     bank.add_argument("--refinement", action="store_true", help="Corrections and topic isolation")
     bank.add_argument("--unseen", action="store_true", help="Independent refinement holdout")
+    bank.add_argument("--transfer", action="store_true", help="Fresh post-correction questions")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--ctx", type=int, default=8192)
     p.add_argument("--batch", type=int, default=512)
@@ -96,11 +97,12 @@ def main():
         questions = FOLLOW if a.mode=="continuity" else PAIR
         if a.short:
             questions = PAIR[1:]
-        if a.held_out or a.refinement or a.unseen:
+        if a.held_out or a.refinement or a.unseen or a.transfer:
             if a.mode != "continuity" or a.short:
                 p.error("Held-out questions require the continuity mode")
-            from refinement_bank import REFINEMENT, UNSEEN
-            questions = REFINEMENT if a.refinement else UNSEEN if a.unseen else HELD_OUT
+            from refinement_bank import REFINEMENT, UNSEEN, TRANSFER
+            questions = (REFINEMENT if a.refinement else UNSEEN if a.unseen
+                         else TRANSFER if a.transfer else HELD_OUT)
         for i,(lang,q) in enumerate(questions):
             if a.mode!="continuity":
                 session.mind.clear_context()

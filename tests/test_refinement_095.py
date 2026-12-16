@@ -52,6 +52,12 @@ class ProfileContext(TestCase):
         self.assertNotIn("Yuri", str(wire))
         self.assertIn("blue door", str(self.wire("What can you tell me about my workshop?")))
 
+    def test_alternative_still_identifies_which_prior_suggestion_to_replace(self):
+        self.session.mind.remember_turn("What could we play?", "Try tennis.")
+        other = self.wire("Correction: only a ball is available. What could we play instead?")
+        self.assertIn("Try tennis.", str(other["messages"]))
+        self.assertIn("correction", other["messages"][0]["content"])
+
     def test_revisions_do_not_erase_the_question_or_constraints(self):
         first = "I have 20 minutes and an apple. What can I make?"
         self.wire(first)
@@ -67,6 +73,44 @@ class ProfileContext(TestCase):
         self.assertEqual(self.model.last_metrics["route_reason"],"social_check_in")
         self.wire("How is your day going? Tell me about my workshop.")
         self.assertNotEqual(self.model.last_metrics["route_reason"],"social_check_in")
+
+
+    def test_public_followup_also_reinforces_the_new_language(self):
+        self.session.mind.remember_turn("¿Por qué flotan algunos barcos?", "Por el empuje del agua.")
+        wire = self.wire("What if the water is saltier?")
+        self.assertEqual(self.model.last_metrics["route_reason"], "standalone_followup")
+        self.assertIn("empuje", wire["messages"][-2]["content"])
+        self.assertEqual(wire["messages"][-1]["content"], "Reply in English.\nWhat if the water is saltier?")
+
+    def test_changed_comparison_keeps_both_conditions_without_prior_conclusion(self):
+        previous = "Why do small stones cool faster than large ones?"
+        self.session.mind.remember_turn(previous, "An earlier estimate.")
+        followup = "What if both are wrapped in cloth?"
+        payload = self.wire(followup)
+        self.assertIn(previous, str(payload))
+        self.assertNotIn("earlier estimate", str(payload))
+        self.assertEqual(payload["messages"][-1]["content"],followup)
+
+    def test_self_contained_request_after_explanation_does_not_restore_stale_subject(self):
+        opener = "I need an indoor game for two players. I've got a deck of cards and a ball."
+        self.session.mind.remember_turn("Why does a compass point north?", "The magnetic field.")
+        self.session.mind.remember_turn("What if the needle is stuck?", "Check friction.")
+        self.assertNotIn("compass", str(self.wire(opener)))
+        correction = "Actually only the cards are available. What can we play?"
+        wire = "\n".join(m["content"] for m in self.wire(correction)["messages"])
+        self.assertIn(opener, wire)
+        self.assertIn(correction, wire)
+        self.assertNotIn("compass", wire)
+        self.assertNotIn("needle", wire)
+        self.assertEqual(self.session.mind.session_turns[0]["user"], "Why does a compass point north?")
+
+    def test_previous_private_limit_and_dependent_request_survive(self):
+        self.session.mind.remember_turn("Why does pastry rise in an oven?", "Expanding gases.")
+        self.session.mind.remember_turn("What if I have an allergy to walnuts?", "Avoid those nuts.")
+        self.assertIn("walnuts", str(self.wire("I need a simple dessert. I have some nuts and fruit.")))
+        self.session.mind.clear_context()
+        self.session.mind.remember_turn("Why does a telescope gather light?", "The lens collects incoming light.")
+        self.assertIn("telescope", str(self.wire("I want a stand for it. I have some wood.")))
 
 
 class ManagedRuntime(TestCase):
@@ -121,6 +165,41 @@ class ManagedRuntime(TestCase):
         with patch.object(self.runtime,"prepare",return_value="ready"):
             self.runtime.start_configured(self.model,Mock())
         self.assertEqual(self.request()["num_gpu"],0)
+
+    def test_pressure_and_power_transitions_never_credit_old_gpu_memory(self):
+        # Synthetic admission only. Include the 0.9.4 diagnostic's free RAM.
+        self.policy.clock = lambda: self.now
+        self.now = 0
+        for _ in range(25):
+            for power, level, available, layers, context in (
+                (True, 80, 9, 37, 4096),
+                (False, 70, 8, 16, 4096),
+                (False, 20, 8, 0, 4096),
+                (True, 80, 1.17, 0, 2048),
+                (None, 50, 8, 0, 4096),
+                (True, 85, 6.2, 16, 4096),
+                (False, 60, 6.2, 0, 4096),
+                (True, 60, None, 0, 4096)):
+                self.now += 60
+                self.policy.invalidate_residency()
+                self.report.update(external_power=power, battery_percent=level,
+                    available_ram_bytes=int(available * GIB) if available else None)
+                selected = self.request()
+                self.assertEqual((selected["num_gpu"], selected["num_ctx"]), (layers, context))
+                self.assertFalse(self.policy.speech_overlap_allowed(battery=True))
+
+    def test_observation_straddling_a_process_change_is_not_owned(self):
+        stale = self.runtime.owned = object()
+        def change(*args, **kwargs):
+            self.runtime.owned = object()
+            return self.inventory
+        with patch.object(self.runtime,"performance_snapshot",return_value=dict(self.report)), \
+                patch.object(self.runtime,"runtime_json",side_effect=change), \
+                patch.object(self.runtime,"verified_owned",return_value=True), \
+                patch("mia_awareness.device_status",return_value={}):
+            snapshot,_ = LocalRuntime.request_resources(self.runtime, self.model)
+        self.assertIsNot(self.runtime.owned,stale)
+        self.assertFalse(snapshot["runtime_verified_owned"])
 
     def test_missing_model_blocks_dispatch_without_a_permanent_quarantine(self):
         from mia_mind import RuntimeNotReady

@@ -563,13 +563,35 @@ def _independent_subject(message):
                  or bool(_PUBLIC_EXPLANATION.fullmatch(folded))))
 
 
+_NEW_REQUEST = re.compile(
+    r"(?:i (?:need|want) (?:a|an)|(?:quiero|necesito) (?:un|una)) "
+    r"[^!?.;:]{10,150}\.\s+(?:i have|i've got|tengo|cuento con) [^?!.;:]{3,120}[.]?")
+
+
+def _new_request(message):
+    text = message.casefold().strip()
+    return (bool(_NEW_REQUEST.fullmatch(text)) and not _CONTEXT_REFERENCE.search(text)
+            and not re.search(r"\b(?:there|these|instead|other|that|those|this|same|it|them|too|also|"
+                              r"eso|esa|esta|mism[ao]|otra|otro|también|tambien|esos|estas)\b", text))
+
+
+def _preceding_explanation(turns, *, open_topic=False):
+    # A public follow-up can still include a personal limit. Never drop it
+    # just because the next request supplies new materials.
+    if any(re.search(r"\b(?:i|my|mine|me|our|we|yo|mi|mis|nos|nuestro|tengo|somos)\b",
+                     turn["user"], re.I) for turn in turns):
+        return False
+    topics = _public_topics(turns, open_topic=open_topic)
+    return topics is not None and (open_topic or bool(topics))
+
+
 _CAPABILITY = re.compile(
     r"(?:(?:can|could) (?:you|anyone|we|someone)|is it possible to|se puede|puedes|podrias) "
     r"(?:tell|determine|identify|know|infer|see|decir|saber|determinar|identificar) "
     r"[^?!.;:]{3,100}\b(?:a|an|un|una) [a-z]+(?: [a-z]+)? (?:without|sin) [^?!.;:]{3,95}[?]?")
 _PERSONAL_OBJECT = re.compile(
     r"(?:(?:what|who) (?:is|was) my|what (?:color|colour) is my|"
-    r"(?:como se llama|quien es|de que color es) mi) [a-z]+(?: [a-z]+){0,2}[?]?")
+    r"(?:como se llama|quien es|de que color es|en que ciudad vive|donde vive) mi) [a-z]+(?: [a-z]+){0,2}[?]?")
 _REVISION = re.compile(
     r"^(?:actually|correction|instead|in fact|i meant|change of plans|"
     r"en realidad|correccion|quise decir|me equivoque|rectifico|mejor dicho)\b")
@@ -588,7 +610,7 @@ def user_constraints_only(message):
                    if not unicodedata.combining(c))
     return (revised_conditions(text)
             and bool(re.search(r"\b(?:only|nothing else|solo|solamente|unicamente|tampoco)\b", text))
-            and not re.search(r"\b(?:you|choice|plan|suggestion|that|it|those|this|them|previous|your|eso|esa|lo|la otra|anterior|tu|dijiste|sugerencia)\b", text))
+            and not re.search(r"\b(?:you|choice|plan|suggestion|that|it|those|this|them|previous|your|instead|alternative|eso|esa|lo|la otra|en vez|alternativa|anterior|tu|dijiste|sugerencia)\b", text))
 
 
 def _dialogue_records(text, records):
@@ -645,14 +667,19 @@ def dialogue_context(message, context):
     recent = [t for t in recent if not everyday_check_in(t["user"])]
     if records:
         ordinary["relevant_memories"] = model_memories(records)
-    if (_independent_subject(message) and topic
+    # A complete new request that supplies its own resources can follow a
+    # public explanation. Keep private constraints, overlapping topics and
+    # recalled evidence even if the new sentence looks self-contained.
+    fresh = _new_request(message) and not recalled and _preceding_explanation(recent)
+    if ((_independent_subject(message) or fresh) and topic
             and not any(topic & _topic_terms(t["user"]) for t in recent + recalled)):
         recent, recalled = [], []
     elif not recalled:
         # Keep the newest independent topic and all of its follow-ups. If
         # the current question reopens an older subject, keep that evidence.
         for index in range(len(recent) - 1, 0, -1):
-            if _independent_subject(recent[index]["user"]):
+            if (_independent_subject(recent[index]["user"]) or
+                    (_new_request(recent[index]["user"]) and _preceding_explanation(recent[:index], open_topic=True))):
                 old_terms = set().union(*(_topic_terms(t["user"]) for t in recent[:index]))
                 if not (topic | _topic_terms(recent[index]["user"])) & old_terms:
                     recent = recent[index:]
