@@ -398,16 +398,27 @@ def standalone_followup(message, context, *, full_window=False, allow_local_cond
     """Carry complete public exchanges without dropping earlier context."""
     recent = context.get("recent_session_turns")
     limit = RECENT_TURNS if full_window else RECENT_TURNS-1
-    if (not isinstance(recent, list) or not 1 <= len(recent) <= limit
-            or not _public_followup(message, allow_local_conditions=allow_local_conditions)):
+    if not isinstance(recent, list) or not 1 <= len(recent) <= limit:
         return None
     if any(turn.get("status") != "unverified" or not 0 < len(turn.get("mia", "")) < 1500
            for turn in recent):
         return None
     other = {key: value for key, value in context.items() if key != "recent_session_turns"}
-    if not standalone_question(recent[0].get("user", ""), other, allow_local_conditions=allow_local_conditions):
+    public = recent
+    independent = False
+    if allow_local_conditions:
+        # Opening check-ins remain in the actual message history. Only skip
+        # them when identifying the topic for this bounded public conversation.
+        first_topic = next((i for i, turn in enumerate(recent) if not everyday_check_in(turn.get("user", ""))), len(recent))
+        public = recent[first_topic:]
+        independent = standalone_question(message, other, allow_local_conditions=True)
+        if not public:
+            return recent if independent else None
+    if not independent and not _public_followup(message, allow_local_conditions=allow_local_conditions):
         return None
-    if any(not _public_followup(turn.get("user", ""), allow_local_conditions=allow_local_conditions) for turn in recent[1:]):
+    if not standalone_question(public[0].get("user", ""), other, allow_local_conditions=allow_local_conditions):
+        return None
+    if any(not _public_followup(turn.get("user", ""), allow_local_conditions=allow_local_conditions) for turn in public[1:]):
         return None
     return recent
 

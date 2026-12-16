@@ -954,7 +954,7 @@ class LocalModel:
                                 or phase_change_reference(message, previous_questions))
                 if relationship:
                     style += " Apply this relationship when it is relevant to the question. " + relationship
-                if situation_advice(followup[0]["user"] if followup else message):
+                if any(situation_advice(turn) for turn in (*previous_questions, message)):
                     style += (" Keep advice tied to the user's concrete goal and available time. "
                               "An added obligation changes the plan for that goal. "
                               "Avoid inventing a schedule, the other person's needs, or new facts.")

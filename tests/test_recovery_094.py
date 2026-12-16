@@ -96,6 +96,21 @@ class OrdinaryContextTests(TestCase):
             self.assertIn("do not establish equal initial pressures", messages[0]["content"])
             self.assertEqual(messages[-1]["content"], question)
 
+    def test_public_topic_after_greeting_retains_the_greeting_and_subject(self):
+        model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
+        greeting = {"user": "Hola MIA, ¿cómo te va?", "mia": "Hola, gusto de leerte.", "status": "unverified"}
+        question = "¿Por qué tiembla una hoja cuando sopla el viento?"
+        followup = "¿Y qué cambia si la hoja está mojada?"
+        first = {"user": question, "mia": "El aire ejerce una fuerza sobre la hoja.", "status": "unverified"}
+        with patch.object(model, "_read_chat", return_value=self.response) as send:
+            for current, history in ((question, [greeting]), (followup, [greeting, first])):
+                model.answer(current, {"language": "es", "recent_session_turns": history})
+                self.assertEqual(model.last_metrics["context_scope"], "standalone_followup")
+                content = [item["content"] for item in json.loads(send.call_args.args[0].data)["messages"]]
+                self.assertEqual(content[1:], [text for turn in history for text in (turn["user"], turn["mia"])] + [current])
+            model.answer(followup, {"language": "es", "recent_session_turns": [greeting]})
+            self.assertEqual(model.last_metrics["context_scope"], "unchanged")
+
     def test_independent_scenarios_preserve_the_question_and_guard_evidence(self):
         model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
         with patch.object(model, "_read_chat", return_value=self.response) as send:
