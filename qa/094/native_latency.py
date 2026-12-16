@@ -1,5 +1,6 @@
 """Measure visible text and audible-output readiness in the real Tk worker and window."""
 import argparse
+from io import BytesIO
 import json
 from pathlib import Path
 import sys
@@ -7,6 +8,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 import tkinter as tk
 from unittest.mock import patch
+import wave
 
 
 def main():
@@ -54,6 +56,15 @@ def main():
                 assert wav and visemes
                 if on_ready:
                     on_ready()
+                if args.walk_during_reply:
+                    args.output.with_suffix(".wav").write_bytes(wav)
+                    # The real renderer sees the synthesized cue schedule.
+                    # Simulate the audio clock because the host has no speaker.
+                    session.viseme_sink({"wave_visemes": visemes})
+                    with wave.open(BytesIO(wav), "rb") as pcm:
+                        duration = pcm.getnframes() / pcm.getframerate()
+                    report["simulated_playback_seconds"] = round(duration, 3)
+                    session.speech_stop.wait(duration)
                 return not session.speech_stop.is_set()
 
             session.say = prepare_without_device
@@ -103,7 +114,16 @@ def main():
                             walking.append({"direction": direction, "observed": observed,
                                             "expected": expected, "every_phase_and_seam": observed == expected})
                         report["walking_during_inference"] = walking
-                    wait(root, lambda: not app.busy, seconds=182)
+                    mouth_poses = []
+
+                    def reply_finished():
+                        if speak and app.portrait.active:
+                            pose = app.portrait.pose
+                            if not mouth_poses or mouth_poses[-1] != pose:
+                                mouth_poses.append(pose)
+                        return not app.busy
+
+                    wait(root, reply_finished, seconds=245)
                     assert app.last_visible_text_seconds is not None
                     report["rows"].append({
                         "prompt": question, "speech_prepared": speak,
@@ -114,6 +134,8 @@ def main():
                     })
                     if args.walk_during_reply:
                         report["native_timing"] = app.avatar.timing_summary()
+                        if speak:
+                            report["observed_native_mouth_poses"] = mouth_poses
                     output = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
                     args.output.write_text(output, encoding="utf-8")
             finally:

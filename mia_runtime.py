@@ -340,6 +340,7 @@ class LocalRuntime:
         self.kv_override=None
         self.launched_vulkan=None
         self.runtime_trial=managed_cache is not None
+        self._timed_out_owned=None
         self.evidence=None
         self._preload_attempted=False
         self.preload_status="not_requested"
@@ -371,7 +372,7 @@ class LocalRuntime:
                 and self.evidence is not None and self.evidence.listening(self.port))
 
     def health_after_failure(self, kind):
-        """A bounded read-only check, leaving recovery to the next foreground turn."""
+        """Classify the failure and leave recovery to the next foreground turn."""
         if kind == "missing_model":
             return "missing_model", kind
         if kind in ("startup_failed", "engine_crashed"):
@@ -380,6 +381,11 @@ class LocalRuntime:
             return None, kind
         if self.owned is not None and self.owned.poll() is not None:
             return "unavailable", "engine_crashed" if kind == "unavailable" else kind
+        if kind == "timeout" and self.runtime_trial and self.verified_owned():
+            # A reachable inventory endpoint doesn't mean the runner has
+            # stopped evaluating the timed-out request.
+            self._timed_out_owned = self.owned
+            return "unavailable", kind
         try:
             tags = self.runtime_json("tags", timeout=.6)
             if not isinstance(tags.get("models"), list):
@@ -607,6 +613,18 @@ class LocalRuntime:
         return self._report("missing_model","Local service reachable; required Qwen model missing.")
 
     def prepare(self,progress, *, allow_unbound_timeout=False):
+        if self._timed_out_owned is not None:
+            if self._timed_out_owned is self.owned and self.verified_owned():
+                if not self._resource_gate.acquire(blocking=False):
+                    return self._report("unavailable", "Local runtime work is busy. Retry when it is ready.")
+                try:
+                    if self._timed_out_owned is self.owned and self.verified_owned():
+                        progress("Restarting the MIA-owned engine after the previous timeout...")
+                        self.close()
+                        allow_unbound_timeout = True
+                finally:
+                    self._resource_gate.release()
+            self._timed_out_owned = None
         try:
             models=self.models()
             return self._inventory_result(models)
@@ -871,6 +889,7 @@ class LocalRuntime:
                 self._close_tree()
                 self._close_tree=None
             self.owned=None
+            self._timed_out_owned=None
             self.evidence=None
             self._preload_attempted=False
             self.preload_status="not_requested"

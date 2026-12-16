@@ -381,6 +381,12 @@ _SCENARIO_CORRECTION = re.compile(
     r"(?:i meant|en realidad|quise decir|me referia a) [^?!.;:\r\n]{6,125}[.!]\s+"
     r"(?:what changes|how (?:much|many) now|que cambia|cuanto cambia)[?]", re.I)
 
+_TOPIC_CONNECTIVES = frozenset(("if", "then", "still", "se", "si", "al", "es", "ya"))
+
+
+def _topic_terms(text):
+    return terms(text) - _TOPIC_CONNECTIVES
+
 
 def _public_followup(message, *, allow_local_conditions=False):
     text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
@@ -429,12 +435,22 @@ def standalone_followup(message, context, *, full_window=False, public_tail=Fals
         topics = _public_topics(recent, open_topic=public_tail)
         if topics is None:
             return None
+        current_terms = _topic_terms(message)
+        recalled = other.get("recalled_session_turns")
+        if public_tail and isinstance(recalled, list) and recalled and current_terms:
+            # The original recall stays in the complete context. A whole
+            # independent public question can ignore older matches caused
+            # solely by common connective or reflexive words.
+            without_recall = {key: value for key, value in other.items() if key != "recalled_session_turns"}
+            if (standalone_question(message, without_recall, allow_local_conditions=True)
+                    and all(isinstance(turn, dict) and isinstance(turn.get("user"), str)
+                            and not current_terms & _topic_terms(turn["user"]) for turn in recalled)):
+                other = without_recall
         if standalone_question(message, other, allow_local_conditions=True):
             # An independently named topic with no matching earlier user
             # terms can start a new prompt. Keep the complete session in
             # memory and keep related public exchanges in this request.
-            current_terms = terms(message)
-            return recent if not topics or any(current_terms & terms(turn["user"]) for turn in recent) else []
+            return recent if not topics or any(current_terms & _topic_terms(turn["user"]) for turn in recent) else []
         # A follow-up must still have its explicit topic in the delivered
         # history. An earlier match, private evidence or a partial topic uses
         # the comprehensive route.
@@ -442,12 +458,12 @@ def standalone_followup(message, context, *, full_window=False, public_tail=Fals
                 and standalone_question(recent[topics[-1]]["user"], other, allow_local_conditions=True)):
             if len(topics) > 1 or (public_tail and topics[-1] > 0):
                 prefix, thread = recent[:topics[-1]], recent[topics[-1]:]
-                thread_terms = terms(" ".join([turn["user"] for turn in thread] + [message]))
+                thread_terms = _topic_terms(" ".join([turn["user"] for turn in thread] + [message]))
                 earlier_topics = [recent[i] for i in topics[:-1]]
                 # A repeated setting in a subordinate question does not by
                 # itself make two explicitly named topics part of one thread.
                 # With no earlier topic anchor in this window, keep any overlap.
-                if not any(thread_terms & terms(turn["user"]) for turn in earlier_topics or prefix):
+                if not any(thread_terms & _topic_terms(turn["user"]) for turn in earlier_topics or prefix):
                     return thread
             return recent
         return None

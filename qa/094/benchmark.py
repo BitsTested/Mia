@@ -23,9 +23,13 @@ parser.add_argument("--context", type=int, default=8192)
 parser.add_argument("--batch", type=int)
 parser.add_argument("--cases", type=Path, default=HERE / "cases.json")
 parser.add_argument("--case", type=int, action="append", help="Use only these one-based case numbers.")
+parser.add_argument("--seeded-report", type=Path, help="Replay completed earlier turns from this matched report.")
+parser.add_argument("--turn", action="append", metavar="CASE:TURN", help="Measure only this turn after replaying its history.")
 parser.add_argument("--cold", action="store_true")
 parser.add_argument("--cache-log", type=Path)
 args = parser.parse_args()
+if bool(args.seeded_report) != bool(args.turn):
+    parser.error("--seeded-report and --turn are used together.")
 sys.path.insert(0, str(args.source.resolve()))
 
 from mia_acceleration import installed_digest
@@ -99,6 +103,12 @@ def main():
         if allocation["placement"] != "not_loaded":
             raise ValueError("Unload the previous model from the isolated listener before the cold comparison.")
     cases = json.loads(args.cases.read_text(encoding="utf-8"))
+    selected = {tuple(map(int, entry.split(":"))) for entry in args.turn or ()}
+    earlier = {}
+    if args.seeded_report:
+        history = json.loads(args.seeded_report.read_text(encoding="utf-8"))
+        earlier = {(row["case"], row["turn"]): row for row in history["rows"]}
+        data["replayed_history_source"] = history["source"]
     with TemporaryDirectory() as directory, closing(DesktopSession(
             Path(directory) / "synthetic.sqlite3", model=model, speech=object())) as session:
         model.on_text = lambda _: None
@@ -108,6 +118,15 @@ def main():
             session.configure(language, False, None)
             session.mind.clear_context()
             for step, question in enumerate(turns, 1):
+                if selected:
+                    if (number, step) not in selected:
+                        continue
+                    session.mind.clear_context()
+                    for index in range(1, step):
+                        prior = earlier[number, index]
+                        if prior["outcome"] != "generated_unverified" or prior["prompt"] != turns[index - 1]:
+                            raise ValueError("The supplied replay does not contain the completed matched exchange.")
+                        session.mind.remember_turn(prior["prompt"], prior["answer"], "unverified")
                 before = model_allocation(PINNED_TAG, _local_json("ps", args.port))
                 count = model.answer_calls
                 offset = position()

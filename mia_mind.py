@@ -771,6 +771,12 @@ class LocalModel:
         started=perf_counter()
         with self.engine_gate:
             self._engine_gate_wait_seconds=perf_counter()-started
+            # Check only for real neural work. An owned timeout recovery must
+            # happen before an experimental policy samples the next runner.
+            if self.ensure_runtime is not None:
+                ready = self.ensure_runtime()
+                if ready != "ready":
+                    raise RuntimeNotReady("missing_model" if ready == "missing_model" else "startup_failed")
             policy=self.request_policy
             if policy is None:
                 with self._connect(request, timeout) as stream:
@@ -808,12 +814,6 @@ class LocalModel:
 
     @contextmanager
     def _connect(self, request, timeout):
-        # Desktop startup may have failed while Windows was still logging in.
-        # Recheck only before actual neural work, not fast local memory queries.
-        if self.request_policy is None and self.ensure_runtime is not None:
-            ready = self.ensure_runtime()
-            if ready != "ready":
-                raise RuntimeNotReady("missing_model" if ready == "missing_model" else "startup_failed")
         opener=build_opener(ProxyHandler({}),NoRedirect())
 
         def open_request():

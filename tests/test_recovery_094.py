@@ -207,6 +207,28 @@ class OrdinaryContextTests(TestCase):
                 self.assertEqual(model.last_metrics["context_scope"], "unchanged")
                 self.assertNotIn("_complete_public_tail", str(send.call_args.args[0].data))
 
+    def test_spanish_reflexive_word_alone_does_not_reload_an_older_public_topic(self):
+        model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
+        history = (
+            "¿Por qué se empaña el parabrisas cuando hay humedad?",
+            "¿Y qué pasa si abro una ventana sin saber la humedad exterior?",
+            "¿Por qué flotan los cubos de hielo en el agua?",
+            "¿Y qué cambia si el agua tiene sal?",
+        )
+        for question, scope in (
+            ("¿Por qué se forma escarcha en un congelador?", "fresh_standalone"),
+            ("¿Por qué se seca el parabrisas al soplar aire caliente?", "unchanged"),
+        ):
+            with self.subTest(question=question), TemporaryDirectory() as root, closing(DesktopSession(
+                    Path(root) / "public.sqlite3", model=model, speech=object())) as session:
+                for old in history:
+                    session.mind.remember_turn(old, "Una respuesta de prueba.", "unverified")
+                with patch.object(model, "_read_chat", return_value=self.response) as send:
+                    session.respond(question, lambda _: None)
+                self.assertEqual(model.last_metrics["context_scope"], scope)
+                self.assertEqual("parabrisas" in json.loads(send.call_args.args[0].data)["messages"][-1]["content"],
+                                 scope == "unchanged")
+
     def test_independent_scenarios_preserve_the_question_and_guard_evidence(self):
         model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
         with patch.object(model, "_read_chat", return_value=self.response) as send:
@@ -310,6 +332,36 @@ class InferenceRecoveryTests(TestCase):
         runtime.owned.poll.return_value = 1
         self.assertEqual(runtime.health_after_failure("unavailable"), ("unavailable", "engine_crashed"))
         runtime.owned.terminate.assert_not_called()
+
+    def test_timeout_restarts_the_same_verified_managed_process_only_on_next_prepare(self):
+        runtime = LocalRuntime(managed_cache=Path("synthetic-models"))
+        process = Mock()
+        process.poll.return_value = None
+        runtime.owned = process
+        progress = Mock()
+        with patch.object(runtime, "verified_owned", side_effect=lambda: runtime.owned is process), \
+                patch.object(runtime, "models", return_value=[DEFAULT_MODEL]), \
+                patch.object(runtime, "_inventory_result", return_value="ready"):
+            self.assertEqual(runtime.health_after_failure("timeout"), ("unavailable", "timeout"))
+            process.terminate.assert_not_called()
+            self.assertEqual(runtime.prepare(progress), "ready")
+            self.assertEqual(runtime.prepare(progress), "ready")
+        process.terminate.assert_called_once()
+        progress.assert_called_once()
+
+    def test_timeout_recovery_leaves_a_replacement_or_unverified_listener_running(self):
+        runtime = LocalRuntime(managed_cache=Path("synthetic-models"))
+        process, replacement = Mock(), Mock()
+        process.poll.return_value = None
+        runtime.owned = process
+        with patch.object(runtime, "verified_owned", side_effect=lambda: runtime.owned is process), \
+                patch.object(runtime, "models", return_value=[DEFAULT_MODEL]), \
+                patch.object(runtime, "_inventory_result", return_value="unavailable"):
+            self.assertEqual(runtime.health_after_failure("timeout"), ("unavailable", "timeout"))
+            runtime.owned = replacement
+            self.assertEqual(runtime.prepare(Mock()), "unavailable")
+        process.terminate.assert_not_called()
+        replacement.terminate.assert_not_called()
 
     def test_real_socket_cancellation_before_headers(self):
         accepted = Event()
