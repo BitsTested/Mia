@@ -10,15 +10,16 @@ import urllib.request as http
 
 def enable(base):
     meta = json.loads((base / "acceptance.json").read_text(encoding="utf-8"))
+    tag = "v" + meta.get("target_version", "0.9.2")
     api = "https://api.github.com/repos/BitsTested/Mia"
     codeload = "https://codeload.github.com/BitsTested/Mia/zip/"
-    asset = "https://github.com/BitsTested/Mia/releases/download/v0.9.2/application.zip"
+    asset = f"https://github.com/BitsTested/Mia/releases/download/{tag}/application.zip"
     metadata = {
         api + "/releases?per_page=100&page=1": [
-            {"tag_name": "v0.9.2", "draft": False, "prerelease": False},
+            {"tag_name": tag, "draft": False, "prerelease": False},
             {"tag_name": "v0.8.3", "draft": False, "prerelease": False},
         ],
-        api + "/commits/v0.9.2": {
+        api + "/commits/" + tag: {
             "sha": meta["bridge"], "commit": {"tree": {"sha": meta["bridge_tree"]}},
         },
     }
@@ -66,6 +67,8 @@ def automate(work, meta):
 
     app = work / "app"
     entry = Path(sys.argv[0]).resolve()
+    prior = meta.get("baseline_version", "0.9.0")
+    candidate = meta.get("target_version", "0.9.2")
     if entry.name == "mia_desktop.pyw" and (app / "mia_runtime.py").is_file():
         # A managed runtime and audible acceptance are measured separately.
         # Ensure imports resolve in the copied installation, never the QA checkout.
@@ -75,15 +78,18 @@ def automate(work, meta):
 
     # Windows dependency installation is examined separately. The Linux test
     # naturally takes the application's non-Windows path without a substitute.
-    if (os.name == "nt" and entry.name in {"mia_legacy_install.py", "mia_desktop.pyw"}
+    if (entry.name in {"mia_legacy_install.py", "mia_desktop.pyw"}
             and (entry.parent / "mia_installation.py").is_file()):
         sys.path.insert(0, str(entry.parent))
         import mia_installation
-        mia_installation.prepare = lambda *args, **kwargs: None
-        mia_installation.installation_status = lambda *args, **kwargs: (None, None)
+        if entry.name == "mia_legacy_install.py" and "-B" in sys.orig_argv and sys.dont_write_bytecode:
+            record("preflight-real-imports")
+        if os.name == "nt":
+            mia_installation.prepare = lambda *args, **kwargs: None
+            mia_installation.installation_status = lambda *args, **kwargs: (None, None)
 
     def approve(title, detail, **options):
-        if title == "Update MIA" and "Install MIA v0.9.2?" in detail:
+        if title == "Update MIA" and f"Install MIA v{candidate}?" in detail:
             record("confirmed-upgrade")
             return True
         if title == "Restore previous Project Mia version":
@@ -113,7 +119,7 @@ def automate(work, meta):
 
         def inspect(self):
             title = self.title()
-            if title == "Project Mia — 0.9.0":
+            if title == f"Project Mia — {prior}":
                 if (work / "confirmed-rollback").exists():
                     # Exercise the actual close handler so its worker saves
                     # and releases the isolated profile lock.
@@ -129,11 +135,11 @@ def automate(work, meta):
                     return
                 for button in children(self):
                     if (button.winfo_class() == "TButton" and
-                            str(button.cget("text")) in {"Check updates", "Update to v0.9.2"} and
+                            str(button.cget("text")) in {"Check updates", f"Update to v{candidate}"} and
                             not button.instate(("disabled",))):
                         button.invoke()
                         return
-            if title == "Project Mia — 0.9.2":
+            if title == f"Project Mia — {candidate}":
                 proof = json.loads((work / "app" / "MIA-SOURCE-MANIFEST.json").read_text(encoding="utf-8"))
                 assert proof["commit"] == meta["projection_commit"]
                 record("canonical-window-reopened")

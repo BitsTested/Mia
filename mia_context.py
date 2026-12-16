@@ -316,7 +316,7 @@ def everyday_check_in(message):
     return None
 
 
-def standalone_question(message, context):
+def standalone_question(message, context, *, allow_local_conditions=False):
     """Admit only fresh, explicit general questions with no supplied evidence."""
     known_background = {"identity", "language", "personality", "self_model", "active_operator_profile", "saved_operator_identity"}
     if any(value for key, value in context.items() if key not in known_background):
@@ -329,7 +329,17 @@ def standalone_question(message, context):
     if public:
         prompt = text[public.end():]
         return bool(_EXPLANATION.fullmatch(prompt) and not _SCOPED_DEPENDENCY.search(prompt))
-    return bool(_STANDALONE_QUESTION.fullmatch(text) and not _TURN_DEPENDENCY.search(text))
+    if _STANDALONE_QUESTION.fullmatch(text) and not _TURN_DEPENDENCY.search(text):
+        return True
+    if not allow_local_conditions:
+        return False
+    # After an independently named topic, a condition may use first person
+    # and refer back to that topic within the same sentence.
+    clauses = re.fullmatch(r"(.+?) (?:when|if|cuando|si) ([^?!.;:\r\n]{8,105})[?]?", text)
+    return bool(clauses and _STANDALONE_QUESTION.fullmatch(clauses[1])
+                and not _TURN_DEPENDENCY.search(clauses[1])
+                and not _FOLLOWUP_PRIVATE.search(clauses[2])
+                and all(word[0] in ("i", "it", "yo", "eso") for word in _TURN_DEPENDENCY.finditer(clauses[2])))
 
 
 _FOLLOWUP = re.compile(
@@ -357,7 +367,7 @@ def _public_followup(message):
             or (correction is not None and _TURN_DEPENDENCY.search(correction[1]) is None))
 
 
-def standalone_followup(message, context, *, full_window=False):
+def standalone_followup(message, context, *, full_window=False, allow_local_conditions=False):
     """Carry complete public exchanges without dropping earlier context."""
     recent = context.get("recent_session_turns")
     limit = RECENT_TURNS if full_window else RECENT_TURNS-1
@@ -367,7 +377,7 @@ def standalone_followup(message, context, *, full_window=False):
            for turn in recent):
         return None
     other = {key: value for key, value in context.items() if key != "recent_session_turns"}
-    if not standalone_question(recent[0].get("user", ""), other):
+    if not standalone_question(recent[0].get("user", ""), other, allow_local_conditions=allow_local_conditions):
         return None
     if any(not _public_followup(turn.get("user", "")) for turn in recent[1:]):
         return None

@@ -9,6 +9,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.build_application_archive import archive, build, git, inventory, sha256
+from mia_release import version_key
 
 PREDECESSORS = (
     ("9129c163d2aec57cd92edac249072d43327178de", False),
@@ -35,6 +36,10 @@ def create(delivery, directory):
     report = json.loads(receipt.read_text(encoding="utf8"))
     candidate = report["projection_commit"]
     source = report["source"]
+    version = git("show", candidate + ":MIA-VERSION.txt").decode("ascii").strip()
+    if not version_key(version)[3]:
+        raise ValueError("A stable-channel bridge requires a numeric release version.")
+    asset = f"https://github.com/BitsTested/Mia/releases/download/v{version}/application.zip"
     # Narrow bootstrap allowlist based on known exact prior bytes.
     candidates = []
     with tempfile.TemporaryDirectory(prefix="mia-legacy-bridge-") as tmp:
@@ -49,7 +54,7 @@ def create(delivery, directory):
         text = (ROOT / "qa/1ef6/legacy_launcher.py").read_text(encoding="utf8")
         values = {key: report[key] for key in ("archive_bytes", "archive_sha256", "projection_commit", "projection_tree")}
         launcher = text.replace("DELIVERY = None", "DELIVERY = " + repr(values)).replace(
-            "KNOWN = None", "KNOWN = " + repr(candidates))
+            "KNOWN = None", "KNOWN = " + repr(candidates)).replace("ASSET = None", "ASSET = " + repr(asset))
         oid = git("hash-object","-w","--stdin",input=launcher.encode()).decode().strip()
         env = dict(os.environ, GIT_INDEX_FILE=str(tmp / "bridge-index"),
             GIT_AUTHOR_NAME="MIA verified delivery",GIT_AUTHOR_EMAIL="mia-delivery@invalid",
@@ -61,13 +66,15 @@ def create(delivery, directory):
             git("update-index","--add","--cacheinfo",f"{existing[name]['mode']},{existing[name]['blob']},{name}",env=env)
         git("update-index","--add","--cacheinfo",f"100644,{oid},mia_desktop.pyw",env=env)
         tree = git("write-tree",env=env).decode().strip()
-        revision = git("commit-tree",tree,"-p",source,env=env,input=b"MIA 0.9.2 legacy delivery bootstrap\n").decode().strip()
+        revision = git("commit-tree",tree,"-p",source,env=env,
+                       input=f"MIA {version} legacy delivery bootstrap\n".encode("ascii")).decode().strip()
         delivery_zip = archive(revision)
     assert len(delivery_zip) < 40 * 1024**2
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "legacy-bridge.zip").write_bytes(delivery_zip)
     identity = {"bridge": revision,"bridge_tree": tree,"bridge_zip_sha256": sha256(delivery_zip),
                 "bridge_bytes": len(delivery_zip),"canonical": candidate,
+                "version": version,
                 "legacy_baselines": [b["commit"] for b in candidates]}
     (directory / "legacy-delivery.json").write_text(json.dumps(identity,indent=2)+"\n",encoding="utf8")
     return identity

@@ -328,9 +328,20 @@ def check_animation_quarantine(app):
     # First exercise the current runtime; then run the entire historical
     # quarantine and per-exercise fallback regression in explicit legacy mode.
     import mia_animation_084 as art084
+    import mia_walk_1ef7 as approved_walk
     live = app.avatar.art
     assert live.reconciled_084_data == art084.ASSET.read_bytes()
     assert app.avatar.cycle.lengths["cycling"] == 12
+    assert live.walk_1ef7_data == approved_walk.ASSET.read_bytes()
+    for direction, clip in live.walk_1ef7_clips.items():
+        assert app.avatar.cycle.lengths[direction] == len(clip["frames"])
+        assert sum(clip["ms"]) == 1200
+        for index, (source, phase) in enumerate(clip["frames"]):
+            expected = (approved_walk.SOURCE, phase) if source == "addition" else (art084.SOURCE, art084.position(direction, phase))
+            assert live.source_for_frame("gym", direction, index) == expected
+            frame = live.frame("gym", direction, index, 1)
+            assert (frame.width(), frame.height()) == (112, 176) and frame.transparency_get(0, 0)
+    assert app.avatar.set_reconstructed_walk(False)
     for direction in DIRECTIONS:
         assert app.avatar.cycle.lengths[direction] == 10
     for clip, slots in art084.SLOTS.items():
@@ -342,7 +353,8 @@ def check_animation_quarantine(app):
                 assert frame.width() == (112*max(1,-divisor)+max(1,divisor)-1)//max(1,divisor)
                 assert frame.height() == (176*max(1,-divisor)+max(1,divisor)-1)//max(1,divisor)
                 assert frame.transparency_get(0,0)
-    print("0.8.4 live atlas: every clip, all audio mouth groups and four scales rendered.",flush=True)
+    assert app.avatar.set_reconstructed_walk(True)
+    print("Approved walking and the legacy atlas rendered at native size. Legacy exercises, mouth groups and four scales passed.",flush=True)
     original = app.avatar.art
     with patch.dict("os.environ", {"MIA_USE_LEGACY_084":"1"}):
         app.avatar.art = CharacterArt(app.root)
@@ -614,8 +626,10 @@ def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False, c
     assert len(replies) == 1
     kinds = [kind for kind,_ in seen]
     if case == "interrupted":
-        assert "unavailable" in replies[0] and prefix not in replies[0], replies
-        assert prepared == [prefix,replies[0]] and played == ["diagnostic"], (prepared, played)
+        detail = next(value for kind, value in seen if kind == "reply")
+        assert detail["inference_failure"] == "invalid_response" and not detail["replayable"]
+        assert "unreadable" in replies[0] and prefix not in replies[0], replies
+        assert prepared == [prefix] and not played, (prepared, played)
     else:
         assert replies == [full], replies
         if case == "cancelled":
@@ -894,12 +908,16 @@ def main():
             check_layout(root,app)
             assert app.send_button.cget("text")=="Send"
             app.entry.insert(0,"/chat Explain learning")
-            app.send_button.invoke()
-            assert app.busy
-            assert app.avatar.cycle.active, "Thinking sprite did not start"
-            direction=app.avatar.cycle.direction
-            app.avatar.cycle.advance()
-            assert app.avatar.cycle.direction==direction
+            answer_gate.clear()
+            try:
+                app.send_button.invoke()
+                assert app.busy
+                wait(root, lambda: app.avatar.cycle.active)
+                direction=app.avatar.cycle.direction
+                app.avatar.cycle.advance()
+                assert app.avatar.cycle.direction==direction
+            finally:
+                answer_gate.set()
             wait(root,lambda:not app.busy)
             assert not app.avatar.cycle.active and app.avatar.cycle.current()==("down",0)
             assert "Synthetic desktop response" in app.chat.get("1.0","end")
@@ -918,6 +936,7 @@ def main():
                 answer_gate.clear()
                 try:
                     app.send()
+                    wait(root, lambda: app.avatar.cycle.active)
                     clip, first = app.avatar.cycle.current()
                     length = app.avatar.cycle.lengths[activity]
                     assert clip == activity and first in (0, length // 2)

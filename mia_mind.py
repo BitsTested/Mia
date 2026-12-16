@@ -1,9 +1,9 @@
 """Mia v0.5: headless, persistent cognitive runtime (Python 3.10+)."""
 import argparse
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import errno
 import hashlib
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 import json
 import re
 import sqlite3
@@ -19,6 +19,7 @@ from mia_context import (rank_records, fit_context, session_context, SESSION_LIM
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_release import installed_version
 from mia_awareness import Awareness, source_summary, report, learning_priority
+from mia_inference_http import AnswerCancelled, interruptible_chat
 from mia_output_contract import (OutputContractError, rejection_reason, structured_prefix,
                                  explanation_guidance, physics_reference, wants_json)
 
@@ -585,8 +586,68 @@ def creator_reply_fields(grounding, language):
             "history":history,"verification":verification}
 
 
-class AnswerCancelled(Exception):
-    """A desktop turn was invalidated and its answer must be discarded."""
+class InferenceFailure(ValueError):
+    def __init__(self, kind, message=None):
+        super().__init__(message or kind)
+        self.kind = kind
+
+
+class RuntimeNotReady(InferenceFailure, ConnectionError):
+    """Neural work could not be submitted to the local service."""
+
+
+def reported_inference_failure(detail):
+    """Classify the runner's bounded error body without recording its contents."""
+    detail = detail.casefold() if isinstance(detail, str) else ""
+    if re.search(r"out of (?:system |device |gpu )?memory|requires more system memory|failed to allocate|cannot allocate memory", detail):
+        return "memory_exhausted"
+    if re.search(r"runner process (?:is no longer running|no longer running|has terminated)|runner (?:terminated|crashed)", detail):
+        return "engine_crashed"
+    if re.search(r"model (?:.{1,180} )?not found", detail):
+        return "missing_model"
+    if re.search(r"failed to (?:start|load) (?:the )?(?:llama |ollama )?runner", detail):
+        return "startup_failed"
+    return "invalid_response"
+
+
+def inference_failure_kind(exc):
+    if isinstance(exc, InferenceFailure):
+        return exc.kind
+    if isinstance(exc, HTTPError):
+        with exc:
+            try:
+                body = json.loads(exc.read(4097))
+            except (ValueError, OSError):
+                body = None
+        return reported_inference_failure(body.get("error") if isinstance(body, dict) else None)
+    cause = exc.reason if isinstance(exc, URLError) else exc
+    if isinstance(cause, TimeoutError):
+        return "timeout"
+    if (isinstance(cause, MemoryError) or getattr(cause, "errno", None) == errno.ENOMEM
+            or getattr(cause, "winerror", None) in (8, 14, 1455)):
+        return "memory_exhausted"
+    if isinstance(cause, OSError):
+        return "unavailable"
+    return "invalid_response"
+
+
+INFERENCE_FAILURE_REPLIES = {
+    "timeout": ("The local AI didn’t finish this reply in time. You can try again.",
+                "La IA local no terminó esta respuesta a tiempo. Puedes intentarlo de nuevo."),
+    "missing_model": ("Ollama is running, but the required Qwen model is missing or could not be verified. Check Local AI settings.",
+                      "Ollama está en marcha, pero falta el modelo Qwen necesario o no se pudo verificar. Revisa los ajustes de IA local."),
+    "startup_failed": ("The local AI engine couldn’t start. Use Retry local AI engine to check it again.",
+                       "El motor de IA local no pudo arrancar. Puedes volver a comprobarlo desde los ajustes."),
+    "invalid_response": ("The local AI returned an unreadable reply. You can try again.",
+                          "La IA local devolvió una respuesta que no pude leer. Puedes intentarlo de nuevo."),
+    "memory_exhausted": ("The local AI ran out of available memory. Free some system memory before retrying.",
+                         "La IA local se quedó sin memoria disponible. Libera memoria del sistema antes de volver a intentarlo."),
+    "engine_crashed": ("The local AI engine stopped during this reply. I’ll check it before your next request.",
+                       "El motor de IA local se detuvo durante esta respuesta. Lo revisaré antes de tu próxima solicitud."),
+    "cancelled": ("Reply cancelled.", "Respuesta cancelada."),
+    "unavailable": ("The local AI engine couldn’t be reached. You can retry from Local AI settings.",
+                    "No pude conectar con el motor de IA local. Puedes reintentar desde los ajustes de IA local."),
+}
 
 
 def read_chat_stream(stream, limit, on_text, cancelled=None):
@@ -606,8 +667,10 @@ def read_chat_stream(stream, limit, on_text, cancelled=None):
         if not remaining:
             raise ValueError("Streamed model response too large")
         event = json.loads(line)
-        if not isinstance(event, dict) or event.get("error"):
+        if not isinstance(event, dict):
             raise ValueError("Local inference stream returned an error")
+        if event.get("error"):
+            raise InferenceFailure(reported_inference_failure(event["error"]), "Local inference stream returned an error")
         message = event.get("message", {})
         content = message.get("content", "") if isinstance(message, dict) else None
         if not isinstance(content, str):
@@ -631,7 +694,7 @@ class LocalModel:
                  gpu_layers=None, native_chat=None, lean_prompt=False, num_batch=None,
                  scoped_prompt=False, reusable_prefix=False, reasoning_guard=False, refined_prefix=False, prefix_clock_last=False,
                  keep_alive=LOCAL_KEEP_ALIVE, stream=False, api_port=11434, standalone_prompt=False, ordinary_prompt=False):
-        if type(context_size) is not int or context_size not in (4096,8192):
+        if type(context_size) is not int or context_size not in (2048,4096,8192):
             raise ValueError("Unsupported experimental context size")
         if cpu_threads is not None and (type(cpu_threads) is not int or not 1<=cpu_threads<=64):
             raise ValueError("Invalid CPU thread count")
@@ -666,7 +729,9 @@ class LocalModel:
         self.retention_policy=None
         self.stream=stream
         self.on_text=None
+        self.on_request=None
         self.answer_cancelled=None
+        self.cancel_event=None
         self.engine_gate=Lock()
         self._engine_gate_wait_seconds=0.0
         self._backend_admission_ms=0.0
@@ -682,6 +747,7 @@ class LocalModel:
             self.runner_options["num_batch"]=num_batch
         self.last_metrics = {}
         self.last_transport_failure = None
+        self.failure_health = None
         self._previous_prefix = None
         self._stream_boundary = None
         self.answer_calls=0
@@ -729,24 +795,37 @@ class LocalModel:
                     self.runner_options=dict(CPU_FALLBACK)
                     self._previous_prefix=None
 
+    @contextmanager
     def _connect(self, request, timeout):
         # Desktop startup may have failed while Windows was still logging in.
         # Recheck only before actual neural work, not fast local memory queries.
-        if self.request_policy is None and self.ensure_runtime is not None and self.ensure_runtime()!="ready":
-            raise ConnectionError("Local engine is not ready.")
+        if self.request_policy is None and self.ensure_runtime is not None:
+            ready = self.ensure_runtime()
+            if ready != "ready":
+                raise RuntimeNotReady("missing_model" if ready == "missing_model" else "startup_failed")
         opener=build_opener(ProxyHandler({}),NoRedirect())
-        try:
-            response=opener.open(request,timeout=timeout)
-        except URLError as exc:
-            # Only retry a refused connection, before inference could start.
-            # Never duplicate a slow generation, HTTP error or read timeout.
-            reason=exc.reason
-            refused=isinstance(reason,ConnectionRefusedError) or (
-                isinstance(reason,OSError) and (reason.errno==errno.ECONNREFUSED or getattr(reason,"winerror",None)==10061))
-            if self.request_policy is not None or not refused or self.recover_runtime is None or self.recover_runtime()!="ready":
-                raise
-            response=opener.open(request,timeout=timeout)
-        return response
+
+        def open_request():
+            if self.cancel_event is not None:
+                return interruptible_chat(self.api_port, request, timeout, self.cancel_event)
+            return opener.open(request, timeout=timeout)
+
+        with ExitStack() as stack:
+            try:
+                response = stack.enter_context(open_request())
+            except OSError as exc:
+                # Only retry a refused connection, before inference could start.
+                reason = exc.reason if isinstance(exc, URLError) else exc
+                refused = isinstance(reason, ConnectionRefusedError) or (
+                    isinstance(reason, OSError) and (reason.errno == errno.ECONNREFUSED or
+                                                    getattr(reason, "winerror", None) == 10061))
+                if self.request_policy is not None or not refused or self.recover_runtime is None:
+                    raise
+                ready = self.recover_runtime()
+                if ready != "ready":
+                    raise RuntimeNotReady("missing_model" if ready == "missing_model" else "startup_failed") from exc
+                response = stack.enter_context(open_request())
+            yield response
 
     def _read_chat(self, request, timeout, limit):
         with self._open_chat(request, timeout) as stream:
@@ -774,19 +853,22 @@ class LocalModel:
     def answer(self, message, context):
         self.last_transport_failure = None
         try:
+            if self.on_request is not None:
+                self.on_request()
             return self._answer(message,context)
         except OutputContractError:
             # A bad completed answer is not a GPU failure. No retry.
             raise
         except AnswerCancelled:
             self.last_transport_failure = "cancelled"
+            if self.stream and self._stream_boundary is None:
+                self._stream_boundary = "interrupted"
             raise
         except Exception as exc:
-            cause = exc.reason if isinstance(exc, URLError) else exc
-            self.last_transport_failure = (
-                "timeout" if isinstance(cause, TimeoutError) else
-                "unavailable" if isinstance(cause, OSError) else "invalid_response")
-            if self.stream and isinstance(cause, TimeoutError) and self._stream_boundary is None:
+            self.last_transport_failure = inference_failure_kind(exc)
+            if self.failure_health is not None:
+                self.last_transport_failure = self.failure_health(self.last_transport_failure)
+            if self.stream and self.last_transport_failure != "missing_model" and self._stream_boundary is None:
                 self._stream_boundary = "interrupted"
             if self.request_policy is not None:
                 self.request_policy.failed()
@@ -839,8 +921,10 @@ class LocalModel:
         if check_in and any(context.get(key) for key in ("relevant_memories", "shared_memories", "knowledge")):
             check_in = None
         standalone_ok = short_route_ok and not check_in and not message_hints
-        followup = standalone_followup(message, context, full_window=full_window) if standalone_ok else None
-        standalone = standalone_ok and (standalone_question(message, context) or followup is not None)
+        followup = standalone_followup(message, context, full_window=full_window,
+                                       allow_local_conditions=self.ordinary_prompt) if standalone_ok else None
+        standalone = standalone_ok and (standalone_question(message, context, allow_local_conditions=self.ordinary_prompt)
+                                       or followup is not None)
         history = []
         if check_in:
             language = "Spanish" if context["language"] == "es" else "English"
@@ -1273,6 +1357,8 @@ class LocalModel:
             if len(raw) > 1024 * 1024:
                 raise ValueError("Model response too large")
             data = json.loads(raw)
+            if isinstance(data, dict) and data.get("error"):
+                raise InferenceFailure(reported_inference_failure(data["error"]))
             self._stream_boundary = "length" if data.get("done_reason") == "length" else None
         if self.answer_cancelled is not None and self.answer_cancelled():
             raise AnswerCancelled()
@@ -1658,6 +1744,9 @@ class Mind:
         self.context_stats["context_ms"] = round((perf_counter() - context_started) * 1000, 3)
         try:
             answer = self.model.answer(message, context)
+            if isinstance(self.model, LocalModel) and self.model.answer_cancelled is not None and self.model.answer_cancelled():
+                self.model.last_transport_failure = "cancelled"
+                raise AnswerCancelled()
             if not isinstance(answer, str) or not answer.strip():
                 raise ValueError("Invalid model output")
         except OutputContractError as exc:
@@ -1667,7 +1756,12 @@ class Mind:
                    if context.get("language")=="es" else
                    "My local reply was incomplete or incorrectly formatted. I did not save it as an answer.")
             return self._record("conversation","output_rejected",str(exc),reply)
-        except Exception:
+        except Exception as exc:
+            if isinstance(self.model, LocalModel):
+                kind = self.model.last_transport_failure or inference_failure_kind(exc)
+                self.awareness.observe_answer("neural", kind, source_summary(context))
+                reply = INFERENCE_FAILURE_REPLIES[kind][context.get("language") == "es"]
+                return self._record("conversation", kind, "Local request ended without a usable reply.", reply)
             self.awareness.observe_answer("neural", "unavailable", source_summary(context))
             unavailable = ("El modelo de lenguaje local no está disponible. Tus datos guardados siguen intactos."
                            if context.get("language") == "es" else

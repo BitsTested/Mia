@@ -1,9 +1,17 @@
+from contextlib import closing
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Event, Thread
+from time import perf_counter
 from unittest import TestCase
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from mia_context import everyday_check_in
-from mia_mind import DEFAULT_MODEL, LocalModel
+from mia_desktop_session import DesktopSession
+from mia_mind import AnswerCancelled, DEFAULT_MODEL, InferenceFailure, LocalModel, reported_inference_failure
+from mia_runtime import LocalRuntime
 
 
 class OrdinaryContextTests(TestCase):
@@ -59,3 +67,93 @@ class OrdinaryContextTests(TestCase):
             self.assertIn("Guarded synthetic testimony.", json.loads(send.call_args.args[0].data)["messages"][-1]["content"])
             self.assertEqual(model.last_metrics["context_scope"], "unchanged")
             self.assertGreater(model.last_metrics["prompt_input_bytes"]["retrieval"], 0)
+
+
+class InferenceRecoveryTests(TestCase):
+    def test_specific_failures_are_silent_without_history_or_duplicate_inference(self):
+        failures = [
+            (TimeoutError(), "timeout", "didn’t finish"),
+            (InferenceFailure("missing_model"), "missing_model", "Qwen"),
+            (InferenceFailure("startup_failed"), "startup_failed", "couldn’t start"),
+            (MemoryError(), "memory_exhausted", "ran out"),
+            (InferenceFailure("engine_crashed"), "engine_crashed", "stopped"),
+            (ValueError(), "invalid_response", "unreadable"),
+        ]
+        model = LocalModel(DEFAULT_MODEL)
+        with TemporaryDirectory() as root, closing(DesktopSession(
+                Path(root) / "test.sqlite3", model=model, speech=object())) as session:
+            session.configure("en", True, None)
+            for error, kind, wording in failures:
+                with self.subTest(kind=kind), patch.object(model, "_read_chat", side_effect=error) as request:
+                    result = session.respond("Explain why wind can be stronger by the coast.", lambda _: None)
+                    self.assertEqual(result["inference_failure"], kind)
+                    self.assertIn(wording, result["text"])
+                    self.assertFalse(result["speak"])
+                    self.assertEqual(session.mind.session_turns, [])
+                    self.assertFalse(session.audio_cache)
+                    request.assert_called_once()
+
+    def test_runner_diagnostics_and_liveness_distinguish_memory_crash_and_timeout(self):
+        examples = (
+            ("model requires more system memory (3 GiB) than is available (1 GiB)", "memory_exhausted"),
+            ("llama runner process no longer running: 1", "engine_crashed"),
+            ("model 'synthetic' not found", "missing_model"),
+            ("failed to start llama runner", "startup_failed"),
+            ("unknown payload", "invalid_response"),
+        )
+        for error, kind in examples:
+            self.assertEqual(reported_inference_failure(error), kind)
+        runtime = LocalRuntime()
+        with patch.object(runtime, "runtime_json", return_value={"models": [{"name": DEFAULT_MODEL}]}) as health:
+            self.assertEqual(runtime.health_after_failure("timeout"), ("ready", "timeout"))
+            health.assert_called_once_with("tags", timeout=.6)
+        runtime.owned = Mock()
+        runtime.owned.poll.return_value = 1
+        self.assertEqual(runtime.health_after_failure("unavailable"), ("unavailable", "engine_crashed"))
+        runtime.owned.terminate.assert_not_called()
+
+    def test_real_socket_cancellation_before_headers(self):
+        accepted = Event()
+        release = Event()
+        cancelled = Event()
+        results = []
+        received = []
+
+        class Stall(BaseHTTPRequestHandler):
+            def do_POST(self):
+                received.append(self.rfile.read(int(self.headers["Content-Length"])))
+                accepted.set()
+                release.wait(2)
+
+            def log_message(self, *args):
+                pass
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), Stall) as server:
+            http = Thread(target=server.serve_forever, daemon=True)
+            http.start()
+            model = LocalModel(DEFAULT_MODEL, api_port=server.server_port, stream=True)
+            model.cancel_event = cancelled
+
+            def answer():
+                try:
+                    model.answer("Why do tides change?", {"language": "en"})
+                except Exception as exc:
+                    results.append(exc)
+
+            worker = Thread(target=answer, daemon=True)
+            worker.start()
+            try:
+                self.assertTrue(accepted.wait(1))
+                started = perf_counter()
+                cancelled.set()
+                worker.join(.75)
+                self.assertFalse(worker.is_alive())
+                self.assertLess(perf_counter() - started, .75)
+                self.assertEqual(len(received), 1)
+                self.assertEqual(len(results), 1)
+                self.assertIsInstance(results[0], AnswerCancelled)
+                self.assertEqual(model.last_transport_failure, "cancelled")
+            finally:
+                release.set()
+                server.shutdown()
+                http.join(1)

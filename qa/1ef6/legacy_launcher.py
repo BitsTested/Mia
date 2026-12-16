@@ -1,4 +1,4 @@
-"""First launch after a legacy updater commits the minimal 0.9.2 bridge.
+"""First launch after an older updater commits the minimal delivery bridge.
 
 The review builder inserts the canonical app digest/tree and known historical
 source inventories into this file. It ships as mia_desktop.pyw in the bridge.
@@ -22,7 +22,7 @@ from mia_update import desktop_lock, load_manifest, rollback, update_lock, verif
 
 DELIVERY = None  # prepended by the review builder
 KNOWN = None
-ASSET = "https://github.com/BitsTested/Mia/releases/download/v0.9.2/application.zip"
+ASSET = None
 
 
 def check_url(url):
@@ -105,8 +105,11 @@ def switch_to_canonical(root, progress, cancel, commit, *, acquire=fetch, config
                 import json
                 request.write_text(json.dumps({"release": DELIVERY,"modes": modes}), encoding="utf-8")
                 if configure is None:
-                    args = [sys.executable, str(unpacked / "mia_legacy_install.py"), "prepare", str(request)]
+                    # Real preflight imports must not add managed paths to the
+                    # tree it has just verified.
+                    args = [sys.executable, "-B", str(unpacked / "mia_legacy_install.py"), "prepare", str(request)]
                     child = subprocess.Popen(args, cwd=unpacked, text=True, stdout=subprocess.PIPE,
+                                             env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
                                              stderr=subprocess.DEVNULL, creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
                     finished = threading.Event()
                     def forward_cancel():

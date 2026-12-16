@@ -1,4 +1,4 @@
-"""Run the frozen 0.9.2 update through the stock 0.9.0 UI on a disposable copy."""
+"""Run a controlled update through the exact previous desktop application."""
 import argparse
 from hashlib import file_digest
 import json
@@ -14,6 +14,8 @@ from zipfile import ZipFile
 
 BASELINE = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
 BASELINE_SHA256 = "a27bf530558f3dc4215286983ab0ac06e4c61a5d0eb853ab872d31f2a47860ec"
+PUBLISHED_093 = "42fe8f99a49c6df40d2ed80af1aa60f4246123ce"
+PUBLISHED_093_SHA256 = "c449bff83c5b7a3bc6622a67c80b79e82a3845d7408f780f3570fa3fa13dc5f7"
 HERE = Path(__file__).resolve().parent
 
 SEED = """
@@ -53,22 +55,32 @@ def sha(path):
         return file_digest(file, "sha256").hexdigest()
 
 
-def build_kit(delivery, kit):
+def baseline_details(upgrade_093):
+    if upgrade_093:
+        return (PUBLISHED_093, PUBLISHED_093_SHA256, "0.9.3",
+                "https://github.com/BitsTested/Mia/releases/download/v0.9.3/application.zip")
+    return BASELINE, BASELINE_SHA256, "0.9.0", "https://codeload.github.com/BitsTested/Mia/zip/" + BASELINE
+
+
+def build_kit(delivery, kit, *, upgrade_093=False):
     kit.mkdir(parents=True)
-    baseline = kit / "MIA-0.9.0.zip"
-    with urlopen("https://codeload.github.com/BitsTested/Mia/zip/" + BASELINE, timeout=40) as response:
+    revision, checksum, version, url = baseline_details(upgrade_093)
+    baseline = kit / f"MIA-{version}.zip"
+    with urlopen(url, timeout=40) as response:
         baseline.write_bytes(response.read(40 * 1024**2 + 1))
-    if sha(baseline) != BASELINE_SHA256:
-        raise ValueError("The exact issued 0.9.0 archive did not match its verified digest.")
+    if sha(baseline) != checksum:
+        raise ValueError(f"The exact published {version} archive did not match its verified digest.")
     package = json.loads((delivery / "package-report.json").read_text(encoding="utf-8"))
     bridge = json.loads((delivery / "legacy-delivery.json").read_text(encoding="utf-8"))
-    assert BASELINE in bridge["legacy_baselines"]
+    if not upgrade_093:
+        assert BASELINE in bridge["legacy_baselines"]
     assert bridge["canonical"] == package["projection_commit"]
     for name in ("application.zip", "legacy-bridge.zip"):
         shutil.copyfile(delivery / name, kit / name)
     meta = {**bridge, **{key:package[key] for key in ("source","projection_commit","projection_tree",
                                                       "archive_sha256","archive_bytes","expanded_bytes")}}
-    meta.update(baseline=BASELINE, baseline_sha256=BASELINE_SHA256)
+    meta.update(baseline=revision, baseline_sha256=checksum, baseline_version=version,
+                target_version=bridge.get("version", "0.9.2"))
     (kit / "acceptance.json").write_text(json.dumps(meta, indent=2)+"\n", encoding="utf-8")
     for name in ("controlled_update.py","sitecustomize.py","Start-Controlled-Update.cmd"):
         shutil.copyfile(HERE / name, kit / name)
@@ -76,9 +88,12 @@ def build_kit(delivery, kit):
 
 def check_kit(kit):
     meta = json.loads((kit/"acceptance.json").read_text(encoding="utf-8"))
-    assert meta["baseline"] == BASELINE
+    revision, baseline_sha, version, _ = baseline_details(meta.get("baseline_version") == "0.9.3")
+    assert meta["baseline"] == revision
+    meta.setdefault("baseline_version", version)
+    meta.setdefault("target_version", "0.9.2")
     for name, expected in (
-        ("MIA-0.9.0.zip", BASELINE_SHA256),
+        (f"MIA-{version}.zip", baseline_sha),
         ("legacy-bridge.zip", meta["bridge_zip_sha256"]),
         ("application.zip", meta["archive_sha256"]),
     ):
@@ -88,16 +103,17 @@ def check_kit(kit):
 
 
 def verify_installed(kit, installed):
-    check_kit(kit)
-    with ZipFile(kit / "MIA-0.9.0.zip") as archive:
+    meta = check_kit(kit)
+    version = meta["baseline_version"]
+    with ZipFile(kit / f"MIA-{version}.zip") as archive:
         for entry in archive.infolist():
             if entry.is_dir():
                 continue
             relative = entry.filename.split("/", 1)[1]
             file = installed / relative
             if file.is_symlink() or not file.is_file() or file.read_bytes() != archive.read(entry):
-                raise ValueError("Installed source differs from the exact 0.9.0 archive at " + relative)
-    print("Exact issued 0.9.0 source matched. Source check only.")
+                raise ValueError(f"Installed source differs from the exact {version} archive at " + relative)
+    print(f"Exact {version} source matched. Source check only.")
 
 def verify_candidate_assets(kit, installed, commit):
     with ZipFile(kit / "application.zip") as archive:
@@ -115,11 +131,19 @@ def launch(kit, work, *, automatic=False, model_cache=None):
     work.mkdir(parents=True)
     home = work / "home"
     home.mkdir()
-    with ZipFile(kit/"MIA-0.9.0.zip") as archive:
+    version = meta["baseline_version"]
+    with ZipFile(kit/f"MIA-{version}.zip") as archive:
         # The exact known source archive was hash-verified above.
         archive.extractall(work)
     app = work / "app"
-    (work / ("Mia-" + BASELINE)).rename(app)
+    (work / ("Mia-" + meta["baseline"])).rename(app)
+    if version == "0.9.3":
+        # Represent the manifest written by a successful canonical 0.9.3 update.
+        import hashlib
+        files = {p.relative_to(app).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                 for p in app.rglob("*") if p.is_file()}
+        (app / "MIA-SOURCE-MANIFEST.json").write_text(
+            json.dumps({"commit": meta["baseline"], "files": files}), encoding="utf-8")
     env = dict(os.environ, HOME=str(home), USERPROFILE=str(home),
                APPDATA=str(home/"AppData"/"Roaming"), LOCALAPPDATA=str(home/"AppData"/"Local"),
                PYTHONPATH=str(kit), PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1",
@@ -152,7 +176,7 @@ def launch(kit, work, *, automatic=False, model_cache=None):
         if error.is_file():
             raise RuntimeError(error.read_text(encoding="utf-8"))
         if (work / "canonical-window-reopened").exists() and not (work / "canonical-verified").exists():
-            subprocess.run([sys.executable,"-c",VERIFY,"0.9.2"],cwd=app,env=env,check=True,timeout=30)
+            subprocess.run([sys.executable,"-c",VERIFY,meta["target_version"]],cwd=app,env=env,check=True,timeout=30)
             verify_candidate_assets(kit, app, meta["projection_commit"])
             assert sha(model) == expected
             (work / "canonical-verified").touch()
@@ -167,14 +191,18 @@ def launch(kit, work, *, automatic=False, model_cache=None):
     assert sha(model) == expected
     assert (app / "acceptance-local.txt").read_text(encoding="ascii") == "local fixture"
     verify_installed(kit, app)
-    subprocess.run([sys.executable,"-c",VERIFY,"0.9.0"],cwd=app,env=env,check=True,timeout=30)
+    subprocess.run([sys.executable,"-c",VERIFY,version],cwd=app,env=env,check=True,timeout=30)
+    real_preflight = (work / "preflight-real-imports").exists()
+    if version == "0.9.3":
+        assert real_preflight, "The bridge did not execute real preflight imports with bytecode suppression."
     (work / "controlled-ui.json").write_text(json.dumps({
-        "source":meta["source"], "baseline":BASELINE, "bridge":meta["bridge"],
+        "source":meta["source"], "baseline":meta["baseline"], "baseline_version":version, "bridge":meta["bridge"],
         "canonical":meta["projection_commit"], "system":sys.platform,
         "stock_check_updates_clicked_and_confirmed":True, "new_window_reopened":True,
         "stock_restore_confirmed":True, "old_window_reopened":True,
         "original_source_verified_after_restore":True, "two_profiles_and_preferences_verified":True,
         "candidate_sprite_bytes_verified":True, "model_fixture_and_local_file_preserved":True,
+        "real_preflight_imports_verified":real_preflight,
         "delivery":"controlled release and archives",
         "runtime_and_audio":"outside this automated GUI fixture",
     },indent=2)+"\n",encoding="utf-8")
@@ -183,6 +211,7 @@ def launch(kit, work, *, automatic=False, model_cache=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--make-kit", nargs=2, type=Path, metavar=("PACKAGE_DIRECTORY", "KIT"))
+    parser.add_argument("--upgrade-093", action="store_true", help="Use the exact published 0.9.3 application baseline.")
     parser.add_argument("--kit", type=Path, default=HERE)
     parser.add_argument("--work", type=Path)
     parser.add_argument("--verify-installed", type=Path)
@@ -190,7 +219,7 @@ if __name__ == "__main__":
     parser.add_argument("--automate", action="store_true")
     args = parser.parse_args()
     if args.make_kit:
-        build_kit(*args.make_kit)
+        build_kit(*args.make_kit, upgrade_093=args.upgrade_093)
     elif args.verify_installed:
         verify_installed(args.kit.resolve(), args.verify_installed.resolve())
     else:

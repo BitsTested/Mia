@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 from mia_speech_rate import PLAYBACK_RATES
 from mia_release import check_release, installed_version
-from mia_runtime import LocalRuntime, boost_process, restore_process, PERFORMANCE_PRESETS
+from mia_runtime import LocalRuntime, boost_process, restore_process, BENCHMARK_PRESETS, PERFORMANCE_PRESETS
 from mia_runtime_probe import RuntimeBaselineProbe
 from mia_mind import LocalModel, LEAN_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT, FULL_SYSTEM_PROMPT
 import json
@@ -141,11 +141,20 @@ class Worker:
                 session.mind.awareness.model_status={"ready":"configured_unchecked","missing_model":"missing_model","unavailable":"last_call_failed"}.get(runtime_state,"configured_unchecked")
                 self.events.put(("runtime",runtime_state))
                 return runtime_state
+            def observe_failure(kind):
+                nonlocal runtime_state
+                state, observed = self.runtime.health_after_failure(kind)
+                if state is not None:
+                    runtime_state = state
+                    self.events.put(("runtime", state))
+                return observed
             if self.runtime is not None:
                 if hasattr(session.model,"recover_runtime"):
                     session.model.recover_runtime=recover
                     session.model.ensure_runtime=lambda: "ready" if (runtime_state=="ready" and
                         (not getattr(self.runtime,"runtime_trial",False) or self.runtime.verified_owned())) else recover()
+                if isinstance(session.model, LocalModel) and isinstance(self.runtime, LocalRuntime):
+                    session.model.failure_health = observe_failure
                 recover()
                 if isinstance(session.model,LocalModel):
                     self.runtime.warm_owned_async(session.model)
@@ -161,6 +170,7 @@ class Worker:
                     if turn is not None:
                         session.speech_stop=turn.stop
                         if turn.invalidated.is_set():
+                            self.events.put(("idle", None))
                             continue
                     progress=lambda text:self.events.put(("status",text))
                     if job in ("listen","respond","confirm"):
@@ -373,7 +383,8 @@ class Worker:
                             diagnostic_turns.append(measurement_window(snapshot,session.model.runner_options,diagnostic_window))
                             self.events.put(("runtime_detail",f"Diagnostic window {diagnostic_window} marked."))
                         else:
-                            export_diagnostics(args[0],Path(__file__).resolve().parent,snapshot,diagnostic_turns,args[1])
+                            export_diagnostics(args[0],Path(__file__).resolve().parent,snapshot,diagnostic_turns,
+                                               args[1],animation=args[2] if len(args) > 2 else None)
                             self.events.put(("runtime_detail","Diagnostic report saved with no conversation text."))
                         self.events.put(("idle",None))
                     elif job=="select_runtime_trial":
@@ -448,9 +459,13 @@ class Worker:
                             if isinstance(model,LocalModel) and model.stream and requested_at is not None:
                                 last_emit=0.0
                                 checked_voice=False
+                                generating=False
                                 def stream_update(text):
-                                    nonlocal last_emit, checked_voice, early, prepare_chunk
+                                    nonlocal last_emit, checked_voice, early, prepare_chunk, generating
                                     now=perf_counter()
+                                    if not generating and not turn.invalidated.is_set():
+                                        generating=True
+                                        self.events.put(("inference_generating", None))
                                     if not coordinated and not turn.invalidated.is_set() and (not last_emit or now-last_emit>=.08):
                                         if not last_emit:
                                             session.voice_timings["first_text_queued_ms"]=round((now-requested_at)*1000,3)
@@ -476,6 +491,9 @@ class Worker:
                             try:
                                 if isinstance(model,LocalModel):
                                     model.answer_cancelled=turn.invalidated.is_set
+                                    model.cancel_event=turn.invalidated
+                                    if requested_at is not None:
+                                        model.on_request=lambda: self.events.put(("inference_started", None))
                                 result=getattr(session,job)(*args,progress)
                                 if args[0].strip() != "/timings":
                                     self.events.put(("reply_duration",session.voice_timings["reply_generation_ms"]))
@@ -486,23 +504,22 @@ class Worker:
                             finally:
                                 if isinstance(model,LocalModel):
                                     model.on_text=None
+                                    model.on_request=None
                                     model.answer_cancelled=None
+                                    model.cancel_event=None
                             if evidence is not None and evidence is getattr(self.runtime,"evidence",None):
                                 cache_after=evidence.cache_observation()
                                 runner_after=evidence.active_generation()
                             if self.runtime is not None and result.get("model_status")=="responded" and session.voice_timings.get("neural_answer_calls",0):
                                 runtime_state="ready"
                                 self.events.put(("runtime","ready"))
-                            elif self.runtime is not None and result.get("model_status")=="last_call_failed" and session.voice_timings.get("neural_answer_calls",0):
-                                runtime_state=self.runtime.status if self.runtime.status=="missing_model" else "unavailable"
-                                self.events.put(("runtime",runtime_state))
-                                if session.model.request_policy is not None:
-                                    self.events.put(("notice","Experimental answer failed. CPU-only requested for next turn; no duplicate answer generation."))
+                            elif result.get("inference_failure") not in (None, "cancelled") and model.request_policy is not None:
+                                self.events.put(("notice","Experimental answer failed. The next reply will use CPU-only recovery."))
                             rejected=bool(getattr(model,"last_metrics",{}).get("output_rejection") and session.voice_timings.get("neural_answer_calls",0))
-                            if rejected and early is not None:
+                            if (rejected or result.get("inference_failure") or turn.invalidated.is_set()) and early is not None:
                                 early.finish(discard=True)
                                 early=None
-                            result["replayable"]=not args[0].strip().startswith("/") and not rejected
+                            result["replayable"]=not (args[0].strip().startswith("/") or rejected or result.get("inference_failure"))
                         published = False
                         speech_started = None
                         speech_failed = False
@@ -643,6 +660,11 @@ class Worker:
                 turn.cancel()
             self.speech_stop.set()
             self.speech_stop_requested_at=perf_counter()
+
+    def cancel_response(self):
+        with self._speech_lock:
+            if self._latest_speech_turn in self._speech_turns:
+                self._latest_speech_turn.cancel(invalidate=True)
 
 class App:
     def __init__(self,root,check_on_start=True,*,runtime=None,on_ready=None):
@@ -857,7 +879,7 @@ class App:
         self.menu.add_command(label="Saved memories",command=lambda:self.command("/memory"))
         self.menu.add_command(label="Voice settings",command=self.toggle_settings)
         self.menu.add_command(label="Performance timings",command=lambda:self.command("/timings"))
-        self.menu.add_command(label="Toggle reconstructed walking preview",command=self.toggle_reconstructed_walk)
+        self.menu.add_command(label="Switch approved and legacy walking",command=self.toggle_reconstructed_walk)
         perf_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Inference performance",menu=perf_menu)
         perf_menu.add_command(label="GPU and RAM diagnostics",command=lambda:self.performance_action("performance_report"))
@@ -1364,6 +1386,8 @@ class App:
         if busy and self.avatar.preview_active:
             self.avatar.stop()  # Record real completed loops; no overlap with a new job.
         self.busy=busy
+        if not busy:
+            self.avatar.timing_phase="idle"
         self.refresh_exercise_controls()
         self.update_button.configure(state="disabled" if busy or self.pending or self.update_checking else "normal")
         locked=busy or not self.profile_selected
@@ -1390,11 +1414,16 @@ class App:
 
     def submit(self,job,*args):
         self.current_job=job
+        self.response_cancelled=False
         self.set_busy(True)
+        self.avatar.timing_phase = {"respond": "inference", "confirm": "inference",
+                                    "listen": "capture", "replay": "speech", "audition": "speech"}.get(job, "idle")
         if job in ("respond","confirm"):
-            if not args[0].strip().startswith("/"):
+            incoming=args[0].strip()
+            if not incoming.startswith("/"):
                 self.last_visible_text_seconds=None
-            self.avatar.start()
+            if not incoming.startswith("/") or incoming.casefold().startswith("/chat "):
+                self.avatar.schedule_thinking_activity()
             self.worker.submit(job,*args,self.avatar_snapshot())
         else:
             self.worker.submit(job,*args)
@@ -1449,7 +1478,8 @@ class App:
         if self.busy or self.pending or self.closing or not self.profile_selected:
             return
         if job=="performance_benchmark" and not messagebox.askyesno("Local performance comparison",
-                "Run 15 short synthetic model trials? This can take several minutes or longer, reload the model, and use CPU/GPU resources. No private memories are used and no defaults are changed.",parent=self.root):
+                f"Run up to {3 * len(BENCHMARK_PRESETS)} short synthetic model trials? "
+                "This can take several minutes and reload the model. It uses no private memories and changes no defaults.",parent=self.root):
             return
         if job in ("performance_vulkan","performance_cpu_recovery","performance_adaptive_radeon","select_runtime_trial") and not messagebox.askyesno("Local inference backend",
                 "Restart only a local Ollama process started by MIA? An externally started engine will not be stopped or changed. No model or memory will be deleted.",parent=self.root):
@@ -1462,7 +1492,7 @@ class App:
             return
         enabled=not bool(self.avatar.art.walk_1ef7_clips)
         if self.avatar.set_reconstructed_walk(enabled):
-            self.status.set("Reconstructed walking preview enabled." if enabled else "Original walking restored.")
+            self.status.set("Approved walking enabled." if enabled else "Legacy walking enabled for this session.")
         else:
             self.status.set("Walking preview requires verified artwork and an idle avatar.")
 
@@ -1476,7 +1506,7 @@ class App:
         path=filedialog.asksaveasfilename(parent=self.root,title="Save MIA diagnostics",
             initialfile="mia-diagnostics.json",defaultextension=".json",filetypes=[("JSON","*.json")])
         if path:
-            self.performance_action("export_diagnostics",path,dict(self.diagnostic_visibility))
+            self.performance_action("export_diagnostics",path,dict(self.diagnostic_visibility),self.avatar.timing_summary())
 
     def select_runtime_zip(self,version=OLLAMA_IMPORT_VERSION):
         if sys.platform!="win32" or self.busy or self.pending or self.closing or not self.profile_selected:
@@ -1517,6 +1547,14 @@ class App:
             self.replay_button.configure(state="disabled")
             self.portrait.stop()
             self.status.set("Stopping speech...")
+
+    def cancel_response(self):
+        if self.busy and self.current_job in ("respond", "confirm"):
+            self.response_cancelled=True
+            self.worker.cancel_response()
+            self.drop_stream_reply()
+            self.replay_button.configure(state="disabled")
+            self.status.set("Cancelling reply...")
 
     def replay_voice(self):
         if self.busy or self.pending or self.closing or not self.profile_selected or self.replay_reply is None:
@@ -1628,6 +1666,7 @@ class App:
 
     def poll(self):
         self.poll_after = None
+        self.avatar.note_ui_poll()
         try:
             while True:
                 kind,value=self.worker.events.get_nowait()
@@ -1715,8 +1754,11 @@ class App:
                     self.mic_box.configure(values=list(self.devices))
                     self.set_busy(False)
                 elif kind=="status":
+                    if getattr(self, "response_cancelled", False) and self.current_job in ("respond", "confirm"):
+                        continue
                     self.status.set(value)
                     if self.current_job=="listen" and value=="Transcribing locally...":
+                        self.avatar.timing_phase="transcription"
                         self.elapsed_phase=("Transcription",perf_counter())
                     elif (self.current_job in ("respond","confirm") and not self.requested_timings
                           and value=="MIA is thinking..."):
@@ -1729,11 +1771,19 @@ class App:
                             self.recording=False
                             self.mic_button.configure(text="Mic",state="disabled")
                     if value in ("MIA is preparing her reply...","MIA is speaking...") and not self.worker.speech_stop.is_set():
+                        self.avatar.timing_phase="speech"
                         self.replay_button.configure(text="Stop talking",command=self.stop_talking,state="normal")
+                elif kind=="inference_generating":
+                    if not getattr(self, "response_cancelled", False):
+                        self.status.set("MIA is generating a reply...")
+                elif kind=="inference_started":
+                    if not getattr(self, "response_cancelled", False):
+                        self.replay_button.configure(text="Cancel reply",command=self.cancel_response,state="normal")
                 elif kind=="playback_ready":
                     if self.worker.speech_stop.is_set():
                         continue
                     self.status.set(f"Playing {value} preview..." if value else "MIA is speaking...")
+                    self.avatar.timing_phase="speech"
                     self.replay_button.configure(text="Stop talking",command=self.stop_talking,state="normal")
                     if self.chat_frame.winfo_manager():
                         self.portrait.start()
@@ -1746,6 +1796,8 @@ class App:
                     if not self.worker.speech_stop.is_set():
                         self.portrait.event(value)
                 elif kind=="reply_partial":
+                    if getattr(self, "response_cancelled", False):
+                        continue
                     text,requested_at=value
                     self.replace_stream_reply(text)
                     if self.last_visible_text_seconds is None:
@@ -1758,6 +1810,8 @@ class App:
                     if value.get("fallback_reason"):
                         self.status.set("Experimental GPU request: CPU fallback or blocked. See performance diagnostics.")
                 elif kind=="reply":
+                    if getattr(self, "response_cancelled", False):
+                        continue
                     self.pending_wardrobe=value.get("wardrobe")
                     self.avatar.stop()
                     if self.requested_timings:
@@ -1823,7 +1877,7 @@ class App:
                             self.clear_chat()
                         self.audition_on_home=False
                         self.set_busy(False)
-                        self.status.set("Ready")
+                        self.status.set("Reply cancelled." if getattr(self, "response_cancelled", False) else "Ready")
                 elif kind == "speech_stopped":
                     self.portrait.stop()
                     self.pending_wardrobe=None

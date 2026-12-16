@@ -396,8 +396,12 @@ class DesktopSession:
             task = inline_language_task(text)
             if task is not None:
                 language = task[0]
-        return {"text":reply,"speak":self.preferences()["spoken"] and not text.startswith("/"),
+        neural_answer = text != "/timings" and self.voice_timings.get("neural_answer_calls")
+        failure = (self.model.last_transport_failure if neural_answer and isinstance(self.model, LocalModel) else None)
+        rejected = neural_answer and self.mind.turn_outcome == "output_rejected"
+        return {"text":reply,"speak":self.preferences()["spoken"] and not (text.startswith("/") or failure or rejected),
                 "language":language,
+                "inference_failure":failure,
                 "model_status":self.mind.awareness.model_status,"wardrobe":wardrobe}
 
     def read_selected_file(self, path, question, progress):

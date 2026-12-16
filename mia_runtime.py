@@ -55,7 +55,12 @@ PERFORMANCE_PRESETS = {
     "cpu-4-wide-batch": {"num_ctx":8192,"num_gpu":0,"num_thread":4,"num_batch":1024},
     "hybrid-16": {"num_ctx":8192,"num_gpu":16,"num_thread":4},
 }
-BENCHMARK_PRESETS = {**PERFORMANCE_PRESETS, "compact-auto":{"num_ctx":4096}}
+BENCHMARK_PRESETS = {
+    **PERFORMANCE_PRESETS, "compact-auto": {"num_ctx":4096},
+    "cpu-4-2048": {"num_ctx":2048, "num_gpu":0, "num_thread":4},
+    "cpu-4-4096": {"num_ctx":4096, "num_gpu":0, "num_thread":4},
+    "cpu-4-batch256": {"num_ctx":8192, "num_gpu":0, "num_thread":4, "num_batch":256},
+}
 
 def _local_json(endpoint, port=11434, *, timeout=2):
     if endpoint not in ("ps","version","tags"):
@@ -149,7 +154,7 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,por
     for name,options in BENCHMARK_PRESETS.items():
         adapter=LocalModel(model,api_port=port,context_size=options["num_ctx"],
                            cpu_threads=options.get("num_thread"),
-                           gpu_layers=options.get("num_gpu"),stream=True)
+                           gpu_layers=options.get("num_gpu"),num_batch=options.get("num_batch"),stream=True)
         rows=[]
         for index,(language,prompt,expected) in enumerate(probes):
             progress(f"Benchmark: {name} ({index+1}/{len(probes)})")
@@ -358,6 +363,29 @@ class LocalRuntime:
     def verified_owned(self):
         return (self.owned is not None and self.owned.poll() is None
                 and self.evidence is not None and self.evidence.listening(self.port))
+
+    def health_after_failure(self, kind):
+        """A bounded read-only check, leaving recovery to the next foreground turn."""
+        if kind == "missing_model":
+            return "missing_model", kind
+        if kind in ("startup_failed", "engine_crashed"):
+            return "unavailable", kind
+        if kind not in ("timeout", "unavailable", "memory_exhausted"):
+            return None, kind
+        if self.owned is not None and self.owned.poll() is not None:
+            return "unavailable", "engine_crashed" if kind == "unavailable" else kind
+        try:
+            tags = self.runtime_json("tags", timeout=.6)
+            if not isinstance(tags.get("models"), list):
+                return "unavailable", kind
+            if self.managed_cache is not None and not self.verified_owned():
+                return "unavailable", kind
+            missing = (installed_digest(tags) != PINNED_DIGEST if self.managed_cache is not None else
+                       not any(isinstance(entry, dict) and entry.get("name") == DEFAULT_MODEL
+                               for entry in tags["models"]))
+            return ("missing_model" if missing else "ready"), kind
+        except (OSError, HTTPException, ValueError):
+            return "unavailable", kind
 
     def retention(self):
         from mia_awareness import device_status

@@ -3,8 +3,10 @@ import random
 import os
 import hashlib
 import base64
-from collections import OrderedDict
+from collections import OrderedDict, defaultdict, deque
+from math import ceil
 from pathlib import Path
+from statistics import median
 from time import monotonic
 
 from mia_character import (ACTIVITIES, APPROVED_EXERCISES, CLIPS, COLUMNS, ROWS, WIDTH, HEIGHT, DIRECTIONS,
@@ -26,6 +28,7 @@ ORIGINAL_FRONT_FRAME_MS = 140
 EXERCISE_FRAME_MS = 140
 SQUAT_ANIME_FRAME_MS = 150
 PREVIEW_CYCLES = 6
+THINKING_ACTIVITY_DELAY_MS = 120
 EXERCISE_LABELS = {"curls":"Biceps curls", "triceps":"Overhead triceps extensions",
                    "lateral_raises":"Shoulder raises", "squats":"Squats", "cycling":"Cycling"}
 ASSET = Path(__file__).resolve().parent / "assets" / "sprites" / "mia-walk.png.b64"
@@ -280,9 +283,21 @@ class WalkingSprite:
             self.cycle.lengths = dict(self.cycle.lengths, **anim084.MOTION_LENGTHS)
         if self.art.walk_1ef2_data is not None:
             self.cycle.lengths=dict(self.cycle.lengths,**walk_candidate.MOTION_LENGTHS)
+        approved = reconstructed_walk.load_verified(self.art.reconciled_084_data)
+        if approved is not None:
+            self.art.walk_1ef7_data, self.art.walk_1ef7_clips = approved
+            self.cycle.lengths = {**self.cycle.lengths,
+                                  **{d: len(clip["frames"]) for d, clip in self.art.walk_1ef7_clips.items()}}
         self.wardrobe = WardrobeCycle(tuple(o for o in self.art.available if o in enabled_outfits()))
         self.available = self.art.gba_available
         self.timer = None
+        self.delayed_start = None
+        self._walk_deadline = None
+        self._last_walk_frame = None
+        self.timing_phase = "idle"
+        self.frame_timings = defaultdict(lambda: deque(maxlen=256))
+        self.ui_timings = defaultdict(lambda: deque(maxlen=256))
+        self._last_ui_poll = None
         self.divisor = 4
         self.stage = None
         self.dressing_frame = None
@@ -312,8 +327,10 @@ class WalkingSprite:
 
     def render(self):
         if self.available:
-            self.image = self.art.frame(*self.state(), self.divisor, self.in_bathroom())
-            self.label.configure(image=self.image)
+            image = self.art.frame(*self.state(), self.divisor, self.in_bathroom())
+            if image is not self.image:
+                self.image = image
+                self.label.configure(image=image)
         self.changed()
 
     def set_reconstructed_walk(self, enabled):
@@ -347,6 +364,7 @@ class WalkingSprite:
 
     def clear_timer(self):
         self._walk_deadline = None
+        self._last_walk_frame = None
         if self.timer is not None:
             self.root.after_cancel(self.timer)
             self.timer = None
@@ -391,6 +409,39 @@ class WalkingSprite:
         self.schedule_frame()
         return True
 
+    def schedule_thinking_activity(self):
+        if self.delayed_start is None and not self.cycle.active:
+            def begin():
+                self.delayed_start = None
+                self.start()
+            self.delayed_start = self.root.after(THINKING_ACTIVITY_DELAY_MS, begin)
+
+    def note_ui_poll(self):
+        now = monotonic()
+        phase = self.timing_phase
+        if self._last_ui_poll is not None:
+            previous, arrived = self._last_ui_poll
+            if previous == phase:
+                self.ui_timings[phase].append((now - arrived) * 1000)
+        self._last_ui_poll = phase, now
+
+    def timing_summary(self):
+        def distribution(values):
+            ordered = sorted(values)
+            return {"count": len(ordered), "median": round(median(ordered), 3),
+                    "p95": round(ordered[ceil(.95 * len(ordered)) - 1], 3), "max": round(ordered[-1], 3)}
+        return {
+            "walking_style": "approved" if self.art.walk_1ef7_clips else "legacy",
+            "ui_poll_interval_ms": {phase: distribution(values) for phase, values in self.ui_timings.items()},
+            "walking_intervals": [
+                {"phase": phase, "direction": direction, "style": style,
+                 "actual_ms": distribution([elapsed for elapsed, _ in values]),
+                 "expected_ms": distribution([expected for _, expected in values]),
+                 "late_by_20_ms": sum(elapsed > expected + 20 for elapsed, expected in values)}
+                for (phase, direction, style), values in self.frame_timings.items()
+            ],
+        }
+
     def schedule_frame(self):
         interval = (150 if self.cycle.direction == "cycling" and getattr(getattr(self,"art",None),"cycling_anime_data",None) is not None else
                     150 if self.cycle.direction == "lateral_raises" and getattr(getattr(self,"art",None),"lateral_anime_data",None) is not None else
@@ -410,11 +461,13 @@ class WalkingSprite:
             previous=getattr(self,"_walk_deadline",None)
             # Keep normal draw time from accumulating in the loop. After a
             # stall, resume from the current pose without a burst of updates.
-            if previous is None or now-previous>=interval/1000:
+            if previous is None or now - previous > interval / 3000:
                 previous=now
             self._walk_deadline=previous+interval/1000
-            interval=max(1,round((self._walk_deadline-now)*1000))
-        self.timer = self.root.after(interval, self.tick)
+        if self.cycle.direction in DIRECTIONS and hasattr(self, "frame_timings"):
+            self._last_walk_frame = monotonic(), interval, self.timing_phase, self.cycle.direction, bool(clip)
+        delay = max(1, ceil((self._walk_deadline - now) * 1000)) if clip is not None else interval
+        self.timer = self.root.after(delay, self.tick)
 
     def tick(self):
         self.timer = None
@@ -422,6 +475,11 @@ class WalkingSprite:
             return
         self.cycle.advance()
         self.render()
+        if getattr(self, "_last_walk_frame", None) is not None:
+            previous, expected, phase, direction, approved = self._last_walk_frame
+            if phase == self.timing_phase:
+                style = "approved" if approved else "legacy"
+                self.frame_timings[phase, direction, style].append(((monotonic() - previous) * 1000, expected))
         self.activity_ticks += 1
         if self.preview_limit is not None and self.activity_ticks >= self.preview_limit:
             done = self.preview_done
@@ -432,6 +490,9 @@ class WalkingSprite:
         self.schedule_frame()
 
     def stop(self):
+        if getattr(self, "delayed_start", None) is not None:
+            self.root.after_cancel(self.delayed_start)
+            self.delayed_start = None
         self.preview_limit = None
         self.preview_done = None
         if self.cycle.active:

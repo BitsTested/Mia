@@ -82,7 +82,9 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
         "effective_options": (metrics(policy.get("effective_options") or {}, OPTIONS) if policy
                               else metrics(options, OPTIONS) if model else {}),
         "done_reason": choice(model.get("done_reason"), ("stop", "length")),
-        "transport_failure": choice(model.get("transport_failure"), ("timeout", "unavailable", "invalid_response", "cancelled")),
+        "transport_failure": choice(model.get("transport_failure"), ("timeout", "unavailable", "invalid_response",
+                                                                   "cancelled", "missing_model", "startup_failed",
+                                                                   "memory_exhausted", "engine_crashed")),
         "output_rejection": choice(model.get("output_rejection"), REJECTION),
         "fallback_reason": choice(policy.get("fallback_reason"), FALLBACK),
         "selected_tier": choice(policy.get("selected_tier"), ("cpu", "hybrid", "gpu")),
@@ -199,7 +201,7 @@ def summarize_window(events):
     }
 
 
-def export(path, root, snapshot, turns, first_visible=None):
+def export(path, root, snapshot, turns, first_visible=None, *, animation=None):
     from mia_installation import lifecycle
     first_visible = first_visible or {}
     events = []
@@ -216,6 +218,7 @@ def export(path, root, snapshot, turns, first_visible=None):
         "runtime": runtime_measurements(snapshot),
         "latest_measurement_window": summarize_window(events),
         "latest_installation": lifecycle(),
+        "animation": animation,
         "turns": events,
     }
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=Path(path).parent,
