@@ -7,7 +7,7 @@ import re
 import sys
 from tempfile import TemporaryDirectory
 from threading import Event
-from time import perf_counter
+from time import perf_counter, sleep
 from urllib.request import Request, urlopen
 
 
@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--port", type=int, default=11597)
     parser.add_argument("--log", type=Path, required=True)
     parser.add_argument("--quantized", action="store_true", help="Examine the separate flash/q8 listener with the matched control.")
+    parser.add_argument("--flash-off", action="store_true", help="Examine the separate f16 listener with flash attention disabled.")
     args = parser.parse_args()
     sys.path.insert(0, str(args.source.resolve()))
     from mia_acceleration import installed_digest
@@ -33,11 +34,11 @@ def main():
         ("cpu-auto-8192", None, 8192, 512), ("cpu4-4096", 4, 4096, 512),
         ("cpu4-2048", 4, 2048, 512), ("cpu4-batch256", 4, 8192, 256),
     ]
-    if args.quantized:
+    if args.quantized or args.flash_off:
         variants = variants[:1]
     report = {"comparison": "isolated hosted CPU, equal prompts, cold load then warm follow-up",
               "runtime": "0.15.6", "digest": PINNED_DIGEST,
-              "flash_and_q8_requested": args.quantized, "profiles": []}
+              "flash_and_q8_requested": args.quantized, "flash_off_requested": args.flash_off, "profiles": []}
     for name, threads, context, batch in variants:
         # This CLI is used only with the isolated engineering listener.
         request = Request(f"http://127.0.0.1:{args.port}/api/generate",
@@ -45,7 +46,11 @@ def main():
                           {"Content-Type": "application/json"})
         with urlopen(request, timeout=15) as response:
             assert json.load(response)["done"]
-        assert model_allocation(PINNED_TAG, _local_json("ps", args.port))["placement"] == "not_loaded"
+        deadline = perf_counter() + 15
+        while model_allocation(PINNED_TAG, _local_json("ps", args.port))["placement"] != "not_loaded":
+            if perf_counter() >= deadline:
+                raise RuntimeError("The isolated listener did not release its model before the cold trial.")
+            sleep(.1)
         offset = args.log.stat().st_size
         model = LocalModel(PINNED_TAG, api_port=args.port, cpu_threads=threads, context_size=context,
                            num_batch=batch, gpu_layers=0, ordinary_prompt=True, stream=True)

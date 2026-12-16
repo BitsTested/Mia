@@ -1,6 +1,6 @@
 # 0.9.4 | Performance and reliability recovery
 
-Physical 0.9.3 installation succeeded. Two of three conversations timed out on the base Ally, and walking acceptance failed. Engineering continues on `integration/mia-092-application`. The [0.9.4 recovery roadmap](roadmaps/094_RECOVERY_ROADMAP.md) preserves exact physical measurements, and the [worker handoff](roadmaps/094_WORKER_TO_MANAGER_HANDOFF.md) identifies the next incomplete validation.
+Physical 0.9.3 installation succeeded. Two of three conversations timed out on the base Ally, and walking acceptance failed. The 0.9.4 engineering candidate is `5bfa476e87ef37b2978d2bffb97d7ec6ffdaadce` on `integration/mia-092-application`. The [0.9.4 recovery roadmap](roadmaps/094_RECOVERY_ROADMAP.md) preserves exact physical measurements, the [validation](roadmaps/094_VALIDATION.md) links to actual answers and package verification, and the [worker handoff](roadmaps/094_WORKER_TO_MANAGER_HANDOFF.md) identifies the next incomplete examination.
 
 ---
 

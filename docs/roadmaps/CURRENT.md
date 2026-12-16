@@ -1,6 +1,6 @@
 # 0.9.4 | Performance and reliability recovery
 
-Work from the integration branch tip. Prompt prefill, transcript repair, failure recovery, CPU/GPU settings, walking cadence and direct 0.9.3 upgrade are the active corrective work. See the [physical baseline and recovery roadmap](094_RECOVERY_ROADMAP.md), [worker handoff](094_WORKER_TO_MANAGER_HANDOFF.md) and [validation](094_VALIDATION.md).
+Application source `5bfa476e87ef37b2978d2bffb97d7ec6ffdaadce`. The recovery has a verified local projection and controlled 0.9.3 upgrade and rollback evidence. The hosted comparison reduced the median across eight matched neural turns from 121.676 s to 26.462 s. Generated-answer quality and physical Ally validation remain open. See the [physical baseline and recovery roadmap](094_RECOVERY_ROADMAP.md), [worker handoff](094_WORKER_TO_MANAGER_HANDOFF.md) and [validation](094_VALIDATION.md).
 
 ---
 

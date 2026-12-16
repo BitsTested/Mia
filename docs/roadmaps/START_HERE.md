@@ -1,6 +1,6 @@
 # 0.9.4 | Performance and reliability recovery
 
-Active branch `integration/mia-092-application`. The Director's 0.9.3 installation succeeded on the Ally. Two of three conversation turns timed out, the successful turn took 123.554 s, and physical walking acceptance failed. Start with the [recovery roadmap and exact physical baseline](094_RECOVERY_ROADMAP.md), then read the [worker handoff](094_WORKER_TO_MANAGER_HANDOFF.md) and [validation](094_VALIDATION.md).
+Active branch `integration/mia-092-application`. Application source for review is `5bfa476e87ef37b2978d2bffb97d7ec6ffdaadce`. The Director's 0.9.3 installation succeeded on the Ally. Two of three conversation turns timed out, the successful turn took 123.554 s, and physical walking acceptance failed. Start with the [recovery roadmap and exact physical baseline](094_RECOVERY_ROADMAP.md), then read the [worker handoff](094_WORKER_TO_MANAGER_HANDOFF.md) and [validation](094_VALIDATION.md).
 
 ---
 
