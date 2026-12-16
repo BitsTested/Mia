@@ -15,9 +15,11 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--voices", type=Path, required=True)
     parser.add_argument("--port", type=int, default=11597)
+    parser.add_argument("--walk-during-reply", action="store_true")
     args = parser.parse_args()
     sys.path.insert(0, str(args.source.resolve()))
     from evaluate_desktop import Speech, ui, wait
+    from mia_character import DIRECTIONS
     from mia_acceleration import installed_digest
     from mia_desktop_session import DesktopSession
     from mia_mind import LocalModel
@@ -78,6 +80,29 @@ def main():
                     app.entry.insert(0, question)
                     started = perf_counter()
                     app.send_button.invoke()
+                    if speak and args.walk_during_reply:
+                        walking = []
+                        for direction in DIRECTIONS:
+                            if not app.busy or app.avatar.timing_phase != "inference":
+                                break
+                            app.avatar.stop()
+                            assert app.avatar.start(direction)
+                            first = app.avatar.cycle.phase
+                            frames = app.avatar.cycle.lengths[direction]
+                            observed = []
+
+                            def cycle_observed():
+                                if app.avatar.cycle.active and app.avatar.cycle.direction == direction:
+                                    phase = app.avatar.cycle.phase
+                                    if not observed or observed[-1] != phase:
+                                        observed.append(phase)
+                                return len(observed) >= frames + 1 or app.avatar.timing_phase != "inference"
+
+                            wait(root, cycle_observed, seconds=7)
+                            expected = [(first+i) % frames for i in range(frames + 1)]
+                            walking.append({"direction": direction, "observed": observed,
+                                            "expected": expected, "every_phase_and_seam": observed == expected})
+                        report["walking_during_inference"] = walking
                     wait(root, lambda: not app.busy, seconds=182)
                     assert app.last_visible_text_seconds is not None
                     report["rows"].append({
@@ -87,6 +112,8 @@ def main():
                         "first_visible_ms": round(app.last_visible_text_seconds * 1000, 3),
                         "pipeline": dict(session.pipeline_timings), "inference": dict(session.model.last_metrics),
                     })
+                    if args.walk_during_reply:
+                        report["native_timing"] = app.avatar.timing_summary()
                     output = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
                     args.output.write_text(output, encoding="utf-8")
             finally:

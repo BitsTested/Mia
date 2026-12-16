@@ -374,9 +374,9 @@ _PUBLIC_CORRECTION = re.compile(
     r"([^?!.;:\r\n]{8,200})[.!?]?", re.I)
 _FOLLOWUP_PRIVATE = re.compile(
     r"\b(?:remember|memory|memories|saved|profile|birthday|identity|mia|calendar|holiday|"
-    r"yesterday|tomorrow|today|location|appointment|device|battery|"
+    r"yesterday|tomorrow|today|location|appointment|device|battery|earlier|previous|first question|"
     r"recuerd\w*|memoria|perfil|cumpleanos|identidad|calendario|feriado|"
-    r"ayer|manana|hoy|ubicacion|cita|dispositivo|bateria)\b", re.I)
+    r"ayer|manana|hoy|ubicacion|cita|dispositivo|bateria|anterior|primera pregunta)\b", re.I)
 _SCENARIO_CORRECTION = re.compile(
     r"(?:i meant|en realidad|quise decir|me referia a) [^?!.;:\r\n]{6,125}[.!]\s+"
     r"(?:what changes|how (?:much|many) now|que cambia|cuanto cambia)[?]", re.I)
@@ -443,7 +443,11 @@ def standalone_followup(message, context, *, full_window=False, public_tail=Fals
             if len(topics) > 1 or (public_tail and topics[-1] > 0):
                 prefix, thread = recent[:topics[-1]], recent[topics[-1]:]
                 thread_terms = terms(" ".join([turn["user"] for turn in thread] + [message]))
-                if not any(thread_terms & terms(turn["user"]) for turn in prefix):
+                earlier_topics = [recent[i] for i in topics[:-1]]
+                # A repeated setting in a subordinate question does not by
+                # itself make two explicitly named topics part of one thread.
+                # With no earlier topic anchor in this window, keep any overlap.
+                if not any(thread_terms & terms(turn["user"]) for turn in earlier_topics or prefix):
                     return thread
             return recent
         return None

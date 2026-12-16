@@ -53,6 +53,8 @@ _STATE = re.compile(r"\b(?:cool\w*|warm\w*|heat\w*|temperatur\w*|pressure|volume
 _RIGID = re.compile(r"\b(?:rigid|stiff|r[ií]gid[oa]s?)\b", re.I)
 _FLEXIBLE = re.compile(r"\b(?:flexible|compliant|deform\w*|el[aá]stic[oa]s?)\b", re.I)
 _GAUGE = re.compile(r"\b(?:gauge|man[oó]metro|presi[oó]n manom[eé]trica)\b", re.I)
+_FAN = re.compile(r"\b(?:(?:ceiling|desk|box|electric|window) fans?|ventilador(?:es)?)\b", re.I)
+_ROOM_COOLING = re.compile(r"\b(?:cool\w*|heat|enfr[ií]\w*|calor|temperatur\w*)\b", re.I)
 _WATER = re.compile(r"\b(?:water|wet|damp|humidity|humid|agua|humedad|h[uú]med\w*|mojad\w*)\b", re.I)
 _DRYING = re.compile(r"\b(?:dries|drying|dry faster|evaporat\w*|seca|secan|secar(?:se)?|secad[oa]s?|evapor\w*)\b", re.I)
 _CONDENSATION = re.compile(r"\b(?:condensation|condensaci[oó]n|empa[nñ]\w*|vaho)\b", re.I)
@@ -64,9 +66,10 @@ def phase_change_reference(question, previous_questions=()):
     """Supply the relevant water-vapor relationship for bounded public explanations."""
     topic = " ".join((*previous_questions, question))
     if _CONDENSATION.search(topic) or _FOGGED_GLASS.search(topic):
-        return ("Condensation forms when the surface is colder than the adjacent air's dew point. "
-                "Incoming air can lower or raise the dew point. Opening a window or door alone doesn't tell us which. "
-                "Whether fog clears depends on the new dew point and surface temperature.")
+        return ("Compare the surface temperature with the adjacent air's dew point. Condensation forms below that dew point. "
+                "Equal relative humidity at different air temperatures does not imply equal dew points. "
+                "Ventilation can change both the dew point and surface temperature. "
+                "If the resulting comparison is unknown, give the condition for clearing before offering any conclusion.")
     if _WATER.search(topic) and _DRYING.search(topic):
         return ("Net evaporation depends on water temperature, how far nearby air is from saturation, and air exchange. "
                 "Airflow can replace a humid boundary layer. It cannot by itself restore net evaporation at equilibrium. "
@@ -78,6 +81,9 @@ def physics_reference(request, *, scenario=False):
     """Return bounded textbook relationships for explicit explanatory questions."""
     if (not scenario and not _EXPLANATION.search(request)) or wants_json(request):
         return ""
+    if _FAN.search(request) and _ROOM_COOLING.search(request):
+        return ("Air circulation speeds sweat evaporation and can increase heat loss to cooler air. "
+                "A fan circulating air in a closed room removes no heat. Its motor adds heat.")
     if _HYDRAULICS.search(request) and _PISTON.search(request):
         return ("An unchanged piston specifies its area, not a fixed force, pressure or stroke. "
                 "For ideal hydraulics neglecting losses and elevation head, pressure is force divided by area. "

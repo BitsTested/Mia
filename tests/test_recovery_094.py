@@ -96,6 +96,18 @@ class OrdinaryContextTests(TestCase):
             system = json.loads(send.call_args.args[0].data)["messages"][0]["content"]
             self.assertIn("cannot by itself restore net evaporation at equilibrium", system)
 
+    def test_ventilation_followup_keeps_the_temperature_condition(self):
+        model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
+        earlier = {"user": "Why does the windshield fog up in the garage?",
+                   "mia": "The windshield is below the air's dew point.", "status": "unverified"}
+        followup = "Would opening a door clear the glass at the same relative humidity?"
+        with patch.object(model, "_read_chat", return_value=self.response) as send:
+            model.answer(followup, {"language": "en", "recent_session_turns": [earlier]})
+        messages = json.loads(send.call_args.args[0].data)["messages"]
+        self.assertIn("Equal relative humidity at different air temperatures", messages[0]["content"])
+        self.assertIn("give the condition for clearing", messages[0]["content"])
+        self.assertEqual(messages[-1]["content"], followup)
+
     def test_bounded_gas_scenario_keeps_unknown_initial_conditions(self):
         model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
         question = ("Dos recipientes sellados contienen gas a la misma temperatura. "
@@ -146,6 +158,22 @@ class OrdinaryContextTests(TestCase):
                     if index > 0:
                         self.assertNotIn("dew point", messages[0]["content"])
                 self.assertEqual([turn["user"] for turn in session.mind.session_turns], questions)
+
+    def test_shared_setting_in_an_older_followup_does_not_reload_the_other_topic(self):
+        model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
+        history = [
+            {"user": "Why does a cold window fog up beside a kettle?", "mia": "The glass is cold."},
+            {"user": "Would opening a door help if the next room is humid?", "mia": "It depends."},
+            {"user": "Why do ceiling fans cool people without cooling rooms?", "mia": "The air moves."},
+        ]
+        with patch.object(model, "_read_chat", return_value=self.response) as send:
+            model.answer("What if the room is empty and the fan is left on?", {
+                "language": "en", "_complete_public_window": True,
+                "recent_session_turns": [dict(turn, status="unverified") for turn in history],
+            })
+        messages = json.loads(send.call_args.args[0].data)["messages"]
+        self.assertIn("motor adds heat", messages[0]["content"])
+        self.assertEqual([part["content"] for part in messages[1:-1]], [history[-1]["user"], history[-1]["mia"]])
 
     def test_ordinary_routing_keeps_a_followup_with_a_missing_topic_on_the_full_route(self):
         model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
