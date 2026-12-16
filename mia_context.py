@@ -531,3 +531,62 @@ def scoped_model_context(message, context):
                     "last_reported_location"):
             self_model.pop(key, None)
     return out, "fresh_explanation"
+
+
+# These questions can depend on MIA's observed state, calendar, persona or
+# private testimony even if keyword retrieval found no matching records.
+_LOCAL_SUBJECT = re.compile(
+    r"\b(?:mia|you are|you were|you look|are you|do you have|your (?!choice|advice|answer|suggestion|recommendation)|yourself|feelings?|conscious|"
+    r"where am i|who am i|how old|birthday|born|name|family|creator|created you|identity|"
+    r"remember|saved|told|earlier|yesterday|last time|profile|preferences?|favou?rite|memory|"
+    r"my location|our location|your location|here|nearby|weather|time|clock|today|tomorrow|tonight|date|holiday|calendar|"
+    r"battery|device|screen|laptop|computer|camera|file|hear|microphone|voice|see me|wearing|"
+    r"training|workout|exercise|animation|goals?|skills?|feedback|recall|offline|online|"
+    r"eres|tus?|tienes|sientes|quien soy|donde estoy|cumpleanos|naci\w*|nombres?|familia|"
+    r"llamo|llamas|creador\w*|recuerd\w*|guard\w*|dije|dijiste|antes|anterior|perfil|favorit\w*|"
+    r"memoria|ubicacion|aqui|cerca|clima|tiempo|hora|reloj|hoy|ayer|manana|fecha|feriado|calendario|"
+    r"bateria|pantalla|equipo|dispositivo|archivo|microfono|voz|oyes|escuchas|ejercicio|metas?|habilidades)\b")
+
+
+def dialogue_context(message, context):
+    """Select ordinary desktop evidence without changing any stored records.
+
+    Unfamiliar evidence shapes, private questions, and requests relying on
+    runtime observations stay on the comprehensive path. No language-model
+    summary or second turn is needed.
+    """
+    if not isinstance(context.get("self_model"), dict) or "source_rules" not in context["self_model"]:
+        return None
+    allowed = {"self_model", "language", "identity", "personality", "active_operator_profile",
+               "saved_operator_identity", *_SCOPED_LISTS}
+    if any(k not in allowed and v for k, v in context.items()):
+        return None
+    text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
+                   if not unicodedata.combining(c))
+    if (len(text) > 420 or _LOCAL_SUBJECT.search(text) or question_subject(message)
+            or any(context.get(k) for k in ("relevant_memories", "shared_memories", "knowledge"))):
+        return None
+    # Preserve complete prior statements, including older keyword matches.
+    # An independent public subject can omit unrelated turns, never a
+    # reference to an earlier subject or a previously qualified scenario.
+    recent = context.get("recent_session_turns") or []
+    recalled = context.get("recalled_session_turns") or []
+    if any(t.get("status") != "unverified" for t in recent):
+        return None
+    ordinary = {"language": context["language"]}
+    topic = _topic_terms(message)
+    # Pure social turns carry no constraints on a later question.
+    recent = [t for t in recent if not everyday_check_in(t["user"])]
+    independent = standalone_question(message, {}, allow_local_conditions=True)
+    if independent and topic and not any(topic & _topic_terms(t["user"]) for t in recent + recalled):
+        if not _TURN_DEPENDENCY.search(text):
+            recent, recalled = [], []
+    if recent:
+        ordinary["recent_session_turns"] = recent
+    if recalled:
+        ordinary["recalled_session_turns"] = recalled
+    for key in ("active_goals", "recent_feedback"):
+        matched = [r for r in context.get(key, []) if topic & _topic_terms(r["text"])]
+        if matched:
+            ordinary[key] = matched
+    return ordinary

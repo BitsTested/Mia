@@ -18,7 +18,7 @@ from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
 from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
 from mia_acceleration import (GPU_TRIALS, gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK,
-                              installed_digest, AdaptiveRadeonPolicy, managed_radeon_host)
+                              installed_digest, AdaptiveRadeonPolicy, managed_radeon_host, AllyRequestPolicy, ally_managed_host)
 from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
 from tools.install_managed_ollama import CANDIDATE_VERSION, verify_candidate
 
@@ -352,6 +352,29 @@ class LocalRuntime:
         # during the grace period. Explicit user preload remains available.
         self._foreground_requested=Event()
         self.preload_wall_seconds=None
+
+    def configure_ally(self, host, model, notify):
+        """Set discovery before the first owned launch, never restart a running service."""
+        if (self.managed_cache is None or not self.runtime_trial or self.owned is not None
+                or model.model != PINNED_TAG or not ally_managed_host(host)):
+            return False
+        self.vulkan_override = True
+        model.stream = True
+        model.request_policy = AllyRequestPolicy(host, lambda: self.request_resources(model), notify)
+        model.retention_policy = self.retention
+        return True
+
+    def start_configured(self, model, progress):
+        state = self.prepare(progress)
+        if (state == "unavailable" and isinstance(model.request_policy, AllyRequestPolicy)
+                and self.vulkan_override and self.port_unbound()
+                and (self.owned is None or self.owned.poll() is not None)):
+            # No chat was sent. Only retry a failed startup, on a free port.
+            self.close()
+            self.vulkan_override = False
+            progress("GPU discovery failed to start. Checking the local CPU engine...")
+            state = self.prepare(progress, allow_unbound_timeout=True)
+        return state
 
     def models(self):
         return local_models() if self.port == 11434 else local_models(self.port)

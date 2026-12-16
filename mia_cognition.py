@@ -2058,7 +2058,9 @@ class CognitiveMind(Mind):
             return self._record("identity", "ok", "Read identity and capability boundaries.",
                 self.say("I'm Mia, Metacognitive Intelligent Architecture. I'm designed to be curious, learn from feedback and recognize my limits. My memory and reasoning are part of my architecture.",
                          "Soy Mia, una arquitectura inteligente metacognitiva. Estoy diseñada para aprender, explorar y reconocer mis límites. Mi memoria y mi razonamiento forman parte de mi arquitectura."))
-        if t in ("how are you", "como estas", "what do you want to learn", "que quieres aprender", "/curiosity"):
+        # Wellbeing questions use the existing conversational model. A
+        # request for learning objectives remains a local state inspection.
+        if t in ("what do you want to learn", "que quieres aprender", "/curiosity"):
             gaps = self._count("gaps")
             return self._record("curiosity", "ok", "Read designed learning objective and gap categories.",
                 self.say(f"My learning objective is to improve my knowledge and reasoning. I have {gaps} tracked gap categories. We can study a new topic or run /study.",

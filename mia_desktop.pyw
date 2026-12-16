@@ -131,13 +131,20 @@ class Worker:
             if isinstance(session.model,LocalModel) and getattr(self.runtime,"managed_cache",None) is not None:
                 session.model.api_port=self.runtime.port
                 session.model.runner_options=dict(CPU_FALLBACK)
+                if isinstance(self.runtime, LocalRuntime):
+                    self.runtime.configure_ally(session.host, session.model,
+                        lambda report: self.events.put(("acceleration_observation", report)))
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
             initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt,session.model.reusable_prefix,session.model.reasoning_guard,session.model.refined_prefix,session.model.prefix_clock_last,session.model.ordinary_prompt,session.model.standalone_prompt) if initial_runner_options is not None else None
             def recover():
                 nonlocal runtime_state
                 if self.runtime is None:
                     return "unavailable"
-                runtime_state=self.runtime.prepare(lambda value:self.events.put(("status",value)))
+                progress = lambda value: self.events.put(("status", value))
+                if isinstance(self.runtime, LocalRuntime) and isinstance(session.model, LocalModel):
+                    runtime_state = self.runtime.start_configured(session.model, progress)
+                else:
+                    runtime_state = self.runtime.prepare(progress)
                 session.mind.awareness.model_status={"ready":"configured_unchecked","missing_model":"missing_model","unavailable":"last_call_failed"}.get(runtime_state,"configured_unchecked")
                 self.events.put(("runtime",runtime_state))
                 return runtime_state
@@ -525,7 +532,7 @@ class Worker:
                                 runtime_state="ready"
                                 self.events.put(("runtime","ready"))
                             elif result.get("inference_failure") not in (None, "cancelled") and model.request_policy is not None:
-                                self.events.put(("notice","Experimental answer failed. The next reply will use CPU-only recovery."))
+                                self.events.put(("notice","The local reply failed. The next request will use CPU recovery."))
                             rejected=bool(getattr(model,"last_metrics",{}).get("output_rejection") and session.voice_timings.get("neural_answer_calls",0))
                             if (rejected or result.get("inference_failure") or turn.invalidated.is_set()) and early is not None:
                                 early.finish(discard=True)
@@ -1793,6 +1800,7 @@ class App:
                         self.status.set("MIA is generating a reply...")
                 elif kind=="inference_started":
                     if not getattr(self, "response_cancelled", False):
+                        self.status.set("Waiting for the local model. You can cancel the reply.")
                         self.replay_button.configure(text="Cancel reply",command=self.cancel_response,state="normal")
                 elif kind=="playback_ready":
                     if self.worker.speech_stop.is_set():

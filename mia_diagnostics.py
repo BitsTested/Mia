@@ -28,6 +28,7 @@ VOICE = ("first_text_queued_ms", "first_audio_ready_ms", "first_playback_ready_m
          "voice_engine_reused", "Dora_readiness_check_ms", "Dora_synthesis_ms", "Dora_viseme_ms",
          "Claude_readiness_check_ms", "Claude_synthesis_ms", "Claude_viseme_ms")
 MODEL = (
+    "context_bytes", "prompt_content_bytes", "prompt_token_estimate",
     "wall_seconds", "http_first_text_seconds", "request_build_ms", "engine_gate_wait_seconds",
     "load_duration", "total_duration", "eval_count", "eval_duration", "eval_tokens_per_second",
     "prompt_eval_count", "prompt_eval_duration", "prompt_eval_tokens_per_second",
@@ -51,7 +52,7 @@ FALLBACK = (
     "runtime_evidence_unavailable", "pinned_inventory_unverified", "request_failed",
     "cpu_allocation_observed", "accelerator_allocation_unverified", "post_request_eligibility_lost",
     "post_request_evidence_unavailable", "docked_admission_failed",
-    "battery_reserve", "resource_cooldown",
+    "battery_reserve", "resource_cooldown", "vulkan_disabled", "radeon_not_discovered", "resize_needs_headroom",
 )
 REJECTION = ("truncated_output", "internal_reference_output", "malformed_structured_output",
              "stream_text_before_prefill", "unobserved_hearing")
@@ -77,6 +78,10 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
         "response": metrics(voice, VOICE),
         "inference": metrics(model, MODEL),
         "prompt_input_bytes": metrics(model.get("prompt_input_bytes") or {}, PROMPT_INPUT),
+        "route_reason": choice(model.get("route_reason"), ("social_check_in", "message_check_in", "fresh_standalone",
+                                                           "standalone_followup", "dialogue", "specialized", "language_hints",
+                                                           "file_or_format", "prompt_mode", "matched_evidence", "context_required")),
+        "transport_stage": choice(model.get("transport_stage"), ("awaiting_response", "headers_received", "streaming", "completed")),
         "context_scope": choice(model.get("context_scope"), ("social_check_in", "message_check_in", "fresh_standalone",
                                                              "standalone_followup", "fresh_explanation",
                                                              "evidence_retained", "unchanged")),
@@ -90,7 +95,9 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
         "output_rejection": choice(model.get("output_rejection"), REJECTION),
         "fallback_reason": choice(policy.get("fallback_reason"), FALLBACK),
         "selected_tier": choice(policy.get("selected_tier"), ("cpu", "hybrid", "gpu")),
-        "resource_samples": metrics(policy,("available_ram_before","available_ram_after","external_power","attributed_gpu")),
+        "resource_samples": metrics(policy, ("available_ram_before", "available_ram_after", "external_power",
+                                             "attributed_gpu", "resident_context_before", "resident_bytes_before",
+                                             "radeon_discovered_before", "vulkan_requested_before", "battery_percent_before")),
         "post_request_sample": ({
             "backend": choice(policy.get("sampled_runner_backend"), BACKENDS),
             "offloaded_layers": metrics({"offloaded_layers": policy.get("runtime_reported_layers")}, ("offloaded_layers",)).get("offloaded_layers"),

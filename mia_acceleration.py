@@ -300,3 +300,66 @@ class AdaptiveRadeonPolicy:
         self.last["fallback_reason"] = self.last.get("fallback_reason") or reason
         self.last["next_request_options"] = dict(CPU_FALLBACK)
         self.notify(dict(self.last))
+
+
+def ally_managed_host(host):
+    """Only the base Windows handheld. Never infer a SKU from generic Radeon graphics."""
+    return (host.get("device") == Z2_A and host.get("operating_system") == "Windows"
+            and host.get("logical_cpus") == 8)
+
+
+def context_requirement(payload):
+    """Conservative Qwen byte-level upper bound including full output allowance.
+
+    Reserve 32 tokens per template role plus 128 for framing. Unknown request
+    layouts and long evidence retain the original 8192-token window.
+    """
+    messages = payload.get("messages")
+    budget = payload.get("options", {}).get("num_predict")
+    if (not isinstance(messages, list) or not messages or type(budget) is not int or budget <= 0
+            or any(not isinstance(m, dict) or set(m) != {"role", "content"}
+                   or not isinstance(m["content"], str) or m["role"] not in ("user", "system", "assistant")
+                   for m in messages)):
+        return 8192
+    return budget + 128 + sum(32 + len(m["content"].encode("utf-8")) for m in messages)
+
+
+class AllyRequestPolicy(AdaptiveRadeonPolicy):
+    """Automatic managed Z2 A policy. Discovery is independent of allocation."""
+
+    def before_payload(self, options, payload):
+        effective = self.before(options)
+        ram = self.last.get("available_ram_before")
+        resident = self.last.get("resident_context_before")
+        needed = context_requirement(payload)
+        # Keep a fitting small resident allocation to avoid a reload between
+        # turns. Never credit bytes still belonging to a CPU runner as free.
+        if needed <= 4096:
+            effective["num_ctx"] = 4096
+            if needed <= 2048 and (resident == 2048 or (
+                    resident is None and type(ram) is int and ram < 6 * GIB)):
+                effective["num_ctx"] = 2048
+        # Reuse eligibility doesn't authorize a fresh, larger GPU allocation.
+        if self.tier != "cpu" and resident is not None and effective["num_ctx"] != resident:
+            fresh = {"gpu": 8, "hybrid": 6 if self.last["external_power"] else 7}
+            if ram < fresh[self.tier] * GIB:
+                self._validated_gpu = None
+                self.tier = "cpu"
+                effective.update(num_gpu=0, num_thread=4)
+                self.last.update(fallback_reason="resize_needs_headroom", selected_tier="cpu")
+        self.last.update(effective_options=dict(effective))
+        return effective
+
+    def _eligible(self, report):
+        allocation = report.get("allocation") or {}
+        self.last.update(resident_context_before=allocation.get("context_length"),
+                         resident_bytes_before=allocation.get("model_bytes"),
+                         radeon_discovered_before=report.get("radeon_vulkan_discovered"),
+                         vulkan_requested_before=report.get("requested_vulkan"))
+        if report.get("owned_launch_vulkan_setting") not in ("1", "true", "True"):
+            return "cpu", "vulkan_disabled"
+        if report.get("radeon_vulkan_discovered") is not True:
+            return "cpu", "radeon_not_discovered"
+        if report.get("resident_models_count") == 1 and type(allocation.get("context_length")) is not int:
+            return "cpu", "runtime_evidence_unavailable"
+        return super()._eligible(report)
