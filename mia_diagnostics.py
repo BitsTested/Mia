@@ -53,7 +53,7 @@ FALLBACK = (
     "battery_reserve", "resource_cooldown",
 )
 REJECTION = ("truncated_output", "internal_reference_output", "malformed_structured_output",
-             "stream_text_before_prefill")
+             "stream_text_before_prefill", "unobserved_hearing")
 
 
 def metrics(source, names):

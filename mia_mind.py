@@ -47,7 +47,9 @@ STANDALONE_SYSTEM_PROMPT = COMPANION_STYLE + (
 )
 
 ORDINARY_SYSTEM_PROMPT = COMPANION_STYLE + (
-    "For a simple request give the answer and its main reason once. Expand when needed or asked. "
+    "For ordinary questions, give the answer and its reason in one natural paragraph, usually two to four sentences. "
+    "Use more detail for a multi-step problem or when requested. End when the question is answered. "
+    "Do not append a recap, final-answer heading, or repeat an explanation in list form. "
     "Carry forward earlier facts and constraints, applying the user's corrections. "
     "Distinguish what is held constant from what changes. Check that the conclusion follows from the mechanism. "
     "If another condition would change the answer, say which. Earlier replies may be wrong. "
@@ -56,11 +58,18 @@ ORDINARY_SYSTEM_PROMPT = COMPANION_STYLE + (
 )
 
 CHECK_IN_PROMPT = COMPANION_STYLE + (
-    "Respond naturally and briefly to a conversational check-in. Acknowledge receipt if asked. "
-    "Use the supplied input channel. A reviewed transcript confirms receipt of the user's words. "
-    "Never claim to hear live audio or know whether the microphone is working. "
-    "For a typed message, say it came through as text when the user asks about hearing."
+    "Reply naturally in one or two sentences. You are a local digital companion at this conversation. "
+    "Never invent an offline life, physical surroundings, plans, possessions, mood or activity. "
+    "For a social greeting, greet the user in your own words and stay with their topic. "
+    "For a message check, confirm only what was received: text or a reviewed transcript. "
+    "Answer a hearing question by reporting message receipt. Speak about receipt without saying you hear the user. "
+    "Never claim to hear live audio or know whether the microphone is working. Do not add a stock help question."
 )
+
+HEARING_CLAIM = re.compile(
+    r"\b(?:I (?:can (?:clearly )?hear|(?:clearly )?hear|heard) (?:you|your voice)|"
+    r"te (?:oigo|escucho|oí|escuché)(?: claramente| perfectamente)?|"
+    r"puedo (?:o[ií]rte|escucharte))\b", re.I)
 
 PROMPT_REFERENCE_GROUPS = {
     "identity": ("identity", "active_operator_profile", "saved_operator_identity"),
@@ -1342,7 +1351,7 @@ class LocalModel:
                 last_text = perf_counter() - started
                 if first_text is None:
                     first_text = last_text
-                if self.on_text is not None and boundary is None:
+                if self.on_text is not None and boundary is None and check_in != "message_check_in":
                     if not ordinary_contract or not structured_prefix(text):
                         self.on_text(text)
             with self._open_chat(request, 180) as response:
@@ -1368,6 +1377,11 @@ class LocalModel:
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError("Empty or invalid model reply")
         output_rejection=rejection_reason(answer,message,data.get("done_reason")) if ordinary_contract else None
+        if check_in == "message_check_in":
+            claims = HEARING_CLAIM.finditer(answer)
+            if any(not re.search(r"\b(?:no|no sé si)\s*$", answer[max(0, claim.start() - 12):claim.start()], re.I)
+                   for claim in claims):
+                output_rejection = "unobserved_hearing"
         prefill_ns = data.get("prompt_eval_duration")
         # The runner's prefill interval starts after we submit the request.
         # Client-to-first-text time must include that interval for this turn.
@@ -1756,6 +1770,10 @@ class Mind:
             reply=("Mi respuesta local salió incompleta o con un formato incorrecto. No la guardé como respuesta."
                    if context.get("language")=="es" else
                    "My local reply was incomplete or incorrectly formatted. I did not save it as an answer.")
+            if str(exc) == "unobserved_hearing":
+                reply = ("Descarté la respuesta porque afirmaba que podía oírte sin tener cómo verificarlo."
+                         if context.get("language") == "es" else
+                         "I discarded the reply because it claimed I could hear you without verification.")
             return self._record("conversation","output_rejected",str(exc),reply)
         except Exception as exc:
             if isinstance(self.model, LocalModel):

@@ -11,6 +11,7 @@ from unittest.mock import Mock, patch
 from mia_context import everyday_check_in
 from mia_desktop_session import DesktopSession
 from mia_mind import AnswerCancelled, DEFAULT_MODEL, InferenceFailure, LocalModel, reported_inference_failure
+from mia_output_contract import OutputContractError
 from mia_runtime import LocalRuntime
 
 
@@ -80,6 +81,22 @@ class OrdinaryContextTests(TestCase):
             model.answer("Tengo una cita. Give me the address I told you earlier.", {"language": "es"})
             self.assertEqual(model.last_metrics["context_scope"], "unchanged")
 
+    def test_delivery_check_rejects_affirmative_hearing_claims(self):
+        model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
+        for language, question, fabricated, truthful in (
+            ("en", "Can you hear me?", "I can hear you. Your message came through.",
+             "I got your typed message, but I can't hear live audio."),
+            ("es", "¿Me oyes?", "Sí, te oigo perfectamente.", "Recibí el texto. No puedo escucharte en vivo."),
+        ):
+            for answer, accepted in ((fabricated, False), (truthful, True)):
+                raw = json.dumps({"message": {"content": answer}, "done_reason": "stop"}).encode()
+                with patch.object(model, "_read_chat", return_value=raw):
+                    if accepted:
+                        self.assertEqual(model.answer(question, {"language": language}), answer)
+                    else:
+                        with self.assertRaisesRegex(OutputContractError, "unobserved_hearing"):
+                            model.answer(question, {"language": language})
+
     def test_stock_walk_metadata_covers_every_approved_phase(self):
         import mia_walk_1ef7 as approved
         from mia_avatar_context import completed_activity
@@ -145,8 +162,15 @@ class InferenceRecoveryTests(TestCase):
         class Stall(BaseHTTPRequestHandler):
             def do_POST(self):
                 received.append(self.rfile.read(int(self.headers["Content-Length"])))
-                accepted.set()
-                release.wait(2)
+                if len(received) == 1:
+                    accepted.set()
+                    release.wait(2)
+                    return
+                payload = b'{"message":{"content":"Recovered reply."}}\n{"done":true,"done_reason":"stop"}\n'
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
 
             def log_message(self, *args):
                 pass
@@ -176,6 +200,10 @@ class InferenceRecoveryTests(TestCase):
                 self.assertEqual(len(results), 1)
                 self.assertIsInstance(results[0], AnswerCancelled)
                 self.assertEqual(model.last_transport_failure, "cancelled")
+                cancelled.clear()
+                self.assertEqual(model.answer("Why do clouds move?", {"language": "en"}), "Recovered reply.")
+                self.assertEqual(len(received), 2)
+                self.assertTrue(model.last_metrics["stream_preview_held_after_interruption"])
             finally:
                 release.set()
                 server.shutdown()

@@ -1,9 +1,8 @@
 """Interruptible loopback requests for desktop turns."""
 from contextlib import contextmanager
-from http.client import HTTPConnection
-from io import BytesIO
-from socket import SHUT_RDWR
-from threading import Event, Thread
+from http.client import HTTPConnection, HTTPResponse
+from io import BufferedReader, BytesIO, RawIOBase
+from select import select
 from time import monotonic
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
@@ -13,57 +12,62 @@ class AnswerCancelled(Exception):
     """A desktop turn was invalidated and its answer must be discarded."""
 
 
+def check_interruption(cancel, deadline):
+    if cancel.is_set():
+        raise AnswerCancelled()
+    remaining = deadline - monotonic()
+    if remaining <= 0:
+        raise TimeoutError("Local inference deadline expired.")
+    return remaining
+
+
+class InterruptibleReader(RawIOBase):
+    """Poll the socket without putting a timeout on HTTP's buffered stream."""
+
+    def __init__(self, sock, cancel, deadline):
+        super().__init__()
+        self.sock = sock
+        self.cancel = cancel
+        self.deadline = deadline
+
+    def readable(self):
+        return True
+
+    def makefile(self, _mode):
+        return BufferedReader(self)
+
+    def readinto(self, destination):
+        while True:
+            remaining = check_interruption(self.cancel, self.deadline)
+            readable, _, _ = select([self.sock], [], [], min(.05, remaining))
+            if readable:
+                try:
+                    return self.sock.recv_into(destination)
+                except BlockingIOError:
+                    continue
+
+
 @contextmanager
 def interruptible_chat(port, request, timeout, cancel):
     url = urlsplit(request.full_url)
     if url.scheme != "http" or url.netloc != f"127.0.0.1:{port}" or url.path not in ("/api/chat", "/api/generate"):
         raise ValueError("Only the selected loopback inference endpoint is allowed.")
-    if cancel.is_set():
-        raise AnswerCancelled()
     deadline = monotonic() + timeout
-    connection = HTTPConnection("127.0.0.1", port, timeout=timeout)
-    finished = Event()
-    watcher = None
+    check_interruption(cancel, deadline)
+    connection = HTTPConnection("127.0.0.1", port, timeout=min(2, timeout))
     try:
         connection.connect()
-        sock = connection.sock
-
-        def interrupt():
-            # shutdown also wakes a read that has not received HTTP headers.
-            # The request owner closes the response and socket in its own thread.
-            while not finished.is_set():
-                remaining = deadline - monotonic()
-                if remaining <= 0 or cancel.is_set():
-                    try:
-                        sock.shutdown(SHUT_RDWR)
-                    except OSError:
-                        pass
-                    return
-                finished.wait(min(.05, remaining))
-
-        watcher = Thread(target=interrupt, daemon=True)
-        watcher.start()
-        if cancel.is_set():
-            raise AnswerCancelled()
+        check_interruption(cancel, deadline)
         connection.request("POST", url.path, request.data,
                            {**dict(request.header_items()), "Connection": "close"})
-        with connection.getresponse() as response:
+        sock = connection.sock
+        sock.setblocking(False)
+        with HTTPResponse(InterruptibleReader(sock, cancel, deadline), method="POST") as response:
+            response.begin()
             if response.status != 200:
                 body = BytesIO(response.read(4097))
                 raise HTTPError(request.full_url, response.status, response.reason, response.headers, body)
             yield response
-        if cancel.is_set():
-            raise AnswerCancelled()
-        if monotonic() >= deadline:
-            raise TimeoutError("Local inference deadline expired.")
-    except Exception as exc:
-        if cancel.is_set():
-            raise AnswerCancelled() from exc
-        if monotonic() >= deadline:
-            raise TimeoutError("Local inference deadline expired.") from exc
-        raise
+        check_interruption(cancel, deadline)
     finally:
-        finished.set()
-        if watcher is not None:
-            watcher.join()
         connection.close()
