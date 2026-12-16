@@ -68,6 +68,39 @@ class ProfileContext(TestCase):
         self.assertIn("correction", wire["messages"][0]["content"])
         self.assertEqual(self.session.mind.session_turns[-1]["user"], correction)
 
+    def test_new_limit_keeps_correction_and_latest_proposal_without_reviving_excluded_advice(self):
+        for language, query in (("en", "What if neither of us can paint?"),
+                                ("es", "¿Y si ninguno puede pintar?")):
+            with self.subTest(language=language):
+                self.session.mind.clear_context()
+                self.session.mind.remember_turn("We need a quiet activity for two with cards and paint.", "Buy new cards.")
+                self.session.mind.remember_turn("Correction: only paint is available.", "Paint a map.")
+                turns = self.wire(query, language)["messages"]
+                self.assertIn("quiet activity for two", str(turns))
+                self.assertIn("only paint is available", str(turns))
+                self.assertIn("Paint a map.", str(turns))
+                self.assertNotIn("Buy new cards.", str(turns))
+                self.assertIn(query, turns[-1]["content"])
+                self.assertIn("Buy new cards.", str(self.session.mind.session_turns))
+
+    def test_inability_without_a_closed_revision_keeps_both_suggestions(self):
+        self.session.mind.remember_turn("What can we do on a rainy day?", "Try painting.")
+        self.session.mind.remember_turn("Any more ideas?", "Make a collage.")
+        wire = self.wire("What if we can't use glue?")
+        self.assertIn("Try painting.", str(wire["messages"]))
+        self.assertIn("Make a collage.", str(wire["messages"]))
+
+    def test_referencing_earlier_choice_after_correction_preserves_it(self):
+        for language, query in (("en", "What if we cannot try the first suggestion?"),
+                                ("es", "¿Y si no podemos usar la opción anterior?")):
+            with self.subTest(language=language):
+                self.session.mind.clear_context()
+                self.session.mind.remember_turn("How could we relax?", "Try slow breathing.")
+                self.session.mind.remember_turn("En realidad solo tengo dos minutos.", "Descansa.")
+                wire = self.wire(query, language)
+                self.assertIn("Try slow breathing.", str(wire["messages"]))
+                self.assertIn("Descansa.", str(wire["messages"]))
+
     def test_greeting_is_one_neural_call_and_never_swallows_a_second_task(self):
         self.assertNotIn("host_device", str(self.wire("How's your day going?")))
         self.assertEqual(self.model.last_metrics["route_reason"],"social_check_in")

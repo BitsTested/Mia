@@ -621,6 +621,18 @@ def user_constraints_only(message):
             and not re.search(r"\b(?:you|choice|plan|suggestion|that|it|those|this|them|previous|your|instead|alternative|eso|esa|lo|la otra|en vez|alternativa|anterior|tu|dijiste|sugerencia)\b", text))
 
 
+def additional_limit(message):
+    """A new inability, excluding references that could reopen earlier advice."""
+    text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
+                   if not unicodedata.combining(c)).replace("’", "'")
+    restriction = re.match(r"^\s*(?:and )?(?:what if (?:neither|none|nobody|no one|(?:i|we|they) (?:cannot|can't|don't))"
+                           r"|¿?(?:y )?si (?:nadie|ningun[oa]|no (?:podemos|puedo|tienen|tenemos)))\b", text)
+    return (bool(restriction)
+            and not re.search(r"\b(?:you|your|first|earlier|before|original\w*|previous\w*|other|old|prior|option\w*|"
+                              r"that|this|it|those|them|either|both|primer[oa]?s?|antes|anterior\w*|otr[oa]s?|"
+                              r"opcion\w*|es[oa]s?|est[oa]s?|amb[oa]s|lo|tu|dijiste)\b", text))
+
+
 def _related_question(text, topic, turns):
     # Two questions can share an identical limitation ("without ...")
     # even though their subjects differ. Keep overlap anywhere else,

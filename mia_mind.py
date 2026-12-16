@@ -14,7 +14,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
                          RECENT_TURNS, question_subject, memory_subject, model_memories, terms,
-                         dialogue_context, everyday_check_in, revised_conditions, user_constraints_only, grounding_request, scoped_grounding, scoped_model_context,
+                         dialogue_context, everyday_check_in, additional_limit, revised_conditions, user_constraints_only, grounding_request, scoped_grounding, scoped_model_context,
                          complete_public_tail, situation_advice, standalone_question, standalone_followup)
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_release import installed_version
@@ -1439,6 +1439,12 @@ class LocalModel:
                            if context["language"] == "en" else
                            " Con la nueva condición, explica brevemente qué mecanismos siguen actuando. Evita adivinar un resultado único.")
             else:
+                # The last independent resource correction already excluded
+                # earlier suggestions. A new limitation should not restore
+                # them. Keep every user turn and the most recent proposal.
+                if (dialogue is not None and len(history) >= 4
+                        and additional_limit(message) and user_constraints_only(history[-2]["content"])):
+                    history = [row for row in history[:-2] if row["role"] == "user"] + history[-2:]
                 system += (" Explain only what changes under the new condition. Don't assume unstated details."
                            if context["language"] == "en" else
                            " Explica solo qué cambia con la nueva condición. No presupongas detalles.")
