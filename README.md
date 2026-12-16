@@ -1,5 +1,7 @@
 # Project MIA — Metacognitive Intelligent Architecture
 
+[MIA art review, with Blender model, video, and turnaround](assets/reference/mia-baseline/naked-mode/face-and-hair-review/README.md)
+
 [0.8.0 development release notes and Ally acceptance](docs/release-notes-0.8.0-dev.md) · [Memory architecture and migration](docs/memory-architecture.md)
 
 **v0.5 — Stage 2: Functional Awareness**
