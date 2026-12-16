@@ -1,3 +1,29 @@
+# 0.9.5 · Performance and reliability refinement · December 16, 2026
+
+**Update status.** The verified 0.9.5 package is in a GitHub draft. The owner has requested a public playtest. Separate management clearance remains outstanding. The public channel still offers 0.9.4.
+
+**The feature freeze remains active.** Work on `mia/095-performance-recovery`. The exact application source is [1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee](https://github.com/BitsTested/Mia/commit/1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee). Evidence and handoff commits follow the source and are outside the application archive.
+
+Read the [new handoff](095_REFINEMENT_WORKER_TO_MANAGER_HANDOFF.md), [measurements](095_REFINEMENT_VALIDATION.md), [complete answers](095_REFINEMENT_RESULTS.md) and [workflow ledger](evidence/095-refinement/ci.json). The local grammar and context changes addressed two observed three-minute timeouts. GPU offload on the physical machine remains unknown. The latest Linux sample had ten warm conversations, a 16.490 s median and a 32.019 s maximum. Only four of twelve answers fully passed strict review. Keep the archived semantic, speech and desktop failures, and never claim a broad reliability pass from these samples.
+
+## Next technical objective
+
+Recover the long-session failure on the changed Spanish comparison. Verify the raw completion reason and check why the model loses the changed condition or runs out of budget. Require a coherent explanation across unseen English and Spanish topics, retained corrections, no discarded private constraints, no invented visual access, no automatic retry and no exposure of rejected text. The discarded longer comparison prompts are documented. Keep the current Qwen digest, safety limits and artwork. The secondary issue is meaningful transcription errors on short or noisy speech. Preserve explicit confirmation.
+
+## Bounded base Ally examination
+
+Use the stock base RC73YA with Ryzen Z2 A and 16 GB shared memory. Do not alter firmware, drivers or system power plans. Keep the normal 15 W battery setting and repeat on external power. Stop the condition on a 60 s reply, unavailable engine, crash, repeated reloads or critical memory pressure. Cancel, preserve the redacted diagnostics and do not retry the stall blindly.
+
+1. Check the [delivery status](095_REFINEMENT_WORKER_TO_MANAGER_HANDOFF.md) before any test. For an authorized live playtest use 0.9.4 **Check updates**, confirm the version, wait for automatic restart and confirm the shortcut still opens 0.9.5. Never use the generated source ZIP as the app. For isolated QA use the matched kit with synthetic profiles. Never replace real user data to run a fixture.
+2. In **Inference performance** select **Mark diagnostic window**. Record available memory before loading and once resident. Ask a cold greeting, a fresh ordinary question, a correction and a follow-up after switching languages. Include a short confirmed microphone turn and an explanation that changes a condition. Record actual completion, first visible text, audio readiness, first sound, keyboard latency, walking and Stop. Check the answers in addition to the counters.
+3. Only with eligible headroom, run **Run local comparison (experimental)** once per power condition. It compares matched synthetic prompts with CPU, 16-layer and 37-layer requests at four threads, 4096 context and 512 batch. Skip blocked arms. Full offload is ineligible on battery. Record exact backend, positive GPU memory, device, observed layer count, model digest and generation. A request flag is insufficient. The automatic AC full allocation can use two CPU threads. Keep that separate from the controlled comparison.
+4. Save the report with **Save diagnostics report…** for each condition. Record battery and thermal evidence when available. Compare full replies with the ordinary 5–10 s goal, complex 15–30 s goal, reliable ordinary completion below 60 s and offline recall below 1 s. No recurring 180 s timeouts. Keep failures in all denominators.
+5. Verify two profiles, offline restart, a real suspend and wake, and a battery-to-AC transition. Check dated recall, typed drafts, speech confirmation, replay, voice preferences and cancellation without duplicate answers. Verify rollback on an isolated installation and recheck the records. For recovery use **Settings → Restore previous version**. Stop and report mismatches before proceeding.
+
+The following December 16 records are earlier recovery history.
+
+---
+
 # MIA 0.9.5 performance recovery · December 16, 2026
 
 **Engineering review only. Keep the feature freeze.** Follow the [Director’s mandate](095_PERFORMANCE_RECOVERY_MANDATE.md). Development lives on `mia/095-performance-recovery` from `30d58bbf9fa74e37be6ce1b0a3305decdb5be370`. Package input is `cfdbfedbd9b5b95c27ff8996d631d9b0b30e71ba`. Documentation commits after that checkpoint are outside the package. Keep the release channel unchanged. No merge, tag, publication or owner installation is authorized here.

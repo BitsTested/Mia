@@ -1,0 +1,336 @@
+[
+  {
+    "id": 49910689261,
+    "head_sha": "1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA 0.9.2 scoped prompt matched evaluation",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49910689261",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:35:30Z",
+    "updated_at": "2026-12-16T22:02:41Z",
+    "jobs": [
+      {
+        "name": "matched-novel",
+        "id": 153822751290,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689261/job/153822751290",
+        "errors": []
+      },
+      {
+        "name": "original-suite-scoped",
+        "id": 153822752144,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689261/job/153822752144",
+        "errors": []
+      }
+    ]
+  },
+  {
+    "id": 49910697103,
+    "head_sha": "1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA 0.9.5 recovery acceptance",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49910697103",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:35:33Z",
+    "updated_at": "2026-12-16T21:58:36Z",
+    "jobs": [
+      {
+        "name": "windows-update",
+        "id": 153822779771,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910697103/job/153822779771",
+        "errors": []
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 17052864880,
+        "name": "mia-095-windows-runtime",
+        "expires_at": "2027-03-16T21:35:33Z",
+        "size_in_bytes": 16995,
+        "digest": "sha256:ba620d0606ff8c61862b5502b23850a4f70bf2af847f90ddef2b6915b8886114"
+      },
+      {
+        "id": 17052412097,
+        "name": "mia-095-controlled-ally-kit",
+        "expires_at": "2027-03-16T21:35:33Z",
+        "size_in_bytes": 49539526,
+        "digest": "sha256:e45288c4177c781b4389ad88464d357190a84ad74e357fa6599941d208738fbc"
+      },
+      {
+        "id": 17052066844,
+        "name": "mia-095-windows-recovery-evidence",
+        "expires_at": "2027-03-16T21:35:33Z",
+        "size_in_bytes": 56964,
+        "digest": "sha256:7ddf20b5333957a10fa307ea52bd87e532dbd1643a4f7e12a3941ca1c0cbc6ff"
+      }
+    ]
+  },
+  {
+    "id": 49910689300,
+    "head_sha": "1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA 1D.6 original and independent held-out conflict validation",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49910689300",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:35:30Z",
+    "updated_at": "2026-12-16T21:41:06Z",
+    "jobs": [
+      {
+        "name": "compact",
+        "id": 153822751227,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689300/job/153822751227",
+        "errors": []
+      },
+      {
+        "name": "scoped",
+        "id": 153822751854,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689300/job/153822751854",
+        "errors": []
+      }
+    ]
+  },
+  {
+    "id": 49910689384,
+    "head_sha": "1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA cognitive tests",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49910689384",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:35:30Z",
+    "updated_at": "2026-12-16T21:36:19Z",
+    "jobs": [
+      {
+        "name": "cognitive-tests",
+        "id": 153822750874,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689384/job/153822750874",
+        "errors": []
+      }
+    ]
+  },
+  {
+    "id": 49910689361,
+    "head_sha": "1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA desktop smoke test",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49910689361",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:35:30Z",
+    "updated_at": "2026-12-16T21:41:21Z",
+    "jobs": [
+      {
+        "name": "desktop",
+        "id": 153822751576,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689361/job/153822751576",
+        "errors": []
+      },
+      {
+        "name": "windows",
+        "id": 153822752426,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689361/job/153822752426",
+        "errors": []
+      },
+      {
+        "name": "managed-runtime",
+        "id": 153822755431,
+        "conclusion": "skipped",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689361/job/153822755431",
+        "errors": []
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 17052385371,
+        "name": "mia-desktop-test-screenshots",
+        "expires_at": "2026-12-30T21:37:01Z",
+        "size_in_bytes": 1225269,
+        "digest": "sha256:5f1999219ec123f76e1bcaeaf608769bc4bc0850a429b149ad0c896f41c9162a"
+      },
+      {
+        "id": 17051001963,
+        "name": "mia-application-package-report",
+        "expires_at": "2027-03-16T21:35:31Z",
+        "size_in_bytes": 55666,
+        "digest": "sha256:93b754f00ffd902913f289373afc72f08334087f8e0cdf9987cd92b6ca1bf7ba"
+      },
+      {
+        "id": 17050912244,
+        "name": "mia-animation-cell-audit",
+        "expires_at": "2027-03-16T21:35:31Z",
+        "size_in_bytes": 11405370,
+        "digest": "sha256:5566ebe24fa254de027d9fcff4de7bdc5bc7a2e06ad71182f186e9880be5b207"
+      }
+    ]
+  },
+  {
+    "id": 49910689454,
+    "head_sha": "1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA handheld cognitive tiers",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49910689454",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:35:30Z",
+    "updated_at": "2026-12-16T21:50:13Z",
+    "jobs": [
+      {
+        "name": "Four-core CPU proxy — compact-baseline",
+        "id": 153822752234,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689454/job/153822752234",
+        "errors": []
+      },
+      {
+        "name": "Four-core CPU proxy — lean-legacy",
+        "id": 153822752729,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689454/job/153822752729",
+        "errors": []
+      },
+      {
+        "name": "Steam Deck OS proxy / Python 3.12",
+        "id": 153822752792,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689454/job/153822752792",
+        "errors": []
+      },
+      {
+        "name": "Four-core CPU proxy — compact-context",
+        "id": 153822752940,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689454/job/153822752940",
+        "errors": []
+      },
+      {
+        "name": "Four-core CPU proxy — full-baseline",
+        "id": 153822752966,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689454/job/153822752966",
+        "errors": []
+      },
+      {
+        "name": "Ally Z2 A OS proxy / Python 3.12",
+        "id": 153822752972,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689454/job/153822752972",
+        "errors": []
+      },
+      {
+        "name": "Four-core CPU proxy — lean-native",
+        "id": 153822753023,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689454/job/153822753023",
+        "errors": []
+      }
+    ]
+  },
+  {
+    "id": 49910689638,
+    "head_sha": "1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA live language baseline",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49910689638",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:35:31Z",
+    "updated_at": "2026-12-16T21:50:59Z",
+    "jobs": [
+      {
+        "name": "baseline",
+        "id": 153822752362,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689638/job/153822752362",
+        "errors": []
+      }
+    ]
+  },
+  {
+    "id": 49910689333,
+    "head_sha": "1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee",
+    "status": "completed",
+    "conclusion": "failure",
+    "name": "MIA live speech baseline",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49910689333",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:35:30Z",
+    "updated_at": "2026-12-16T21:36:53Z",
+    "jobs": [
+      {
+        "name": "speech",
+        "id": 153822751948,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689333/job/153822751948",
+        "errors": [
+          "Run local transcription on synthetic bilingual audio"
+        ]
+      }
+    ],
+    "artifacts": []
+  },
+  {
+    "id": 49910689419,
+    "head_sha": "1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA memory stress and real recall",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49910689419",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:35:30Z",
+    "updated_at": "2026-12-16T21:45:26Z",
+    "jobs": [
+      {
+        "name": "stress",
+        "id": 153822751030,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689419/job/153822751030",
+        "errors": []
+      },
+      {
+        "name": "Live recall — compact",
+        "id": 153822751628,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689419/job/153822751628",
+        "errors": []
+      },
+      {
+        "name": "Live recall — lean",
+        "id": 153822751706,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49910689419/job/153822751706",
+        "errors": []
+      }
+    ]
+  }
+]

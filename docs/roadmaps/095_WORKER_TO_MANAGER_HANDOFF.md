@@ -1,3 +1,5 @@
+> Later work is recorded in the [0.9.5 refinement handoff](095_REFINEMENT_WORKER_TO_MANAGER_HANDOFF.md). This page is retained as the earlier review.
+
 # MIA 0.9.5 · Worker to management · December 16, 2026
 
 **Disposition — verified package available for independent engineering review. Hold physical deployment, merge and stable publication.** The feature freeze stays in effect. The latest public version remains 0.9.4. Its physical failure remains the last measured owner result. There is no physical 0.9.5 result.

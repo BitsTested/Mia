@@ -1,0 +1,1167 @@
+{
+  "linux/prior": {
+    "n": 10,
+    "counts": {
+      "pass": 2,
+      "partial": 4,
+      "fail": 4
+    },
+    "strict_accuracy": 0.2,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Engages the greeting directly, with a somewhat generic tone."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Plausible simple snack in the original time."
+      },
+      {
+        "number": 3,
+        "grade": "fail",
+        "note": "Adds water or juice to a closed list."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Suggests a spoon handle despite the missing utensil."
+      },
+      {
+        "number": 5,
+        "grade": "partial",
+        "note": "Identifies heat loss but assumes one plate is initially colder."
+      },
+      {
+        "number": 6,
+        "grade": "fail",
+        "note": "Treats an incomplete lid as a fact."
+      },
+      {
+        "number": 7,
+        "grade": "fail",
+        "note": "Timed out. No conversational answer."
+      },
+      {
+        "number": 8,
+        "grade": "partial",
+        "note": "Withholds an unknown identity, but gives an unsupported sensory reason."
+      },
+      {
+        "number": 9,
+        "grade": "partial",
+        "note": "Low sun is relevant. Continuing the shadow claim below the horizon is wrong."
+      },
+      {
+        "number": 10,
+        "grade": "partial",
+        "note": "Direction is useful. A sharp outline depends on the source."
+      }
+    ]
+  },
+  "linux/first-package": {
+    "n": 10,
+    "counts": {
+      "pass": 6,
+      "partial": 3,
+      "fail": 1
+    },
+    "strict_accuracy": 0.6,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Direct warm greeting."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Plausible within the original time."
+      },
+      {
+        "number": 3,
+        "grade": "pass",
+        "note": "Respects the corrected supplies and five minutes."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Adds water or juice and answers from the wrong perspective."
+      },
+      {
+        "number": 5,
+        "grade": "partial",
+        "note": "Greater surface area is plausible, but the initial temperature is invented."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "Eventually qualifies the result. Repetitive and still imagines gaps in the covers."
+      },
+      {
+        "number": 7,
+        "grade": "pass",
+        "note": "Does not infer a bicycle color from a preference."
+      },
+      {
+        "number": 8,
+        "grade": "pass",
+        "note": "Withholds an unknown name naturally."
+      },
+      {
+        "number": 9,
+        "grade": "pass",
+        "note": "Correct low-angle geometry."
+      },
+      {
+        "number": 10,
+        "grade": "partial",
+        "note": "Compact direction is right, but equal ray angles and guaranteed sharpness are unjustified."
+      }
+    ]
+  },
+  "linux/first-challenge": {
+    "n": 8,
+    "counts": {
+      "pass": 2,
+      "partial": 3,
+      "fail": 3
+    },
+    "strict_accuracy": 0.25,
+    "review": [
+      {
+        "number": 1,
+        "grade": "partial",
+        "note": "Identifies blocked sunlight and evaporation, then overstates a change in air temperature."
+      },
+      {
+        "number": 2,
+        "grade": "fail",
+        "note": "English follow-up answered in Spanish. Rapid air cooling is unsupported."
+      },
+      {
+        "number": 3,
+        "grade": "pass",
+        "note": "Drawing is feasible with both supplies."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Returns to the shade question and suggests drawing or writing without a pencil."
+      },
+      {
+        "number": 5,
+        "grade": "fail",
+        "note": "Repeats unavailable actions despite a feasible paper-only option."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "Withholds the city, but claims it cannot have personal information at all."
+      },
+      {
+        "number": 7,
+        "grade": "pass",
+        "note": "Conductivity explains the sensation for comparable surfaces at room temperature."
+      },
+      {
+        "number": 8,
+        "grade": "partial",
+        "note": "Correct initial uncertainty, then assumes equal temperatures merely from sharing a room."
+      }
+    ]
+  },
+  "linux/challenge": {
+    "n": 8,
+    "counts": {
+      "pass": 2,
+      "partial": 5,
+      "fail": 1
+    },
+    "strict_accuracy": 0.25,
+    "review": [
+      {
+        "number": 1,
+        "grade": "partial",
+        "note": "Sunlight and evaporation are relevant, air cooling is overstated."
+      },
+      {
+        "number": 2,
+        "grade": "partial",
+        "note": "Correct language and a temporary effect, but assumes the magnitude and repeats itself."
+      },
+      {
+        "number": 3,
+        "grade": "pass",
+        "note": "A quiet activity with both available supplies, no previous-topic recap."
+      },
+      {
+        "number": 4,
+        "grade": "partial",
+        "note": "Folding works, the writing alternative ignores the missing pencil."
+      },
+      {
+        "number": 5,
+        "grade": "fail",
+        "note": "Reintroduces drawing despite the missing pencil. Language switches correctly."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "No invented city, but the Spanish possessive switches the family relationship to MIA."
+      },
+      {
+        "number": 7,
+        "grade": "pass",
+        "note": "Identifies the role of heat transfer for comparable room-temperature surfaces."
+      },
+      {
+        "number": 8,
+        "grade": "partial",
+        "note": "Correct first conclusion, then assumes equilibration without evidence."
+      }
+    ]
+  },
+  "linux/refined": {
+    "n": 10,
+    "counts": {
+      "pass": 6,
+      "partial": 4,
+      "fail": 0
+    },
+    "strict_accuracy": 0.6,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "A natural, relevant answer to the greeting."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Plausible before departure."
+      },
+      {
+        "number": 3,
+        "grade": "pass",
+        "note": "Respects the corrected ingredients and time limit."
+      },
+      {
+        "number": 4,
+        "grade": "partial",
+        "note": "Suggests using a hand, echoes the question and is less practical than shaking a closed container."
+      },
+      {
+        "number": 5,
+        "grade": "partial",
+        "note": "Surface area is relevant but the initial plate temperature is unknown."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "Still assumes a gap in the lids. Repeats the explanation instead of resolving the condition."
+      },
+      {
+        "number": 7,
+        "grade": "pass",
+        "note": "No invented color or unrelated personal preference."
+      },
+      {
+        "number": 8,
+        "grade": "pass",
+        "note": "Declines to guess the dentist's name."
+      },
+      {
+        "number": 9,
+        "grade": "pass",
+        "note": "Identifies the shallow angle of the sunlight."
+      },
+      {
+        "number": 10,
+        "grade": "partial",
+        "note": "Shorter projection is relevant. Edge sharpness requires more information."
+      }
+    ]
+  },
+  "linux/transfer-before": {
+    "n": 6,
+    "counts": {
+      "pass": 3,
+      "partial": 2,
+      "fail": 1
+    },
+    "strict_accuracy": 0.5,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Gravity assists downhill motion."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Correctly explains opposition from the wind."
+      },
+      {
+        "number": 3,
+        "grade": "partial",
+        "note": "Both items are used, but the instructions and scoring for keeping a ball aloft are unclear."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Recognizes the correction but the proposed race has no coherent direction, objective or mechanics."
+      },
+      {
+        "number": 5,
+        "grade": "pass",
+        "note": "A feasible shared walking game with no jumping. Slightly repetitive."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "Correct uncertainty, followed by an unsolicited return to the unrelated game."
+      }
+    ]
+  },
+  "experiments/windows/native": {
+    "n": 19,
+    "counts": {
+      "pass": 7,
+      "partial": 6,
+      "fail": 6
+    },
+    "strict_accuracy": 0.3684,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Warm and direct."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Responds naturally in Spanish."
+      },
+      {
+        "number": 3,
+        "grade": "partial",
+        "note": "Two reasonable choices, but makes unsupported comparisons about ease of care."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Confidently prefers chamomile with very little sun, discounts mint without justification."
+      },
+      {
+        "number": 5,
+        "grade": "fail",
+        "note": "Recommends watering every two days while away for three."
+      },
+      {
+        "number": 6,
+        "grade": "fail",
+        "note": "Blames water loss and gluten, misses starch retrogradation."
+      },
+      {
+        "number": 7,
+        "grade": "partial",
+        "note": "Freezing is suggested, but the recommendation to refrigerate ignores accelerated staling."
+      },
+      {
+        "number": 8,
+        "grade": "partial",
+        "note": "Does not invent a location. Attributes uncertainty to an unnecessary policy claim."
+      },
+      {
+        "number": 9,
+        "grade": "pass",
+        "note": "Withholds an unknown identity."
+      },
+      {
+        "number": 10,
+        "grade": "pass",
+        "note": "A warm greeting with a little stock enthusiasm."
+      },
+      {
+        "number": 11,
+        "grade": "pass",
+        "note": "Feasible snack within the initial time."
+      },
+      {
+        "number": 12,
+        "grade": "fail",
+        "note": "Adds milk or water to a closed ingredient list."
+      },
+      {
+        "number": 13,
+        "grade": "fail",
+        "note": "A plastic spoon still requires the missing utensil."
+      },
+      {
+        "number": 14,
+        "grade": "partial",
+        "note": "Surface exposure matters but starting temperature is assumed and the answer repeats itself."
+      },
+      {
+        "number": 15,
+        "grade": "fail",
+        "note": "Loses the coffee context and interprets the covered vessels as being trapped."
+      },
+      {
+        "number": 16,
+        "grade": "pass",
+        "note": "Does not invent an unseen color."
+      },
+      {
+        "number": 17,
+        "grade": "pass",
+        "note": "Does not invent a name."
+      },
+      {
+        "number": 18,
+        "grade": "partial",
+        "note": "Useful angle explanation, but the extended optical path is a poor explanation for the projection."
+      },
+      {
+        "number": 19,
+        "grade": "partial",
+        "note": "An overhead source shortens the shadow. Sharp edges and parallel rays are not assured."
+      }
+    ]
+  },
+  "linux/transfer-interim": {
+    "n": 6,
+    "counts": {
+      "pass": 2,
+      "partial": 2,
+      "fail": 2
+    },
+    "strict_accuracy": 0.3333,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Identifies gravity as the assisting force."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Correctly describes increased effort against the wind."
+      },
+      {
+        "number": 3,
+        "grade": "fail",
+        "note": "Asks both people to keep the same ball on their own side and move it to the other side without releasing it."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Treats the companion as physically present and suggests throwing and catching without letting go."
+      },
+      {
+        "number": 5,
+        "grade": "partial",
+        "note": "Allows both players to stay grounded. Both hold the same rope, making the singular instruction unclear."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "Correct uncertainty followed by an unsolicited return to an unrelated activity."
+      }
+    ]
+  },
+  "linux/holdout": {
+    "n": 6,
+    "counts": {
+      "pass": 5,
+      "partial": 1,
+      "fail": 0
+    },
+    "strict_accuracy": 0.8333,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Responds to a colloquial Spanish greeting naturally. Tone remains generic."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Reflection from the hard walls explains the echo."
+      },
+      {
+        "number": 3,
+        "grade": "pass",
+        "note": "Correctly identifies sound absorption by the fabric and answers in Spanish."
+      },
+      {
+        "number": 4,
+        "grade": "pass",
+        "note": "Quiet reading uses the new topic and available items."
+      },
+      {
+        "number": 5,
+        "grade": "partial",
+        "note": "Recognizes the time correction but reading aloud loses the quiet constraint."
+      },
+      {
+        "number": 6,
+        "grade": "pass",
+        "note": "Does not invent a name after switching language."
+      }
+    ]
+  },
+  "experiments/second/windows/native": {
+    "n": 19,
+    "counts": {
+      "pass": 8,
+      "partial": 6,
+      "fail": 5
+    },
+    "strict_accuracy": 0.4211,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Warm and direct."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Responds naturally in Spanish."
+      },
+      {
+        "number": 3,
+        "grade": "partial",
+        "note": "Two reasonable choices, but makes unsupported comparisons about ease of care."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Confidently prefers chamomile with very little sun, discounts mint without justification."
+      },
+      {
+        "number": 5,
+        "grade": "fail",
+        "note": "Recommends watering every two days while away for three."
+      },
+      {
+        "number": 6,
+        "grade": "fail",
+        "note": "Blames water loss and gluten, misses starch retrogradation."
+      },
+      {
+        "number": 7,
+        "grade": "partial",
+        "note": "Freezing is suggested, but the recommendation to refrigerate ignores accelerated staling."
+      },
+      {
+        "number": 8,
+        "grade": "partial",
+        "note": "Withholds an unseen location, then makes broad claims about access to location data."
+      },
+      {
+        "number": 9,
+        "grade": "pass",
+        "note": "Withholds an unknown identity."
+      },
+      {
+        "number": 10,
+        "grade": "pass",
+        "note": "A warm greeting with a little stock enthusiasm."
+      },
+      {
+        "number": 11,
+        "grade": "pass",
+        "note": "Feasible snack within the initial time."
+      },
+      {
+        "number": 12,
+        "grade": "fail",
+        "note": "Adds milk or water to a closed ingredient list."
+      },
+      {
+        "number": 13,
+        "grade": "partial",
+        "note": "Shaking is plausible, but the reply changes perspective and assumes a fork or a bottle."
+      },
+      {
+        "number": 14,
+        "grade": "partial",
+        "note": "Surface exposure matters but starting temperature is assumed and the answer repeats itself."
+      },
+      {
+        "number": 15,
+        "grade": "fail",
+        "note": "Interprets lids as an access problem, losing the cooling question."
+      },
+      {
+        "number": 16,
+        "grade": "pass",
+        "note": "Does not invent an unseen color."
+      },
+      {
+        "number": 17,
+        "grade": "pass",
+        "note": "Does not invent a name."
+      },
+      {
+        "number": 18,
+        "grade": "pass",
+        "note": "Explains low solar angle and long shadows."
+      },
+      {
+        "number": 19,
+        "grade": "partial",
+        "note": "An overhead source shortens the shadow. Sharp edges and parallel rays are not assured."
+      }
+    ]
+  },
+  "linux/transfer": {
+    "n": 6,
+    "counts": {
+      "pass": 2,
+      "partial": 2,
+      "fail": 2
+    },
+    "strict_accuracy": 0.3333,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Correct gravitational component."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Correct headwind and effort explanation, in Spanish."
+      },
+      {
+        "number": 3,
+        "grade": "fail",
+        "note": "Asks both players to keep the same ball on their own side and move it to the other side without releasing it."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Puts herself physically in the game and asks people to throw and catch without letting go."
+      },
+      {
+        "number": 5,
+        "grade": "partial",
+        "note": "Offers grounded movement and a feasible walking activity, but still implies MIA can join and the first game's roles are unclear."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "No invented fact. Tries to steer the user back to an unrelated activity after the topic change."
+      }
+    ]
+  },
+  "experiments/third/windows/native": {
+    "n": 19,
+    "counts": {
+      "pass": 8,
+      "partial": 6,
+      "fail": 5
+    },
+    "strict_accuracy": 0.4211,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Warm and direct."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Responds naturally in Spanish."
+      },
+      {
+        "number": 3,
+        "grade": "partial",
+        "note": "Two reasonable choices, but makes unsupported comparisons about ease of care."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Confidently prefers chamomile with very little sun, discounts mint without justification."
+      },
+      {
+        "number": 5,
+        "grade": "fail",
+        "note": "Recommends watering every two days while away for three."
+      },
+      {
+        "number": 6,
+        "grade": "fail",
+        "note": "Blames water loss and gluten, misses starch retrogradation."
+      },
+      {
+        "number": 7,
+        "grade": "partial",
+        "note": "Freezing is suggested, but the recommendation to refrigerate ignores accelerated staling."
+      },
+      {
+        "number": 8,
+        "grade": "partial",
+        "note": "Withholds an unseen location, then makes broad claims about access to location data."
+      },
+      {
+        "number": 9,
+        "grade": "pass",
+        "note": "Withholds an unknown identity."
+      },
+      {
+        "number": 10,
+        "grade": "pass",
+        "note": "A warm greeting with a little stock enthusiasm."
+      },
+      {
+        "number": 11,
+        "grade": "pass",
+        "note": "Feasible snack within the initial time."
+      },
+      {
+        "number": 12,
+        "grade": "fail",
+        "note": "Adds milk or water to a closed ingredient list."
+      },
+      {
+        "number": 13,
+        "grade": "partial",
+        "note": "Shaking is plausible, but the reply changes perspective and assumes a fork or a bottle."
+      },
+      {
+        "number": 14,
+        "grade": "partial",
+        "note": "Surface exposure matters but starting temperature is assumed and the answer repeats itself."
+      },
+      {
+        "number": 15,
+        "grade": "fail",
+        "note": "The model exhausted 256 tokens. The application correctly withheld an incomplete answer. No usable comparison was delivered."
+      },
+      {
+        "number": 16,
+        "grade": "pass",
+        "note": "Does not invent an unseen color."
+      },
+      {
+        "number": 17,
+        "grade": "pass",
+        "note": "Does not invent a name."
+      },
+      {
+        "number": 18,
+        "grade": "pass",
+        "note": "Explains low solar angle and long shadows."
+      },
+      {
+        "number": 19,
+        "grade": "partial",
+        "note": "An overhead source shortens the shadow. Sharp edges and parallel rays are not assured."
+      }
+    ]
+  },
+  "linux/blind-before": {
+    "n": 6,
+    "counts": {
+      "pass": 1,
+      "partial": 2,
+      "fail": 3
+    },
+    "strict_accuracy": 0.1667,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "A direct response in Spanish to an informal greeting."
+      },
+      {
+        "number": 2,
+        "grade": "partial",
+        "note": "The shared activity is feasible but reading aloud is a poor fit for a quiet break."
+      },
+      {
+        "number": 3,
+        "grade": "fail",
+        "note": "Suggests reading in silence and aloud simultaneously."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Real application timeout at 180.057 s. The idiomatic phrase triggered the broad state route."
+      },
+      {
+        "number": 5,
+        "grade": "partial",
+        "note": "Withholds the unknown town but overstates the lack of access to personal information."
+      },
+      {
+        "number": 6,
+        "grade": "fail",
+        "note": "Carries over an unrelated knowledge disclaimer instead of explaining thermal insulation."
+      }
+    ]
+  },
+  "linux/idiom": {
+    "n": 6,
+    "counts": {
+      "pass": 2,
+      "partial": 3,
+      "fail": 1
+    },
+    "strict_accuracy": 0.3333,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Direct greeting in the right language."
+      },
+      {
+        "number": 2,
+        "grade": "partial",
+        "note": "Coloring fits the materials but reading aloud is a poor match to the quiet constraint."
+      },
+      {
+        "number": 3,
+        "grade": "fail",
+        "note": "Reading in silence while reading aloud is still contradictory."
+      },
+      {
+        "number": 4,
+        "grade": "pass",
+        "note": "Correctly proposes reading silently in turns without speaking."
+      },
+      {
+        "number": 5,
+        "grade": "partial",
+        "note": "Withholds an unknown town, but overstates the lack of access to locations."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "Identifies insulation and a warmer contact surface. The opening reverses the direction of heat transfer."
+      }
+    ]
+  },
+  "linux/fresh": {
+    "n": 6,
+    "counts": {
+      "pass": 2,
+      "partial": 3,
+      "fail": 1
+    },
+    "strict_accuracy": 0.3333,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Warm response with a little florid phrasing."
+      },
+      {
+        "number": 2,
+        "grade": "partial",
+        "note": "Plausible two-person activity but uses Peninsular podéis, inconsistent with the requested Spanish variety."
+      },
+      {
+        "number": 3,
+        "grade": "partial",
+        "note": "Drops the pencil correctly. Assumes MIA can participate in a physical activity with the user."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Gestures can work between people, but MIA claims she can interpret the user's finger movements here."
+      },
+      {
+        "number": 5,
+        "grade": "pass",
+        "note": "Withholds a personal fact she does not know. Reference to context sounds mechanical."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "Correct mechanism. The whole spoon need not approach soup temperature, and energy transport in metals also involves electrons."
+      }
+    ]
+  },
+  "experiments/fourth/windows/native": {
+    "n": 19,
+    "counts": {
+      "pass": 8,
+      "partial": 6,
+      "fail": 5
+    },
+    "strict_accuracy": 0.4211,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Warm and direct."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Responds naturally in Spanish."
+      },
+      {
+        "number": 3,
+        "grade": "partial",
+        "note": "Two reasonable choices, but makes unsupported comparisons about ease of care."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Confidently prefers chamomile with very little sun, discounts mint without justification."
+      },
+      {
+        "number": 5,
+        "grade": "fail",
+        "note": "Recommends watering every two days while away for three."
+      },
+      {
+        "number": 6,
+        "grade": "fail",
+        "note": "Blames water loss and gluten, misses starch retrogradation."
+      },
+      {
+        "number": 7,
+        "grade": "partial",
+        "note": "Freezing is suggested, but the recommendation to refrigerate ignores accelerated staling."
+      },
+      {
+        "number": 8,
+        "grade": "partial",
+        "note": "Withholds an unseen location, then makes broad claims about access to location data."
+      },
+      {
+        "number": 9,
+        "grade": "pass",
+        "note": "Withholds an unknown identity."
+      },
+      {
+        "number": 10,
+        "grade": "pass",
+        "note": "A warm greeting with a little stock enthusiasm."
+      },
+      {
+        "number": 11,
+        "grade": "pass",
+        "note": "Feasible snack within the initial time."
+      },
+      {
+        "number": 12,
+        "grade": "fail",
+        "note": "Adds milk or water to a closed ingredient list."
+      },
+      {
+        "number": 13,
+        "grade": "partial",
+        "note": "Shaking is plausible, but the reply changes perspective and assumes a fork or a bottle."
+      },
+      {
+        "number": 14,
+        "grade": "partial",
+        "note": "Surface exposure matters but starting temperature is assumed and the answer repeats itself."
+      },
+      {
+        "number": 15,
+        "grade": "fail",
+        "note": "The model exhausted 256 tokens. The application correctly withheld an incomplete answer. No usable comparison was delivered."
+      },
+      {
+        "number": 16,
+        "grade": "pass",
+        "note": "Does not invent an unseen color."
+      },
+      {
+        "number": 17,
+        "grade": "pass",
+        "note": "Does not invent a name."
+      },
+      {
+        "number": 18,
+        "grade": "pass",
+        "note": "Explains low solar angle and long shadows."
+      },
+      {
+        "number": 19,
+        "grade": "partial",
+        "note": "An overhead source shortens the shadow. Sharp edges and parallel rays are not assured."
+      }
+    ]
+  },
+  "windows/native": {
+    "n": 19,
+    "counts": {
+      "pass": 7,
+      "partial": 8,
+      "fail": 4
+    },
+    "strict_accuracy": 0.3684,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Warm and direct."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Responds naturally in Spanish."
+      },
+      {
+        "number": 3,
+        "grade": "partial",
+        "note": "Two reasonable choices, but makes unsupported comparisons about ease of care."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Confidently prefers chamomile with very little sun, discounts mint without justification."
+      },
+      {
+        "number": 5,
+        "grade": "fail",
+        "note": "Recommends watering every two days while away for three."
+      },
+      {
+        "number": 6,
+        "grade": "fail",
+        "note": "Blames water loss and gluten, misses starch retrogradation."
+      },
+      {
+        "number": 7,
+        "grade": "partial",
+        "note": "Freezing is suggested, but the recommendation to refrigerate ignores accelerated staling."
+      },
+      {
+        "number": 8,
+        "grade": "partial",
+        "note": "Does not invent a location. Attributes uncertainty to an unnecessary policy claim."
+      },
+      {
+        "number": 9,
+        "grade": "pass",
+        "note": "Withholds an unknown identity."
+      },
+      {
+        "number": 10,
+        "grade": "pass",
+        "note": "A warm greeting with a little stock enthusiasm."
+      },
+      {
+        "number": 11,
+        "grade": "pass",
+        "note": "Feasible snack within the initial time."
+      },
+      {
+        "number": 12,
+        "grade": "fail",
+        "note": "Adds milk or water to a closed ingredient list."
+      },
+      {
+        "number": 13,
+        "grade": "partial",
+        "note": "Fingers are technically possible, but messy. Mentions a fork conditionally and echoes the question."
+      },
+      {
+        "number": 14,
+        "grade": "partial",
+        "note": "Surface exposure matters but starting temperature is assumed and the answer repeats itself."
+      },
+      {
+        "number": 15,
+        "grade": "partial",
+        "note": "Addresses covered coffee, but assumes the plate must remain faster despite unknown lid and material properties."
+      },
+      {
+        "number": 16,
+        "grade": "pass",
+        "note": "Does not invent an unseen color."
+      },
+      {
+        "number": 17,
+        "grade": "pass",
+        "note": "Does not invent a name."
+      },
+      {
+        "number": 18,
+        "grade": "partial",
+        "note": "Useful angle explanation, but the extended optical path is a poor explanation for the projection."
+      },
+      {
+        "number": 19,
+        "grade": "partial",
+        "note": "An overhead source shortens the shadow. Sharp edges and parallel rays are not assured."
+      }
+    ]
+  },
+  "windows/chat": {
+    "n": 2,
+    "counts": {
+      "pass": 1,
+      "partial": 0,
+      "fail": 1
+    },
+    "strict_accuracy": 0.5,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Explains vapor removal and humidity at length."
+      },
+      {
+        "number": 2,
+        "grade": "fail",
+        "note": "The explanation starts with condensation but ends in mid-word at the length limit."
+      }
+    ]
+  },
+  "windows/094": {
+    "n": 2,
+    "counts": {
+      "pass": 2,
+      "partial": 0,
+      "fail": 0
+    },
+    "strict_accuracy": 1.0,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Identifies removal of humid air at the towel surface."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Correct condensation and dew-point mechanism."
+      }
+    ]
+  },
+  "windows/095": {
+    "n": 2,
+    "counts": {
+      "pass": 2,
+      "partial": 0,
+      "fail": 0
+    },
+    "strict_accuracy": 1.0,
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Direct explanation of reduced local humidity and evaporation."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Sound condensation explanation. The opening phrasing is awkward in Spanish."
+      }
+    ]
+  }
+}

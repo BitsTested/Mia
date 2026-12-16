@@ -1,3 +1,15 @@
+# MIA 0.9.5 · Performance refinement · December 16, 2026
+
+**Update status.** The verified 0.9.5 package is in a GitHub draft. The owner has requested a public playtest. Separate management clearance remains outstanding. The public channel still offers 0.9.4.
+
+**Feature freeze active.** The exact tested application is [1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee](https://github.com/BitsTested/Mia/commit/1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee) on `mia/095-performance-recovery`. Later evidence and handoff commits do not change the installation. [Current delivery status and worker handoff](095_REFINEMENT_WORKER_TO_MANAGER_HANDOFF.md) · [Recovery and Ally procedure](095_RECOVERY_ROADMAP.md) · [Measured results](095_REFINEMENT_VALIDATION.md) · [Actual answers](095_REFINEMENT_RESULTS.md)
+
+Two hosted 180-second reproductions now finish on their corrected paths. The final Linux warm median was 16.49 s, p95 and maximum 32.019 s. The physical base Ally remains unverified on 0.9.5. Keep the failure records. Resume at the changed-condition follow-up and the short and noisy speech failures in the current handoff. Preserve CPU fallback, the pinned model, offline profiles, the verified update path and approved artwork.
+
+Earlier handoffs follow.
+
+---
+
 # 0.9.5 | Performance recovery review · December 16, 2026
 
 **Feature freeze active. Hold release and owner installation.** Work on `mia/095-performance-recovery`. The verified package uses `cfdbfedbd9b5b95c27ff8996d631d9b0b30e71ba`. The branch begins at the [Director’s mandate](095_PERFORMANCE_RECOVERY_MANDATE.md). The official channel remains v0.9.4, which failed physical acceptance.
