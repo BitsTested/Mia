@@ -83,6 +83,46 @@ class ProfileContext(TestCase):
                 self.assertIn(query, turns[-1]["content"])
                 self.assertIn("Buy new cards.", str(self.session.mind.session_turns))
 
+    def test_fresh_explanation_after_unknown_person_drops_an_unrelated_refusal(self):
+        for language, text in (("en", "Explain why a cork floats in water."),
+                               ("es", "Explícame por qué flota un corcho en agua.")):
+            with self.subTest(text=text):
+                self.session.mind.clear_context()
+                self.session.mind.remember_turn("Where does my cousin live?", "I cannot know the town.")
+                wire = self.wire(text, language)
+                self.assertNotIn("cousin", str(wire))
+                self.assertNotIn("know the town", str(wire))
+                self.assertEqual(wire["messages"][-1]["content"], text)
+
+    def test_dependent_explanation_keeps_its_preceding_statement(self):
+        for language, text in (("en", "Explain why the first choice needs a handle."),
+                               ("es", "Explícame por qué la otra opción requiere una palanca.")):
+            with self.subTest(text=text):
+                self.session.mind.clear_context()
+                self.session.mind.remember_turn("Which tool is best?", "Try a wrench or a lever.")
+                self.assertIn("wrench", str(self.wire(text, language)))
+
+    def test_spanish_activities_do_not_trigger_voice_configuration_evidence(self):
+        for text in ("¿Y si ninguno puede leer en voz alta?", "¿Si nadie puede cantar en voz baja?"):
+            with self.subTest(text=text):
+                self.session.mind.clear_context()
+                self.session.mind.remember_turn("Necesitamos un juego.", "Pueden cantar.")
+                wire = self.wire(text, "es")
+                self.assertEqual(self.model.last_metrics["route_reason"], "dialogue")
+                self.assertIn(text, wire["messages"][-1]["content"])
+                self.assertIn("Pueden cantar.", str(wire))
+                self.assertNotIn("voice_setup_checked", str(wire))
+                self.assertNotIn("host_device", str(wire))
+                self.assertLess(len(json.dumps(wire)), 1400)
+
+    def test_direct_voice_questions_and_mixed_device_conditions_stay_grounded(self):
+        for text in ("¿Puedes leer en voz alta?", "¿Y si no puedo oír tu voz?",
+                     "¿Y si nadie puede leer en voz alta por el micrófono?"):
+            with self.subTest(text=text):
+                self.session.mind.clear_context()
+                self.wire(text, "es")
+                self.assertNotEqual(self.model.last_metrics["route_reason"], "dialogue")
+
     def test_inability_without_a_closed_revision_keeps_both_suggestions(self):
         self.session.mind.remember_turn("What can we do on a rainy day?", "Try painting.")
         self.session.mind.remember_turn("Any more ideas?", "Make a collage.")

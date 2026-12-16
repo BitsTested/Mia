@@ -952,8 +952,12 @@ def main():
                             seen.append(phase)
                         return len(seen) == length + 1
 
+                    # Inspect both views at the phase just captured. wait()
+                    # runs Tk events before testing and could lose this pose.
+                    observed_full_loop()
                     wait(root, observed_full_loop, seconds=4)
-                    assert seen == [(first + offset) % length for offset in range(length + 1)]
+                    expected = [(first + offset) % length for offset in range(length + 1)]
+                    assert seen == expected, (activity, seen, expected, app.avatar.timing_summary())
                     capture(root,"activity-"+activity)
                     print(f"Native timer played and wrapped {length} frames for {activity} in both views.", flush=True)
                 finally:

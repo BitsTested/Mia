@@ -553,6 +553,15 @@ _PUBLIC_EXPLANATION = re.compile(
     r"[^?!.;:\r\n]{12,200}[?]?", re.I)
 
 
+# Explanations phrased as commands can start a new subject too. Require
+# a concrete indefinite noun phrase and exclude referential comparisons.
+_PUBLIC_REQUEST = re.compile(
+    r"(?:explain why|explica(?:me)? por que) [^?!.;:\r\n]{0,75}\b(?:an?|una?) [a-z]+[^?!.;:\r\n]{4,125}[?.]?")
+_RELATIVE_REQUEST = re.compile(
+    r"\b(?:first|second|other|one|same|different|former|latter|them|both|"
+    r"primer[oa]?|segund[oa]|otr[oa]s?|mism[oa]s?|amb[oa]s|ell[oa]s?|es[ao]s|est[ao]s?)\b")
+
+
 def _independent_subject(message):
     folded = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
                      if not unicodedata.combining(c)).strip().lstrip("¿")
@@ -560,7 +569,9 @@ def _independent_subject(message):
         return not re.search(r"\b(?:my|our|his|her|their|this|that|those|mi|su|ese|esa|este|esta)\b", folded)
     return (not _TURN_DEPENDENCY.search(folded) and not _LOCAL_SUBJECT.search(folded)
             and (standalone_question(message, {}, allow_local_conditions=True)
-                 or bool(_PUBLIC_EXPLANATION.fullmatch(folded))))
+                 or bool(_PUBLIC_EXPLANATION.fullmatch(folded))
+                 or (bool(_PUBLIC_REQUEST.fullmatch(folded))
+                     and not _CONTEXT_REFERENCE.search(folded) and not _RELATIVE_REQUEST.search(folded))))
 
 
 _NEW_REQUEST = re.compile(
@@ -686,7 +697,14 @@ def dialogue_context(message, context):
         return None
     text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
                    if not unicodedata.combining(c))
-    if (len(text) > 420 or _LOCAL_SUBJECT.search(text) or question_subject(message)
+    # In a participant limitation, "en voz alta/baja" describes how
+    # people speak. It is not evidence of a request for MIA's voice
+    # state. Ignore the adverb only for this check, preserving every
+    # other local subject, the actual user input and all stored records.
+    local_text = text
+    if len(text) <= 420 and "voz" in text and additional_limit(text):
+        local_text = re.sub(r"\ben\s+voz\s+(?:alta|baja)\b", "", text)
+    if (len(text) > 420 or _LOCAL_SUBJECT.search(local_text) or question_subject(message)
             or any(context.get(k) for k in ("shared_memories", "knowledge"))):
         return None
     normalized = text.strip().lstrip("¿")
