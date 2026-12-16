@@ -207,13 +207,13 @@ def own_windows_process_tree(process):
     kernel.OpenProcess.restype = wintypes.HANDLE
     kernel.AssignProcessToJobObject.argtypes = [wintypes.HANDLE,wintypes.HANDLE]
     kernel.CloseHandle.argtypes = [wintypes.HANDLE]
-    kernel.TerminateJobObject.argtypes = [wintypes.HANDLE,wintypes.UINT]
+    kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE,wintypes.DWORD]
     kernel.QueryInformationJobObject.argtypes = [
         wintypes.HANDLE,ctypes.c_int,ctypes.c_void_p,wintypes.DWORD,ctypes.POINTER(wintypes.DWORD)]
-    class Accounting(ctypes.Structure):
-        # JOBOBJECT_BASIC_ACCOUNTING_INFORMATION
-        _fields_ = [("times",ctypes.c_int64*4),("faults",wintypes.DWORD),("total",wintypes.DWORD),
-                    ("active",wintypes.DWORD),("terminated",wintypes.DWORD)]
+    class ProcessList(ctypes.Structure):
+        # JOBOBJECT_BASIC_PROCESS_ID_LIST. A single Ollama job has only a
+        # server and its workers. Bound even a malformed or oversized list.
+        _fields_ = [("assigned",wintypes.DWORD),("count",wintypes.DWORD),("ids",ctypes.c_size_t*64)]
     limits=ExtendedLimit()
     limits.basic.flags=0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
     job=kernel.CreateJobObjectW(None,None)
@@ -230,26 +230,32 @@ def own_windows_process_tree(process):
         assigned=True
 
         def close_tree():
-            # Closing a job handle alone returns while the runner can still
-            # hold inference DLLs and shared memory. Keep this private handle
-            # until its active count reaches zero or the bounded wait expires.
+            # The job's active count can reach zero before a runner has
+            # released its DLLs. Take wait-only handles before kill-on-close.
+            # Never target a process for termination by PID.
             import time
             nonlocal job
             if not job:
                 return
+            pending=[]
             try:
-                if kernel.TerminateJobObject(job,1):
-                    deadline=time.monotonic()+2
-                    counts=Accounting()
-                    while time.monotonic()<deadline:
-                        if not kernel.QueryInformationJobObject(job,1,ctypes.byref(counts),ctypes.sizeof(counts),None):
-                            break
-                        if counts.active == 0:
-                            break
-                        time.sleep(.02)
+                try:
+                    members=ProcessList()
+                    if kernel.QueryInformationJobObject(job,3,ctypes.byref(members),ctypes.sizeof(members),None):
+                        for pid in members.ids[:members.count]:
+                            child=kernel.OpenProcess(0x100000,False,pid)  # SYNCHRONIZE
+                            if child:
+                                pending.append(child)
+                finally:
+                    kernel.CloseHandle(job)
+                    job=None
+                deadline=time.monotonic()+2
+                for child in pending:
+                    remaining=max(0, int(1000*(deadline-time.monotonic())))
+                    kernel.WaitForSingleObject(child,remaining)
             finally:
-                kernel.CloseHandle(job)  # Retain kill-on-close on API failures.
-                job=None
+                for child in pending:
+                    kernel.CloseHandle(child)
         return close_tree
     finally:
         if handle:
