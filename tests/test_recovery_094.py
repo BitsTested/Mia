@@ -123,6 +123,62 @@ class OrdinaryContextTests(TestCase):
             model.answer(followup, {"language": "es", "recent_session_turns": [greeting]})
             self.assertEqual(model.last_metrics["context_scope"], "unchanged")
 
+    def test_public_topic_changes_keep_the_relevant_thread_on_the_short_desktop_route(self):
+        model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
+        questions = [
+            "Why does a cold window fog up beside a kettle?",
+            "Why do tall trees sway during a storm?",
+            "What if the branches are laden with ice?",
+            "Why do metal spoons feel cooler than wooden spoons?",
+            "Would soaking them in warm soup change the result?",
+        ]
+        with TemporaryDirectory() as root, closing(DesktopSession(
+                Path(root) / "public.sqlite3", model=model, speech=object())) as session:
+            with patch.object(model, "_read_chat", return_value=self.response) as send:
+                for index, question in enumerate(questions):
+                    session.respond(question, lambda _: None)
+                    self.assertEqual(model.last_metrics["context_scope"],
+                                     "standalone_followup" if index in (2, 4) else "fresh_standalone")
+                    messages = json.loads(send.call_args.args[0].data)["messages"]
+                    self.assertEqual([item["content"] for item in messages if item["role"] == "user"],
+                                     questions[max(0, index - (index in (2, 4))):index + 1])
+                    self.assertNotIn("_complete_public_tail", str(messages))
+                    if index > 0:
+                        self.assertNotIn("dew point", messages[0]["content"])
+                self.assertEqual([turn["user"] for turn in session.mind.session_turns], questions)
+
+    def test_ordinary_routing_keeps_a_followup_with_a_missing_topic_on_the_full_route(self):
+        model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
+        with TemporaryDirectory() as root, closing(DesktopSession(
+                Path(root) / "continuity.sqlite3", model=model, speech=object())) as session:
+            questions = [
+                "Why does a garden hose lose pressure near its far end?",
+                "Would reducing the length help the stream?",
+                "What if the pipe makes a sharp turn?",
+                "How would opening another outlet affect it?",
+                "Would raising the tap change the result?",
+            ]
+            with patch.object(model, "_read_chat", return_value=self.response) as send:
+                for question in questions:
+                    session.respond(question, lambda _: None)
+                self.assertEqual(model.last_metrics["context_scope"], "unchanged")
+                messages = json.loads(send.call_args.args[0].data)["messages"]
+                self.assertIn("recent_session_turns", messages[-1]["content"])
+
+    def test_previous_nonpublic_turn_preserves_the_full_context_after_the_window_fills(self):
+        model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
+        with TemporaryDirectory() as root, closing(DesktopSession(
+                Path(root) / "private.sqlite3", model=model, speech=object())) as session:
+            with patch.object(model, "_read_chat", return_value=self.response) as send:
+                for question in ("My private note for this conversation is silver oak.",
+                                 "Why do wet clothes dry in moving air?",
+                                 "Why do leaves change color during autumn?",
+                                 "Why do rough surfaces slow skating?",
+                                 "Would the same explanation cover rolling wheels?"):
+                    session.respond(question, lambda _: None)
+                self.assertEqual(model.last_metrics["context_scope"], "unchanged")
+                self.assertNotIn("_complete_public_tail", str(send.call_args.args[0].data))
+
     def test_independent_scenarios_preserve_the_question_and_guard_evidence(self):
         model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
         with patch.object(model, "_read_chat", return_value=self.response) as send:
@@ -161,6 +217,27 @@ class OrdinaryContextTests(TestCase):
             event = {"clip": direction, "outfit": "gym", "artwork": approved.SOURCE, "cycles": 1}
             self.assertEqual(completed_activity(event), event)
             self.assertIsNone(completed_activity(dict(event, cycles=0)))
+
+    def test_two_native_sizes_share_only_the_matching_walk_cell(self):
+        from collections import OrderedDict
+        from mia_sprite import CharacterArt, reconstructed_walk
+
+        art = CharacterArt.__new__(CharacterArt)
+        art.tk, art.root = Mock(), Mock()
+        art.sheet = Mock()
+        art.frames = OrderedDict()
+        art.last_cell = None
+        art.source_for_frame = lambda outfit, clip, index: (reconstructed_walk.SOURCE, index)
+        first = art.frame("gym", "down", 0, 4)
+        large = art.frame("gym", "down", 0, 1)
+        self.assertEqual(art.tk.PhotoImage.call_count, 3)
+        self.assertEqual(art.last_cell[:2], (reconstructed_walk.SOURCE, 0))
+        art.frame("gym", "down", 1, 1)
+        self.assertEqual(art.tk.PhotoImage.call_count, 5)
+        self.assertEqual(art.last_cell[:2], (reconstructed_walk.SOURCE, 1))
+        self.assertIs(art.frame("gym", "down", 0, 4), first)
+        self.assertIs(art.frame("gym", "down", 0, 1), large)
+        self.assertEqual(art.tk.PhotoImage.call_count, 5)
 
 
 class InferenceRecoveryTests(TestCase):

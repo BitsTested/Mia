@@ -15,7 +15,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
                          RECENT_TURNS, question_subject, memory_subject, model_memories, terms,
                          everyday_check_in, grounding_request, scoped_grounding, scoped_model_context,
-                         situation_advice, standalone_question, standalone_followup)
+                         complete_public_tail, situation_advice, standalone_question, standalone_followup)
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_release import installed_version
 from mia_awareness import Awareness, source_summary, report, learning_priority
@@ -47,14 +47,10 @@ STANDALONE_SYSTEM_PROMPT = COMPANION_STYLE + (
 )
 
 ORDINARY_SYSTEM_PROMPT = COMPANION_STYLE + (
-    "For ordinary questions, give the answer and its reason in one natural paragraph, usually two to four sentences. "
-    "Use more detail for a multi-step problem or when requested. End when the question is answered. "
-    "Do not append a recap, final-answer heading, or repeat an explanation in list form. "
-    "Carry forward earlier facts and constraints, applying the user's corrections. "
-    "Distinguish what is held constant from what changes. Check that the conclusion follows from the mechanism. "
-    "If another condition would change the answer, say which. Earlier replies may be wrong. "
-    "For calculations give the essential steps and result once. Keep advice tied to the stated goal. "
-    "Never invent shared memories, actions or device observations."
+    "Give the answer and its reason, usually in one or two sentences. Add detail the question needs. "
+    "Keep the user's facts and corrections in force. Earlier replies can be wrong. "
+    "Distinguish fixed from changing conditions. If a missing condition matters, say how. "
+    "Keep advice tied to the stated goal and limits. Avoid recaps or invented memories, actions or device observations."
 )
 
 CHECK_IN_PROMPT = (
@@ -896,8 +892,10 @@ class LocalModel:
         self.last_metrics = {}
         # This marker is consumed locally and never sent as model evidence.
         full_window = context.get("_complete_public_window") is True
-        if "_complete_public_window" in context:
-            context = {key:value for key,value in context.items() if key != "_complete_public_window"}
+        public_tail = context.get("_complete_public_tail") is True
+        if "_complete_public_window" in context or "_complete_public_tail" in context:
+            context = {key:value for key,value in context.items()
+                       if key not in ("_complete_public_window", "_complete_public_tail")}
         self._engine_gate_wait_seconds=0.0
         self._backend_admission_ms=self._backend_observation_ms=0.0
         self.answer_calls+=1
@@ -936,7 +934,7 @@ class LocalModel:
         if check_in and any(context.get(key) for key in ("relevant_memories", "shared_memories", "knowledge")):
             check_in = None
         standalone_ok = short_route_ok and not check_in and not message_hints
-        followup = standalone_followup(message, context, full_window=full_window,
+        followup = standalone_followup(message, context, full_window=full_window, public_tail=public_tail,
                                        allow_local_conditions=self.ordinary_prompt) if standalone_ok else None
         standalone = standalone_ok and (standalone_question(message, context, allow_local_conditions=self.ordinary_prompt)
                                        or followup is not None)
@@ -955,17 +953,25 @@ class LocalModel:
             style = ORDINARY_SYSTEM_PROMPT if self.ordinary_prompt else STANDALONE_SYSTEM_PROMPT
             if self.ordinary_prompt:
                 previous_questions = [turn["user"] for turn in followup or ()]
+                # Keep the conversation intact while grounding only the
+                # question's topic. Old examples may concern different facts.
+                if standalone_question(message, {}, allow_local_conditions=True):
+                    previous_questions = []
+                else:
+                    for i in range(len(previous_questions) - 1, -1, -1):
+                        if standalone_question(previous_questions[i], {}, allow_local_conditions=True):
+                            previous_questions = previous_questions[i:]
+                            break
                 relationship = (physics_reference(" ".join((*previous_questions, message)), scenario=True)
                                 or phase_change_reference(message, previous_questions))
                 if relationship:
-                    style += " Apply this relationship when it is relevant to the question. " + relationship
+                    style += " Relevant facts: " + relationship
                 if any(situation_advice(turn) for turn in (*previous_questions, message)):
-                    style += (" Keep advice tied to the user's concrete goal and available time. "
-                              "An added obligation changes the plan for that goal. "
-                              "Avoid inventing a schedule, the other person's needs, or new facts.")
+                    style += (" An added obligation reduces the time available for the original goal. "
+                              "Suggest a useful smaller plan. If its duration is unknown, qualify the plan without inventing times.")
             system = f"{style} Answer in {language}."
             context_scope = "fresh_standalone"
-            if followup is not None:
+            if followup:
                 for turn in followup:
                     history.extend(({"role":"user","content":turn["user"]},
                                     {"role":"assistant","content":turn["mia"]}))
@@ -1770,6 +1776,10 @@ class Mind:
         if (isinstance(self.model, LocalModel) and (self.model.standalone_prompt or self.model.ordinary_prompt)
                 and len(self.session_turns) == len(context.get("recent_session_turns", [])) == RECENT_TURNS):
             context["_complete_public_window"] = True
+        elif (isinstance(self.model, LocalModel) and self.model.ordinary_prompt
+                and len(context.get("recent_session_turns", [])) == RECENT_TURNS
+                and complete_public_tail(self.session_turns)):
+            context["_complete_public_tail"] = True
         self.context_stats = {key: len(context.get(key, [])) for key in ("recent_session_turns", "recalled_session_turns", "relevant_memories", "knowledge", "active_goals", "recent_feedback")}
         self.context_stats["bytes"] = len(json.dumps(context, ensure_ascii=False).encode("utf-8"))
         self.context_stats["retrieval_ms"] = round(retrieval_ms, 3)

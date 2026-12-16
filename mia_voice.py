@@ -355,7 +355,7 @@ class LocalSpeech:
         self.last_record_metrics["audio_preprocess_ms"] = round((perf_counter()-capture_returned)*1000,3)
         return audio
 
-    def transcribe(self, audio, language="auto"):
+    def transcribe(self, audio, language="auto", *, supported_only=False):
         self.last_decode_metrics = {}
         if self.model is None:
             self.load(download=False)
@@ -366,9 +366,14 @@ class LocalSpeech:
             word_timestamps=True, condition_on_previous_text=False,
             multilingual=language == "auto")
         features_ready = perf_counter()
-        transcript = summarize_segments(segments, info)
+        # The desktop retries an unsupported automatic language in the
+        # current chat language. Whisper's segments are lazy, so discard the
+        # unusable pass before decoding any words.
+        skipped = supported_only and language == "auto" and info.language not in ("en", "es")
+        transcript = summarize_segments(() if skipped else segments, info)
         self.last_decode_metrics = {"asr_setup_vad_ms": round((features_ready-started)*1000,3),
-                                    "asr_decode_ms": round((perf_counter()-features_ready)*1000,3)}
+                                    "asr_decode_ms": round((perf_counter()-features_ready)*1000,3),
+                                    "unsupported_language_decode_skipped": skipped}
         return transcript
 
 # Fixed PowerShell script; reply text is supplied as JSON on stdin, never executable code.

@@ -52,6 +52,25 @@ class FullSpeechTests(unittest.TestCase):
         self.assertEqual(options["language"],"es")
         self.assertFalse(options["multilingual"])
 
+    def test_bilingual_request_does_not_decode_a_language_the_desktop_cannot_use(self):
+        speech = LocalSpeech()
+        speech.model = Mock()
+
+        def unused_segments():
+            self.fail("The discarded auto-detection must not start decoding.")
+            yield
+
+        info = NS(language="pt", language_probability=.7)
+        speech.model.transcribe.return_value = (unused_segments(), info)
+        transcript = speech.transcribe(object(), "auto", supported_only=True)
+        self.assertEqual((transcript.text, transcript.language), ("", "pt"))
+        self.assertTrue(speech.last_decode_metrics["unsupported_language_decode_skipped"])
+
+        segment = NS(text="Hola.", words=[])
+        speech.model.transcribe.return_value = ([segment], NS(language="es", language_probability=.9))
+        self.assertEqual(speech.transcribe(object(), "auto", supported_only=True).text, "Hola.")
+        self.assertFalse(speech.last_decode_metrics["unsupported_language_decode_skipped"])
+
     def test_contextual_sound_alike_correction_is_narrow(self):
         from mia_voice import interface_transcript_suggestion
         self.assertEqual(interface_transcript_suggestion("Your avatar has ammunition when you talk."),

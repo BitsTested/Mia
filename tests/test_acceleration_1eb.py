@@ -118,6 +118,31 @@ class RequestBoundaryTests(unittest.TestCase):
         model.answer("Hello",{"language":"en"})
         self.assertEqual([x["options"]["num_gpu"] for x in sent],[37,0])
 
+    def test_verified_warm_runner_does_not_need_cold_allocation_headroom_again(self):
+        model,state,sent,notices,policy=self.setup_model()
+        report = state["report"]
+        report.update(runner_generation=2, backend="vulkan", offloaded_layers=37)
+        # A successful allocation can make free memory lower than the cold gate.
+        initial_observe = policy.observe
+        samples = [dict(report), dict(report, available_ram_bytes=4*1024**3)]
+        policy.observe = lambda: (samples.pop(0), state["inventory"])
+        model.answer("First question.",{"language":"en"})
+        self.assertTrue(policy.active)
+        report["available_ram_bytes"] = 4*1024**3
+        policy.observe = initial_observe
+        model.answer("Second question.",{"language":"en"})
+        self.assertTrue(policy.active)
+        report["runner_generation"] = 3
+        model.answer("Third question.",{"language":"en"})
+        self.assertEqual([x["options"]["num_gpu"] for x in sent],[37,37,0])
+
+    def test_gpu_bytes_alone_do_not_enable_the_reuse_allowance(self):
+        model,state,sent,notices,policy=self.setup_model()
+        model.answer("First question.",{"language":"en"})
+        state["report"]["available_ram_bytes"] = 4*1024**3
+        model.answer("Second question.",{"language":"en"})
+        self.assertEqual([x["options"]["num_gpu"] for x in sent],[37,0])
+
     def test_direct_identity_does_not_probe_or_infer(self):
         import tempfile
         from pathlib import Path

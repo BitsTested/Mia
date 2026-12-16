@@ -10,6 +10,7 @@ on:
       - 'qa/1ef6/*legacy*'
       - 'qa/release_acceptance/**'
       - 'tests/test_recovery_094.py'
+      - 'tests/test_controlled_094_kit.py'
   workflow_dispatch:
 
 permissions:
@@ -57,3 +58,24 @@ jobs:
             review-scratch/launcher.log
             review-scratch/ui-error.txt
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mia-094-controlled-ally-kit
+          path: review-kit/
+          if-no-files-found: error
+
+  windows-dependencies:
+    runs-on: windows-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify official Ollama and Qwen acquisition, offline startup, speech and reuse
+        run: python qa/1ef6/official_installation.py windows-dependencies.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mia-094-official-windows-dependency-evidence
+          path: windows-dependencies.json
+          if-no-files-found: error

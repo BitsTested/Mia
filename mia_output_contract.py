@@ -64,8 +64,9 @@ def phase_change_reference(question, previous_questions=()):
     """Supply the relevant water-vapor relationship for bounded public explanations."""
     topic = " ".join((*previous_questions, question))
     if _CONDENSATION.search(topic) or _FOGGED_GLASS.search(topic):
-        return ("Water vapor condenses on a surface when the surface cools adjacent air below its dew point. "
-                "Air exchange helps when incoming air lowers moisture. The effect depends on incoming air and temperature.")
+        return ("Condensation forms when the surface is colder than the adjacent air's dew point. "
+                "Incoming air can lower or raise the dew point. Opening a window or door alone doesn't tell us which. "
+                "Whether fog clears depends on the new dew point and surface temperature.")
     if _WATER.search(topic) and _DRYING.search(topic):
         return ("Net evaporation depends on water temperature, how far nearby air is from saturation, and air exchange. "
                 "Airflow can replace a humid boundary layer. It cannot by itself restore net evaporation at equilibrium. "
@@ -86,9 +87,10 @@ def physics_reference(request, *, scenario=False):
                 "It grows with the output/input area ratio because the displaced fluid volumes match.")
     gauge = _GAUGE.search(request)
     if _SEALED.search(request) and _GAS_VESSEL.search(request) and (_STATE.search(request) or gauge):
-        common = ("For a sealed ideal gas with no phase change, gas amount stays fixed and "
-                  "P_inside * V / T_absolute stays constant. Outside pressure is an independent condition. "
-                  "If unspecified, its initial value and whether it changed are unknown. ")
+        common = ("For each sealed ideal gas with no phase change, gas amount stays fixed. "
+                  "Compare that gas with itself using P_final/P_initial = (T_final/T_initial) * (V_initial/V_final), "
+                  "with absolute pressure and temperature. The vessels need not contain equal amounts. "
+                  "Outside pressure is an independent condition. If unspecified, its initial value and whether it changed are unknown. ")
         if gauge:
             common += ("A differential gauge reads inside pressure minus its reference pressure. "
                        "Either side can change the reading. A gauge reading alone does not separate them. ")

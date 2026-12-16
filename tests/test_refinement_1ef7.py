@@ -71,6 +71,17 @@ class AdaptiveTests(TestCase):
         self.policy.before(CPU_FALLBACK)
         self.assertFalse(self.policy.speech_overlap_allowed(battery=True))
 
+    def test_battery_hybrid_reuse_requires_actual_backend_and_keeps_cpu_reserve(self):
+        self.report.update(external_power=False,available_ram_bytes=7*GIB)
+        self.assertEqual(self.policy.before(CPU_FALLBACK),GPU_TRIALS["hybrid-16"])
+        self.loaded(16)
+        self.report["available_ram_bytes"]=5*GIB
+        self.policy.after(True)
+        self.assertEqual(self.policy.before(CPU_FALLBACK),GPU_TRIALS["hybrid-16"])
+        self.assertFalse(self.policy.speech_overlap_allowed(battery=True))
+        self.report["available_ram_bytes"]-=1
+        self.assertEqual(self.policy.before(CPU_FALLBACK),CPU_FALLBACK)
+
     def test_unverified_execution_latches_cpu_and_external_owner_cannot_receive_requests(self):
         self.policy.before(CPU_FALLBACK)
         self.policy.after(True)

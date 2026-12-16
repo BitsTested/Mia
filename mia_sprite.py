@@ -114,6 +114,7 @@ class CharacterArt:
         self.bathroom = None
         self.sheets = OrderedDict()
         self.frames = OrderedDict()
+        self.last_cell = None
         self.gba_data = verified_illustration(GBA_REGISTERED_ASSET, GBA_REGISTERED_SHA256)
         self.gba_runtime_available = self.gba_data is not None
         self.reconciled_084_data = (anim084.load_verified() if self.gba_runtime_available and not review_exercises else None)
@@ -255,9 +256,14 @@ class CharacterArt:
                 image.tk.call(str(image), "copy", str(self.bathroom),
                               "-zoom", factor, factor, "-subsample", reduction, reduction)
             if outfit == "gym" and (source in (anim084.SOURCE,walk_candidate.SOURCE,reconstructed_walk.SOURCE) or (clip in DIRECTIONS and source in ("gym-gba", "gym-original-front"))):
-                cell = self.tk.PhotoImage(master=self.root, width=WIDTH, height=HEIGHT)
-                cell.tk.call(str(cell), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
-                             "-compositingrule", "set")
+                # Both visible views use the same isolated artwork at
+                # different scales. Reuse the crop until the next cell.
+                if self.last_cell is None or self.last_cell[:2] != (source, position):
+                    cell = self.tk.PhotoImage(master=self.root, width=WIDTH, height=HEIGHT)
+                    cell.tk.call(str(cell), "copy", str(sheet), "-from", x, y, x + WIDTH, y + HEIGHT,
+                                 "-compositingrule", "set")
+                    self.last_cell = (source, position, cell)
+                cell = self.last_cell[2]
                 image.tk.call(str(image), "copy", str(cell), "-zoom", factor, factor,
                               "-subsample", reduction, reduction, "-compositingrule", "overlay")
             else:
@@ -348,6 +354,7 @@ class WalkingSprite:
             modes = walk_candidate.MOTION_LENGTHS if self.art.walk_1ef2_data is not None else anim084.MOTION_LENGTHS
             lengths = {d:modes[d] for d in DIRECTIONS}
         self.art.frames.clear()
+        self.art.last_cell = None
         self.cycle.lengths = {**self.cycle.lengths, **lengths}
         self.cycle.next_contact.update(dict.fromkeys(DIRECTIONS,0))
         self.render()

@@ -1,6 +1,6 @@
 """Run a controlled update through the exact previous desktop application."""
 import argparse
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path
@@ -16,6 +16,8 @@ BASELINE = "14fe24cec741d90cbcc8287147a38636b91f7b3c"
 BASELINE_SHA256 = "a27bf530558f3dc4215286983ab0ac06e4c61a5d0eb853ab872d31f2a47860ec"
 PUBLISHED_093 = "42fe8f99a49c6df40d2ed80af1aa60f4246123ce"
 PUBLISHED_093_SHA256 = "c449bff83c5b7a3bc6622a67c80b79e82a3845d7408f780f3570fa3fa13dc5f7"
+MODEL_MANIFEST = "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+MODEL_TAG_PATH = ("manifests", "registry.ollama.ai", "library", "qwen3", "4b-instruct-2507-q4_K_M")
 HERE = Path(__file__).resolve().parent
 
 SEED = """
@@ -84,12 +86,15 @@ def build_kit(delivery, kit, *, upgrade_093=False):
     (kit / "acceptance.json").write_text(json.dumps(meta, indent=2)+"\n", encoding="utf-8")
     for name in ("controlled_update.py","sitecustomize.py","Start-Controlled-Update.cmd"):
         shutil.copyfile(HERE / name, kit / name)
+    if meta["target_version"] == "0.9.4":
+        shutil.copyfile(HERE / "READ-ME-ALLY.md", kit / "READ-ME-ALLY.md")
 
 
 def check_kit(kit):
     meta = json.loads((kit/"acceptance.json").read_text(encoding="utf-8"))
     revision, baseline_sha, version, _ = baseline_details(meta.get("baseline_version") == "0.9.3")
-    assert meta["baseline"] == revision
+    if meta["baseline"] != revision:
+        raise ValueError("Controlled update kit does not identify the exact released baseline.")
     meta.setdefault("baseline_version", version)
     meta.setdefault("target_version", "0.9.2")
     for name, expected in (
@@ -126,24 +131,60 @@ def verify_candidate_assets(kit, installed, commit):
             assert (installed / relative).read_bytes() == archive.read(name)
 
 
+def existing_model_cache(home):
+    """Discover a compatible cache before replacing HOME for the rehearsal."""
+    configured = os.environ.get("OLLAMA_MODELS")
+    candidates = [home / ".mia" / "runtime" / "pinned-models", home / ".ollama" / "models"]
+    if configured:
+        candidates.insert(0, Path(configured).expanduser())
+    for cache in candidates:
+        try:
+            with (cache.joinpath(*MODEL_TAG_PATH)).open("rb") as file:
+                data = file.read(8193)
+            if len(data) > 8192 or sha256(data).hexdigest() != MODEL_MANIFEST:
+                continue
+            manifest = json.loads(data)
+            if all((cache / "blobs" / record["digest"].replace(":", "-")).stat().st_size == record["size"]
+                   for record in (manifest["config"], *manifest["layers"])):
+                # The verified dependency preparer rechecks every blob digest
+                # before reuse and acquires missing assets in the isolated home.
+                return cache.resolve(strict=True)
+        except OSError:
+            continue
+    return None
+
+
 def launch(kit, work, *, automatic=False, model_cache=None):
     meta = check_kit(kit)
-    work.mkdir(parents=True)
+    receipt = work / "rehearsal.json"
     home = work / "home"
-    home.mkdir()
-    version = meta["baseline_version"]
-    with ZipFile(kit/f"MIA-{version}.zip") as archive:
-        # The exact known source archive was hash-verified above.
-        archive.extractall(work)
     app = work / "app"
-    (work / ("Mia-" + meta["baseline"])).rename(app)
-    if version == "0.9.3":
-        # Represent the manifest written by a successful canonical 0.9.3 update.
-        import hashlib
-        files = {p.relative_to(app).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-                 for p in app.rglob("*") if p.is_file()}
-        (app / "MIA-SOURCE-MANIFEST.json").write_text(
-            json.dumps({"commit": meta["baseline"], "files": files}), encoding="utf-8")
+    version = meta["baseline_version"]
+    if any(path.is_symlink() or getattr(path, "is_junction", lambda: False)() for path in (work, home, app, receipt)):
+        raise ValueError("The controlled installation must use its own local directories.")
+    new_session = not work.exists()
+    if new_session:
+        work.mkdir(parents=True)
+        home.mkdir()
+        with ZipFile(kit/f"MIA-{version}.zip") as archive:
+            # The exact known source archive was hash-verified above.
+            archive.extractall(work)
+        (work / ("Mia-" + meta["baseline"])).rename(app)
+        if version == "0.9.3":
+            # Represent the manifest written by a successful canonical 0.9.3 update.
+            files = {p.relative_to(app).as_posix(): sha(p) for p in app.rglob("*") if p.is_file()}
+            (app / "MIA-SOURCE-MANIFEST.json").write_text(
+                json.dumps({"commit": meta["baseline"], "files": files}), encoding="utf-8")
+        if not automatic and model_cache is None:
+            model_cache = existing_model_cache(Path.home())
+    else:
+        if automatic or not receipt.is_file():
+            raise ValueError("Select a fresh directory for this controlled test.")
+        saved = json.loads(receipt.read_text(encoding="utf-8"))
+        if saved.get("application") != meta["projection_commit"] or not (home.is_dir() and app.is_dir()):
+            raise ValueError("The existing rehearsal directory belongs to a different application.")
+        if model_cache is None and saved.get("model_cache"):
+            model_cache = Path(saved["model_cache"])
     env = dict(os.environ, HOME=str(home), USERPROFILE=str(home),
                APPDATA=str(home/"AppData"/"Roaming"), LOCALAPPDATA=str(home/"AppData"/"Local"),
                PYTHONPATH=str(kit), PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1",
@@ -152,10 +193,13 @@ def launch(kit, work, *, automatic=False, model_cache=None):
                 "MIA_RESTART_ACK","MIA_CONTROLLED_AUTOMATE"):
         env.pop(key,None)
     if model_cache:
-        env["OLLAMA_MODELS"] = str(model_cache.resolve(strict=True))
+        env["OLLAMA_MODELS"] = str(model_cache.resolve(strict=new_session))
     if automatic:
         env["MIA_CONTROLLED_AUTOMATE"] = "1"
-    subprocess.run([sys.executable, "-c", SEED], cwd=app, env=env, check=True, timeout=30)
+    if new_session:
+        subprocess.run([sys.executable, "-c", SEED], cwd=app, env=env, check=True, timeout=30)
+        receipt.write_text(json.dumps({"application": meta["projection_commit"],
+                                       "model_cache": env.get("OLLAMA_MODELS")}), encoding="utf-8")
     if automatic:
         (app / "acceptance-local.txt").write_text("local fixture",encoding="ascii")
         (home / ".ollama").mkdir()
@@ -166,7 +210,8 @@ def launch(kit, work, *, automatic=False, model_cache=None):
         child = subprocess.Popen([sys.executable,str(app/"mia_desktop.pyw")], cwd=app, env=env,
                                  stdout=log, stderr=log)
     if not automatic:
-        print("Controlled update opened. Use Check updates in the copy.")
+        print("Controlled MIA opened. Use Check updates in the 0.9.3 window.")
+        print("The same launcher reopens this test session and its saved profiles.")
         print(f"Disposable rehearsal directory: {work}")
         return
 
@@ -223,5 +268,7 @@ if __name__ == "__main__":
     elif args.verify_installed:
         verify_installed(args.kit.resolve(), args.verify_installed.resolve())
     else:
-        work = args.work or Path(tempfile.mkdtemp(prefix="mia-092-rehearsal-")) / "session"
-        launch(args.kit.resolve(), work.resolve(), automatic=args.automate, model_cache=args.model_cache)
+        kit = args.kit.resolve()
+        work = args.work or (Path(tempfile.mkdtemp(prefix="mia-rehearsal-")) / "session"
+                             if args.automate else kit / "Ally-test")
+        launch(kit, work.absolute(), automatic=args.automate, model_cache=args.model_cache)

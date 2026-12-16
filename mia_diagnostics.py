@@ -21,7 +21,8 @@ PIPELINE = (
     "playback_ready_from_input_ms", "speech_cancelled", "speech_failed", "cancel_request_to_worker_complete_ms",
     "neural_answer_attempts",
     "record_return_ms", "microphone_setup_ms", "capture_including_cues_ms", "audio_preprocess_ms",
-    "asr_setup_vad_ms", "asr_decode_ms", "context_ms", "retrieval_ms", "backend_review_to_confirmation_submit_ms",
+    "asr_setup_vad_ms", "asr_decode_ms", "unsupported_language_decode_skipped",
+    "context_ms", "retrieval_ms", "backend_review_to_confirmation_submit_ms",
 )
 VOICE = ("first_text_queued_ms", "first_audio_ready_ms", "first_playback_ready_ms", "total_response_ms",
          "voice_engine_reused", "Dora_readiness_check_ms", "Dora_synthesis_ms", "Dora_viseme_ms",

@@ -230,11 +230,16 @@ class DesktopSession:
                 self.pipeline_timings[key] = record_metrics[key]
         progress("Transcribing locally...")
         transcribe_started = perf_counter()
-        transcript = self.speech.transcribe(audio,prefs["language"])
+        if isinstance(self.speech, LocalSpeech) and prefs["language"] == "auto":
+            transcript = self.speech.transcribe(audio, "auto", supported_only=True)
+        else:
+            transcript = self.speech.transcribe(audio, prefs["language"])
         first_decode = getattr(self.speech,"last_decode_metrics",{})
         self.pipeline_timings["asr_passes_ms"].append(round((perf_counter()-transcribe_started)*1000,3))
         first_pass = transcript.text
         recognition_retry = False
+        self.pipeline_timings["unsupported_language_decode_skipped"] = first_decode.get(
+            "unsupported_language_decode_skipped", False)
         # If auto-detection misidentifies short speech, retry the same in-memory
         # audio once in the last conversational language. Never silently send it.
         if prefs["language"]=="auto" and (not transcript.text or transcript.language not in ("en","es")):

@@ -39,19 +39,20 @@ def installed_digest(payload, model=PINNED_TAG):
     value=row.get("digest")
     return value.removeprefix("sha256:").lower() if isinstance(value,str) else None
 
-def gpu_trial_options(name,host,report,inventory):
+def gpu_trial_options(name,host,report,inventory,*,resident_generation=None):
     """Allow a request only on known docked Z2 A with owned Vulkan discovery.
     Discovery does NOT bind the backend to the model or prove acceleration.
     """
     if name not in GPU_TRIALS:
         raise ValueError("Unknown GPU trial")
     ram=report.get("available_ram_bytes")
+    reuse = type(resident_generation) is int and resident_generation == verified_vulkan_generation(report)
     if (host.get("device")!="ASUS ROG Xbox Ally (2025, Z2 A)"
             or report.get("runtime_verified_owned") is not True
             or report.get("owned_launch_vulkan_setting") not in ("1","true","True")
             or report.get("radeon_vulkan_discovered") is not True
             or report.get("external_power") is not True
-            or type(ram) is not int or ram<6*GIB
+            or type(ram) is not int or ram < (4 if reuse else 6) * GIB
             or not eligible_version(report)
             or installed_digest(inventory)!=PINNED_DIGEST):
         return None
@@ -77,6 +78,15 @@ def placement_observation(before,after):
     return "gpu_dominant_allocation" if gpu/size>=.9 else "partial_gpu_allocation"
 
 
+def verified_vulkan_generation(report):
+    generation, layers = report.get("runner_generation"), report.get("offloaded_layers")
+    if (report.get("resident_models_count") == 1 and report.get("backend") == "vulkan"
+            and type(generation) is int and generation > 0 and type(layers) is int and 0 < layers <= 37
+            and placement_observation({}, report) in ("gpu_dominant_allocation", "partial_gpu_allocation")):
+        return generation
+    return None
+
+
 class ExperimentalRequestPolicy:
     """One session's explicit experiment; recheck before each actual request.
 
@@ -93,8 +103,10 @@ class ExperimentalRequestPolicy:
         self.active=True
         self.reason=None
         self.last={}
+        self._resident_generation=None
     def latch(self,reason):
         self.active=False
+        self._resident_generation=None
         if self.reason is None:self.reason=reason
     def before(self,options):
         self.last={"trial":self.name,"requested_options":dict(options),
@@ -113,7 +125,8 @@ class ExperimentalRequestPolicy:
             self.last["fallback_reason"]=self.reason
             self.notify(dict(self.last))
             raise ConnectionError("Approved neural model identity could not be verified; request not sent.")
-        if self.active and gpu_trial_options(self.name,self.host,report,inventory) is None:
+        if self.active and gpu_trial_options(self.name,self.host,report,inventory,
+                                             resident_generation=self._resident_generation) is None:
             reason=("undocked_or_power_unknown" if report.get("external_power") is not True else
                     "insufficient_or_unknown_memory" if type(report.get("available_ram_bytes")) is not int or report["available_ram_bytes"]<6*GIB else
                     "runtime_eligibility_lost")
@@ -140,9 +153,13 @@ class ExperimentalRequestPolicy:
                              runtime_reported_layers=report.get("offloaded_layers"),
                              observation_scope="post-request sample; not proof of actual turn backend")
             if sent.get("num_gpu",0)>0 and self.active:
+                generation = verified_vulkan_generation(report)
                 if placement=="cpu_allocation":self.latch("cpu_allocation_observed")
                 elif placement=="unverified":self.latch("accelerator_allocation_unverified")
-                elif gpu_trial_options(self.name,self.host,report,inventory) is None:self.latch("post_request_eligibility_lost")
+                elif gpu_trial_options(self.name,self.host,report,inventory,resident_generation=generation) is None:
+                    self.latch("post_request_eligibility_lost")
+                else:
+                    self._resident_generation = generation
         except Exception:
             self.last["allocation_observation"]="unverified"
             self.latch("post_request_evidence_unavailable")
@@ -201,9 +218,10 @@ class AdaptiveRadeonPolicy:
             return "cpu", "insufficient_or_unknown_memory"
         # A matched, already verified runner needs less free headroom than a
         # new allocation. A power transition cannot inherit that allowance.
-        if ((power is True or self.tier == "hybrid")
-                and self._validated_gpu == (self.tier, power, report.get("runner_generation"))
-                and self.tier != "cpu" and ram >= (5 if power else 6) * GIB):
+        generation = verified_vulkan_generation(report)
+        if (generation is not None and (power is True or self.tier == "hybrid")
+                and self._validated_gpu == (self.tier, power, generation)
+                and self.tier != "cpu" and ram >= (4 if power else 5) * GIB):
             return self.tier, None
         if power is True and ram >= 8 * GIB:
             return "gpu", None
@@ -253,10 +271,8 @@ class AdaptiveRadeonPolicy:
                          runner_generation_after=report.get("runner_generation"),
                          available_ram_after=report.get("available_ram_bytes"))
         if self.tier != "cpu":
-            generation, layers = report.get("runner_generation"), report.get("offloaded_layers")
-            if (not managed_radeon_host(self.host, report, inventory) or report.get("backend") != "vulkan"
-                    or type(generation) is not int or type(layers) is not int or layers <= 0
-                    or placement_observation({}, report) not in ("gpu_dominant_allocation", "partial_gpu_allocation")):
+            generation = verified_vulkan_generation(report)
+            if not managed_radeon_host(self.host, report, inventory) or generation is None:
                 self.failed("accelerator_allocation_unverified")
                 return
             power = report.get("external_power")

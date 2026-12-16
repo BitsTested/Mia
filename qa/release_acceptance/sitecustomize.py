@@ -17,7 +17,7 @@ def enable(base):
     metadata = {
         api + "/releases?per_page=100&page=1": [
             {"tag_name": tag, "draft": False, "prerelease": False},
-            {"tag_name": "v0.8.3", "draft": False, "prerelease": False},
+            {"tag_name": "v" + meta.get("baseline_version", "0.9.0"), "draft": False, "prerelease": False},
         ],
         api + "/commits/" + tag: {
             "sha": meta["bridge"], "commit": {"tree": {"sha": meta["bridge_tree"]}},
@@ -32,16 +32,18 @@ def enable(base):
             url = request.full_url
             if url in metadata:
                 body = json.dumps(metadata[url]).encode()
+                size, stream = len(body), BytesIO(body)
             elif url in downloads:
-                body = (base / downloads[url]).read_bytes()
+                file = base / downloads[url]
+                size, stream = file.stat().st_size, file.open("rb")
             elif url.startswith((api + "/", codeload,
                                  "https://github.com/BitsTested/Mia/releases/")):
                 raise http.URLError("Endpoint outside the controlled MIA release fixture.")
             else:
                 return None
             headers = Message()
-            headers["Content-Length"] = str(len(body))
-            response = http.addinfourl(BytesIO(body), headers, url, 200)
+            headers["Content-Length"] = str(size)
+            response = http.addinfourl(stream, headers, url, 200)
             response.msg = "OK"
             return response
 

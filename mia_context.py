@@ -394,31 +394,64 @@ def _public_followup(message, *, allow_local_conditions=False):
             or (correction is not None and _TURN_DEPENDENCY.search(correction[1]) is None))
 
 
-def standalone_followup(message, context, *, full_window=False, allow_local_conditions=False):
+def _public_topics(turns, *, open_topic=False):
+    """Find explicit topic starts in complete, unverified public exchanges."""
+    topics = []
+    for index, turn in enumerate(turns):
+        question, reply = turn.get("user", ""), turn.get("mia", "")
+        if turn.get("status") != "unverified" or not 0 < len(question) < 1000 or not 0 < len(reply) < 1500:
+            return None
+        if standalone_question(question, {}, allow_local_conditions=True):
+            topics.append(index)
+            open_topic = True
+        elif not everyday_check_in(question) and not (open_topic and _public_followup(question, allow_local_conditions=True)):
+            return None
+    return topics
+
+
+def complete_public_tail(turns):
+    # The oldest turns may have been discarded at the session limit. A
+    # shortened projection requires positive evidence of the entire session.
+    return RECENT_TURNS < len(turns) < SESSION_LIMIT and _public_topics(turns) is not None
+
+
+def standalone_followup(message, context, *, full_window=False, public_tail=False, allow_local_conditions=False):
     """Carry complete public exchanges without dropping earlier context."""
     recent = context.get("recent_session_turns")
-    limit = RECENT_TURNS if full_window else RECENT_TURNS-1
+    limit = RECENT_TURNS if full_window or (allow_local_conditions and public_tail) else RECENT_TURNS-1
     if not isinstance(recent, list) or not 1 <= len(recent) <= limit:
         return None
     if any(turn.get("status") != "unverified" or not 0 < len(turn.get("mia", "")) < 1500
            for turn in recent):
         return None
     other = {key: value for key, value in context.items() if key != "recent_session_turns"}
-    public = recent
-    independent = False
     if allow_local_conditions:
-        # Opening check-ins remain in the actual message history. Only skip
-        # them when identifying the topic for this bounded public conversation.
-        first_topic = next((i for i, turn in enumerate(recent) if not everyday_check_in(turn.get("user", ""))), len(recent))
-        public = recent[first_topic:]
-        independent = standalone_question(message, other, allow_local_conditions=True)
-        if not public:
-            return recent if independent else None
-    if not independent and not _public_followup(message, allow_local_conditions=allow_local_conditions):
+        topics = _public_topics(recent, open_topic=public_tail)
+        if topics is None:
+            return None
+        if standalone_question(message, other, allow_local_conditions=True):
+            # An independently named topic with no matching earlier user
+            # terms can start a new prompt. Keep the complete session in
+            # memory and keep related public exchanges in this request.
+            current_terms = terms(message)
+            return recent if not topics or any(current_terms & terms(turn["user"]) for turn in recent) else []
+        # A follow-up must still have its explicit topic in the delivered
+        # history. An earlier match, private evidence or a partial topic uses
+        # the comprehensive route.
+        if (topics and _public_followup(message, allow_local_conditions=True)
+                and standalone_question(recent[topics[-1]]["user"], other, allow_local_conditions=True)):
+            if len(topics) > 1 or (public_tail and topics[-1] > 0):
+                prefix, thread = recent[:topics[-1]], recent[topics[-1]:]
+                thread_terms = terms(" ".join([turn["user"] for turn in thread] + [message]))
+                if not any(thread_terms & terms(turn["user"]) for turn in prefix):
+                    return thread
+            return recent
         return None
-    if not standalone_question(public[0].get("user", ""), other, allow_local_conditions=allow_local_conditions):
+    if not _public_followup(message):
         return None
-    if any(not _public_followup(turn.get("user", ""), allow_local_conditions=allow_local_conditions) for turn in public[1:]):
+    if not standalone_question(recent[0].get("user", ""), other):
+        return None
+    if any(not _public_followup(turn.get("user", "")) for turn in recent[1:]):
         return None
     return recent
 
