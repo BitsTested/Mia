@@ -1,6 +1,6 @@
 # MIA 0.9.4 physical acceptance on the base Xbox Ally
 
-Use this sequence after authorization of an exact candidate and controlled delivery. Keep the stock 0.9.3 installation available for rollback. The Director's completed 0.9.3 installation and failed conversation tests are recorded in the [recovery roadmap](094_RECOVERY_ROADMAP.md).
+Use this sequence after authorization of an exact candidate and controlled delivery. The review source is `33ea4eb2d29c41e8aa0301355ebcd993e02dc0ad` with application projection `182fe9df93fda363b319e818ee274e8efc3457c8`. Keep the stock 0.9.3 installation available for rollback. The current public channel serves 0.9.3. The engineering package remains outside that channel. [Package receipt](evidence/094/package-receipt.json) · [Director's physical baseline](094_RECOVERY_ROADMAP.md)
 
 ## Update and recovery
 
@@ -17,9 +17,9 @@ Use this sequence after authorization of an exact candidate and controlled deliv
 
 ## Conversation and walking
 
-1. Run an ordinary greeting, an actual microphone check and synthetic identity plus saved-memory recall. Include timed cold startup and repeated warm exchanges. Use fresh English, Spanish and mixed-language questions, with an actual follow-up and one correction in each language. Keep deterministic operations separate from neural timings.
+1. Reproduce the three 0.9.3 scenarios with a spoken greeting, an actual microphone check and synthetic identity plus saved-memory recall. Run a cold greeting in each language and at least two warm new question-and-follow-up pairs in each language. Include a correction and one mixed-language exchange. Time the local identity and saved-memory queries separately from neural requests.
 2. Read the written replies for completeness, contradiction, repetition, persona fidelity and correct use of earlier facts. Check that the transcript is reviewable before sending, including names, numbers and mixed-language input. Compare **Selective**, **Review only** and **Compare with 0.9.3 repair** using matched questions. Compare first visible text, transcription, repair, reply readiness and first audible playback. Record audible onset by observation if the diagnostic report has only a playback-ready timestamp.
 3. Use the approved walking style and watch each direction through full loops and start/stop transitions. Observe walking during an ordinary reply and the active avatar during speech. Use the frame and Tk timing tables in the report to check missed deadlines or long holds. The diagnostic rows list visible walking intervals only for phases when walking occurred.
 4. Use Stop during a spoken reply and **Cancel reply** during generation. Verify no stale audio or text on the next turn. Verify replay and all three speech rates. Observe intelligibility of both installed voice choices and record accent feedback separately from synthesis timing.
 
-Record every failure and the exact operating arm. Minimum ordinary conversational acceptance is reliably under 60 seconds with zero timeouts in the agreed test suite. The preferred warm objective is under 15 seconds, with deterministic recall below one second. Physical Vulkan execution, battery draw and walking smoothness require actual device evidence.
+Record every failure and the exact operating arm. Report median, P95 and maximum for each arm with sample counts and generated answers. Minimum ordinary conversational acceptance is reliably under 60 seconds with zero timeouts in the agreed test suite. The preferred warm objective is under 15 seconds, with deterministic recall below one second. Physical Vulkan execution, battery draw and walking smoothness require actual device evidence.

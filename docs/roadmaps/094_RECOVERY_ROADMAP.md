@@ -36,4 +36,4 @@ The hosted comparison uses the published archive retrieved from GitHub, SHA-256 
 
 ## Recovery
 
-Start from the active branch tip. Preserve locally unfinished work and the exact physical results above. Use the [worker handoff](094_WORKER_TO_MANAGER_HANDOFF.md) for the first incomplete objective and the [validation log](094_VALIDATION.md) for completed examinations.
+Start from the active branch tip. Preserve locally unfinished work and the exact physical results above. Application source `33ea4eb2d29c41e8aa0301355ebcd993e02dc0ad` passed the exact-source controlled Windows and Linux update and rollback from 0.9.3. Review the recorded semantic failures first. The next unaudited acceptance gate is the controlled 15 W Ally run after Director authorization. [Worker handoff](094_WORKER_TO_MANAGER_HANDOFF.md) · [Completed examinations](094_VALIDATION.md) · [Physical protocol](094_PHYSICAL_PROTOCOL.md)

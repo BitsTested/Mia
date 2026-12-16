@@ -1,6 +1,8 @@
 # 0.9.4 | Performance and reliability recovery
 
-Physical 0.9.3 installation succeeded. Two of three conversations timed out on the base Ally, and walking acceptance failed. The 0.9.4 engineering candidate is `5bfa476e87ef37b2978d2bffb97d7ec6ffdaadce` on `integration/mia-092-application`. The [0.9.4 recovery roadmap](roadmaps/094_RECOVERY_ROADMAP.md) preserves exact physical measurements, the [validation](roadmaps/094_VALIDATION.md) links to actual answers and package verification, and the [worker handoff](roadmaps/094_WORKER_TO_MANAGER_HANDOFF.md) identifies the next incomplete examination.
+Physical 0.9.3 installation succeeded. Two of three conversations timed out on the base Ally, and walking acceptance failed. The 0.9.4 engineering candidate is `33ea4eb2d29c41e8aa0301355ebcd993e02dc0ad` on `integration/mia-092-application`. The [0.9.4 recovery roadmap](roadmaps/094_RECOVERY_ROADMAP.md) preserves exact physical measurements, the [validation](roadmaps/094_VALIDATION.md) links to actual answers and package verification, and the [worker handoff](roadmaps/094_WORKER_TO_MANAGER_HANDOFF.md) identifies the next incomplete examination.
+
+The recovery reduces unnecessary prompt context and transcript repair, classifies runtime failures, and selects the original approved walking cycles by default. Eight matched hosted neural turns had a median of 26.462 s and a maximum of 51.063 s. Windows passed 591/591, and controlled upgrade and rollback from the released 0.9.3 application passed on Windows and Linux. Review the recorded answer-quality defects before the 15 W Ally examination. The candidate remains unpublished. [Validation and measured limits](roadmaps/094_VALIDATION.md) · [Physical protocol](roadmaps/094_PHYSICAL_PROTOCOL.md)
 
 ---
 

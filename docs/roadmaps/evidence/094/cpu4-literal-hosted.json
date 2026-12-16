@@ -1,0 +1,203 @@
+{
+  "comparison": "isolated hosted CPU, equal prompts, cold load then warm follow-up",
+  "runtime": "0.15.6",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "flash_and_q8_requested": false,
+  "flash_off_requested": false,
+  "synthetic_literal_probes": true,
+  "profiles": [
+    {
+      "name": "cpu4-8192",
+      "requests": {
+        "num_ctx": 8192,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Reply only with \"violet-731\".",
+          "answer": "violet-731",
+          "wall_seconds": 57.394,
+          "outcome": "generated_unverified",
+          "metrics": {
+            "wall_seconds": 57.352,
+            "ordinary_output_contract": false,
+            "explanation_guidance_applied": false,
+            "output_rejection": null,
+            "prefix_clock_last_applied": false,
+            "request_build_ms": 5.45,
+            "request_to_response_complete_ms": 57346.866,
+            "response_validation_ms": 0.021,
+            "conflict_policy": null,
+            "conflict_policy_pass": null,
+            "engine_gate_wait_seconds": 5e-06,
+            "backend_admission_ms": 0.0,
+            "backend_observation_ms": 0.0,
+            "same_static_prefix_as_previous_answer": false,
+            "stream_preview_held_after_length": false,
+            "stream_preview_held_after_interruption": false,
+            "requested_keep_alive": "5m",
+            "reply_token_budget": 24,
+            "done_reason": "stop",
+            "prompt_mode": "compact",
+            "scoped_prompt_requested": false,
+            "context_scope": "unchanged",
+            "reusable_prefix_layout": false,
+            "refined_prefix_applied": false,
+            "reasoning_guard_applied": false,
+            "context_bytes": 3575,
+            "grounded_user_bytes": null,
+            "system_prompt_bytes": 217,
+            "prompt_input_bytes": {
+              "identity": 0,
+              "personality": 0,
+              "retrieval": 0,
+              "history": 0,
+              "environment": 0,
+              "user_input": 29,
+              "other": 0
+            },
+            "prompt_layout": "native",
+            "language_task": false,
+            "legacy_language_task": false,
+            "grounding_route": "general",
+            "grounding_status": null,
+            "instruction_route": "literal_acknowledgment",
+            "reasoning_route": "general",
+            "reasoning_evidence_status": null,
+            "reasoning_numeric_match": null,
+            "literal_ack_match": true,
+            "request_bytes": 538,
+            "http_first_text_seconds": 14.466,
+            "http_last_visible_text_seconds": 49.801,
+            "eval_count": 7,
+            "eval_duration": 42853649986,
+            "prompt_eval_count": 63,
+            "prompt_eval_duration": 12067324072,
+            "load_duration": 2279695052,
+            "total_duration": 57307164928,
+            "eval_tokens_per_second": 0.16,
+            "prompt_eval_tokens_per_second": 5.22
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-16T01:48:19.033963851Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Responde solo con \"azul-482\".",
+          "answer": "azul-482",
+          "wall_seconds": 62.297,
+          "outcome": "generated_unverified",
+          "metrics": {
+            "wall_seconds": 62.267,
+            "ordinary_output_contract": false,
+            "explanation_guidance_applied": false,
+            "output_rejection": null,
+            "prefix_clock_last_applied": false,
+            "request_build_ms": 0.477,
+            "request_to_response_complete_ms": 62266.809,
+            "response_validation_ms": 0.373,
+            "conflict_policy": null,
+            "conflict_policy_pass": null,
+            "engine_gate_wait_seconds": 3e-06,
+            "backend_admission_ms": 0.0,
+            "backend_observation_ms": 0.0,
+            "same_static_prefix_as_previous_answer": true,
+            "stream_preview_held_after_length": false,
+            "stream_preview_held_after_interruption": false,
+            "requested_keep_alive": "5m",
+            "reply_token_budget": 24,
+            "done_reason": "stop",
+            "prompt_mode": "compact",
+            "scoped_prompt_requested": false,
+            "context_scope": "unchanged",
+            "reusable_prefix_layout": false,
+            "refined_prefix_applied": false,
+            "reasoning_guard_applied": false,
+            "context_bytes": 3647,
+            "grounded_user_bytes": null,
+            "system_prompt_bytes": 217,
+            "prompt_input_bytes": {
+              "identity": 0,
+              "personality": 0,
+              "retrieval": 0,
+              "history": 0,
+              "environment": 0,
+              "user_input": 29,
+              "other": 0
+            },
+            "prompt_layout": "native",
+            "language_task": false,
+            "legacy_language_task": false,
+            "grounding_route": "general",
+            "grounding_status": null,
+            "instruction_route": "literal_acknowledgment",
+            "reasoning_route": "general",
+            "reasoning_evidence_status": null,
+            "reasoning_numeric_match": null,
+            "literal_ack_match": true,
+            "request_bytes": 538,
+            "http_first_text_seconds": 17.602,
+            "http_last_visible_text_seconds": 54.752,
+            "eval_count": 7,
+            "eval_duration": 44592893550,
+            "prompt_eval_count": 64,
+            "prompt_eval_duration": 16960345025,
+            "load_duration": 579912800,
+            "total_duration": 62185612406,
+            "eval_tokens_per_second": 0.16,
+            "prompt_eval_tokens_per_second": 3.77
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-16T01:48:19.033963851Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-16T01:49:21.357207948Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [
+          "libggml-cpu-icelake.so"
+        ],
+        "offloaded_layers": [
+          "offloaded 0/37 layers to GPU"
+        ],
+        "kv_cache": [],
+        "flash_attention": [
+          "FlashAttention:Enabled"
+        ],
+        "runner_threads": [
+          "Threads:4"
+        ]
+      }
+    }
+  ]
+}

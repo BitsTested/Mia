@@ -1,6 +1,6 @@
 # 0.9.4 | Performance and reliability recovery
 
-Application source `5bfa476e87ef37b2978d2bffb97d7ec6ffdaadce`. The recovery has a verified local projection and controlled 0.9.3 upgrade and rollback evidence. The hosted comparison reduced the median across eight matched neural turns from 121.676 s to 26.462 s. Generated-answer quality and physical Ally validation remain open. See the [physical baseline and recovery roadmap](094_RECOVERY_ROADMAP.md), [worker handoff](094_WORKER_TO_MANAGER_HANDOFF.md) and [validation](094_VALIDATION.md).
+Application source `33ea4eb2d29c41e8aa0301355ebcd993e02dc0ad`. The Windows examination passed 591/591. Controlled upgrades and rollback from the exact released 0.9.3 application passed on Windows and Linux. The hosted comparison reduced the median across eight matched neural turns from 121.676 s to 26.462 s. Some generated answers still made unsupported assumptions. Independent review precedes the controlled 15 W Ally examination. [Physical baseline and recovery roadmap](094_RECOVERY_ROADMAP.md) · [Worker handoff](094_WORKER_TO_MANAGER_HANDOFF.md) · [Validation](094_VALIDATION.md)
 
 ---
 

@@ -20,6 +20,7 @@ def main():
     parser.add_argument("--quantized", action="store_true", help="Examine the separate flash/q8 listener with the matched control.")
     parser.add_argument("--flash-off", action="store_true", help="Examine the separate f16 listener with flash attention disabled.")
     parser.add_argument("--micro", action="store_true", help="Use short synthetic literal-marker requests to measure allocation.")
+    parser.add_argument("--allocation", action="store_true", help="Use one-token raw probes for allocation and dispatch only.")
     parser.add_argument("--control-only", action="store_true", help="Run the matched four-thread control only.")
     args = parser.parse_args()
     sys.path.insert(0, str(args.source.resolve()))
@@ -41,7 +42,7 @@ def main():
     report = {"comparison": "isolated hosted CPU, equal prompts, cold load then warm follow-up",
               "runtime": "0.15.6", "digest": PINNED_DIGEST,
               "flash_and_q8_requested": args.quantized, "flash_off_requested": args.flash_off,
-              "synthetic_literal_probes": args.micro, "profiles": []}
+              "synthetic_literal_probes": args.micro, "raw_allocation_probes": args.allocation, "profiles": []}
     probes = (("cold", "en", "Hey MIA, how are you doing?"), ("warm", "es", "Hola MIA, ¿me oyes?"))
     if args.micro:
         probes = (("cold", "en", 'Reply only with "violet-731".'),
@@ -49,9 +50,31 @@ def main():
         if any(literal_ack_request(prompt) is None for _, _, prompt in probes):
             raise ValueError("A synthetic probe fell outside the short literal request path.")
     opener = build_opener(ProxyHandler({}))
+    generate = f"http://127.0.0.1:{args.port}/api/generate"
+
+    def allocation_probe(label, text, options, before):
+        request = Request(generate, json.dumps({
+            "model": PINNED_TAG, "prompt": text, "raw": True, "stream": False,
+            "options": {**options, "num_predict": 1, "temperature": 0},
+        }).encode(), {"Content-Type": "application/json"})
+        started = perf_counter()
+        try:
+            with opener.open(request, timeout=45) as response:
+                result = json.load(response)
+            metrics = {key: result[key] for key in ("load_duration", "prompt_eval_count", "prompt_eval_duration",
+                                                    "eval_count", "eval_duration", "total_duration")
+                       if type(result.get(key)) is int}
+            outcome = "completed" if result.get("done") is True else "invalid_response"
+        except OSError as exc:
+            outcome = "timed_out" if isinstance(getattr(exc, "reason", exc), TimeoutError) else "request_failed"
+            metrics = {}
+        return {"trial": label, "prompt": text, "wall_seconds": round(perf_counter() - started, 3),
+                "outcome": outcome, "metrics": metrics, "before": before,
+                "after": model_allocation(PINNED_TAG, _local_json("ps", args.port))}
+
     for name, threads, context, batch in variants:
         # This CLI is used only with the isolated engineering listener.
-        request = Request(f"http://127.0.0.1:{args.port}/api/generate",
+        request = Request(generate,
                           json.dumps({"model": PINNED_TAG, "keep_alive": 0}).encode(),
                           {"Content-Type": "application/json"})
         with opener.open(request, timeout=15) as response:
@@ -66,17 +89,25 @@ def main():
                            num_batch=batch, gpu_layers=0, ordinary_prompt=True, stream=True)
         model.cancel_event = Event()
         profile = {"name": name, "requests": model.runner_options, "turns": []}
-        with TemporaryDirectory() as directory, closing(DesktopSession(
-                Path(directory) / "cpu-test.sqlite3", model=model, speech=object())) as session:
-            for label, language, prompt in probes:
-                session.configure(language, False, None)
+        if args.allocation:
+            for label, prompt in (("cold", "Number:"), ("warm", "Letter:")):
                 before = model_allocation(PINNED_TAG, _local_json("ps", args.port))
-                started = perf_counter()
-                result = session.respond(prompt, lambda _: None)
-                profile["turns"].append({"trial": label, "prompt": prompt, "answer": result["text"],
-                                         "wall_seconds": round(perf_counter() - started, 3),
-                                         "outcome": session.mind.turn_outcome, "metrics": model.last_metrics,
-                                         "before": before, "after": model_allocation(PINNED_TAG, _local_json("ps", args.port))})
+                turn = allocation_probe(label, prompt, model.runner_options, before)
+                profile["turns"].append(turn)
+                if turn["outcome"] != "completed":
+                    break
+        else:
+            with TemporaryDirectory() as directory, closing(DesktopSession(
+                    Path(directory) / "cpu-test.sqlite3", model=model, speech=object())) as session:
+                for label, language, prompt in probes:
+                    session.configure(language, False, None)
+                    before = model_allocation(PINNED_TAG, _local_json("ps", args.port))
+                    started = perf_counter()
+                    result = session.respond(prompt, lambda _: None)
+                    profile["turns"].append({"trial": label, "prompt": prompt, "answer": result["text"],
+                                             "wall_seconds": round(perf_counter() - started, 3),
+                                             "outcome": session.mind.turn_outcome, "metrics": model.last_metrics,
+                                             "before": before, "after": model_allocation(PINNED_TAG, _local_json("ps", args.port))})
         with args.log.open("r", encoding="utf-8", errors="replace") as output:
             output.seek(offset)
             # Keep attribution lines only. Do not persist unrelated runtime
