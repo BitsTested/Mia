@@ -44,7 +44,7 @@ RUNTIME = (
     "runtime_verified_owned", "runtime_trial", "external_power", "available_ram_bytes",
     "os_visible_ram_bytes", "battery_percent", "logical_cpus", "resident_models_count",
     "requested_vulkan", "cpu_fallback_observed", "offloaded_layers", "total_layers",
-    "runner_threads", "runner_generation", "radeon_vulkan_discovered",
+    "runner_threads", "runner_generation", "radeon_vulkan_discovered", "ambiguous_vulkan_devices",
     "runner_flash_attention", "flash_attention", "runner_batch",
     "devices_before_filtering", "vulkan_disabled_by_runtime", "discovery_runner_error",
     "duplicate_vulkan_filtered", "integrated_radeon_vulkan",

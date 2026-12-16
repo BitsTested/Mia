@@ -92,10 +92,16 @@ class EngineEvidence:
                 # Vendor details are never stored or exported.
                 radeon = backend == "vulkan" and bool(re.search(rb'\b(?:Radeon|AMD)\b', line, re.I))
                 self._discovered.add((backend, radeon))
+                # A Vulkan allocation on a host with a second vendor's
+                # Vulkan adapter cannot be attributed to the built-in Radeon.
+                if ("vulkan", True) in self._discovered and ("vulkan", False) in self._discovered:
+                    self._discovery["ambiguous_vulkan_devices"] = True
                 if radeon and b"type=iGPU" in line:
                     self._discovery["integrated_radeon_vulkan"] = True
             if _USING_VULKAN.search(line):
                 self._discovered.add(("vulkan", True))
+                if ("vulkan", False) in self._discovered:
+                    self._discovery["ambiguous_vulkan_devices"] = True
             if m := _CACHE_SLOT.search(line):
                 self._cache_count += 1
                 self._cache = (self._cache_count, int(m[1]), int(m[2]))

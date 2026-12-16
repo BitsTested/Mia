@@ -17,6 +17,7 @@ from qa.release_acceptance.controlled_update import sha, PUBLISHED_094, PUBLISHE
 sys.path.insert(0, str(ROOT / "qa/1ef6"))
 from official_installation import main as install
 from compare import FOLLOW, TAG
+from refinement_bank import REFINEMENT
 from mia_runtime import LocalRuntime, CPU_FALLBACK
 from mia_acceleration import Z2_A
 from mia_mind import LocalModel
@@ -83,7 +84,7 @@ def exercise(home, cache):
                 session.respond("Remember that " + stmt + ".", print)
             session.respond("/goal visit city parks", print)
             session.respond("/calculate 5+3", print)
-            for index,(language,text) in enumerate(FOLLOW):
+            for index,(language,text) in enumerate(FOLLOW + REFINEMENT):
                 session.configure(language,False,None)
                 before=snapshot()
                 cache_before=runtime.evidence.cache_observation()

@@ -403,6 +403,8 @@ class LocalRuntime:
         return True
 
     def start_configured(self, model, progress):
+        if isinstance(model.request_policy, AllyRequestPolicy):
+            model.request_policy.invalidate_residency()
         state = self.prepare(progress)
         if (state == "unavailable" and isinstance(model.request_policy, AllyRequestPolicy)
                 and self.vulkan_override and self.port_unbound()
@@ -515,10 +517,12 @@ class LocalRuntime:
     def request_resources(self, model):
         # Read power and verify ownership again after the loopback snapshots.
         from mia_awareness import device_status
+        process, evidence = self.owned, self.evidence
         report=self.performance_snapshot(model.model,requested_layers=model.runner_options.get("num_gpu"))
         inventory=self.runtime_json("tags",timeout=.5)
         report.update(device_status())
-        report["runtime_verified_owned"]=self.verified_owned()
+        report["runtime_verified_owned"] = (report.get("runtime_verified_owned") is True
+            and self.owned is process and self.evidence is evidence and self.verified_owned())
         return report,inventory
 
     def experimental_request_policy(self,name,host,model,options,notify):
@@ -685,7 +689,8 @@ class LocalRuntime:
                 return False
             needed = 4 if power else 5
         ram = report.get("available_ram_bytes")
-        return (report.get("requested_vulkan") is True and report.get("radeon_vulkan_discovered") is True
+        return (not report.get("ambiguous_vulkan_devices") and report.get("requested_vulkan") is True
+                and report.get("radeon_vulkan_discovered") is True
                 and report.get("owned_launch_vulkan_setting") in ("1", "True", "true")
                 and type(ram) is int and ram >= needed * GIB)
 

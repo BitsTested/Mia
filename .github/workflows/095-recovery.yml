@@ -12,6 +12,7 @@ on:
       - 'MIA-VERSION.txt'
       - 'qa/release_acceptance/**'
       - 'tests/test_recovery_095.py'
+      - 'tests/test_refinement_095.py'
       - 'tests/test_controlled_095_kit.py'
   workflow_dispatch:
 
@@ -24,7 +25,7 @@ env:
 jobs:
   windows-update:
     runs-on: windows-latest
-    timeout-minutes: 35
+    timeout-minutes: 45  # extended consecutive turns, unchanged per-request timeout
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

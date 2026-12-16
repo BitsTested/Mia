@@ -80,7 +80,8 @@ def placement_observation(before,after):
 
 def verified_vulkan_generation(report):
     generation, layers = report.get("runner_generation"), report.get("offloaded_layers")
-    if (report.get("resident_models_count") == 1 and report.get("backend") == "vulkan"
+    if (not report.get("ambiguous_vulkan_devices") and report.get("resident_models_count") == 1
+            and report.get("backend") == "vulkan"
             and type(generation) is int and generation > 0 and type(layers) is int and 0 < layers <= 37
             and placement_observation({}, report) in ("gpu_dominant_allocation", "partial_gpu_allocation")):
         return generation
@@ -330,6 +331,16 @@ def context_requirement(payload):
 class AllyRequestPolicy(AdaptiveRadeonPolicy):
     """Automatic managed Z2 A policy. Discovery is independent of allocation."""
 
+    def invalidate_residency(self):
+        # EngineEvidence generation numbers restart at one in each process.
+        # Never inherit validated placement across a process boundary.
+        self._validated_gpu = None
+
+    def interrupted(self):
+        # User cancellation is not an allocation failure. Require a fresh
+        # placement check next time, without permanently disabling Vulkan.
+        self.invalidate_residency()
+
     def before_payload(self, options, payload):
         effective = self.before(options)
         ram = self.last.get("available_ram_before")
@@ -337,7 +348,14 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
         needed = context_requirement(payload)
         # Keep a fitting small resident allocation to avoid a reload between
         # turns. Never credit bytes still belonging to a CPU runner as free.
-        if needed <= 4096:
+        # Ollama 0.15.6 reloads when num_ctx changes. Avoid alternating
+        # 8192 and 4096 on a healthy, roomy AC runner between long and
+        # short turns. Low headroom and battery still prefer smaller KV.
+        reuse_large = (resident == 8192 and self._same_placement
+                       and self.last.get("external_power") is True
+                       and type(ram) is int and ram >= 6 * GIB
+                       and effective.get("num_gpu") == self._resident_layers)
+        if needed <= 4096 and not reuse_large:
             effective["num_ctx"] = 4096
             if needed <= 2048 and (resident == 2048 or (
                     resident is None and type(ram) is int and ram < 6 * GIB)):
@@ -355,11 +373,20 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
 
     def _eligible(self, report):
         allocation = report.get("allocation") or {}
+        self._resident_layers = report.get("offloaded_layers")
+        self._same_placement = (report.get("resident_models_count") == 1
+                and allocation.get("digest") == PINNED_DIGEST
+                and ((report.get("backend") == "cpu" and allocation.get("placement") == "cpu"
+                      and self._resident_layers == 0 and report.get("runner_threads") == 4)
+                     or verified_vulkan_generation(report) is not None))
         self.last.update(resident_context_before=allocation.get("context_length"),
                          resident_bytes_before=allocation.get("model_bytes"),
                          radeon_discovered_before=report.get("radeon_vulkan_discovered"),
                          vulkan_requested_before=report.get("requested_vulkan"))
-        if report.get("owned_launch_vulkan_setting") not in ("1", "true", "True"):
+        if report.get("ambiguous_vulkan_devices"):
+            return "cpu", "runtime_evidence_unavailable"
+        if (report.get("requested_vulkan") is not True
+                or report.get("owned_launch_vulkan_setting") not in ("1", "true", "True")):
             return "cpu", "vulkan_disabled"
         if report.get("radeon_vulkan_discovered") is not True:
             return "cpu", "radeon_not_discovered"

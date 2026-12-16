@@ -14,7 +14,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
                          RECENT_TURNS, question_subject, memory_subject, model_memories, terms,
-                         dialogue_context, everyday_check_in, grounding_request, scoped_grounding, scoped_model_context,
+                         dialogue_context, everyday_check_in, revised_conditions, user_constraints_only, grounding_request, scoped_grounding, scoped_model_context,
                          complete_public_tail, situation_advice, standalone_question, standalone_followup)
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_release import installed_version
@@ -794,6 +794,7 @@ class LocalModel:
             if not isinstance(payload.get("options"),dict):
                 raise ValueError("Missing experimental request options")
             completed=False
+            interrupted=False
             try:
                 admission_started=perf_counter()
                 from mia_acceleration import AllyRequestPolicy
@@ -813,9 +814,15 @@ class LocalModel:
                 with self._connect(request, timeout) as stream:
                     yield stream
                 completed=True
+            except AnswerCancelled:
+                interrupted = True
+                raise
             finally:
                 observation_started=perf_counter()
-                policy.after(completed)
+                if interrupted and isinstance(policy, AllyRequestPolicy):
+                    policy.interrupted()
+                else:
+                    policy.after(completed)
                 self._backend_observation_ms=round((perf_counter()-observation_started)*1000,3)
                 if not policy.active:
                     from mia_acceleration import CPU_FALLBACK
@@ -901,12 +908,22 @@ class LocalModel:
                 self.last_transport_failure = self.failure_health(self.last_transport_failure)
             if self.stream and self.last_transport_failure != "missing_model" and self._stream_boundary is None:
                 self._stream_boundary = "interrupted"
-            if self.request_policy is not None:
-                self.request_policy.failed()
-                from mia_acceleration import CPU_FALLBACK
-                self.runner_options=dict(CPU_FALLBACK)
-                self._previous_prefix=None
+            self._request_failed()
             raise
+
+    def _request_failed(self):
+        policy = self.request_policy
+        if policy is None:
+            return
+        from mia_acceleration import AllyRequestPolicy, CPU_FALLBACK
+        if isinstance(policy, AllyRequestPolicy):
+            # The engine gate already records real runner failures once.
+            # A missing model or local validation error is not a GPU fault.
+            policy.invalidate_residency()
+        else:
+            policy.failed()
+        self.runner_options = dict(CPU_FALLBACK)
+        self._previous_prefix = None
 
     def _answer(self, message, context):
         self.last_metrics = {}
@@ -974,10 +991,8 @@ class LocalModel:
         elif dialogue is not None:
             language = "Spanish" if context["language"] == "es" else "English"
             system = (
-                "You are MIA, a warm, practical local companion. Answer the current user directly, "
-                "usually in one or two sentences. Expand when requested. Skip labels and recaps. "
-                "Recheck earlier advice against new constraints. Qualify uncertainty. "
-                "Never invent memories, observations or missing facts. "
+                "You are MIA, a warm, practical local companion. Answer directly and briefly unless detail is needed. "
+                "Respect the stated limits. Never invent facts or memories. If something depends on missing details, say so. "
                 + ("Responde solo en español venezolano natural." if language == "Spanish"
                    else "Answer only in English.")
             )
@@ -1403,6 +1418,24 @@ class LocalModel:
         ordinary_contract=(self.system_prompt in (COMPACT_SYSTEM_PROMPT,FULL_SYSTEM_PROMPT,LEAN_SYSTEM_PROMPT)
                            and not inline_task and not grounded and acknowledgment is None
                            and not reasoning and not policy and not context.get("selected_file"))
+        if (dialogue is not None or (standalone and self.ordinary_prompt)) and revised_conditions(message):
+            if history and user_constraints_only(message):
+                history = [row for row in history if row["role"] == "user"]
+            system += (" The latest correction overrides earlier advice. Do not add unavailable items, even as options."
+                       if context["language"] == "en" else
+                       " Respeta la última corrección del usuario. Busca una alternativa práctica con lo que tiene, sin añadir recursos.")
+        elif ((dialogue is not None or (standalone and self.ordinary_prompt)) and history
+              and re.match(r"^\s*(?:and )?(?:what if |¿?(?:y )?si )", message, re.I)):
+            # Reconsider the operator's own comparison under a new shared
+            # condition, without anchoring on our prior conclusion. Keep
+            # suggestions for references to pairs introduced by MIA.
+            if (re.search(r"\b(?:both|amb[oa]s)\b", message, re.I)
+                    and re.search(r"\b(?:than|versus|más .{1,80} que|menos .{1,80} que)\b",
+                                  history[-2]["content"], re.I)):
+                history = [row for row in history if row["role"] == "user"]
+            system += (" Under the new condition, briefly explain which mechanisms still apply. Do not guess a unique outcome."
+                       if context["language"] == "en" else
+                       " Con la nueva condición, explica brevemente qué mecanismos siguen actuando. Evita adivinar un resultado único.")
         explanation_rule=explanation_guidance(message) if ordinary_contract and not (refined_prefix_applied or standalone or check_in or dialogue is not None) else ""
         system += explanation_rule
         payload = {
@@ -1569,11 +1602,7 @@ class LocalModel:
         try:
             return self._repair_transcript(text,language,uncertain,context)
         except Exception:
-            if self.request_policy is not None:
-                self.request_policy.failed()
-                from mia_acceleration import CPU_FALLBACK
-                self.runner_options=dict(CPU_FALLBACK)
-                self._previous_prefix=None
+            self._request_failed()
             raise
 
     def _repair_transcript(self, text, language, uncertain, context):

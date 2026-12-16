@@ -468,9 +468,12 @@ class WalkingSprite:
             previous=getattr(self,"_walk_deadline",None)
             # Keep normal draw time from accumulating in the loop. After a
             # stall, resume from the current pose without a burst of updates.
-            if previous is None or now - previous > interval / 3000:
-                previous=now
-            self._walk_deadline=previous+interval/1000
+            period = interval / 1000
+            late = 0 if previous is None else max(0, now - previous)
+            # A late paint must not make the next pose flash by. Recover a
+            # small drift gradually and re-anchor on a stall or resume.
+            catch_up = min(late, period * .08) if late <= period / 3 else 0
+            self._walk_deadline = now + period - catch_up
         if self.cycle.direction in DIRECTIONS and hasattr(self, "frame_timings"):
             self._last_walk_frame = monotonic(), interval, self.timing_phase, self.cycle.direction, bool(clip)
         delay = max(1, ceil((self._walk_deadline - now) * 1000)) if clip is not None else interval

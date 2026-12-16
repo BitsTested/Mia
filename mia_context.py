@@ -293,7 +293,7 @@ _TURN_DEPENDENCY = re.compile(
 
 _GREETING = r"(?:hi|hey|hello|good morning|good afternoon|good evening|hola|epa|buenos dias|buenas tardes|buenas noches)(?: mia)?"
 _SOCIAL_CHECK_IN = re.compile(
-    rf"(?:{_GREETING} ){{0,2}}(?:how (?:are you|is it going|s it going|are you doing)|"
+    rf"(?:{_GREETING} ){{0,2}}(?:how (?:are you|is it going|s it going|are you doing|(?:is|s) your day(?: going)?)|"
     r"como (?:estas|te va|va todo)|que tal|que mas)", re.I)
 _MESSAGE_CHECK_IN = re.compile(
     rf"(?:{_GREETING} )?(?:mia )?(?:can you hear me|are you there|did you get my message|"
@@ -556,9 +556,57 @@ _PUBLIC_EXPLANATION = re.compile(
 def _independent_subject(message):
     folded = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
                      if not unicodedata.combining(c)).strip().lstrip("¿")
+    if _CAPABILITY.fullmatch(folded):
+        return not re.search(r"\b(?:my|our|his|her|their|this|that|those|mi|su|ese|esa|este|esta)\b", folded)
     return (not _TURN_DEPENDENCY.search(folded) and not _LOCAL_SUBJECT.search(folded)
             and (standalone_question(message, {}, allow_local_conditions=True)
                  or bool(_PUBLIC_EXPLANATION.fullmatch(folded))))
+
+
+_CAPABILITY = re.compile(
+    r"(?:(?:can|could) (?:you|anyone|we|someone)|is it possible to|se puede|puedes|podrias) "
+    r"(?:tell|determine|identify|know|infer|see|decir|saber|determinar|identificar) "
+    r"[^?!.;:]{3,100}\b(?:a|an|un|una) [a-z]+(?: [a-z]+)? (?:without|sin) [^?!.;:]{3,95}[?]?")
+_PERSONAL_OBJECT = re.compile(
+    r"(?:(?:what|who) (?:is|was) my|what (?:color|colour) is my|"
+    r"(?:como se llama|quien es|de que color es) mi) [a-z]+(?: [a-z]+){0,2}[?]?")
+_REVISION = re.compile(
+    r"^(?:actually|correction|instead|in fact|i meant|change of plans|"
+    r"en realidad|correccion|quise decir|me equivoque|rectifico|mejor dicho)\b")
+
+
+def revised_conditions(message):
+    text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
+                   if not unicodedata.combining(c)).strip().lstrip("¿")
+    return bool(_REVISION.match(text) or re.match(r"(?:and |y )?(?:what if |si )(?:i (?:only|also|can't)|tampoco|solo|no tengo)\b", text))
+
+
+def user_constraints_only(message):
+    """A closed set of resources supersedes suggestions, but a reference
+    to a prior choice or answer still needs the antecedent."""
+    text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
+                   if not unicodedata.combining(c))
+    return (revised_conditions(text)
+            and bool(re.search(r"\b(?:only|nothing else|solo|solamente|unicamente|tampoco)\b", text))
+            and not re.search(r"\b(?:you|choice|plan|suggestion|that|it|those|this|them|previous|your|eso|esa|lo|la otra|anterior|tu|dijiste|sugerencia)\b", text))
+
+
+def _dialogue_records(text, records):
+    # Preference categories are common nouns. A match solely on the
+    # category is not evidence about some unrelated item. Never mutate the
+    # profile or remove evidence from personal/ambiguous follow-ups.
+    if not (_independent_subject(text) or _PERSONAL_OBJECT.fullmatch(text)) or re.search(
+            r"\b(?:your|our|earlier|prefer\w*|tu|favou?rit\w*)\b", text):
+        return records
+    result = []
+    for row in records:
+        fact = interpret_fact(row["text"])
+        if (fact.relation.startswith("favorite_") and
+                not (terms(text) & terms(fact.value)) and
+                (terms(text) & terms(row["text"])) <= terms(fact.relation[9:])):
+            continue
+        result.append(row)
+    return result
 
 
 def dialogue_context(message, context):
@@ -577,7 +625,12 @@ def dialogue_context(message, context):
     text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
                    if not unicodedata.combining(c))
     if (len(text) > 420 or _LOCAL_SUBJECT.search(text) or question_subject(message)
-            or any(context.get(k) for k in ("relevant_memories", "shared_memories", "knowledge"))):
+            or any(context.get(k) for k in ("shared_memories", "knowledge"))):
+        return None
+    normalized = text.strip().lstrip("¿")
+    records = _dialogue_records(normalized, context.get("relevant_memories") or [])
+    if any(memory_subject(row["text"]) == "mia" or interpret_fact(row["text"]).relation != "statement"
+           for row in records):
         return None
     # Preserve complete prior statements, including older keyword matches.
     # An independent public subject can omit unrelated turns, never a
@@ -590,6 +643,8 @@ def dialogue_context(message, context):
     topic = _topic_terms(message)
     # Pure social turns carry no constraints on a later question.
     recent = [t for t in recent if not everyday_check_in(t["user"])]
+    if records:
+        ordinary["relevant_memories"] = model_memories(records)
     if (_independent_subject(message) and topic
             and not any(topic & _topic_terms(t["user"]) for t in recent + recalled)):
         recent, recalled = [], []
@@ -603,7 +658,13 @@ def dialogue_context(message, context):
                     recent = recent[index:]
                 break
     if recent:
-        ordinary["recent_session_turns"] = recent
+        # For a named personal item, only the operator can be a source.
+        # Retain even cross-language statements. Don't feed an unrelated
+        # assistant guess back into a later question as a fact.
+        if _PERSONAL_OBJECT.fullmatch(normalized):
+            ordinary["recent_session_turns"] = [{"user": t["user"]} for t in recent]
+        else:
+            ordinary["recent_session_turns"] = recent
     if recalled:
         ordinary["recalled_session_turns"] = recalled
     for key in ("active_goals", "recent_feedback"):
