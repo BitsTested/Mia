@@ -1,0 +1,82 @@
+name: Publish exact MIA 0.9.4 owner playtest
+on:
+  push:
+    branches: [delivery/v0.9.4-owner-playtest]
+    paths: ['.github/workflows/publish-094-owner-playtest.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publish-mia-v094-owner-playtest
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 03642dc99bb241dba9f6bcd1eaa99a547aa1fbaf
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reconstruct and compare the immutable, Windows-tested delivery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin 14fe24cec741d90cbcc8287147a38636b91f7b3c b9e1085335d754237551a5ffa9ed3f9b9e3e7649 9129c163d2aec57cd92edac249072d43327178de
+          python tools/build_application_archive.py HEAD release-094
+          python qa/1ef6/build_legacy_delivery.py release-094 release-094
+          gh run download 49749201305 --repo BitsTested/Mia --name mia-094-controlled-ally-kit --dir tested-094
+          test "$(git rev-parse 3420b71195d8641e48f2614b73b7011b9e91acf1^{tree})" = "864080001b877dc6023ca268494bfdc09c6b1418"
+          test "$(git rev-parse 1aca5f803d568da6f436c5057c8f9ca5001fe2b3^{tree})" = "e174bfdba8cb870a665e026c51e0fa8ad530e578"
+          echo 'd84ddba7936f99c000216606b626513d7228062f5d3ee831de4da1435ded3310  tested-094/application.zip' | sha256sum -c -
+          echo '777eae50bf8611fbdd7cf13bc23c04ba09ebbf18a48856332eae0d1be97e08a5  tested-094/legacy-bridge.zip' | sha256sum -c -
+          cmp release-094/application.zip tested-094/application.zip
+          cmp release-094/legacy-bridge.zip tested-094/legacy-bridge.zip
+          git archive --format=zip --prefix=Mia-1aca5f803d568da6f436c5057c8f9ca5001fe2b3/ 1aca5f803d568da6f436c5057c8f9ca5001fe2b3 > release-094/github-source-check.zip
+          python -c "from tools.build_application_archive import archive_differences, inventory; from pathlib import Path; b='1aca5f803d568da6f436c5057c8f9ca5001fe2b3'; assert not archive_differences(Path('release-094/github-source-check.zip').read_bytes(),b,inventory(b))"
+      - name: Publish the exact verified tag and package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v0.9.4 --repo BitsTested/Mia >/dev/null 2>&1; then
+            echo 'Release exists; refuse to overwrite any existing release.' >&2
+            exit 1
+          fi
+          git push --atomic origin 3420b71195d8641e48f2614b73b7011b9e91acf1:refs/heads/delivery/v0.9.4-canonical 1aca5f803d568da6f436c5057c8f9ca5001fe2b3:refs/heads/delivery/v0.9.4-verified-bridge 1aca5f803d568da6f436c5057c8f9ca5001fe2b3:refs/tags/v0.9.4
+          cat > release-094/notes.md <<'EOF'
+          ## MIA 0.9.4 — Owner-directed Xbox Ally playtest
+
+          This numeric release is published to the normal in-app update channel at the owner's explicit request for hands-on acceptance, not as a claim of completed hardware validation. The base ROG Xbox Ally (Ryzen Z2 A, 16 GB shared memory) is the primary target.
+
+          ### Changes
+          - Reduce irrelevant context and transcript-repair overhead; improve conversational topic continuity.
+          - Classify inference failures and recover the verified managed runtime after timeouts.
+          - Preserve the CPU fallback, local memory and profile isolation; keep guarded experimental Radeon acceleration and existing model/voice choices.
+          - Restore approved walking cycles as default and reduce redundant frame assembly.
+
+          ### Updating
+          Open the installed 0.9.3 shortcut, select Check updates, confirm 0.9.4, and let MIA prepare and restart. Existing profiles, memories, preferences and compatible model caches are preserved by the verified updater. Keep the previous installation available for rollback through MIA's Restore previous version control. Do not manually delete your app or profile data.
+
+          ### Evidence and remaining limitations
+          Exact-source Windows regression passed 606/606; Linux passed 605 with one historical skip; browser core passed 11/11. Controlled stock 0.9.3 update and rollback passed on Windows and Linux, with synthetic profiles and memory intact. Real Windows dependency setup and reuse passed. Two selected hosted conversational replays still exceeded 60 seconds, strict Spanish speech passed only 5/7 across the complete strict suite, and some reasoning responses remain imperfect. Physical Ally latency, Radeon execution, walking smoothness, audible speech and installation remain to be tested. No guarantee of the 15-second target.
+
+          [Candidate QA and evidence](https://github.com/BitsTested/Mia/blob/cade3a307dfe8db4f9799776ae420c780820b4c0/docs/roadmaps/094_ALLY_CANDIDATE.md) · [Windows acceptance](https://github.com/BitsTested/Mia/actions/runs/49749201305)
+
+          Source: `03642dc99bb241dba9f6bcd1eaa99a547aa1fbaf`; canonical: `3420b71195d8641e48f2614b73b7011b9e91acf1`; bridge tag: `1aca5f803d568da6f436c5057c8f9ca5001fe2b3`; application.zip SHA-256: `d84ddba7936f99c000216606b626513d7228062f5d3ee831de4da1435ded3310`.
+
+          The source archive is the compatibility bridge, not the complete app; the verified second-stage application.zip is used by the in-app updater.
+          EOF
+          gh release create v0.9.4 tested-094/application.zip --repo BitsTested/Mia --verify-tag --draft --title 'MIA 0.9.4 - Xbox Ally playtest' --notes-file release-094/notes.md
+          gh release download v0.9.4 --repo BitsTested/Mia --pattern application.zip --dir verify-release-094
+          echo 'd84ddba7936f99c000216606b626513d7228062f5d3ee831de4da1435ded3310  verify-release-094/application.zip' | sha256sum -c -
+          gh release edit v0.9.4 --repo BitsTested/Mia --draft=false --latest=true
+          gh api repos/BitsTested/Mia/releases/latest --jq '{tag_name, draft, prerelease, assets: [.assets[] | {name,size,digest}]}'
+          test "$(gh api repos/BitsTested/Mia/releases/latest --jq .tag_name)" = v0.9.4
+          test "$(gh api repos/BitsTested/Mia/commits/v0.9.4 --jq .sha)" = 1aca5f803d568da6f436c5057c8f9ca5001fe2b3
