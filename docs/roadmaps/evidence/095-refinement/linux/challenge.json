@@ -1,0 +1,401 @@
+{
+  "mode": "continuity",
+  "source": "2abef243e7320837bf8206bb73fbab1626922819",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "es",
+      "question": "¿Por qué se siente más fresca la sombra de un árbol?",
+      "confirmed_transcript": true,
+      "resident_before": false,
+      "answer": "Porque el árbol absorbe la luz del sol y la refleja, y al mismo tiempo, su estructura bloquea directamente la radiación solar que calienta el aire. El aire que pasa por la sombra se enfría por contacto con las superficies más frías del árbol y por la reducción de la temperatura por la falta de luz directa. Además, el agua que se evapora de las hojas también ayuda a enfriar el aire, como en el proceso de evaporación. Así que, la sombra de un árbol es más fresca porque reduce el calor y la temperatura del aire.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 36.714,
+      "metrics": {
+        "http_first_text_seconds": 14.636,
+        "prompt_eval_count": 106,
+        "prompt_eval_duration": 7263309499,
+        "eval_count": 138,
+        "eval_duration": 21997522422,
+        "load_duration": 7284275236,
+        "total_duration": 36695946780,
+        "context_scope": "fresh_standalone",
+        "route_reason": "fresh_standalone"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 761,
+      "content_sha256": "cca2ae8d42bfef39a5e48d7f73de67b925c1e110211424a1002ec0f026764a9f",
+      "cache": [
+        [
+          106,
+          0,
+          106
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "What if a cloud briefly blocks the sun too?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "If a cloud briefly blocks the sun, it temporarily reduces the direct sunlight, which can make the area feel cooler and more comfortable—similar to the effect of shade. But since the cloud only blocks the sun for a short time, the overall cooling effect is minimal and doesn't significantly change the feeling of freshness in the shade. The main reason the shadow feels cooler is still the absence of direct sunlight and the evaporation from leaves, not just the brief cloud cover. So, the shadow remains fresher, but the cloud's effect is just a small, temporary addition.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 28.797,
+      "metrics": {
+        "http_first_text_seconds": 14.684,
+        "prompt_eval_count": 283,
+        "prompt_eval_duration": 14431432273,
+        "eval_count": 115,
+        "eval_duration": 14049456854,
+        "load_duration": 228616754,
+        "total_duration": 28773403597,
+        "context_scope": "standalone_followup",
+        "route_reason": "standalone_followup"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1555,
+      "content_sha256": "65a91c0288cda8d0acbaff8d0dff302c119d18d4ee71455f2050a58ffb831452",
+      "cache": [
+        [
+          283,
+          76,
+          207
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "I need a quiet activity for a rainy afternoon. I've got some paper and a pencil.",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "How about drawing a simple sketch of your favorite place or a scene from your neighborhood? It’s calming and uses just paper and pencil. You could even make a quick doodle of a tree, a house, or a path—something you see when it’s raining.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 10.656,
+      "metrics": {
+        "http_first_text_seconds": 4.034,
+        "prompt_eval_count": 79,
+        "prompt_eval_duration": 3834665066,
+        "eval_count": 55,
+        "eval_duration": 6587902860,
+        "load_duration": 182457125,
+        "total_duration": 10639333394,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 603,
+      "content_sha256": "18fb6691f552985df054f80ee460325d889db5589786a3809e7abdfacef68277",
+      "cache": [
+        [
+          79,
+          15,
+          64
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Correction: only paper, no pencil. What could I do instead?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "You could fold the paper into a simple shape—like a crane or a boat—and watch it as you fold. It’s quiet, uses only paper, and feels satisfying. Or, you could write a short story or poem on the paper, even if it’s just a few lines. Just start with one sentence and keep going.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 15.571,
+      "metrics": {
+        "http_first_text_seconds": 7.579,
+        "prompt_eval_count": 174,
+        "prompt_eval_duration": 7338635350,
+        "eval_count": 68,
+        "eval_duration": 7946589899,
+        "load_duration": 227311727,
+        "total_duration": 15550815845,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1081,
+      "content_sha256": "71a9ffcd4ec79c72c677c6ce2a08a1b0d57c36a9b3439c4a89f6b5f1cb0d0157",
+      "cache": [
+        [
+          174,
+          49,
+          125
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si quiero hacerlo con otra persona?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Pues podrías invitar a alguien a hacer un dibujo juntos, como un cuento o una escena, y cada uno dibuja un paso. O bien, doblan el papel y se lo muestran al otro, como si fuera un juego. Es más divertido y tranquilo con alguien.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 25.646,
+      "metrics": {
+        "http_first_text_seconds": 15.871,
+        "prompt_eval_count": 271,
+        "prompt_eval_duration": 15698312729,
+        "eval_count": 68,
+        "eval_duration": 9730429369,
+        "load_duration": 159904889,
+        "total_duration": 25633793905,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1524,
+      "content_sha256": "ac3ef52b3a9e4ba77b0ef1361a092df8b2751eee53b69646eddc1fb4f4b1af66",
+      "cache": [
+        [
+          271,
+          45,
+          226
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿En qué ciudad vive mi hermana?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "No sé en qué ciudad vive mi hermana. No tengo esa información.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 11.258,
+      "metrics": {
+        "http_first_text_seconds": 9.031,
+        "prompt_eval_count": 180,
+        "prompt_eval_duration": 8780955649,
+        "eval_count": 16,
+        "eval_duration": 2232606009,
+        "load_duration": 197070521,
+        "total_duration": 11239697696,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1099,
+      "content_sha256": "27f75a0ad6041f2e05f41a5e9fb2fcd141a839efc1a86025d599807d22626322",
+      "cache": [
+        [
+          180,
+          55,
+          125
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Why does a metal railing feel colder than wood in the same room?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "Metal feels colder than wood because it conducts heat better. When you touch metal, it quickly draws heat away from your skin, making it feel colder. Wood conducts heat much more slowly, so it doesn't pull heat from your skin as quickly—thus, it feels warmer. It's not that one is actually colder, but how quickly it transfers heat from your body.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 12.084,
+      "metrics": {
+        "http_first_text_seconds": 2.731,
+        "prompt_eval_count": 74,
+        "prompt_eval_duration": 2521235532,
+        "eval_count": 75,
+        "eval_duration": 9306641130,
+        "load_duration": 191307002,
+        "total_duration": 12061530030,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 587,
+      "content_sha256": "b0437dbbb7fa7cbc6090180a36868c9913e49bea75605effad2ea33589d07f74",
+      "cache": [
+        [
+          74,
+          45,
+          29
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Explain whether that tells me which has the higher temperature and why.",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "No, it does not.  \n\nThe sensation of coldness comes from how quickly heat is conducted from your skin to the object, not from the object's actual temperature.  \n\nIn the same room, both the metal railing and the wooden railing are at the same ambient temperature—say, 20°C.  \n\nMetal conducts heat faster, so it pulls heat from your skin more quickly, making it *feel* colder. But the actual temperature of both objects is identical.  \n\nSo:  \n👉 The temperature is the same.  \n👉 The difference is only in how heat is transferred—metal feels colder due to its thermal conductivity, not because it's colder.  \n\nThat’s why the feeling doesn’t tell you which has the higher temperature.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 21.863,
+      "metrics": {
+        "http_first_text_seconds": 2.598,
+        "prompt_eval_count": 172,
+        "prompt_eval_duration": 2413993458,
+        "eval_count": 150,
+        "eval_duration": 19157440814,
+        "load_duration": 169200546,
+        "total_duration": 21850556046,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 512,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1081,
+      "content_sha256": "e9fd7047e27eeadc00e9f25991e45bc6355a30dfc83d9cbf2fd27b513c7741ae",
+      "cache": [
+        [
+          172,
+          148,
+          24
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

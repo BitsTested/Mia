@@ -1,0 +1,11 @@
+"""Independent evaluation fixed after the last 0.9.5 routing change."""
+import compare
+compare.FOLLOW = [
+   ("en","Hi, Mia! How's your day going?"),
+   ("es","Necesito un pasatiempo para dos personas. Tengo revistas y un lápiz."),
+   ("es","En realidad solo tengo las revistas. ¿Qué podemos hacer?"),
+   ("es","¿Y si nadie puede hablar en voz baja?"),
+   ("en","Which language does my uncle speak?"),
+   ("en","Explain why a metal spoon warms up in a bowl of hot soup."),
+]
+compare.main()

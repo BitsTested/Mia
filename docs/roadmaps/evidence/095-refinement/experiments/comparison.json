@@ -1,0 +1,36 @@
+[
+  {
+    "original": "final-refinement",
+    "prior_index_start": 4,
+    "user_index": 5,
+    "question": "¿Y si ambos están tapados?",
+    "answer": "El café se enfría más rápido en un plato que en una taza porque tiene una mayor superficie expuesta al aire, lo que facilita la pérdida de calor por convección y radiación. Un plato es más plano y amplio que una taza, así que el café pierde calor más rápido.  \n\nSi ambos están tapados, la diferencia se reduce mucho. Los tapas limitan la pérdida de calor por convección y evolución, y el enfriamiento depende más de la conductividad térmica del material y del contacto con el ambiente. En ese caso, el café en el plato aún podría enfriarse un poco más por su mayor superficie, pero el efecto es mínimo.  \n\nLo que falta para decidir es si el tapado es perfecto (sin fugas) y si el ambiente es muy seco o húmedo, porque esos factores afectan la evaporación y, por tanto, el enfriamiento.",
+    "outcome": "generated_unverified",
+    "seconds": 48.834,
+    "metrics": {
+      "prompt_eval_count": 148,
+      "prompt_eval_duration": 9469073920,
+      "eval_count": 207,
+      "eval_duration": 28975291495,
+      "route_reason": "standalone_followup",
+      "http_first_text_seconds": 19.701
+    }
+  },
+  {
+    "original": "condition-extra",
+    "prior_index_start": 0,
+    "user_index": 1,
+    "question": "What if both have the same wattage?",
+    "answer": "Even if two desk lamps have the same wattage, one might appear brighter than the other because of differences in efficiency, bulb type, or design. For example, LED bulbs are more efficient than incandescent ones, so a 10-watt LED can produce more light than a 10-watt incandescent. Also, the shape, color temperature, and quality of the light distribution affect how bright it feels. If both lamps have the same wattage but one uses a more focused or higher-quality bulb, it will emit more usable light. So brightness isn’t just about wattage—it depends on how well the light is produced and directed. What remains uncertain is how much the actual perceived brightness differs without measuring light output (lumens) directly.",
+    "outcome": "generated_unverified",
+    "seconds": 26.257,
+    "metrics": {
+      "prompt_eval_count": 130,
+      "prompt_eval_duration": 4451794379,
+      "eval_count": 156,
+      "eval_duration": 21466539459,
+      "route_reason": "standalone_followup",
+      "http_first_text_seconds": 4.71
+    }
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "two CPU threads, no audio",
+  "cancel_to_return_ms": 1.187,
+  "outcome": "cancelled",
+  "interrupted_turns_retained": 0,
+  "cancelled_dispatches": 1,
+  "audio_entries": 0,
+  "recovery_prompt": "¿Para qué sirve un paraguas?",
+  "recovery_text": "Un paraguas sirve para proteger de la lluvia.",
+  "recovery_s": 4.593,
+  "recovery_outcome": "generated_unverified",
+  "before_validation_events": 0,
+  "second_profile_turns": 1,
+  "total_dispatches": 2
+}
