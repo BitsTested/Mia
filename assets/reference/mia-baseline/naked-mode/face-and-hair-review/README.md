@@ -20,3 +20,5 @@ This is a review asset on the development branch.
 ## Standing figure study
 
 The [five-view turnaround](mia-standing-turnaround.jpg) uses the model’s neutral standing pose and the chestnut groom from the integrated head study. All views share one scale and ground line. The render adds definition to the shoulders, arms, abdomen, back and thighs while keeping the stance and simplified surfaces.
+
+The [full-body turntable video](mia-standing-turnaround.mp4) circles the same stationary pose through 360 degrees in 4.8 seconds.
