@@ -13,7 +13,7 @@ from mia_installation import prepare
 from tools.install_managed_ollama import verify_candidate
 
 
-def main(output):
+def main(output, *, exercise=None):
     rows = {}
     # The runner's default home is disposable. Keep this test's model and
     # runtime separate even from other workflow jobs and avoid duplicate pulls.
@@ -42,6 +42,9 @@ def main(output):
             rows["reused_verified_model_cache"] = json.loads(receipt.read_text(encoding="utf-8"))["model_mode"] == "standard"
             rows["reuse_seconds"] = round(perf_counter()-started, 3)
             assert rows["reused_verified_model_cache"]
+            if exercise:
+                output.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+                exercise(home, Path(os.environ["OLLAMA_MODELS"]))
         finally:
             if original_models is None:
                 os.environ.pop("OLLAMA_MODELS", None)
