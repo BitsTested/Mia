@@ -19,3 +19,5 @@ The turnaround uses the approved [natural-light doll](../natural-skin/README.md)
 - [Editable Blender model](mia-folded-review.blend)
 
 The Blender model keeps the turnaround cameras in **Mia · Natural skin, folded**. The **Mia · Handheld shower** scene uses the revised wrist and finger pose. The hose meets the slimmer handle and bends away from the wrist. Geometry checks confirmed that the folded pose matches the source and that the relocated shower spray still reaches the same area. Naked mode remains inactive while this artwork is in review.
+
+The Blender file includes **Mia · neutral external anatomy continuity**, transferred from the [standing landmark study](../../neutral-anatomy-review/README.md). The gallery stills show the earlier capture.
