@@ -15,7 +15,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
                          RECENT_TURNS, question_subject, memory_subject, model_memories, terms,
                          everyday_check_in, grounding_request, scoped_grounding, scoped_model_context,
-                         standalone_question, standalone_followup)
+                         situation_advice, standalone_question, standalone_followup)
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_release import installed_version
 from mia_awareness import Awareness, source_summary, report, learning_priority
@@ -952,6 +952,10 @@ class LocalModel:
                 relationship = phase_change_reference(message, [turn["user"] for turn in followup or ()])
                 if relationship:
                     style += " Apply this relationship when it is relevant to the question. " + relationship
+                if situation_advice(followup[0]["user"] if followup else message):
+                    style += (" Keep advice tied to the user's concrete goal and available time. "
+                              "An added obligation changes the plan for that goal. "
+                              "Avoid inventing a schedule, the other person's needs, or new facts.")
             system = f"{style} Answer in {language}."
             context_scope = "fresh_standalone"
             if followup is not None:

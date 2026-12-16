@@ -68,6 +68,7 @@ class OrdinaryContextTests(TestCase):
             model.answer(followup, reference)
             self.assertIn("Guarded synthetic testimony.", json.loads(send.call_args.args[0].data)["messages"][-1]["content"])
             self.assertEqual(model.last_metrics["context_scope"], "unchanged")
+            self.assertGreater(model.last_metrics["prompt_input_bytes"]["retrieval"], 0)
 
     def test_phase_change_evidence_stays_in_a_related_public_exchange(self):
         model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
@@ -82,7 +83,6 @@ class OrdinaryContextTests(TestCase):
             model.answer("Would that still happen in very humid air?", context | {"recent_session_turns": earlier})
             system = json.loads(send.call_args.args[0].data)["messages"][0]["content"]
             self.assertIn("cannot by itself restore net evaporation at equilibrium", system)
-            self.assertGreater(model.last_metrics["prompt_input_bytes"]["retrieval"], 0)
 
     def test_independent_scenarios_preserve_the_question_and_guard_evidence(self):
         model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)

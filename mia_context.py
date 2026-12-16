@@ -329,6 +329,12 @@ def everyday_check_in(message):
     return None
 
 
+def situation_advice(message):
+    text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
+                   if not unicodedata.combining(c)).strip()
+    return _SITUATION_ADVICE.fullmatch(text) is not None
+
+
 def standalone_question(message, context, *, allow_local_conditions=False):
     """Admit only fresh, explicit general questions with no supplied evidence."""
     known_background = {"identity", "language", "personality", "self_model", "active_operator_profile", "saved_operator_identity"}
