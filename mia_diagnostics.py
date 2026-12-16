@@ -32,8 +32,9 @@ MODEL = (
     "prompt_eval_count", "prompt_eval_duration", "prompt_eval_tokens_per_second",
     "same_static_prefix_as_previous_answer", "stream_preview_held_after_length",
     "stream_preview_held_after_interruption", "response_validation_ms", "backend_admission_ms",
-    "backend_observation_ms", "reply_token_budget", "request_bytes",
+    "backend_observation_ms", "reply_token_budget", "request_bytes", "system_prompt_bytes",
 )
+PROMPT_INPUT = ("identity", "personality", "retrieval", "history", "environment", "user_input", "other")
 OPTIONS = ("num_ctx", "num_thread", "num_gpu", "num_batch")
 BACKENDS = ("cpu", "vulkan", "rocm", "cuda", "metal")
 ALLOCATION = ("model_bytes", "cpu_bytes", "gpu_bytes", "context_length")
@@ -73,6 +74,10 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
         "pipeline": metrics(pipeline, PIPELINE),
         "response": metrics(voice, VOICE),
         "inference": metrics(model, MODEL),
+        "prompt_input_bytes": metrics(model.get("prompt_input_bytes") or {}, PROMPT_INPUT),
+        "context_scope": choice(model.get("context_scope"), ("social_check_in", "message_check_in", "fresh_standalone",
+                                                             "standalone_followup", "fresh_explanation",
+                                                             "evidence_retained", "unchanged")),
         "requested_options": metrics(policy.get("requested_options") or options, OPTIONS),
         "effective_options": (metrics(policy.get("effective_options") or {}, OPTIONS) if policy
                               else metrics(options, OPTIONS) if model else {}),

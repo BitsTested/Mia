@@ -14,7 +14,8 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
                          RECENT_TURNS, question_subject, memory_subject, model_memories, terms,
-                         grounding_request, scoped_grounding, scoped_model_context, standalone_question, standalone_followup)
+                         everyday_check_in, grounding_request, scoped_grounding, scoped_model_context,
+                         standalone_question, standalone_followup)
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_release import installed_version
 from mia_awareness import Awareness, source_summary, report, learning_priority
@@ -43,6 +44,42 @@ STANDALONE_SYSTEM_PROMPT = COMPANION_STYLE + (
     "Give one consistent conclusion. When conditions don't determine a single outcome, explain what would "
     "decide it without guessing. Give the reason once and stop."
 )
+
+ORDINARY_SYSTEM_PROMPT = COMPANION_STYLE + (
+    "For a simple request give the answer and its main reason once. Expand when needed or asked. "
+    "Carry forward earlier facts and constraints, applying the user's corrections. "
+    "Distinguish what is held constant from what changes. Check that the conclusion follows from the mechanism. "
+    "If another condition would change the answer, say which. Earlier replies may be wrong. "
+    "Never invent shared memories, actions or device observations."
+)
+
+CHECK_IN_PROMPT = COMPANION_STYLE + (
+    "Respond naturally and briefly to a conversational check-in. Acknowledge receipt if asked. "
+    "Use the supplied input channel. A reviewed transcript confirms receipt of the user's words. "
+    "Never claim to hear live audio or know whether the microphone is working. "
+    "For a typed message, say it came through as text when the user asks about hearing."
+)
+
+PROMPT_REFERENCE_GROUPS = {
+    "identity": ("identity", "active_operator_profile", "saved_operator_identity"),
+    "personality": ("personality",),
+    "retrieval": ("relevant_memories", "shared_memories", "knowledge", "active_goals",
+                  "recent_feedback", "skills", "grounded_recall"),
+    "history": ("recent_session_turns", "recalled_session_turns"),
+    "environment": ("self_model",),
+}
+
+
+def prompt_input_sizes(message, user, history, reference):
+    """UTF-8 content bytes by component; runner counters report actual tokenization."""
+    sizes = {name: sum(len(json.dumps(reference[key], ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+                       for key in keys if key in reference)
+             for name, keys in PROMPT_REFERENCE_GROUPS.items()}
+    sizes["history"] += sum(len(turn["content"].encode("utf-8")) for turn in history)
+    prompt_body = len(user.encode("utf-8")) + sum(len(turn["content"].encode("utf-8")) for turn in history)
+    sizes["user_input"] = len(message.encode("utf-8"))
+    sizes["other"] = max(0, prompt_body - sum(sizes.values()))
+    return sizes
 
 
 def reply_token_budget(message):
@@ -593,7 +630,7 @@ class LocalModel:
     def __init__(self, model, *, context_size=LOCAL_CONTEXT, cpu_threads=None, compact_prompt=True,
                  gpu_layers=None, native_chat=None, lean_prompt=False, num_batch=None,
                  scoped_prompt=False, reusable_prefix=False, reasoning_guard=False, refined_prefix=False, prefix_clock_last=False,
-                 keep_alive=LOCAL_KEEP_ALIVE, stream=False, api_port=11434, standalone_prompt=False):
+                 keep_alive=LOCAL_KEEP_ALIVE, stream=False, api_port=11434, standalone_prompt=False, ordinary_prompt=False):
         if type(context_size) is not int or context_size not in (4096,8192):
             raise ValueError("Unsupported experimental context size")
         if cpu_threads is not None and (type(cpu_threads) is not int or not 1<=cpu_threads<=64):
@@ -614,6 +651,7 @@ class LocalModel:
         self.reasoning_guard=reasoning_guard
         self.scoped_prompt=scoped_prompt
         self.standalone_prompt=standalone_prompt is True
+        self.ordinary_prompt=ordinary_prompt is True
         self.system_prompt=LEAN_SYSTEM_PROMPT if lean_prompt else COMPACT_SYSTEM_PROMPT if compact_prompt else FULL_SYSTEM_PROMPT
         self.compact_prompt=compact_prompt
         self.lean_prompt=lean_prompt
@@ -775,6 +813,7 @@ class LocalModel:
         refined_prefix_applied = False
         clock_last_applied = False
         user = message
+        reference = {}
         inline_task = inline_language_task(message) if not context.get("selected_file") else None
         task = inline_task if self.native_chat else None
         grounding = context.get("grounded_recall")
@@ -792,16 +831,29 @@ class LocalModel:
             from mia_cognition import arithmetic_evidence
             reasoning = arithmetic_evidence(message) or context.get("reasoning_evidence")
         message_hints = language_hints(message)
-        standalone_ok = (self.standalone_prompt and self.system_prompt == COMPACT_SYSTEM_PROMPT
-                         and self.native_chat and not inline_task and not acknowledgment and not reasoning
-                         and context.get("language") in ("en", "es") and not wants_json(message)
-                         and not message_hints)
-        followup = standalone_followup(message,context,full_window=full_window) if standalone_ok else None
-        standalone = standalone_ok and (standalone_question(message,context) or followup is not None)
+        short_route_ok = ((self.ordinary_prompt or self.standalone_prompt) and self.system_prompt == COMPACT_SYSTEM_PROMPT
+                          and self.native_chat and not inline_task and not grounded and acknowledgment is None
+                          and not reasoning and not context.get("selected_file")
+                          and context.get("language") in ("en", "es") and not wants_json(message))
+        check_in = everyday_check_in(message) if short_route_ok and self.ordinary_prompt else None
+        if check_in and any(context.get(key) for key in ("relevant_memories", "shared_memories", "knowledge")):
+            check_in = None
+        standalone_ok = short_route_ok and not check_in and not message_hints
+        followup = standalone_followup(message, context, full_window=full_window) if standalone_ok else None
+        standalone = standalone_ok and (standalone_question(message, context) or followup is not None)
         history = []
-        if standalone:
+        if check_in:
             language = "Spanish" if context["language"] == "es" else "English"
-            system = f"{STANDALONE_SYSTEM_PROMPT} Answer in {language}."
+            system = f"{CHECK_IN_PROMPT} Answer in {language}."
+            if check_in == "message_check_in":
+                channel = context.get("self_model", {}).get("input_mode")
+                channel = {"typed": "typed message", "confirmed_voice": "reviewed transcript"}.get(channel, "unobserved")
+                user += "\n\nInput channel observed by the application: " + channel + "."
+            context_scope = check_in
+        elif standalone:
+            language = "Spanish" if context["language"] == "es" else "English"
+            style = ORDINARY_SYSTEM_PROMPT if self.ordinary_prompt else STANDALONE_SYSTEM_PROMPT
+            system = f"{style} Answer in {language}."
             context_scope = "fresh_standalone"
             if followup is not None:
                 for turn in followup:
@@ -1049,6 +1101,7 @@ class LocalModel:
             context = fit_context(context)
             if self.lean_prompt:
                 context = lean_model_context(context)
+            reference = context
             data = {"context": context, "language_hints": message_hints}
             # Scoped native candidate only: omit an empty optional hint list.
             # Nonempty hints, all evidence and all default routes remain unchanged.
@@ -1173,7 +1226,7 @@ class LocalModel:
         ordinary_contract=(self.system_prompt in (COMPACT_SYSTEM_PROMPT,FULL_SYSTEM_PROMPT,LEAN_SYSTEM_PROMPT)
                            and not inline_task and not grounded and acknowledgment is None
                            and not reasoning and not policy and not context.get("selected_file"))
-        explanation_rule=explanation_guidance(message) if ordinary_contract and not (refined_prefix_applied or standalone) else ""
+        explanation_rule=explanation_guidance(message) if ordinary_contract and not (refined_prefix_applied or standalone or check_in) else ""
         system += explanation_rule
         payload = {
             "model": self.model, "stream": self.stream, "keep_alive": self.effective_keep_alive(),
@@ -1273,6 +1326,7 @@ class LocalModel:
                              "context_bytes":len(json.dumps(context,ensure_ascii=False,separators=(",",":")).encode("utf-8")),
                              "grounded_user_bytes":len(user.encode("utf-8")) if grounded else None,
                              "system_prompt_bytes":len(system.encode("utf-8")),
+                             "prompt_input_bytes":prompt_input_sizes(message, user, history, reference),
                              "prompt_layout":"native" if self.native_chat else "legacy",
                              "language_task":task is not None,
                              "legacy_language_task":inline_task is not None and not self.native_chat,
@@ -1595,7 +1649,7 @@ class Mind:
                     if len(json.dumps(reasoning,ensure_ascii=False).encode("utf-8")) <= 2000:
                         context["reasoning_evidence"] = reasoning
         context = fit_context(context)
-        if (isinstance(self.model, LocalModel) and self.model.standalone_prompt
+        if (isinstance(self.model, LocalModel) and (self.model.standalone_prompt or self.model.ordinary_prompt)
                 and len(self.session_turns) == len(context.get("recent_session_turns", [])) == RECENT_TURNS):
             context["_complete_public_window"] = True
         self.context_stats = {key: len(context.get(key, [])) for key in ("recent_session_turns", "recalled_session_turns", "relevant_memories", "knowledge", "active_goals", "recent_feedback")}

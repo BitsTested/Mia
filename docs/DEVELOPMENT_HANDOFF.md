@@ -1,3 +1,9 @@
+# 0.9.4 | Performance and reliability recovery
+
+Physical 0.9.3 installation succeeded. Two of three conversations timed out on the base Ally, and walking acceptance failed. Engineering continues on `integration/mia-092-application`. The [0.9.4 recovery roadmap](roadmaps/094_RECOVERY_ROADMAP.md) preserves exact physical measurements, and the [worker handoff](roadmaps/094_WORKER_TO_MANAGER_HANDOFF.md) identifies the next incomplete validation.
+
+---
+
 # 0.9.2 | Frozen release acceptance
 
 Director froze feature development at application source `62d10d5846f9b35a7d182a7265a0542737ddcecb`. The delivery bridge now recognizes the Director’s exact issued 0.9.0 archive. The controlled native test exercised Check updates, version 0.9.2 restart, and restore to 0.9.0. Independent review, actual Ally acceptance and explicit Director confirmation remain the publication gates.

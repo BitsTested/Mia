@@ -291,6 +291,30 @@ _TURN_DEPENDENCY = re.compile(
     r"yo|mi|mis|tu|tus|usted|esto|eso|ese|esa|aqui|alli|hoy|ayer|manana|ahora|"
     r"anterior|perfil|guardado|reloj|fecha|cumpleanos|dispositivo|bateria)\b", re.I)
 
+_GREETING = r"(?:hi|hey|hello|good morning|good afternoon|good evening|hola|epa|buenos dias|buenas tardes|buenas noches)(?: mia)?"
+_SOCIAL_CHECK_IN = re.compile(
+    rf"(?:{_GREETING} ){{0,2}}(?:how (?:are you|is it going|s it going|are you doing)|"
+    r"como (?:estas|te va|va todo)|que tal|que mas)", re.I)
+_MESSAGE_CHECK_IN = re.compile(
+    rf"(?:{_GREETING} )?(?:mia )?(?:can you hear me|are you there|did you get my message|"
+    r"me (?:escuchas|oyes)|estas ahi|te llego mi mensaje)", re.I)
+
+
+def everyday_check_in(message):
+    """Recognize complete social and delivery check-ins without a second task."""
+    if len(message) > 100:
+        return None
+    text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
+                   if not unicodedata.combining(c))
+    if not re.fullmatch(r"[a-z\s¿?¡!.,'’]+", text):
+        return None
+    text = " ".join(re.findall(r"[a-z]+", text))
+    if _MESSAGE_CHECK_IN.fullmatch(text):
+        return "message_check_in"
+    if re.fullmatch(_GREETING, text) or _SOCIAL_CHECK_IN.fullmatch(text):
+        return "social_check_in"
+    return None
+
 
 def standalone_question(message, context):
     """Admit only fresh, explicit general questions with no supplied evidence."""

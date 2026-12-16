@@ -132,7 +132,7 @@ class Worker:
                 session.model.api_port=self.runtime.port
                 session.model.runner_options=dict(CPU_FALLBACK)
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
-            initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt,session.model.reusable_prefix,session.model.reasoning_guard,session.model.refined_prefix,session.model.prefix_clock_last) if initial_runner_options is not None else None
+            initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt,session.model.reusable_prefix,session.model.reasoning_guard,session.model.refined_prefix,session.model.prefix_clock_last,session.model.ordinary_prompt,session.model.standalone_prompt) if initial_runner_options is not None else None
             def recover():
                 nonlocal runtime_state
                 if self.runtime is None:
@@ -273,9 +273,12 @@ class Worker:
                         elif job=="performance_prompt":
                             mode,=args
                             session.model.standalone_prompt=mode=="standalone"
+                            session.model.ordinary_prompt=False
                             if mode=="restore":
                                 (session.model.system_prompt, session.model.lean_prompt, session.model.compact_prompt,
-                                 session.model.native_chat, session.model.scoped_prompt, session.model.reusable_prefix, session.model.reasoning_guard, session.model.refined_prefix,session.model.prefix_clock_last)=initial_prompt
+                                 session.model.native_chat, session.model.scoped_prompt, session.model.reusable_prefix,
+                                 session.model.reasoning_guard, session.model.refined_prefix, session.model.prefix_clock_last,
+                                 session.model.ordinary_prompt, session.model.standalone_prompt)=initial_prompt
                             elif mode in ("lean","compact","full","scoped","prefix","prefix-guard","prefix-clock","standalone"):
                                 session.model.system_prompt={"lean":LEAN_SYSTEM_PROMPT,"compact":COMPACT_SYSTEM_PROMPT,"full":FULL_SYSTEM_PROMPT,"scoped":COMPACT_SYSTEM_PROMPT,"prefix":COMPACT_SYSTEM_PROMPT,"prefix-guard":COMPACT_SYSTEM_PROMPT,"prefix-clock":COMPACT_SYSTEM_PROMPT,"standalone":COMPACT_SYSTEM_PROMPT}[mode]
                                 session.model.scoped_prompt=mode in ("scoped","prefix","prefix-guard","prefix-clock")
@@ -879,6 +882,7 @@ class App:
             perf_menu.add_command(label=label,command=lambda name=name:self.performance_action("performance_preset",name))
         perf_menu.add_separator()
         perf_menu.add_command(label="Compact everyday replies (experimental)",command=lambda:self.performance_action("performance_prompt","standalone"))
+        perf_menu.add_command(label="Compare with 0.9.3 context",command=lambda:self.performance_action("performance_prompt","compact"))
         perf_menu.add_command(label="Scoped context (experimental)",command=lambda:self.performance_action("performance_prompt","scoped"))
         perf_menu.add_command(label="Reusable context prefix (experimental)",command=lambda:self.performance_action("performance_prompt","prefix"))
         perf_menu.add_command(label="Reusable prefix, clock last (experimental)",command=lambda:self.performance_action("performance_prompt","prefix-clock"))

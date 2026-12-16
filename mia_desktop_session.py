@@ -34,7 +34,8 @@ class DesktopSession:
         prepare_profile_storage(path)
         self.shared = GeneralMemory(general_path(path))
         self.registry = ProfileRegistry(path)
-        self.model = model if model is not None else LocalModel(DEFAULT_MODEL,**performance_model_options())
+        self.model = model if model is not None else LocalModel(
+            DEFAULT_MODEL, ordinary_prompt=True, **performance_model_options())
         self.speech = speech if speech is not None else LocalSpeech()
         self.active_profile = "owner"
         self.mind = None
