@@ -66,8 +66,12 @@ def phase_change_reference(question, previous_questions=()):
     """Supply the relevant water-vapor relationship for bounded public explanations."""
     topic = " ".join((*previous_questions, question))
     if _CONDENSATION.search(topic) or _FOGGED_GLASS.search(topic):
-        return ("Compare the surface temperature with the adjacent air's dew point. Condensation forms below that dew point. "
-                "Equal relative humidity at different air temperatures does not imply equal dew points. "
+        principle = ("At the dew point cooling air reaches saturation. On a cooler surface water vapor "
+                     "condenses into liquid droplets. The water comes from the air.")
+        if not previous_questions and not re.search(
+                r"\b(?:ventila\w*|humidity|humedad|if|si|open\w*|abr\w*|clear\w*|desempa\w*|equal|igual)\b", question, re.I):
+            return principle
+        return (principle + " Equal relative humidity at different air temperatures does not imply equal dew points. "
                 "Ventilation can change both the dew point and surface temperature. "
                 "If the resulting comparison is unknown, give the condition for clearing before offering any conclusion.")
     if _WATER.search(topic) and _DRYING.search(topic):

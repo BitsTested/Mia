@@ -548,6 +548,19 @@ _LOCAL_SUBJECT = re.compile(
     r"bateria|pantalla|equipo|dispositivo|archivo|microfono|voz|oyes|escuchas|ejercicio|metas?|habilidades)\b")
 
 
+_PUBLIC_EXPLANATION = re.compile(
+    r"(?:what (?:makes|causes|happens (?:when|if)) |que (?:hace que|provoca|causa|pasa (?:cuando|si)) )"
+    r"[^?!.;:\r\n]{12,200}[?]?", re.I)
+
+
+def _independent_subject(message):
+    folded = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
+                     if not unicodedata.combining(c)).strip().lstrip("¿")
+    return (not _TURN_DEPENDENCY.search(folded) and not _LOCAL_SUBJECT.search(folded)
+            and (standalone_question(message, {}, allow_local_conditions=True)
+                 or bool(_PUBLIC_EXPLANATION.fullmatch(folded))))
+
+
 def dialogue_context(message, context):
     """Select ordinary desktop evidence without changing any stored records.
 
@@ -577,10 +590,18 @@ def dialogue_context(message, context):
     topic = _topic_terms(message)
     # Pure social turns carry no constraints on a later question.
     recent = [t for t in recent if not everyday_check_in(t["user"])]
-    independent = standalone_question(message, {}, allow_local_conditions=True)
-    if independent and topic and not any(topic & _topic_terms(t["user"]) for t in recent + recalled):
-        if not _TURN_DEPENDENCY.search(text):
-            recent, recalled = [], []
+    if (_independent_subject(message) and topic
+            and not any(topic & _topic_terms(t["user"]) for t in recent + recalled)):
+        recent, recalled = [], []
+    elif not recalled:
+        # Keep the newest independent topic and all of its follow-ups. If
+        # the current question reopens an older subject, keep that evidence.
+        for index in range(len(recent) - 1, 0, -1):
+            if _independent_subject(recent[index]["user"]):
+                old_terms = set().union(*(_topic_terms(t["user"]) for t in recent[:index]))
+                if not (topic | _topic_terms(recent[index]["user"])) & old_terms:
+                    recent = recent[index:]
+                break
     if recent:
         ordinary["recent_session_turns"] = recent
     if recalled:
