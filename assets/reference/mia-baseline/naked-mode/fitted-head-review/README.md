@@ -1,5 +1,7 @@
 # MIA fitted head review
 
+The [integrated head review](../integrated-head-review/README.md) carries this likeness onto the continuous body mesh and adds the new waves and gaze control.
+
 [Open the full-size comparison](concept-and-blender.jpg)
 
 ![MIA concept and fitted Blender head shown from the front, three-quarter, and profile](concept-and-blender.jpg)
