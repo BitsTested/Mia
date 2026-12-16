@@ -21,7 +21,7 @@ from mia_release import installed_version
 from mia_awareness import Awareness, source_summary, report, learning_priority
 from mia_inference_http import AnswerCancelled, interruptible_chat
 from mia_output_contract import (OutputContractError, rejection_reason, structured_prefix,
-                                 explanation_guidance, physics_reference, wants_json)
+                                 explanation_guidance, phase_change_reference, physics_reference, wants_json)
 
 VERSION = installed_version(Path(__file__).resolve().parent)
 DEFAULT_MODEL = "qwen3:4b-instruct-2507-q4_K_M"
@@ -57,8 +57,8 @@ ORDINARY_SYSTEM_PROMPT = COMPANION_STYLE + (
     "Never invent shared memories, actions or device observations."
 )
 
-CHECK_IN_PROMPT = COMPANION_STYLE + (
-    "Reply naturally in one or two sentences. You are a local digital companion at this conversation. "
+CHECK_IN_PROMPT = (
+    "You are MIA, a warm, practical local digital companion. Reply naturally in one or two sentences. "
     "Never invent an offline life, physical surroundings, plans, possessions, mood or activity. "
     "For a social greeting, greet the user in your own words and stay with their topic. "
     "For a message check, confirm only what was received: text or a reviewed transcript. "
@@ -938,15 +938,20 @@ class LocalModel:
         history = []
         if check_in:
             language = "Spanish" if context["language"] == "es" else "English"
-            system = f"{CHECK_IN_PROMPT} Answer in {language}."
+            system = f"Answer only in {language}. {CHECK_IN_PROMPT}"
             if check_in == "message_check_in":
                 channel = context.get("self_model", {}).get("input_mode")
-                channel = {"typed": "typed message", "confirmed_voice": "reviewed transcript"}.get(channel, "unobserved")
-                user += "\n\nInput channel observed by the application: " + channel + "."
+                channel = {"typed": "typed message", "confirmed_voice": "reviewed transcript"}.get(channel, "message with an unknown input channel")
+                user = ("The user is checking whether the message reached this conversation. "
+                        "The application received a " + channel + ". Acknowledge its receipt.")
             context_scope = check_in
         elif standalone:
             language = "Spanish" if context["language"] == "es" else "English"
             style = ORDINARY_SYSTEM_PROMPT if self.ordinary_prompt else STANDALONE_SYSTEM_PROMPT
+            if self.ordinary_prompt:
+                relationship = phase_change_reference(message, [turn["user"] for turn in followup or ()])
+                if relationship:
+                    style += " Apply this relationship when it is relevant to the question. " + relationship
             system = f"{style} Answer in {language}."
             context_scope = "fresh_standalone"
             if followup is not None:
@@ -1427,7 +1432,8 @@ class LocalModel:
                              "context_bytes":len(json.dumps(context,ensure_ascii=False,separators=(",",":")).encode("utf-8")),
                              "grounded_user_bytes":len(user.encode("utf-8")) if grounded else None,
                              "system_prompt_bytes":len(system.encode("utf-8")),
-                             "prompt_input_bytes":prompt_input_sizes(message, user, history, reference),
+                             "prompt_input_bytes":prompt_input_sizes(
+                                 "" if check_in == "message_check_in" else message, user, history, reference),
                              "prompt_layout":"native" if self.native_chat else "legacy",
                              "language_task":task is not None,
                              "legacy_language_task":inline_task is not None and not self.native_chat,

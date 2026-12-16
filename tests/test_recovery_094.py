@@ -40,6 +40,7 @@ class OrdinaryContextTests(TestCase):
                 wire = json.loads(send.call_args.args[0].data)
                 self.assertEqual(len(wire["messages"]), 2)
                 self.assertIn(label, wire["messages"][-1]["content"])
+                self.assertNotIn("can you hear me", wire["messages"][-1]["content"].casefold())
                 self.assertIn("Never claim to hear live audio", wire["messages"][0]["content"])
                 self.assertNotIn("DO NOT SEND", str(wire["messages"]))
                 self.assertEqual(model.last_metrics["context_scope"], "message_check_in")
@@ -67,6 +68,20 @@ class OrdinaryContextTests(TestCase):
             model.answer(followup, reference)
             self.assertIn("Guarded synthetic testimony.", json.loads(send.call_args.args[0].data)["messages"][-1]["content"])
             self.assertEqual(model.last_metrics["context_scope"], "unchanged")
+
+    def test_phase_change_evidence_stays_in_a_related_public_exchange(self):
+        model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
+        with patch.object(model, "_read_chat", return_value=self.response) as send:
+            question = "Why do wet clothes dry faster in moving air?"
+            context = {"language": "en"}
+            for text, evidence in ((question, "Net evaporation"), ("Why do trees shed their leaves?", None)):
+                model.answer(text, context)
+                system = json.loads(send.call_args.args[0].data)["messages"][0]["content"]
+                self.assertEqual("Net evaporation" in system, evidence is not None)
+            earlier = [{"user": question, "mia": "Airflow can replace moist air.", "status": "unverified"}]
+            model.answer("Would that still happen in very humid air?", context | {"recent_session_turns": earlier})
+            system = json.loads(send.call_args.args[0].data)["messages"][0]["content"]
+            self.assertIn("cannot by itself restore net evaporation at equilibrium", system)
             self.assertGreater(model.last_metrics["prompt_input_bytes"]["retrieval"], 0)
 
     def test_independent_scenarios_preserve_the_question_and_guard_evidence(self):

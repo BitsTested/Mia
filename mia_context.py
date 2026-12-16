@@ -321,7 +321,7 @@ def everyday_check_in(message):
                    if not unicodedata.combining(c))
     if not re.fullmatch(r"[a-z\s¿?¡!.,'’]+", text):
         return None
-    text = " ".join(re.findall(r"[a-z]+", text))
+    text = " ".join(re.findall(r"[a-z]+", text)).removeprefix("mia ").removesuffix(" mia")
     if _MESSAGE_CHECK_IN.fullmatch(text):
         return "message_check_in"
     if re.fullmatch(_GREETING, text) or _SOCIAL_CHECK_IN.fullmatch(text):

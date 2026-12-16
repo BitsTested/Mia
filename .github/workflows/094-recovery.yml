@@ -37,6 +37,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python evaluate_desktop.py
       - name: Verify projected application, stock 0.9.3 update, real preflight imports and rollback
+        if: ${{ !cancelled() }}
         run: |
           python tools/build_application_archive.py HEAD review-application
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

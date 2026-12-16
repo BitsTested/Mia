@@ -53,6 +53,24 @@ _STATE = re.compile(r"\b(?:cool\w*|warm\w*|heat\w*|temperatur\w*|pressure|volume
 _RIGID = re.compile(r"\b(?:rigid|stiff|r[ií]gid[oa]s?)\b", re.I)
 _FLEXIBLE = re.compile(r"\b(?:flexible|compliant|deformable|el[aá]stic[oa]s?)\b", re.I)
 _GAUGE = re.compile(r"\b(?:gauge|man[oó]metro|presi[oó]n manom[eé]trica)\b", re.I)
+_WATER = re.compile(r"\b(?:water|wet|damp|humidity|humid|agua|humedad|h[uú]med\w*|mojad\w*)\b", re.I)
+_DRYING = re.compile(r"\b(?:dries|drying|dry faster|evaporat\w*|seca|secan|secar(?:se)?|secad[oa]s?|evapor\w*)\b", re.I)
+_CONDENSATION = re.compile(r"\b(?:condensation|condensaci[oó]n|empa[nñ]\w*|vaho)\b", re.I)
+_FOGGED_GLASS = re.compile(r"\b(?:fog(?:s|ging|ged)? up|fogged)\b.*\b(?:window|glass|mirror|windshield)\b|"
+                           r"\b(?:window|glass|mirror|windshield)\b.*\b(?:fog(?:s|ging|ged)? up|fogged)\b", re.I)
+
+
+def phase_change_reference(question, previous_questions=()):
+    """Supply the relevant water-vapor relationship for bounded public explanations."""
+    topic = " ".join((*previous_questions, question))
+    if _CONDENSATION.search(topic) or _FOGGED_GLASS.search(topic):
+        return ("Water vapor condenses on a surface when the surface cools adjacent air below its dew point. "
+                "Air exchange helps when incoming air lowers moisture. The effect depends on incoming air and temperature.")
+    if _WATER.search(topic) and _DRYING.search(topic):
+        return ("Net evaporation depends on water temperature, how far nearby air is from saturation, and air exchange. "
+                "Airflow can replace a humid boundary layer. It cannot by itself restore net evaporation at equilibrium. "
+                "An indoor or outdoor location alone supplies no temperature, humidity or airflow comparison.")
+    return ""
 
 
 def physics_reference(request):

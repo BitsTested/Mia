@@ -585,6 +585,7 @@ def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False, c
             patch("mia_neural_voice.ready",return_value=True), \
             patch("mia_neural_voice.linux_player",return_value="synthetic-player"), \
             patch("mia_neural_voice.play_audio",side_effect=play), \
+            patch("mia_desktop_session.host_identity", return_value={"device": "Synthetic speech fixture"}), \
             patch("mia_desktop_session.device_status",return_value={
                 "external_power":not battery_trial,"battery_percent":80,
                 "available_ram_bytes":(2 if case == "low_ram" else 8)*1024**3}):
