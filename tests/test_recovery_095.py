@@ -287,6 +287,19 @@ class ConversationTests(TestCase):
             self.assertNotIn("garden",str(messages))
             self.assertGreater(self.model.last_metrics["prompt_input_bytes"]["history"],0)
 
+    def test_switch_retains_the_subject_but_follows_current_language(self):
+        self.s.mind.clear_context()
+        self.s.mind.remember_turn("¿Cómo guardo mis gafas?", "Usa un estuche.")
+        raw=b'{"message":{"content":"Use the case."},"done_reason":"stop"}'
+        with patch.object(self.model,"_read_chat",return_value=raw) as send:
+            followup="Could I use that on a train?"
+            self.s.respond(followup,Mock())
+            messages=json.loads(send.call_args.args[0].data)["messages"]
+            self.assertIn("Answer only in English.",messages[0]["content"])
+            self.assertEqual(messages[-2]["content"],"Usa un estuche.")
+            self.assertEqual(messages[-1]["content"],"Reply in English.\n"+followup)
+            self.assertEqual(self.s.mind.session_turns[-1]["user"],followup)
+
     def test_short_phase_change_grounding_preserves_general_conditionals(self):
         from mia_output_contract import phase_change_reference
         text=phase_change_reference("¿Por qué se empaña un cristal?")
