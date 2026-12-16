@@ -82,6 +82,39 @@ class ProfileContext(TestCase):
         self.assertIn("empuje", wire["messages"][-2]["content"])
         self.assertEqual(wire["messages"][-1]["content"], "Reply in English.\nWhat if the water is saltier?")
 
+    def test_shared_method_does_not_make_different_questions_the_same_topic(self):
+        for item in ("a train", "a table"):
+            self.session.mind.clear_context()
+            old = f"Can you tell the height of {item} without seeing it?"
+            self.session.mind.remember_turn(old, "Not from the information here.")
+            wire = self.wire("Can you tell the width of a table without seeing it?")
+            self.assertEqual("height" in str(wire), item == "a table")
+
+    def test_impersonal_explanation_does_not_follow_into_new_request(self):
+        self.session.mind.remember_turn("Why is it harder to swim against a current?", "Drag.")
+        self.session.mind.remember_turn("¿Y si hay oleaje?", "Cuesta más.")
+        wire = self.wire("Necesito una idea para un regalo. Tengo unas flores y un lazo.", "es")
+        self.assertNotIn("swim", str(wire))
+        self.assertNotIn("oleaje", str(wire))
+
+    def test_conditional_connective_alone_does_not_reopen_a_different_subject(self):
+        for old in ("¿Y si llueve en el jardín?", "How can I fix a flat tire?",
+                    "What is the tallest mountain?", "¿Por qué flotan los barcos en el agua?"):
+            self.session.mind.remember_turn(old, "Previous reply.")
+        wire = self.wire("¿Y si el agua es salada?", "es")
+        self.assertIn("barcos", str(wire))
+        self.assertNotIn("jardín", str(wire))
+        self.assertNotIn("mountain", str(wire))
+        self.assertIn("jardín", self.session.mind.session_turns[0]['user'])
+
+    def test_condition_reopening_older_subject_keeps_the_older_evidence(self):
+        for old in ("¿Y si llueve en el jardín?", "How can I fix a flat tire?",
+                    "What is the tallest mountain?", "¿Por qué flotan los barcos en el agua?"):
+            self.session.mind.remember_turn(old, "Previous reply.")
+        wire = self.wire("¿Y si vuelve a llover en el jardín?", "es")
+        self.assertIn("jardín", wire["messages"][-1]["content"].split("Current message")[0])
+        self.assertIn("llueve", str(wire))
+
     def test_changed_comparison_keeps_both_conditions_without_prior_conclusion(self):
         previous = "Why do small stones cool faster than large ones?"
         self.session.mind.remember_turn(previous, "An earlier estimate.")

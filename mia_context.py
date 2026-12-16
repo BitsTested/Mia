@@ -582,13 +582,21 @@ def _preceding_explanation(turns, *, open_topic=False):
                      turn["user"], re.I) for turn in turns):
         return False
     topics = _public_topics(turns, open_topic=open_topic)
-    return topics is not None and (open_topic or bool(topics))
+    if topics is not None:
+        return bool(topics) or open_topic
+    # In "why is it hard to ..." the first "it" need not refer to a
+    # previous turn. Only apply this exception before a new resource list.
+    if turns:
+        opener = re.fullmatch(r"why is it [a-z]+ to ([^?!.;:]{10,120})[?]?", turns[0]["user"], re.I)
+        if opener and not _TURN_DEPENDENCY.search(opener[1]) and not _LOCAL_SUBJECT.search(opener[1]):
+            return _public_topics(turns[1:], open_topic=True) is not None
+    return False
 
 
 _CAPABILITY = re.compile(
     r"(?:(?:can|could) (?:you|anyone|we|someone)|is it possible to|se puede|puedes|podrias) "
     r"(?:tell|determine|identify|know|infer|see|decir|saber|determinar|identificar) "
-    r"[^?!.;:]{3,100}\b(?:a|an|un|una) [a-z]+(?: [a-z]+)? (?:without|sin) [^?!.;:]{3,95}[?]?")
+    r"[^?!.;:]{3,100}\b(?:a|an|un|una) [a-z]+(?: [a-z]+)? (?P<condition>(?:without|sin) [^?!.;:]{3,95}[?]?)")
 _PERSONAL_OBJECT = re.compile(
     r"(?:(?:what|who) (?:is|was) my|what (?:color|colour) is my|"
     r"(?:como se llama|quien es|de que color es|en que ciudad vive|donde vive) mi) [a-z]+(?: [a-z]+){0,2}[?]?")
@@ -611,6 +619,26 @@ def user_constraints_only(message):
     return (revised_conditions(text)
             and bool(re.search(r"\b(?:only|nothing else|solo|solamente|unicamente|tampoco)\b", text))
             and not re.search(r"\b(?:you|choice|plan|suggestion|that|it|those|this|them|previous|your|instead|alternative|eso|esa|lo|la otra|en vez|alternativa|anterior|tu|dijiste|sugerencia)\b", text))
+
+
+def _related_question(text, topic, turns):
+    # Two questions can share an identical limitation ("without ...")
+    # even though their subjects differ. Keep overlap anywhere else,
+    # and never apply this exception to a previous statement.
+    match = _CAPABILITY.fullmatch(text)
+    if match:
+        condition = match["condition"]
+        subject_terms = _topic_terms(text[:match.start("condition")])
+    for turn in turns:
+        prior = turn["user"]
+        overlap = topic & _topic_terms(prior)
+        if not overlap:
+            continue
+        if (match and subject_terms and not (overlap & subject_terms)
+                and prior.casefold().strip().endswith(" " + condition) and condition.endswith("?")):
+            continue
+        return True
+    return False
 
 
 def _dialogue_records(text, records):
@@ -667,12 +695,23 @@ def dialogue_context(message, context):
     recent = [t for t in recent if not everyday_check_in(t["user"])]
     if records:
         ordinary["relevant_memories"] = model_memories(records)
+    # Retrieval can match the opening "what if" / "y si" even across
+    # unrelated subjects. Only suppress pure connective matches when the
+    # immediate public question supplies a clear anchor. An older mention
+    # of either the anchor or the condition still belongs in the request.
+    if (recalled and recent and topic and _public_followup(message, allow_local_conditions=True)
+            and _independent_subject(recent[-1]["user"])):
+        anchor = _topic_terms(recent[-1]["user"]) | topic
+        shared = terms(message) & _TOPIC_CONNECTIVES
+        if shared:
+            recalled = [turn for turn in recalled if
+                        not (shared & terms(turn["user"])) or (anchor & _topic_terms(turn["user"]))]
     # A complete new request that supplies its own resources can follow a
     # public explanation. Keep private constraints, overlapping topics and
     # recalled evidence even if the new sentence looks self-contained.
     fresh = _new_request(message) and not recalled and _preceding_explanation(recent)
     if ((_independent_subject(message) or fresh) and topic
-            and not any(topic & _topic_terms(t["user"]) for t in recent + recalled)):
+            and not _related_question(normalized, topic, recent + recalled)):
         recent, recalled = [], []
     elif not recalled:
         # Keep the newest independent topic and all of its follow-ups. If
