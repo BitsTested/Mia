@@ -25,6 +25,8 @@
 
 The first hardware-only unknown is whether the owned managed listener on the base RC73YA enumerates Radeon Vulkan when requested. After management review, schedule one bounded authorized examination under [the protocol](095_RECOVERY_ROADMAP.md). Require positive verified offload, layer count, free memory and actual full answer times on the 15 W battery and external-power profiles. Skip ineligible arms. Capture keyboard, walking, microphone, playback, offline restart and rollback. Stop on a 60-second miss. No publication before independent review and explicit Director authorization. No conversational model change is recommended on the basis of these CPU proxies.
 
+The [QA and handoff commit](https://github.com/BitsTested/Mia/commit/4870b6b548082b9923ead71ce9bd2a894e7da4c4) preserves the Windows and Linux artifacts and Word update. The last older 0.12.11 comparison completed afterward with slow responses in both arms. Its terminal report is included in this documentation follow-up. All four workflows on the application checkpoint passed.
+
 ## Source ledger
 
 The following commits form the package input. The later documentation and evidence commit is intentionally outside the application identity.
