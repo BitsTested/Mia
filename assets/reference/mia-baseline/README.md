@@ -12,6 +12,8 @@ The [pixel-art pose review](pose-qa/README.md) uses the unclothed figure referen
 
 The [animation master specification](../../../docs/visual-reconciliation.md#animation-masters) defines the body-first workflow for both media. Approve the editable unclothed 2D drawings and the 3D body and rig here before using them for animation. Keep clothing and props on independent layers so each outfit follows the same body and frame registration.
 
+[New face design and Blender likeness candidate](naked-mode/concept-face-direction/README.md)
+
 [Portrait refinement and four-direction gym walk preview](naked-mode/portrait-refinement/README.md)
 
 [Walking-sprite 3D likeness and standing angles](naked-mode/walking-likeness/README.md)
