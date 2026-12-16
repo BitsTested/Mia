@@ -207,6 +207,13 @@ def own_windows_process_tree(process):
     kernel.OpenProcess.restype = wintypes.HANDLE
     kernel.AssignProcessToJobObject.argtypes = [wintypes.HANDLE,wintypes.HANDLE]
     kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.TerminateJobObject.argtypes = [wintypes.HANDLE,wintypes.UINT]
+    kernel.QueryInformationJobObject.argtypes = [
+        wintypes.HANDLE,ctypes.c_int,ctypes.c_void_p,wintypes.DWORD,ctypes.POINTER(wintypes.DWORD)]
+    class Accounting(ctypes.Structure):
+        # JOBOBJECT_BASIC_ACCOUNTING_INFORMATION
+        _fields_ = [("times",ctypes.c_int64*4),("faults",wintypes.DWORD),("total",wintypes.DWORD),
+                    ("active",wintypes.DWORD),("terminated",wintypes.DWORD)]
     limits=ExtendedLimit()
     limits.basic.flags=0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
     job=kernel.CreateJobObjectW(None,None)
@@ -221,7 +228,29 @@ def own_windows_process_tree(process):
         if not handle or not kernel.AssignProcessToJobObject(job,handle):
             return None
         assigned=True
-        return lambda:kernel.CloseHandle(job)
+
+        def close_tree():
+            # Closing a job handle alone returns while the runner can still
+            # hold inference DLLs and shared memory. Keep this private handle
+            # until its active count reaches zero or the bounded wait expires.
+            import time
+            nonlocal job
+            if not job:
+                return
+            try:
+                if kernel.TerminateJobObject(job,1):
+                    deadline=time.monotonic()+2
+                    counts=Accounting()
+                    while time.monotonic()<deadline:
+                        if not kernel.QueryInformationJobObject(job,1,ctypes.byref(counts),ctypes.sizeof(counts),None):
+                            break
+                        if counts.active == 0:
+                            break
+                        time.sleep(.02)
+            finally:
+                kernel.CloseHandle(job)  # Retain kill-on-close on API failures.
+                job=None
+        return close_tree
     finally:
         if handle:
             kernel.CloseHandle(handle)

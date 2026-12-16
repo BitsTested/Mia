@@ -139,6 +139,10 @@ class GpuEvidenceTests(unittest.TestCase):
                 self.assertTrue(child)
                 try:
                     close_tree()
+                    # Shutdown should have drained the private child before
+                    # setup tries to replace any DLLs. Repeated close is safe.
+                    self.assertEqual(kernel.WaitForSingleObject(child,0),0)
+                    close_tree()
                     close_tree=None
                     self.assertEqual(kernel.WaitForSingleObject(child,3000),0)
                     process.wait(timeout=3)
