@@ -381,6 +381,8 @@ class Worker:
                                                 "decode_tokens_per_second":row["subsequent_decode_tokens_per_second"],
                                                 "requested":row["requested"],"placement":placements,
                                                 "backend":[t["after"].get("backend") for t in row["trials"]],
+                                                "verified_placement":[t.get("placement_verified") for t in row["trials"]],
+                                                "layers":[t["after"].get("offloaded_layers") for t in row["trials"]],
                                                 "available_ram_bytes":[t["after"].get("available_ram_bytes") for t in row["trials"]],
                                                 "observed_retention_expiry":[t["after"]["allocation"].get("expires_at") for t in row["trials"]],
                                                 "errors":[t["error"] for t in row["trials"] if "error" in t]})
@@ -402,7 +404,8 @@ class Worker:
                             self.events.put(("runtime_detail",f"Diagnostic window {diagnostic_window} marked."))
                         else:
                             export_diagnostics(args[0],Path(__file__).resolve().parent,snapshot,diagnostic_turns,
-                                               args[1],animation=args[2] if len(args) > 2 else None)
+                                               args[1],animation=args[2] if len(args) > 2 else None,
+                                               comparison=getattr(session,"performance_report",None))
                             self.events.put(("runtime_detail","Diagnostic report saved with no conversation text."))
                         self.events.put(("idle",None))
                     elif job=="select_runtime_trial":

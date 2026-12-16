@@ -46,6 +46,8 @@ RUNTIME = (
     "requested_vulkan", "cpu_fallback_observed", "offloaded_layers", "total_layers",
     "runner_threads", "runner_generation", "radeon_vulkan_discovered",
     "runner_flash_attention", "flash_attention", "runner_batch",
+    "devices_before_filtering", "vulkan_disabled_by_runtime", "discovery_runner_error",
+    "duplicate_vulkan_filtered", "integrated_radeon_vulkan",
 )
 FALLBACK = (
     "undocked_or_power_unknown", "insufficient_or_unknown_memory", "runtime_eligibility_lost",
@@ -166,6 +168,7 @@ def summarize_window(events):
     start = None
     groups = {"runner_started": [], "same_runner": [], "unknown_residency": [], "local": []}
     transcription = []
+    attempted = []
     failed = cancelled = 0
     for event in events:
         if event.get("event") == "measurement_window":
@@ -173,6 +176,7 @@ def summarize_window(events):
             for group in groups.values():
                 group.clear()
             transcription.clear()
+            attempted.clear()
             failed = cancelled = 0
         if start is None or "pipeline" not in event:
             continue
@@ -182,6 +186,8 @@ def summarize_window(events):
         if event.get("invalidated") or pipeline.get("speech_cancelled"):
             cancelled += 1
             continue
+        if pipeline.get("neural_answer_attempts") == 1:
+            attempted.append(event.get("inference", {}).get("wall_seconds"))
         if event.get("output_rejection") or event.get("transport_failure") or pipeline.get("speech_failed"):
             failed += 1
             continue
@@ -198,6 +204,7 @@ def summarize_window(events):
     return {
         "start": start, "failures": failed, "cancellations": cancelled,
         "transcription_ms": _distribution(transcription),
+        "neural_attempt_wait_seconds": _distribution(attempted),
         "completed": {name: {
             "count": len(rows),
             "reply_ready_from_input_ms": _distribution(r["pipeline"].get("reply_ready_from_input_ms") for r in rows),
@@ -210,7 +217,22 @@ def summarize_window(events):
     }
 
 
-def export(path, root, snapshot, turns, first_visible=None, *, animation=None):
+def comparison_measurements(comparison):
+    """Export only fixed presets and numeric observations from the manual comparison."""
+    if not comparison:
+        return None
+    return [{"preset":choice(arm.get("preset"), ("cpu-4","hybrid-16","gpu-first")),
+             "requested":metrics(arm.get("requested", {}),OPTIONS),
+             "trials":[{"before":runtime_measurements(trial.get("before", {})),
+                        "after":runtime_measurements(trial.get("after", {})),
+                        "inference":metrics(trial.get("metrics", {}),MODEL),
+                        "unverified_or_blocked":"error" in trial,
+                        **metrics(trial,("placement_verified","quality_pass"))}
+                       for trial in arm["trials"][:3]]}
+            for arm in comparison.get("results",[])[:16]]
+
+
+def export(path, root, snapshot, turns, first_visible=None, *, animation=None, comparison=None):
     from mia_installation import lifecycle
     first_visible = first_visible or {}
     events = []
@@ -227,6 +249,7 @@ def export(path, root, snapshot, turns, first_visible=None, *, animation=None):
         "runtime": runtime_measurements(snapshot),
         "latest_measurement_window": summarize_window(events),
         "latest_installation": lifecycle(),
+        "synthetic_comparison": comparison_measurements(comparison),
         "animation": animation,
         "turns": events,
     }

@@ -18,7 +18,8 @@ from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
 from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
 from mia_acceleration import (GPU_TRIALS, gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK,
-                              installed_digest, AdaptiveRadeonPolicy, managed_radeon_host, AllyRequestPolicy, ally_managed_host)
+                              installed_digest, AdaptiveRadeonPolicy, managed_radeon_host, AllyRequestPolicy, ally_managed_host,
+                              verified_vulkan_generation, GIB)
 from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
 from tools.install_managed_ollama import CANDIDATE_VERSION, verify_candidate
 
@@ -141,7 +142,8 @@ def performance_snapshot(model=DEFAULT_MODEL, *, port=11434, evidence=None, requ
             "logical_cpus":os.cpu_count(),
             **observed}
 
-def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,port=11434,admit_gpu=None):
+def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,port=11434,admit_gpu=None,
+                                managed_comparison=None):
     """Explicit local synthetic A/B probe. No user memories, no model downloads.
     Requests may reload the existing model; never change its stored settings.
     """
@@ -153,10 +155,21 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,por
     snapshot=snapshot or (lambda layers:performance_snapshot(model,requested_layers=layers))
     results=[]
     pressure_stop=False
-    for name,options in BENCHMARK_PRESETS.items():
+    presets = BENCHMARK_PRESETS if managed_comparison is None else {
+        "cpu-4": dict(CPU_FALLBACK, num_ctx=4096, num_batch=512),
+        "hybrid-16": dict(GPU_TRIALS["hybrid-16"], num_ctx=4096, num_batch=512),
+        "gpu-first": dict(GPU_TRIALS["gpu-first"], num_ctx=4096, num_batch=512),
+    }
+    for name,options in presets.items():
+        if managed_comparison is not None and not managed_comparison.release_for_comparison():
+            return {"model":model, "results":results,"pressure_stop":pressure_stop,
+                    "note":"Comparison stopped. Could not verify the unloaded managed model."}
         adapter=LocalModel(model,api_port=port,context_size=options["num_ctx"],
                            cpu_threads=options.get("num_thread"),
                            gpu_layers=options.get("num_gpu"),num_batch=options.get("num_batch"),stream=True)
+        if managed_comparison is not None:
+            # Use the same interruptible, wall-clock bounded transport as chat.
+            adapter.cancel_event = Event()
         rows=[]
         for index,(language,prompt,expected) in enumerate(probes):
             progress(f"Benchmark: {name} ({index+1}/{len(probes)})")
@@ -168,7 +181,12 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,por
                 rows.append({"quality_pass":False,"error":"Stopped comparison: "+reason+".","before":before,"after":before})
                 pressure_stop=True
                 break
-            if options.get("num_gpu") != 0 and admit_gpu is not None and not admit_gpu(name, before):
+            if managed_comparison is not None and not managed_comparison.comparison_admitted(
+                    before, options["num_gpu"], rows[0]["after"] if rows else None):
+                rows.append({"quality_pass":False,"error":"Managed comparison ineligible for this power, memory or runner state.",
+                             "before":before,"after":before})
+                break
+            if managed_comparison is None and options.get("num_gpu") != 0 and admit_gpu is not None and not admit_gpu(name, before):
                 rows.append({"quality_pass":False,"error":"GPU comparison blocked by runtime eligibility.",
                              "before":before,"after":before})
                 break
@@ -180,6 +198,26 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,por
             except (OSError,ValueError,KeyError,TypeError):
                 row={"quality_pass":False,"error":"Local inference failed; remaining trials skipped."}
             row.update(before=before,after=snapshot(options.get("num_gpu")))
+            if managed_comparison is not None:
+                after = row["after"]
+                layers = options["num_gpu"]
+                allocation = after.get("allocation") or {}
+                backend_matches = (verified_vulkan_generation(after) is not None
+                                   and after.get("radeon_vulkan_discovered") is True
+                                   and after.get("requested_vulkan") is True) if layers else (
+                                       after.get("backend") == "cpu" and allocation.get("gpu_bytes") == 0)
+                observed = (backend_matches and after.get("runtime_verified_owned") is True
+                            and after.get("resident_models_count") == 1
+                            and after.get("external_power") is before.get("external_power")
+                            and allocation.get("digest") == PINNED_DIGEST
+                            and allocation.get("context_length") == options["num_ctx"]
+                            and after.get("offloaded_layers") == layers
+                            and after.get("total_layers") == 37
+                            and (not rows or after.get("runner_generation") == rows[0]["after"].get("runner_generation")))
+                row["placement_verified"] = observed
+                if not observed:
+                    row["quality_pass"] = False
+                    row.setdefault("error","Requested placement could not be verified.")
             rows.append(row)
             if "error" in row:
                 break
@@ -583,6 +621,74 @@ class LocalRuntime:
         finally:
             self._resource_gate.release()
 
+    def release_for_comparison(self):
+        """Only on explicit comparison under both gates. Never estimate free RAM by
+        adding resident model size. Unload one verified owned model and resample.
+        """
+        if not self.runtime_trial or self.managed_cache is None or not self.verified_owned():
+            return False
+        process = self.owned
+        try:
+            resident = self.runtime_json("ps", timeout=1)
+            if resident.get("models") == []:
+                return True
+            if (len(resident.get("models", [])) != 1 or installed_digest(resident) != PINNED_DIGEST
+                    or self.owned is not process or not self.verified_owned()):
+                return False
+            request = Request(f"http://127.0.0.1:{self.port}/api/generate",
+                              data=json.dumps({"model":PINNED_TAG,"keep_alive":0,"stream":False}).encode(),
+                              headers={"Content-Type":"application/json"})
+            with build_opener(ProxyHandler({}),NoRedirect()).open(request,timeout=5) as response:
+                if json.loads(response.read(4096)).get("done") is not True:
+                    return False
+            deadline=time.monotonic()+5
+            while time.monotonic()<deadline and self.owned is process and self.verified_owned():
+                if self.runtime_json("ps",timeout=.5).get("models") == []:
+                    return True
+                time.sleep(.1)
+        except (OSError,HTTPException,ValueError,TypeError,AttributeError):
+            pass
+        return False
+
+    def comparison_admitted(self, report, layers, previous):
+        try:
+            if (not self.verified_owned() or report.get("runtime_verified_owned") is not True
+                    or not report.get("runtime_trial") or report.get("ollama_version") != CANDIDATE_VERSION
+                    or installed_digest(self.runtime_json("tags", timeout=.5)) != PINNED_DIGEST):
+                return False
+        except (OSError, HTTPException, ValueError, TypeError):
+            return False
+        if layers not in (0, 16, 37):
+            return False
+        if previous is None:
+            if (report.get("resident_models_count") != 0
+                    or (report.get("allocation") or {}).get("placement") != "not_loaded"):
+                return False
+        elif (report.get("resident_models_count") != 1
+              or (report.get("allocation") or {}).get("digest") != PINNED_DIGEST
+              or (report.get("allocation") or {}).get("context_length") != 4096
+              or report.get("runner_generation") is None
+              or report["runner_generation"] != previous.get("runner_generation")
+              or report.get("external_power") is not previous.get("external_power")):
+            return False
+        if layers == 0:
+            return True
+        power = report.get("external_power")
+        battery = report.get("battery_percent")
+        if power is not True and (power is not False or layers != 16
+                                   or type(battery) is not int or not 35 <= battery <= 100):
+            return False
+        if previous is None:
+            needed = 8 if layers == 37 else 6 if power else 7
+        else:
+            if verified_vulkan_generation(report) is None or report.get("offloaded_layers") != layers:
+                return False
+            needed = 4 if power else 5
+        ram = report.get("available_ram_bytes")
+        return (report.get("requested_vulkan") is True and report.get("radeon_vulkan_discovered") is True
+                and report.get("owned_launch_vulkan_setting") in ("1", "True", "true")
+                and type(ram) is int and ram >= needed * GIB)
+
     def comparison(self, model, progress):
         """Serialize optional comparison against preload and interactive model I/O."""
         from mia_awareness import host_identity
@@ -608,6 +714,11 @@ class LocalRuntime:
             if not model.engine_gate.acquire(blocking=False):
                 return busy()
             try:
+                if self.managed_cache is not None and ally_managed_host(host) and self.runtime_trial:
+                    if model.model != PINNED_TAG:
+                        return busy()
+                    return quick_performance_benchmark(progress, model.model, port=self.port, managed_comparison=self,
+                        snapshot=lambda layers:self.performance_snapshot(model.model,requested_layers=layers))
                 return quick_performance_benchmark(progress,model.model,port=self.port,
                     snapshot=lambda layers:self.performance_snapshot(model.model,requested_layers=layers),admit_gpu=admit_gpu)
             finally:

@@ -45,6 +45,7 @@ class EngineEvidence:
         self._lock = Lock()
         self._port = None
         self._discovered = set()
+        self._discovery = {}
         self._warnings = set()
         self._runner = {}
         self._devices = set()
@@ -75,11 +76,24 @@ class EngineEvidence:
         with self._lock:
             if m := _LISTENER.search(line):
                 self._port = int(m[1])
+            # Discovery belongs to this owned process, before any runner
+            # allocation. Preserve only fixed facts from the v0.15.6 log.
+            if b'source=runner.go:' in line:
+                if m := re.search(rb'msg="evaluating which, if any, devices to filter out" initial_count=(\d{1,3})\b', line):
+                    self._discovery["devices_before_filtering"] = int(m[1])
+                if b'msg="experimental Vulkan support disabled.' in line:
+                    self._discovery["vulkan_disabled_by_runtime"] = True
+                if b'msg="failed to start runner to discovery GPUs"' in line:
+                    self._discovery["discovery_runner_error"] = True
+                if b'msg="dropping duplicate device"' in line and re.search(rb'\blibrary=Vulkan\b', line, re.I):
+                    self._discovery["duplicate_vulkan_filtered"] = True
             if m := _COMPUTE.search(line):
                 backend = m[1].decode("ascii").lower()
                 # Vendor details are never stored or exported.
                 radeon = backend == "vulkan" and bool(re.search(rb'\b(?:Radeon|AMD)\b', line, re.I))
                 self._discovered.add((backend, radeon))
+                if radeon and b"type=iGPU" in line:
+                    self._discovery["integrated_radeon_vulkan"] = True
             if _USING_VULKAN.search(line):
                 self._discovered.add(("vulkan", True))
             if m := _CACHE_SLOT.search(line):
@@ -152,7 +166,7 @@ class EngineEvidence:
                         and next(iter(accelerated)) in {name for name,_ in self._discovered}):
                     backend = next(iter(accelerated))
                     evidence = "loaded runner weights and resident GPU allocation"
-            return {"backend": backend, "backend_evidence": evidence,
+            return {"backend": backend, "backend_evidence": evidence, **self._discovery,
                     "requested_vulkan": requested_vulkan,
                     "cpu_fallback_observed": requested_vulkan is True and requested_layers != 0 and backend == "cpu",
                     "discovered_backends": sorted({name for name, _ in self._discovered}),

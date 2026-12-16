@@ -219,7 +219,8 @@ class AdaptiveRadeonPolicy:
         # A matched, already verified runner needs less free headroom than a
         # new allocation. A power transition cannot inherit that allowance.
         generation = verified_vulkan_generation(report)
-        if (generation is not None and (power is True or self.tier == "hybrid")
+        if (generation is not None and report.get("offloaded_layers") == self.TIERS[self.tier]["num_gpu"]
+                and (power is True or self.tier == "hybrid")
                 and self._validated_gpu == (self.tier, power, generation)
                 and self.tier != "cpu" and ram >= (4 if power else 5) * GIB):
             return self.tier, None
@@ -272,7 +273,9 @@ class AdaptiveRadeonPolicy:
                          available_ram_after=report.get("available_ram_bytes"))
         if self.tier != "cpu":
             generation = verified_vulkan_generation(report)
-            if not managed_radeon_host(self.host, report, inventory) or generation is None:
+            if (not managed_radeon_host(self.host, report, inventory) or generation is None
+                    or report.get("radeon_vulkan_discovered") is not True
+                    or report.get("offloaded_layers") != self.last["effective_options"]["num_gpu"]):
                 self.failed("accelerator_allocation_unverified")
                 return
             power = report.get("external_power")

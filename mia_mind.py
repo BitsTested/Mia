@@ -973,7 +973,13 @@ class LocalModel:
             context_scope = check_in
         elif dialogue is not None:
             language = "Spanish" if context["language"] == "es" else "English"
-            system = f"{ORDINARY_SYSTEM_PROMPT} Answer in {language}."
+            system = (
+                f"You are MIA, a warm, practical local companion. Reply in {language} "
+                "(natural Venezuelan usage in Spanish). Usually one or two sentences. "
+                "Expand when requested. Lead with the best answer, without headings or repetition. "
+                "Use the latest constraints. Revise earlier advice if needed. "
+                "Qualify uncertain claims. Never invent memories, observations or missing facts."
+            )
             sent_context = {k:v for k,v in dialogue.items() if k != "language"}
             if (set(sent_context) == {"recent_session_turns"}
                     and (len(sent_context["recent_session_turns"]) < RECENT_TURNS
