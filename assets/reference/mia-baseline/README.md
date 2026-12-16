@@ -1,5 +1,9 @@
 # MIA age-35 master for approval
 
+## Base for nude 3D work
+
+Use the [folded turnaround](naked-mode/anime-bed/folded-turnaround/README.md) for MIA’s nude 3D studies. The [manifest](naked-mode/base-3d.json) identifies the exact Blender file, scene, material and source revision. Preserve the rig and pose the character in a working copy. The 2D atlas and app remain unchanged.
+
 [Illustrated turnaround](master-turnaround.png) · [Joint landmarks](joint-landmarks.png) · [Editable OpenRaster](master-turnaround.ora) · [Unclothed figure study](recovered/figure-study/unclothed-turnaround.png)
 
 The fictional MIA's face, dark waves, warm tan palette, and athletic build come from the director's illustrated board. The five fitted views are a single illustration developed from that board, the silhouette reference, and the recovered standing and grooming sheet. Use the front and three-quarter front for the face and shoulder line, the side for torso depth and posture, and both rear views for back, hip, hamstring, and calf volumes.

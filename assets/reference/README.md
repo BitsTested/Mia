@@ -1,5 +1,7 @@
 # MIA canonical visual references
 
+The [detailed folded model](mia-baseline/naked-mode/anime-bed/folded-turnaround/README.md) is the owner-selected 3D base for nude studies. Use the [base manifest](mia-baseline/naked-mode/base-3d.json) to find the original body, material, and scene. This reference stays inactive in the app.
+
 Owner direction, 2026-12-03. This is the reference index for both GPT and Codex. MIA is a fictional 35-year-old adult woman with a muscular athletic physique, dark wavy hair, and a persistent physical identity across 2D and future 3D. Use a body-first pipeline: establish consistent anatomy and skeletal landmarks before creating interchangeable clothing or animations.
 
 ## Single ongoing reference intake
