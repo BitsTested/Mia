@@ -1,3 +1,9 @@
+# 0.9.4 | Base Xbox Ally controlled candidate
+
+The integration branch carries application source `03642dc99bb241dba9f6bcd1eaa99a547aa1fbaf`. The current release work targets the base white Ryzen Z2 A Ally at 15 W battery and plugged in. The recovery archive contains the exact published 0.9.3 baseline. The new candidate improves ordinary topic continuity and eligible acceleration controls, avoids wasted decoding of an unsupported auto-detected language, and shares the walking crop between views. Exact Windows regression passed 606/606 and the controlled updater passed on Windows and Linux. Two targeted hosted replays still exceeded 60 seconds, and short and noisy Spanish failed the strict speech test. Stable publication follows accepted physical results and relevant regression closure. [Candidate report](roadmaps/094_ALLY_CANDIDATE.md) · [Recovery roadmap](roadmaps/094_RECOVERY_ROADMAP.md) · [Physical examination](roadmaps/094_PHYSICAL_PROTOCOL.md)
+
+---
+
 # 0.9.4 | Performance and reliability recovery
 
 Physical 0.9.3 installation succeeded. Two of three conversations timed out on the base Ally, and walking acceptance failed. The 0.9.4 engineering candidate is `33ea4eb2d29c41e8aa0301355ebcd993e02dc0ad` on `integration/mia-092-application`. The [0.9.4 recovery roadmap](roadmaps/094_RECOVERY_ROADMAP.md) preserves exact physical measurements, the [validation](roadmaps/094_VALIDATION.md) links to actual answers and package verification, and the [worker handoff](roadmaps/094_WORKER_TO_MANAGER_HANDOFF.md) identifies the next incomplete examination.

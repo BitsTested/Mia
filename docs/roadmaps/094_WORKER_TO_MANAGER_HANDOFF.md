@@ -1,5 +1,19 @@
 # MIA 0.9.4 worker-to-manager handoff
 
+## Base Xbox Ally candidate
+
+Active application source `03642dc99bb241dba9f6bcd1eaa99a547aa1fbaf` on `integration/mia-092-application`. The work extends the prior performance recovery from application `33ea4eb2d29c41e8aa0301355ebcd993e02dc0ad`. The controlled candidate uses canonical projection `3420b71195d8641e48f2614b73b7011b9e91acf1` and a separate copy of the exact released 0.9.3 baseline. [Current candidate, evidence and release gates](094_ALLY_CANDIDATE.md) · [Kit checksums](evidence/094/ally/kit-receipt.json) · [Physical protocol](094_PHYSICAL_PROTOCOL.md)
+
+- `cb7c0696c559f81aa34fb55090bf0b161a67cea0` introduced public conversation continuity, reuse of a verified resident Vulkan runner, shared walking crops, a shorter unsupported-language recognition path, and a reusable physical test session.
+- `f2715f7a284f1d6502d74d73b612329bafe63027` added conditional ventilation guidance and kept independently named public topics separate.
+- `03642dc99bb241dba9f6bcd1eaa99a547aa1fbaf` fixed a Spanish fresh question where a reflexive word triggered irrelevant recalled context. After a timeout on a verified managed engine, the next neural request can restart that same owned runtime before dispatch. Failed turns are never resubmitted automatically.
+
+The exact Windows run passed 606/606 and verified controlled upgrade, restart and rollback. Both desktop smoke jobs and the separate official dependency check passed. All four targeted neural replays completed. Two took 66–68 seconds on the hosted CPU, and semantic errors remain. The strict live speech gate passed 5/7. The real native hosted run showed all four approved walking seams during inference and prepared actual speech PCM, with audible output outside the hosted fixture. [Candidate report](094_ALLY_CANDIDATE.md) · [Exact Windows checks](https://github.com/BitsTested/Mia/actions/runs/49749201305) · [Controlled Ally kit](https://github.com/BitsTested/Mia/actions/runs/49749201305/artifacts/16976495803)
+
+The first incomplete acceptance objective is the base Ally rehearsal at 15 W battery. Begin with CPU, proceed to plugged-in CPU and eligible Radeon comparisons, and record the remaining semantic and speech issues with the diagnostic reports. The Director has authorized publication after the release requirements pass. The standard updater currently discovers the published 0.9.3. [Physical test procedure](094_PHYSICAL_PROTOCOL.md)
+
+## Original 0.9.4 recovery checkpoint
+
 The Director authorized corrective engineering after two physical inference timeouts and choppy walking in the released 0.9.3 build. Physical installation passed. The [recovery roadmap](094_RECOVERY_ROADMAP.md) records the exact baseline and release identity.
 
 The first recovery increment `e4603d9a324a9a8a5c483aa6e4a510ab638d8e81` adds a guarded desktop route for independent check-ins and eligible public questions. It retains the complete evidence path for personal, ambiguous and complex requests. It adds content-size diagnostics and an in-app comparison against the original context.

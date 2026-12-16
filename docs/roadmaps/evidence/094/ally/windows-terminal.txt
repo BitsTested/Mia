@@ -1,0 +1,12 @@
+Run 49749201305, application source 03642dc99bb241dba9f6bcd1eaa99a547aa1fbaf
+windows-update	Run complete Windows regression and native desktop exam	2026-12-16T08:04:26.1144604Z Ran 606 tests in 138.095s
+windows-update	Run complete Windows regression and native desktop exam	2026-12-16T08:04:26.1145061Z OK
+windows-update	Run complete Windows regression and native desktop exam	2026-12-16T08:04:28.1817861Z Mia cognitive core: 11 checks passed.
+windows-update	Run complete Windows regression and native desktop exam	2026-12-16T08:07:54.6848672Z Windowed rollback reopened the restored launcher with memory intact.
+windows-update	Verify projected application, stock 0.9.3 update, real preflight imports and rollback	2026-12-16T08:08:42.8177277Z Exact 0.9.3 source matched. Source check only.
+windows-update	Run actions/upload-artifact@v4	2026-12-16T08:08:43.8250532Z Artifact mia-094-windows-recovery-evidence has been successfully uploaded! Final size is 53608 bytes. Artifact ID is 16975323107
+windows-update	Run actions/upload-artifact@v4	2026-12-16T08:08:46.4211537Z Artifact mia-094-controlled-ally-kit has been successfully uploaded! Final size is 49514137 bytes. Artifact ID is 16976495803
+windows-dependencies	Verify official Ollama and Qwen acquisition, offline startup, speech and reuse	2026-12-16T08:07:06.8171065Z Downloading pinned Qwen model
+windows-dependencies	Verify official Ollama and Qwen acquisition, offline startup, speech and reuse	2026-12-16T08:07:34.5669727Z Preparing required speech recognition
+windows-dependencies	Verify official Ollama and Qwen acquisition, offline startup, speech and reuse	2026-12-16T08:08:18.6493306Z Preparing required speech recognition
+windows-dependencies	Run actions/upload-artifact@v4	2026-12-16T08:08:24.7041180Z Artifact mia-094-official-windows-dependency-evidence has been successfully uploaded! Final size is 361 bytes. Artifact ID is 16976172778

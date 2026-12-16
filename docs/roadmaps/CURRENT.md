@@ -1,3 +1,9 @@
+# 0.9.4 | Base Xbox Ally controlled candidate
+
+Candidate application `03642dc99bb241dba9f6bcd1eaa99a547aa1fbaf`. Windows passed 606/606 and controlled 0.9.3 upgrade and rollback passed on Windows and Linux. The verified delivery is available as a separate Ally rehearsal. Two targeted hosted replays exceeded 60 seconds, and the strict live speech regression still misses short and noisy Spanish. Begin controlled validation on the actual base Ally at 15 W. Measure device latency, backend placement, audible playback, walking and update recovery. Stable publication remains conditional on acceptance. [Candidate and evidence](094_ALLY_CANDIDATE.md) · [Worker handoff](094_WORKER_TO_MANAGER_HANDOFF.md) · [Physical protocol](094_PHYSICAL_PROTOCOL.md)
+
+---
+
 # 0.9.4 | Performance and reliability recovery
 
 Application source `33ea4eb2d29c41e8aa0301355ebcd993e02dc0ad`. The Windows examination passed 591/591. Controlled upgrades and rollback from the exact released 0.9.3 application passed on Windows and Linux. The hosted comparison reduced the median across eight matched neural turns from 121.676 s to 26.462 s. Some generated answers still made unsupported assumptions. Independent review precedes the controlled 15 W Ally examination. [Physical baseline and recovery roadmap](094_RECOVERY_ROADMAP.md) · [Worker handoff](094_WORKER_TO_MANAGER_HANDOFF.md) · [Validation](094_VALIDATION.md)

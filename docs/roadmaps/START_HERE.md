@@ -1,3 +1,9 @@
+# 0.9.4 | Base Xbox Ally controlled candidate
+
+Active branch `integration/mia-092-application` and candidate application `03642dc99bb241dba9f6bcd1eaa99a547aa1fbaf`. The Director authorized stable publication after physical acceptance and required regression results. The public channel still serves 0.9.3. Begin with the latest candidate evidence and its controlled test procedure. The Director's actual 0.9.3 results remain the physical baseline. [Ally test candidate](094_ALLY_CANDIDATE.md) · [Worker handoff](094_WORKER_TO_MANAGER_HANDOFF.md) · [Physical protocol](094_PHYSICAL_PROTOCOL.md)
+
+---
+
 # 0.9.4 | Performance and reliability recovery
 
 Active branch `integration/mia-092-application`. Application source for review is `33ea4eb2d29c41e8aa0301355ebcd993e02dc0ad`. The Director's 0.9.3 installation succeeded on the Ally. Two of three conversation turns timed out, the successful turn took 123.554 s, and physical walking acceptance failed. The controlled 0.9.4 upgrade from 0.9.3 and rollback passed on Windows and Linux. Use the worker handoff to begin independent review before scheduling the Ally examination. [Exact physical baseline](094_RECOVERY_ROADMAP.md) · [Worker handoff](094_WORKER_TO_MANAGER_HANDOFF.md) · [Validation](094_VALIDATION.md)

@@ -36,4 +36,6 @@ The hosted comparison uses the published archive retrieved from GitHub, SHA-256 
 
 ## Recovery
 
+The base Ally follow-up uses application source `03642dc99bb241dba9f6bcd1eaa99a547aa1fbaf`. It adds ordinary topic continuity, bounded recovery of the verified managed runtime after timeout, and the controlled test kit. Use the current candidate report for staged evidence and the remaining gates. [Base Ally candidate report](094_ALLY_CANDIDATE.md)
+
 Start from the active branch tip. Preserve locally unfinished work and the exact physical results above. Application source `33ea4eb2d29c41e8aa0301355ebcd993e02dc0ad` passed the exact-source controlled Windows and Linux update and rollback from 0.9.3. Review the recorded semantic failures first. The next unaudited acceptance gate is the controlled 15 W Ally run after Director authorization. [Worker handoff](094_WORKER_TO_MANAGER_HANDOFF.md) · [Completed examinations](094_VALIDATION.md) · [Physical protocol](094_PHYSICAL_PROTOCOL.md)
