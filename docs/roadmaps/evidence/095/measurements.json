@@ -1,0 +1,2954 @@
+{
+  "definition": "Nearest-rank p95. Elapsed wall time includes failures. Clock begins at user text / prepared transcript submission, ends at returned response. Numbers describe completion only. See validation for content review. Runner timings in ns. No speaker or recording. Prompt tokens per second use the returned counts including any retained prefix. Uncached tokens per second use remaining tokens from a matching runner sample divided by prompt evaluation time. No cache data means unknown.",
+  "090": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 8.64,
+        "p95": 8.64,
+        "max": 8.64
+      },
+      "seconds": {
+        "n": 2,
+        "median": 154.7195,
+        "p95": 180.141,
+        "max": 180.141
+      },
+      "at_least_60_s": 2,
+      "noncompletions": 1,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 110.533,
+        "p95": 110.533,
+        "max": 110.533
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 17.9,
+        "p95": 17.9,
+        "max": 17.9
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 5.07,
+        "p95": 5.07,
+        "max": 5.07
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 180.141,
+        "p95": 180.141,
+        "max": 180.141
+      },
+      "at_least_60_s": 1,
+      "noncompletions": 1,
+      "http_first_text_s": {
+        "n": 0
+      },
+      "prompt_tokens_per_s": {
+        "n": 0
+      },
+      "decode_tokens_per_s": {
+        "n": 0
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 8.64,
+        "p95": 8.64,
+        "max": 8.64
+      },
+      "seconds": {
+        "n": 1,
+        "median": 129.298,
+        "p95": 129.298,
+        "max": 129.298
+      },
+      "at_least_60_s": 1,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 110.533,
+        "p95": 110.533,
+        "max": 110.533
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 17.9,
+        "p95": 17.9,
+        "max": 17.9
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 5.07,
+        "p95": 5.07,
+        "max": 5.07
+      }
+    }
+  },
+  "093": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 9.3,
+        "p95": 9.3,
+        "max": 9.3
+      },
+      "seconds": {
+        "n": 2,
+        "median": 148.663,
+        "p95": 180.175,
+        "max": 180.175
+      },
+      "at_least_60_s": 2,
+      "noncompletions": 1,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 89.702,
+        "p95": 89.702,
+        "max": 89.702
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 20.42,
+        "p95": 20.42,
+        "max": 20.42
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 4.68,
+        "p95": 4.68,
+        "max": 4.68
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 180.175,
+        "p95": 180.175,
+        "max": 180.175
+      },
+      "at_least_60_s": 1,
+      "noncompletions": 1,
+      "http_first_text_s": {
+        "n": 0
+      },
+      "prompt_tokens_per_s": {
+        "n": 0
+      },
+      "decode_tokens_per_s": {
+        "n": 0
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 9.3,
+        "p95": 9.3,
+        "max": 9.3
+      },
+      "seconds": {
+        "n": 1,
+        "median": 117.151,
+        "p95": 117.151,
+        "max": 117.151
+      },
+      "at_least_60_s": 1,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 89.702,
+        "p95": 89.702,
+        "max": 89.702
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 20.42,
+        "p95": 20.42,
+        "max": 20.42
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 4.68,
+        "p95": 4.68,
+        "max": 4.68
+      }
+    }
+  },
+  "094": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 2,
+        "median": 12.94,
+        "p95": 14.31,
+        "max": 14.31
+      },
+      "seconds": {
+        "n": 2,
+        "median": 28.1775,
+        "p95": 28.568,
+        "max": 28.568
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 11.386,
+        "p95": 14.214,
+        "max": 14.214
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 20.995,
+        "p95": 27.68,
+        "max": 27.68
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 7.605,
+        "p95": 8.14,
+        "max": 8.14
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 14.31,
+        "p95": 14.31,
+        "max": 14.31
+      },
+      "seconds": {
+        "n": 1,
+        "median": 27.787,
+        "p95": 27.787,
+        "max": 27.787
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 14.214,
+        "p95": 14.214,
+        "max": 14.214
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 14.31,
+        "p95": 14.31,
+        "max": 14.31
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 8.14,
+        "p95": 8.14,
+        "max": 8.14
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 11.57,
+        "p95": 11.57,
+        "max": 11.57
+      },
+      "seconds": {
+        "n": 1,
+        "median": 28.568,
+        "p95": 28.568,
+        "max": 28.568
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 8.558,
+        "p95": 8.558,
+        "max": 8.558
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 27.68,
+        "p95": 27.68,
+        "max": 27.68
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 7.07,
+        "p95": 7.07,
+        "max": 7.07
+      }
+    }
+  },
+  "http-chat": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 3,
+        "median": 13.82,
+        "p95": 13.97,
+        "max": 13.97
+      },
+      "seconds": {
+        "n": 3,
+        "median": 31.342,
+        "p95": 35.274,
+        "max": 35.274
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 1,
+      "http_first_text_s": {
+        "n": 3,
+        "median": 1.783,
+        "p95": 2.676,
+        "max": 2.676
+      },
+      "prompt_tokens_per_s": {
+        "n": 3,
+        "median": 15.7,
+        "p95": 16.76,
+        "max": 16.76
+      },
+      "decode_tokens_per_s": {
+        "n": 3,
+        "median": 7.68,
+        "p95": 8.93,
+        "max": 8.93
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 12.44,
+        "p95": 12.44,
+        "max": 12.44
+      },
+      "seconds": {
+        "n": 1,
+        "median": 6.388,
+        "p95": 6.388,
+        "max": 6.388
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 2.676,
+        "p95": 2.676,
+        "max": 2.676
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 12.44,
+        "p95": 12.44,
+        "max": 12.44
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 8.93,
+        "p95": 8.93,
+        "max": 8.93
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 2,
+        "median": 13.895,
+        "p95": 13.97,
+        "max": 13.97
+      },
+      "seconds": {
+        "n": 2,
+        "median": 33.308,
+        "p95": 35.274,
+        "max": 35.274
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 1,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 1.4955,
+        "p95": 1.783,
+        "max": 1.783
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 16.23,
+        "p95": 16.76,
+        "max": 16.76
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 7.56,
+        "p95": 7.68,
+        "max": 7.68
+      }
+    }
+  },
+  "http-raw": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 3,
+        "median": 13.4,
+        "p95": 13.44,
+        "max": 13.44
+      },
+      "seconds": {
+        "n": 3,
+        "median": 36.665,
+        "p95": 44.23,
+        "max": 44.23
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 3,
+      "http_first_text_s": {
+        "n": 3,
+        "median": 1.49,
+        "p95": 4.667,
+        "max": 4.667
+      },
+      "prompt_tokens_per_s": {
+        "n": 3,
+        "median": 13.4,
+        "p95": 13.44,
+        "max": 13.44
+      },
+      "decode_tokens_per_s": {
+        "n": 3,
+        "median": 7.21,
+        "p95": 7.85,
+        "max": 7.85
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 11.64,
+        "p95": 11.64,
+        "max": 11.64
+      },
+      "seconds": {
+        "n": 1,
+        "median": 44.23,
+        "p95": 44.23,
+        "max": 44.23
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 1,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 4.667,
+        "p95": 4.667,
+        "max": 4.667
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 11.64,
+        "p95": 11.64,
+        "max": 11.64
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 6.52,
+        "p95": 6.52,
+        "max": 6.52
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 2,
+        "median": 13.42,
+        "p95": 13.44,
+        "max": 13.44
+      },
+      "seconds": {
+        "n": 2,
+        "median": 35.4645,
+        "p95": 36.665,
+        "max": 36.665
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 2,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 1.2645,
+        "p95": 1.49,
+        "max": 1.49
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 13.42,
+        "p95": 13.44,
+        "max": 13.44
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 7.53,
+        "p95": 7.85,
+        "max": 7.85
+      }
+    }
+  },
+  "094-replay": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 2,
+        "median": 14.87,
+        "p95": 16.46,
+        "max": 16.46
+      },
+      "seconds": {
+        "n": 2,
+        "median": 31.428,
+        "p95": 37.934,
+        "max": 37.934
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 14.5065,
+        "p95": 22.933,
+        "max": 22.933
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 26.32,
+        "p95": 39.36,
+        "max": 39.36
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 7.455,
+        "p95": 7.52,
+        "max": 7.52
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 13.28,
+        "p95": 13.28,
+        "max": 13.28
+      },
+      "seconds": {
+        "n": 1,
+        "median": 37.934,
+        "p95": 37.934,
+        "max": 37.934
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 22.933,
+        "p95": 22.933,
+        "max": 22.933
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 13.28,
+        "p95": 13.28,
+        "max": 13.28
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 7.39,
+        "p95": 7.39,
+        "max": 7.39
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 16.46,
+        "p95": 16.46,
+        "max": 16.46
+      },
+      "seconds": {
+        "n": 1,
+        "median": 24.922,
+        "p95": 24.922,
+        "max": 24.922
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 6.08,
+        "p95": 6.08,
+        "max": 6.08
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 39.36,
+        "p95": 39.36,
+        "max": 39.36
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 7.52,
+        "p95": 7.52,
+        "max": 7.52
+      }
+    }
+  },
+  "095-matched": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 2,
+        "median": 10.84,
+        "p95": 11.47,
+        "max": 11.47
+      },
+      "seconds": {
+        "n": 2,
+        "median": 23.6955,
+        "p95": 24.287,
+        "max": 24.287
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 10.3505,
+        "p95": 14.987,
+        "max": 14.987
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 17.58,
+        "p95": 24.95,
+        "max": 24.95
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 6.525,
+        "p95": 6.82,
+        "max": 6.82
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 10.21,
+        "p95": 10.21,
+        "max": 10.21
+      },
+      "seconds": {
+        "n": 1,
+        "median": 23.104,
+        "p95": 23.104,
+        "max": 23.104
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 14.987,
+        "p95": 14.987,
+        "max": 14.987
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 10.21,
+        "p95": 10.21,
+        "max": 10.21
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 6.23,
+        "p95": 6.23,
+        "max": 6.23
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 11.47,
+        "p95": 11.47,
+        "max": 11.47
+      },
+      "seconds": {
+        "n": 1,
+        "median": 24.287,
+        "p95": 24.287,
+        "max": 24.287
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 5.714,
+        "p95": 5.714,
+        "max": 5.714
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 24.95,
+        "p95": 24.95,
+        "max": 24.95
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 6.82,
+        "p95": 6.82,
+        "max": 6.82
+      }
+    }
+  },
+  "095-small": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 2,
+        "median": 11.795,
+        "p95": 11.8,
+        "max": 11.8
+      },
+      "seconds": {
+        "n": 2,
+        "median": 22.082,
+        "p95": 23.513,
+        "max": 23.513
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 9.293,
+        "p95": 12.985,
+        "max": 12.985
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 18.72,
+        "p95": 25.64,
+        "max": 25.64
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 6.825,
+        "p95": 7.06,
+        "max": 7.06
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 11.8,
+        "p95": 11.8,
+        "max": 11.8
+      },
+      "seconds": {
+        "n": 1,
+        "median": 20.651,
+        "p95": 20.651,
+        "max": 20.651
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 12.985,
+        "p95": 12.985,
+        "max": 12.985
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 11.8,
+        "p95": 11.8,
+        "max": 11.8
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 6.59,
+        "p95": 6.59,
+        "max": 6.59
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 11.79,
+        "p95": 11.79,
+        "max": 11.79
+      },
+      "seconds": {
+        "n": 1,
+        "median": 23.513,
+        "p95": 23.513,
+        "max": 23.513
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 5.601,
+        "p95": 5.601,
+        "max": 5.601
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 25.64,
+        "p95": 25.64,
+        "max": 25.64
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 7.06,
+        "p95": 7.06,
+        "max": 7.06
+      }
+    }
+  },
+  "095-2048-b512": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 2,
+        "median": 12.4,
+        "p95": 12.98,
+        "max": 12.98
+      },
+      "seconds": {
+        "n": 2,
+        "median": 24.0925,
+        "p95": 26.218,
+        "max": 26.218
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 10.6235,
+        "p95": 15.628,
+        "max": 15.628
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 19.34,
+        "p95": 25.7,
+        "max": 25.7
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 7.045,
+        "p95": 7.95,
+        "max": 7.95
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 12.98,
+        "p95": 12.98,
+        "max": 12.98
+      },
+      "seconds": {
+        "n": 1,
+        "median": 21.967,
+        "p95": 21.967,
+        "max": 21.967
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 15.628,
+        "p95": 15.628,
+        "max": 15.628
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 12.98,
+        "p95": 12.98,
+        "max": 12.98
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 7.95,
+        "p95": 7.95,
+        "max": 7.95
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 11.82,
+        "p95": 11.82,
+        "max": 11.82
+      },
+      "seconds": {
+        "n": 1,
+        "median": 26.218,
+        "p95": 26.218,
+        "max": 26.218
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 5.619,
+        "p95": 5.619,
+        "max": 5.619
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 25.7,
+        "p95": 25.7,
+        "max": 25.7
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 6.14,
+        "p95": 6.14,
+        "max": 6.14
+      }
+    }
+  },
+  "iterations/1c4-pair": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 2,
+        "median": 11.67,
+        "p95": 11.96,
+        "max": 11.96
+      },
+      "seconds": {
+        "n": 2,
+        "median": 24.0405,
+        "p95": 25.097,
+        "max": 25.097
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 13.2395,
+        "p95": 17.693,
+        "max": 17.693
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 15.715,
+        "p95": 19.47,
+        "max": 19.47
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 6.64,
+        "p95": 6.77,
+        "max": 6.77
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 11.96,
+        "p95": 11.96,
+        "max": 11.96
+      },
+      "seconds": {
+        "n": 1,
+        "median": 22.984,
+        "p95": 22.984,
+        "max": 22.984
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 17.693,
+        "p95": 17.693,
+        "max": 17.693
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 11.96,
+        "p95": 11.96,
+        "max": 11.96
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 6.51,
+        "p95": 6.51,
+        "max": 6.51
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 11.38,
+        "p95": 11.38,
+        "max": 11.38
+      },
+      "seconds": {
+        "n": 1,
+        "median": 25.097,
+        "p95": 25.097,
+        "max": 25.097
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 8.786,
+        "p95": 8.786,
+        "max": 8.786
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 19.47,
+        "p95": 19.47,
+        "max": 19.47
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 6.77,
+        "p95": 6.77,
+        "max": 6.77
+      }
+    }
+  },
+  "iterations/1c4-dialogue": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 9,
+        "median": 12.36,
+        "p95": 13.63,
+        "max": 13.63
+      },
+      "seconds": {
+        "n": 9,
+        "median": 27.869,
+        "p95": 40.086,
+        "max": 40.086
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 9,
+        "median": 17.476,
+        "p95": 33.168,
+        "max": 33.168
+      },
+      "prompt_tokens_per_s": {
+        "n": 9,
+        "median": 14.19,
+        "p95": 20.04,
+        "max": 20.04
+      },
+      "decode_tokens_per_s": {
+        "n": 9,
+        "median": 6.99,
+        "p95": 7.42,
+        "max": 7.42
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 13.11,
+        "p95": 13.11,
+        "max": 13.11
+      },
+      "seconds": {
+        "n": 1,
+        "median": 9.636,
+        "p95": 9.636,
+        "max": 9.636
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 6.229,
+        "p95": 6.229,
+        "max": 6.229
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 13.11,
+        "p95": 13.11,
+        "max": 13.11
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 7.04,
+        "p95": 7.04,
+        "max": 7.04
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 8,
+        "median": 12.005,
+        "p95": 13.63,
+        "max": 13.63
+      },
+      "seconds": {
+        "n": 8,
+        "median": 31.793,
+        "p95": 40.086,
+        "max": 40.086
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 8,
+        "median": 21.504,
+        "p95": 33.168,
+        "max": 33.168
+      },
+      "prompt_tokens_per_s": {
+        "n": 8,
+        "median": 14.99,
+        "p95": 20.04,
+        "max": 20.04
+      },
+      "decode_tokens_per_s": {
+        "n": 8,
+        "median": 6.8,
+        "p95": 7.42,
+        "max": 7.42
+      }
+    }
+  },
+  "iterations/86f-dialogue": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 9,
+        "median": 11.93,
+        "p95": 14.98,
+        "max": 14.98
+      },
+      "seconds": {
+        "n": 9,
+        "median": 23.247,
+        "p95": 80.186,
+        "max": 80.186
+      },
+      "at_least_60_s": 1,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 9,
+        "median": 6.986,
+        "p95": 65.971,
+        "max": 65.971
+      },
+      "prompt_tokens_per_s": {
+        "n": 9,
+        "median": 15.43,
+        "p95": 110.46,
+        "max": 110.46
+      },
+      "decode_tokens_per_s": {
+        "n": 9,
+        "median": 6.95,
+        "p95": 7.56,
+        "max": 7.56
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 11.35,
+        "p95": 11.35,
+        "max": 11.35
+      },
+      "seconds": {
+        "n": 1,
+        "median": 12.407,
+        "p95": 12.407,
+        "max": 12.407
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 8.919,
+        "p95": 8.919,
+        "max": 8.919
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 11.35,
+        "p95": 11.35,
+        "max": 11.35
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 6.89,
+        "p95": 6.89,
+        "max": 6.89
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 8,
+        "median": 12.44,
+        "p95": 14.98,
+        "max": 14.98
+      },
+      "seconds": {
+        "n": 8,
+        "median": 25.1575,
+        "p95": 80.186,
+        "max": 80.186
+      },
+      "at_least_60_s": 1,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 8,
+        "median": 5.858,
+        "p95": 65.971,
+        "max": 65.971
+      },
+      "prompt_tokens_per_s": {
+        "n": 8,
+        "median": 16.42,
+        "p95": 110.46,
+        "max": 110.46
+      },
+      "decode_tokens_per_s": {
+        "n": 8,
+        "median": 6.975,
+        "p95": 7.56,
+        "max": 7.56
+      }
+    }
+  },
+  "iterations/54d-dialogue": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 9,
+        "median": 12.69,
+        "p95": 15.27,
+        "max": 15.27
+      },
+      "seconds": {
+        "n": 9,
+        "median": 12.208,
+        "p95": 28.608,
+        "max": 28.608
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 9,
+        "median": 6.34,
+        "p95": 25.227,
+        "max": 25.227
+      },
+      "prompt_tokens_per_s": {
+        "n": 9,
+        "median": 14.9,
+        "p95": 90.36,
+        "max": 90.36
+      },
+      "decode_tokens_per_s": {
+        "n": 9,
+        "median": 6.25,
+        "p95": 8.32,
+        "max": 8.32
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 14.9,
+        "p95": 14.9,
+        "max": 14.9
+      },
+      "seconds": {
+        "n": 1,
+        "median": 10.37,
+        "p95": 10.37,
+        "max": 10.37
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 6.868,
+        "p95": 6.868,
+        "max": 6.868
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 14.9,
+        "p95": 14.9,
+        "max": 14.9
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 6.88,
+        "p95": 6.88,
+        "max": 6.88
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 8,
+        "median": 12.295,
+        "p95": 15.27,
+        "max": 15.27
+      },
+      "seconds": {
+        "n": 8,
+        "median": 13.405,
+        "p95": 28.608,
+        "max": 28.608
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 8,
+        "median": 5.869,
+        "p95": 25.227,
+        "max": 25.227
+      },
+      "prompt_tokens_per_s": {
+        "n": 8,
+        "median": 15.015,
+        "p95": 90.36,
+        "max": 90.36
+      },
+      "decode_tokens_per_s": {
+        "n": 8,
+        "median": 6.24,
+        "p95": 8.32,
+        "max": 8.32
+      }
+    }
+  },
+  "iterations/54d-challenge": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 6,
+        "median": 12.18,
+        "p95": 13.12,
+        "max": 13.12
+      },
+      "seconds": {
+        "n": 6,
+        "median": 15.065,
+        "p95": 34.005,
+        "max": 34.005
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 6,
+        "median": 5.8415,
+        "p95": 25.366,
+        "max": 25.366
+      },
+      "prompt_tokens_per_s": {
+        "n": 6,
+        "median": 29.15,
+        "p95": 120.75,
+        "max": 120.75
+      },
+      "decode_tokens_per_s": {
+        "n": 6,
+        "median": 6.955,
+        "p95": 7.29,
+        "max": 7.29
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 13.12,
+        "p95": 13.12,
+        "max": 13.12
+      },
+      "seconds": {
+        "n": 1,
+        "median": 16.236,
+        "p95": 16.236,
+        "max": 16.236
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 9.055,
+        "p95": 9.055,
+        "max": 9.055
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 13.12,
+        "p95": 13.12,
+        "max": 13.12
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 7.29,
+        "p95": 7.29,
+        "max": 7.29
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 5,
+        "median": 12.07,
+        "p95": 12.64,
+        "max": 12.64
+      },
+      "seconds": {
+        "n": 5,
+        "median": 13.894,
+        "p95": 34.005,
+        "max": 34.005
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 5,
+        "median": 2.628,
+        "p95": 25.366,
+        "max": 25.366
+      },
+      "prompt_tokens_per_s": {
+        "n": 5,
+        "median": 45.12,
+        "p95": 120.75,
+        "max": 120.75
+      },
+      "decode_tokens_per_s": {
+        "n": 5,
+        "median": 6.85,
+        "p95": 7.28,
+        "max": 7.28
+      }
+    }
+  },
+  "095-conversation": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 9,
+        "median": 12.25,
+        "p95": 15.69,
+        "max": 15.69
+      },
+      "seconds": {
+        "n": 9,
+        "median": 15.003,
+        "p95": 41.365,
+        "max": 41.365
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 9,
+        "median": 7.022,
+        "p95": 33.141,
+        "max": 33.141
+      },
+      "prompt_tokens_per_s": {
+        "n": 9,
+        "median": 16.42,
+        "p95": 88.35,
+        "max": 88.35
+      },
+      "decode_tokens_per_s": {
+        "n": 9,
+        "median": 6.37,
+        "p95": 8.28,
+        "max": 8.28
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 12.25,
+        "p95": 12.25,
+        "max": 12.25
+      },
+      "seconds": {
+        "n": 1,
+        "median": 13.196,
+        "p95": 13.196,
+        "max": 13.196
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 9.34,
+        "p95": 9.34,
+        "max": 9.34
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 12.25,
+        "p95": 12.25,
+        "max": 12.25
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 6.37,
+        "p95": 6.37,
+        "max": 6.37
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 8,
+        "median": 11.77,
+        "p95": 15.69,
+        "max": 15.69
+      },
+      "seconds": {
+        "n": 8,
+        "median": 16.224,
+        "p95": 41.365,
+        "max": 41.365
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 8,
+        "median": 5.559,
+        "p95": 33.141,
+        "max": 33.141
+      },
+      "prompt_tokens_per_s": {
+        "n": 8,
+        "median": 16.84,
+        "p95": 88.35,
+        "max": 88.35
+      },
+      "decode_tokens_per_s": {
+        "n": 8,
+        "median": 6.5,
+        "p95": 8.28,
+        "max": 8.28
+      }
+    }
+  },
+  "095-challenge": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 6,
+        "median": 11.185,
+        "p95": 15.56,
+        "max": 15.56
+      },
+      "seconds": {
+        "n": 6,
+        "median": 19.3875,
+        "p95": 41.997,
+        "max": 41.997
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 6,
+        "median": 7.3765,
+        "p95": 26.854,
+        "max": 26.854
+      },
+      "prompt_tokens_per_s": {
+        "n": 6,
+        "median": 37.76,
+        "p95": 115.74,
+        "max": 115.74
+      },
+      "decode_tokens_per_s": {
+        "n": 6,
+        "median": 6.355,
+        "p95": 7.76,
+        "max": 7.76
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 10.85,
+        "p95": 10.85,
+        "max": 10.85
+      },
+      "seconds": {
+        "n": 1,
+        "median": 24.766,
+        "p95": 24.766,
+        "max": 24.766
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 11.694,
+        "p95": 11.694,
+        "max": 11.694
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 10.85,
+        "p95": 10.85,
+        "max": 10.85
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 6.22,
+        "p95": 6.22,
+        "max": 6.22
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 5,
+        "median": 11.52,
+        "p95": 15.56,
+        "max": 15.56
+      },
+      "seconds": {
+        "n": 5,
+        "median": 14.009,
+        "p95": 41.997,
+        "max": 41.997
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 5,
+        "median": 3.059,
+        "p95": 26.854,
+        "max": 26.854
+      },
+      "prompt_tokens_per_s": {
+        "n": 5,
+        "median": 59.86,
+        "p95": 115.74,
+        "max": 115.74
+      },
+      "decode_tokens_per_s": {
+        "n": 5,
+        "median": 6.49,
+        "p95": 7.76,
+        "max": 7.76
+      }
+    }
+  },
+  "deterministic_recall_ms": {
+    "n": 8,
+    "median": 0.817,
+    "p95": 35.604,
+    "max": 35.604
+  },
+  "all_095_4k_linux_warm": {
+    "uncached_tokens_per_s": {
+      "n": 13,
+      "median": 11.52,
+      "p95": 15.69,
+      "max": 15.69
+    },
+    "seconds": {
+      "n": 13,
+      "median": 15.003,
+      "p95": 41.997,
+      "max": 41.997
+    },
+    "at_least_60_s": 0,
+    "noncompletions": 0,
+    "http_first_text_s": {
+      "n": 13,
+      "median": 4.096,
+      "p95": 33.141,
+      "max": 33.141
+    },
+    "prompt_tokens_per_s": {
+      "n": 13,
+      "median": 17.26,
+      "p95": 115.74,
+      "max": 115.74
+    },
+    "decode_tokens_per_s": {
+      "n": 13,
+      "median": 6.49,
+      "p95": 8.28,
+      "max": 8.28
+    }
+  },
+  "iterations/windows-1c4/conversation": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 9,
+        "median": 15.07,
+        "p95": 15.8,
+        "max": 15.8
+      },
+      "seconds": {
+        "n": 9,
+        "median": 24.627,
+        "p95": 32.233,
+        "max": 32.233
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 9,
+        "median": 17.012,
+        "p95": 31.369,
+        "max": 31.369
+      },
+      "prompt_tokens_per_s": {
+        "n": 9,
+        "median": 17.86,
+        "p95": 22.75,
+        "max": 22.75
+      },
+      "decode_tokens_per_s": {
+        "n": 9,
+        "median": 9.82,
+        "p95": 11.23,
+        "max": 11.23
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 15.76,
+        "p95": 15.76,
+        "max": 15.76
+      },
+      "seconds": {
+        "n": 1,
+        "median": 10.714,
+        "p95": 10.714,
+        "max": 10.714
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 8.597,
+        "p95": 8.597,
+        "max": 8.597
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 15.76,
+        "p95": 15.76,
+        "max": 15.76
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 7.39,
+        "p95": 7.39,
+        "max": 7.39
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 8,
+        "median": 14.915,
+        "p95": 15.8,
+        "max": 15.8
+      },
+      "seconds": {
+        "n": 8,
+        "median": 26.4885,
+        "p95": 32.233,
+        "max": 32.233
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 8,
+        "median": 18.959,
+        "p95": 31.369,
+        "max": 31.369
+      },
+      "prompt_tokens_per_s": {
+        "n": 8,
+        "median": 18.8,
+        "p95": 22.75,
+        "max": 22.75
+      },
+      "decode_tokens_per_s": {
+        "n": 8,
+        "median": 9.915,
+        "p95": 11.23,
+        "max": 11.23
+      }
+    }
+  },
+  "iterations/windows-1c4/chat": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 2,
+        "median": 26.058,
+        "p95": 27.626,
+        "max": 27.626
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 1,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 2.302,
+        "p95": 2.621,
+        "max": 2.621
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 16.745,
+        "p95": 17.9,
+        "max": 17.9
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 10.095,
+        "p95": 10.25,
+        "max": 10.25
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 24.49,
+        "p95": 24.49,
+        "max": 24.49
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 2.621,
+        "p95": 2.621,
+        "max": 2.621
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 15.59,
+        "p95": 15.59,
+        "max": 15.59
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 10.25,
+        "p95": 10.25,
+        "max": 10.25
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 27.626,
+        "p95": 27.626,
+        "max": 27.626
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 1,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 1.983,
+        "p95": 1.983,
+        "max": 1.983
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 17.9,
+        "p95": 17.9,
+        "max": 17.9
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 9.94,
+        "p95": 9.94,
+        "max": 9.94
+      }
+    }
+  },
+  "iterations/windows-1c4/095": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 2,
+        "median": 15.6995,
+        "p95": 17.335,
+        "max": 17.335
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 11.314,
+        "p95": 12.602,
+        "max": 12.602
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 20.895,
+        "p95": 26.12,
+        "max": 26.12
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 8.48,
+        "p95": 10.54,
+        "max": 10.54
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 14.064,
+        "p95": 14.064,
+        "max": 14.064
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 10.026,
+        "p95": 10.026,
+        "max": 10.026
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 15.67,
+        "p95": 15.67,
+        "max": 15.67
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 6.42,
+        "p95": 6.42,
+        "max": 6.42
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 17.335,
+        "p95": 17.335,
+        "max": 17.335
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 12.602,
+        "p95": 12.602,
+        "max": 12.602
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 26.12,
+        "p95": 26.12,
+        "max": 26.12
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 10.54,
+        "p95": 10.54,
+        "max": 10.54
+      }
+    }
+  },
+  "iterations/windows-1c4/094": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 2,
+        "median": 24.062,
+        "p95": 26.299,
+        "max": 26.299
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 12.186,
+        "p95": 12.663,
+        "max": 12.663
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 25.72,
+        "p95": 35.8,
+        "max": 35.8
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 10.395,
+        "p95": 10.6,
+        "max": 10.6
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 21.825,
+        "p95": 21.825,
+        "max": 21.825
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 11.709,
+        "p95": 11.709,
+        "max": 11.709
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 15.64,
+        "p95": 15.64,
+        "max": 15.64
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 10.6,
+        "p95": 10.6,
+        "max": 10.6
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 26.299,
+        "p95": 26.299,
+        "max": 26.299
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 12.663,
+        "p95": 12.663,
+        "max": 12.663
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 35.8,
+        "p95": 35.8,
+        "max": 35.8
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 10.19,
+        "p95": 10.19,
+        "max": 10.19
+      }
+    }
+  },
+  "iterations/windows-54d/conversation": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 9,
+        "median": 14.87,
+        "p95": 15.16,
+        "max": 15.16
+      },
+      "seconds": {
+        "n": 9,
+        "median": 12.493,
+        "p95": 32.15,
+        "max": 32.15
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 9,
+        "median": 6.672,
+        "p95": 28.597,
+        "max": 28.597
+      },
+      "prompt_tokens_per_s": {
+        "n": 9,
+        "median": 16.1,
+        "p95": 102.04,
+        "max": 102.04
+      },
+      "decode_tokens_per_s": {
+        "n": 9,
+        "median": 8.27,
+        "p95": 8.44,
+        "max": 8.44
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 15.1,
+        "p95": 15.1,
+        "max": 15.1
+      },
+      "seconds": {
+        "n": 1,
+        "median": 10.036,
+        "p95": 10.036,
+        "max": 10.036
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 6.672,
+        "p95": 6.672,
+        "max": 6.672
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 15.1,
+        "p95": 15.1,
+        "max": 15.1
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 8.27,
+        "p95": 8.27,
+        "max": 8.27
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 8,
+        "median": 14.78,
+        "p95": 15.16,
+        "max": 15.16
+      },
+      "seconds": {
+        "n": 8,
+        "median": 12.575,
+        "p95": 32.15,
+        "max": 32.15
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 8,
+        "median": 6.2075,
+        "p95": 28.597,
+        "max": 28.597
+      },
+      "prompt_tokens_per_s": {
+        "n": 8,
+        "median": 16.365,
+        "p95": 102.04,
+        "max": 102.04
+      },
+      "decode_tokens_per_s": {
+        "n": 8,
+        "median": 8.195,
+        "p95": 8.44,
+        "max": 8.44
+      }
+    }
+  },
+  "iterations/windows-54d/095": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 2,
+        "median": 18.008,
+        "p95": 19.026,
+        "max": 19.026
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 6.52,
+        "p95": 8.432,
+        "max": 8.432
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 23.78,
+        "p95": 32.41,
+        "max": 32.41
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 8.295,
+        "p95": 8.39,
+        "max": 8.39
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 16.99,
+        "p95": 16.99,
+        "max": 16.99
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 8.432,
+        "p95": 8.432,
+        "max": 8.432
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 15.15,
+        "p95": 15.15,
+        "max": 15.15
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 8.39,
+        "p95": 8.39,
+        "max": 8.39
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 19.026,
+        "p95": 19.026,
+        "max": 19.026
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 4.608,
+        "p95": 4.608,
+        "max": 4.608
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 32.41,
+        "p95": 32.41,
+        "max": 32.41
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 8.2,
+        "p95": 8.2,
+        "max": 8.2
+      }
+    }
+  },
+  "iterations/windows-54d/chat": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 2,
+        "median": 32.035,
+        "p95": 34.543,
+        "max": 34.543
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 1,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 2.397,
+        "p95": 3.034,
+        "max": 3.034
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 15.73,
+        "p95": 16.84,
+        "max": 16.84
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 7.875,
+        "p95": 7.91,
+        "max": 7.91
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 29.527,
+        "p95": 29.527,
+        "max": 29.527
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 3.034,
+        "p95": 3.034,
+        "max": 3.034
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 14.62,
+        "p95": 14.62,
+        "max": 14.62
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 7.91,
+        "p95": 7.91,
+        "max": 7.91
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 34.543,
+        "p95": 34.543,
+        "max": 34.543
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 1,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 1.76,
+        "p95": 1.76,
+        "max": 1.76
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 16.84,
+        "p95": 16.84,
+        "max": 16.84
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 7.84,
+        "p95": 7.84,
+        "max": 7.84
+      }
+    }
+  },
+  "iterations/windows-54d/094": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 2,
+        "median": 28.0845,
+        "p95": 31.654,
+        "max": 31.654
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 12.901,
+        "p95": 18.951,
+        "max": 18.951
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 25.14,
+        "p95": 35.15,
+        "max": 35.15
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 7.995,
+        "p95": 8.14,
+        "max": 8.14
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 24.515,
+        "p95": 24.515,
+        "max": 24.515
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 18.951,
+        "p95": 18.951,
+        "max": 18.951
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 15.13,
+        "p95": 15.13,
+        "max": 15.13
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 8.14,
+        "p95": 8.14,
+        "max": 8.14
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 31.654,
+        "p95": 31.654,
+        "max": 31.654
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 6.851,
+        "p95": 6.851,
+        "max": 6.851
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 35.15,
+        "p95": 35.15,
+        "max": 35.15
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 7.85,
+        "p95": 7.85,
+        "max": 7.85
+      }
+    }
+  },
+  "windows/conversation": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 9,
+        "median": 15.25,
+        "p95": 15.87,
+        "max": 15.87
+      },
+      "seconds": {
+        "n": 9,
+        "median": 10.572,
+        "p95": 29.867,
+        "max": 29.867
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 9,
+        "median": 6.193,
+        "p95": 25.065,
+        "max": 25.065
+      },
+      "prompt_tokens_per_s": {
+        "n": 9,
+        "median": 18.72,
+        "p95": 121.06,
+        "max": 121.06
+      },
+      "decode_tokens_per_s": {
+        "n": 9,
+        "median": 10.44,
+        "p95": 10.82,
+        "max": 10.82
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 15.86,
+        "p95": 15.86,
+        "max": 15.86
+      },
+      "seconds": {
+        "n": 1,
+        "median": 7.999,
+        "p95": 7.999,
+        "max": 7.999
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 6.193,
+        "p95": 6.193,
+        "max": 6.193
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 15.86,
+        "p95": 15.86,
+        "max": 15.86
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 10.81,
+        "p95": 10.81,
+        "max": 10.81
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 8,
+        "median": 15.21,
+        "p95": 15.87,
+        "max": 15.87
+      },
+      "seconds": {
+        "n": 8,
+        "median": 11.032,
+        "p95": 29.867,
+        "max": 29.867
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 8,
+        "median": 5.4565,
+        "p95": 25.065,
+        "max": 25.065
+      },
+      "prompt_tokens_per_s": {
+        "n": 8,
+        "median": 19.295,
+        "p95": 121.06,
+        "max": 121.06
+      },
+      "decode_tokens_per_s": {
+        "n": 8,
+        "median": 10.31,
+        "p95": 10.82,
+        "max": 10.82
+      }
+    }
+  },
+  "windows/chat": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 2,
+        "median": 25.7,
+        "p95": 26.87,
+        "max": 26.87
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 1,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 2.2095,
+        "p95": 2.731,
+        "max": 2.731
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 16.74,
+        "p95": 17.86,
+        "max": 17.86
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 10.205,
+        "p95": 10.23,
+        "max": 10.23
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 24.53,
+        "p95": 24.53,
+        "max": 24.53
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 2.731,
+        "p95": 2.731,
+        "max": 2.731
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 15.62,
+        "p95": 15.62,
+        "max": 15.62
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 10.23,
+        "p95": 10.23,
+        "max": 10.23
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 26.87,
+        "p95": 26.87,
+        "max": 26.87
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 1,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 1.688,
+        "p95": 1.688,
+        "max": 1.688
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 17.86,
+        "p95": 17.86,
+        "max": 17.86
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 10.18,
+        "p95": 10.18,
+        "max": 10.18
+      }
+    }
+  },
+  "windows/095": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 2,
+        "median": 13.924,
+        "p95": 15.514,
+        "max": 15.514
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 8.0685,
+        "p95": 10.359,
+        "max": 10.359
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 24.82,
+        "p95": 33.81,
+        "max": 33.81
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 10.93,
+        "p95": 11.24,
+        "max": 11.24
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 12.334,
+        "p95": 12.334,
+        "max": 12.334
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 10.359,
+        "p95": 10.359,
+        "max": 10.359
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 15.83,
+        "p95": 15.83,
+        "max": 15.83
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 11.24,
+        "p95": 11.24,
+        "max": 11.24
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 15.514,
+        "p95": 15.514,
+        "max": 15.514
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 5.778,
+        "p95": 5.778,
+        "max": 5.778
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 33.81,
+        "p95": 33.81,
+        "max": 33.81
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 10.62,
+        "p95": 10.62,
+        "max": 10.62
+      }
+    }
+  },
+  "windows/094": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 2,
+        "median": 22.345,
+        "p95": 23.114,
+        "max": 23.114
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 2,
+        "median": 10.681,
+        "p95": 13.455,
+        "max": 13.455
+      },
+      "prompt_tokens_per_s": {
+        "n": 2,
+        "median": 25.955,
+        "p95": 36.19,
+        "max": 36.19
+      },
+      "decode_tokens_per_s": {
+        "n": 2,
+        "median": 10.405,
+        "p95": 10.63,
+        "max": 10.63
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 21.576,
+        "p95": 21.576,
+        "max": 21.576
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 13.455,
+        "p95": 13.455,
+        "max": 13.455
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 15.72,
+        "p95": 15.72,
+        "max": 15.72
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 10.63,
+        "p95": 10.63,
+        "max": 10.63
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 0
+      },
+      "seconds": {
+        "n": 1,
+        "median": 23.114,
+        "p95": 23.114,
+        "max": 23.114
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 7.907,
+        "p95": 7.907,
+        "max": 7.907
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 36.19,
+        "p95": 36.19,
+        "max": 36.19
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 10.18,
+        "p95": 10.18,
+        "max": 10.18
+      }
+    }
+  },
+  "iterations/consistency-check": {
+    "all_neural": {
+      "uncached_tokens_per_s": {
+        "n": 9,
+        "median": 11.2,
+        "p95": 13.09,
+        "max": 13.09
+      },
+      "seconds": {
+        "n": 9,
+        "median": 15.412,
+        "p95": 37.712,
+        "max": 37.712
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 9,
+        "median": 9.516,
+        "p95": 31.755,
+        "max": 31.755
+      },
+      "prompt_tokens_per_s": {
+        "n": 9,
+        "median": 15.11,
+        "p95": 88.59,
+        "max": 88.59
+      },
+      "decode_tokens_per_s": {
+        "n": 9,
+        "median": 6.63,
+        "p95": 7.24,
+        "max": 7.24
+      }
+    },
+    "first": {
+      "uncached_tokens_per_s": {
+        "n": 1,
+        "median": 10.72,
+        "p95": 10.72,
+        "max": 10.72
+      },
+      "seconds": {
+        "n": 1,
+        "median": 13.442,
+        "p95": 13.442,
+        "max": 13.442
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 1,
+        "median": 9.588,
+        "p95": 9.588,
+        "max": 9.588
+      },
+      "prompt_tokens_per_s": {
+        "n": 1,
+        "median": 10.72,
+        "p95": 10.72,
+        "max": 10.72
+      },
+      "decode_tokens_per_s": {
+        "n": 1,
+        "median": 6.21,
+        "p95": 6.21,
+        "max": 6.21
+      }
+    },
+    "subsequent": {
+      "uncached_tokens_per_s": {
+        "n": 8,
+        "median": 11.235,
+        "p95": 13.09,
+        "max": 13.09
+      },
+      "seconds": {
+        "n": 8,
+        "median": 16.324,
+        "p95": 37.712,
+        "max": 37.712
+      },
+      "at_least_60_s": 0,
+      "noncompletions": 0,
+      "http_first_text_s": {
+        "n": 8,
+        "median": 7.541,
+        "p95": 31.755,
+        "max": 31.755
+      },
+      "prompt_tokens_per_s": {
+        "n": 8,
+        "median": 15.875,
+        "p95": 88.59,
+        "max": 88.59
+      },
+      "decode_tokens_per_s": {
+        "n": 8,
+        "median": 6.67,
+        "p95": 7.24,
+        "max": 7.24
+      }
+    }
+  }
+}

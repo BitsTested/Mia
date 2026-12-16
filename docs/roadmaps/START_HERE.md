@@ -1,3 +1,11 @@
+# 0.9.5 | Performance recovery review · December 16, 2026
+
+**Feature freeze active. Hold release and owner installation.** Work on `mia/095-performance-recovery`. The verified package uses `cfdbfedbd9b5b95c27ff8996d631d9b0b30e71ba`. The branch begins at the [Director’s mandate](095_PERFORMANCE_RECOVERY_MANDATE.md). The official channel remains v0.9.4, which failed physical acceptance.
+
+Start with the [recovery roadmap](095_RECOVERY_ROADMAP.md), [measured results](095_VALIDATION.md), [complete model replies](095_CONVERSATION_RESULTS.md) and [worker handoff](095_WORKER_TO_MANAGER_HANDOFF.md). The packaged changes address the greeting collision, costly prompt construction, managed Vulkan discovery and ownership checks, and Windows runner shutdown. The controlled 0.9.4 update and restore passed on both desktop platforms. The base Ally has no 0.9.5 measurements. Accuracy and speech failures remain open. Preserve the previous diagnostics and all approved assets.
+
+---
+
 # 0.9.5 | Director-authorized performance-only feature freeze (December 16, 2026)
 
 No new features. The Director's exclusive current use platform is the base ROG Xbox Ally. Fix the actual conversation engine and performance regression before any expansion. First isolate direct Ollama performance versus the exact application, reproduce missed conversational intent and prompt-scope failures, and establish safe memory-aware CPU/Radeon use. Current 0.9.4 physical gate failed. [Binding performance recovery mandate](095_PERFORMANCE_RECOVERY_MANDATE.md). No publication or merge without specific approval.
