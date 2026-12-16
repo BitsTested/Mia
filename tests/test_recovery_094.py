@@ -68,6 +68,29 @@ class OrdinaryContextTests(TestCase):
             self.assertEqual(model.last_metrics["context_scope"], "unchanged")
             self.assertGreater(model.last_metrics["prompt_input_bytes"]["retrieval"], 0)
 
+    def test_independent_scenarios_preserve_the_question_and_guard_evidence(self):
+        model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
+        with patch.object(model, "_read_chat", return_value=self.response) as send:
+            for question in ("Tengo media hora para prepararme. Suggest one useful thing I could do.",
+                             "A tap delivers seven gallons in five minutes. How much would it deliver in ten minutes?",
+                             "Dos botellas contienen agua. Una está abierta. Si las muevo, ¿qué puedo esperar?"):
+                model.answer(question, {"language": "es"})
+                self.assertEqual(model.last_metrics["context_scope"], "fresh_standalone", question)
+                self.assertEqual(json.loads(send.call_args.args[0].data)["messages"][-1]["content"], question)
+            model.answer("Tengo una cita. Give me the address I told you earlier.", {"language": "es"})
+            self.assertEqual(model.last_metrics["context_scope"], "unchanged")
+
+    def test_stock_walk_metadata_covers_every_approved_phase(self):
+        import mia_walk_1ef7 as approved
+        from mia_avatar_context import completed_activity
+        for direction, clip in approved.verified_index()["clips"].items():
+            count = len(clip["frames"])
+            self.assertTrue(approved.valid_state("gym", direction, count - 1))
+            self.assertFalse(approved.valid_state("gym", direction, count))
+            event = {"clip": direction, "outfit": "gym", "artwork": approved.SOURCE, "cycles": 1}
+            self.assertEqual(completed_activity(event), event)
+            self.assertIsNone(completed_activity(dict(event, cycles=0)))
+
 
 class InferenceRecoveryTests(TestCase):
     def test_specific_failures_are_silent_without_history_or_duplicate_inference(self):

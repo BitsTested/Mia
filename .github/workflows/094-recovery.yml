@@ -3,7 +3,13 @@ name: MIA 0.9.4 recovery acceptance
 on:
   push:
     branches: [integration/mia-092-application]
-    paths: ['.github/workflows/094-recovery.yml']
+    paths:
+      - '.github/workflows/094-recovery.yml'
+      - 'mia_*.py'
+      - 'mia_desktop.pyw'
+      - 'qa/1ef6/*legacy*'
+      - 'qa/release_acceptance/**'
+      - 'tests/test_recovery_094.py'
   workflow_dispatch:
 
 permissions:

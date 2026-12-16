@@ -51,6 +51,7 @@ ORDINARY_SYSTEM_PROMPT = COMPANION_STYLE + (
     "Carry forward earlier facts and constraints, applying the user's corrections. "
     "Distinguish what is held constant from what changes. Check that the conclusion follows from the mechanism. "
     "If another condition would change the answer, say which. Earlier replies may be wrong. "
+    "For calculations give the essential steps and result once. Keep advice tied to the stated goal. "
     "Never invent shared memories, actions or device observations."
 )
 

@@ -15,7 +15,7 @@ from mia_update import load_manifest
 PIPELINE = (
     "submission_to_worker_ms", "asr_model_cold", "asr_init_ms", "asr_total_ms",
     "record_total_ms", "review_backend_ready_ms", "confirmation_queue_ms",
-    "transcript_repair_ms", "repair_attempts", "routing_context_and_reply_ms",
+    "transcript_repair_ms", "repair_attempts", "repair_deferred", "routing_context_and_reply_ms",
     "reply_ready_from_input_ms", "worker_complete_from_input_ms",
     "speech_prepare_and_play_ms", "reply_to_playback_ready_ms",
     "playback_ready_from_input_ms", "speech_cancelled", "speech_failed", "cancel_request_to_worker_complete_ms",
@@ -70,6 +70,7 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
     policy = model.get("acceleration") or {}
     return {
         "input": choice(pipeline.get("input"), ("typed", "voice", "confirmed_voice")),
+        "repair_policy": choice(pipeline.get("repair_policy"), ("selective", "review_first", "legacy")),
         "audio_pipeline": choice(voice.get("audio_pipeline"), ("silent", "coordinated", "concurrent", "sequential")),
         "pipeline": metrics(pipeline, PIPELINE),
         "response": metrics(voice, VOICE),

@@ -298,6 +298,19 @@ _SOCIAL_CHECK_IN = re.compile(
 _MESSAGE_CHECK_IN = re.compile(
     rf"(?:{_GREETING} )?(?:mia )?(?:can you hear me|are you there|did you get my message|"
     r"me (?:escuchas|oyes)|estas ahi|te llego mi mensaje)", re.I)
+_SITUATION_ADVICE = re.compile(
+    r"(?:i (?:have|want|need|am)|tengo|quiero|necesito) [^.!?;]{8,120}[.!]\s+"
+    r"(?:give me|suggest|what (?:should|can) i|dame|sugiere|que (?:puedo|debo)) [^.!?;]{8,140}[.!?]?", re.I)
+_GIVEN_SCENARIO = re.compile(
+    r"(?:a|an|one|two|three|four|un|una|uno|dos|tres|cuatro) [^.!?;]{14,210}[.!]\s+"
+    r"(?:[^.!?;]{8,150}[.!]\s+){0,2}"
+    r"(?:how (?:much|many|does|would)|what (?:would|is|can)|if|si|cuanto|cuanta|cuantas|cuantos|que) "
+    r"[^.!?;]{8,210}[?]", re.I)
+_CONTEXT_REFERENCE = re.compile(
+    r"\b(?:saved|last|previous|earlier|remember|again|memory|profile|battery|device|file|calendar|"
+    r"stored|birthday|recogniz\w*|name|mia|you told|you know|we discussed|"
+    r"guard\w*|anterior|de antes|recuer\w*|memoria|perfil|bateria|equipo|dispositivo|archivo|"
+    r"calendario|cumpleanos|reconoc\w*|nombre|me dijiste|hablamos)\b", re.I)
 
 
 def everyday_check_in(message):
@@ -333,6 +346,9 @@ def standalone_question(message, context, *, allow_local_conditions=False):
         return True
     if not allow_local_conditions:
         return False
+    if not _CONTEXT_REFERENCE.search(text) and (
+            _SITUATION_ADVICE.fullmatch(text) or _GIVEN_SCENARIO.fullmatch(text.replace("¿", ""))):
+        return True
     # After an independently named topic, a condition may use first person
     # and refer back to that topic within the same sentence.
     clauses = re.fullmatch(r"(.+?) (?:when|if|cuando|si) ([^?!.;:\r\n]{8,105})[?]?", text)
@@ -355,15 +371,20 @@ _FOLLOWUP_PRIVATE = re.compile(
     r"yesterday|tomorrow|today|location|appointment|device|battery|"
     r"recuerd\w*|memoria|perfil|cumpleanos|identidad|calendario|feriado|"
     r"ayer|manana|hoy|ubicacion|cita|dispositivo|bateria)\b", re.I)
+_SCENARIO_CORRECTION = re.compile(
+    r"(?:i meant|en realidad|quise decir|me referia a) [^?!.;:\r\n]{6,125}[.!]\s+"
+    r"(?:what changes|how (?:much|many) now|que cambia|cuanto cambia)[?]", re.I)
 
 
-def _public_followup(message):
+def _public_followup(message, *, allow_local_conditions=False):
     text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
                    if not unicodedata.combining(c)).strip().replace("¿", "")
     if any(ch in message for ch in '"“”«»{}[]') or _FOLLOWUP_PRIVATE.search(text):
         return False
     correction = _PUBLIC_CORRECTION.fullmatch(text)
     return (_FOLLOWUP.fullmatch(text) is not None
+            or (allow_local_conditions and _SCENARIO_CORRECTION.fullmatch(text) is not None
+                and not _CONTEXT_REFERENCE.search(text))
             or (correction is not None and _TURN_DEPENDENCY.search(correction[1]) is None))
 
 
@@ -371,7 +392,8 @@ def standalone_followup(message, context, *, full_window=False, allow_local_cond
     """Carry complete public exchanges without dropping earlier context."""
     recent = context.get("recent_session_turns")
     limit = RECENT_TURNS if full_window else RECENT_TURNS-1
-    if not isinstance(recent, list) or not 1 <= len(recent) <= limit or not _public_followup(message):
+    if (not isinstance(recent, list) or not 1 <= len(recent) <= limit
+            or not _public_followup(message, allow_local_conditions=allow_local_conditions)):
         return None
     if any(turn.get("status") != "unverified" or not 0 < len(turn.get("mia", "")) < 1500
            for turn in recent):
@@ -379,7 +401,7 @@ def standalone_followup(message, context, *, full_window=False, allow_local_cond
     other = {key: value for key, value in context.items() if key != "recent_session_turns"}
     if not standalone_question(recent[0].get("user", ""), other, allow_local_conditions=allow_local_conditions):
         return None
-    if any(not _public_followup(turn.get("user", "")) for turn in recent[1:]):
+    if any(not _public_followup(turn.get("user", ""), allow_local_conditions=allow_local_conditions) for turn in recent[1:]):
         return None
     return recent
 

@@ -17,6 +17,9 @@ def completed_activity(event):
         return None
     from mia_animation_084 import SOURCE, MOTION_LENGTHS
     import mia_walk_1ef2 as walk_candidate
+    import mia_walk_1ef7 as approved_walk
+    if source == approved_walk.SOURCE and approved_walk.valid_state("gym", clip, 0):
+        return {"clip": clip, "outfit": "gym", "artwork": source, "cycles": cycles}
     if source == walk_candidate.SOURCE and clip in walk_candidate.MOTION_LENGTHS:
         return {"clip":clip,"outfit":"gym","artwork":source,"cycles":cycles}
     if source == SOURCE and clip in MOTION_LENGTHS:

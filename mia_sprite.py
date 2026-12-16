@@ -499,6 +499,8 @@ class WalkingSprite:
             self.clear_timer()
             outfit, clip, index = self.state()
             source, _ = self.art.source_for_frame(outfit, clip, index)
+            if clip in getattr(self.art, "walk_1ef7_clips", {}):
+                source = reconstructed_walk.SOURCE
             from mia_avatar_context import completed_activity
             completed = completed_activity({
                 "clip": clip, "outfit": outfit, "artwork": source,

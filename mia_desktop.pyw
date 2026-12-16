@@ -189,6 +189,17 @@ class Worker:
                         session.review_first=False
                         self.events.put(("runtime_detail","Selective transcription repair "+("enabled" if session.selective_repair else "disabled")+" for this session. All transcripts still require explicit review."))
                         self.events.put(("idle",None))
+                    elif job=="performance_repair_mode":
+                        mode,=args
+                        if mode not in ("selective", "review_first", "legacy"):
+                            raise ValueError("Unsupported transcription repair mode.")
+                        session.selective_repair=mode=="selective"
+                        session.review_first=mode=="review_first"
+                        detail={"selective":"Selective transcription repair enabled.",
+                                "review_first":"Transcription review uses the local recognition draft.",
+                                "legacy":"0.9.3 transcription repair enabled for this session."}
+                        self.events.put(("runtime_detail",detail[mode]+" All transcripts require explicit review."))
+                        self.events.put(("idle",None))
                     elif job in ("performance_report","performance_baseline","performance_preset","performance_benchmark","performance_vulkan","performance_cpu_recovery","performance_prompt","performance_docked_acceleration","performance_adaptive_radeon","performance_stream","performance_early_voice","performance_battery_voice","performance_retention","performance_preload","performance_single_wait"):
                         if self.runtime is None or initial_runner_options is None:
                             self.events.put(("runtime_detail","Performance controls require a real local Ollama engine."))
@@ -889,7 +900,11 @@ class App:
         perf_menu.add_command(label="Toggle progressive text (experimental)",command=lambda:self.performance_action("performance_stream"))
         perf_menu.add_command(label="Toggle concurrent speech preparation (experimental)",command=lambda:self.performance_action("performance_early_voice"))
         perf_menu.add_command(label="Coordinated single wait (enabled)",state="disabled")
-        perf_menu.add_command(label="Selective transcription repair (experimental)",command=lambda:self.performance_action("performance_selective_repair"))
+        repair_menu=tk.Menu(perf_menu,tearoff=False,bg=PANEL,fg=TEXT)
+        perf_menu.add_cascade(label="Transcription repair",menu=repair_menu)
+        for label, mode in (("Selective (default)", "selective"), ("Review only", "review_first"),
+                            ("Compare with 0.9.3 repair", "legacy")):
+            repair_menu.add_command(label=label,command=lambda selected=mode:self.performance_action("performance_repair_mode", selected))
         perf_menu.add_command(label="Toggle Z2 A battery speech trial (experimental)",command=lambda:self.performance_action("performance_battery_voice"))
         perf_menu.add_command(label="Run local comparison (experimental)",command=lambda:self.performance_action("performance_benchmark"))
         perf_menu.add_separator()

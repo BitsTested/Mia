@@ -17,7 +17,7 @@ from urllib.error import URLError
 from urllib.request import Request, build_opener, ProxyHandler
 from mia_mind import DEFAULT_MODEL, NoRedirect
 from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
-from mia_acceleration import (gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK,
+from mia_acceleration import (GPU_TRIALS, gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK,
                               installed_digest, AdaptiveRadeonPolicy, managed_radeon_host)
 from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
 from tools.install_managed_ollama import CANDIDATE_VERSION, verify_candidate
@@ -56,7 +56,9 @@ PERFORMANCE_PRESETS = {
     "hybrid-16": {"num_ctx":8192,"num_gpu":16,"num_thread":4},
 }
 BENCHMARK_PRESETS = {
-    **PERFORMANCE_PRESETS, "compact-auto": {"num_ctx":4096},
+    **PERFORMANCE_PRESETS, **GPU_TRIALS,
+    "cpu-auto": {"num_ctx":8192, "num_gpu":0},
+    "compact-auto": {"num_ctx":4096, "num_gpu":0},
     "cpu-4-2048": {"num_ctx":2048, "num_gpu":0, "num_thread":4},
     "cpu-4-4096": {"num_ctx":4096, "num_gpu":0, "num_thread":4},
     "cpu-4-batch256": {"num_ctx":8192, "num_gpu":0, "num_thread":4, "num_batch":256},
@@ -139,7 +141,7 @@ def performance_snapshot(model=DEFAULT_MODEL, *, port=11434, evidence=None, requ
             "logical_cpus":os.cpu_count(),
             **observed}
 
-def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,port=11434):
+def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,port=11434,admit_gpu=None):
     """Explicit local synthetic A/B probe. No user memories, no model downloads.
     Requests may reload the existing model; never change its stored settings.
     """
@@ -165,6 +167,10 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,por
                         else "less than 3 GiB available RAM")
                 rows.append({"quality_pass":False,"error":"Stopped comparison: "+reason+".","before":before,"after":before})
                 pressure_stop=True
+                break
+            if options.get("num_gpu") != 0 and admit_gpu is not None and not admit_gpu(name, before):
+                rows.append({"quality_pass":False,"error":"GPU comparison blocked by runtime eligibility.",
+                             "before":before,"after":before})
                 break
             try:
                 answer=adapter.answer(prompt,{"language":language})
@@ -550,6 +556,20 @@ class LocalRuntime:
 
     def comparison(self, model, progress):
         """Serialize optional comparison against preload and interactive model I/O."""
+        from mia_awareness import host_identity
+        host = host_identity()
+
+        def admit_gpu(name, report):
+            if (not self.verified_owned() or report.get("radeon_vulkan_discovered") is not True
+                    or report.get("external_power") is not True):
+                return False
+            try:
+                inventory = self.runtime_json("tags", timeout=.5)
+                trial = name if name in GPU_TRIALS else "gpu-first"
+                return gpu_trial_options(trial, host, report, inventory) is not None
+            except (OSError, HTTPException, ValueError):
+                return False
+
         def busy():
             return {"model":model.model,"results":[],"pressure_stop":False,"skipped_busy":True,
                     "note":"Comparison skipped: local inference or model preload is busy. Retry when idle."}
@@ -560,7 +580,7 @@ class LocalRuntime:
                 return busy()
             try:
                 return quick_performance_benchmark(progress,model.model,port=self.port,
-                    snapshot=lambda layers:self.performance_snapshot(model.model,requested_layers=layers))
+                    snapshot=lambda layers:self.performance_snapshot(model.model,requested_layers=layers),admit_gpu=admit_gpu)
             finally:
                 model.engine_gate.release()
         finally:

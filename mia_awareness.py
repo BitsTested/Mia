@@ -298,10 +298,10 @@ class Awareness:
         outfit,clip,index=state.get("outfit"),state.get("clip"),state.get("frame")
         artwork = state.get("artwork")
         from mia_animation_084 import SOURCE, valid_state
-        from mia_walk_1ef7 import SOURCE as RECONSTRUCTED_SOURCE
+        import mia_walk_1ef7 as approved_walk
         import mia_walk_1ef2 as walk_candidate
-        if artwork == RECONSTRUCTED_SOURCE:
-            if outfit != "gym" or clip not in ("up", "down", "left", "right") or type(index) is not int or not 0 <= index < 14:
+        if artwork == approved_walk.SOURCE:
+            if not approved_walk.valid_state(outfit, clip, index):
                 self.render_state = None
                 return
             self.render_state = {"outfit": outfit, "clip": clip, "frame": index, "artwork": artwork,
