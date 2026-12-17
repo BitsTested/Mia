@@ -1,3 +1,13 @@
+# MIA 0.9.5 · Automatic Radeon startup · 17 December 2026
+
+**Performance freeze. Public stable remains 0.9.4.** Recover `mia/095-performance-recovery` at [application d53717296b456734664fc4b4b40e536d349d085f](https://github.com/BitsTested/Mia/commit/d53717296b456734664fc4b4b40e536d349d085f) and [QA e985a958125d032b5f679fd4c16537c9363bfa10](https://github.com/BitsTested/Mia/commit/e985a958125d032b5f679fd4c16537c9363bfa10). Read the [management handoff](roadmaps/095_VULKAN_WORKER_TO_MANAGER_HANDOFF.md), [technical validation](roadmaps/095_VULKAN_VALIDATION.md) and [packaged launch proof](roadmaps/evidence/095-vulkan/default-launch.json).
+
+The managed base RC73YA requests Vulkan on every fresh launch. Seven packaged worker starts confirmed the real child setting with synthetic firmware. Injected eligible readings produced 16- and 37-layer first requests. No physical Radeon run was available. On restricted Linux the same CPU question changed from a 180.045 s timeout to a 22.625 s completed reply. The warm Spanish reply was incorrect. Hosted Windows requested Vulkan on 19 turns and used CPU throughout. Warm CPU median was 5.571 s with a 10.652 s maximum. Six answers failed review. The eight-thread stress profile remains rejected. All four final workflows passed after one failed Windows attempt.
+
+**Resume here.** The first missing acceleration result is an actual Radeon-backed completed reply on the base Ally. Under separate authorization, check for a matching runner, positive offloaded layers and GPU allocation immediately after a normal first launch. If discovery or admission fails, preserve that specific diagnostic before changing anything. Independent of the hardware gate, retain the bilingual correction and physical reasoning defects for review. The verified application SHA-256 starts `44d67a87a81d`. The public updater cannot discover this candidate. Draft 485504045 is stale. Preserve the CPU fallback, approved assets and historical failures. No release, merge or physical installation.
+
+## Earlier checkpoint retained for history
+
 # MIA 0.9.5 · Conversational efficiency · 17 December 2026
 
 **Performance freeze. Public version remains 0.9.4.** Recover `mia/095-performance-recovery` from [application 4dcce571ae508c9ecae470feed5c1192f85b580e](https://github.com/BitsTested/Mia/commit/4dcce571ae508c9ecae470feed5c1192f85b580e) and [QA 32690e7a745298be9458a35e831453ced331c8b6](https://github.com/BitsTested/Mia/commit/32690e7a745298be9458a35e831453ced331c8b6). Start with the [worker handoff](roadmaps/095_EFFICIENCY_WORKER_TO_MANAGER_HANDOFF.md), [validation](roadmaps/095_EFFICIENCY_VALIDATION.md) and [actual answers](roadmaps/095_EFFICIENCY_RESULTS.md).
