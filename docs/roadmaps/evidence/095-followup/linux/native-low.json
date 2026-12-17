@@ -1,0 +1,52 @@
+{
+  "scope": "Tk on hosted software display, actual Ollama CPU and Claude synthesis",
+  "audio_boundary": "PCM and mouth cues prepared, no audio device output in this fixture",
+  "first_audible_ms": null,
+  "rows": [
+    {
+      "prompt": "Hola, ¿cómo te sientes hoy?",
+      "speech_prepared": false,
+      "answer": "La IA local se quedó sin memoria disponible. Libera memoria del sistema antes de volver a intentarlo.",
+      "full_window_turn_ms": 398.764,
+      "first_visible_ms": 389.865,
+      "pipeline": {
+        "input": "typed",
+        "submission_to_worker_ms": 3.767,
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "routing_context_and_reply_ms": 302.148,
+        "neural_answer_attempts": 1,
+        "context_ms": 3.196,
+        "retrieval_ms": 1.341,
+        "reply_ready_from_input_ms": 305.944,
+        "worker_complete_from_input_ms": 306.008,
+        "speech_cancelled": false,
+        "speech_failed": false
+      },
+      "inference": {}
+    }
+  ],
+  "synthetic_input": {
+    "text": "¿Por qué flotan los barcos de acero?",
+    "seconds": 2.3130208333333333,
+    "silent_tail_ms": 200
+  },
+  "native_timing": {
+    "walking_style": "approved",
+    "ui_poll_interval_ms": {
+      "idle": {
+        "count": 3,
+        "median": 29.23,
+        "p95": 33.536,
+        "max": 33.536
+      },
+      "inference": {
+        "count": 5,
+        "median": 25.604,
+        "p95": 281.797,
+        "max": 281.797
+      }
+    },
+    "walking_intervals": []
+  }
+}

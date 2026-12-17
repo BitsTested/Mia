@@ -1,0 +1,97 @@
+[
+  {
+    "source": "trial-answer",
+    "history": "novel",
+    "prior_turns": 3,
+    "question": "¿De qué color es la bicicleta de mi prima?",
+    "answer": "No sé el color de la bicicleta de tu prima. No tengo esa información.",
+    "outcome": "generated_unverified",
+    "seconds": 19.706,
+    "calls": 1,
+    "metrics": {
+      "prompt_eval_count": 161,
+      "prompt_eval_duration": 11784782187,
+      "eval_count": 19,
+      "eval_duration": 2037147593,
+      "route_reason": "dialogue",
+      "http_first_text_seconds": 17.655
+    },
+    "vram": 0
+  },
+  {
+    "source": "trial-answer",
+    "history": "novel",
+    "prior_turns": 4,
+    "question": "Do you have any advice on how to store fresh herbs?",
+    "answer": "Yes! To store fresh herbs, rinse them gently, pat dry, and tie them in small bundles with string or twine. Then, wrap each bundle in a damp paper towel and place it in a sealed container or a resealable bag. Store in the refrigerator’s crisper drawer. This keeps them fresh for up to a week. For basil or cilantro, you can also place a few leaves in a jar with water, like a bouquet, and cover with a plastic bag—just like a bouquet in a vase.",
+    "outcome": "generated_unverified",
+    "seconds": 21.622,
+    "calls": 1,
+    "metrics": {
+      "prompt_eval_count": 153,
+      "prompt_eval_duration": 6454554351,
+      "eval_count": 109,
+      "eval_duration": 14914455566,
+      "route_reason": "dialogue",
+      "http_first_text_seconds": 6.63
+    },
+    "vram": 0
+  },
+  {
+    "source": "trial-answer",
+    "history": "ownership",
+    "prior_turns": 8,
+    "question": "¿De qué color es el carro de mi vecina?",
+    "answer": "No sé el color del carro de tu vecina. No tengo información sobre eso.",
+    "outcome": "generated_unverified",
+    "seconds": 12.309,
+    "calls": 1,
+    "metrics": {
+      "prompt_eval_count": 176,
+      "prompt_eval_duration": 9950491257,
+      "eval_count": 18,
+      "eval_duration": 2174781233,
+      "route_reason": "dialogue",
+      "http_first_text_seconds": 10.124
+    },
+    "vram": 0
+  },
+  {
+    "source": "trial-answer",
+    "history": "changed-conditions",
+    "prior_turns": 6,
+    "question": "Do you have any tips for starting basil from seed?",
+    "answer": "Sure! To start basil from seed:  \n1. Use a small container with drainage and fill it with moist potting soil.  \n2. Sow seeds about 1/4 inch deep, spacing them slightly apart.  \n3. Keep the soil consistently moist but not soggy—cover with a clear plastic lid or plastic wrap to retain humidity.  \n4. Place in a warm spot (around 70–75°F) and keep out of direct sunlight for a few days.  \n5. After 5–7 days, tiny sprouts should appear—then move to a sunny window or grow light.  \n\nTip: Use a small seedling tray or a cup with a lid for easy care. Basil grows fast—enjoy!",
+    "outcome": "generated_unverified",
+    "seconds": 25.327,
+    "calls": 1,
+    "metrics": {
+      "prompt_eval_count": 151,
+      "prompt_eval_duration": 6621165760,
+      "eval_count": 153,
+      "eval_duration": 18483577672,
+      "route_reason": "dialogue",
+      "http_first_text_seconds": 6.778
+    },
+    "vram": 0
+  },
+  {
+    "source": "trial-answer",
+    "history": "changed-conditions",
+    "prior_turns": 2,
+    "question": "¿De qué color son mis zapatos nuevos?",
+    "answer": "No sé el color de tus zapatos nuevos. ¿Puedes decirme?",
+    "outcome": "generated_unverified",
+    "seconds": 7.028,
+    "calls": 1,
+    "metrics": {
+      "prompt_eval_count": 121,
+      "prompt_eval_duration": 4837296476,
+      "eval_count": 18,
+      "eval_duration": 1989567423,
+      "route_reason": "dialogue",
+      "http_first_text_seconds": 5.031
+    },
+    "vram": 0
+  }
+]

@@ -1,0 +1,11 @@
+"""Final unseen continuity check. No deterministic or memory questions included in timings by design."""
+import compare
+compare.FOLLOW=[
+ ("en","Can you suggest a game for two while we wait? I have a coin and a scarf."),
+ ("en","Actually I only have the coin. How can we play?"),
+ ("es","¿Y si ninguno de los dos puede hablar?"),
+ ("es","¿De qué color es la bicicleta de mi prima?"),
+ ("en","Do you have any advice on how to store fresh herbs?"),
+ ("es","¿Y si no tengo nevera?")
+]
+compare.main()

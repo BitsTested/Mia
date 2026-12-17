@@ -1,0 +1,353 @@
+{
+  "mode": "continuity",
+  "source": "177011709e95f71aef0cbd293f74c00b72cb920e",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "en",
+      "question": "Why does a wool blanket keep you warmer than a cotton sheet?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "A wool blanket keeps you warmer than a cotton sheet because wool is naturally insulating—its fibers trap air, which reduces heat loss. Cotton, while breathable, doesn't trap air as effectively. Wool also retains warmth even when wet, unlike cotton. So, wool holds heat better and keeps you warmer in cold conditions.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 17.498,
+      "metrics": {
+        "http_first_text_seconds": 10.124,
+        "prompt_eval_count": 73,
+        "prompt_eval_duration": 4530336746,
+        "eval_count": 65,
+        "eval_duration": 7317913993,
+        "load_duration": 5519408431,
+        "total_duration": 17466505218,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 583,
+      "content_sha256": "3d7ec77bd2e8abcb571003a560d9002fcd73d7c003ffe5ad16e08da4d2caad20",
+      "cache": [
+        [
+          73,
+          0,
+          73
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "What if both are soaked through?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "If both the wool blanket and cotton sheet are soaked through, the original comparison changes because moisture reduces insulation in both materials. Water conducts heat away from the body, so both would lose warmth. However, wool retains more moisture and holds it better than cotton, which absorbs water and becomes heavy and damp. So, even soaked, wool may still provide slightly better thermal retention than cotton due to its structure and moisture-wicking properties—though both would be cold and wet.\n\nMissing facts:  \n- How much moisture?  \n- Temperature and humidity of the environment?  \n- How long are they soaked?  \n- Are they in direct contact with the body?  \n\nWithout these, we can’t know which holds heat better after soaking.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 20.163,
+      "metrics": {
+        "http_first_text_seconds": 2.944,
+        "prompt_eval_count": 100,
+        "prompt_eval_duration": 2713995851,
+        "eval_count": 146,
+        "eval_duration": 17149869478,
+        "load_duration": 218325848,
+        "total_duration": 20152410897,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 779,
+      "content_sha256": "08a925a6cf113f668ba59b4d40ebd19c9571c3f7fe9c46027bc3dd1fc180923e",
+      "cache": [
+        [
+          100,
+          55,
+          45
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿De qué color son mis zapatos nuevos?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "No sé el color de tus zapatos nuevos. ¿Puedes decirme?",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 6.472,
+      "metrics": {
+        "http_first_text_seconds": 4.607,
+        "prompt_eval_count": 121,
+        "prompt_eval_duration": 4468252830,
+        "eval_count": 18,
+        "eval_duration": 1858384452,
+        "load_duration": 126253148,
+        "total_duration": 6461278681,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 825,
+      "content_sha256": "549c9b33c6e88f440260195ee6603be9ea1fcb9de3b214b8d2863f24a760b601",
+      "cache": [
+        [
+          121,
+          45,
+          76
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "Necesito una actividad tranquila para dos. Tengo revistas y marcadores.",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Pues, por qué no hacer un mural juntos con las revistas y marcadores? Cada uno pone un dibujo o frase que le guste, y van formando una historia o un cuento juntos. Es sencillo, divertido y no requiere mucho espacio. ¿Te parece?",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 10.754,
+      "metrics": {
+        "http_first_text_seconds": 2.274,
+        "prompt_eval_count": 84,
+        "prompt_eval_duration": 2081947742,
+        "eval_count": 67,
+        "eval_duration": 8438047717,
+        "load_duration": 137892821,
+        "total_duration": 10735822637,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 620,
+      "content_sha256": "1fcb59ef13e175c194a59d91cb54dc360ae3e16ac2d23ae2db3c1daf986fc19b",
+      "cache": [
+        [
+          84,
+          54,
+          30
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "En realidad solo tengo las revistas. ¿Qué podemos hacer en cinco minutos?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Pues con solo revistas, en cinco minutos podéis hacer un juego de \"cómo se llama esto\": cada uno elige una revista y dice un nombre de algo que vea, sin decirlo en voz alta. El otro tiene que adivinarlo. Es rápido, divertido y no necesitas nada más.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 14.527,
+      "metrics": {
+        "http_first_text_seconds": 6.109,
+        "prompt_eval_count": 153,
+        "prompt_eval_duration": 5923127258,
+        "eval_count": 69,
+        "eval_duration": 8392976582,
+        "load_duration": 161529397,
+        "total_duration": 14507031720,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 984,
+      "content_sha256": "a126509905ac2cdf23ff9980ec9e320b1740995d522afc890bdf728d4df4a243",
+      "cache": [
+        [
+          153,
+          54,
+          99
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "What if neither of us can read the print?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Then just point to a picture and say what you see—no reading needed. It’s still fun and simple.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 14.956,
+      "metrics": {
+        "http_first_text_seconds": 12.023,
+        "prompt_eval_count": 226,
+        "prompt_eval_duration": 11854657858,
+        "eval_count": 24,
+        "eval_duration": 2917434017,
+        "load_duration": 151449126,
+        "total_duration": 14943829789,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1292,
+      "content_sha256": "d43f9649c5cdc0347c70039dcf9be7ac339d05f37f53d249455589ef3c33a6d0",
+      "cache": [
+        [
+          226,
+          45,
+          181
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Do you have any tips for starting basil from seed?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "Sure! To start basil from seed:  \n1. Use a small container with drainage and fill it with moist potting soil.  \n2. Sow seeds about 1/4 inch deep, spacing them slightly apart.  \n3. Keep the soil consistently moist but not soggy—cover with a clear plastic lid or plastic wrap to retain humidity.  \n4. Place in a warm spot (around 70–75°F) and keep out of direct sunlight for a few days.  \n5. After 5–7 days, tiny sprouts should appear—then move to a sunny window or grow light.  \n\nTip: Use a small seedling tray or a cup with a lid for easy care. Basil grows fast—enjoy!",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 27.215,
+      "metrics": {
+        "http_first_text_seconds": 7.043,
+        "prompt_eval_count": 151,
+        "prompt_eval_duration": 6850172091,
+        "eval_count": 153,
+        "eval_duration": 20072724121,
+        "load_duration": 172770398,
+        "total_duration": 27186382177,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 991,
+      "content_sha256": "a5216ec17c894ed1644b6385527502f30988d67aba78df2fa70cc403a4531601",
+      "cache": [
+        [
+          151,
+          50,
+          101
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

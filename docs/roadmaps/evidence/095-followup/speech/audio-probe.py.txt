@@ -1,0 +1,25 @@
+"""Synthetic spoken input only. Same model, automatic language, review required."""
+import json, sys,os,time
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+import numpy as np
+import evaluate_voice as ev, mia_voice as v
+w=Path(os.environ['W'])
+v.MODEL_CACHE=Path(os.environ['D'])/'whisper'
+sys.addaudithook(ev.reject_network)
+speech=v.LocalSpeech()
+speech.load(download=False)
+samples=[("es","Hola, buenos días.",0.),("es","El jardín azul tiene tres flores.",.013),("es","El jardín azul tiene tres flores.",0.),("en-us","The blue garden has three flowers.",0.),("es","¿Me prestas tu cuaderno?",0.),("en-us","My name is Nina Vega.",0.),("es","Nos vemos el cinco de mayo a las dos.",0.),("en-us","Do not put ten cups here.",0.),("es","No borres los mensajes.",.011),("es","¿Qué hora es?",0.),("es","Tengo cuatro llaves.",.012),("en-us","Please do not open it.",.012),("en-us","Could you hold the door?",0.),("es","Necesito dos tazas.",0.),("es","Buenas noches.",0.),("es","¿Dónde está la llave?",.016)]
+rows=[]
+def read(i,ms,a):
+    start=time.perf_counter()
+    r=speech.transcribe(np.pad(a,(ms*16,0)) if ms else a,'auto')
+    item=dict(id=i,language=lang,original=text,noise=noise,lead=ms,observed=r.text,detected=r.language,uncertain=r.uncertain,elapsed_s=round(time.perf_counter()-start,3))
+    rows.append(item)
+    (w/(sys.argv[2]+'.json')).write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')
+    print(i,ms,item["observed"],item['elapsed_s'],flush=True)
+for i,(lang,text,noise) in enumerate(samples):
+    a=ev.sample(w/'sample.wav',lang,text)
+    if noise: a+=np.random.default_rng(42+i-1).normal(0,noise,len(a)).astype(np.float32)
+    for ms in ([0,200,350] if sys.argv[2]=='initial' else [0]):
+        read(i,ms,a)

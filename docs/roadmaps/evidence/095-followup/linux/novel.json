@@ -1,0 +1,305 @@
+{
+  "mode": "continuity",
+  "source": "3ebf32cdea2a0915a773a8f07d285c9119db58d7",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "en",
+      "question": "Can you suggest a game for two while we wait? I have a coin and a scarf.",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "Sure! How about we play \"Coin Toss & Scarf Guess\"?  \n\nI toss the coin—heads or tails. Then, I say a simple clue about the scarf (like \"it's red, or it's worn by someone who likes the sea\"), and you guess what it is.  \n\nIf you get it right, we each get a point. First to two points wins.  \n\nIt’s quick, fun, and uses what you have. Ready? 🎲🧣",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 20.225,
+      "metrics": {
+        "http_first_text_seconds": 8.977,
+        "prompt_eval_count": 79,
+        "prompt_eval_duration": 5494403333,
+        "eval_count": 100,
+        "eval_duration": 11196783070,
+        "load_duration": 3410057554,
+        "total_duration": 20204489061,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 595,
+      "content_sha256": "6cbda3f2a5c275030bdd6ae2b8a8976a4ab59f9e5ca903218151bafed4160c00",
+      "cache": [
+        [
+          79,
+          0,
+          79
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Actually I only have the coin. How can we play?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "No problem! With just a coin, we can play a simple game: **Head or Tail**.\n\nHow to play:\n1. I flip the coin.\n2. You call \"heads\" or \"tails\".\n3. If you're right, you get a point. If not, I get a point.\n4. First to 3 points wins.\n\nIt's quick, fair, and uses only the coin. Want to go? 🪙",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 15.059,
+      "metrics": {
+        "http_first_text_seconds": 4.601,
+        "prompt_eval_count": 122,
+        "prompt_eval_duration": 4416514531,
+        "eval_count": 92,
+        "eval_duration": 10419880900,
+        "load_duration": 166277383,
+        "total_duration": 15041403448,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 836,
+      "content_sha256": "93936d20d467704b462660134c695c312da13ae599d20f5d1b4384f47e7f3de7",
+      "cache": [
+        [
+          122,
+          49,
+          73
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si ninguno de los dos puede hablar?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Entonces jugamos con gestos:  \n1. Uno hace una señal de \"cabeza\" (como levantar la mano).  \n2. El otro hace una señal de \"cola\" (como mover la mano hacia abajo).  \n3. El que acierta gana un punto.  \n\nSi no se puede hablar, se juega con movimientos.  \n¡Y si el otro no puede ver, usamos el cinturón como señal! 🎯  \n\n¿Quieren empezar?",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 24.531,
+      "metrics": {
+        "http_first_text_seconds": 11.573,
+        "prompt_eval_count": 248,
+        "prompt_eval_duration": 11367863829,
+        "eval_count": 107,
+        "eval_duration": 12914746783,
+        "load_duration": 193849370,
+        "total_duration": 24521002044,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1286,
+      "content_sha256": "2c31744bb36a7692e7aa9cc27c5b61d77db5583e45a1215dc48ad63c9451c5bc",
+      "cache": [
+        [
+          248,
+          45,
+          203
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿De qué color es la bicicleta de mi prima?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "No sé el color de la bicicleta de tu prima. ¿Quieres que te sugiera un juego con el monedero que tienes?",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 12.298,
+      "metrics": {
+        "http_first_text_seconds": 8.364,
+        "prompt_eval_count": 183,
+        "prompt_eval_duration": 8198277614,
+        "eval_count": 31,
+        "eval_duration": 3908507953,
+        "load_duration": 151441741,
+        "total_duration": 12275210829,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1090,
+      "content_sha256": "725683f8cab306e17f74b4c19c6d553df9c7215fc19ca73b842ea637ccb13b9e",
+      "cache": [
+        [
+          183,
+          55,
+          128
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Do you have any advice on how to store fresh herbs?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "I don't have advice on storing fresh herbs—those are outside my scope. If you're looking for tips, try wrapping herbs in a damp paper towel and storing them in a sealed bag in the fridge, or drying them in an oven at low heat.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 14.929,
+      "metrics": {
+        "http_first_text_seconds": 9.048,
+        "prompt_eval_count": 198,
+        "prompt_eval_duration": 8890746389,
+        "eval_count": 53,
+        "eval_duration": 5859270723,
+        "load_duration": 137743797,
+        "total_duration": 14908516025,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1167,
+      "content_sha256": "a787b81ff73c52c69d95cae8861c70780d8704035cd24d13467f1fc8a769e6a8",
+      "cache": [
+        [
+          198,
+          45,
+          153
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si no tengo nevera?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Si no tienes nevera, puedes guardar las hierbas en un recipiente con papel húmedo y ponerlo en un lugar fresco, como un rincón de la cocina o al lado de la ventana. Si no hay lugar fresco, ponlo en el baño, donde la temperatura es más estable. ¡No necesitas nevera para empezar! 🌿",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 34.218,
+      "metrics": {
+        "http_first_text_seconds": 22.946,
+        "prompt_eval_count": 430,
+        "prompt_eval_duration": 22788511884,
+        "eval_count": 79,
+        "eval_duration": 11227207139,
+        "load_duration": 143974029,
+        "total_duration": 34205442977,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 2069,
+      "content_sha256": "9a35fb6127f281ed45bd10250e27e45279ffcd1bc5899f3ef0cdc2a8971253e7",
+      "cache": [
+        [
+          430,
+          45,
+          385
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

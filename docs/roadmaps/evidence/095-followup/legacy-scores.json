@@ -1,0 +1,59 @@
+{
+  "153995763091": [
+    {
+      "version": "0.9.5",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "passed": 16,
+      "total": 16
+    }
+  ],
+  "153995763291": [
+    {
+      "version": "0.9.5",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "passed": 16,
+      "total": 16
+    },
+    {
+      "suite": "4A.1 qualitative",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "passed": 7,
+      "total": 7
+    },
+    {
+      "suite": "4B held-out reasoning",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "prompt": "compact",
+      "layout": "native",
+      "passed": 12,
+      "total": 12
+    }
+  ],
+  "153995763554": [
+    {
+      "version": "0.9.5",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "passed": 16,
+      "total": 16
+    },
+    {
+      "suite": "4A.1 qualitative",
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "passed": 7,
+      "total": 7
+    },
+    {
+      "suite": "4B held-out reasoning",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "prompt": "lean",
+      "layout": "native",
+      "passed": 12,
+      "total": 12
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "prior-ci-speech": {
+    "required": [
+      5,
+      7
+    ],
+    "exploratory": [
+      0,
+      4
+    ],
+    "ms": {
+      "n": 11,
+      "median": 860.192,
+      "p95": 3203.704,
+      "max": 3203.704
+    }
+  },
+  "ci-speech": {
+    "required": [
+      7,
+      7
+    ],
+    "exploratory": [
+      0,
+      4
+    ],
+    "ms": {
+      "n": 11,
+      "median": 1445.921,
+      "p95": 3194.792,
+      "max": 3194.792
+    }
+  },
+  "prior-local-speech": {
+    "required": [
+      5,
+      7
+    ],
+    "exploratory": [
+      0,
+      4
+    ],
+    "ms": {
+      "n": 11,
+      "median": 1642.991,
+      "p95": 5566.129,
+      "max": 5566.129
+    }
+  },
+  "local-speech": {
+    "required": [
+      7,
+      7
+    ],
+    "exploratory": [
+      0,
+      4
+    ],
+    "ms": {
+      "n": 11,
+      "median": 1376.855,
+      "p95": 2365.764,
+      "max": 2365.764
+    }
+  },
+  "initial": {
+    "errors": 39,
+    "words": 74,
+    "WER": 0.52703,
+    "languages": 13,
+    "exact": 2,
+    "s": {
+      "n": 16,
+      "median": 1.158,
+      "p95": 4.05,
+      "max": 4.05
+    }
+  },
+  "acoustic": {
+    "errors": 24,
+    "words": 74,
+    "WER": 0.32432,
+    "languages": 12,
+    "exact": 7,
+    "s": {
+      "n": 16,
+      "median": 1.354,
+      "p95": 3.046,
+      "max": 3.046
+    }
+  },
+  "checked": {
+    "errors": 22,
+    "words": 74,
+    "WER": 0.2973,
+    "languages": 14,
+    "exact": 7,
+    "s": {
+      "n": 16,
+      "median": 1.509,
+      "p95": 2.98,
+      "max": 2.98
+    }
+  },
+  "capture": {
+    "asr_ms": {
+      "n": 24,
+      "median": 1.3459,
+      "p95": 1.71143,
+      "max": 1.99722
+    },
+    "review_ms": {
+      "n": 24,
+      "median": 1.3497,
+      "p95": 2.00006,
+      "max": 3.13753
+    },
+    "preprocess_ms": {
+      "n": 24,
+      "median": 0.0026,
+      "p95": 0.00481,
+      "max": 0.00582
+    }
+  }
+}

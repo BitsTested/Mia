@@ -1,0 +1,40 @@
+[
+  {
+    "source": "quoted",
+    "history": "first",
+    "prior": "¿Por qué se enfría más rápido el café en un plato que en una taza?",
+    "question": "¿Y si ambos están tapados?",
+    "answer": "Si ambos están tapados, el café se enfría más rápido en el plato porque la superficie del plato es mayor y permite que el aire circule más fácilmente alrededor del líquido, incluso con tapa. La tapa reduce la evaporación, pero el área de contacto con el aire sigue siendo más amplia en el plato, lo que puede acelerar el enfriamiento por convección.",
+    "outcome": "generated_unverified",
+    "seconds": 28.478,
+    "calls": 1,
+    "metrics": {
+      "prompt_eval_count": 164,
+      "prompt_eval_duration": 11181268698,
+      "eval_count": 92,
+      "eval_duration": 10427030116,
+      "route_reason": "standalone_followup",
+      "http_first_text_seconds": 17.98
+    },
+    "vram": 0
+  },
+  {
+    "source": "quoted",
+    "history": "transfer",
+    "prior": "Why does a wool blanket keep you warmer than a cotton sheet?",
+    "question": "What if both are soaked through?",
+    "answer": "If both are soaked through, the wool blanket would still keep you warmer because wool retains its insulating properties even when wet—though less effectively than dry—while cotton becomes significantly less insulating when wet, as it absorbs water and loses its ability to trap air. So the comparison still holds, but wool performs better than cotton in a soaked state.",
+    "outcome": "generated_unverified",
+    "seconds": 14.35,
+    "calls": 1,
+    "metrics": {
+      "prompt_eval_count": 115,
+      "prompt_eval_duration": 6194251789,
+      "eval_count": 71,
+      "eval_duration": 7943864158,
+      "route_reason": "dialogue",
+      "http_first_text_seconds": 6.367
+    },
+    "vram": 0
+  }
+]

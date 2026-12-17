@@ -1,0 +1,182 @@
+{
+  "baseline": {
+    "cold_s": 15.851,
+    "warm_s": {
+      "n": 8,
+      "median": 29.3255,
+      "p95": 180.022,
+      "max": 180.022
+    },
+    "total_wall_s": 519.597,
+    "warm_under_10": 0,
+    "warm_under_15": 2,
+    "warm_under_60": 6,
+    "no_generated_answer": 2,
+    "prompt_tokens": 5638,
+    "reused": 204,
+    "uncached": 5434,
+    "max_model_bytes": 3497206784,
+    "eval_tps_completed": 8.683,
+    "prompt_eval_tps_completed": 19.388
+  },
+  "isolated": {
+    "cold_s": 14.522,
+    "warm_s": {
+      "n": 8,
+      "median": 11.3125,
+      "p95": 25.937,
+      "max": 25.937
+    },
+    "total_wall_s": 119.813,
+    "warm_under_10": 4,
+    "warm_under_15": 6,
+    "warm_under_60": 8,
+    "no_generated_answer": 0,
+    "prompt_tokens": 1105,
+    "reused": 360,
+    "uncached": 745,
+    "max_model_bytes": 3497206784,
+    "eval_tps_completed": 9.025,
+    "prompt_eval_tps_completed": 25.02
+  },
+  "ownership": {
+    "cold_s": 19.178,
+    "warm_s": {
+      "n": 8,
+      "median": 12.5975,
+      "p95": 37.841,
+      "max": 37.841
+    },
+    "total_wall_s": 152.621,
+    "warm_under_10": 3,
+    "warm_under_15": 5,
+    "warm_under_60": 8,
+    "no_generated_answer": 0,
+    "prompt_tokens": 1105,
+    "reused": 360,
+    "uncached": 745,
+    "max_model_bytes": 3497206784,
+    "eval_tps_completed": 6.948,
+    "prompt_eval_tps_completed": 19.691
+  },
+  "changed-conditions": {
+    "cold_s": 14.559,
+    "warm_s": {
+      "n": 6,
+      "median": 14.033,
+      "p95": 25.216,
+      "max": 25.216
+    },
+    "total_wall_s": 103.727,
+    "warm_under_10": 2,
+    "warm_under_15": 4,
+    "warm_under_60": 6,
+    "no_generated_answer": 0,
+    "prompt_tokens": 915,
+    "reused": 303,
+    "uncached": 612,
+    "max_model_bytes": 3497206784,
+    "eval_tps_completed": 8.801,
+    "prompt_eval_tps_completed": 24.825
+  },
+  "novel": {
+    "cold_s": 20.225,
+    "warm_s": {
+      "n": 5,
+      "median": 15.059,
+      "p95": 34.218,
+      "max": 34.218
+    },
+    "total_wall_s": 121.26,
+    "warm_under_10": 0,
+    "warm_under_15": 2,
+    "warm_under_60": 5,
+    "no_generated_answer": 0,
+    "prompt_tokens": 1260,
+    "reused": 239,
+    "uncached": 1021,
+    "max_model_bytes": 3497206784,
+    "eval_tps_completed": 8.32,
+    "prompt_eval_tps_completed": 20.603
+  },
+  "updated": {
+    "cold_s": 10.256,
+    "warm_s": {
+      "n": 8,
+      "median": 10.6025,
+      "p95": 29.323,
+      "max": 29.323
+    },
+    "total_wall_s": 119.487,
+    "warm_under_10": 4,
+    "warm_under_15": 5,
+    "warm_under_60": 8,
+    "no_generated_answer": 0,
+    "prompt_tokens": 1079,
+    "reused": 360,
+    "uncached": 719,
+    "max_model_bytes": 3497206784,
+    "eval_tps_completed": 8.213,
+    "prompt_eval_tps_completed": 24.943
+  },
+  "changed-final": {
+    "cold_s": 17.498,
+    "warm_s": {
+      "n": 6,
+      "median": 14.7415,
+      "p95": 27.215,
+      "max": 27.215
+    },
+    "total_wall_s": 111.585,
+    "warm_under_10": 1,
+    "warm_under_15": 4,
+    "warm_under_60": 6,
+    "no_generated_answer": 0,
+    "prompt_tokens": 908,
+    "reused": 303,
+    "uncached": 605,
+    "max_model_bytes": 3497206784,
+    "eval_tps_completed": 8.194,
+    "prompt_eval_tps_completed": 23.632
+  },
+  "followup-final": {
+    "cold_s": 21.091,
+    "warm_s": {
+      "n": 5,
+      "median": 19.412,
+      "p95": 37.355,
+      "max": 37.355
+    },
+    "total_wall_s": 127.282,
+    "warm_under_10": 1,
+    "warm_under_15": 1,
+    "warm_under_60": 5,
+    "no_generated_answer": 0,
+    "prompt_tokens": 1236,
+    "reused": 239,
+    "uncached": 997,
+    "max_model_bytes": 3497206784,
+    "eval_tps_completed": 8.579,
+    "prompt_eval_tps_completed": 20.272
+  },
+  "new-final": {
+    "cold_s": 10.756,
+    "warm_s": {
+      "n": 5,
+      "median": 21.904,
+      "p95": 29.485,
+      "max": 29.485
+    },
+    "total_wall_s": 109.791,
+    "warm_under_10": 1,
+    "warm_under_15": 2,
+    "warm_under_60": 5,
+    "no_generated_answer": 0,
+    "prompt_tokens": 1263,
+    "reused": 239,
+    "uncached": 1024,
+    "max_model_bytes": 3497206784,
+    "eval_tps_completed": 8.785,
+    "prompt_eval_tps_completed": 20.541
+  }
+}

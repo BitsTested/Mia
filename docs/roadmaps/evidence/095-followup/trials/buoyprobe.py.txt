@@ -1,0 +1,10 @@
+import sys, os
+sys.path.append(os.getcwd())
+import compare
+compare.FOLLOW=[
+ ("es","Hola, ¿cómo te sientes hoy?"),
+ ("es","¿Por qué flotan los barcos de acero?"),
+ ("en","If I put a heavy crate on a floating wooden raft, what changes before it sinks?"),
+ ("es","¿Y si la balsa sigue flotando en agua salada en vez de agua dulce?")
+]
+compare.main()
