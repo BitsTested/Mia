@@ -45,6 +45,11 @@ def rejection_reason(answer,request,done_reason):
 
 _EXPLANATION=re.compile(r"^\s*[¿¡]?(?:why\b|how\b|explain\b|compare\b|what happens\b|what causes\b|por qué\b|por que\b|cómo\b|como\b|explica\w*\b|compara\w*\b|qué pasa\b|que pasa\b|qué ocurre\b|que ocurre\b)",re.I)
 
+_FLOATING = re.compile(r"\b(?:buoyan(?:cy|t)|float(?:s|ing|ed)?|flot(?:a|an|ar|ando|abilidad|aci[oó]n))\b", re.I)
+_LIQUID_BODY = re.compile(
+    r"\b(?:boats?|ships?|hulls?|rafts?|vessels?|water|liquid|ice|sinks?|submerged|"
+    r"barcos?|buques?|cascos?|balsas?|lanchas?|embarcaci[oó]n(?:es)?|agua|l[ií]quido|hielo|hundir\w*|hunden?|sumergid[ao]s?)\b", re.I)
+
 _HYDRAULICS = re.compile(r"\b(?:hydraulic|hidr[aá]ulic[oa]s?)\b", re.I)
 _PISTON = re.compile(r"\b(?:pistons?|pist[oó]n(?:es)?|[eé]mbolos?)\b", re.I)
 _SEALED = re.compile(r"\b(?:sealed|airtight|cerrad[oa]s?|sellad[oa]s?|herm[eé]tic[oa]s?)\b", re.I)
@@ -85,6 +90,10 @@ def physics_reference(request, *, scenario=False):
     """Return bounded textbook relationships for explicit explanatory questions."""
     if (not scenario and not _EXPLANATION.search(request)) or wants_json(request):
         return ""
+    if _FLOATING.search(request) and _LIQUID_BODY.search(request):
+        return ("For free flotation at rest, weight equals buoyant force, the weight of displaced liquid. "
+                "Only the submerged volume displaces liquid. Compare liquid density with the entire object's "
+                "average density, including enclosed air, rather than its material alone.")
     if _FAN.search(request) and _ROOM_COOLING.search(request):
         return ("Air circulation speeds sweat evaporation and can increase heat loss to cooler air. "
                 "A fan circulating air in a closed room removes no heat. Its motor adds heat.")

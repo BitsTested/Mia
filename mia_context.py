@@ -300,9 +300,12 @@ _TURN_DEPENDENCY = re.compile(
     r"anterior|perfil|guardado|reloj|fecha|cumpleanos|dispositivo|bateria)\b", re.I)
 
 _GREETING = r"(?:hi|hey|hello|good morning|good afternoon|good evening|hola|epa|buenos dias|buenas tardes|buenas noches)(?: mia)?"
+# Restrict day words to complete social questions. A date lookup or
+# second task must keep its normal local evidence and routing.
 _SOCIAL_CHECK_IN = re.compile(
-    rf"(?:{_GREETING} ){{0,2}}(?:how (?:are you|is it going|s it going|are you doing|(?:is|s) your day(?: going)?)|"
-    r"como (?:estas|te va|va todo)|que tal|que mas)", re.I)
+    rf"(?:{_GREETING} ){{0,2}}(?:"
+    r"how (?:are you(?: doing| feeling)?|do you feel|(?:is|s) it going|(?:is|s) your day(?: going)?)(?: today)?|"
+    r"(?:como (?:estas|te va|te sientes|va todo|andas)|que tal)(?: hoy)?|que mas)", re.I)
 _MESSAGE_CHECK_IN = re.compile(
     rf"(?:{_GREETING} )?(?:mia )?(?:can you hear me|are you there|did you get my message|"
     r"me (?:escuchas|oyes)|estas ahi|te llego mi mensaje)", re.I)

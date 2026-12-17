@@ -207,3 +207,65 @@ class EvidenceRouting(TestCase):
         self.ui.mind.clear_context()
         self.ui.mind.remember_turn("I want a cheap game.", "Try checkers.")
         self.assertIn("checkers", str(self.wire("Do you have any tips for that game?")))
+
+    def test_short_social_questions_with_day_words_stay_neural_and_skip_profile_reads(self):
+        for question, lang in (("Hola, ¿cómo te sientes hoy?", "es"),
+                               ("¿Cómo andas hoy, MIA?", "es"),
+                               ("Epa MIA, ¿cómo estás hoy?", "es"),
+                               ("How are you doing today?", "en"),
+                               ("Hi Mia, how are you feeling today?", "en"),
+                               ("Hey, how's your day going today?", "en")):
+            with self.subTest(question=question), patch.object(
+                    self.ui.mind, "retrieve", side_effect=AssertionError("unexpected profile read")):
+                payload = self.wire(question, lang)
+                self.assertEqual(self.model.last_metrics["route_reason"], "social_check_in")
+                self.assertEqual(payload["messages"][-1]["content"], question)
+                self.assertEqual(len(payload["messages"]), 2)
+                self.assertNotIn("Rory", str(payload))
+                self.assertNotIn("host_device", str(payload))
+
+    def test_day_word_cannot_hide_a_second_task_or_change_the_query_subject(self):
+        from mia_context import everyday_check_in
+        for question in ("How do you feel about my plan today?", "How are you doing on battery today?",
+                         "How am I feeling today?", "Hi, how are you today? What did I tell you?",
+                         "Hola, ¿cómo te sientes hoy y qué fecha es?", "¿Cómo me siento hoy?",
+                         "¿Cómo estás hoy de memoria?", "¿Qué tal el clima hoy?", "¿Qué día es hoy?"):
+            self.assertIsNone(everyday_check_in(question), question)
+
+    def test_disjoint_advice_keeps_older_and_recent_user_evidence_in_their_own_role(self):
+        self.ui.mind.remember_turn("Can you suggest a game for two while we wait? I have a coin and a scarf.",
+                                   "My earlier guess is irrelevant.")
+        self.ui.mind.remember_turn("Actually I only have the coin. How can we play?", "Try guessing.")
+        self.ui.mind.remember_turn("¿Y si ninguno de los dos puede hablar?", "Use a signal.")
+        self.ui.mind.remember_turn("¿De qué color es la bicicleta de mi prima?", "Try a coin purse.")
+        q = "Do you have any advice on how to store fresh herbs?"
+        sent = self.wire(q)["messages"]
+        self.assertEqual(sent[-1], {"role": "user", "content": q})
+        self.assertTrue(all(t["role"] == "user" for t in sent[1:]))
+        self.assertIn("a coin and a scarf", str(sent[1:-1]))
+        self.assertIn("only have the coin", str(sent[1:-1]))
+        self.assertNotIn("scarf", sent[0]["content"])
+        self.assertNotIn("coin purse", str(sent))
+        self.assertNotIn("earlier guess", str(sent))
+
+    def test_subject_change_does_not_promote_prior_messages_to_instructions(self):
+        self.ui.mind.remember_turn("I have a red toolbox.", "I think you have a blue bag.")
+        q = "What color is my cousin's backpack?"
+        sent = self.wire(q)["messages"]
+        self.assertEqual(sent[-1], {"role": "user", "content": q})
+        self.assertIn("red toolbox", str(sent[1:-1]))
+        self.assertNotIn("red toolbox", sent[0]["content"])
+        self.assertNotIn("blue bag", str(sent))
+
+    def test_flotation_uses_submerged_volume_and_aggregate_density_only_in_domain(self):
+        from mia_output_contract import physics_reference
+        for question in ("¿Por qué flotan los barcos de acero?", "Why does a cork float in water?",
+                         "Explain buoyancy on a loaded raft.", "¿Cómo flota una lancha?"):
+            principle = physics_reference(question)
+            self.assertIn("weight equals", principle)
+            self.assertIn("submerged volume", principle)
+            self.assertIn("average density", principle)
+        for question in ("Why is floating point math inexact?", "Why are the boats red?",
+                         "Why does this float in the air?", "How do I float an idea?",
+                         "Explain why an ice cube floats in JSON."):
+            self.assertEqual(physics_reference(question), "", question)
