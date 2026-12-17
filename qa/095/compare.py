@@ -53,6 +53,8 @@ def main():
     bank.add_argument("--refinement", action="store_true", help="Corrections and topic isolation")
     bank.add_argument("--unseen", action="store_true", help="Independent refinement holdout")
     bank.add_argument("--transfer", action="store_true", help="Fresh post-correction questions")
+    bank.add_argument("--ownership", action="store_true", help="Personal items, advice and topic changes")
+    bank.add_argument("--changed-conditions", action="store_true", help="Independent correction bank")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--ctx", type=int, default=8192)
     p.add_argument("--batch", type=int, default=512)
@@ -97,12 +99,13 @@ def main():
         questions = FOLLOW if a.mode=="continuity" else PAIR
         if a.short:
             questions = PAIR[1:]
-        if a.held_out or a.refinement or a.unseen or a.transfer:
+        if a.held_out or a.refinement or a.unseen or a.transfer or a.ownership or a.changed_conditions:
             if a.mode != "continuity" or a.short:
                 p.error("Held-out questions require the continuity mode")
-            from refinement_bank import REFINEMENT, UNSEEN, TRANSFER
+            from refinement_bank import REFINEMENT, UNSEEN, TRANSFER, OWNERSHIP, CHANGED_CONDITIONS
             questions = (REFINEMENT if a.refinement else UNSEEN if a.unseen
-                         else TRANSFER if a.transfer else HELD_OUT)
+                         else TRANSFER if a.transfer else OWNERSHIP if a.ownership
+                         else CHANGED_CONDITIONS if a.changed_conditions else HELD_OUT)
         for i,(lang,q) in enumerate(questions):
             if a.mode!="continuity":
                 session.mind.clear_context()

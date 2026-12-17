@@ -148,3 +148,62 @@ class EvidenceRouting(TestCase):
         wire = self.wire("Do you have any advice for my seedlings?")
         self.assertIn("shaded ledge", str(wire))
         self.assertNotIn("host_device", str(wire))
+
+    def test_impersonal_question_with_generic_you_does_not_follow_into_an_activity(self):
+        self.ui.mind.remember_turn("Why does a thick coat keep you warmer than a shirt?", "Insulation.")
+        self.ui.mind.remember_turn("What if both are soaked?", "Moisture matters.")
+        self.ui.mind.remember_turn("¿De qué color son mis zapatos?", "No lo sé.")
+        wire = self.wire("Necesito una actividad para dos. Tengo papel y lápices.", "es")
+        self.assertNotIn("coat", str(wire))
+        self.assertNotIn("zapatos", str(wire))
+        self.ui.mind.clear_context()
+        self.ui.mind.remember_turn("Why does a strong scent make me dizzy?", "Avoid it.")
+        self.assertIn("dizzy", str(self.wire("I need an indoor game. I have paper and pens.")))
+
+    def test_correcting_comparison_keeps_the_current_question_separate(self):
+        q = "Why do dark surfaces heat up faster than pale ones?"
+        self.ui.mind.remember_turn(q, "Earlier speculation.")
+        followup = "What if both stay in the shade?"
+        sent = self.wire(followup)["messages"]
+        self.assertEqual(sent[-1], {"role": "user", "content": followup})
+        self.assertNotIn(q, sent[0]["content"])
+        self.assertIn(q, sent[-2]["content"])
+        self.assertNotEqual(q, sent[-2]["content"])
+        self.assertEqual(self.ui.mind.session_turns[0]["user"], q)
+        self.assertNotIn("Earlier speculation", str(sent))
+
+    def test_closed_list_keeps_the_goal_and_identifies_withdrawn_materials(self):
+        opener = "Necesito un juego para dos. Tengo botones y semillas."
+        self.ui.mind.remember_turn(opener, "Prueba un collage.")
+        change = "En realidad solo tengo los botones. ¿Qué hacemos?"
+        request = self.wire(change, "es")
+        self.assertIn(opener, str(request))
+        self.assertIn("Disponible: botones. No disponible: semillas.", str(request))
+        self.assertNotIn("collage", str(request))
+        self.assertEqual(request["messages"][-1]["content"], change)
+        self.assertEqual(self.ui.mind.session_turns[0]["user"], opener)
+        follow = self.wire("What if neither of us can draw?")
+        self.assertIn("Available: botones. Unavailable: semillas.", str(follow))
+        self.assertIn(change, str(follow))
+        self.assertNotIn("Unavailable", str(self.ui.mind.session_turns))
+
+    def test_list_comparison_preserves_ambiguity_and_only_matches_whole_items(self):
+        from mia_context import revised_inventory
+        prior = "We need a game. I have a paper cup, a ball and a pen."
+        self.assertEqual(revised_inventory(prior, "Actually I only have the ball and a pen."),
+                         (["ball", "pen"], ["paper cup"]))
+        for message in ("Actually I have the pen.", "I only have two minutes.",
+                        "Correction: I only have paper.", "Actually I only have the other option.",
+                        "En realidad solo tengo un bolígrafo.", "What if both are unavailable?",
+                        "Actually I only have the pen if it works.", "I have a pen and your spare ink."):
+            self.assertIsNone(revised_inventory(prior, message), message)
+
+    def test_new_advice_can_use_operator_constraints_but_not_old_generated_suggestions(self):
+        self.ui.mind.remember_turn("I cannot use stairs.", "Try the mountain trail.")
+        req = self.wire("Do you have any tips for indoor gardening?")
+        self.assertIn("cannot use stairs", str(req))
+        self.assertNotIn("mountain trail", str(req))
+        self.assertIn("mountain trail", str(self.ui.mind.session_turns))
+        self.ui.mind.clear_context()
+        self.ui.mind.remember_turn("I want a cheap game.", "Try checkers.")
+        self.assertIn("checkers", str(self.wire("Do you have any tips for that game?")))

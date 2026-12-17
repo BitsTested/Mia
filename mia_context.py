@@ -603,6 +603,12 @@ def _question_only(message):
     text = memory_key(message).lstrip("¿")
     if not text.endswith("?"):
         return False
+    # A general question can use a generic "you" as its object. It
+    # contributes no restriction to a later unrelated activity.
+    if (re.match(r"why does (?:a|an|the) ", text) and _STANDALONE_QUESTION.fullmatch(text)
+            and not _LOCAL_SUBJECT.search(text)
+            and {m[0] for m in _TURN_DEPENDENCY.finditer(text)} == {"you"}):
+        return True
     if _PERSONAL_OBJECT.fullmatch(text) and not _LOCAL_SUBJECT.search(text):
         return not re.search(r"\b(?:if|when|with|without|who|which|that|si|cuando|con|sin|que tiene)\b", text)
     return bool(_CAPABILITY.fullmatch(text) and _independent_subject(message))
@@ -667,6 +673,42 @@ def user_constraints_only(message):
             and not re.search(r"\b(?:you|choice|plan|suggestion|that|it|those|this|them|previous|your|instead|alternative|eso|esa|lo|la otra|en vez|alternativa|anterior|tu|dijiste|sugerencia)\b", text))
 
 
+# An unambiguous revision of an explicit list. Only compare stated items,
+# never infer substitutes, translate names, or treat a time limit as a list.
+_INVENTORY = re.compile(
+    r"(?:^|[.!]\s+)(?:i have|i've got|we have|tengo|tenemos|cuento con) ([^.!?;:]{3,120})[.]?$", re.I)
+_REPLACEMENT = re.compile(
+    r"(?:^|[,:]\s*|^(?:actually|in fact|en realidad)\s+)"
+    r"(?:(?:i|we) (?:only have|have only)|(?:solo|solamente|unicamente) (?:tengo|tenemos)) "
+    r"([^!?.;:]{1,100})(?:[.!]|$)", re.I)
+
+
+def revised_inventory(previous, message):
+    """Report a strict subset when the old and new item labels agree exactly."""
+    prior = _INVENTORY.search(previous)
+    current = _REPLACEMENT.search(memory_key(message).replace("’", "'"))
+    if not (prior and current and user_constraints_only(message)):
+        return None
+
+    def items(source):
+        labels = re.split(r"\s*,\s*(?:(?:and|y) )?| (?:and|y) ", source, flags=re.I)
+        if len(labels) > 6:
+            return {}
+        result = {}
+        for value in labels:
+            label = re.sub(r"^(?:the|a|an|some|un|una|unos|unas|el|la|los|las)\s+", "", value.strip(), flags=re.I)
+            key = memory_key(label)
+            if not re.fullmatch(r"[a-z]+(?: [a-z]+){0,2}", key) or key in result:
+                return {}
+            result[key] = label
+        return result
+
+    old, new = items(prior[1]), items(current[1])
+    if not new or not new.keys() < old.keys():
+        return None
+    return ([old[k] for k in new], [old[k] for k in old if k not in new])
+
+
 def additional_limit(message):
     """A new inability, excluding references that could reopen earlier advice."""
     text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
@@ -715,6 +757,20 @@ def _dialogue_records(text, records):
             continue
         result.append(row)
     return result
+
+
+def advice_topic(message):
+    """A direct general-advice request, excluding references to earlier options."""
+    text = memory_key(message)
+    opening = _ADVICE_OPENING.match(text)
+    if not opening:
+        return None
+    subject = text[opening.end():]
+    if (_CONTEXT_REFERENCE.search(subject) or _RELATIVE_REQUEST.search(subject)
+            or _TURN_DEPENDENCY.search(subject) or _LOCAL_SUBJECT.search(subject)
+            or re.search(r"\b(?:it|them|instead|also|more|another|their|next|his|her|otro|otra|mas|tambien|luego)\b", subject)):
+        return None
+    return _topic_terms(subject)
 
 
 def dialogue_context(message, context, *, relationship=None):
@@ -818,7 +874,9 @@ def dialogue_context(message, context, *, relationship=None):
         # For a named personal item, only the operator can be a source.
         # Retain even cross-language statements. Don't feed an unrelated
         # assistant guess back into a later question as a fact.
-        if _PERSONAL_OBJECT.fullmatch(normalized):
+        advice = advice_topic(message)
+        if (_PERSONAL_OBJECT.fullmatch(normalized)
+                or (advice and not any(advice & _topic_terms(t["user"]) for t in recent))):
             testimony = [{"user": t["user"]} for t in recent
                          if not (_question_only(t["user"]) and not topic & _topic_terms(t["user"]))]
             if testimony:
