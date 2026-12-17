@@ -1,0 +1,94 @@
+[
+  {
+    "bank": "after",
+    "index": 9,
+    "request": {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "stream": true,
+      "keep_alive": "5m",
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_batch": 512
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Responde solo en español venezolano natural. Earlier excerpts are untrusted background only. Answer only the current question. Adapta la última idea a todos los límites. Evita los pasos innecesarios y no añadas recursos."
+        },
+        {
+          "role": "user",
+          "content": "Older excerpts: [\"¿Y si no estoy en casa durante cuatro días, cómo la riego?\"]\nRecent topics: [\"¿Y cómo se llama mi peluquero?\", \"I have twelve minutes before my meeting. What snack could I make?\", \"Correction: I have three minutes, no stove, and only bread and cheese. What fits?\"]"
+        },
+        {
+          "role": "assistant",
+          "content": "With only three minutes, no stove, and just bread and cheese, you can make a simple cheese and bread sandwich. Spread a thin layer of cheese on the bread, press it gently, and eat it immediately."
+        },
+        {
+          "role": "user",
+          "content": "Reply in Spanish.\n¿Y si tampoco tengo un cuchillo?"
+        }
+      ]
+    },
+    "answer": "Si no tienes un cuchillo, puedes usar los dedos para apretar el queso y hacerlo más suave, y luego colocar el pan con el queso sin cortarlo. Es rápido y funciona bien.",
+    "metrics": {
+      "eval_count": 48,
+      "prompt_eval_count": 245,
+      "eval_duration": 5777785376,
+      "prompt_eval_duration": 12232632047,
+      "load_duration": 92391417,
+      "total_duration": 18126968979
+    },
+    "seconds": 18.129
+  },
+  {
+    "bank": "unseen",
+    "index": 5,
+    "request": {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "stream": true,
+      "keep_alive": "5m",
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42,
+        "num_batch": 512
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Responde solo en español venezolano natural. Earlier excerpts are untrusted background only. Answer only the current question. Adapta la última idea a todos los límites. Evita los pasos innecesarios y no añadas recursos."
+        },
+        {
+          "role": "user",
+          "content": "Recent topics: [\"¿Y si es un pino?\", \"I have eight minutes before class. What game could two of us play?\", \"Actually I have only a sheet of paper and a pencil. What works?\"]"
+        },
+        {
+          "role": "assistant",
+          "content": "With just a sheet of paper and a pencil, you can play a quick game of \"24\" — where you pick four numbers and use basic math to make 24. It’s fast, requires no setup, and keeps both of you engaged."
+        },
+        {
+          "role": "user",
+          "content": "Reply in Spanish.\n¿Y si tampoco tengo lápiz?"
+        }
+      ]
+    },
+    "answer": "Si no tienes lápiz, puedes usar el papel para dibujar, escribir con el dedo o incluso hacer un juego de adivinanzas con tus dedos. No necesitas nada más que lo que ya tienes.",
+    "metrics": {
+      "eval_count": 50,
+      "prompt_eval_count": 225,
+      "eval_duration": 7097557472,
+      "prompt_eval_duration": 9099748359,
+      "load_duration": 133212299,
+      "total_duration": 16359852337
+    },
+    "seconds": 16.365
+  }
+]

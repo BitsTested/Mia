@@ -1,0 +1,18 @@
+{
+  "evidence": "8f8df4c · intermediate synthetic Windows smoke",
+  "url": "https://github.com/BitsTested/Mia/actions/runs/49986606341/job/154080058391",
+  "excerpt": [
+    "2026-12-17T05:52:09.2012292Z   File \"D:\\a\\Mia\\Mia\\evaluate_desktop.py\", line 1497, in <module>",
+    "2026-12-17T05:52:09.2013354Z     main()",
+    "2026-12-17T05:52:09.2014246Z   File \"D:\\a\\Mia\\Mia\\evaluate_desktop.py\", line 827, in main",
+    "2026-12-17T05:52:09.2015071Z     check_progressive_speech_worker()",
+    "2026-12-17T05:52:09.2015927Z   File \"D:\\a\\Mia\\Mia\\evaluate_desktop.py\", line 666, in check_progressive_speech_worker",
+    "2026-12-17T05:52:09.2016798Z     speech_overlap_trial(Path(folder),case=case)",
+    "2026-12-17T05:52:09.2017639Z   File \"D:\\a\\Mia\\Mia\\evaluate_desktop.py\", line 595, in speech_overlap_trial",
+    "2026-12-17T05:52:09.2021056Z     event=worker.events.get(timeout=10)",
+    "2026-12-17T05:52:09.2021813Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "2026-12-17T05:52:09.2023289Z   File \"C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\queue.py\", line 179, in get",
+    "2026-12-17T05:52:09.2073891Z     raise Empty",
+    "2026-12-17T05:52:09.2075351Z _queue.Empty"
+  ]
+}

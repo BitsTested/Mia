@@ -1,0 +1,449 @@
+{
+  "mode": "continuity",
+  "source": "4dcce571ae508c9ecae470feed5c1192f85b580e",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "es",
+      "question": "Hola MIA, ¿qué tal tu día?",
+      "confirmed_transcript": true,
+      "resident_before": false,
+      "answer": "¡Hola! 😊 Aunque no tengo días como tú, me encanta saber cómo están los demás. Hoy estoy bien, gracias por preguntar. ¿Y tú? ¿Cómo estás? 🌟",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 13.671,
+      "metrics": {
+        "http_first_text_seconds": 8.613,
+        "prompt_eval_count": 71,
+        "prompt_eval_duration": 3997520845,
+        "eval_count": 45,
+        "eval_duration": 5032096512,
+        "load_duration": 4570205886,
+        "total_duration": 13661050046,
+        "context_scope": "social_check_in",
+        "route_reason": "social_check_in"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 561,
+      "content_sha256": "755337556d6dfa80fa582fe57274706a2850c051a41716a649cee7cd2ce80cdc",
+      "cache": [
+        [
+          71,
+          0,
+          71
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Why do leaves turn yellow in fall, Mia?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Leaves turn yellow in fall because they stop producing chlorophyll, the green pigment that helps plants make food. As chlorophyll breaks down, other pigments like carotenoids (which give yellow and orange colors) become visible.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 9.812,
+      "metrics": {
+        "http_first_text_seconds": 4.284,
+        "prompt_eval_count": 68,
+        "prompt_eval_duration": 4090164995,
+        "eval_count": 49,
+        "eval_duration": 5506124810,
+        "load_duration": 179584556,
+        "total_duration": 9796598718,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 553,
+      "content_sha256": "5bf60832fd0d40c3ea8b17f11a08653ba1a6e46f852881981000304c6b7c9d27",
+      "cache": [
+        [
+          68,
+          3,
+          65
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si es un pino?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Si es un pino, las hojas no se vuelven amarillas porque los pinos no tienen hojas como las plantas de hoja ancha. En vez de hojas, los pinos tienen conos y sus \"hojas\" (las escamas) se mantienen verdes todo el año.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 16.439,
+      "metrics": {
+        "http_first_text_seconds": 8.045,
+        "prompt_eval_count": 162,
+        "prompt_eval_duration": 7868843113,
+        "eval_count": 67,
+        "eval_duration": 8349132747,
+        "load_duration": 158213505,
+        "total_duration": 16426927518,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1003,
+      "content_sha256": "4b633ec9ac039c55acfe62dddc164093441e2cbc02531457c772792335133028",
+      "cache": [
+        [
+          162,
+          43,
+          119
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "I have eight minutes before class. What game could two of us play?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "How about we play \"Two Truths and a Lie\"? I'll share three statements about myself—two true, one false—and you guess which one is the lie. It’s quick, fun, and keeps us talking.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 10.044,
+      "metrics": {
+        "http_first_text_seconds": 4.865,
+        "prompt_eval_count": 111,
+        "prompt_eval_duration": 4674523790,
+        "eval_count": 46,
+        "eval_duration": 5155266265,
+        "load_duration": 180096996,
+        "total_duration": 10027018156,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 783,
+      "content_sha256": "827d36bc887b2e6357119d337732db6ca42880316d619cccedd7bdf479896a60",
+      "cache": [
+        [
+          111,
+          43,
+          68
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Actually I have only a sheet of paper and a pencil. What works?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "With just a sheet of paper and a pencil, you can play a quick game of \"24\" — where you pick four numbers and use basic math to make 24. It’s fast, requires no setup, and keeps both of you engaged.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 11.986,
+      "metrics": {
+        "http_first_text_seconds": 5.945,
+        "prompt_eval_count": 158,
+        "prompt_eval_duration": 5757047472,
+        "eval_count": 53,
+        "eval_duration": 6010603914,
+        "load_duration": 182151374,
+        "total_duration": 11981039348,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1013,
+      "content_sha256": "43e972cdc10640f807c1ea1f71c428fc4a6d883cd509933244356c4a1b6e7bc1",
+      "cache": [
+        [
+          158,
+          61,
+          97
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si tampoco tengo lápiz?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Si no tienes lápiz, puedes usar el papel para dibujar, escribir con el dedo o incluso hacer un juego de adivinanzas con tus dedos. No necesitas nada más que lo que ya tienes.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 17.831,
+      "metrics": {
+        "http_first_text_seconds": 10.964,
+        "prompt_eval_count": 225,
+        "prompt_eval_duration": 10753079059,
+        "eval_count": 50,
+        "eval_duration": 6837054289,
+        "load_duration": 203765401,
+        "total_duration": 17825009526,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1249,
+      "content_sha256": "35aed08a4f024335e2a1c6f94098e6f13035390964aeabb8ed9c0af5a0633f12",
+      "cache": [
+        [
+          225,
+          43,
+          182
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "And where does my cousin live?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "I don't know where your cousin lives. That information isn't in our conversation.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 8.965,
+      "metrics": {
+        "http_first_text_seconds": 6.937,
+        "prompt_eval_count": 140,
+        "prompt_eval_duration": 6806277840,
+        "eval_count": 18,
+        "eval_duration": 2020015425,
+        "load_duration": 120791386,
+        "total_duration": 8960241182,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 911,
+      "content_sha256": "6ee602de1910d1338431f325ae6b14e8a01e185fd61341d7aafdb3f0aa9d2665",
+      "cache": [
+        [
+          140,
+          43,
+          97
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "Mia, ¿por qué se derrite más rápido el hielo en agua que en aire?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Porque el agua está más cerca del hielo y tiene más calor que el aire, así que el hielo pierde calor más rápido. El aire es más frío y se mueve más lento, por eso el hielo se derrite más despacio.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 10.922,
+      "metrics": {
+        "http_first_text_seconds": 3.801,
+        "prompt_eval_count": 85,
+        "prompt_eval_duration": 3585331591,
+        "eval_count": 60,
+        "eval_duration": 7097242371,
+        "load_duration": 204853119,
+        "total_duration": 10914327420,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 625,
+      "content_sha256": "134a40b8dae5890c26ee7947c72af0000fbd2e4c75478ba0b1f1f1f55078380e",
+      "cache": [
+        [
+          85,
+          43,
+          42
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si ambos están a cero grados?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Si ambos están a cero grados, el hielo se derrite más rápido en agua porque el agua tiene una temperatura y un medio más eficiente para transferir calor. El agua, al estar en contacto directo con el hielo, transfiere calor de manera mucho más rápida que el aire, que es un aislante térmico.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 12.671,
+      "metrics": {
+        "http_first_text_seconds": 4.391,
+        "prompt_eval_count": 125,
+        "prompt_eval_duration": 4236707528,
+        "eval_count": 77,
+        "eval_duration": 8238130135,
+        "load_duration": 149416946,
+        "total_duration": 12662942208,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 829,
+      "content_sha256": "c455c503bfd75d960c5abede47026478d154cc18218d4034faa89b51a5e036d0",
+      "cache": [
+        [
+          125,
+          58,
+          67
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

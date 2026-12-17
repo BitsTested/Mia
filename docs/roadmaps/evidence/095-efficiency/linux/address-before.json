@@ -1,0 +1,161 @@
+{
+  "mode": "continuity",
+  "source": "177011709e95f71aef0cbd293f74c00b72cb920e",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "en",
+      "question": "Hey Mia, what's up?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "Hey Ivy! Just checking in—how’s your day going? I’m here to help you learn and grow through clear, direct feedback. Let me know what you’d like to explore today! 💪",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 169.976,
+      "metrics": {
+        "http_first_text_seconds": 160.207,
+        "prompt_eval_count": 1756,
+        "prompt_eval_duration": 153973433072,
+        "eval_count": 42,
+        "eval_duration": 9724286841,
+        "load_duration": 6176112060,
+        "total_duration": 169958289021,
+        "context_scope": "unchanged",
+        "route_reason": "context_required"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 9452,
+      "content_sha256": "5c5407718d2b8660207f76591c91cced87e876455a2494c950e266d6cd00a3ee",
+      "cache": [
+        [
+          1756,
+          0,
+          1756
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "Mia, ¿por qué se arruga el papel cuando se moja?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Cuando el papel se moja, las moléculas de agua se adhieren a las fibras del papel. Esto hace que las capas del papel se expandan en algunas áreas y se contraigan en otras, lo que provoca que el papel se arrugue. Es un fenómeno físico común que ocurre por la diferencia en la absorción del agua entre las distintas partes del papel.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 122.22,
+      "metrics": {
+        "http_first_text_seconds": 102.075,
+        "prompt_eval_count": 1824,
+        "prompt_eval_duration": 101752985658,
+        "eval_count": 87,
+        "eval_duration": 20088924787,
+        "load_duration": 296183615,
+        "total_duration": 122207134336,
+        "context_scope": "unchanged",
+        "route_reason": "context_required"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 9757,
+      "content_sha256": "f6b87284dd88094e8317cc2f089141f74301fa0563406daf56f34db36a9c8c28",
+      "cache": [
+        [
+          1824,
+          920,
+          904
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Would it dry flat under a heavy book?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "Not really. A heavy book pressed on wet paper might flatten it a bit, but the water still spreads unevenly, and the fibers will likely re-arrange as it dries—usually leaving some wrinkles. It won’t stay perfectly flat. Drying flat requires even moisture loss, which a book can’t provide. 😊",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 36.208,
+      "metrics": {
+        "http_first_text_seconds": 26.112,
+        "prompt_eval_count": 243,
+        "prompt_eval_duration": 25783835165,
+        "eval_count": 68,
+        "eval_duration": 10070123388,
+        "load_duration": 288379747,
+        "total_duration": 36183095719,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1353,
+      "content_sha256": "aadc1d69fbc4fcbf627a796bc865f19510a2935f03c6063b687fe03e2412d9c4",
+      "cache": [
+        [
+          243,
+          5,
+          238
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

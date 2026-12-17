@@ -1,0 +1,59 @@
+"""Projection-only test. No live hardware or inference, no personal inputs. Pass unpacked application and the synthetic continuity transcript."""
+import argparse,sys,json,io
+from pathlib import Path
+from contextlib import closing
+from tempfile import TemporaryDirectory
+p=argparse.ArgumentParser()
+p.add_argument('source')
+p.add_argument('transcript',type=Path)
+p.add_argument('output',type=Path)
+args=p.parse_args()
+sys.path.insert(0,args.source)
+from mia_desktop_session import DesktopSession
+from mia_acceleration import AllyRequestPolicy, CPU_FALLBACK, GIB, Z2_A, context_requirement
+from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
+from mia_mind import LocalModel
+HOST = {"device":Z2_A, "operating_system":"Windows", "logical_cpus":8}
+INVENTORY = {"models":[{"name":PINNED_TAG,"digest":PINNED_DIGEST}]}
+def projection(payload,avail,power,charge,device,resident):
+ report = {"available_ram_bytes":avail,"external_power":power,"battery_percent":charge,
+           "ollama_version":"0.15.6","runtime_verified_owned":True,"runtime_trial":True,
+           "requested_vulkan":True, "owned_launch_vulkan_setting":"1",
+           "radeon_vulkan_discovered":device,"resident_models_count":0,
+           "allocation":{"placement":"not_loaded"}}
+ if resident:
+  report.update(resident_models_count=1,runner_generation=1,offloaded_layers=0,backend='cpu',runner_threads=4,
+    allocation={'digest':PINNED_DIGEST,'model_bytes':4105380864,'placement':'cpu','gpu_bytes':0,'context_length':8192})
+ a=AllyRequestPolicy(HOST,lambda: (report,INVENTORY), lambda x:None)
+ r=a.before_payload(CPU_FALLBACK,payload)
+ assert r['num_ctx']>=min(8192,context_requirement(payload))
+ if resident or not device or power is None or (not power and charge<35):assert r['num_gpu']==0
+ return {"threads":r['num_thread'],"layers_requested":r['num_gpu'],"ctx":r['num_ctx'],"reason":a.last['fallback_reason']}
+cases={
+ "resident_094_headroom_replay":(1253814272,True,75,False,True),
+ "cold_5GiB_BAT":(5*GIB,False,80,True,False),
+ "cold_7GiB_BAT":(7*GIB,False,35,True,False),
+ "cold_7GiB_34pct":(7*GIB,False,34,True,False),
+ "cold_6GiB_AC":(6*GIB,True,80,True,False),
+ "cold_8GiB_AC":(8*GIB,True,80,True,False),
+ "cold_no_radeon":(8*GIB,True,80,False,False),
+ "unknown_power":(8*GIB,None,80,True,False)}
+data=json.loads(args.transcript.read_text())
+rows=[]
+with TemporaryDirectory() as root, closing(DesktopSession(Path(root)/'fixture.db',model=LocalModel(PINNED_TAG,ordinary_prompt=True,stream=True),speech=object())) as s:
+ for fact in ("my favorite color is green","my favorite sport is tennis","my full name is Ivy Z. Vale"):
+  s.respond("Remember that "+fact+".",lambda _:None)
+ for turn in data['rows']:
+  s.configure(turn['language'],False,None)
+  sent=[]
+  def capture(req,timeout):
+   sent.append(json.loads(req.data))
+   return io.BytesIO(json.dumps(dict(message=dict(content=turn['answer']),done=True,done_reason="stop")).encode()+b'\n')
+  s.model._connect=capture
+  s.respond(turn['question'],lambda _:None,voice_language=turn['language'] if turn['confirmed_transcript'] else None)
+  assert len(sent)==1
+  payload=sent[0]
+  rows.append(dict(question=turn['question'],limit=payload['options']['num_predict'],required_upper_bound=context_requirement(payload),
+                   allocations={k:projection(payload,*v) for k,v in cases.items()}))
+args.output.write_text(json.dumps(dict(scope="Counterfactual requests on synthetic Windows Z2 A observations. No allocation or generation.",source=data["source"],case_order=["available_bytes","external_power","battery_percent","reports_radeon","resident_8192"],cases=cases,rows=rows),ensure_ascii=False,indent=2)+'\n')
+for r in rows: print(r['question'],r['limit'],r['required_upper_bound'],[v['ctx'] for v in r['allocations'].values()])

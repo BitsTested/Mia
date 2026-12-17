@@ -1,0 +1,23 @@
+{
+  "scope": "Three local HTTP reads per sample, alternating order, unloaded. No inference.",
+  "before_ms": [
+    40.613,
+    22.672,
+    24.081,
+    41.915,
+    19.299,
+    18.066
+  ],
+  "after_ms": [
+    2.596,
+    2.305,
+    1.938,
+    1.799,
+    1.759,
+    1.504
+  ],
+  "medians_ms": {
+    "before_ms": 23.3765,
+    "after_ms": 1.8685
+  }
+}
