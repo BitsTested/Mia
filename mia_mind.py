@@ -851,12 +851,10 @@ class LocalModel:
 
     @contextmanager
     def _connect(self, request, timeout):
-        opener=build_opener(ProxyHandler({}),NoRedirect())
-
         def open_request():
             if self.cancel_event is not None:
                 return interruptible_chat(self.api_port, request, timeout, self.cancel_event)
-            return opener.open(request, timeout=timeout)
+            return build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=timeout)
 
         with ExitStack() as stack:
             try:

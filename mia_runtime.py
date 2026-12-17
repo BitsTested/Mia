@@ -14,7 +14,8 @@ import sys
 import time
 from threading import Thread, Event, Lock
 from urllib.error import URLError
-from urllib.request import Request, build_opener, ProxyHandler
+from urllib.request import (HTTPDefaultErrorHandler, HTTPErrorProcessor, HTTPHandler,
+                            OpenerDirector, Request, build_opener, ProxyHandler)
 from mia_mind import DEFAULT_MODEL, NoRedirect
 from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
 from mia_acceleration import (GPU_TRIALS, gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK,
@@ -68,7 +69,14 @@ BENCHMARK_PRESETS = {
 def _local_json(endpoint, port=11434, *, timeout=2):
     if endpoint not in ("ps","version","tags"):
         raise ValueError("Unsupported diagnostic endpoint")
-    opener=build_opener(ProxyHandler({}),NoRedirect())
+    if type(port) is not int or not 1 <= port <= 65535:
+        raise ValueError("Invalid diagnostic port")
+    # Six fresh observations per managed turn. build_opener would construct
+    # an HTTPS context (including Windows trust stores) for every HTTP GET.
+    # Install only HTTP and error handling. No proxy, redirect or shared state.
+    opener = OpenerDirector()
+    for handler in (HTTPHandler(), HTTPDefaultErrorHandler(), HTTPErrorProcessor()):
+        opener.add_handler(handler)
     with opener.open(Request(f"http://127.0.0.1:{port}/api/"+endpoint),timeout=timeout) as response:
         raw=response.read(1024*1024+1)
     if len(raw)>1024*1024:

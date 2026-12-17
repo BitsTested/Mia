@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "qa/1ef6"))
 from official_installation import main as install
 from compare import FOLLOW, TAG
 from refinement_bank import REFINEMENT
+from probes import probe_timings
 from mia_runtime import LocalRuntime, CPU_FALLBACK
 from mia_acceleration import Z2_A
 from mia_mind import LocalModel
@@ -54,6 +55,7 @@ def exercise(home, cache):
         assert runtime.verified_owned()
         data = {"scope":"Windows CPU runner with synthetic RC73YA identity, real discovery and memory",
                 "source":SOURCE,"initial":snapshot(),"turns":[]}
+        data["probe_timings"] = probe_timings(port)
         save()
         # Pin the same settings for direct HTTP, released app and candidate
         # in the same job. Raw model output is assessed separately.
