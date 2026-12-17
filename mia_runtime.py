@@ -20,7 +20,7 @@ from mia_mind import DEFAULT_MODEL, NoRedirect
 from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
 from mia_acceleration import (GPU_TRIALS, gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK,
                               installed_digest, AdaptiveRadeonPolicy, managed_radeon_host, AllyRequestPolicy, ally_managed_host,
-                              verified_vulkan_generation, GIB)
+                              verified_vulkan_generation, compact_hybrid_admitted, GIB)
 from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
 from tools.install_managed_ollama import CANDIDATE_VERSION, verify_candidate
 
@@ -123,7 +123,7 @@ def observed_allocation(model=DEFAULT_MODEL):
 
 def performance_snapshot(model=DEFAULT_MODEL, *, port=11434, evidence=None, requested_vulkan=None, requested_layers=None):
     from mia_awareness import device_status
-    status=device_status()
+    status=device_status(include_commit=True)
     try:
         version=(_local_json("version") if port == 11434 else _local_json("version", port)).get("version")
         if not isinstance(version,str):
@@ -143,6 +143,7 @@ def performance_snapshot(model=DEFAULT_MODEL, *, port=11434, evidence=None, requ
         allocation, requested_vulkan=requested_vulkan, requested_layers=requested_layers, single_resident=single_resident)
     return {"ollama_version":version,"allocation":allocation,
             "available_ram_bytes":status.get("available_ram_bytes"),
+            "available_commit_bytes":status.get("available_commit_bytes"),
             "os_visible_ram_bytes":status.get("ram_bytes"),
             "external_power":status.get("external_power"),
             "battery_percent":status.get("battery_percent"),
@@ -172,6 +173,13 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,por
         if managed_comparison is not None and not managed_comparison.release_for_comparison():
             return {"model":model, "results":results,"pressure_stop":pressure_stop,
                     "note":"Comparison stopped. Could not verify the unloaded managed model."}
+        # Choose one context for all arms after releasing the previous model.
+        # Each actual request still rechecks fresh memory, power and placement.
+        if managed_comparison is not None and not results:
+            initial = snapshot(0)
+            if compact_hybrid_admitted(initial) and initial["available_ram_bytes"] < 8 * GIB:
+                for preset in presets.values():
+                    preset["num_ctx"] = 2048
         adapter=LocalModel(model,api_port=port,context_size=options["num_ctx"],
                            cpu_threads=options.get("num_thread"),
                            gpu_layers=options.get("num_gpu"),num_batch=options.get("num_batch"),stream=True)
@@ -181,7 +189,8 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,por
         rows=[]
         for index,(language,prompt,expected) in enumerate(probes):
             progress(f"Benchmark: {name} ({index+1}/{len(probes)})")
-            before=snapshot(options.get("num_gpu"))
+            before=(initial if managed_comparison is not None and not results and index == 0
+                    else snapshot(options.get("num_gpu")))
             ram=before.get("available_ram_bytes")
             if type(ram) is not int or ram<3*1024**3:
                 reason=("unknown available RAM" if type(ram) is not int or ram<0
@@ -190,7 +199,8 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,por
                 pressure_stop=True
                 break
             if managed_comparison is not None and not managed_comparison.comparison_admitted(
-                    before, options["num_gpu"], rows[0]["after"] if rows else None):
+                    before, options["num_gpu"], rows[0]["after"] if rows else None,
+                    context=options["num_ctx"]):
                 rows.append({"quality_pass":False,"error":"Managed comparison ineligible for this power, memory or runner state.",
                              "before":before,"after":before})
                 break
@@ -405,14 +415,38 @@ class LocalRuntime:
                 or model.model != PINNED_TAG or not ally_managed_host(host)):
             return False
         self.vulkan_override = True
+        self._bind_ally_policy(host, model, notify)
+        return True
+
+    def _bind_ally_policy(self, host, model, notify):
         model.stream = True
         model.request_policy = AllyRequestPolicy(host, lambda: self.request_resources(model), notify)
         model.retention_policy = self.retention
+
+    def rearm_ally(self, host, model, notify):
+        """Rebind after a session control, only to the verified managed engine.
+
+        Restarting with OLLAMA_VULKAN=1 cannot undo a num_gpu=0 preset by
+        itself. Leave the options CPU-safe until the per-request check runs.
+        """
+        if (not ally_managed_host(host) or model.model != PINNED_TAG
+                or self.managed_cache is None or not self.runtime_trial
+                or self.status != "ready" or self.vulkan_override is not True
+                or self.launched_vulkan not in ("1", "true", "True") or not self.verified_owned()):
+            return False
+        model.runner_options = dict(CPU_FALLBACK)
+        self._bind_ally_policy(host, model, notify)
         return True
 
     def start_configured(self, model, progress):
         if isinstance(model.request_policy, AllyRequestPolicy):
             model.request_policy.invalidate_residency()
+            if (self._timed_out_owned is not None and self.owned is self._timed_out_owned
+                    and model.request_policy.last.get("request_failed")
+                    and (model.request_policy.last.get("effective_options") or {}).get("num_gpu", 0) > 0
+                    and self.verified_owned()):
+                self.vulkan_override = False
+                self.flash_override = self.kv_override = None
         state = self.prepare(progress)
         if (state == "unavailable" and isinstance(model.request_policy, AllyRequestPolicy)
                 and self.vulkan_override and self.port_unbound()
@@ -444,6 +478,10 @@ class LocalRuntime:
 
     def health_after_failure(self, kind):
         """Classify the failure and leave recovery to the next foreground turn."""
+        if kind == "engine_crashed" and self.runtime_trial and self.verified_owned():
+            # The server may still answer /api/ps with a dead runner's GPU
+            # allocation. Recover only this process on the next submission.
+            self._timed_out_owned = self.owned
         if kind == "missing_model":
             return "missing_model", kind
         if kind in ("startup_failed", "engine_crashed"):
@@ -528,7 +566,7 @@ class LocalRuntime:
         process, evidence = self.owned, self.evidence
         report=self.performance_snapshot(model.model,requested_layers=model.runner_options.get("num_gpu"))
         inventory=self.runtime_json("tags",timeout=.5)
-        report.update(device_status())
+        report.update(device_status(include_commit=True))
         report["runtime_verified_owned"] = (report.get("runtime_verified_owned") is True
             and self.owned is process and self.evidence is evidence and self.verified_owned())
         return report,inventory
@@ -662,7 +700,7 @@ class LocalRuntime:
             pass
         return False
 
-    def comparison_admitted(self, report, layers, previous):
+    def comparison_admitted(self, report, layers, previous, *, context=4096):
         try:
             if (not self.verified_owned() or report.get("runtime_verified_owned") is not True
                     or not report.get("runtime_trial") or report.get("ollama_version") != CANDIDATE_VERSION
@@ -670,7 +708,7 @@ class LocalRuntime:
                 return False
         except (OSError, HTTPException, ValueError, TypeError):
             return False
-        if layers not in (0, 16, 37):
+        if layers not in (0, 16, 37) or context not in (2048, 4096):
             return False
         if previous is None:
             if (report.get("resident_models_count") != 0
@@ -678,13 +716,15 @@ class LocalRuntime:
                 return False
         elif (report.get("resident_models_count") != 1
               or (report.get("allocation") or {}).get("digest") != PINNED_DIGEST
-              or (report.get("allocation") or {}).get("context_length") != 4096
+              or (report.get("allocation") or {}).get("context_length") != context
               or report.get("runner_generation") is None
               or report["runner_generation"] != previous.get("runner_generation")
               or report.get("external_power") is not previous.get("external_power")):
             return False
         if layers == 0:
             return True
+        if layers == 16 and context == 2048:
+            return compact_hybrid_admitted(report, reuse=previous is not None)
         power = report.get("external_power")
         battery = report.get("battery_percent")
         if power is not True and (power is not False or layers != 16
@@ -697,7 +737,8 @@ class LocalRuntime:
                 return False
             needed = 4 if power else 5
         ram = report.get("available_ram_bytes")
-        return (not report.get("ambiguous_vulkan_devices") and report.get("requested_vulkan") is True
+        return (not report.get("ambiguous_vulkan_devices") and not report.get("software_vulkan")
+                and report.get("requested_vulkan") is True
                 and report.get("radeon_vulkan_discovered") is True
                 and report.get("owned_launch_vulkan_setting") in ("1", "True", "true")
                 and type(ram) is int and ram >= needed * GIB)
@@ -766,7 +807,7 @@ class LocalRuntime:
                     return self._report("unavailable", "Local runtime work is busy. Retry when it is ready.")
                 try:
                     if self._timed_out_owned is self.owned and self.verified_owned():
-                        progress("Restarting the MIA-owned engine after the previous timeout...")
+                        progress("Restarting the MIA-owned engine after the previous failure...")
                         self.close()
                         allow_unbound_timeout = True
                 finally:

@@ -42,12 +42,12 @@ BACKENDS = ("cpu", "vulkan", "rocm", "cuda", "metal")
 ALLOCATION = ("model_bytes", "cpu_bytes", "gpu_bytes", "context_length")
 RUNTIME = (
     "runtime_verified_owned", "runtime_trial", "external_power", "available_ram_bytes",
-    "os_visible_ram_bytes", "battery_percent", "logical_cpus", "resident_models_count",
+    "os_visible_ram_bytes", "available_commit_bytes", "battery_percent", "logical_cpus", "resident_models_count",
     "requested_vulkan", "cpu_fallback_observed", "offloaded_layers", "total_layers",
     "runner_threads", "runner_generation", "radeon_vulkan_discovered", "ambiguous_vulkan_devices",
     "runner_flash_attention", "flash_attention", "runner_batch",
     "devices_before_filtering", "vulkan_disabled_by_runtime", "discovery_runner_error",
-    "duplicate_vulkan_filtered", "integrated_radeon_vulkan",
+    "duplicate_vulkan_filtered", "integrated_radeon_vulkan", "software_vulkan",
 )
 FALLBACK = (
     "undocked_or_power_unknown", "insufficient_or_unknown_memory", "runtime_eligibility_lost",
@@ -55,6 +55,7 @@ FALLBACK = (
     "cpu_allocation_observed", "accelerator_allocation_unverified", "post_request_eligibility_lost",
     "post_request_evidence_unavailable", "docked_admission_failed",
     "battery_reserve", "resource_cooldown", "vulkan_disabled", "radeon_not_discovered", "resize_needs_headroom",
+    "software_vulkan",
 )
 REJECTION = ("truncated_output", "internal_reference_output", "malformed_structured_output",
              "stream_text_before_prefill", "unobserved_hearing")
@@ -99,7 +100,8 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
         "selected_tier": choice(policy.get("selected_tier"), ("cpu", "hybrid", "gpu")),
         "resource_samples": metrics(policy, ("available_ram_before", "available_ram_after", "external_power",
                                              "attributed_gpu", "resident_context_before", "resident_bytes_before",
-                                             "radeon_discovered_before", "vulkan_requested_before", "battery_percent_before")),
+                                             "radeon_discovered_before", "vulkan_requested_before", "battery_percent_before",
+                                             "available_commit_before", "integrated_radeon_before", "compact_hybrid")),
         "post_request_sample": ({
             "backend": choice(policy.get("sampled_runner_backend"), BACKENDS),
             "offloaded_layers": metrics({"offloaded_layers": policy.get("runtime_reported_layers")}, ("offloaded_layers",)).get("offloaded_layers"),
@@ -128,6 +130,35 @@ def application_checkpoint(root):
     except (OSError, ValueError, subprocess.SubprocessError):
         pass
     return None
+
+
+def ally_placement_status(snapshot, last):
+    """Explain the current sample in the existing diagnostics. Never infer utilization."""
+    from mia_acceleration import GIB, verified_vulkan_generation
+    if snapshot.get("runtime_verified_owned") is not True:
+        return "Managed engine ownership unverified. Radeon use is unknown."
+    if snapshot.get("software_vulkan"):
+        return "Software Vulkan detected. No Radeon acceleration verified."
+    if snapshot.get("ambiguous_vulkan_devices"):
+        return "Multiple Vulkan adapters detected. Radeon placement is unverified."
+    if not snapshot.get("requested_vulkan"):
+        return "Vulkan discovery is off for this engine."
+    if not snapshot.get("radeon_vulkan_discovered"):
+        return "Vulkan was requested. Ollama did not discover a Radeon Vulkan device."
+    if snapshot.get("resident_models_count") == 0:
+        return "Radeon detected. No model is loaded yet."
+    if snapshot.get("backend") == "cpu":
+        if last.get("fallback_reason") in ("insufficient_or_unknown_memory", "resize_needs_headroom"):
+            return "CPU only. The last Radeon request lacked verified memory headroom."
+        return "Radeon detected. The current model is on CPU."
+    generation = verified_vulkan_generation(snapshot)
+    if (generation is not None and snapshot.get("total_layers") == 37 and last.get("attributed_gpu")
+            and generation == last.get("runner_generation_after") and not last.get("request_failed")
+            and snapshot["offloaded_layers"] == last.get("runtime_reported_layers")):
+        return (f'Radeon Vulkan · {snapshot["offloaded_layers"]}/37 layers · '
+                f'{snapshot["allocation"]["gpu_bytes"]/GIB:.2f} GiB allocated on the GPU. '
+                'This is placement, not utilization.')
+    return "Radeon detected. A completed reply on this Vulkan runner is unverified."
 
 
 def runtime_measurements(snapshot):

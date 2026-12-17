@@ -638,7 +638,7 @@ def reported_inference_failure(detail):
     detail = detail.casefold() if isinstance(detail, str) else ""
     if re.search(r"out of (?:system |device |gpu )?memory|requires more system memory|failed to allocate|cannot allocate memory", detail):
         return "memory_exhausted"
-    if re.search(r"runner process (?:is no longer running|no longer running|has terminated)|runner (?:terminated|crashed)", detail):
+    if re.search(r"runner process (?:is no longer running|no longer running|has terminated)|runner (?:terminated|crashed|has unexpectedly stopped)", detail):
         return "engine_crashed"
     if re.search(r"model (?:.{1,180} )?not found", detail):
         return "missing_model"

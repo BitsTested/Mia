@@ -45,6 +45,7 @@ class EngineEvidence:
         self._lock = Lock()
         self._port = None
         self._discovered = set()
+        self._vulkan_index = None
         self._discovery = {}
         self._warnings = set()
         self._runner = {}
@@ -91,6 +92,16 @@ class EngineEvidence:
                 backend = m[1].decode("ascii").lower()
                 # Vendor details are never stored or exported.
                 radeon = backend == "vulkan" and bool(re.search(rb'\b(?:Radeon|AMD)\b', line, re.I))
+                if backend == "vulkan":
+                    if device := re.search(rb'\bname=Vulkan(\d{1,3})\b', line):
+                        index = int(device[1])
+                        if self._vulkan_index is not None and index != self._vulkan_index:
+                            # An external Radeon and the APU share a vendor.
+                            self._discovery["ambiguous_vulkan_devices"] = True
+                        self._vulkan_index = index
+                    if re.search(rb'\b(?:llvmpipe|lavapipe|swiftshader|softpipe)\b', line, re.I):
+                        self._discovery["software_vulkan"] = True
+                        radeon = False
                 self._discovered.add((backend, radeon))
                 # A Vulkan allocation on a host with a second vendor's
                 # Vulkan adapter cannot be attributed to the built-in Radeon.
@@ -98,6 +109,8 @@ class EngineEvidence:
                     self._discovery["ambiguous_vulkan_devices"] = True
                 if radeon and b"type=iGPU" in line:
                     self._discovery["integrated_radeon_vulkan"] = True
+            if line.startswith(b"ggml_vulkan: Warning: Device type is CPU."):
+                self._discovery["software_vulkan"] = True
             if _USING_VULKAN.search(line):
                 self._discovered.add(("vulkan", True))
                 if ("vulkan", False) in self._discovered:

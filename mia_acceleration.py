@@ -48,6 +48,7 @@ def gpu_trial_options(name,host,report,inventory,*,resident_generation=None):
     ram=report.get("available_ram_bytes")
     reuse = type(resident_generation) is int and resident_generation == verified_vulkan_generation(report)
     if (host.get("device")!="ASUS ROG Xbox Ally (2025, Z2 A)"
+            or report.get("ambiguous_vulkan_devices") or report.get("software_vulkan")
             or report.get("runtime_verified_owned") is not True
             or report.get("owned_launch_vulkan_setting") not in ("1","true","True")
             or report.get("radeon_vulkan_discovered") is not True
@@ -80,7 +81,8 @@ def placement_observation(before,after):
 
 def verified_vulkan_generation(report):
     generation, layers = report.get("runner_generation"), report.get("offloaded_layers")
-    if (not report.get("ambiguous_vulkan_devices") and report.get("resident_models_count") == 1
+    if (not report.get("ambiguous_vulkan_devices") and not report.get("software_vulkan")
+            and report.get("resident_models_count") == 1 and report.get("total_layers", 37) == 37
             and report.get("backend") == "vulkan"
             and type(generation) is int and generation > 0 and type(layers) is int and 0 < layers <= 37
             and placement_observation({}, report) in ("gpu_dominant_allocation", "partial_gpu_allocation")):
@@ -201,10 +203,11 @@ class AdaptiveRadeonPolicy:
         self._quarantined = False
         self._validated_gpu = None
 
-    def _eligible(self, report):
+    def _eligible(self, report, *, context_tokens=None):
         ram, power = report.get("available_ram_bytes"), report.get("external_power")
         count, allocation = report.get("resident_models_count"), report.get("allocation") or {}
-        if (report.get("radeon_vulkan_discovered") is not True
+        if (report.get("ambiguous_vulkan_devices") or report.get("software_vulkan")
+                or report.get("radeon_vulkan_discovered") is not True
                 or report.get("owned_launch_vulkan_setting") not in ("1", "true", "True")
                 or (count == 0 and allocation.get("placement") != "not_loaded")
                 or (count == 1 and allocation.get("digest") != PINNED_DIGEST)
@@ -231,14 +234,14 @@ class AdaptiveRadeonPolicy:
             return "hybrid", None
         return "cpu", "insufficient_or_unknown_memory"
 
-    def before(self, options):
+    def before(self, options, *, context_tokens=None):
         self.last = {"trial": "adaptive-radeon", "requested_options": dict(options),
                      "effective_options": None, "fallback_reason": None}
         report, inventory = self.observe()
         if not managed_radeon_host(self.host, report, inventory):
             self.failed("pinned_inventory_unverified")
             raise ConnectionError("Adaptive Radeon requires the verified, owned Ollama listener.")
-        tier, reason = self._eligible(report)
+        tier, reason = self._eligible(report, context_tokens=context_tokens)
         if self._quarantined:
             tier, reason = "cpu", "accelerator_allocation_unverified"
         if self.tier == "cpu" and tier != "cpu" and self.clock() < self._blocked_until:
@@ -260,6 +263,7 @@ class AdaptiveRadeonPolicy:
         if self.last.get("effective_options") is None:
             return
         if not completed:
+            self.last["request_failed"] = True
             self.failed()
             return
         try:
@@ -328,6 +332,39 @@ def context_requirement(payload):
     return budget + 128 + sum(32 + len(m["content"].encode("utf-8")) for m in messages)
 
 
+def compact_hybrid_admitted(report, *, reuse=False):
+    """Additional 2048-context budget, only for the managed base Ally.
+
+    16 layers, batch 512, pinned Qwen: 3.07 GiB observed on software
+    Vulkan. Allow 3.25 plus 2.5 GiB OS reserve (3.5 on battery). Never
+    add resident bytes, graphics memory or commit capacity to free RAM.
+    Caller verifies model, ownership and, on reuse, the same runner epoch.
+    """
+    power = report.get("external_power")
+    level = report.get("battery_percent")
+    if (power is not True and (power is not False or type(level) is not int or not 35 <= level <= 100)):
+        return False
+    if (report.get("integrated_radeon_vulkan") is not True
+            or report.get("radeon_vulkan_discovered") is not True
+            or report.get("devices_before_filtering") != 1 or report.get("ambiguous_vulkan_devices")
+            or report.get("software_vulkan") or report.get("requested_vulkan") is not True
+            or report.get("owned_launch_vulkan_setting") not in ("1", "true", "True")):
+        return False
+    ram, commit = report.get("available_ram_bytes"), report.get("available_commit_bytes")
+    reserve = (10 if power else 14) * GIB // 4
+    cap = 13 * GIB // 4
+    if type(ram) is not int or type(commit) is not int:
+        return False
+    a = report.get("allocation") or {}
+    if not reuse:
+        return (report.get("resident_models_count") == 0 and a.get("placement") == "not_loaded"
+                and ram >= reserve + cap and commit >= (6 if power else 7) * GIB)
+    return (verified_vulkan_generation(report) is not None and report.get("offloaded_layers") == 16
+            and report.get("total_layers") == 37 and report.get("runner_batch") == 512
+            and report.get("runner_threads") == 4 and a.get("context_length") == 2048
+            and a["model_bytes"] <= cap and min(ram, commit) >= reserve)
+
+
 class AllyRequestPolicy(AdaptiveRadeonPolicy):
     """Automatic managed Z2 A policy. Discovery is independent of allocation."""
 
@@ -335,6 +372,7 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
         # EngineEvidence generation numbers restart at one in each process.
         # Never inherit validated placement across a process boundary.
         self._validated_gpu = None
+        self.last.pop("attributed_gpu", None)
 
     def interrupted(self):
         # User cancellation is not an allocation failure. Require a fresh
@@ -342,10 +380,10 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
         self.invalidate_residency()
 
     def before_payload(self, options, payload):
-        effective = self.before(options)
+        needed = context_requirement(payload)
+        effective = self.before(options, context_tokens=needed)
         ram = self.last.get("available_ram_before")
         resident = self.last.get("resident_context_before")
-        needed = context_requirement(payload)
         # Keep a fitting small resident allocation to avoid a reload between
         # turns. Never credit bytes still belonging to a CPU runner as free.
         # Ollama 0.15.6 reloads when num_ctx changes. Avoid alternating
@@ -355,11 +393,15 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
                        and self.last.get("external_power") is True
                        and type(ram) is int and ram >= 6 * GIB
                        and effective.get("num_gpu") == self._resident_layers)
-        if needed <= 4096 and not reuse_large:
+        if self.tier == "hybrid" and self.last.get("compact_hybrid"):
+            effective.update(num_ctx=2048, num_batch=512)
+        elif needed <= 4096 and not reuse_large:
             effective["num_ctx"] = 4096
             if needed <= 2048 and (resident == 2048 or (
                     resident is None and type(ram) is int and ram < 6 * GIB)):
                 effective["num_ctx"] = 2048
+        if self.tier != "hybrid":
+            self.last.pop("compact_hybrid", None)
         # Reuse eligibility doesn't authorize a fresh, larger GPU allocation.
         if self.tier != "cpu" and resident is not None and effective["num_ctx"] != resident:
             fresh = {"gpu": 8, "hybrid": 6 if self.last["external_power"] else 7}
@@ -371,7 +413,7 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
         self.last.update(effective_options=dict(effective))
         return effective
 
-    def _eligible(self, report):
+    def _eligible(self, report, *, context_tokens=None):
         allocation = report.get("allocation") or {}
         self._resident_layers = report.get("offloaded_layers")
         self._same_placement = (report.get("resident_models_count") == 1
@@ -381,8 +423,12 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
                      or verified_vulkan_generation(report) is not None))
         self.last.update(resident_context_before=allocation.get("context_length"),
                          resident_bytes_before=allocation.get("model_bytes"),
+                         available_commit_before=report.get("available_commit_bytes"),
+                         integrated_radeon_before=report.get("integrated_radeon_vulkan"),
                          radeon_discovered_before=report.get("radeon_vulkan_discovered"),
                          vulkan_requested_before=report.get("requested_vulkan"))
+        if report.get("software_vulkan"):
+            return "cpu", "software_vulkan"
         if report.get("ambiguous_vulkan_devices"):
             return "cpu", "runtime_evidence_unavailable"
         if (report.get("requested_vulkan") is not True
@@ -392,4 +438,14 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
             return "cpu", "radeon_not_discovered"
         if report.get("resident_models_count") == 1 and type(allocation.get("context_length")) is not int:
             return "cpu", "runtime_evidence_unavailable"
-        return super()._eligible(report)
+        tier, reason = super()._eligible(report)
+        if (context_tokens is not None and context_tokens <= 2048
+                and ally_managed_host(self.host) and not self._quarantined
+                and (tier == "hybrid" or reason == "insufficient_or_unknown_memory")):
+            reuse = report.get("resident_models_count") == 1
+            epoch = ("hybrid", report.get("external_power"), report.get("runner_generation"))
+            if ((not reuse or self._validated_gpu == epoch)
+                    and compact_hybrid_admitted(report, reuse=reuse)):
+                self.last["compact_hybrid"] = True
+                return "hybrid", None
+        return tier, reason

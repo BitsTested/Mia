@@ -27,7 +27,7 @@ from mia_maintenance import create_shortcuts
 from mia_touch_keyboard import TouchKeyboard, display_state, external_keyboard_present
 from mia_stream_speech import SpeechPreparation, early_group, complete_audio_segments, SpeechTurn
 from mia_acceleration import AdaptiveRadeonPolicy, GPU_TRIALS, CPU_FALLBACK
-from mia_diagnostics import export as export_diagnostics, measurement_window, turn_measurements
+from mia_diagnostics import ally_placement_status, export as export_diagnostics, measurement_window, turn_measurements
 from tools.install_managed_ollama import VERSION as OLLAMA_IMPORT_VERSION, CANDIDATE_VERSION
 
 BG="#101010"
@@ -128,12 +128,20 @@ class Worker:
             baseline_probe=RuntimeBaselineProbe()
             diagnostic_turns=deque(maxlen=128)
             diagnostic_window=0
+            managed_ally=False
+
+            def acceleration_update(report):
+                self.events.put(("acceleration_observation", report))
+
+            def rearm_ally():
+                return (isinstance(self.runtime, LocalRuntime)
+                        and self.runtime.rearm_ally(session.host, session.model, acceleration_update))
+
             if isinstance(session.model,LocalModel) and getattr(self.runtime,"managed_cache",None) is not None:
                 session.model.api_port=self.runtime.port
                 session.model.runner_options=dict(CPU_FALLBACK)
                 if isinstance(self.runtime, LocalRuntime):
-                    self.runtime.configure_ally(session.host, session.model,
-                        lambda report: self.events.put(("acceleration_observation", report)))
+                    managed_ally=self.runtime.configure_ally(session.host, session.model, acceleration_update)
             initial_runner_options=dict(session.model.runner_options) if isinstance(session.model,LocalModel) else None
             initial_prompt=(session.model.system_prompt,session.model.lean_prompt,session.model.compact_prompt,session.model.native_chat,session.model.scoped_prompt,session.model.reusable_prefix,session.model.reasoning_guard,session.model.refined_prefix,session.model.prefix_clock_last,session.model.ordinary_prompt,session.model.standalone_prompt) if initial_runner_options is not None else None
             def recover():
@@ -228,8 +236,14 @@ class Worker:
                             report["selective_transcription_repair"]=session.selective_repair
                             report["gpu_trial_candidate"]=gpu_trial
                             policy=session.model.request_policy
+                            if managed_ally:
+                                status=ally_placement_status(report, policy.last if policy is not None else {})
+                                report={"ally_offload_status":status, **report}
                             report["experimental_request_policy"]=dict(policy.last) if policy is not None else None
-                            report["experimental_gpu_eligible"]=policy.active if policy is not None else None
+                            # An installed policy can choose CPU or block a turn.
+                            report["experimental_gpu_eligible"]=(policy.active and not policy.last.get("fallback_reason")
+                                and (policy.last.get("effective_options") or {}).get("num_gpu",0)>0
+                                if policy is not None and policy.last else None)
                             report["model_backend_binding"]="unverified; allocation and runner discovery are observations only"
                             report["experimental_battery_speech"]=battery_voice
                             report["reusable_prefix_candidate"]=session.model.reusable_prefix
@@ -276,7 +290,17 @@ class Worker:
                                 options=PERFORMANCE_PRESETS[name] if type(ram) is int and ram>=6*1024**3 else None
                             else:
                                 options=initial_runner_options if name=="restore" else PERFORMANCE_PRESETS[name]
-                            if options is None:
+                            if name in ("restore","automatic") and managed_ally:
+                                gpu_trial=None
+                                integrated_docked_mode=False
+                                if rearm_ally():
+                                    detail="Automatic Ally settings restored. The next request will check Radeon and memory availability."
+                                else:
+                                    session.model.runner_options=dict(CPU_FALLBACK)
+                                    session.model.request_policy=None
+                                    detail="CPU only. Request Vulkan on the verified MIA engine to enable automatic Radeon checks."
+                                self.events.put(("runtime_detail",detail))
+                            elif options is None:
                                 self.events.put(("runtime_detail","No evidence-backed handheld candidate available. Current runner settings retained."))
                             else:
                                 session.model.runner_options=dict(options)
@@ -356,6 +380,10 @@ class Worker:
                                 detail+=" CPU-only inference is set for the next request in this MIA session."
                             else:
                                 detail=self.runtime.request_vulkan(args[0],progress)
+                                if args[0] and managed_ally and rearm_ally():
+                                    gpu_trial=None
+                                    integrated_docked_mode=False
+                                    detail+=" Automatic Ally offload checks are active for the next reply."
                             runtime_state=self.runtime.status
                             self.events.put(("runtime",runtime_state))
                             self.events.put(("runtime_detail",detail))

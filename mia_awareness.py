@@ -191,7 +191,7 @@ def environmental_status():
     return {"docking":docking_status(),"storage":storage_status()}
 
 
-def device_status():
+def device_status(*, include_commit=False):
     """Fresh local battery and memory readings; unavailable values stay unknown."""
     status={"battery_percent":None,"external_power":None,"charging":None,"ram_bytes":None,
             "available_ram_bytes":None}
@@ -219,6 +219,10 @@ def device_status():
             memory.length=ctypes.sizeof(memory)
             if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(memory)):
                 status.update(ram_bytes=int(memory.total),available_ram_bytes=int(memory.available))
+                # Remaining Windows commit limit is a second constraint. It
+                # must never be added to physical RAM or sent in chat context.
+                if include_commit:
+                    status["available_commit_bytes"] = int(memory.page_available)
         elif platform.system()=="Linux":
             for line in Path("/proc/meminfo").read_text(encoding="ascii").splitlines():
                 key,_,value=line.partition(":")
