@@ -379,6 +379,19 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
         # placement check next time, without permanently disabling Vulkan.
         self.invalidate_residency()
 
+    def after(self, completed):
+        # A failed CPU request says nothing about Radeon capability. Remember
+        # whether this turn created the block, never clear an older GPU fault.
+        if (not completed and not self._quarantined and self.tier == "cpu"
+                and (self.last.get("effective_options") or {}).get("num_gpu") == 0):
+            self.last["cpu_only_failure"] = True
+        super().after(completed)
+
+    def recover_cpu_failure(self):
+        """Called only after replacing a failed owned engine with a verified new one."""
+        if self.last.pop("cpu_only_failure", False):
+            self._quarantined = False
+
     def before_payload(self, options, payload):
         needed = context_requirement(payload)
         effective = self.before(options, context_tokens=needed)
@@ -410,16 +423,23 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
                 self.tier = "cpu"
                 effective.update(num_gpu=0, num_thread=4)
                 self.last.update(fallback_reason="resize_needs_headroom", selected_tier="cpu")
+        if self.tier == "cpu":
+            effective["num_thread"] = self._cpu_threads
         self.last.update(effective_options=dict(effective))
         return effective
 
     def _eligible(self, report, *, context_tokens=None):
         allocation = report.get("allocation") or {}
+        # A restricted process can see fewer than the Ally's four cores.
+        # Leave the normal four-thread control and GPU settings unchanged.
+        slots = report.get("engine_cpu_slots")
+        self._cpu_threads = min(2, slots) if type(slots) is int and 0 < slots < 4 else 4
+        self.last["engine_cpu_slots_before"] = slots
         self._resident_layers = report.get("offloaded_layers")
         self._same_placement = (report.get("resident_models_count") == 1
                 and allocation.get("digest") == PINNED_DIGEST
                 and ((report.get("backend") == "cpu" and allocation.get("placement") == "cpu"
-                      and self._resident_layers == 0 and report.get("runner_threads") == 4)
+                      and self._resident_layers == 0 and report.get("runner_threads") == self._cpu_threads)
                      or verified_vulkan_generation(report) is not None))
         self.last.update(resident_context_before=allocation.get("context_length"),
                          resident_bytes_before=allocation.get("model_bytes"),

@@ -137,6 +137,55 @@ class AllyDispatchTests(TestCase):
         self.assertEqual(self.request()["num_gpu"], 0)
         self.assertNotIn("attributed_gpu",self.policy.last)
 
+    def test_cpu_fallback_respects_the_owned_process_affinity(self):
+        self.report.update(radeon_vulkan_discovered=False)
+        for slots, threads in ((8,4),(4,4),(3,2),(2,2),(1,1),(None,4),(False,4)):
+            self.report.update(engine_cpu_slots=slots)
+            self.assertEqual(self.request(), dict(num_ctx=2048, num_thread=threads, num_gpu=0))
+        self.report = cold()
+        self.assertEqual(self.request(),COMPACT)
+
+    def test_cpu_timeout_can_only_rearm_after_a_verified_replacement(self):
+        self.report.update(available_ram_bytes=GIB)
+        self.assertEqual(self.request()["num_gpu"], 0)
+        self.policy.after(False)
+        proc = self.runtime.owned = Mock()
+        proc.poll.return_value = None
+        self.runtime.evidence=Mock()
+        self.runtime.evidence.listening.return_value=True
+        self.runtime.launched_vulkan="1"
+        self.runtime.health_after_failure("timeout")
+        self.report=cold()
+        with patch.object(self.runtime, "prepare", return_value="ready"):
+            self.runtime.start_configured(self.model, Mock())
+        self.assertTrue(self.policy._quarantined)
+        def ready(_progress):
+            self.runtime.owned = Mock()
+            self.runtime.owned.poll.return_value=None
+            self.runtime._timed_out_owned=None
+            return "ready"
+        with patch.object(self.runtime, "prepare", side_effect=ready):
+            self.runtime.start_configured(self.model, Mock())
+        self.assertEqual(self.request(), COMPACT)
+        self.policy.after(False)  # This time the GPU failed.
+        self.assertEqual(self.request()["num_gpu"], 0)
+        self.policy.after(False)
+        self.policy.recover_cpu_failure()
+        self.assertEqual(self.request()["num_gpu"], 0)
+
+    def test_verified_process_exposes_only_cpu_slot_count(self):
+        import subprocess
+        import sys
+        from mia_runtime import engine_cpu_slots
+        with subprocess.Popen([sys.executable,"-c","import time;time.sleep(30)"]) as child:
+            try:
+                if sys.platform in ("win32","linux"):
+                    self.assertGreater(engine_cpu_slots(child),0)
+            finally:
+                child.terminate()
+                child.wait(timeout=5)
+            self.assertIsNone(engine_cpu_slots(child))
+
     def test_detect_actual_0156_crash_and_restart_owned_process_only_once(self):
         err = "model runner has unexpectedly stopped, this may be due to resource limitations or an internal error"
         self.assertEqual(reported_inference_failure(err), "engine_crashed")

@@ -37,6 +37,25 @@ def local_models(port=11434):
     return {item["name"] for item in payload["models"] if isinstance(item,dict) and isinstance(item.get("name"),str)}
 
 
+def engine_cpu_slots(process):
+    """Logical CPUs available to this child. Affinity is not a utilization reading."""
+    try:
+        if process is None or process.poll() is not None:
+            return None
+        if sys.platform == "win32":
+            import ctypes
+            allowed, system = ctypes.c_size_t(), ctypes.c_size_t()
+            handle = ctypes.c_void_p(int(process._handle))
+            if ctypes.windll.kernel32.GetProcessAffinityMask(
+                    handle, ctypes.byref(allowed), ctypes.byref(system)):
+                return allowed.value.bit_count() or None
+        elif hasattr(os, "sched_getaffinity") and type(process.pid) is int:
+            return len(os.sched_getaffinity(process.pid)) or None
+    except (AttributeError, OSError, TypeError, ValueError, OverflowError):
+        pass
+    return None
+
+
 def loopback_port_unbound(port=11434):
     """Check whether Windows can bind the address after a probe times out."""
     try:
@@ -439,15 +458,20 @@ class LocalRuntime:
         return True
 
     def start_configured(self, model, progress):
+        replacing = None
         if isinstance(model.request_policy, AllyRequestPolicy):
             model.request_policy.invalidate_residency()
             if (self._timed_out_owned is not None and self.owned is self._timed_out_owned
-                    and model.request_policy.last.get("request_failed")
-                    and (model.request_policy.last.get("effective_options") or {}).get("num_gpu", 0) > 0
                     and self.verified_owned()):
-                self.vulkan_override = False
-                self.flash_override = self.kv_override = None
+                replacing = self.owned
+                last = model.request_policy.last
+                if last.get("request_failed") and (last.get("effective_options") or {}).get("num_gpu", 0) > 0:
+                    self.vulkan_override = False
+                    self.flash_override = self.kv_override = None
         state = self.prepare(progress)
+        if (replacing is not None and state == "ready" and self.owned is not replacing
+                and self.launched_vulkan in ("1", "true", "True") and self.verified_owned()):
+            model.request_policy.recover_cpu_failure()
         if (state == "unavailable" and isinstance(model.request_policy, AllyRequestPolicy)
                 and self.vulkan_override and self.port_unbound()
                 and (self.owned is None or self.owned.poll() is not None)):
@@ -567,6 +591,8 @@ class LocalRuntime:
         report=self.performance_snapshot(model.model,requested_layers=model.runner_options.get("num_gpu"))
         inventory=self.runtime_json("tags",timeout=.5)
         report.update(device_status(include_commit=True))
+        if report.get("runtime_verified_owned") is True and process is self.owned:
+            report["engine_cpu_slots"] = engine_cpu_slots(process)
         report["runtime_verified_owned"] = (report.get("runtime_verified_owned") is True
             and self.owned is process and self.evidence is evidence and self.verified_owned())
         return report,inventory

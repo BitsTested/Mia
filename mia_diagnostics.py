@@ -101,7 +101,8 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
         "resource_samples": metrics(policy, ("available_ram_before", "available_ram_after", "external_power",
                                              "attributed_gpu", "resident_context_before", "resident_bytes_before",
                                              "radeon_discovered_before", "vulkan_requested_before", "battery_percent_before",
-                                             "available_commit_before", "integrated_radeon_before", "compact_hybrid")),
+                                             "available_commit_before", "integrated_radeon_before", "compact_hybrid",
+                                             "engine_cpu_slots_before")),
         "post_request_sample": ({
             "backend": choice(policy.get("sampled_runner_backend"), BACKENDS),
             "offloaded_layers": metrics({"offloaded_layers": policy.get("runtime_reported_layers")}, ("offloaded_layers",)).get("offloaded_layers"),
