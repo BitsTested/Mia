@@ -1,3 +1,13 @@
+# MIA 0.9.5 · Conversational efficiency · 17 December 2026
+
+**Performance freeze. Public version remains 0.9.4.** Recover `mia/095-performance-recovery` from [application 4dcce571ae508c9ecae470feed5c1192f85b580e](https://github.com/BitsTested/Mia/commit/4dcce571ae508c9ecae470feed5c1192f85b580e) and [QA 32690e7a745298be9458a35e831453ced331c8b6](https://github.com/BitsTested/Mia/commit/32690e7a745298be9458a35e831453ced331c8b6). Start with the [worker handoff](095_EFFICIENCY_WORKER_TO_MANAGER_HANDOFF.md), [validation](095_EFFICIENCY_VALIDATION.md) and [actual answers](095_EFFICIENCY_RESULTS.md).
+
+The ten-turn Linux CPU comparison improved from 23.874 to 13.360 s warm median. In four final sessions the 26 warm turns had median 12.843 s, p95 18.159 s and maximum 21.547 s. Six of 30 answers failed semantic review. Hosted Windows CPU had an 18-turn warm median of 10.411 s and maximum 19.938 s. Six of 19 answers failed review. All ten GitHub workflows passed. A separate eight-thread allocation probe timed out at 80.424 s. A longer evidence request on Linux took 110.540 s. No physical 0.9.5 performance acceptance.
+
+**Resume here.** Review the contradictory heat-transfer and buoyancy answers, then test whether a general correction also respects excluded resources in fresh bilingual conversations without expanding ordinary prompts. Preserve all earlier evidence and the existing model, profiles, voice options and approved art. The verified application ZIP SHA-256 starts `e2dec697d2ce`. Draft 485504045 still contains an older package. No physical 0.9.5 or public delivery acceptance, release or merge.
+
+## Earlier checkpoint retained for history
+
 # MIA 0.9.5 · Context and speech verification · 17 December 2026
 
 **Feature freeze active.** Recover `mia/095-performance-recovery` at application [`177011709e95f71aef0cbd293f74c00b72cb920e`](https://github.com/BitsTested/Mia/commit/177011709e95f71aef0cbd293f74c00b72cb920e) and QA [`7fb7fffb74626e36eae2572c1b8610dca2a8b8b7`](https://github.com/BitsTested/Mia/commit/7fb7fffb74626e36eae2572c1b8610dca2a8b8b7). Read the [management handoff](095_FOLLOWUP_WORKER_TO_MANAGER_HANDOFF.md), [validation and physical procedure](095_FOLLOWUP_VALIDATION.md) and [complete model replies](095_FOLLOWUP_RESULTS.md).
