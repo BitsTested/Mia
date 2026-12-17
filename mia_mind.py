@@ -14,7 +14,8 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
                          RECENT_TURNS, question_subject, memory_subject, model_memories, terms,
-                         dialogue_context, everyday_check_in, additional_limit, revised_inventory, revised_conditions, user_constraints_only, grounding_request, scoped_grounding, scoped_model_context,
+                         dialogue_context, everyday_check_in, additional_limit, further_exclusion, revised_inventory,
+                         revised_conditions, user_constraints_only, grounding_request, scoped_grounding, scoped_model_context,
                          advice_topic, independent_task, complete_public_tail, situation_advice, standalone_question, standalone_followup)
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_release import installed_version
@@ -998,6 +999,8 @@ class LocalModel:
             from mia_cognition import relationship_query
             dialogue = dialogue_context(message, context, relationship=relationship_query(message))
         history = []
+        exclude_more = False
+        closed = False
         if check_in:
             language = "Spanish" if context["language"] == "es" else "English"
             style = SOCIAL_PROMPT if check_in == "social_check_in" else CHECK_IN_PROMPT
@@ -1032,6 +1035,12 @@ class LocalModel:
             # clipped window. Strip superseded guesses here too, before JSON
             # serialization makes them indistinguishable from user evidence.
             closed = user_constraints_only(message)
+            if closed and further_exclusion(message):
+                # A new exclusion by itself may refer to a previous suggestion.
+                # Only discard it when we have an explicit earlier limit.
+                previous = dialogue.get("recent_session_turns", ())
+                exclude_more = bool(previous and user_constraints_only(previous[-1]["user"]))
+                closed = exclude_more
             if closed and "recent_session_turns" in sent_context:
                 sent_context["recent_session_turns"] = [
                     {"user": t["user"]} for t in sent_context["recent_session_turns"]]
@@ -1065,6 +1074,7 @@ class LocalModel:
             if relationship:
                 system += " Relevant facts: " + relationship
         elif standalone:
+            closed = user_constraints_only(message)
             language = "Spanish" if context["language"] == "es" else "English"
             style = ORDINARY_SYSTEM_PROMPT if self.ordinary_prompt else STANDALONE_SYSTEM_PROMPT
             if self.ordinary_prompt:
@@ -1465,8 +1475,14 @@ class LocalModel:
             from mia_cognition import conversational_language
             if conversational_language(history[-2]["content"], context["language"]) != context["language"]:
                 user = f"Reply in {language}.\n" + message
-        if ordinary_history and revised_conditions(message):
-            if history and user_constraints_only(message):
+        if exclude_more:
+            history = _premises(history)
+            system += (" Keep all earlier limits. Give one feasible method using only what's left, without extra tools or supplies."
+                       if context["language"] == "en" else
+                       " Conserva los límites anteriores. Usa solo lo disponible, sin herramientas ni materiales extra. "
+                       "Dale una solución práctica de un paso.")
+        elif ordinary_history and revised_conditions(message):
+            if history and closed:
                 history = _premises(history)
                 _mark_inventory(history, message, context["language"])
                 system += (" Keep the original goal. Use only the resources in the correction. "
@@ -1509,9 +1525,9 @@ class LocalModel:
                                " Adapta la última idea a todos los límites. Da un solo ajuste práctico "
                                "que no dependa de que nadie haga la acción descartada.")
                 else:
-                    system += (" Explain only what changes under the new condition. Don't assume unstated details."
+                    system += (" Explain only what changes. Check feasibility without assuming missing facts."
                                if context["language"] == "en" else
-                               " Explica solo qué cambia con la nueva condición. No presupongas detalles.")
+                               " Explica solo qué cambia. Verifica que cada paso sea posible sin suponer datos.")
         explanation_rule=explanation_guidance(message) if ordinary_contract and not (refined_prefix_applied or standalone or check_in or dialogue is not None) else ""
         system += explanation_rule
         payload = {

@@ -304,8 +304,9 @@ _GREETING = r"(?:hi|hey|hello|good morning|good afternoon|good evening|hola|epa|
 # second task must keep its normal local evidence and routing.
 _SOCIAL_CHECK_IN = re.compile(
     rf"(?:{_GREETING} ){{0,2}}(?:"
-    r"how (?:are you(?: doing| feeling)?|do you feel|(?:is|s) it going|(?:is|s) your day(?: going)?)(?: today)?|"
-    r"(?:como (?:estas|te va|te sientes|va todo|andas)|que tal)(?: hoy)?|que mas)", re.I)
+    r"how (?:are you(?: doing| feeling)?|do you feel|(?:is|s) it going|(?:is|s) your day(?: going)?)"
+    r"(?: today| this (?:morning|afternoon|evening))?|what (?:is|s) up|"
+    r"(?:como (?:estas|te va|te sientes|va todo|andas)|que tal)(?: hoy)?|que mas|que tal tu dia|como te fue hoy)", re.I)
 _MESSAGE_CHECK_IN = re.compile(
     rf"(?:{_GREETING} )?(?:mia )?(?:can you hear me|are you there|did you get my message|"
     r"me (?:escuchas|oyes)|estas ahi|te llego mi mensaje)", re.I)
@@ -666,14 +667,23 @@ def revised_conditions(message):
     return bool(_REVISION.match(text) or re.match(r"(?:and |y )?(?:what if |si )(?:i (?:only|also|can't)|tampoco|solo|no tengo)\b", text))
 
 
+def further_exclusion(message):
+    """A missing resource is a further limit, not the new list of available items."""
+    text = memory_key(message).replace("’", "'").lstrip("¿")
+    return bool(re.fullmatch(
+        r"(?:(?:and )?what if (?:i|we) (?:don't have|have no|cannot use|can't use)|"
+        r"(?:y )?si (?:tampoco|no) (?:tengo|tenemos|puedo usar|podemos usar)) "
+        r"[^.!?;:]{1,80}[?]?", text))
+
+
 def user_constraints_only(message):
     """A closed set of resources supersedes suggestions, but a reference
     to a prior choice or answer still needs the antecedent."""
     text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
                    if not unicodedata.combining(c))
-    return (revised_conditions(text)
-            and bool(re.search(r"\b(?:only|nothing else|solo|solamente|unicamente|tampoco)\b", text))
-            and not _RELATIVE_REQUEST.search(text)
+    restricted = (revised_conditions(text)
+                  and re.search(r"\b(?:only|nothing else|solo|solamente|unicamente|tampoco)\b", text))
+    return ((restricted or further_exclusion(text)) and not _RELATIVE_REQUEST.search(text)
             and not re.search(r"\b(?:you|choice|plan|suggestion|that|it|those|this|them|previous|your|instead|"
                               r"alternative|options?|eso|esa|lo|la otra|en vez|alternativa|anterior|tu|dijiste|"
                               r"sugerencia|opcion(?:es)?)\b", text))
@@ -801,6 +811,31 @@ def independent_task(message):
                               r"dijiste|recomendaste|antes|otra|otro|tu|eso|esa|ese)\b", text))
 
 
+_ADDRESSED_QUESTION = re.compile(
+    r"(?:(?:(?:hi|hello|hey|hola|epa)[ ,]+)?mia(?:\s*[,!:]\s*|\s+)(?P<leading>[^?!;\r\n]+[?]?)|"
+    r"(?P<trailing>[^?!.;\r\n]+),\s*mia[?]?)", re.I)
+
+
+def _question_body(message):
+    """Ignore an address for routing only. Check accents before folding mía."""
+    match = _ADDRESSED_QUESTION.fullmatch(message.strip())
+    if not match:
+        return message
+    body = (match["leading"] or match["trailing"]).strip()
+    if re.search(r"""["'“”«»{}\[\]]""", body):
+        return message
+    if independent_task(body):
+        return body
+    # Preserve questions about MIA herself and multi-part requests.
+    if ("." not in body and re.match(r"¿?(?:why|how|what|which|can|could|would|por qu[eé]|c[oó]mo|qu[eé]|"
+                 r"puedes|podr[ií]as|cu[aá]l)\b", body, re.I)
+            and not re.search(r"\b(?:you do|you know|you remember|"
+                              r"yourself|your|who|qui[eé]n|sabes|haces|eres|te llamas|mia|mía)\b", body, re.I)
+            and not re.search(r"\byou\b", re.sub(r"^(?:can|could|would) you\b", "", body, flags=re.I), re.I)):
+        return body
+    return message
+
+
 def dialogue_context(message, context, *, relationship=None):
     """Select ordinary desktop evidence without changing any stored records.
 
@@ -814,6 +849,8 @@ def dialogue_context(message, context, *, relationship=None):
                "saved_operator_identity", *_SCOPED_LISTS}
     if any(k not in allowed and v for k, v in context.items()):
         return None
+    if len(message) <= 420:
+        message = _question_body(message)
     text = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
                    if not unicodedata.combining(c))
     # In a participant limitation, "en voz alta/baja" describes how

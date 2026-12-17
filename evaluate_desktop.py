@@ -6,6 +6,7 @@ import tempfile
 import time
 import threading
 import os
+import queue
 import subprocess
 import sys
 import shutil
@@ -592,7 +593,17 @@ def speech_overlap_trial(folder, *, enabled=True, case="success", timed=False, c
         worker = ui.Worker(factory,runtime=runtime,coordinated_default=coordinated)
         try:
             while True:
-                event=worker.events.get(timeout=10)
+                try:
+                    event=worker.events.get(timeout=10)
+                except queue.Empty:
+                    # Capture the synthetic worker before teardown loses its stack.
+                    import traceback
+                    frame = sys._current_frames().get(worker.thread.ident)
+                    print("Worker readiness timeout", case, "coordinated", coordinated,
+                          "alive", worker.thread.is_alive(), flush=True)
+                    if frame is not None:
+                        traceback.print_stack(frame)
+                    raise
                 assert event[0] not in ("error","fatal"),event
                 if event[0]=="ready":
                     break

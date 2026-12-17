@@ -154,3 +154,74 @@ class EfficientDialogue(TestCase):
         self.assertEqual(second[:len(first)], first)
         self.assertIn("correction", first[0]["content"])
         self.assertIn("earlier guess", second[-2]["content"])
+
+    def test_direct_address_does_not_inject_device_and_identity(self):
+        self.session.respond("Remember that my full name is Indigo D. Vale.", lambda _: None)
+        for query, lang in (("Hey Mia, why do leaves change color in autumn?", "en"),
+                            ("MIA, how do I organize a small pantry?", "en"),
+                            ("Why do apples float, Mia?", "en"),
+                            ("Mia, ¿por qué crujen las hojas secas?", "es"),
+                            ("Hola MIA, ¿cómo preparo un arroz suelto?", "es"),
+                            ("¿Qué puedo hacer con unos tomates, Mia?", "es")):
+            with self.subTest(query=query):
+                self.session.mind.clear_context()
+                wire = self.wire(query, lang)
+                self.assertEqual(wire[-1]["content"], query)
+                self.assertNotIn("Indigo", str(wire))
+                self.assertNotIn("host_device", str(wire))
+                self.assertLess(self.model.last_metrics["prompt_token_estimate"], 240)
+                self.assertEqual(self.session.mind.session_turns[-1]["user"], query)
+
+    def test_addressed_private_and_device_questions_keep_evidence(self):
+        self.session.respond("Remember that my shed has a cedar roof.", lambda _: None)
+        for query in ("Mia, how is the battery holding up?", "Can you read my preferences, Mia?",
+                      "My colleague Mia, what do you remember about her?",
+                      "¿Por qué la computadora es mía?", "Mia, how much memory is available?",
+                      "Mia, why is the screen dim?"):
+            self.session.mind.clear_context()
+            wire = self.wire(query, "es" if query.startswith("¿") else "en")
+            self.assertIn("host_device", str(wire), query)
+        self.session.mind.clear_context()
+        self.assertIn("cedar roof", str(self.wire("Mia, how could I repair my shed?")))
+
+    def test_whole_social_checks_and_mixed_requests(self):
+        from mia_context import everyday_check_in
+        for query in ("Hey Mia, what's up?", "How are you this evening, Mia?",
+                      "¿Qué tal tu día, MIA?", "Hola Mia, ¿cómo te fue hoy?"):
+            with self.subTest(query=query):
+                with patch.object(self.session.mind, "retrieve", side_effect=AssertionError("scanned profile")):
+                    messages = self.wire(query, "es" if "¿" in query else "en")
+                self.assertEqual(messages[-1]["content"], query)
+                self.assertEqual(self.model.last_metrics["route_reason"], "social_check_in")
+        for mixed in ("Hey Mia, what's up with the date?", "What is up on my screen?",
+                      "How are you this evening? Who am I?", "¿Qué tal tu día de ejercicio?",
+                      "¿Cómo te fue hoy con la batería?", "MIA, what are you doing?"):
+            self.assertIsNone(everyday_check_in(mixed), mixed)
+
+    def test_negative_followup_keeps_the_positive_list_and_two_prior_limits(self):
+        for limit, lang in (("¿Y si tampoco tengo una regla?", "es"),
+                            ("What if I don't have a ruler either?", "en")):
+            self.session.mind.clear_context()
+            remember = self.session.mind.remember_turn
+            remember("What if I don't have much space?", "An unrelated reply.")
+            remember("What could I make as a gift?", "Buy a sticker.")
+            remember("Correction: only cards and thread, no glue.", "Measure the card with a ruler.")
+            wire = self.wire(limit, lang)
+            self.assertIn("only cards and thread, no glue", str(wire))
+            self.assertIn("gift", str(wire))
+            self.assertIn(limit, wire[-1]["content"])
+            self.assertNotIn("sticker", str(wire))
+            self.assertIn("límites" if lang == "es" else "limits", wire[0]["content"])
+
+    def test_addressed_advice_preserves_antecedents_and_unrelated_mentions(self):
+        from mia_context import _question_body
+        for q in ("Is this mine, mía?", "Why do you exist, Mia?", "My friend Mia, why is she here?",
+                  "Mia, what is gravity? Also give me my name.", 'Translate "Mia, how are you?".',
+                  "Why does my friend Mia like red?", "Mia, what are your plans?",
+                  "How does MIA work?", "What did you say, Mia?"):
+            self.assertEqual(_question_body(q), q, q)
+        self.session.mind.remember_turn("Where could I sit?", "By the fireplace.")
+        self.assertIn("fireplace", str(self.wire("Mia, would that work with a dog?")))
+        self.session.mind.clear_context()
+        query = "Mia, I have five minutes. What could I make for lunch?"
+        self.assertNotIn("host_device", str(self.wire(query)))
