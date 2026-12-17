@@ -119,7 +119,11 @@ The [one-token allocation test](../../qa/094/cpu_profiles.py) saved the four-thr
 
 ### Controlled delivery only
 
-The [Windows kit](https://github.com/BitsTested/Mia/actions/runs/49998837061/artifacts/17091505024) and [update logs](https://github.com/BitsTested/Mia/actions/runs/49998837061/artifacts/17090302806) are time-limited engineering evidence. The [kit comparison](evidence/095-vulkan/delivery/verified-kit-audit.json) verified GitHub's artifact digest and archive integrity. No public tag, release, merge, live update or physical installation occurred. Latest published stable at verification was `v0.9.4`. Draft 485504045 targets `92b3e5e5815e6d9f8952627ec9a94d05fa521f99` and is stale.
+The [Windows kit](https://github.com/BitsTested/Mia/actions/runs/49998837061/artifacts/17091505024) and [update logs](https://github.com/BitsTested/Mia/actions/runs/49998837061/artifacts/17090302806) are time-limited engineering evidence. The [kit comparison](evidence/095-vulkan/delivery/verified-kit-audit.json) verified GitHub's artifact digest and archive integrity. No public tag, release, merge, live update or physical installation occurred. Latest published stable at verification was `v0.9.4`. At the time of the Windows test, draft 485504045 still targeted `92b3e5e5815e6d9f8952627ec9a94d05fa521f99`.
+
+**17 December update rehearsal.** The [draft upload workflow](https://github.com/BitsTested/Mia/actions/runs/50006273245) checked the second Windows artifact, extracted its verified application, uploaded it alongside the old payload and compared the download byte for byte. The direct release upload had returned HTTP 401. The draft now points to the compatibility bridge below and contains just the new `application.zip`, asset 894715589. Its full digest matched again after renaming. No application code or update logic changed.
+
+The [staging record](evidence/095-vulkan/delivery/github-staging.json) includes an independent hosted Linux GUI rehearsal with the public GitHub bridge archive and the authenticated draft asset. The stock 0.9.4 client saw no public 0.9.5 update. With proposed metadata and controlled delivery, **Check updates** reopened 0.9.5 and **Restore previous version** reopened the verified 0.9.4 source. Two synthetic profiles, preferences, a local file, a model marker and the candidate sprites passed their checks. A model marker does not verify a real inference session. Public release discovery, anonymous final payload retrieval and physical Ally testing remain open.
 
 | Object | Exact identity |
 |---|---|
