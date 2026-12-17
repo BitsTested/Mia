@@ -48,6 +48,11 @@ def possessive_subject(text):
     if match:
         return "operator" if match[1] in {"my", "mi", "mis"} else "mia"
 
+_ADVICE_OPENING = re.compile(
+    r"^\s*¿?(?:do you have (?:any |some )?(?:tips|advice|suggestions|ideas) (?:on|for|about)|"
+    r"tienes (?:algun(?:a|os|as)? )?(?:consejos?|sugerencias?|ideas?) (?:para|sobre))\s+")
+
+
 def question_subject(text):
     """Resolve who a preference or factual question is asking about."""
     # Do not apply the subject of the first clause to a multi-question turn.
@@ -64,6 +69,9 @@ def question_subject(text):
         return fact.subject
     query = "".join(c for c in unicodedata.normalize("NFKD", text.casefold())
                     if not unicodedata.combining(c))
+    # "Do you have any advice on ..." is an invitation to help. It
+    # supplies no ownership evidence and must not hide user statements.
+    query = _ADVICE_OPENING.sub("", query)
     operator = bool(re.search(r"\b(?:do i (?:like|prefer|drink|own|have)|my favou?rite|mi \w+ favorit[oa]|mis preferencias)\b", query))
     mia = bool(re.search(r"\b(?:do you (?:like|prefer|drink|own|have)|your favou?rite|tu \w+ favorit[oa]|tus preferencias)\b", query))
     # A broad multi-part question is not a single-subject filter. Retain
@@ -586,7 +594,26 @@ def _new_request(message):
                               r"eso|esa|esta|mism[ao]|otra|otro|también|tambien|esos|estas)\b", text))
 
 
+def _question_only(message):
+    """Narrow stand-alone questions with no volunteered constraints.
+
+    Used only when the new request has a disjoint subject and supplies
+    its own materials. Never infer independence from punctuation alone.
+    """
+    text = memory_key(message).lstrip("¿")
+    if not text.endswith("?"):
+        return False
+    if _PERSONAL_OBJECT.fullmatch(text) and not _LOCAL_SUBJECT.search(text):
+        return not re.search(r"\b(?:if|when|with|without|who|which|that|si|cuando|con|sin|que tiene)\b", text)
+    return bool(_CAPABILITY.fullmatch(text) and _independent_subject(message))
+
+
 def _preceding_explanation(turns, *, open_topic=False):
+    # The caller checks for topical overlap before discarding anything.
+    if turns:
+        turns = [t for t in turns if not _question_only(t["user"])]
+        if not turns:
+            return True
     # A public follow-up can still include a personal limit. Never drop it
     # just because the next request supplies new materials.
     if any(re.search(r"\b(?:i|my|mine|me|our|we|yo|mi|mis|nos|nuestro|tengo|somos)\b",
@@ -608,9 +635,17 @@ _CAPABILITY = re.compile(
     r"(?:(?:can|could) (?:you|anyone|we|someone)|is it possible to|se puede|puedes|podrias) "
     r"(?:tell|determine|identify|know|infer|see|decir|saber|determinar|identificar) "
     r"[^?!.;:]{3,100}\b(?:a|an|un|una) [a-z]+(?: [a-z]+)? (?P<condition>(?:without|sin) [^?!.;:]{3,95}[?]?)")
+# The object's owner may be a relative, or the noun may precede the
+# possessive in Spanish. Match a single descriptive question only.
+_OWNER_NOUN = r"[a-z]+(?:['’]s)?(?: [a-z]+){0,2}"
 _PERSONAL_OBJECT = re.compile(
-    r"(?:(?:what|who) (?:is|was) my|what (?:color|colour) is my|"
-    r"(?:como se llama|quien es|de que color es|en que ciudad vive|donde vive) mi) [a-z]+(?: [a-z]+){0,2}[?]?")
+    rf"(?:(?:(?:what|who) (?:is|was)|what (?:colou?r (?:is|are)|is the colou?r of)|"
+    rf"where (?:does|do)|(?:what|which) language (?:does|do)) my {_OWNER_NOUN}|"
+    rf"(?:como se llama|quien es|en que ciudad vive|donde vive|que idioma habla|"
+    rf"de que color (?:es|son)(?: (?:el|la|los|las) [a-z]+(?: [a-z]+)? de)?) mis? {_OWNER_NOUN})[?]?")
+_TIME_CONSTRAINT = re.compile(
+    r"\b(?:(?:little|limited|no|less|more|enough) (?:free|spare) time|"
+    r"(?:poco|menos|mas|sin) tiempo libre)\b")
 _REVISION = re.compile(
     r"^(?:actually|correction|instead|in fact|i meant|change of plans|"
     r"en realidad|correccion|quise decir|me equivoque|rectifico|mejor dicho)\b")
@@ -682,7 +717,7 @@ def _dialogue_records(text, records):
     return result
 
 
-def dialogue_context(message, context):
+def dialogue_context(message, context, *, relationship=None):
     """Select ordinary desktop evidence without changing any stored records.
 
     Unfamiliar evidence shapes, private questions, and requests relying on
@@ -704,11 +739,32 @@ def dialogue_context(message, context):
     local_text = text
     if len(text) <= 420 and "voz" in text and additional_limit(text):
         local_text = re.sub(r"\ben\s+voz\s+(?:alta|baja)\b", "", text)
+    # A request for tips is not asking about MIA's possessions. A time
+    # constraint is not a clock lookup. Still check the rest of the turn
+    # for device, date, profile and other local evidence requirements.
+    if len(text) <= 420:
+        local_text = _ADVICE_OPENING.sub("", local_text)
+        if re.match(r"^\s*¿?(?:how (?:can|could|do) (?:i|we)|como (?:puedo|podemos))\b", text):
+            local_text = _TIME_CONSTRAINT.sub("", local_text)
+    # The bounded relationship grammar matched a complete name lookup.
+    # The deterministic path already tried exact records and conflicts.
+    # Keep all possible indirect evidence, including links to the owner's
+    # name, on the full path. A lone profile name cannot identify a pet.
+    if relationship:
+        if any(context.get(key) for key in ("recent_session_turns", "recalled_session_turns",
+                                            "active_goals", "recent_feedback")):
+            return None
+        local_text = ""
     if (len(text) > 420 or _LOCAL_SUBJECT.search(local_text) or question_subject(message)
             or any(context.get(k) for k in ("shared_memories", "knowledge"))):
         return None
     normalized = text.strip().lstrip("¿")
     records = _dialogue_records(normalized, context.get("relevant_memories") or [])
+    if relationship and records:
+        facts = [interpret_fact(row["text"]) for row in records]
+        if not all(f.subject == "operator" and f.relation == "personal_name" for f in facts):
+            return None
+        records = []
     if any(memory_subject(row["text"]) == "mia" or interpret_fact(row["text"]).relation != "statement"
            for row in records):
         return None
@@ -729,9 +785,13 @@ def dialogue_context(message, context):
     # unrelated subjects. Only suppress pure connective matches when the
     # immediate public question supplies a clear anchor. An older mention
     # of either the anchor or the condition still belongs in the request.
+    revised_goal = (len(recent) >= 2 and additional_limit(message)
+                    and revised_conditions(recent[-1]["user"]) and _new_request(recent[-2]["user"]))
     if (recalled and recent and topic and _public_followup(message, allow_local_conditions=True)
-            and _independent_subject(recent[-1]["user"])):
+            and (revised_goal or _independent_subject(recent[-1]["user"]))):
         anchor = _topic_terms(recent[-1]["user"]) | topic
+        if revised_goal:
+            anchor |= _topic_terms(recent[-2]["user"])
         shared = terms(message) & _TOPIC_CONNECTIVES
         if shared:
             recalled = [turn for turn in recalled if
@@ -739,7 +799,8 @@ def dialogue_context(message, context):
     # A complete new request that supplies its own resources can follow a
     # public explanation. Keep private constraints, overlapping topics and
     # recalled evidence even if the new sentence looks self-contained.
-    fresh = _new_request(message) and not recalled and _preceding_explanation(recent)
+    fresh = (_new_request(message) and not recalled
+             and _preceding_explanation(recent, open_topic=len(recent) == RECENT_TURNS))
     if ((_independent_subject(message) or fresh) and topic
             and not _related_question(normalized, topic, recent + recalled)):
         recent, recalled = [], []
@@ -758,7 +819,10 @@ def dialogue_context(message, context):
         # Retain even cross-language statements. Don't feed an unrelated
         # assistant guess back into a later question as a fact.
         if _PERSONAL_OBJECT.fullmatch(normalized):
-            ordinary["recent_session_turns"] = [{"user": t["user"]} for t in recent]
+            testimony = [{"user": t["user"]} for t in recent
+                         if not (_question_only(t["user"]) and not topic & _topic_terms(t["user"]))]
+            if testimony:
+                ordinary["recent_session_turns"] = testimony
         else:
             ordinary["recent_session_turns"] = recent
     if recalled:

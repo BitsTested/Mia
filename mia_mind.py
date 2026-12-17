@@ -94,6 +94,12 @@ def prompt_input_sizes(message, user, history, reference):
     return sizes
 
 
+def _premises(history):
+    """Drop obsolete advice without leaving an unanswered social turn."""
+    return [row for row in history if row["role"] == "user"
+            and not everyday_check_in(row["content"])]
+
+
 def reply_token_budget(message):
     """Keep ordinary handheld conversation bounded; retain the full detailed path."""
     if len(message)>220 or re.search(r"\b(?:detail(?:ed|s)?|in.depth|thorough|comprehensive|step.by.step|explain|write|draft|list|compare|analyze|analyse|translate|story|poem|code|detall\w*|explica\w*|escrib\w*|tradu\w*|compara\w*|analiza\w*|lista|paso a paso|cuento|poema|código)\b",message,re.I):
@@ -975,8 +981,10 @@ class LocalModel:
                                        allow_local_conditions=self.ordinary_prompt) if standalone_ok else None
         standalone = standalone_ok and (standalone_question(message, context, allow_local_conditions=self.ordinary_prompt)
                                        or followup is not None)
-        dialogue = (dialogue_context(message, context)
-                    if standalone_ok and self.ordinary_prompt and not standalone else None)
+        dialogue = None
+        if standalone_ok and self.ordinary_prompt and not standalone:
+            from mia_cognition import relationship_query
+            dialogue = dialogue_context(message, context, relationship=relationship_query(message))
         history = []
         if check_in:
             language = "Spanish" if context["language"] == "es" else "English"
@@ -1421,11 +1429,17 @@ class LocalModel:
                 user = f"Reply in {language}.\n" + message
         if ordinary_history and revised_conditions(message):
             if history and user_constraints_only(message):
-                history = [row for row in history if row["role"] == "user"]
-            system += (" The latest correction overrides earlier advice. Do not add unavailable items, even as options."
-                       if context["language"] == "en" else
-                       " La última corrección tiene prioridad. Comprueba qué requiere tu consejo. "
-                       "Usa exclusivamente lo que tiene la persona. Háblale de tú.")
+                history = _premises(history)
+                system += (" Keep the original goal. Use only the resources in the correction. "
+                           "Give one workable option unless asked for more. Check every step against all remaining limits."
+                           if context["language"] == "en" else
+                           " Mantén el objetivo original. Usa solo los recursos de la corrección. "
+                           "Propón una opción viable salvo que pidan más. Respeta todos los límites vigentes.")
+            else:
+                system += (" The latest correction overrides earlier advice. Do not add unavailable items, even as options."
+                           if context["language"] == "en" else
+                           " La última corrección tiene prioridad. Comprueba qué requiere tu consejo. "
+                           "Usa exclusivamente lo que tiene la persona. Háblale de tú.")
         elif (ordinary_history and history
               and re.match(r"^\s*(?:and )?(?:what if |¿?(?:y )?si )", message, re.I)):
             # Reconsider the operator's own comparison under a new shared
@@ -1434,20 +1448,28 @@ class LocalModel:
             if (re.search(r"\b(?:both|amb[oa]s)\b", message, re.I)
                     and re.search(r"\b(?:than|versus|más .{1,80} que|menos .{1,80} que)\b",
                                   history[-2]["content"], re.I)):
-                history = [row for row in history if row["role"] == "user"]
-                system += (" Under the new condition, briefly explain which mechanisms still apply. Do not guess a unique outcome."
+                history = _premises(history)
+                system += (" The earlier ranking is a hypothesis. Start with whether it must still hold. "
+                           "Name the deciding factor and avoid assuming missing conditions."
                            if context["language"] == "en" else
-                           " Con la nueva condición, explica brevemente qué mecanismos siguen actuando. Evita adivinar un resultado único.")
+                           " La comparación inicial es una hipótesis. Empieza por si aún se puede afirmar lo mismo. "
+                           "Indica qué dato falta para decidir, sin inventarlo.")
             else:
                 # The last independent resource correction already excluded
                 # earlier suggestions. A new limitation should not restore
                 # them. Keep every user turn and the most recent proposal.
                 if (dialogue is not None and len(history) >= 4
                         and additional_limit(message) and user_constraints_only(history[-2]["content"])):
-                    history = [row for row in history[:-2] if row["role"] == "user"] + history[-2:]
-                system += (" Explain only what changes under the new condition. Don't assume unstated details."
-                           if context["language"] == "en" else
-                           " Explica solo qué cambia con la nueva condición. No presupongas detalles.")
+                    history = _premises(history[:-2]) + history[-2:]
+                    system += (" Adapt the last idea to all the limits. Give one practical adjustment. "
+                               "Do not rely on anyone doing the excluded action."
+                               if context["language"] == "en" else
+                               " Adapta la última idea a todos los límites. Da un solo ajuste práctico "
+                               "que no dependa de que nadie haga la acción descartada.")
+                else:
+                    system += (" Explain only what changes under the new condition. Don't assume unstated details."
+                               if context["language"] == "en" else
+                               " Explica solo qué cambia con la nueva condición. No presupongas detalles.")
         explanation_rule=explanation_guidance(message) if ordinary_contract and not (refined_prefix_applied or standalone or check_in or dialogue is not None) else ""
         system += explanation_rule
         payload = {
