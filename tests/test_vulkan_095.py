@@ -206,7 +206,18 @@ class ControlTests(TestCase):
         path = Path(__file__).resolve().parents[1]/"mia_desktop.pyw"
         loader = importlib.machinery.SourceFileLoader("mia_vulkan_worker",str(path))
         module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name,loader))
-        loader.exec_module(module)
+        # Headless cognitive runners can omit Tk. Provide only the unused
+        # import names there. Any attempt to open a widget must still fail.
+        try:
+            import tkinter
+        except ModuleNotFoundError as exc:
+            if exc.name not in ("tkinter", "_tkinter"):
+                raise
+            empty = SimpleNamespace(ttk=None, messagebox=None, simpledialog=None, filedialog=None)
+            with patch.dict("sys.modules", tkinter=empty):
+                loader.exec_module(module)
+        else:
+            loader.exec_module(module)
         rt = LocalRuntime(managed_cache=Path("synthetic"),port=11771)
         model = LocalModel(PINNED_TAG, ordinary_prompt=True)
         session = SimpleNamespace(model=model,host=HOST,mind=SimpleNamespace(awareness=SimpleNamespace()),
