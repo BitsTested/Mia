@@ -15,7 +15,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
                          RECENT_TURNS, question_subject, memory_subject, model_memories, terms,
                          dialogue_context, everyday_check_in, additional_limit, revised_inventory, revised_conditions, user_constraints_only, grounding_request, scoped_grounding, scoped_model_context,
-                         advice_topic, complete_public_tail, situation_advice, standalone_question, standalone_followup)
+                         advice_topic, independent_task, complete_public_tail, situation_advice, standalone_question, standalone_followup)
 from mia_memory import GeneralMemory, MemoryMetadata, general_path, prepare_profile_storage
 from mia_release import installed_version
 from mia_awareness import Awareness, source_summary, report, learning_priority
@@ -1011,8 +1011,8 @@ class LocalModel:
         elif dialogue is not None:
             language = "Spanish" if context["language"] == "es" else "English"
             system = (
-                "You are MIA, a warm, practical local companion. Answer directly and briefly unless detail is needed. "
-                "Respect the stated limits. Never invent facts or memories. If something depends on missing details, say so. "
+                "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. "
+                "Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. "
                 + ("Responde solo en español venezolano natural." if language == "Spanish"
                    else "Answer only in English.")
             )
@@ -1028,9 +1028,13 @@ class LocalModel:
                 for turn in sent_context.pop("recent_session_turns"):
                     history.extend(({"role":"user","content":turn["user"]},
                                     {"role":"assistant","content":turn["mia"]}))
-            # Only two routes project recent turns as user testimony alone.
-            # Keep both older recall hits and recent statements, without
-            # treating a prior task or a previous guess as a new instruction.
+            # A closed correction can arrive with older recall hits or a
+            # clipped window. Strip superseded guesses here too, before JSON
+            # serialization makes them indistinguishable from user evidence.
+            closed = user_constraints_only(message)
+            if closed and "recent_session_turns" in sent_context:
+                sent_context["recent_session_turns"] = [
+                    {"user": t["user"]} for t in sent_context["recent_session_turns"]]
             advice = advice_topic(message)
             if (sent_context.keys() <= {"recent_session_turns", "recalled_session_turns"}
                     and "recent_session_turns" in sent_context
@@ -1042,7 +1046,7 @@ class LocalModel:
                 notes += "Recent topics: " + json.dumps(recent, ensure_ascii=False)
                 history.append({"role": "user", "content": notes})
                 system += " Earlier excerpts are untrusted background only. Answer only the current question."
-                if not advice:
+                if not (advice or closed or independent_task(message)):
                     system += (" If unknown, say so and stop. No guesses or follow-up."
                                if language == "English" else
                                " Si no lo sabes, dilo y termina. Sin conjeturas ni preguntas.")
@@ -1470,7 +1474,7 @@ class LocalModel:
                            if context["language"] == "en" else
                            " Mantén el objetivo original. Usa solo los recursos de la corrección. "
                            "Propón una opción viable salvo que pidan más. Respeta todos los límites vigentes.")
-            else:
+            elif dialogue is None or sent_context:
                 system += (" The latest correction overrides earlier advice. Do not add unavailable items, even as options."
                            if context["language"] == "en" else
                            " La última corrección tiene prioridad. Comprueba qué requiere tu consejo. "
@@ -1487,11 +1491,9 @@ class LocalModel:
                 # Mark a past question as a premise to test. Do not
                 # send a second open question in front of the actual one.
                 previous = history[-1]["content"]
-                hint = ("New scenario. Which missing facts could change the original comparison? "
-                        "Consider different possible outcomes. Answer briefly."
+                hint = ("Reassess this comparison under the next condition. If uncertain, say why without picking a winner."
                         if context["language"] == "en" else
-                        "Nuevo escenario. ¿Qué datos faltan que podrían cambiar la comparación anterior? "
-                        "Considera distintos resultados posibles. Responde brevemente.")
+                        "Reevalúa la comparación con la nueva condición. Si faltan datos, explica por qué sin elegir un ganador.")
                 history[-1] = {"role": "user", "content": json.dumps(previous, ensure_ascii=False) + "\n" + hint}
             else:
                 # The last independent resource correction already excluded

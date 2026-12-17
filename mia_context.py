@@ -648,7 +648,7 @@ _CAPABILITY = re.compile(
 # possessive in Spanish. Match a single descriptive question only.
 _OWNER_NOUN = r"[a-z]+(?:['’]s)?(?: [a-z]+){0,2}"
 _PERSONAL_OBJECT = re.compile(
-    rf"(?:(?:(?:what|who) (?:is|was)|what (?:colou?r (?:is|are)|is the colou?r of)|"
+    rf"(?:(?:and|y) )?(?:(?:(?:what|who) (?:is|was)|what (?:colou?r (?:is|are)|is the colou?r of)|"
     rf"where (?:does|do)|(?:what|which) language (?:does|do)) my {_OWNER_NOUN}|"
     rf"(?:como se llama|quien es|en que ciudad vive|donde vive|que idioma habla|"
     rf"de que color (?:es|son)(?: (?:el|la|los|las) [a-z]+(?: [a-z]+)? de)?) mis? {_OWNER_NOUN})[?]?")
@@ -673,7 +673,10 @@ def user_constraints_only(message):
                    if not unicodedata.combining(c))
     return (revised_conditions(text)
             and bool(re.search(r"\b(?:only|nothing else|solo|solamente|unicamente|tampoco)\b", text))
-            and not re.search(r"\b(?:you|choice|plan|suggestion|that|it|those|this|them|previous|your|instead|alternative|eso|esa|lo|la otra|en vez|alternativa|anterior|tu|dijiste|sugerencia)\b", text))
+            and not _RELATIVE_REQUEST.search(text)
+            and not re.search(r"\b(?:you|choice|plan|suggestion|that|it|those|this|them|previous|your|instead|"
+                              r"alternative|options?|eso|esa|lo|la otra|en vez|alternativa|anterior|tu|dijiste|"
+                              r"sugerencia|opcion(?:es)?)\b", text))
 
 
 # An unambiguous revision of an explicit list. Only compare stated items,
@@ -776,6 +779,28 @@ def advice_topic(message):
     return _topic_terms(subject)
 
 
+# A new task with its own deadline or a question about absent evidence
+# needs prior user constraints, not unrelated model suggestions.
+_TIME_TASK = re.compile(
+    r"(?:(?:i|we) have|tengo|tenemos) [a-z0-9 ]{1,25} (?:minutes?|hours?|minutos?|horas?)"
+    r"[^.!?;:]{0,65}\. ¿?(?:what|which|que|cual) [^.!?;:]{7,110}[?]")
+_UNSEEN_EVIDENCE = re.compile(
+    r"(?:my|mi) [^.!?;:]{4,85}\. ¿?(?:(?:can|could) you (?:tell|identify|infer|determine|know)"
+    r" [^.!?;:]{2,80} without (?:seeing|reading|hearing|knowing)|"
+    r"(?:puedes|podrias) (?:decir|saber|identificar|determinar) [^.!?;:]{2,80} sin (?:ver|leer|oir|saber))"
+    r"[^.!?;:]{0,55}[?]")
+
+
+def independent_task(message):
+    text = memory_key(message).lstrip("¿")
+    deadline = _TIME_TASK.fullmatch(text) and not re.search(
+        r"\b(?:it|them|this|those|its|their|hacerlo|hacerla|usarlo|usarla|esto|esos|esas)\b", text)
+    return (bool(deadline or _UNSEEN_EVIDENCE.fullmatch(text))
+            and not _CONTEXT_REFERENCE.search(text) and not _RELATIVE_REQUEST.search(text)
+            and not re.search(r"\b(?:your|suggested|said|previous|again|same|another|that|those|instead|"
+                              r"dijiste|recomendaste|antes|otra|otro|tu|eso|esa|ese)\b", text))
+
+
 def dialogue_context(message, context, *, relationship=None):
     """Select ordinary desktop evidence without changing any stored records.
 
@@ -860,10 +885,13 @@ def dialogue_context(message, context, *, relationship=None):
     # recalled evidence even if the new sentence looks self-contained.
     fresh = (_new_request(message) and not recalled
              and _preceding_explanation(recent, open_topic=len(recent) == RECENT_TURNS))
-    if ((_independent_subject(message) or fresh) and topic
+    # A new public topic in the middle of the window cannot erase an
+    # earlier user statement about the current subject in another language.
+    testimony_only = _PERSONAL_OBJECT.fullmatch(normalized) or independent_task(message)
+    if not testimony_only and ((_independent_subject(message) or fresh) and topic
             and not _related_question(normalized, topic, recent + recalled)):
         recent, recalled = [], []
-    elif not recalled:
+    elif not recalled and not testimony_only:
         # Keep the newest independent topic and all of its follow-ups. If
         # the current question reopens an older subject, keep that evidence.
         for index in range(len(recent) - 1, 0, -1):
@@ -878,7 +906,7 @@ def dialogue_context(message, context, *, relationship=None):
         # Retain even cross-language statements. Don't feed an unrelated
         # assistant guess back into a later question as a fact.
         advice = advice_topic(message)
-        if (_PERSONAL_OBJECT.fullmatch(normalized)
+        if (testimony_only
                 or (advice and not any(advice & _topic_terms(t["user"]) for t in recent))):
             testimony = [{"user": t["user"]} for t in recent
                          if not (_question_only(t["user"]) and not topic & _topic_terms(t["user"]))]

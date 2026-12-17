@@ -1,5 +1,8 @@
 """0.9.5 ordinary-turn latency regressions. All test data is local and synthetic."""
 from contextlib import contextmanager
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Event, Thread
 from unittest import TestCase
@@ -7,6 +10,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request
 
+from mia_desktop_session import DesktopSession
 from mia_mind import DEFAULT_MODEL, LocalModel
 from mia_runtime import _local_json
 
@@ -72,3 +76,81 @@ class LocalProbes(TestCase):
                 with self.assertRaises(ValueError):
                     _local_json(path, p)
             self.assertFalse(hits)
+
+
+class EfficientDialogue(TestCase):
+    def setUp(self):
+        home = TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        self.model = LocalModel(DEFAULT_MODEL, ordinary_prompt=True)
+        self.session = DesktopSession(Path(home.name)/"test.db", model=self.model, speech=object())
+        self.addCleanup(self.session.close)
+
+    def wire(self, query, language="en"):
+        self.session.configure(language, False, None)
+        raw = b'{"message":{"content":"An earlier guess."},"done_reason":"stop"}'
+        with patch.object(self.model, "_read_chat", return_value=raw) as transport:
+            self.session.respond(query, lambda _: None)
+        transport.assert_called_once()
+        return json.loads(transport.call_args.args[0].data)["messages"]
+
+    def test_closed_correction_keeps_older_testimony_but_discards_guessed_supplies(self):
+        remember = self.session.mind.remember_turn
+        remember("I have a nut allergy.", "Try chocolate.")
+        remember("What is my teacher's name?", "Bea.")
+        remember("What is my neighbour's name?", "Tom.")
+        remember("I have ten minutes. What snack should I prepare?", "Try toast with nuts.")
+        original = list(self.session.mind.session_turns)
+        change = "Correction: I have two minutes and only apples and pears. What works?"
+        wire = self.wire(change)
+        self.assertEqual(wire[-1]["content"], change)
+        self.assertIn("nut allergy", str(wire[1:-1]))
+        self.assertIn("snack", str(wire[1:-1]))
+        self.assertNotIn("toast", str(wire))
+        self.assertNotIn("nut allergy", wire[0]["content"])
+        self.assertEqual(self.session.mind.session_turns[:-1], original)
+
+    def test_identity_followup_does_not_promote_model_guesses(self):
+        for lang, query in (("es", "¿Y cómo se llama mi profesor?"), ("en", "And where does my teacher live?")):
+            with self.subTest(query=query):
+                self.session.mind.clear_context()
+                self.session.mind.remember_turn("My teacher is Rafi and lives in Lima.", "Maybe Alex in Quito.")
+                self.session.mind.remember_turn("Why do waves break near shore?", "Earlier answer." * 50)
+                self.session.mind.remember_turn("What causes tides?", "Earlier answer." * 50)
+                wire = self.wire(query, lang)
+                self.assertIn("Rafi", str(wire[1:-1]))
+                self.assertIn("Lima", str(wire[1:-1]))
+                self.assertNotIn("Alex", str(wire))
+                self.assertNotIn("Earlier answer.", str(wire))
+
+    def test_inference_limit_preserves_user_observations(self):
+        self.session.mind.remember_turn("The label says Valencia.", "The stamp might be from Rome.")
+        query = "My aunt sent a postcard. Can you identify the city without seeing it?"
+        wire = self.wire(query)
+        self.assertIn("Valencia", str(wire[1:-1]))
+        self.assertNotIn("Rome", str(wire))
+        self.assertEqual(wire[-1]["content"], query)
+
+    def test_new_time_limited_task_keeps_real_constraints_not_assistant_guesses(self):
+        self.session.mind.remember_turn("I'm allergic to dairy.", "An unrelated suggestion.")
+        query = "I have ten minutes before class. What meal could I make?"
+        wire = self.wire(query)
+        self.assertIn("allergic to dairy", str(wire[1:-1]))
+        self.assertNotIn("unrelated suggestion", str(wire))
+        self.assertIn("untrusted", wire[0]["content"])
+        self.assertNotIn("allergic", wire[0]["content"])
+
+    def test_explicit_earlier_suggestion_still_has_its_antecedent(self):
+        for query in ("I have five minutes. What could I make with your second choice?",
+                      "Can you tell me about that earlier idea without repeating it?",
+                      "Correction: I only have three minutes. Which option is faster?"):
+            self.session.mind.clear_context()
+            self.session.mind.remember_turn("I need a game.", "Try cards or checkers.")
+            self.assertIn("checkers", str(self.wire(query)), query)
+
+    def test_simple_correction_uses_the_same_native_prefix(self):
+        first = self.wire("I have a cool balcony. Which herb should I grow?")
+        second = self.wire("Actually it gets strong direct sunlight. Does that change your advice?")
+        self.assertEqual(second[:len(first)], first)
+        self.assertIn("correction", first[0]["content"])
+        self.assertIn("earlier guess", second[-2]["content"])
