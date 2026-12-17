@@ -999,7 +999,7 @@ class LocalModel:
             from mia_cognition import relationship_query
             dialogue = dialogue_context(message, context, relationship=relationship_query(message))
         history = []
-        exclude_more = False
+        latest_plan = None
         closed = False
         if check_in:
             language = "Spanish" if context["language"] == "es" else "English"
@@ -1039,8 +1039,9 @@ class LocalModel:
                 # A new exclusion by itself may refer to a previous suggestion.
                 # Only discard it when we have an explicit earlier limit.
                 previous = dialogue.get("recent_session_turns", ())
-                exclude_more = bool(previous and user_constraints_only(previous[-1]["user"]))
-                closed = exclude_more
+                closed = bool(previous and user_constraints_only(previous[-1]["user"]))
+                if closed:
+                    latest_plan = previous[-1]
             if closed and "recent_session_turns" in sent_context:
                 sent_context["recent_session_turns"] = [
                     {"user": t["user"]} for t in sent_context["recent_session_turns"]]
@@ -1475,12 +1476,23 @@ class LocalModel:
             from mia_cognition import conversational_language
             if conversational_language(history[-2]["content"], context["language"]) != context["language"]:
                 user = f"Reply in {language}.\n" + message
-        if exclude_more:
+        if latest_plan is not None:
+            # A withdrawal modifies the latest proposal. Retain that one
+            # reply in its original role, never as fact or system text. Do
+            # not revive earlier suggestions or bypass labelled evidence.
             history = _premises(history)
-            system += (" Keep all earlier limits. Give one feasible method using only what's left, without extra tools or supplies."
-                       if context["language"] == "en" else
-                       " Conserva los límites anteriores. Usa solo lo disponible, sin herramientas ni materiales extra. "
-                       "Dale una solución práctica de un paso.")
+            if (history and not sent_context and latest_plan.get("status") == "unverified"
+                    and set(latest_plan) == {"user", "mia", "status"}
+                    and "<|" not in latest_plan["user"] + latest_plan["mia"]):
+                history.append({"role": "assistant", "content": latest_plan["mia"]})
+                user = f"Reply in {language}.\n" + message
+                system += (" Adapt the last idea to all the limits. Skip unnecessary steps and do not add resources."
+                           if context["language"] == "en" else
+                           " Adapta la última idea a todos los límites. Evita los pasos innecesarios y no añadas recursos.")
+            else:
+                system += (" Keep all earlier limits. Use only what is available, without extra tools or supplies."
+                           if context["language"] == "en" else
+                           " Conserva los límites anteriores. Usa solo lo disponible, sin herramientas ni materiales extra.")
         elif ordinary_history and revised_conditions(message):
             if history and closed:
                 history = _premises(history)

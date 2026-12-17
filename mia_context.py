@@ -575,6 +575,10 @@ _RELATIVE_REQUEST = re.compile(
 
 
 def _independent_subject(message):
+    # The current message and historical topic boundaries need the same
+    # address normalization. Leave the saved turn and inference text intact.
+    if len(message) <= 420:
+        message = _question_body(message)
     folded = "".join(c for c in unicodedata.normalize("NFKD", message.casefold())
                      if not unicodedata.combining(c)).strip().lstrip("¿")
     if _CAPABILITY.fullmatch(folded):
@@ -792,7 +796,7 @@ def advice_topic(message):
 # A new task with its own deadline or a question about absent evidence
 # needs prior user constraints, not unrelated model suggestions.
 _TIME_TASK = re.compile(
-    r"(?:(?:i|we) have|tengo|tenemos) [a-z0-9 ]{1,25} (?:minutes?|hours?|minutos?|horas?)"
+    r"(?:(?:i|we) (?:only )?have|(?:solo )?(?:tengo|tenemos)) [a-z0-9 ]{1,25} (?:minutes?|hours?|minutos?|horas?)"
     r"[^.!?;:]{0,65}\. ¿?(?:what|which|que|cual) [^.!?;:]{7,110}[?]")
 _UNSEEN_EVIDENCE = re.compile(
     r"(?:my|mi) [^.!?;:]{4,85}\. ¿?(?:(?:can|could) you (?:tell|identify|infer|determine|know)"
@@ -822,7 +826,8 @@ def _question_body(message):
     if not match:
         return message
     body = (match["leading"] or match["trailing"]).strip()
-    if re.search(r"""["'“”«»{}\[\]]""", body):
+    # Treat apostrophes inside words as contractions, never strip quotes.
+    if re.search(r'["“”«»‘{}\[\]]|(?<!\w)[’\x27]|[’\x27](?!\w)', body):
         return message
     if independent_task(body):
         return body

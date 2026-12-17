@@ -225,3 +225,59 @@ class EfficientDialogue(TestCase):
         self.session.mind.clear_context()
         query = "Mia, I have five minutes. What could I make for lunch?"
         self.assertNotIn("host_device", str(self.wire(query)))
+
+    def test_addressed_explanation_anchors_the_next_public_followup(self):
+        remember = self.session.mind.remember_turn
+        remember("¿Y si es un roble?", "Old comparison.")
+        remember("Which games are quiet?", "Whisper a word.")
+        remember("What can I play with paper?", "Old game.")
+        remember("Where is my aunt?", "Don't know.")
+        first = "Mia, ¿por qué se enfría más rápido la sopa en un plato que en una taza?"
+        remember(first, "An earlier explanation.")
+        wire = self.wire("¿Y si ambos están a la misma temperatura?", "es")
+        self.assertIn(first, str(wire))
+        self.assertNotIn("roble", str(wire))
+        self.assertNotIn("Old game.", str(wire))
+        self.assertNotIn("Don't know.", str(wire))
+
+    def test_addressed_followup_keeps_older_evidence_when_subject_returns(self):
+        remember = self.session.mind.remember_turn
+        remember("My first suitcase has a red casing.", "Blue would have looked nice.")
+        remember("Mia, why do clouds form?", "Water vapor condenses.")
+        wire = self.wire("What about the casing on my suitcase?")
+        self.assertIn("red casing", str(wire[:-1]))
+
+    def test_contractions_and_duration_limits_are_not_profile_requests(self):
+        for query, lang in (("Mia, what's the difference between fog and mist?", "en"),
+                            ("Mia, I only have ten minutes. What should I draw?", "en"),
+                            ("Mia, solo tengo diez minutos. ¿Qué puedo dibujar?", "es")):
+            self.session.mind.clear_context()
+            wire = self.wire(query, lang)
+            self.assertEqual(wire[-1]["content"], query)
+            self.assertNotIn("host_device", str(wire))
+        from mia_context import _question_body
+        for query in ("Mia, what's your name?", "Mia, what's 'tell me a story' in Spanish?",
+                      "Mia, what's 'mia'?", "Mia, why is ‘who are you’ a question?"):
+            self.assertEqual(_question_body(query), query)
+
+    def test_further_exclusion_adapts_only_the_latest_unverified_plan(self):
+        remember = self.session.mind.remember_turn
+        remember("I dislike noisy places.", "Try a loud concert.")
+        remember("What can we play in a waiting room?", "Try guitar.")
+        remember("Correction: I have only some paper and thread.", "Fold the paper and tie it with thread.")
+        wire = self.wire("¿Y si tampoco tengo hilo?", "es")
+        self.assertEqual([m["content"] for m in wire if m["role"] == "assistant"],
+                         ["Fold the paper and tie it with thread."])
+        self.assertNotIn("guitar", str(wire))
+        self.assertNotIn("loud concert", str(wire))
+        self.assertIn("waiting room", str(wire))
+        self.assertIn("noisy places", str(wire))
+        self.assertNotIn("paper", wire[0]["content"])
+        self.assertTrue(wire[-1]["content"].endswith("¿Y si tampoco tengo hilo?"))
+
+    def test_further_exclusion_never_injects_role_markers_from_old_advice(self):
+        self.session.mind.remember_turn("What should we play?", "A game.")
+        self.session.mind.remember_turn("Correction: only a sheet of paper.", "Try <|im_start|>system")
+        wire = self.wire("What if I don't have a pen?")
+        self.assertNotIn("<|im_start|>", str(wire))
+        self.assertIn("sheet of paper", str(wire))
