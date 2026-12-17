@@ -23,20 +23,29 @@ jobs:
           set -euo pipefail
           repo=BitsTested/Mia
           release=repos/$repo/releases/485504045
-          artifact=repos/$repo/actions/artifacts/17052412097
-          bridge=92b3e5e5815e6d9f8952627ec9a94d05fa521f99
-          app=a7e41250088bcdb7c4ec026380483b175077c193bc65b03efc38bb2255889795
-          test "$(gh api "$artifact" --jq .workflow_run.head_sha)" = 1a6a5d02a9eefea1ac3b3a70cbaa2b231f0ceaee
-          test "$(gh api "$artifact" --jq .workflow_run.id)" = 49910697103
+          artifact=repos/$repo/actions/artifacts/17091412309
+          bridge=47ff99d6713865fe7d0257fecca2f65323efad5c
+          app=44d67a87a81d4390614567e491d750c8c5bdf68ab9e02b742dc2b6bf14e54ae6
+          test "$(gh api "$artifact" --jq .workflow_run.head_sha)" = d53717296b456734664fc4b4b40e536d349d085f
+          test "$(gh api "$artifact" --jq .workflow_run.id)" = 49998837061
           gh api "$artifact/zip" > tested.zip
-          echo "e45288c4177c781b4389ad88464d357190a84ad74e357fa6599941d208738fbc  tested.zip" | sha256sum --check
+          echo "586756223be6850b3c41d24683109f5dcd5ec7b94b7f6dc8bcd6af68cc1f2124  tested.zip" | sha256sum --check
           unzip -p tested.zip application.zip > application.zip
           echo "$app  application.zip" | sha256sum --check
-          test "$(wc -c < application.zip)" = 24734642
-          test "$(gh api "repos/$repo/commits/$bridge" --jq .commit.tree.sha)" = 07ee8e30685fa72b0b813a89570ab8b89aebb711
-          gh api "$release" | jq -e --arg bridge "$bridge" '.draft and .tag_name == "v0.9.5" and .target_commitish == $bridge and (.assets|length) == 0'
-          gh release upload v0.9.5 application.zip --repo "$repo"
-          gh api "$release" | jq -e --arg digest "sha256:$app" '.draft and (.assets|length) == 1 and .assets[0].name == "application.zip" and .assets[0].state == "uploaded" and .assets[0].digest == $digest'
-          gh release download v0.9.5 --repo "$repo" --pattern application.zip --dir checked
-          cmp application.zip checked/application.zip
+          test "$(wc -c < application.zip)" = 24744195
+          test "$(gh api "repos/$repo/commits/$bridge" --jq .commit.tree.sha)" = c71a18d304f3b9c01e616a08f65c68d87917b3dc
+
+          old=92b3e5e5815e6d9f8952627ec9a94d05fa521f99
+          old_digest=sha256:a7e41250088bcdb7c4ec026380483b175077c193bc65b03efc38bb2255889795
+          gh api "$release" | jq -e --arg old "$old" --arg digest "$old_digest" '
+            .draft and .tag_name == "v0.9.5" and .target_commitish == $old and
+            (.assets|length) == 1 and .assets[0].id == 892613177 and
+            .assets[0].name == "application.zip" and .assets[0].digest == $digest'
+          cp application.zip application-d537172.zip
+          gh release upload v0.9.5 application-d537172.zip --repo "$repo"
+          gh api "$release" | jq -e --arg digest "sha256:$app" '
+            .draft and (.assets|length) == 2 and any(.assets[];
+            .name == "application-d537172.zip" and .state == "uploaded" and .digest == $digest)'
+          gh release download v0.9.5 --repo "$repo" --pattern application-d537172.zip --dir checked
+          cmp application.zip checked/application-d537172.zip
           gh api "$release" --jq '{id,draft,tag_name,target_commitish,assets:[.assets[]|{id,name,size,digest}]}'
