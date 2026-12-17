@@ -1,3 +1,13 @@
+# MIA 0.9.5 · Context and speech verification · 17 December 2026
+
+**Feature freeze active.** Recover `mia/095-performance-recovery` at application [`177011709e95f71aef0cbd293f74c00b72cb920e`](https://github.com/BitsTested/Mia/commit/177011709e95f71aef0cbd293f74c00b72cb920e) and QA [`7fb7fffb74626e36eae2572c1b8610dca2a8b8b7`](https://github.com/BitsTested/Mia/commit/7fb7fffb74626e36eae2572c1b8610dca2a8b8b7). Read the [management handoff](roadmaps/095_FOLLOWUP_WORKER_TO_MANAGER_HANDOFF.md), [validation and physical procedure](roadmaps/095_FOLLOWUP_VALIDATION.md) and [complete model replies](roadmaps/095_FOLLOWUP_RESULTS.md).
+
+**Delivery held.** Public version 0.9.4 remains current. Draft 485504045 is the previous build. The new controlled Windows and Linux package passed verification and rollback. Its SHA-256 starts `c122acb845b3`. Do not promote the earlier draft as this candidate. Further management review and physical base-Ally validation remain open.
+
+**Recovery priority.** On hosted Linux the matched warm median fell from 29.326 s to 10.603 s and two 180 s timeouts cleared. Across four final sessions the 24 warm turns ranged up to 37.355 s. The native Spanish greeting dropped from 155.739 to 17.721 s. First address inconsistent explanations and constraint retention on unseen bilingual follow-ups. Keep explicit transcript review, CPU fallback, the pinned model and approved artwork. Do not repeat previously accepted sweeps.
+
+## Earlier checkpoint retained for history
+
 # MIA 0.9.5 · Performance refinement · December 16, 2026
 
 **Update status.** The verified 0.9.5 package is in a GitHub draft. The owner has requested a public playtest. Separate management clearance remains outstanding. The public channel still offers 0.9.4.
