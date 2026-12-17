@@ -293,6 +293,46 @@ def recognition_cpu_threads():
     return threads
 
 
+def onset_padding_ms(levels):
+    """Choose pre-roll for speech already present at the recording boundary.
+
+    Input is frame RMS at 20 ms intervals. Values are relative to this
+    capture. Leave clips with an existing lead-in or no clear onset alone.
+    """
+    if len(levels) < 20:
+        return 0
+    ordered = sorted(levels)
+    floor = ordered[len(ordered) // 10]
+    speech = ordered[3 * len(ordered) // 4]
+    threshold = max(MIN_RMS, 2 * floor)
+    if speech <= threshold or max(levels[:3]) <= threshold:
+        return 0
+    # A strong initial vowel needs less separation than a quiet attack.
+    # Stay inside the existing VAD's 400 ms speech padding.
+    pad = 200 if levels[0] >= speech else 350
+    # Language detection regressed on very short, noisy speech. Avoid
+    # changing the noise distribution when padding would exceed 15%
+    # of an input with a sustained, non-silent floor.
+    if floor >= MIN_RMS and pad > 0.15 * 20 * len(levels):
+        return 0
+    return pad
+
+
+def _prepare_onset(audio):
+    """Add only leading zeros to a short, mono 16 kHz microphone buffer."""
+    if getattr(audio, "ndim", None) != 1 or not 6400 <= len(audio) <= 8 * 16000:
+        return audio
+    import numpy as np
+    if not isinstance(audio, np.ndarray) or audio.dtype != np.float32:
+        return audio
+    frames = audio[:len(audio) // 320 * 320].reshape(-1, 320)
+    levels = np.sqrt(np.mean(frames * frames, axis=1))
+    if not np.isfinite(levels).all():
+        return audio
+    padding = onset_padding_ms(levels.tolist())
+    return np.pad(audio, (padding * 16, 0)) if padding else audio
+
+
 class LocalSpeech:
     def __init__(self, model_name=MODEL_NAME):
         if model_name not in QA_MODEL_NAMES:
@@ -360,6 +400,7 @@ class LocalSpeech:
         if self.model is None:
             self.load(download=False)
         started = perf_counter()
+        audio = _prepare_onset(audio)
         segments, info = self.model.transcribe(audio, task="transcribe",
             language=None if language == "auto" else language, beam_size=5,
             vad_filter=True, vad_parameters={"speech_pad_ms":400,"min_silence_duration_ms":500},
