@@ -1,0 +1,50 @@
+{
+  "scope": "Windows CPU runner with synthetic RC73YA identity, real discovery and memory",
+  "source": "d53717296b456734664fc4b4b40e536d349d085f",
+  "initial": {
+    "runtime_verified_owned": true,
+    "runtime_trial": true,
+    "external_power": true,
+    "available_ram_bytes": 14131937280,
+    "os_visible_ram_bytes": 17174360064,
+    "available_commit_bytes": 17501290496,
+    "logical_cpus": 4,
+    "resident_models_count": 0,
+    "requested_vulkan": true,
+    "cpu_fallback_observed": false,
+    "radeon_vulkan_discovered": false,
+    "devices_before_filtering": 0,
+    "version": "0.15.6",
+    "backend": null,
+    "backend_evidence": null,
+    "placement": "not_loaded",
+    "model_identity": null,
+    "kv_cache_type": null,
+    "runner_kv_cache_type": null,
+    "scope": "Runner and placement sample for the recorded instant."
+  },
+  "turns": [],
+  "probe_timings": {
+    "scope": "Three local HTTP reads per sample, alternating order, unloaded. No inference.",
+    "before_ms": [
+      303.152,
+      312.822,
+      307.319,
+      308.11,
+      310.594,
+      307.278
+    ],
+    "after_ms": [
+      2.309,
+      2.224,
+      21.116,
+      16.538,
+      2.448,
+      2.384
+    ],
+    "medians_ms": {
+      "before_ms": 307.71450000000004,
+      "after_ms": 2.416
+    }
+  }
+}

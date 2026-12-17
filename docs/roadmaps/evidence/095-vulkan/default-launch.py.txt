@@ -1,0 +1,101 @@
+"""Linux review of the exact Windows application archive. See validation for scope."""
+import hashlib, importlib.machinery, importlib.util, io, json, os, socket, sys, tempfile, time, zipfile
+from pathlib import Path
+from unittest.mock import patch
+
+archive,exe,cache,output = map(Path,sys.argv[1:])
+sha=hashlib.sha256(archive.read_bytes()).hexdigest()
+assert sha=='44d67a87a81d4390614567e491d750c8c5bdf68ab9e02b742dc2b6bf14e54ae6'
+assert hashlib.sha256(exe.read_bytes()).hexdigest()=='915dac9f443dc4803363890dc9408ae669a9a6a346372ff8dec5fa0106883920'
+for k in ('MIA_VULKAN','MIA_PRELOAD','MIA_PERFORMANCE','OLLAMA_VULKAN','GGML_VK_VISIBLE_DEVICES',
+          'VK_DRIVER_FILES','VK_ICD_FILENAMES','OLLAMA_FLASH_ATTENTION'):
+    os.environ.pop(k,None)
+data={'archive_sha256':sha,'scope':'Unmodified application from the GitHub Windows review kit. Synthetic firmware and profile on Linux. Verified Linux executable substituted for the Windows-only installer path. Actual child, listener, launch flag and model inventory on every start. No menu action or externally supplied Vulkan setting. Only the control uses the real discovery result and neural generation. Other rows inject admission readings and intercept outgoing chat before transmission.','rows':[]}
+
+with tempfile.TemporaryDirectory() as temp:
+    base=Path(temp)
+    os.environ.update(HOME=temp,XDG_CACHE_HOME=str(base/'cache'))
+    with zipfile.ZipFile(archive) as z:
+        assert all((base/n).resolve().is_relative_to(base) for n in z.namelist())
+        z.extractall(base)
+    root=base/'Mia-63d6689026f9d22a801f4577c9eb5434d526970f'
+    sys.path.insert(0,str(root))
+    loader=importlib.machinery.SourceFileLoader("desktop_095",str(root/"mia_desktop.pyw"))
+    gui=importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name,loader))
+    loader.exec_module(gui)
+    from mia_awareness import describe_host
+    from mia_acceleration import GIB,AllyRequestPolicy
+    from mia_diagnostics import runtime_measurements
+    import mia_runtime
+    assert Path(mia_runtime.__file__).resolve().is_relative_to(root)
+    host=describe_host("Windows","ASUSTeK COMPUTER INC.","ROG Xbox Ally RC73YA_RC73YA","synthetic","AMD64",8)
+    def test(case, power, free, level, expected,real=False):
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1',0))
+            port=sock.getsockname()[1]
+        runtime=gui.LocalRuntime(managed_cache=cache,port=port)
+        row=dict(case=case,real_generation=real,submitted=[])
+        def factory():
+            global s
+            s=gui.DesktopSession(base/'profile'/'synthetic.sqlite3',speech=object())
+            s.configure('en',False,None)
+            return s
+        def take(kind):
+            while True:
+                k,v=worker.events.get(timeout=195)
+                assert k not in ('error','fatal'), (k,v)
+                if k=='reply' and real and isinstance(v,dict):
+                    row['answer']=v.get('text')
+                if k==kind:return
+        with patch('mia_runtime.verify_candidate',return_value=exe),patch('mia_desktop_session.host_identity',return_value=host):
+            worker=gui.Worker(factory,runtime)
+            try:
+                take('ready')
+                engine=runtime.owned
+                assert runtime.verified_owned() and runtime.status=='ready'
+                assert runtime.launched_vulkan=='1' and isinstance(s.model.request_policy,AllyRequestPolicy)
+                child=Path('/proc')/str(engine.pid)/'environ'
+                assert b'OLLAMA_VULKAN=1' in child.read_bytes().split(b'\0')
+                report,inventory=runtime.request_resources(s.model)
+                assert report['resident_models_count']==0
+                row.update(owned=runtime.verified_owned(),child_vulkan_enabled=True,preload=runtime.preload_status)
+                if real:
+                    row['discovery']=runtime_measurements(report)
+                    assert not report.get('radeon_vulkan_discovered')
+                else:
+                    row['synthetic_hardware']=dict(ac=power,free_GiB=free,charge=level,available_commit_GiB=9)
+                    report.update(external_power=power,available_ram_bytes=int(free*GIB),battery_percent=level,
+                        available_commit_bytes=9*GIB,engine_cpu_slots=8,devices_before_filtering=1,
+                        software_vulkan=False,ambiguous_vulkan_devices=False,integrated_radeon_vulkan=True,
+                        radeon_vulkan_discovered=True)
+                    runtime.request_resources=lambda model:(dict(report),inventory)
+                previous=s.model._connect
+                def capture(request,timeout):
+                    opts=json.loads(request.data)['options']
+                    row['submitted'].append(opts)
+                    if real:return previous(request,timeout)
+                    return io.BytesIO(b'{"message":{"content":"Simulation only."},"done":true,"done_reason":"stop"}\n')
+                s.model._connect=capture
+                t=time.monotonic()
+                worker.submit("respond","What is one easy way to keep a bookmark from slipping out?")
+                take('idle')
+                assert len(row['submitted'])==1 and row['submitted'][0]['num_gpu']==expected,row
+                if real:
+                    row['complete_seconds']=round(time.monotonic()-t,3)
+                    row['after']=runtime_measurements(runtime.performance_snapshot(s.model.model))
+                    row['outcome']=s.mind.turn_outcome
+                    assert row['after']['offloaded_layers']==0 and row['after']['gpu_bytes']==0
+                data['rows'].append(row)
+                print(case,row['submitted'],row.get('outcome'),flush=True)
+            finally:
+                worker.submit("close")
+                worker.thread.join(timeout=15)
+                assert not worker.thread.is_alive() and engine.poll() is not None
+        output.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')
+    test('Linux control without hardware',None,None,None,0,real=True)
+    test('AC full',True,8,90,37)
+    test('AC compact',True,5.75,90,16)
+    test('battery hybrid',False,7,65,16)
+    test('battery reserve',False,8,34,0)
+    test('AC memory reserve',True,5.5,70,0)
+    test('fresh start after fallback',True,8,70,37)

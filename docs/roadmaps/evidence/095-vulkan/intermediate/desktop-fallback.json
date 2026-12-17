@@ -1,0 +1,91 @@
+{
+  "source": "d348d2252ded4711c2700eaa118f32933609cea8",
+  "platform": "Linux cgroup, 2 vCPU, 8 GiB. Real Ollama, Qwen, loopback, hardware discovery and DesktopSession, synthetic profile, speech off. Simulated Windows base SKU. QA-only substitution of release-verified Linux executable for Windows installer lookup. Forced exposure of CPU-emulated Mesa Vulkan.",
+  "exe_sha256": "915dac9f443dc4803363890dc9408ae669a9a6a346372ff8dec5fa0106883920",
+  "turns": [
+    {
+      "attempts": 1,
+      "outcome": "timeout",
+      "message": "How can I keep my shoelaces from coming untied on a walk?",
+      "answer": "The local AI didn’t finish this reply in time. You can try again.",
+      "seconds": 180.0451,
+      "metrics": {
+        "request_build_ms": 6.429,
+        "request_bytes": 553,
+        "system_prompt_bytes": 223,
+        "context_bytes": 3573,
+        "reply_token_budget": 256,
+        "prompt_content_bytes": 280,
+        "prompt_token_estimate": 109,
+        "http_first_text_seconds": 17.077,
+        "wall_seconds": 180.011,
+        "engine_gate_wait_seconds": 1e-06,
+        "backend_admission_ms": 3.155,
+        "backend_observation_ms": 0.024
+      },
+      "reason": "software_vulkan",
+      "options": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      },
+      "sample": {
+        "runtime_verified_owned": true,
+        "runtime_trial": true,
+        "available_ram_bytes": 3034419200,
+        "os_visible_ram_bytes": 10452434944,
+        "logical_cpus": 3,
+        "resident_models_count": 1,
+        "requested_vulkan": true,
+        "cpu_fallback_observed": false,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "runner_threads": 4,
+        "runner_generation": 1,
+        "radeon_vulkan_discovered": false,
+        "runner_flash_attention": true,
+        "runner_batch": 512,
+        "devices_before_filtering": 1,
+        "software_vulkan": true,
+        "version": "0.15.6",
+        "backend": "cpu",
+        "backend_evidence": "resident model reports zero GPU bytes",
+        "placement": "cpu",
+        "model_identity": {
+          "tag": "qwen3:4b-instruct-2507-q4_K_M",
+          "manifest_sha256": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+        },
+        "kv_cache_type": null,
+        "runner_kv_cache_type": null,
+        "model_bytes": 3193119744,
+        "cpu_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "context_length": 2048,
+        "scope": "Runner and placement sample for the recorded instant."
+      },
+      "status": "Software Vulkan detected. No Radeon acceleration verified."
+    }
+  ],
+  "startup_seconds": 0.6344,
+  "before": {
+    "runtime_verified_owned": true,
+    "runtime_trial": true,
+    "available_ram_bytes": 6331346944,
+    "os_visible_ram_bytes": 10452434944,
+    "logical_cpus": 3,
+    "resident_models_count": 0,
+    "requested_vulkan": true,
+    "cpu_fallback_observed": false,
+    "radeon_vulkan_discovered": false,
+    "devices_before_filtering": 1,
+    "software_vulkan": true,
+    "version": "0.15.6",
+    "backend": null,
+    "backend_evidence": null,
+    "placement": "not_loaded",
+    "model_identity": null,
+    "kv_cache_type": null,
+    "runner_kv_cache_type": null,
+    "scope": "Runner and placement sample for the recorded instant."
+  }
+}

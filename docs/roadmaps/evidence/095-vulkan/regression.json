@@ -1,0 +1,53 @@
+{
+  "application": "d53717296b456734664fc4b4b40e536d349d085f",
+  "source_status": "Local tests run on the exact tree subsequently committed as the application.",
+  "local": {
+    "test_*095.py": 108,
+    "test_vulkan_095.py": [
+      "test_actual_chat_options_and_identity_do_not_shrink_answer_allowance",
+      "test_cpu_fallback_respects_the_owned_process_affinity",
+      "test_cpu_timeout_can_only_rearm_after_a_verified_replacement",
+      "test_detect_actual_0156_crash_and_restart_owned_process_only_once",
+      "test_invalidated_or_failed_allocation_cannot_be_reused",
+      "test_long_request_cannot_spend_the_compact_budget",
+      "test_managed_comparison_matches_context_without_forcing_full_on_battery",
+      "test_never_reuse_after_restart_reallocation_or_power_transition",
+      "test_no_policy_rearm_on_external_replacement_or_incompatible_host",
+      "test_reject_missing_ambiguous_software_and_ineligible_observations",
+      "test_same_verified_small_runner_can_stay_warm_without_a_resize",
+      "test_short_admission_checks_both_budgets_and_never_counts_a_cpu_model",
+      "test_verified_process_exposes_only_cpu_slot_count",
+      "test_status_requires_compatible_runner_generation_and_completed_request",
+      "test_worker_rearms_after_cpu_recovery_and_respects_disabled_vulkan",
+      "test_software_device_cannot_count_as_hardware_even_if_allocated",
+      "test_two_same_vendor_adapters_do_not_represent_one_integrated_radeon"
+    ],
+    "unittest_discover": {
+      "total": 714,
+      "passed": 713,
+      "skipped": [
+        "Windows Job Object lifecycle"
+      ],
+      "seconds": 10.337
+    },
+    "browser_core": 11,
+    "desktop": "evaluate_desktop.py under Linux Xvfb using a disposable profile and synthetic speech/model inputs. See desktop.txt."
+  },
+  "engineering_history": [
+    {
+      "sha": "d348d2252ded4711c2700eaa118f32933609cea8",
+      "job": 154112626489,
+      "problem": "Headless Python lacked tkinter. The worker test stopped at module import. Windows 711/711 passed."
+    },
+    {
+      "sha": "5b33e2081c9109419b937fc143475351d2c3d4a1",
+      "job": 154113752547,
+      "result": "Real worker test ran with Tk import names only on the headless runner. 710 passed and 1 platform-specific skip twice. 11 core checks passed."
+    },
+    {
+      "sha": "d53717296b456734664fc4b4b40e536d349d085f",
+      "job": 154119921103,
+      "result": "Both Linux passes executed the 17 Vulkan tests. Each full suite passed 713 with one platform-specific skip, browser 11/11."
+    }
+  ]
+}

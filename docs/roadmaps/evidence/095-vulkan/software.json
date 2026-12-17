@@ -1,0 +1,518 @@
+{
+  "parser_source": "d348d2252ded4711c2700eaa118f32933609cea8",
+  "scope": "Raw isolated Ollama API. Linux, AMD EPYC 9V74, 2 vCPU quota, 8 GiB limit. No physical GPU. Mesa llvmpipe runs Vulkan on CPU. Per-arm empty model inventory before loading. Shader and OS caches uncontrolled.",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "ollama": "0.15.6",
+  "linux_amd64_release_sha256": "273a4ee80c7837c586922b0814350acbd893014e1be8f139503b5178f0111453",
+  "mesa_vulkan_debian_version": "25.0.7-2+deb13u1",
+  "mesa_package_sha256": "caf2f7d296b7522efe74e40a74bce762a3ce84c33b53b5e54e1248ac2e0a13a5",
+  "settings": {
+    "OLLAMA_NUM_PARALLEL": 1,
+    "OLLAMA_MAX_LOADED_MODELS": 1,
+    "OLLAMA_VULKAN": 1,
+    "GGML_VK_VISIBLE_DEVICES": "0",
+    "LP_NUM_THREADS": 2,
+    "OLLAMA_DEBUG": 1
+  },
+  "prompt": "2+2=",
+  "raw": true,
+  "stream": false,
+  "notes": [
+    "Single token only for load and placement. Empty prompt for preload. Duration is per request, excluding subsequent unload. These are not conversation benchmarks.",
+    "HTTP 500 indicates a stopped model runner. The first failure retained a misleading GPU allocation. The last has no archived residency sample.",
+    "All samples, including successful software GPU allocations, were excluded from Radeon attribution by the tested application parser."
+  ],
+  "runs": [
+    {
+      "session": 1,
+      "test": "single_token",
+      "flash_setting": "automatic",
+      "options": {
+        "num_gpu": 16,
+        "num_thread": 2,
+        "num_batch": 512,
+        "num_ctx": 2048,
+        "num_predict": 1,
+        "temperature": 0
+      },
+      "server_wall_s": 32.313107734,
+      "http": 500,
+      "output": null,
+      "sample": {
+        "backend": "vulkan",
+        "backend_evidence": "loaded runner weights and resident GPU allocation",
+        "devices_before_filtering": 1,
+        "software_vulkan": true,
+        "requested_vulkan": true,
+        "cpu_fallback_observed": false,
+        "discovered_backends": [
+          "vulkan"
+        ],
+        "radeon_vulkan_discovered": false,
+        "engine_warnings": [],
+        "flash_attention": null,
+        "kv_cache_type": null,
+        "gpu_utilization_percent": null,
+        "runner_generation": 1,
+        "runner_flash_attention": true,
+        "runner_batch": 512,
+        "runner_threads": 2,
+        "offloaded_layers": 16,
+        "total_layers": 37,
+        "allocation": {
+          "placement": "hybrid",
+          "model_bytes": 3212373504,
+          "gpu_bytes": 1201508864,
+          "cpu_bytes": 2010864640,
+          "gpu_memory_percent": 37.4,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "context_length": 2048,
+          "expires_at": "2026-12-17T06:45:39.960736342Z"
+        },
+        "resident_models_count": 1
+      },
+      "verified_radeon": false
+    },
+    {
+      "session": 2,
+      "test": "single_token",
+      "flash_setting": "disabled",
+      "options": {
+        "num_gpu": 16,
+        "num_thread": 2,
+        "num_ctx": 2048,
+        "num_batch": 512,
+        "num_predict": 1,
+        "temperature": 0
+      },
+      "server_wall_s": 57.153436071,
+      "http": 200,
+      "output": {
+        "response": "4",
+        "done": true,
+        "done_reason": "length",
+        "total_duration": 57153276109,
+        "load_duration": 7334990712,
+        "prompt_eval_count": 4,
+        "prompt_eval_duration": 49798010008,
+        "eval_count": 1
+      },
+      "sample": {
+        "backend": "vulkan",
+        "backend_evidence": "loaded runner weights and resident GPU allocation",
+        "devices_before_filtering": 1,
+        "software_vulkan": true,
+        "requested_vulkan": true,
+        "cpu_fallback_observed": false,
+        "discovered_backends": [
+          "vulkan"
+        ],
+        "radeon_vulkan_discovered": false,
+        "engine_warnings": [],
+        "flash_attention": null,
+        "kv_cache_type": null,
+        "gpu_utilization_percent": null,
+        "runner_generation": 1,
+        "runner_flash_attention": false,
+        "runner_batch": 512,
+        "runner_threads": 2,
+        "offloaded_layers": 16,
+        "total_layers": 37,
+        "allocation": {
+          "placement": "hybrid",
+          "model_bytes": 3294162432,
+          "gpu_bytes": 1283297792,
+          "cpu_bytes": 2010864640,
+          "gpu_memory_percent": 39.0,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "context_length": 2048,
+          "expires_at": "2026-12-17T06:46:58.909068914Z"
+        },
+        "resident_models_count": 1
+      },
+      "verified_radeon": false
+    },
+    {
+      "session": 2,
+      "test": "single_token",
+      "flash_setting": "disabled",
+      "options": {
+        "num_gpu": 37,
+        "num_thread": 2,
+        "num_ctx": 2048,
+        "num_batch": 512,
+        "num_predict": 1,
+        "temperature": 0
+      },
+      "server_wall_s": 53.588871552,
+      "http": 200,
+      "output": {
+        "response": "4",
+        "done": true,
+        "done_reason": "length",
+        "total_duration": 53587171207,
+        "load_duration": 8426038276,
+        "prompt_eval_count": 4,
+        "prompt_eval_duration": 45115531799,
+        "eval_count": 1
+      },
+      "sample": {
+        "backend": "vulkan",
+        "backend_evidence": "loaded runner weights and resident GPU allocation",
+        "devices_before_filtering": 1,
+        "software_vulkan": true,
+        "requested_vulkan": true,
+        "cpu_fallback_observed": false,
+        "discovered_backends": [
+          "vulkan"
+        ],
+        "radeon_vulkan_discovered": false,
+        "engine_warnings": [],
+        "flash_attention": null,
+        "kv_cache_type": null,
+        "gpu_utilization_percent": null,
+        "runner_generation": 2,
+        "runner_flash_attention": false,
+        "runner_batch": 512,
+        "runner_threads": 2,
+        "offloaded_layers": 37,
+        "total_layers": 37,
+        "allocation": {
+          "placement": "gpu",
+          "model_bytes": 3287495696,
+          "gpu_bytes": 3287495696,
+          "cpu_bytes": 0,
+          "gpu_memory_percent": 100.0,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "context_length": 2048,
+          "expires_at": "2026-12-17T06:48:20.217006257Z"
+        },
+        "resident_models_count": 1
+      },
+      "verified_radeon": false
+    },
+    {
+      "session": 2,
+      "test": "single_token",
+      "flash_setting": "disabled",
+      "options": {
+        "num_gpu": 0,
+        "num_thread": 4,
+        "num_ctx": 2048,
+        "num_batch": 512,
+        "num_predict": 1,
+        "temperature": 0
+      },
+      "server_wall_s": 43.564614475,
+      "http": 200,
+      "output": {
+        "response": "4",
+        "done": true,
+        "done_reason": "length",
+        "total_duration": 43564559753,
+        "load_duration": 7745416870,
+        "prompt_eval_count": 4,
+        "prompt_eval_duration": 35771152789,
+        "eval_count": 1
+      },
+      "sample": {
+        "backend": "cpu",
+        "backend_evidence": "resident model reports zero GPU bytes",
+        "devices_before_filtering": 1,
+        "software_vulkan": true,
+        "requested_vulkan": true,
+        "cpu_fallback_observed": false,
+        "discovered_backends": [
+          "vulkan"
+        ],
+        "radeon_vulkan_discovered": false,
+        "engine_warnings": [],
+        "flash_attention": null,
+        "kv_cache_type": null,
+        "gpu_utilization_percent": null,
+        "runner_generation": 3,
+        "runner_flash_attention": false,
+        "runner_batch": 512,
+        "runner_threads": 4,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "allocation": {
+          "placement": "cpu",
+          "model_bytes": 3273860096,
+          "gpu_bytes": 0,
+          "cpu_bytes": 3273860096,
+          "gpu_memory_percent": 0.0,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "context_length": 2048,
+          "expires_at": "2026-12-17T06:49:40.080073861Z"
+        },
+        "resident_models_count": 1
+      },
+      "verified_radeon": false
+    },
+    {
+      "session": 2,
+      "test": "single_token",
+      "flash_setting": "disabled",
+      "options": {
+        "num_gpu": 16,
+        "num_thread": 4,
+        "num_ctx": 2048,
+        "num_batch": 512,
+        "num_predict": 1,
+        "temperature": 0
+      },
+      "server_wall_s": 29.921864074,
+      "http": 200,
+      "output": {
+        "response": "4",
+        "done": true,
+        "done_reason": "length",
+        "total_duration": 29907279126,
+        "load_duration": 3337895916,
+        "prompt_eval_count": 4,
+        "prompt_eval_duration": 26491605103,
+        "eval_count": 1
+      },
+      "sample": {
+        "backend": "vulkan",
+        "backend_evidence": "loaded runner weights and resident GPU allocation",
+        "devices_before_filtering": 1,
+        "software_vulkan": true,
+        "requested_vulkan": true,
+        "cpu_fallback_observed": false,
+        "discovered_backends": [
+          "vulkan"
+        ],
+        "radeon_vulkan_discovered": false,
+        "engine_warnings": [],
+        "flash_attention": null,
+        "kv_cache_type": null,
+        "gpu_utilization_percent": null,
+        "runner_generation": 4,
+        "runner_flash_attention": false,
+        "runner_batch": 512,
+        "runner_threads": 4,
+        "offloaded_layers": 16,
+        "total_layers": 37,
+        "allocation": {
+          "placement": "hybrid",
+          "model_bytes": 3294162432,
+          "gpu_bytes": 1283297792,
+          "cpu_bytes": 2010864640,
+          "gpu_memory_percent": 39.0,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "context_length": 2048,
+          "expires_at": "2026-12-17T06:50:10.180322933Z"
+        },
+        "resident_models_count": 1
+      },
+      "verified_radeon": false
+    },
+    {
+      "session": 2,
+      "test": "single_token",
+      "flash_setting": "disabled",
+      "options": {
+        "num_gpu": 37,
+        "num_thread": 4,
+        "num_ctx": 2048,
+        "num_batch": 512,
+        "num_predict": 1,
+        "temperature": 0
+      },
+      "server_wall_s": 37.314502184,
+      "http": 200,
+      "output": {
+        "response": "4",
+        "done": true,
+        "done_reason": "length",
+        "total_duration": 37313114913,
+        "load_duration": 3824622804,
+        "prompt_eval_count": 4,
+        "prompt_eval_duration": 33414390228,
+        "eval_count": 1
+      },
+      "sample": {
+        "backend": "vulkan",
+        "backend_evidence": "loaded runner weights and resident GPU allocation",
+        "devices_before_filtering": 1,
+        "software_vulkan": true,
+        "requested_vulkan": true,
+        "cpu_fallback_observed": false,
+        "discovered_backends": [
+          "vulkan"
+        ],
+        "radeon_vulkan_discovered": false,
+        "engine_warnings": [],
+        "flash_attention": null,
+        "kv_cache_type": null,
+        "gpu_utilization_percent": null,
+        "runner_generation": 5,
+        "runner_flash_attention": false,
+        "runner_batch": 512,
+        "runner_threads": 4,
+        "offloaded_layers": 37,
+        "total_layers": 37,
+        "allocation": {
+          "placement": "gpu",
+          "model_bytes": 3287495696,
+          "gpu_bytes": 3287495696,
+          "cpu_bytes": 0,
+          "gpu_memory_percent": 100.0,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "context_length": 2048,
+          "expires_at": "2026-12-17T06:50:47.91645088Z"
+        },
+        "resident_models_count": 1
+      },
+      "verified_radeon": false
+    },
+    {
+      "session": 2,
+      "test": "preload",
+      "flash_setting": "disabled",
+      "options": {
+        "num_gpu": 16,
+        "num_thread": 4,
+        "num_ctx": 4096,
+        "num_batch": 512,
+        "num_predict": 1,
+        "temperature": 0
+      },
+      "server_wall_s": 7.025087345,
+      "http": 200,
+      "output": {
+        "response": "",
+        "done": true,
+        "done_reason": "load"
+      },
+      "sample": {
+        "backend": "vulkan",
+        "backend_evidence": "loaded runner weights and resident GPU allocation",
+        "devices_before_filtering": 1,
+        "software_vulkan": true,
+        "requested_vulkan": true,
+        "cpu_fallback_observed": false,
+        "discovered_backends": [
+          "vulkan"
+        ],
+        "radeon_vulkan_discovered": false,
+        "engine_warnings": [],
+        "flash_attention": null,
+        "kv_cache_type": null,
+        "gpu_utilization_percent": null,
+        "runner_generation": 6,
+        "runner_flash_attention": false,
+        "runner_batch": 512,
+        "runner_threads": 4,
+        "offloaded_layers": 16,
+        "total_layers": 37,
+        "allocation": {
+          "placement": "hybrid",
+          "model_bytes": 3737986048,
+          "gpu_bytes": 1559349248,
+          "cpu_bytes": 2178636800,
+          "gpu_memory_percent": 41.7,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "context_length": 4096,
+          "expires_at": "2026-12-17T06:51:14.489428917Z"
+        },
+        "resident_models_count": 1
+      },
+      "verified_radeon": false
+    },
+    {
+      "session": 3,
+      "test": "preload",
+      "flash_setting": "automatic",
+      "options": {
+        "num_gpu": 16,
+        "num_thread": 4,
+        "num_ctx": 4096,
+        "num_batch": 512,
+        "num_predict": 1,
+        "temperature": 0
+      },
+      "server_wall_s": 8.138834867,
+      "http": 200,
+      "output": {
+        "response": "",
+        "done": true,
+        "done_reason": "load"
+      },
+      "sample": {
+        "backend": "vulkan",
+        "backend_evidence": "loaded runner weights and resident GPU allocation",
+        "devices_before_filtering": 1,
+        "software_vulkan": true,
+        "requested_vulkan": true,
+        "cpu_fallback_observed": false,
+        "discovered_backends": [
+          "vulkan"
+        ],
+        "radeon_vulkan_discovered": false,
+        "engine_warnings": [],
+        "flash_attention": null,
+        "kv_cache_type": null,
+        "gpu_utilization_percent": null,
+        "runner_generation": 1,
+        "runner_flash_attention": true,
+        "runner_batch": 512,
+        "runner_threads": 4,
+        "offloaded_layers": 16,
+        "total_layers": 37,
+        "allocation": {
+          "placement": "hybrid",
+          "model_bytes": 3515018752,
+          "gpu_bytes": 1336381952,
+          "cpu_bytes": 2178636800,
+          "gpu_memory_percent": 38.0,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "context_length": 4096,
+          "expires_at": "2026-12-17T06:51:50.19054984Z"
+        },
+        "resident_models_count": 1
+      },
+      "verified_radeon": false
+    },
+    {
+      "session": 3,
+      "test": "single_token",
+      "flash_setting": "automatic",
+      "options": {
+        "num_gpu": 16,
+        "num_thread": 4,
+        "num_batch": 512,
+        "num_ctx": 2048,
+        "num_predict": 1,
+        "temperature": 0
+      },
+      "server_wall_s": 6.730133172,
+      "http": 500,
+      "output": null,
+      "sample": {
+        "backend": "unknown",
+        "backend_evidence": null,
+        "devices_before_filtering": 1,
+        "software_vulkan": true,
+        "requested_vulkan": true,
+        "cpu_fallback_observed": false,
+        "discovered_backends": [
+          "vulkan"
+        ],
+        "radeon_vulkan_discovered": false,
+        "engine_warnings": [],
+        "flash_attention": null,
+        "kv_cache_type": null,
+        "gpu_utilization_percent": null,
+        "runner_generation": 2,
+        "allocation": {
+          "placement": "unknown"
+        },
+        "resident_models_count": null
+      },
+      "verified_radeon": false
+    }
+  ]
+}
