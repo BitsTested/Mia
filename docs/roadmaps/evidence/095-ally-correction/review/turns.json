@@ -1,0 +1,782 @@
+{
+  "source": "b630d3249595339dc8cf01d2c338c3c4039338bb",
+  "setup": "Hosted Linux, AMD EPYC 9V74. Two-vCPU quota, 8 GiB cgroup, managed Ally policy with synthetic battery, discovery and RAM counters. Real localhost Ollama 0.15.6, CPU only, two threads, batch 512. Each session starts after unload. Seconds span DesktopSession.respond, with no audio. Each output is synthetic. Timeout strings are application notices. Cache counts come from the runner. p95 uses nearest rank.",
+  "model": {
+    "tag": "qwen3:4b-instruct-2507-q4_K_M",
+    "manifest_sha256": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "superseded": {
+    "scope": "5d3b59c ZIP. The first five turns overlapped native Tk regression on two vCPUs. The human memory turn started during that regression and finished after it. A length rejection is a failed turn despite null transport failure.",
+    "cold_seconds": {
+      "n": 3,
+      "median": 18.425,
+      "p95": 27.205,
+      "maximum": 27.205
+    },
+    "resident_seconds_including_failures": {
+      "n": 4,
+      "median": 16.7705,
+      "p95": 61.947,
+      "maximum": 61.947
+    },
+    "turns": [
+      {
+        "session": "en",
+        "language": "en",
+        "question": "I like quiet places.",
+        "answer": "That's a great preference—quiet places often feel more peaceful and help the mind relax. Places like forests, libraries, or empty parks can be especially soothing.",
+        "seconds": 27.205,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 243,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 20,
+            "other": 0
+          },
+          "prompt_eval_count": 63,
+          "eval_count": 33,
+          "prompt_eval_tokens_per_second": 8.54,
+          "eval_tokens_per_second": 4.49,
+          "http_first_text_seconds": 19.774,
+          "load_duration": 12293350286,
+          "wall_seconds": 27.198,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 63,
+          "used": 0,
+          "remaining": 63
+        },
+        "rejected": false
+      },
+      {
+        "session": "en",
+        "language": "en",
+        "question": "Could you help me choose a color for a poster about a music festival?",
+        "answer": "Sure! For a music festival poster, try vibrant colors like electric blue, neon green, or bold orange—they convey energy and excitement. If you want something more relaxed, soft pastels like mint or lavender could work well. Let me know the vibe you're going for, and I can refine it further.",
+        "seconds": 18.059,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 477,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 185,
+            "environment": 0,
+            "user_input": 69,
+            "other": 0
+          },
+          "prompt_eval_count": 120,
+          "eval_count": 63,
+          "prompt_eval_tokens_per_second": 36.56,
+          "eval_tokens_per_second": 4.44,
+          "http_first_text_seconds": 3.819,
+          "load_duration": 497590085,
+          "wall_seconds": 18.052,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 95,
+          "prompt": 120,
+          "used": 95,
+          "remaining": 25
+        },
+        "rejected": false
+      },
+      {
+        "session": "es",
+        "language": "es",
+        "question": "Me gusta descansar.",
+        "answer": "¡Qué bueno que disfrutes descansar! Es importante para estar bien.",
+        "seconds": 18.425,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 264,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 19,
+            "other": 0
+          },
+          "prompt_eval_count": 69,
+          "eval_count": 17,
+          "prompt_eval_tokens_per_second": 8.56,
+          "eval_tokens_per_second": 2.68,
+          "http_first_text_seconds": 12.025,
+          "load_duration": 3796993737,
+          "wall_seconds": 18.423,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 69,
+          "used": 0,
+          "remaining": 69
+        },
+        "rejected": false
+      },
+      {
+        "session": "es",
+        "language": "es",
+        "question": "¿Me ayudas a elegir un libro para leer en el tren este fin de semana?",
+        "answer": "Claro, ¿te interesa algo de aventuras, misterio o algo más relajante como una historia de vida?",
+        "seconds": 10.271,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 402,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 87,
+            "environment": 0,
+            "user_input": 70,
+            "other": 0
+          },
+          "prompt_eval_count": 114,
+          "eval_count": 28,
+          "prompt_eval_tokens_per_second": 31.52,
+          "eval_tokens_per_second": 4.47,
+          "http_first_text_seconds": 4.003,
+          "load_duration": 366454532,
+          "wall_seconds": 10.269,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 85,
+          "prompt": 114,
+          "used": 85,
+          "remaining": 29
+        },
+        "rejected": false
+      },
+      {
+        "session": "noun",
+        "language": "en",
+        "question": "I want to learn new things.",
+        "answer": "That's a great goal! Start with something you're curious about—like cooking, nature, or a language—and pick one small step each day to explore it.",
+        "seconds": 17.463,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 250,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 27,
+            "other": 0
+          },
+          "prompt_eval_count": 65,
+          "eval_count": 34,
+          "prompt_eval_tokens_per_second": 8.59,
+          "eval_tokens_per_second": 4.75,
+          "http_first_text_seconds": 10.205,
+          "load_duration": 2546557888,
+          "wall_seconds": 17.461,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 65,
+          "used": 0,
+          "remaining": 65
+        },
+        "rejected": false
+      },
+      {
+        "session": "noun",
+        "language": "en",
+        "question": "How does human memory work?",
+        "answer": "My local reply was incomplete or incorrectly formatted. I did not save it as an answer.",
+        "seconds": 61.947,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "matched_evidence",
+          "prompt_content_bytes": 1075,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 221,
+            "environment": 0,
+            "user_input": 27,
+            "other": 85
+          },
+          "prompt_eval_count": 219,
+          "eval_count": 256,
+          "prompt_eval_tokens_per_second": 13.22,
+          "eval_tokens_per_second": 5.68,
+          "http_first_text_seconds": 16.809,
+          "load_duration": 193318045,
+          "wall_seconds": 61.944,
+          "done_reason": "length"
+        },
+        "cache": {
+          "cache": 98,
+          "prompt": 219,
+          "used": 11,
+          "remaining": 208
+        },
+        "rejected": true
+      },
+      {
+        "session": "noun",
+        "language": "es",
+        "question": "¿Cómo puedo recordar mejor lo que leo?",
+        "answer": "Practica leer en voz alta y repite los puntos clave cada día. También ayuda escribirlos en una nota o dibujarlos con palabras simples.",
+        "seconds": 15.482,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 480,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 177,
+            "environment": 0,
+            "user_input": 40,
+            "other": 18
+          },
+          "prompt_eval_count": 127,
+          "eval_count": 34,
+          "prompt_eval_tokens_per_second": 12.94,
+          "eval_tokens_per_second": 6.27,
+          "http_first_text_seconds": 10.008,
+          "load_duration": 176673228,
+          "wall_seconds": 15.478,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 474,
+          "prompt": 127,
+          "used": 11,
+          "remaining": 116
+        },
+        "rejected": false
+      }
+    ]
+  },
+  "recovered": {
+    "scope": "b630d32 working tree verified byte-for-byte for the changed modules. Separate fresh session using the same subject and synthetic facts, no competing desktop test.",
+    "cold_seconds": {
+      "n": 1,
+      "median": 18.579,
+      "p95": 18.579,
+      "maximum": 18.579
+    },
+    "resident_seconds_including_failures": {
+      "n": 2,
+      "median": 14.3155,
+      "p95": 21.853,
+      "maximum": 21.853
+    },
+    "turns": [
+      {
+        "session": "noun",
+        "language": "en",
+        "question": "I want to learn new things.",
+        "answer": "That's a great goal! Start with something you're curious about—like cooking, nature, or a language—and pick one small step each day to explore it.",
+        "seconds": 18.579,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 250,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 27,
+            "other": 0
+          },
+          "prompt_eval_count": 65,
+          "eval_count": 34,
+          "prompt_eval_tokens_per_second": 10.38,
+          "eval_tokens_per_second": 7.06,
+          "http_first_text_seconds": 13.71,
+          "load_duration": 7295000845,
+          "wall_seconds": 18.573,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 65,
+          "used": 0,
+          "remaining": 65
+        },
+        "rejected": false
+      },
+      {
+        "session": "noun",
+        "language": "en",
+        "question": "How does human memory work?",
+        "answer": "Human memory works by storing information in different brain regions, with the hippocampus playing a key role in forming new memories. Information is first processed in the sensory cortex, then encoded and stored through repetition and emotional connection.",
+        "seconds": 6.778,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 427,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 177,
+            "environment": 0,
+            "user_input": 27,
+            "other": 0
+          },
+          "prompt_eval_count": 114,
+          "eval_count": 44,
+          "prompt_eval_tokens_per_second": 97.1,
+          "eval_tokens_per_second": 8.29,
+          "http_first_text_seconds": 1.441,
+          "load_duration": 247289485,
+          "wall_seconds": 6.774,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 98,
+          "prompt": 114,
+          "used": 98,
+          "remaining": 16
+        },
+        "rejected": false
+      },
+      {
+        "session": "noun",
+        "language": "es",
+        "question": "¿Cómo puedo recordar mejor lo que leo?",
+        "answer": "Puedes recordar mejor lo que lees usando técnicas como resumir en tus propias palabras, hacer preguntas sobre lo que leíste y relacionarlo con algo que ya conoces. También ayuda leer en voz alta o escribirlo en un cuaderno.",
+        "seconds": 21.853,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 746,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 461,
+            "environment": 0,
+            "user_input": 40,
+            "other": 0
+          },
+          "prompt_eval_count": 182,
+          "eval_count": 59,
+          "prompt_eval_tokens_per_second": 19.97,
+          "eval_tokens_per_second": 4.77,
+          "http_first_text_seconds": 9.398,
+          "load_duration": 263244452,
+          "wall_seconds": 21.848,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 157,
+          "prompt": 182,
+          "used": 43,
+          "remaining": 139
+        },
+        "rejected": false
+      }
+    ]
+  },
+  "archive": {
+    "scope": "Final canonical ZIP. Isolated comparison using the original English and Spanish reproductions and separate language-switch control.",
+    "cold_seconds": {
+      "n": 3,
+      "median": 12.248,
+      "p95": 18.382,
+      "maximum": 18.382
+    },
+    "resident_seconds_including_failures": {
+      "n": 4,
+      "median": 13.3245,
+      "p95": 17.912,
+      "maximum": 17.912
+    },
+    "turns": [
+      {
+        "session": "en",
+        "language": "en",
+        "question": "I like quiet places.",
+        "answer": "That's a great preference—quiet places often feel more peaceful and help the mind relax. Places like forests, libraries, or empty parks can be especially soothing.",
+        "seconds": 18.382,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 243,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 20,
+            "other": 0
+          },
+          "prompt_eval_count": 63,
+          "eval_count": 33,
+          "prompt_eval_tokens_per_second": 10.64,
+          "eval_tokens_per_second": 6.63,
+          "http_first_text_seconds": 13.344,
+          "load_duration": 7325613730,
+          "wall_seconds": 18.375,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 63,
+          "used": 0,
+          "remaining": 63
+        },
+        "rejected": false
+      },
+      {
+        "session": "en",
+        "language": "en",
+        "question": "Could you help me choose a color for a poster about a music festival?",
+        "answer": "Sure! For a music festival poster, try vibrant colors like electric blue, neon green, or bold orange—they convey energy and excitement. If you want something more relaxed, soft pastels like mint or lavender could work well. Let me know the vibe you're going for, and I can refine it further.",
+        "seconds": 12.193,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 477,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 185,
+            "environment": 0,
+            "user_input": 69,
+            "other": 0
+          },
+          "prompt_eval_count": 120,
+          "eval_count": 63,
+          "prompt_eval_tokens_per_second": 58.39,
+          "eval_tokens_per_second": 6.37,
+          "http_first_text_seconds": 2.267,
+          "load_duration": 193004480,
+          "wall_seconds": 12.191,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 95,
+          "prompt": 120,
+          "used": 95,
+          "remaining": 25
+        },
+        "rejected": false
+      },
+      {
+        "session": "es",
+        "language": "es",
+        "question": "Me gusta descansar.",
+        "answer": "¡Qué bueno que disfrutes descansar! Es importante para estar bien.",
+        "seconds": 10.073,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 264,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 19,
+            "other": 0
+          },
+          "prompt_eval_count": 69,
+          "eval_count": 17,
+          "prompt_eval_tokens_per_second": 11.38,
+          "eval_tokens_per_second": 7.34,
+          "http_first_text_seconds": 7.715,
+          "load_duration": 1464782176,
+          "wall_seconds": 10.071,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 69,
+          "used": 0,
+          "remaining": 69
+        },
+        "rejected": false
+      },
+      {
+        "session": "es",
+        "language": "es",
+        "question": "¿Me ayudas a elegir un libro para leer en el tren este fin de semana?",
+        "answer": "Claro, ¿te interesa algo de aventuras, misterio o algo más relajante como una historia de vida?",
+        "seconds": 7.226,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 402,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 87,
+            "environment": 0,
+            "user_input": 70,
+            "other": 0
+          },
+          "prompt_eval_count": 114,
+          "eval_count": 28,
+          "prompt_eval_tokens_per_second": 44.7,
+          "eval_tokens_per_second": 6.43,
+          "http_first_text_seconds": 2.856,
+          "load_duration": 284131956,
+          "wall_seconds": 7.223,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 85,
+          "prompt": 114,
+          "used": 85,
+          "remaining": 29
+        },
+        "rejected": false
+      },
+      {
+        "session": "mix",
+        "language": "en",
+        "question": "Could you recommend a color for a sign on a dark brick wall?",
+        "answer": "A bright, high-contrast color like yellow or white would stand out well on a dark brick wall. Avoid very light or pastel shades, as they may blend in.",
+        "seconds": 12.248,
+        "failure": null,
+        "calls": 1,
+        "starts": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 283,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 60,
+            "other": 0
+          },
+          "prompt_eval_count": 72,
+          "eval_count": 36,
+          "prompt_eval_tokens_per_second": 12.36,
+          "eval_tokens_per_second": 7.37,
+          "http_first_text_seconds": 7.331,
+          "load_duration": 1413028852,
+          "wall_seconds": 12.246,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 0,
+          "prompt": 72,
+          "used": 0,
+          "remaining": 72
+        },
+        "rejected": false
+      },
+      {
+        "session": "mix",
+        "language": "es",
+        "question": "Cambié de idea, la pared es blanca. ¿Qué contraste funcionaría ahora?",
+        "answer": "Si la pared es blanca, un color oscuro como negro, azul oscuro o verde oscuro funcionaría bien para crear un buen contraste. Evita colores muy claros, que pueden parecer difusos.",
+        "seconds": 14.456,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 546,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 210,
+            "environment": 0,
+            "user_input": 73,
+            "other": 18
+          },
+          "prompt_eval_count": 146,
+          "eval_count": 49,
+          "prompt_eval_tokens_per_second": 19.24,
+          "eval_tokens_per_second": 7.48,
+          "http_first_text_seconds": 7.872,
+          "load_duration": 266240724,
+          "wall_seconds": 14.452,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 107,
+          "prompt": 146,
+          "used": 43,
+          "remaining": 103
+        },
+        "rejected": false
+      },
+      {
+        "session": "mix",
+        "language": "en",
+        "question": "What if the ink has to be black?",
+        "answer": "If the ink must be black, it will still provide strong contrast on a white wall, as black is highly visible against light backgrounds. Just ensure the ink is bold and evenly applied for maximum readability.",
+        "seconds": 17.912,
+        "failure": null,
+        "calls": 1,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": "dialogue",
+          "prompt_content_bytes": 812,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 462,
+            "environment": 0,
+            "user_input": 32,
+            "other": 18
+          },
+          "prompt_eval_count": 220,
+          "eval_count": 41,
+          "prompt_eval_tokens_per_second": 17.71,
+          "eval_tokens_per_second": 7.9,
+          "http_first_text_seconds": 12.691,
+          "load_duration": 256625799,
+          "wall_seconds": 17.91,
+          "done_reason": "stop"
+        },
+        "cache": {
+          "cache": 194,
+          "prompt": 220,
+          "used": 43,
+          "remaining": 177
+        },
+        "rejected": false
+      },
+      {
+        "session": "mix",
+        "language": "es",
+        "question": "¿Cuál es mi color favorito?",
+        "answer": "La preferencia guardada es: rojo.",
+        "seconds": 0.002,
+        "failure": null,
+        "calls": 0,
+        "starts": 0,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "metrics": {
+          "route_reason": null,
+          "prompt_content_bytes": null,
+          "prompt_input_bytes": null,
+          "prompt_eval_count": null,
+          "eval_count": null,
+          "prompt_eval_tokens_per_second": null,
+          "eval_tokens_per_second": null,
+          "http_first_text_seconds": null,
+          "load_duration": null,
+          "wall_seconds": null,
+          "done_reason": null
+        }
+      }
+    ]
+  }
+}

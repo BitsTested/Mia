@@ -1,0 +1,51 @@
+{
+  "acceptance": {
+    "bridge": "d4debe3f6941c0b19f87543187842b0cc3ac3040",
+    "bridge_tree": "4fe781093b3a539390d2f5a72c92111bfc6b7ac0",
+    "bridge_zip_sha256": "f35ebb84da7f7b132f337c9eef87f409657f2c6c23c42beb0ff8fd8442528892",
+    "bridge_bytes": 132275,
+    "canonical": "499da21c224b70ff5b6999dc422f751de8401bff",
+    "version": "0.9.5",
+    "legacy_baselines": [
+      "9129c163d2aec57cd92edac249072d43327178de",
+      "14fe24cec741d90cbcc8287147a38636b91f7b3c",
+      "166e76b04c12f9d3785f19a7c97682256c936b9f"
+    ],
+    "source": "b630d3249595339dc8cf01d2c338c3c4039338bb",
+    "projection_commit": "499da21c224b70ff5b6999dc422f751de8401bff",
+    "projection_tree": "29bc8f0b50327685a358e87c825849d8f709cca4",
+    "archive_sha256": "d0673ab8540b3395e8357449cb78811091e66674b4f4d2d78055cf8987a7761c",
+    "archive_bytes": 24749131,
+    "expanded_bytes": 27410279,
+    "baseline": "3420b71195d8641e48f2614b73b7011b9e91acf1",
+    "baseline_sha256": "d84ddba7936f99c000216606b626513d7228062f5d3ee831de4da1435ded3310",
+    "baseline_version": "0.9.4",
+    "target_version": "0.9.5"
+  },
+  "linux": {
+    "source": "b630d3249595339dc8cf01d2c338c3c4039338bb",
+    "baseline": "3420b71195d8641e48f2614b73b7011b9e91acf1",
+    "baseline_version": "0.9.4",
+    "bridge": "d4debe3f6941c0b19f87543187842b0cc3ac3040",
+    "canonical": "499da21c224b70ff5b6999dc422f751de8401bff",
+    "system": "linux",
+    "stock_check_updates_clicked_and_confirmed": true,
+    "new_window_reopened": true,
+    "stock_restore_confirmed": true,
+    "old_window_reopened": true,
+    "original_source_verified_after_restore": true,
+    "two_profiles_and_preferences_verified": true,
+    "candidate_sprite_bytes_verified": true,
+    "model_fixture_and_local_file_preserved": true,
+    "real_preflight_imports_verified": true,
+    "delivery": "controlled release and archives",
+    "runtime_and_audio": "outside this automated GUI fixture"
+  },
+  "integrity": {
+    "legacy_download_limit": 41943040,
+    "legacy_expanded_limit": 104857600,
+    "kept_files": 254,
+    "canonical_blob_mode_verification": true,
+    "ordinary_git_export_mismatch_count": 0
+  }
+}

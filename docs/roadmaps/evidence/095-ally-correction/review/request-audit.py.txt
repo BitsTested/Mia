@@ -1,0 +1,79 @@
+"""Exercise desktop request construction without inference or reading any local profiles."""
+from contextlib import closing
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import hashlib, json, sys
+from mia_desktop_session import DesktopSession
+from mia_mind import LocalModel,DEFAULT_MODEL
+from mia_acceleration import AllyRequestPolicy,CPU_FALLBACK,Z2_A,context_requirement
+from mia_runtime_probe import PINNED_DIGEST
+facts=["My full name is Izzy S. Jones.","My favorite music is jazz.","My favorite color is red.",
+       "I have a cat named Vega.","I work in a library.","My favorite book is the Odyssey.",
+       "I live by a garden.","I have a blue bike."]
+questions=["Can you suggest a book I can take on a long train ride this weekend?",
+           "Could you help me choose a color for a poster about a music festival?",
+           "Mia, what would you suggest for a picnic if it starts raining outside?",
+           "How do you keep a cat calm during a thunderstorm?",
+           "What name do people give a group of bees?",
+           "¿Me ayudas a elegir un libro para leer en el tren este fin de semana?",
+           "¿Qué puedo practicar para entender mejor a la gente que habla rápido?",
+           "Why does the sky turn red just before sunset?",
+           "Which music would help someone concentrate in a busy office?",
+           "Can you help me find a good book for my little sister?",
+           "Do you have any ideas for my next book?",
+           "Do you know a good way to teach a child how to tell time?",
+           "What hobbies would you enjoy most in your free time?",
+           "Can you suggest a new name for my cat?",
+           "What do you remember about my bike?",
+           "Do you still remember my name?",
+           "How much battery is left?",
+           "Tell me about your personality."]
+def sample():
+    return (dict(ollama_version='0.15.6',runtime_trial=True,runtime_verified_owned=True,
+              requested_vulkan=True,owned_launch_vulkan_setting='1',radeon_vulkan_discovered=True,integrated_radeon_vulkan=True,
+              external_power=False,battery_percent=66,devices_before_filtering=1,
+              available_ram_bytes=1875775488,available_commit_bytes=11078361088,os_visible_ram_bytes=10413916160,
+              engine_cpu_slots=8,resident_models_count=1,backend='cpu',runner_threads=4,runner_batch=512,
+              offloaded_layers=0,total_layers=37,runner_generation=1,
+              allocation=dict(digest=PINNED_DIGEST,model_bytes=3193119744,placement='cpu',gpu_bytes=0,context_length=2048)),
+            {'models':[dict(name=DEFAULT_MODEL,digest=PINNED_DIGEST)]})
+def seed(ui):
+    quiet=lambda *_:None
+    for f in facts:ui.respond('/remember '+f,quiet)
+    ui.respond('/goal grow a vegetable garden',quiet)
+    ui.respond('/feedback Use clear explanations',quiet)
+    ui.mind.db.execute("INSERT INTO knowledge (label,fact,source,topic) VALUES ('Seed storage','Store seeds away from heat and light','operator','seed')")
+    ui.mind.db.commit()
+def main():
+    results=[]
+    model=LocalModel(DEFAULT_MODEL,ordinary_prompt=True,stream=True)
+    model.runner_options=CPU_FALLBACK.copy()
+    model.request_policy=AllyRequestPolicy(dict(device=Z2_A, operating_system="Windows", logical_cpus=8),sample,lambda x:None)
+    with TemporaryDirectory() as folder, closing(DesktopSession(Path(folder)/'test.db',model=model,speech=object())) as ui:
+        seed(ui)
+        for q in questions:
+            ui.mind.clear_context()
+            ui.mind.remember_turn("I like quiet places.","What do you enjoy about them?")
+            with patch.object(model,"_connect",return_value=BytesIO(b'{"message":{"content":"Fixture answer."},"done":true,"done_reason":"stop"}\n')) as chat:
+                ui.respond(q,lambda x:None,voice_language='es' if q.startswith('¿') else 'en')
+            if not chat.called:
+                results.append(dict(question=q,route="local",options={},present=[]))
+                continue
+            chat.assert_called_once()
+            p=json.loads(chat.call_args.args[0].data)
+            details=model.last_metrics
+            results.append(dict(question=q,route=details['route_reason'],scope=details['context_scope'],options=p['options'],
+                          prompt_bytes=details['prompt_content_bytes'],components=details['prompt_input_bytes'],
+                          need=context_requirement(p),present=[k for k in ['Izzy','Vega','Odyssey','jazz','blue bike','host_device','calendar','curious','library','local_time','model_status','last_reported_location'] if k in str(p)]))
+    print(json.dumps(results,indent=2,ensure_ascii=False))
+questions.extend([
+    'How does human memory work?', 'How can I improve my memory for exams?',
+    'What music would help me get some work done?', 'How do I choose a battery for my car?',
+    'Can you tell me a story about a computer?', 'Tell me the difference between time and space.',
+    'How can I help a friend today?', '¿Cómo funciona la memoria humana?',
+    '¿Qué puedo cocinar hoy con frijoles?', '¿Cómo le enseño a mi hija a leer un reloj?',
+    'Do I have enough memory to run a game?', '¿Tengo suficiente memoria para abrir un juego?',
+    'How much memory is available?', 'Where do I work?', 'What time is it here?', '¿Cuánta batería me queda?'])
+if __name__=='__main__':main()
