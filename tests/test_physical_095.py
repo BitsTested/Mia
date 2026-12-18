@@ -251,6 +251,35 @@ class PhysicalTurn(TestCase):
                     self.assertNotIn(leaked, str(wire))
         self.assertIn("red", self.session.respond("What is my favorite color?", Mock())["text"])
 
+    def test_general_topics_are_not_observation_requests(self):
+        self.session.respond("/remember I work in a library.", Mock())
+        for q in ("How does human memory work?", "How can I improve my memory for exams?",
+                  "What music would help me get some work done?",
+                  "How do I choose a battery for my car?", "Can you tell me a story about a computer?",
+                  "Tell me the difference between time and space.", "How can I help a friend today?",
+                  "¿Cómo funciona la memoria humana?", "¿Qué puedo cocinar hoy con frijoles?",
+                  "¿Cómo le enseño a mi hija a leer un reloj?"):
+            with self.subTest(q=q):
+                self.session.mind.clear_context()
+                self.session.mind.remember_turn("I like quiet places.", "What do you enjoy about them?")
+                self.report = sample(True)
+                wire = self.send(q, "es" if q.startswith("¿") else "en")
+                for item in ("library", "host_device", "model_status", "local_time", "calendar", "Izzy"):
+                    self.assertNotIn(item, str(wire))
+                self.assertEqual(wire["options"]["num_ctx"], 2048)
+        for q, field in (("How much memory is available?", "host_device"),
+                         ("Do I have enough memory to run a game?", "host_device"),
+                         ("¿Tengo suficiente memoria para abrir un juego?", "host_device"),
+                         ("Where do I work?", "library"),
+                         ("What time is it here?", "local_time"),
+                         ("¿Cuánta batería me queda?", "host_device")):
+            with self.subTest(q=q):
+                self.session.mind.clear_context()
+                wire = str(self.send(q, "es" if q.startswith("¿") else "en"))
+                self.assertIn(field, wire)
+                self.assertNotIn("blue bike", wire)
+                self.assertNotIn("Vega", wire)
+
     def test_explicit_evidence_and_local_observations_survive(self):
         self.assertIn("copper roof", str(self.send("How could I repair my workshop?")))
         self.session.mind.clear_context()

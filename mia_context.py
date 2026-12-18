@@ -780,7 +780,9 @@ def _dialogue_records(text, records):
     explicit_recall = re.search(
         r"\b(?:remember\w*|recall|saved|told|earlier|previous\w*|based on|about me|"
         r"recuerd\w*|guard\w*|dije|antes|sobre mi|who am i|quien soy)\b", text)
-    if (explicit_recall or question_subject(text)) and not personal_item:
+    # A local capacity question can start with "do I have". That is
+    # not evidence for every record beginning with "I have".
+    if (explicit_recall or (question_subject(text) and not _CAPACITY_QUERY.search(text))) and not personal_item:
         return records
     topic = _topic_terms(text) - _INCIDENTAL_MATCHES
     if not topic:
@@ -793,6 +795,11 @@ def _dialogue_records(text, records):
         fact = interpret_fact(row["text"])
         overlap = topic & terms(row["text"])
         if not overlap and not personal_item:
+            continue
+        # A verb in "how does ... work" and generic tasks say nothing
+        # about an employer. Keep testimony when work itself is personal.
+        if (overlap == {"work"} and not personal_item and not re.search(
+                r"\b(?:my|our|i|we|where (?:do|did) you) work\b", text)):
             continue
         # "a cat" does not identify the user's cat. Keep named matches,
         # explicit possessives and additional distinguishing attributes.
@@ -818,6 +825,31 @@ def _dialogue_records(text, records):
     return result
 
 
+_CAPACITY_QUERY = re.compile(
+    r"\b(?:(?:enough|sufficient|available|free) (?:ram|memory|storage|disk space|battery)|"
+    r"suficiente (?:ram|memoria|almacenamiento|espacio en disco|bateria)|"
+    r"(?:ram|memoria|almacenamiento|espacio en disco|bateria) (?:suficiente|libre|disponible))\b")
+_DEVICE_TOPIC = (
+    r"battery|device|screen|computer|laptop|hardware|ram|cpu|gpu|"
+    r"bateria|equipo|pantalla|dispositivo|computadora|model|modelo|"
+    r"preferences|preferencias|microphone|voice|microfono|voz|internet")
+_DEVICE_QUERY = re.compile(
+    rf"^(?:{_DEVICE_TOPIC}|memory|memoria)[?]?$|"
+    rf"\b(?:my|this|the|your|our|mi|mis|tu|tus|este|esta|la|el|nuestr[oa]) (?:{_DEVICE_TOPIC})\b|"
+    rf"\b(?:{_DEVICE_TOPIC}|memory|memoria)\b.{{0,24}}\b(?:left|remaining|available|free|"
+    r"in use|installed|running|using|do (?:we|i|you) have|disponible|libre|queda|tengo|usando)\b|"
+    rf"\b(?:which|what|how much|cuant[oa]|que) (?:free |available )?(?:{_DEVICE_TOPIC}|memory|memoria)\b|"
+    r"\b(?:hear me|me oyes|me escuchas|can you speak|puedes hablar|online|offline|on battery|charging|cargando|"
+    r"battery (?:level|percentage|status)|nivel de bateria|free (?:memory|ram)|memoria libre)\b")
+_CLOCK_QUERY = re.compile(
+    r"^(?:time|hora|date|fecha|clock|reloj)[?]?$|"
+    r"\b(?:what time is it|que hora es|(?:tell me|what is|check) the time|current time|local time|hora (?:actual|local)|"
+    r"(?:my|the|your|our|mi|tu|el) (?:clock|reloj)|calendar|calendario|holiday|feriado|"
+    r"what (?:day|date)|which day|que (?:dia|fecha)|today[' ]s date|fecha de hoy|"
+    r"(?:today|tomorrow|yesterday|hoy|manana|ayer) (?:is|was|es|fue)|"
+    r"(?:is|was|es|fue) (?:today|tomorrow|yesterday|hoy|manana|ayer))\b")
+
+
 def focused_reference(message, context, hints):
     """Project only the fallback evidence needed by a short desktop turn.
 
@@ -840,18 +872,18 @@ def focused_reference(message, context, hints):
     # Never attach the unrelated location, display, or calendar wholesale.
     local = re.sub(r"\b(?:free time|spare time|tell time|tiempo libre|horas? libres?)\b", "", text)
     fields = set()
-    if re.search(r"\b(?:battery|device|screen|memory|computer|laptop|hardware|ram|cpu|gpu|"
-                 r"bateria|equipo|pantalla|memoria|dispositivo|computadora|model|modelo|"
-                 r"preferences|preferencias|microphone|voice|hear|microfono|voz|oyes|escuchas|"
-                 r"online|offline|internet|calendar|calendario|clock|reloj|time|hora)\b", local):
+    device = _DEVICE_QUERY.search(local) or _CAPACITY_QUERY.search(local)
+    clock = _CLOCK_QUERY.search(local)
+    if device or clock:
         fields.add("host_device")
-    if re.search(r"\b(?:input|microphone|voice|hear|microfono|voz|oyes|escuchas|hablar|speak|"
-                 r"online|offline|internet|model|modelo)\b", text):
+    if device and re.search(r"\b(?:input|microphone|voice|hear|microfono|voz|oyes|escuchas|"
+                            r"speak|hablar|online|offline|internet|model|modelo)\b", text):
         fields.update(("input_mode", "voice_setup_checked", "model_status"))
-    if re.search(r"\b(?:date|today|tomorrow|yesterday|holiday|calendar|calendario|clock|time|"
-                 r"hora|hoy|manana|ayer|fecha|feriado|reloj)\b", local):
+    if clock:
         fields.update(("calendar", "local_time", "clock_source"))
-    if re.search(r"\b(?:location|where am i|nearby|weather|here|ubicacion|donde estoy|clima|aqui)\b", text):
+    if re.search(r"\b(?:where am i|donde estoy|nearby|near me|cerca de mi|"
+                 r"(?:my|our|current) location|(?:mi|nuestra) ubicacion|"
+                 r"(?:weather|clima) (?:here|outside|aqui|local|today|hoy))\b", text):
         fields.add("last_reported_location")
     if re.search(r"\b(?:remember|recall|earlier|recuerd\w*|antes)\b", text) and re.search(
             r"\b(?:mia|device|computer|dispositivo|computadora)\b", text):
@@ -859,7 +891,13 @@ def focused_reference(message, context, hints):
     if re.search(r"\b(?:personality|feelings?|are you|yourself|who is mia|personalidad|sientes|eres)\b", text):
         fields.update(("character_identity", "boundaries"))
     personal = _PERSONAL_EVIDENCE.search(text) or question_subject(message)
-    if local == text and not fields and not personal and not hints and not any(context.get(k) for k in
+    # A topic without a request for observations must not fall through to
+    # the comprehensive prompt and accidentally attach the whole machine.
+    topic_only = re.search(
+        rf"\b(?:{_DEVICE_TOPIC}|memory|memoria|input|speak|hablar|hear|oyes|escuchas|time|hora|"
+        r"clock|reloj|today|tomorrow|yesterday|date|fecha|hoy|manana|ayer|location|ubicacion|"
+        r"weather|clima|here|aqui|tiempo libre)\b", text)
+    if not topic_only and not fields and not personal and not hints and not any(context.get(k) for k in
             ("relevant_memories", "shared_memories", "knowledge")) and not re.match(r"mia[,!: ]", text):
         return None
     out = {}
