@@ -16,7 +16,8 @@ from mia_neural_voice import (VOICES, selected_engine, speak_neural, prepare, re
                               prepare_neural, play_prepared, retime_prepared)
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import (LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion,
-                       repairable_uncertain_words, interface_transcript_suggestion, transcript_question_option)
+                       repairable_uncertain_words, interface_transcript_suggestion, transcript_question_option,
+                       supported_transcript)
 from mia_speech_rate import PLAYBACK_RATES
 from mia_stream_speech import overlap_allowed, battery_headroom, battery_runner_allowed
 
@@ -257,10 +258,10 @@ class DesktopSession:
             if key in first_decode:
                 retry_ms = getattr(self.speech,"last_decode_metrics",{}).get(key,0) if recognition_retry else 0
                 self.pipeline_timings[key] = round(first_decode[key] + retry_ms,3)
-        if not transcript.text or transcript.language not in ("en","es"):
-            raise ValueError("No supported speech recognized. Try again or select English/Spanish in Settings.")
         self.voice_timings = {"transcription_ms":round((perf_counter() - transcribe_started) * 1000, 3)}
         self.pipeline_timings["asr_total_ms"] = self.voice_timings["transcription_ms"]
+        if not supported_transcript(transcript):
+            raise ValueError("No supported speech recognized. Try again or select English/Spanish in Settings.")
         suggestion_started = perf_counter()
         suggestion = self.corrections.suggest(transcript.text)
         contextual=interface_transcript_suggestion(suggestion)

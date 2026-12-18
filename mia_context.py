@@ -777,11 +777,17 @@ def _dialogue_records(text, records):
     # category is not evidence about some unrelated item. Never mutate the
     # profile or remove evidence from personal/ambiguous follow-ups.
     personal_item = _PERSONAL_OBJECT.fullmatch(text)
-    if (_PERSONAL_EVIDENCE.search(text) or question_subject(text)) and not personal_item:
+    explicit_recall = re.search(
+        r"\b(?:remember\w*|recall|saved|told|earlier|previous\w*|based on|about me|"
+        r"recuerd\w*|guard\w*|dije|antes|sobre mi|who am i|quien soy)\b", text)
+    if (explicit_recall or question_subject(text)) and not personal_item:
         return records
     topic = _topic_terms(text) - _INCIDENTAL_MATCHES
     if not topic:
         return records
+    personal = _PERSONAL_EVIDENCE.search(text)
+    preference = re.search(r"\b(?:prefer\w*|favou?rit\w*|gust\w*|i like)\b", text)
+    identity = re.search(r"\b(?:my (?:full )?name|mi nombre|me llamo|my birthday|mi cumpleanos|was i born|naci)\b", text)
     result = []
     for row in records:
         fact = interpret_fact(row["text"])
@@ -790,16 +796,18 @@ def _dialogue_records(text, records):
             continue
         # "a cat" does not identify the user's cat. Keep named matches,
         # explicit possessives and additional distinguishing attributes.
-        if not personal_item and len(overlap) == 1 and memory_subject(row["text"]) == "operator":
+        if not personal and len(overlap) == 1 and memory_subject(row["text"]) == "operator":
             generic = re.findall(r"\b(?:a|an|un|una)\s+(\w+)", text)
             if overlap & terms(" ".join(generic)):
                 continue
         # A colour, title or name in an ordinary question is not a request
         # for the operator's identity or preferences. Keep named testimony
         # when the question actually identifies the person or relationship.
-        if not personal_item and (
-                (fact.subject == "operator" and (fact.relation in ("personal_name", "birthday")
-                                                 or fact.relation.startswith("favorite_")))
+        if (not identity and fact.subject == "operator" and fact.relation in ("personal_name", "birthday")
+                and not (topic & terms(fact.value))):
+            continue
+        if not preference and not personal_item and (
+                (fact.subject == "operator" and fact.relation.startswith("favorite_"))
                 or re.match(r"^(?:my favou?rite|mi \w+ favorit[oa])\b", memory_key(row["text"]))):
             continue
         if (fact.relation.startswith("favorite_") and
@@ -830,17 +838,18 @@ def focused_reference(message, context, hints):
         return None
     # Observed state is relevant to explicit questions about the app.
     # Never attach the unrelated location, display, or calendar wholesale.
+    local = re.sub(r"\b(?:free time|spare time|tell time|tiempo libre|horas? libres?)\b", "", text)
     fields = set()
     if re.search(r"\b(?:battery|device|screen|memory|computer|laptop|hardware|ram|cpu|gpu|"
                  r"bateria|equipo|pantalla|memoria|dispositivo|computadora|model|modelo|"
                  r"preferences|preferencias|microphone|voice|hear|microfono|voz|oyes|escuchas|"
-                 r"online|offline|internet|calendar|calendario|clock|reloj|time|hora)\b", text):
+                 r"online|offline|internet|calendar|calendario|clock|reloj|time|hora)\b", local):
         fields.add("host_device")
     if re.search(r"\b(?:input|microphone|voice|hear|microfono|voz|oyes|escuchas|hablar|speak|"
                  r"online|offline|internet|model|modelo)\b", text):
         fields.update(("input_mode", "voice_setup_checked", "model_status"))
     if re.search(r"\b(?:date|today|tomorrow|yesterday|holiday|calendar|calendario|clock|time|"
-                 r"hora|hoy|manana|ayer|fecha|feriado|reloj)\b", text):
+                 r"hora|hoy|manana|ayer|fecha|feriado|reloj)\b", local):
         fields.update(("calendar", "local_time", "clock_source"))
     if re.search(r"\b(?:location|where am i|nearby|weather|here|ubicacion|donde estoy|clima|aqui)\b", text):
         fields.add("last_reported_location")
@@ -850,7 +859,7 @@ def focused_reference(message, context, hints):
     if re.search(r"\b(?:personality|feelings?|are you|yourself|who is mia|personalidad|sientes|eres)\b", text):
         fields.update(("character_identity", "boundaries"))
     personal = _PERSONAL_EVIDENCE.search(text) or question_subject(message)
-    if not fields and not personal and not hints and not any(context.get(k) for k in
+    if local == text and not fields and not personal and not hints and not any(context.get(k) for k in
             ("relevant_memories", "shared_memories", "knowledge")) and not re.match(r"mia[,!: ]", text):
         return None
     out = {}

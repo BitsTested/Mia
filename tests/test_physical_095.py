@@ -89,6 +89,40 @@ class ControlledAllocation(TestCase):
 
 
 class SpeechRecovery(TestCase):
+    def test_sequential_retry_is_distinct_from_overlap_and_binds_verification(self):
+        renderer = neural.WarmVoiceRenderer()
+        renderer.engine = "Dora"
+        renderer.process = renderer.verified_process = Mock()
+        renderer.process.poll.return_value = None
+        with patch.object(neural.sys, "platform", "win32"), \
+                patch.object(renderer, "render", return_value=SimpleNamespace(returncode=3)) as render:
+            neural.prepare_neural("Second sentence.", "Dora", "en", renderer=renderer, warm_only=True)
+            self.assertTrue(render.call_args.kwargs["warm_only"])
+            neural.prepare_neural("Second sentence.", "Dora", "en", renderer=renderer)
+            self.assertFalse(render.call_args.kwargs.get("warm_only"))
+            self.assertTrue(render.call_args.kwargs["require_verified"])
+        renderer.process.poll.return_value = 1
+        with patch.object(neural.subprocess, "Popen") as spawn:
+            self.assertNotEqual(renderer.render("Retry.", "Dora", "en", require_verified=True).returncode, 0)
+            spawn.assert_not_called()
+
+    def test_detector_and_segment_script_disagree_no_review_or_personal_memory(self):
+        speech = Mock(last_record_metrics={}, last_decode_metrics={})
+        speech.transcribe.return_value = mia_voice.Transcript("อยู่", "es", .22)
+        with tempfile.TemporaryDirectory() as home:
+            ui = DesktopSession(Path(home)/"script.db", model=object(), speech=speech)
+            try:
+                with self.assertRaisesRegex(ValueError, "No supported speech"):
+                    ui.listen(Mock())
+                self.assertIsNone(ui.pending)
+                self.assertFalse(ui.mind.session_turns)
+                self.assertEqual(speech.transcribe.call_count, 1)
+                self.assertIn("asr_total_ms", ui.pipeline_timings)
+            finally:
+                ui.close()
+        for text in ("¿Qué pasó?", "Hello 王", "21"):
+            self.assertTrue(mia_voice.supported_transcript(mia_voice.Transcript(text, "es", .5)))
+
     def test_unsupported_autodetect_uses_current_clip_once_and_still_needs_review(self):
         for target, opposite, phrase in (("es", "en", "No quiero."), ("en", "es", "No thanks.")):
             with self.subTest(target=target), tempfile.TemporaryDirectory() as home:
@@ -196,6 +230,10 @@ class PhysicalTurn(TestCase):
                              ("en", "Why does the sky turn red just before sunset?"),
                              ("en", "What name do people give a group of bees?"),
                              ("en", "How do you keep a cat calm during a thunderstorm?"),
+                             ("en", "Can you help me find a good book for my little sister?"),
+                             ("en", "Do you have any ideas for my next book?"),
+                             ("en", "Do you know a good way to teach a child how to tell time?"),
+                             ("en", "What hobbies would you enjoy most in your free time?"),
                              ("es", "Pana, ¿me das una idea para pintar un mural?")):
             with self.subTest(second=second):
                 self.session.mind.clear_context()
@@ -230,6 +268,10 @@ class PhysicalTurn(TestCase):
         self.assertNotIn("Izzy", str(self.send("Tell me about your name and how you got it.")))
         self.session.mind.clear_context()
         self.assertIn("Vega", str(self.send("How can I help my cat Vega during storms?")))
+        self.session.mind.clear_context()
+        naming = str(self.send("Can you suggest a new name for my cat?"))
+        self.assertNotIn("Izzy", naming)
+        self.assertIn("Vega", naming)
 
     def test_explicit_long_content_and_output_budget_still_fit(self):
         for text in ("a"*2200, "é"*2400):

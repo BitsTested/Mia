@@ -54,6 +54,19 @@ def _supported_retry_language(probabilities):
         return best
     return None
 
+
+def supported_transcript(transcript):
+    """A detected language can differ from Whisper's segment language.
+
+    Reject wholly unrelated scripts before repair or confirmation. Preserve
+    digits, accented Latin letters and mixed-language names verbatim.
+    """
+    if not transcript.text.strip() or transcript.language not in ("en", "es"):
+        return False
+    letters = [c for c in transcript.text if c.isalpha()]
+    return not letters or any("LATIN" in unicodedata.name(c, "") for c in letters)
+
+
 class SpeechCorrections:
     """Only explicitly taught phrase mappings persist. Suggestions never execute."""
     def __init__(self, db):

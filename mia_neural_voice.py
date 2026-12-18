@@ -468,10 +468,12 @@ class WarmVoiceRenderer:
             if not ok and self._starting:
                 self.close()
 
-    def render(self,text,engine,language,*,preview=None,regional=False,cancelled=None,warm_only=False):
+    def render(self,text,engine,language,*,preview=None,regional=False,cancelled=None,warm_only=False,
+               require_verified=False):
         validate_voice_request(text, engine, language, preview, regional)
         self.reused=self.is_warm(engine)
-        if (cancelled is not None and cancelled()) or (warm_only and not self.reused):
+        if ((cancelled is not None and cancelled()) or (warm_only and not self.reused)
+                or (require_verified and not self.is_verified_warm(engine))):
             if self._starting:
                 self.close()
             return subprocess.CompletedProcess("voice-worker",3,stdout=b"")
@@ -623,8 +625,12 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
             render=renderer.render if renderer is not None else render_audio
             options = {"preview":preview} if preview is not None else {"regional":True} if regional else {}
             options.update(cancellation)
-            if warm_only or (owned_renderer and verified_warm):
+            if warm_only:
                 options["warm_only"] = True
+            elif owned_renderer and verified_warm and renderer.process is not None:
+                # A sequential retry must stay sequential. Separately guard
+                # against replacing a verified child without a fresh hash.
+                options["require_verified"] = True
             result=render(text,engine,language,**options)
             if timings is not None:
                 timings["voice_engine_reused"]=bool(renderer is not None and renderer.reused)
