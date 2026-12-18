@@ -410,9 +410,11 @@ class WarmVoiceRenderer:
         self.engine=None
         self.reused=False
         self.verified_process=None
+        self._starting=False
 
     def close(self):
         child,self.process=self.process,None
+        self._starting=False
         self.engine=None
         self.verified_process=None
         if child is None:
@@ -429,23 +431,53 @@ class WarmVoiceRenderer:
                 pipe.close()
 
     def is_warm(self, engine):
-        return self.engine == engine and self.process is not None and self.process.poll() is None
+        return (not self._starting and self.engine == engine and self.process is not None
+                and self.process.poll() is None)
 
     def is_verified_warm(self, engine):
         return self.is_warm(engine) and self.verified_process is self.process
+
+    def _start(self, engine):
+        self.close()
+        self.process=subprocess.Popen(
+            [str(env_python()),str(ROOT/"mia_neural_voice.py"),"serve",engine],
+            stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+        self.engine=engine
+        self._starting=True
+
+    def verify_cold(self, engine, cancelled=None):
+        """Overlap installed library imports with the first Dora asset hash.
+
+        The waiting child receives no text and cannot load weights until the
+        full byte check succeeds. Never start a second worker alongside one
+        already resident, or expose this child to streaming as a warm voice.
+        """
+        if (engine == "Dora" and self.process is None and env_python().is_file()
+                and (BASE/"Dora.ready").is_file()
+                and all((BASE/name).is_file() for name, _ in ASSETS[engine])):
+            try:
+                self._start(engine)
+            except OSError:
+                return False
+        ok = False
+        try:
+            ok = ready(engine, **({"cancelled":cancelled} if cancelled is not None else {}))
+            return ok
+        finally:
+            if not ok and self._starting:
+                self.close()
 
     def render(self,text,engine,language,*,preview=None,regional=False,cancelled=None,warm_only=False):
         validate_voice_request(text, engine, language, preview, regional)
         self.reused=self.is_warm(engine)
         if (cancelled is not None and cancelled()) or (warm_only and not self.reused):
+            if self._starting:
+                self.close()
             return subprocess.CompletedProcess("voice-worker",3,stdout=b"")
-        if not self.reused:
-            self.close()
-            self.process=subprocess.Popen(
-                [str(env_python()),str(ROOT/"mia_neural_voice.py"),"serve",engine],
-                stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
-                creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-            self.engine=engine
+        if not self.reused and not (self._starting and self.engine == engine):
+            self._start(engine)
+        self._starting=False
         child=self.process
         outcome=queue.Queue(maxsize=1)
         def exchange():
@@ -501,6 +533,11 @@ def serve_voice(voice):
     if voice not in ASSETS:
         return 3
     sys.addaudithook(prohibit_network)
+    if voice == "Dora":
+        # Import only. Sessions and asset reads still happen in synthesize
+        # after the desktop has checked both SHA-256 digests.
+        with redirect_stdout(sys.stderr):
+            import kokoro_onnx
     engines={}
     output=sys.stdout.buffer
     for line in sys.stdin.buffer:
@@ -563,12 +600,15 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
     owned_renderer = isinstance(renderer, WarmVoiceRenderer)
     verified_warm = renderer.is_verified_warm(engine) if owned_renderer else (
         renderer is not None and renderer.is_warm(engine) if warm_only else False)
+    verifier = renderer.verify_cold if owned_renderer else ready
     freshly_verified = (available_player and not (warm_only or cached or verified_warm)
-                        and ready(engine,**cancellation))
+                        and verifier(engine,**cancellation))
     available_voice = available_player and (verified_warm or freshly_verified or (cached and not warm_only))
     if timings is not None:
         timings[f"{engine}_readiness_check_ms"] = round((perf_counter()-readiness_started)*1000,3)
     if cancelled is not None and cancelled():
+        if owned_renderer and freshly_verified and renderer._starting:
+            renderer.close()
         return None
     if not available_voice:
         report(f"{engine} installation or local audio playback is unavailable.")
@@ -583,7 +623,7 @@ def prepare_neural(text,voice,language,*,diagnostic=None,timings=None,cache=None
             render=renderer.render if renderer is not None else render_audio
             options = {"preview":preview} if preview is not None else {"regional":True} if regional else {}
             options.update(cancellation)
-            if warm_only:
+            if warm_only or (owned_renderer and verified_warm):
                 options["warm_only"] = True
             result=render(text,engine,language,**options)
             if timings is not None:

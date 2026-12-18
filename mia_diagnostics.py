@@ -87,7 +87,7 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
         "transport_stage": choice(model.get("transport_stage"), ("awaiting_response", "headers_received", "streaming", "completed")),
         "context_scope": choice(model.get("context_scope"), ("social_check_in", "message_check_in", "fresh_standalone",
                                                              "standalone_followup", "fresh_explanation",
-                                                             "evidence_retained", "unchanged")),
+                                                             "evidence_retained", "focused_evidence", "unchanged")),
         "requested_options": metrics(policy.get("requested_options") or options, OPTIONS),
         "effective_options": (metrics(policy.get("effective_options") or {}, OPTIONS) if policy
                               else metrics(options, OPTIONS) if model else {}),
@@ -253,7 +253,7 @@ def comparison_measurements(comparison):
     """Export only fixed presets and numeric observations from the manual comparison."""
     if not comparison:
         return None
-    return [{"preset":choice(arm.get("preset"), ("cpu-4","hybrid-16","gpu-first")),
+    return [{"preset":choice(arm.get("preset"), ("cpu-4","hybrid-4","hybrid-16","gpu-first")),
              "requested":metrics(arm.get("requested", {}),OPTIONS),
              "trials":[{"before":runtime_measurements(trial.get("before", {})),
                         "after":runtime_measurements(trial.get("after", {})),

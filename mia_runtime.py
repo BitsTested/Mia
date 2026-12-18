@@ -188,7 +188,10 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,por
         "hybrid-16": dict(GPU_TRIALS["hybrid-16"], num_ctx=4096, num_batch=512),
         "gpu-first": dict(GPU_TRIALS["gpu-first"], num_ctx=4096, num_batch=512),
     }
+    small_comparison = False
     for name,options in presets.items():
+        if small_comparison and name == "gpu-first":
+            break
         if managed_comparison is not None and not managed_comparison.release_for_comparison():
             return {"model":model, "results":results,"pressure_stop":pressure_stop,
                     "note":"Comparison stopped. Could not verify the unloaded managed model."}
@@ -199,6 +202,18 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,por
             if compact_hybrid_admitted(initial) and initial["available_ram_bytes"] < 8 * GIB:
                 for preset in presets.values():
                     preset["num_ctx"] = 2048
+            elif (type(initial.get("available_ram_bytes")) is int
+                  and initial["available_ram_bytes"] < (6 if initial.get("external_power") else 7) * GIB):
+                # Keep the CPU control small even when no GPU arm is safe.
+                # The second arm must pass admission both now and after the
+                # CPU run. Never unload a working CPU just to try a blocked GPU.
+                small_comparison = True
+                for preset in presets.values():
+                    preset.update(num_ctx=2048, num_batch=128)
+                presets["hybrid-16"]["num_gpu"] = 4
+                allow_small = compact_hybrid_admitted(initial, small_comparison=True)
+        if small_comparison and options["num_gpu"]:
+            name = "hybrid-4"
         adapter=LocalModel(model,api_port=port,context_size=options["num_ctx"],
                            cpu_threads=options.get("num_thread"),
                            gpu_layers=options.get("num_gpu"),num_batch=options.get("num_batch"),stream=True)
@@ -251,6 +266,12 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,por
                             and after.get("offloaded_layers") == layers
                             and after.get("total_layers") == 37
                             and (not rows or after.get("runner_generation") == rows[0]["after"].get("runner_generation")))
+                if small_comparison:
+                    observed = (observed and after.get("runner_threads") == 4
+                                and after.get("runner_batch") == 128
+                                and type(after.get("runner_generation")) is int
+                                and after["runner_generation"] > 0
+                                and (not layers or compact_hybrid_admitted(after, reuse=True, small_comparison=True)))
                 row["placement_verified"] = observed
                 if not observed:
                     row["quality_pass"] = False
@@ -276,6 +297,8 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,por
                         "subsequent_prompt_tokens_per_second":phase_median("prompt_eval_tokens_per_second"),
                         "subsequent_decode_tokens_per_second":phase_median("eval_tokens_per_second")})
         if pressure_stop:
+            break
+        if small_comparison and (not allow_small or not results[-1]["all_quality_pass"]):
             break
     return {"model":model,"results":results,"pressure_stop":pressure_stop,"note":"Synthetic short replies only. First HTTP text excludes desktop display and speech. First trial may load model; subsequent trials may reload. Medians use quality-passing subsequent trials; see sample counts and all-quality-pass. Review full recall, language and desktop gates before adopting a preset. GPU allocation is not proof of Vulkan. No default changed."}
 
@@ -734,7 +757,9 @@ class LocalRuntime:
                 return False
         except (OSError, HTTPException, ValueError, TypeError):
             return False
-        if layers not in (0, 16, 37) or context not in (2048, 4096):
+        if layers not in (0, 4, 16, 37) or context not in (2048, 4096):
+            return False
+        if layers == 4 and context != 2048:
             return False
         if previous is None:
             if (report.get("resident_models_count") != 0
@@ -749,8 +774,8 @@ class LocalRuntime:
             return False
         if layers == 0:
             return True
-        if layers == 16 and context == 2048:
-            return compact_hybrid_admitted(report, reuse=previous is not None)
+        if layers in (4, 16) and context == 2048:
+            return compact_hybrid_admitted(report, reuse=previous is not None, small_comparison=layers == 4)
         power = report.get("external_power")
         battery = report.get("battery_percent")
         if power is not True and (power is not False or layers != 16

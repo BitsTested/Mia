@@ -241,12 +241,14 @@ class DesktopSession:
         self.pipeline_timings["unsupported_language_decode_skipped"] = first_decode.get(
             "unsupported_language_decode_skipped", False)
         # If auto-detection misidentifies short speech, retry the same in-memory
-        # audio once in the last conversational language. Never silently send it.
+        # audio once. A clear English/Spanish alternative on this recording
+        # takes priority over a previous turn in another language.
         if prefs["language"]=="auto" and (not transcript.text or transcript.language not in ("en","es")):
             recognition_retry = True
             progress("Language uncertain — retrying local recognition...")
             retry_started = perf_counter()
-            retry = self.speech.transcribe(audio,self.mind.language)
+            hint = getattr(transcript, "retry_language", None)
+            retry = self.speech.transcribe(audio, hint if hint in ("en", "es") else self.mind.language)
             self.pipeline_timings["asr_passes_ms"].append(round((perf_counter()-retry_started)*1000,3))
             if retry.text and retry.language in ("en","es"):
                 from mia_voice import Transcript

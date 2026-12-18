@@ -332,13 +332,16 @@ def context_requirement(payload):
     return budget + 128 + sum(32 + len(m["content"].encode("utf-8")) for m in messages)
 
 
-def compact_hybrid_admitted(report, *, reuse=False):
+def compact_hybrid_admitted(report, *, reuse=False, small_comparison=False):
     """Additional 2048-context budget, only for the managed base Ally.
 
     16 layers, batch 512, pinned Qwen: 3.07 GiB observed on software
     Vulkan. Allow 3.25 plus 2.5 GiB OS reserve (3.5 on battery). Never
     add resident bytes, graphics memory or commit capacity to free RAM.
     Caller verifies model, ownership and, on reuse, the same runner epoch.
+    The manual 4-layer, batch-128 comparison measured 2.95 GiB on
+    software Vulkan. Budget 3.125 GiB with the same reserves. It is
+    never selected for automatic generation.
     """
     power = report.get("external_power")
     level = report.get("battery_percent")
@@ -352,15 +355,16 @@ def compact_hybrid_admitted(report, *, reuse=False):
         return False
     ram, commit = report.get("available_ram_bytes"), report.get("available_commit_bytes")
     reserve = (10 if power else 14) * GIB // 4
-    cap = 13 * GIB // 4
+    cap = 25 * GIB // 8 if small_comparison else 13 * GIB // 4
+    layers, batch = (4, 128) if small_comparison else (16, 512)
     if type(ram) is not int or type(commit) is not int:
         return False
     a = report.get("allocation") or {}
     if not reuse:
         return (report.get("resident_models_count") == 0 and a.get("placement") == "not_loaded"
                 and ram >= reserve + cap and commit >= (6 if power else 7) * GIB)
-    return (verified_vulkan_generation(report) is not None and report.get("offloaded_layers") == 16
-            and report.get("total_layers") == 37 and report.get("runner_batch") == 512
+    return (verified_vulkan_generation(report) is not None and report.get("offloaded_layers") == layers
+            and report.get("total_layers") == 37 and report.get("runner_batch") == batch
             and report.get("runner_threads") == 4 and a.get("context_length") == 2048
             and a["model_bytes"] <= cap and min(ram, commit) >= reserve)
 

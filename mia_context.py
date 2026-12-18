@@ -761,22 +761,131 @@ def _related_question(text, topic, turns):
     return False
 
 
+_INCIDENTAL_MATCHES = frozenset(
+    "have has had am will just want need would could get make give help some any only more "
+    "tengo tiene quiero necesito puedo puede hacer ayuda ayudas algo mas para con hay esta "
+    "me gusta".split())
+_PERSONAL_EVIDENCE = re.compile(
+    r"\b(?:my|mine|our|ours|your|yours|her|his|their|prefer\w*|favou?rit\w*|"
+    r"remember\w*|recall|saved|told|earlier|previous\w*|based on|about me|i like|"
+    r"mi|mis|mio|nuestr\w*|tus?|su|sus|gust\w*|recuerd\w*|guard\w*|dije|antes|sobre mi|"
+    r"do i|did i|am i|have i|soy|tenia|tengo)\b")
+
+
 def _dialogue_records(text, records):
     # Preference categories are common nouns. A match solely on the
     # category is not evidence about some unrelated item. Never mutate the
     # profile or remove evidence from personal/ambiguous follow-ups.
-    if not (_independent_subject(text) or _PERSONAL_OBJECT.fullmatch(text)) or re.search(
-            r"\b(?:your|our|earlier|prefer\w*|tu|favou?rit\w*)\b", text):
+    personal_item = _PERSONAL_OBJECT.fullmatch(text)
+    if (_PERSONAL_EVIDENCE.search(text) or question_subject(text)) and not personal_item:
+        return records
+    topic = _topic_terms(text) - _INCIDENTAL_MATCHES
+    if not topic:
         return records
     result = []
     for row in records:
         fact = interpret_fact(row["text"])
+        overlap = topic & terms(row["text"])
+        if not overlap and not personal_item:
+            continue
+        # "a cat" does not identify the user's cat. Keep named matches,
+        # explicit possessives and additional distinguishing attributes.
+        if not personal_item and len(overlap) == 1 and memory_subject(row["text"]) == "operator":
+            generic = re.findall(r"\b(?:a|an|un|una)\s+(\w+)", text)
+            if overlap & terms(" ".join(generic)):
+                continue
+        # A colour, title or name in an ordinary question is not a request
+        # for the operator's identity or preferences. Keep named testimony
+        # when the question actually identifies the person or relationship.
+        if not personal_item and (
+                (fact.subject == "operator" and (fact.relation in ("personal_name", "birthday")
+                                                 or fact.relation.startswith("favorite_")))
+                or re.match(r"^(?:my favou?rite|mi \w+ favorit[oa])\b", memory_key(row["text"]))):
+            continue
         if (fact.relation.startswith("favorite_") and
                 not (terms(text) & terms(fact.value)) and
                 (terms(text) & terms(row["text"])) <= terms(fact.relation[9:])):
             continue
         result.append(row)
     return result
+
+
+def focused_reference(message, context, hints):
+    """Project only the fallback evidence needed by a short desktop turn.
+
+    Leave files, unknown schemas, complex and dedicated grounding routes
+    alone. All projection is transient, after deterministic recall.
+    """
+    state = context.get("self_model")
+    if (not isinstance(state, dict) or "source_rules" not in state or len(message) > 420
+            or any(k not in {"self_model", "language", "identity", "personality",
+                             "active_operator_profile", "saved_operator_identity", *_SCOPED_LISTS}
+                   and v for k, v in context.items())):
+        return None
+    text = memory_key(_question_body(message)).lstrip("¿")
+    if re.search(r"\b(?:creator\w*|creador\w*|created you|te creo|origin\w*|origen|"
+                 r"history|historial|goals?|metas?|feedback|your skills?|tus habilidades|profile|perfil|"
+                 r"exercise|ejercicio|animation|animacion|wearing|workout|entrenamiento|"
+                 r"avatar|outfit|clothing|ropa|character|personaje|look like|appearance)\b", text):
+        return None
+    # Observed state is relevant to explicit questions about the app.
+    # Never attach the unrelated location, display, or calendar wholesale.
+    fields = set()
+    if re.search(r"\b(?:battery|device|screen|memory|computer|laptop|hardware|ram|cpu|gpu|"
+                 r"bateria|equipo|pantalla|memoria|dispositivo|computadora|model|modelo|"
+                 r"preferences|preferencias|microphone|voice|hear|microfono|voz|oyes|escuchas|"
+                 r"online|offline|internet|calendar|calendario|clock|reloj|time|hora)\b", text):
+        fields.add("host_device")
+    if re.search(r"\b(?:input|microphone|voice|hear|microfono|voz|oyes|escuchas|hablar|speak|"
+                 r"online|offline|internet|model|modelo)\b", text):
+        fields.update(("input_mode", "voice_setup_checked", "model_status"))
+    if re.search(r"\b(?:date|today|tomorrow|yesterday|holiday|calendar|calendario|clock|time|"
+                 r"hora|hoy|manana|ayer|fecha|feriado|reloj)\b", text):
+        fields.update(("calendar", "local_time", "clock_source"))
+    if re.search(r"\b(?:location|where am i|nearby|weather|here|ubicacion|donde estoy|clima|aqui)\b", text):
+        fields.add("last_reported_location")
+    if re.search(r"\b(?:remember|recall|earlier|recuerd\w*|antes)\b", text) and re.search(
+            r"\b(?:mia|device|computer|dispositivo|computadora)\b", text):
+        fields.add("host_device")
+    if re.search(r"\b(?:personality|feelings?|are you|yourself|who is mia|personalidad|sientes|eres)\b", text):
+        fields.update(("character_identity", "boundaries"))
+    personal = _PERSONAL_EVIDENCE.search(text) or question_subject(message)
+    if not fields and not personal and not hints and not any(context.get(k) for k in
+            ("relevant_memories", "shared_memories", "knowledge")) and not re.match(r"mia[,!: ]", text):
+        return None
+    out = {}
+    if fields:
+        out["self_model"] = {k:v for k,v in state.items() if k in fields and v is not None}
+    if hints:
+        out["language_hints"] = hints
+    if "character_identity" in fields and context.get("personality"):
+        out["personality"] = context["personality"]
+    if personal:
+        requested = set()
+        if re.search(r"\b(?:my (?:full )?name|who am i|mi nombre|quien soy|me llamo)\b", text):
+            requested.add("personal_name")
+        if re.search(r"\b(?:my (?:birthday|birth date|date of birth)|was i born|mi (?:cumpleanos|fecha de nacimiento)|naci)\b", text):
+            requested.add("birthday")
+        identity = {k: v for k, v in (context.get("saved_operator_identity") or {}).items() if k in requested}
+        if identity:
+            out["saved_operator_identity"] = identity
+    for k in ("recent_session_turns", "recalled_session_turns"):
+        if context.get(k):
+            out[k] = context[k]
+    topic = _topic_terms(text) - _INCIDENTAL_MATCHES
+    for k in ("knowledge", "active_goals", "recent_feedback"):
+        rows = [row for row in context.get(k, []) if topic & terms(
+            " ".join(row.get(field, "") for field in ("text", "label", "fact")))]
+        if rows:
+            out[k] = rows
+    for key in ("relevant_memories", "shared_memories"):
+        rows = _dialogue_records(text, context.get(key) or [])
+        if re.search(r"\b(?:your (?:full )?name|tu nombre|te llamas|your birthday|tu cumpleanos)\b", text) and not re.search(
+                r"\b(?:i|my|mine|mi|mio|yo)\b", text):
+            rows = [row for row in rows if memory_subject(row["text"]) != "operator"]
+        if rows:
+            out[key] = model_memories(rows)
+    return out
 
 
 def advice_topic(message):

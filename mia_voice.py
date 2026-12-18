@@ -27,6 +27,32 @@ class Transcript:
     language: str
     language_probability: float
     uncertain: tuple = ()
+    retry_language: str | None = None
+
+
+def _supported_retry_language(probabilities):
+    """Break ties with the chat language unless this clip has a clear alternative.
+
+    Only for an unsupported winner in automatic mode. The heuristic does
+    not confer confidence or bypass review. Never reuse scores across clips.
+    """
+    if not isinstance(probabilities, (tuple, list)):
+        return None
+    scores = {}
+    for pair in probabilities:
+        if not isinstance(pair, (tuple, list)) or len(pair) != 2:
+            return None
+        language, score = pair
+        if language in ("en", "es"):
+            if language in scores or type(score) not in (int, float) or not 0 <= score <= 1:
+                return None
+            scores[language] = score
+    if len(scores) != 2:
+        return None
+    best, other = sorted(scores, key=scores.get, reverse=True)
+    if scores[best] >= .10 and scores[best] >= 2 * scores[other]:
+        return best
+    return None
 
 class SpeechCorrections:
     """Only explicitly taught phrase mappings persist. Suggestions never execute."""
@@ -318,6 +344,30 @@ def onset_padding_ms(levels):
     return pad
 
 
+def _microphone_16k(audio, rate):
+    """Same centered anti-alias filter as resample_poly for integer decimation.
+
+    Avoid importing scipy.signal after the first recording on common Windows
+    devices. Fractional ratios and upsampling retain the existing polyphase path.
+    """
+    if rate == 16000:
+        return audio
+    import numpy as np
+    if rate in (32000, 48000, 96000, 192000):
+        factor = rate // 16000
+        radius = 10 * factor
+        offsets = np.arange(-radius, radius + 1, dtype=np.float64)
+        kernel = np.sinc(offsets / factor) * np.kaiser(len(offsets), 5.0)
+        kernel = (kernel / kernel.sum()).astype(np.float32)
+        frames = np.lib.stride_tricks.sliding_window_view(
+            np.pad(audio, (radius, radius)), len(kernel))[::factor]
+        return np.einsum("ij,j->i", frames, kernel, optimize=False)
+    from math import gcd
+    from scipy.signal import resample_poly
+    factor = gcd(rate, 16000)
+    return resample_poly(audio, 16000 // factor, rate // factor).astype(np.float32)
+
+
 def _prepare_onset(audio):
     """Add only leading zeros to a short, mono 16 kHz microphone buffer."""
     if getattr(audio, "ndim", None) != 1 or not 6400 <= len(audio) <= 8 * 16000:
@@ -380,18 +430,13 @@ class LocalSpeech:
         if not chunks:
             raise ValueError("Recording ended before speech was captured. Try again.")
         audio=np.concatenate([chunk.reshape(-1) for chunk in chunks])
-        if not np.isfinite(audio).all() or float(np.sqrt(np.mean(audio ** 2))) < MIN_RMS:
+        rms = float(np.sqrt(np.mean(audio ** 2)))
+        if not np.isfinite(rms) or rms < MIN_RMS:
             raise ValueError("No usable speech detected; check microphone volume.")
         # Modest peak-limited gain for quiet speech; never amplify rejected silence.
-        rms = float(np.sqrt(np.mean(audio ** 2)))
         peak = float(np.max(np.abs(audio)))
         audio = audio * min(4.0, max(1.0, 0.035/max(rms,1e-9)), 0.95/max(peak,1e-9))
-        if rate != 16000:
-            # Resample in memory, never write raw audio to disk.
-            from scipy.signal import resample_poly
-            from math import gcd
-            factor = gcd(rate, 16000)
-            audio = resample_poly(audio, 16000 // factor, rate // factor).astype(np.float32)
+        audio = _microphone_16k(audio, rate)
         self.last_record_metrics["audio_preprocess_ms"] = round((perf_counter()-capture_returned)*1000,3)
         return audio
 
@@ -407,11 +452,12 @@ class LocalSpeech:
             word_timestamps=True, condition_on_previous_text=False,
             multilingual=language == "auto")
         features_ready = perf_counter()
-        # The desktop retries an unsupported automatic language in the
-        # current chat language. Whisper's segments are lazy, so discard the
-        # unusable pass before decoding any words.
+        # Whisper's segments are lazy. Keep only a supported language
+        # hint from the detector and discard the unsupported decode.
         skipped = supported_only and language == "auto" and info.language not in ("en", "es")
         transcript = summarize_segments(() if skipped else segments, info)
+        if skipped:
+            transcript.retry_language = _supported_retry_language(getattr(info, "all_language_probs", None))
         self.last_decode_metrics = {"asr_setup_vad_ms": round((features_ready-started)*1000,3),
                                     "asr_decode_ms": round((perf_counter()-features_ready)*1000,3),
                                     "unsupported_language_decode_skipped": skipped}
