@@ -1,0 +1,150 @@
+{
+  "scope": "Selected owner-reported measurements on the released build only. Input and output text, audio, identifiers, paths and the original export are excluded.",
+  "version": "0.9.5",
+  "final_snapshot": {
+    "os_visible_ram_bytes": 10413916160,
+    "external_power": false,
+    "integrated_radeon_vulkan": true,
+    "requested_vulkan": true,
+    "radeon_vulkan_discovered": true,
+    "backend": "cpu",
+    "offloaded_layers": 0,
+    "total_layers": 37,
+    "runner_batch": 512,
+    "runner_threads": 4,
+    "version": "0.15.6",
+    "runner_generation": 2,
+    "context_length": 8192,
+    "model_bytes": 4105380864,
+    "gpu_bytes": 0
+  },
+  "turns": [
+    {
+      "route_reason": "dialogue",
+      "runner_generation_before": null,
+      "runner_generation_after": 1,
+      "transport_failure": null,
+      "selected_tier": "cpu",
+      "fallback_reason": "insufficient_or_unknown_memory",
+      "prompt_input_bytes": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 0,
+        "environment": 0,
+        "user_input": 20,
+        "other": 0
+      },
+      "resource_samples": {
+        "available_ram_before": 4047654912,
+        "available_ram_after": 1193271296,
+        "external_power": false,
+        "radeon_discovered_before": true,
+        "vulkan_requested_before": true,
+        "available_commit_before": 15128346624,
+        "integrated_radeon_before": true,
+        "engine_cpu_slots_before": 8
+      },
+      "runner_cache_sample": {
+        "retained_tokens": 0,
+        "remaining_tokens": 63
+      },
+      "effective_options": {
+        "num_ctx": 2048,
+        "num_thread": 4,
+        "num_gpu": 0
+      },
+      "pipeline": {
+        "asr_init_ms": 2496.497,
+        "audio_preprocess_ms": 2553.928,
+        "asr_total_ms": 1377.019,
+        "review_backend_ready_ms": 10070.113,
+        "backend_review_to_confirmation_submit_ms": 1828.556,
+        "context_ms": 10.716,
+        "retrieval_ms": 2.695,
+        "speech_prepare_and_play_ms": 8403.39,
+        "reply_to_playback_ready_ms": 5876.569,
+        "playback_ready_from_input_ms": 25749.561,
+        "worker_complete_from_input_ms": 28276.382
+      },
+      "inference": {
+        "prompt_content_bytes": 243,
+        "wall_seconds": 7.917,
+        "http_first_text_seconds": 6.42,
+        "system_prompt_bytes": 223,
+        "prompt_eval_count": 63,
+        "prompt_eval_duration": 3640044100,
+        "eval_count": 11,
+        "eval_duration": 1403605900,
+        "load_duration": 2617581900,
+        "eval_tokens_per_second": 7.84,
+        "prompt_eval_tokens_per_second": 17.31,
+        "reply_token_budget": 256,
+        "request_build_ms": 10.682
+      },
+      "response": {
+        "Dora_readiness_check_ms": 503.044,
+        "Dora_synthesis_ms": 5367.206,
+        "Dora_viseme_ms": 6.023,
+        "first_visible_reply_ms": 13856.236
+      }
+    },
+    {
+      "route_reason": "matched_evidence",
+      "runner_generation_before": 1,
+      "runner_generation_after": 2,
+      "transport_failure": "timeout",
+      "selected_tier": "cpu",
+      "fallback_reason": "insufficient_or_unknown_memory",
+      "prompt_input_bytes": {
+        "identity": 235,
+        "personality": 247,
+        "retrieval": 341,
+        "history": 105,
+        "environment": 3218,
+        "user_input": 69,
+        "other": 304
+      },
+      "resource_samples": {
+        "available_ram_before": 1875775488,
+        "external_power": false,
+        "radeon_discovered_before": true,
+        "vulkan_requested_before": true,
+        "available_commit_before": 11078361088,
+        "integrated_radeon_before": true,
+        "engine_cpu_slots_before": 8,
+        "resident_context_before": 2048,
+        "resident_bytes_before": 3193119744
+      },
+      "runner_cache_sample": {
+        "retained_tokens": 0,
+        "remaining_tokens": 1974
+      },
+      "effective_options": {
+        "num_ctx": 8192,
+        "num_thread": 4,
+        "num_gpu": 0
+      },
+      "pipeline": {
+        "asr_init_ms": 0.001,
+        "audio_preprocess_ms": 19.636,
+        "asr_total_ms": 1380.22,
+        "review_backend_ready_ms": 8534.778,
+        "backend_review_to_confirmation_submit_ms": 7294.512,
+        "context_ms": 10.112,
+        "retrieval_ms": 2.253,
+        "worker_complete_from_input_ms": 195899.385
+      },
+      "inference": {
+        "prompt_content_bytes": 9613,
+        "wall_seconds": 180.032,
+        "system_prompt_bytes": 5094,
+        "reply_token_budget": 256,
+        "request_build_ms": 9.741
+      },
+      "response": {
+        "first_visible_reply_ms": 180092.373
+      }
+    }
+  ]
+}

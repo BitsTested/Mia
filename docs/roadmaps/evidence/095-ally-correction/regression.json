@@ -1,0 +1,71 @@
+{
+  "source": "5a797d97337571451c8561685d13fb52ffcec5cf",
+  "linux_with_speech_dependencies": {
+    "command": "python -m unittest discover -s tests",
+    "passed": 724,
+    "skipped": [
+      "Windows Job Object lifecycle"
+    ],
+    "browser": "11/11"
+  },
+  "linux_ci": {
+    "passed": 723,
+    "skipped": [
+      "Windows Job Object lifecycle",
+      "optional microphone numerical stack"
+    ],
+    "browser": "11/11",
+    "id": 50324706527
+  },
+  "windows": {
+    "passed": 724,
+    "skipped": [
+      "optional microphone numerical stack"
+    ],
+    "id": 50324707448,
+    "selected_log_lines": [
+      "Ran 725 tests in 195.123s",
+      "OK (skipped=1)",
+      "Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.",
+      "Native timer played and wrapped 20 frames for down in both views.",
+      "Native timer played and wrapped 20 frames for left in both views.",
+      "Native timer played and wrapped 20 frames for right in both views.",
+      "Native timer played and wrapped 18 frames for up in both views.",
+      "Native timer played and wrapped 8 frames for curls in both views.",
+      "Native timer played and wrapped 8 frames for triceps in both views.",
+      "Native timer played and wrapped 8 frames for lateral_raises in both views.",
+      "Native timer played and wrapped 8 frames for squats in both views.",
+      "Native timer played and wrapped 12 frames for cycling in both views.",
+      "Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.",
+      "Windowed rollback reopened the restored launcher with memory intact."
+    ]
+  },
+  "earlier_failure": {
+    "source": "dc0e7434a41b0935f7a77e011d8f2995c8afeb55",
+    "workflows": [
+      50323584622,
+      50323584721
+    ],
+    "jobs": [
+      155232513068,
+      155232513770
+    ],
+    "condition": "tail_failure",
+    "expected": [
+      "prefix",
+      "tail"
+    ],
+    "played": [
+      "prefix"
+    ],
+    "test_changed": false
+  },
+  "ci_voice": {
+    "id": 50324706482,
+    "installed_voice_checks": 4,
+    "regional_audition_checks": 6,
+    "human_acceptance": false
+  },
+  "release": false,
+  "owner_installation": false
+}

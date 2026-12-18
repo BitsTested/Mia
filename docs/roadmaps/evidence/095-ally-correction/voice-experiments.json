@@ -1,0 +1,1149 @@
+{
+  "scope": "Exploratory only, no configuration promoted from these trials. Initial worker overlap draft and separate ORT tests. Cold stress samples competed with recognition for part of the sequence, so are not a matched comparison.",
+  "runtime_settings": [
+    {
+      "mode": "stock",
+      "ready": 0.5441,
+      "init": 2.4051,
+      "first": 4.9122,
+      "rss_kib": 510808,
+      "rows": [
+        {
+          "text": "Glad you are here. How did your trip go?",
+          "language": "en",
+          "seconds": 1.963,
+          "bytes": 100236,
+          "sha": "6951584bf68d1992c048899062ead105f13e8aa29043455dfbc251175689072d",
+          "cues": 16
+        },
+        {
+          "text": "¿A qué hora vamos a salir mañana?",
+          "language": "es",
+          "seconds": 1.6397,
+          "bytes": 104332,
+          "sha": "cfc12c7ca3cfabe95e5782f982fb35511401c3400d7f7ac3bb6abb3879da5c79",
+          "cues": 15
+        },
+        {
+          "text": "Have you found your keys?",
+          "language": "en",
+          "seconds": 1.069,
+          "bytes": 67532,
+          "sha": "9f49c5e6901520f19754bb52ce2b27e7463cdb48eb97fef1bc1244edcee327f3",
+          "cues": 11
+        },
+        {
+          "text": "¡Qué bueno verte!",
+          "language": "es",
+          "seconds": 1.0107,
+          "bytes": 63436,
+          "sha": "d51f984d71e6f73da3b40ddfad802b82a3a40bab70c4c4f636225cb34a38f6c0",
+          "cues": 12
+        }
+      ]
+    },
+    {
+      "mode": "basic",
+      "ready": 0.4027,
+      "init": 1.2751,
+      "first": 3.1607,
+      "rss_kib": 513468,
+      "rows": [
+        {
+          "text": "Glad you are here. How did your trip go?",
+          "language": "en",
+          "seconds": 1.4829,
+          "bytes": 100236,
+          "sha": "7c55852335810fd2746777922c03d62d99014dc96db5607c0e5ffac89c53ac11",
+          "cues": 16
+        },
+        {
+          "text": "¿A qué hora vamos a salir mañana?",
+          "language": "es",
+          "seconds": 1.4582,
+          "bytes": 104332,
+          "sha": "17182679ee8abb1d98dde8ad2652a510cdfbbe965faea496aebb8be510e698f9",
+          "cues": 15
+        },
+        {
+          "text": "Have you found your keys?",
+          "language": "en",
+          "seconds": 0.8947,
+          "bytes": 67532,
+          "sha": "f89dae2fa1a0790ebe13a27a4e01f4efd3f9a7be622699fb7db256606ca8a7b4",
+          "cues": 11
+        },
+        {
+          "text": "¡Qué bueno verte!",
+          "language": "es",
+          "seconds": 0.9575,
+          "bytes": 63916,
+          "sha": "5e7bfc59a80261f44b682efc151bf8a8b2e2d10e8137a276df798d10bc0503e2",
+          "cues": 12
+        }
+      ]
+    },
+    {
+      "mode": "none",
+      "ready": 0.3055,
+      "init": 0.6993,
+      "first": 2.3976,
+      "rss_kib": 516636,
+      "rows": [
+        {
+          "text": "Glad you are here. How did your trip go?",
+          "language": "en",
+          "seconds": 1.3928,
+          "bytes": 100236,
+          "sha": "3ead2a64ac7d4d58eca5ee6c9a1cc18ddae3a4013627d897629149351db2def0",
+          "cues": 16
+        },
+        {
+          "text": "¿A qué hora vamos a salir mañana?",
+          "language": "es",
+          "seconds": 1.4657,
+          "bytes": 104332,
+          "sha": "fd60e50747ff02c108d7d5bacfdc1f7d7d9615eb29adc711315dae365ed94acf",
+          "cues": 15
+        },
+        {
+          "text": "Have you found your keys?",
+          "language": "en",
+          "seconds": 0.9314,
+          "bytes": 67532,
+          "sha": "1366f0472263efacb0f8da57cafc5d0e4e42d523f500f3ece6e7c5d9ad864f4e",
+          "cues": 11
+        },
+        {
+          "text": "¡Qué bueno verte!",
+          "language": "es",
+          "seconds": 0.8311,
+          "bytes": 63916,
+          "sha": "2a9e8cd30afe61dc6d01bf53ae7161a071839fab4ecb55fb348295b88ac641aa",
+          "cues": 12
+        }
+      ]
+    },
+    {
+      "mode": "arena",
+      "ready": 0.2786,
+      "init": 1.4711,
+      "first": 3.4615,
+      "rss_kib": 599748,
+      "rows": [
+        {
+          "text": "Glad you are here. How did your trip go?",
+          "language": "en",
+          "seconds": 1.7118,
+          "bytes": 100236,
+          "sha": "acc8be066ee9546b3abb17282274e168eb6abf93a83d0d3f4d7857f55f5fe659",
+          "cues": 16
+        },
+        {
+          "text": "¿A qué hora vamos a salir mañana?",
+          "language": "es",
+          "seconds": 1.4499,
+          "bytes": 104332,
+          "sha": "e1279a7e76ff88815e52df037b1b3694e0572bc8d3413827ad3eb764cef4a5f3",
+          "cues": 15
+        },
+        {
+          "text": "Have you found your keys?",
+          "language": "en",
+          "seconds": 0.9274,
+          "bytes": 67532,
+          "sha": "9982b26b91f13c58d9a29a2c28d04ce021ebf9d9f9f2712b4dbe87a238d3e892",
+          "cues": 11
+        },
+        {
+          "text": "¡Qué bueno verte!",
+          "language": "es",
+          "seconds": 0.9015,
+          "bytes": 63436,
+          "sha": "7efe7a0d71f6da5f0a16e3de2761d01b8eb27a2556edcdcde5f1975d62dbc875",
+          "cues": 12
+        }
+      ]
+    },
+    {
+      "mode": "none",
+      "ready": 0.287,
+      "init": 1.3152,
+      "first": 3.0627,
+      "rss_kib": 517040,
+      "rows": [
+        {
+          "text": "Glad you are here. How did your trip go?",
+          "language": "en",
+          "seconds": 1.4605,
+          "bytes": 100236,
+          "sha": "04cf71136c9dae12bb174bf9f0bd9caa606fcaab79e86080c43be2c5ec5f1b3c",
+          "cues": 16
+        },
+        {
+          "text": "¿A qué hora vamos a salir mañana?",
+          "language": "es",
+          "seconds": 1.4187,
+          "bytes": 104332,
+          "sha": "2f7068901263f0a209c07190dbab3b9861a79e52d839c2604d6664c00d31476a",
+          "cues": 15
+        },
+        {
+          "text": "Have you found your keys?",
+          "language": "en",
+          "seconds": 0.9615,
+          "bytes": 67532,
+          "sha": "48848c37a27f917baf45036a68ab6a9f1f03437a22509d2692bb60c08e39f157",
+          "cues": 11
+        },
+        {
+          "text": "¡Qué bueno verte!",
+          "language": "es",
+          "seconds": 0.9286,
+          "bytes": 63436,
+          "sha": "80f438f60d10cd365a2b9ed4676289afb7151b8e0e8415ac0faffc92ba6d9652",
+          "cues": 12
+        }
+      ]
+    },
+    {
+      "mode": "stock",
+      "ready": 0.3121,
+      "init": 1.2033,
+      "first": 2.6781,
+      "rss_kib": 508028,
+      "rows": [
+        {
+          "text": "Glad you are here. How did your trip go?",
+          "language": "en",
+          "seconds": 1.1627,
+          "bytes": 100236,
+          "sha": "d97f4ff39d4fea93ad33b2b90aa3ccd681706155a211cafbe98db33a5e4f6c93",
+          "cues": 16
+        },
+        {
+          "text": "¿A qué hora vamos a salir mañana?",
+          "language": "es",
+          "seconds": 1.2395,
+          "bytes": 104332,
+          "sha": "d4be3540014d80d5c847a012c75a4e1840018ea5a1cb94badc5c26aaa959f95e",
+          "cues": 15
+        },
+        {
+          "text": "Have you found your keys?",
+          "language": "en",
+          "seconds": 0.8547,
+          "bytes": 67532,
+          "sha": "3dce13b9d62bab22851c827466b4b6aeb835bd214b3d890d0b7f52111519c2c4",
+          "cues": 11
+        },
+        {
+          "text": "¡Qué bueno verte!",
+          "language": "es",
+          "seconds": 0.896,
+          "bytes": 63436,
+          "sha": "f2f51b729d0f3bccf70b3b332783680be1e448fb585481e9ea36a378a3416e73",
+          "cues": 12
+        }
+      ]
+    },
+    {
+      "mode": "stock",
+      "ready": 0.2645,
+      "init": 1.1372,
+      "first": 2.8017,
+      "rss_kib": 513460,
+      "rows": [
+        {
+          "text": "Glad you are here. How did your trip go?",
+          "language": "en",
+          "seconds": 1.4,
+          "bytes": 100236,
+          "sha": "ab586af1554ea94c71bde8dbc6b8783e90e95d9477a5392966eedc2931d3ec94",
+          "cues": 16
+        },
+        {
+          "text": "¿A qué hora vamos a salir mañana?",
+          "language": "es",
+          "seconds": 1.4802,
+          "bytes": 104332,
+          "sha": "bcd0f6057bca62715ad61e832296a633a47528f97a6dff58e50a18c1dd76dcec",
+          "cues": 15
+        },
+        {
+          "text": "Have you found your keys?",
+          "language": "en",
+          "seconds": 0.8026,
+          "bytes": 67532,
+          "sha": "f9fc059077834a5bbd77248abd00c8507822a4ea52d80c223ed8c42ebde56222",
+          "cues": 11
+        },
+        {
+          "text": "¡Qué bueno verte!",
+          "language": "es",
+          "seconds": 0.8131,
+          "bytes": 63436,
+          "sha": "65b8006381307534d7e1e9a54799a4532b50d8d4063e9a920f72148653956c30",
+          "cues": 12
+        }
+      ]
+    },
+    {
+      "mode": "none",
+      "ready": 0.2986,
+      "init": 0.8027,
+      "first": 2.4945,
+      "rss_kib": 516676,
+      "rows": [
+        {
+          "text": "Glad you are here. How did your trip go?",
+          "language": "en",
+          "seconds": 1.3932,
+          "bytes": 100236,
+          "sha": "d30e6bb548eb741661142b6749c31443e69c9b77ca910ce96118c244d137c7e9",
+          "cues": 16
+        },
+        {
+          "text": "¿A qué hora vamos a salir mañana?",
+          "language": "es",
+          "seconds": 1.5063,
+          "bytes": 104332,
+          "sha": "d42a0be4faa10a91a49bccc9a01e221d0b8a8a7140c6f3424f402bcacfbcd3d2",
+          "cues": 15
+        },
+        {
+          "text": "Have you found your keys?",
+          "language": "en",
+          "seconds": 0.9654,
+          "bytes": 67532,
+          "sha": "271e741f9413b2406cdff5c26eddf88784acfb46dcfe2af1e1f2af4e9fccb854",
+          "cues": 11
+        },
+        {
+          "text": "¡Qué bueno verte!",
+          "language": "es",
+          "seconds": 0.9676,
+          "bytes": 63436,
+          "sha": "a6608cf2d79eb1e06aabd497954b8c6674a178620b73adb02d641fae03e27fc5",
+          "cues": 12
+        }
+      ]
+    }
+  ],
+  "thread_count_order": [
+    1,
+    2,
+    2,
+    1
+  ],
+  "thread_tests": [
+    {
+      "mode": "stock",
+      "ready": 0.2712,
+      "init": 1.441,
+      "first": 3.435,
+      "rss_kib": 508308,
+      "rows": [
+        {
+          "text": "Glad you are here. How did your trip go?",
+          "language": "en",
+          "seconds": 1.7228,
+          "bytes": 100236,
+          "sha": "876cb104f6fa971d002e3a0dc6209c581cd2ba9a0adab56e095ea3b989b87347",
+          "cues": 16
+        },
+        {
+          "text": "¿A qué hora vamos a salir mañana?",
+          "language": "es",
+          "seconds": 1.7839,
+          "bytes": 104332,
+          "sha": "65290613842e69fa74cab37bf730da161208f9f788e8d897e9e4d46946affdd0",
+          "cues": 15
+        },
+        {
+          "text": "Have you found your keys?",
+          "language": "en",
+          "seconds": 1.2194,
+          "bytes": 67532,
+          "sha": "7e4b50af6f5092bb8f0e16b536320cfc66985f0bf76af500ee4f36926a6fcf86",
+          "cues": 11
+        },
+        {
+          "text": "¡Qué bueno verte!",
+          "language": "es",
+          "seconds": 1.0792,
+          "bytes": 63436,
+          "sha": "d48e614e570af6f9686c8cc0d4ca19104314bc4e58d3075fc6f554031f6acdd9",
+          "cues": 12
+        }
+      ]
+    },
+    {
+      "mode": "stock",
+      "ready": 0.2752,
+      "init": 1.0863,
+      "first": 2.4991,
+      "rss_kib": 513556,
+      "rows": [
+        {
+          "text": "Glad you are here. How did your trip go?",
+          "language": "en",
+          "seconds": 1.1376,
+          "bytes": 100236,
+          "sha": "ce0579f96abfa093b288d2f633a262e6d7cfd02f2578dd552d76ba63e92a7cb7",
+          "cues": 16
+        },
+        {
+          "text": "¿A qué hora vamos a salir mañana?",
+          "language": "es",
+          "seconds": 1.1135,
+          "bytes": 104332,
+          "sha": "fcd69e43d9401ad09073938b7aa69bbd041245d6295dfaed04a6f99609d0e382",
+          "cues": 15
+        },
+        {
+          "text": "Have you found your keys?",
+          "language": "en",
+          "seconds": 0.7866,
+          "bytes": 67532,
+          "sha": "03b22c10079a1fb5f0dbfa21aad1360deaa6032866a77a6a1196820159ff96d9",
+          "cues": 11
+        },
+        {
+          "text": "¡Qué bueno verte!",
+          "language": "es",
+          "seconds": 0.7602,
+          "bytes": 63916,
+          "sha": "64c523d858b763900408e789e739b6c5600beb00e72b0daa9a1a358ad0a9cc00",
+          "cues": 12
+        }
+      ]
+    },
+    {
+      "mode": "stock",
+      "ready": 0.2625,
+      "init": 1.0724,
+      "first": 2.6587,
+      "rss_kib": 513528,
+      "rows": [
+        {
+          "text": "Glad you are here. How did your trip go?",
+          "language": "en",
+          "seconds": 1.3238,
+          "bytes": 100236,
+          "sha": "213d60433ac6d57486afb01ebe289dacc82956b1d42ae8f19a28996b8cc91149",
+          "cues": 16
+        },
+        {
+          "text": "¿A qué hora vamos a salir mañana?",
+          "language": "es",
+          "seconds": 1.4803,
+          "bytes": 104332,
+          "sha": "642b4c7d4ad92111a424b69d224c6c6349c236f0958553796d660462d50fe487",
+          "cues": 15
+        },
+        {
+          "text": "Have you found your keys?",
+          "language": "en",
+          "seconds": 0.9771,
+          "bytes": 67532,
+          "sha": "5bb97f5b81833ffa5b4b6735670e0f1e51c22c8a577b9ecaaef150f1f1ed765b",
+          "cues": 11
+        },
+        {
+          "text": "¡Qué bueno verte!",
+          "language": "es",
+          "seconds": 0.7606,
+          "bytes": 63916,
+          "sha": "24229b2b08b8653eafadee2f6edd2373a9f4db21bf6b86fad4e6fe10bd51f59d",
+          "cues": 12
+        }
+      ]
+    },
+    {
+      "mode": "stock",
+      "ready": 0.2552,
+      "init": 1.0858,
+      "first": 3.1642,
+      "rss_kib": 513044,
+      "rows": [
+        {
+          "text": "Glad you are here. How did your trip go?",
+          "language": "en",
+          "seconds": 1.8231,
+          "bytes": 100236,
+          "sha": "7fa7fdc30fb9d3511255aae5401c9953963f13cd854b6b41fec639bc044bc38a",
+          "cues": 16
+        },
+        {
+          "text": "¿A qué hora vamos a salir mañana?",
+          "language": "es",
+          "seconds": 1.9702,
+          "bytes": 104332,
+          "sha": "077635f4f1d23b25861f26ed6a446ebe5e0539df585a2cccdb6462e088ea3c2e",
+          "cues": 15
+        },
+        {
+          "text": "Have you found your keys?",
+          "language": "en",
+          "seconds": 1.0681,
+          "bytes": 67532,
+          "sha": "c0b07f42c75fd49a8579dfd1cc0e122f10ca248ccd676e69467cfa0ee7a449cc",
+          "cues": 11
+        },
+        {
+          "text": "¡Qué bueno verte!",
+          "language": "es",
+          "seconds": 1.1167,
+          "bytes": 63916,
+          "sha": "75cb6b363ad134228522e247be52177a346b8f539f1500adec972a5b3a0d5e44",
+          "cues": 12
+        }
+      ]
+    }
+  ],
+  "early_renderer": [
+    {
+      "mode": "released",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 300.834,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 2296.964,
+        "Dora_viseme_ms": 2.812
+      },
+      "elapsed": 2.6009,
+      "seconds": 2.0873,
+      "peak_kib": 497084,
+      "cues": 16
+    },
+    {
+      "mode": "released",
+      "lang": "es",
+      "text": "¿A qué hora vamos a salir mañana?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.015,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 1439.143,
+        "Dora_viseme_ms": 2.466
+      },
+      "elapsed": 1.4422,
+      "seconds": 2.1727,
+      "peak_kib": 498256,
+      "cues": 15
+    },
+    {
+      "mode": "released",
+      "lang": "en",
+      "text": "Have you found your keys?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.062,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 826.653,
+        "Dora_viseme_ms": 1.676
+      },
+      "elapsed": 0.8287,
+      "seconds": 1.406,
+      "peak_kib": 498268,
+      "cues": 11
+    },
+    {
+      "mode": "released",
+      "lang": "es",
+      "text": "¡Qué bueno verte!",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.008,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 681.971,
+        "Dora_viseme_ms": 1.845
+      },
+      "elapsed": 0.6841,
+      "seconds": 1.3207,
+      "peak_kib": 498276,
+      "cues": 12
+    },
+    {
+      "mode": "released",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 291.03,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 3076.261,
+        "Dora_viseme_ms": 4.055
+      },
+      "elapsed": 3.3718,
+      "seconds": 2.0873,
+      "peak_kib": 492056,
+      "cues": 16
+    },
+    {
+      "mode": "released",
+      "lang": "es",
+      "text": "¿A qué hora vamos a salir mañana?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.016,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 1310.039,
+        "Dora_viseme_ms": 2.242
+      },
+      "elapsed": 1.3131,
+      "seconds": 2.1727,
+      "peak_kib": 493236,
+      "cues": 15
+    },
+    {
+      "mode": "released",
+      "lang": "en",
+      "text": "Have you found your keys?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.01,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 880.997,
+        "Dora_viseme_ms": 3.267
+      },
+      "elapsed": 0.8846,
+      "seconds": 1.406,
+      "peak_kib": 493248,
+      "cues": 11
+    },
+    {
+      "mode": "released",
+      "lang": "es",
+      "text": "¡Qué bueno verte!",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.036,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 919.278,
+        "Dora_viseme_ms": 1.42
+      },
+      "elapsed": 0.921,
+      "seconds": 1.3307,
+      "peak_kib": 493256,
+      "cues": 12
+    },
+    {
+      "mode": "candidate",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 256.358,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 3352.197,
+        "Dora_viseme_ms": 9.167
+      },
+      "elapsed": 3.618,
+      "seconds": 2.0873,
+      "peak_kib": 497924,
+      "cues": 16
+    },
+    {
+      "mode": "candidate",
+      "lang": "es",
+      "text": "¿A qué hora vamos a salir mañana?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.016,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 1471.882,
+        "Dora_viseme_ms": 2.68
+      },
+      "elapsed": 1.4749,
+      "seconds": 2.1727,
+      "peak_kib": 499136,
+      "cues": 15
+    },
+    {
+      "mode": "candidate",
+      "lang": "en",
+      "text": "Have you found your keys?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.01,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 941.547,
+        "Dora_viseme_ms": 1.428
+      },
+      "elapsed": 0.9433,
+      "seconds": 1.406,
+      "peak_kib": 499148,
+      "cues": 11
+    },
+    {
+      "mode": "candidate",
+      "lang": "es",
+      "text": "¡Qué bueno verte!",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.01,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 720.568,
+        "Dora_viseme_ms": 1.35
+      },
+      "elapsed": 0.7222,
+      "seconds": 1.3207,
+      "peak_kib": 499156,
+      "cues": 12
+    },
+    {
+      "mode": "candidate",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 247.721,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 2495.74,
+        "Dora_viseme_ms": 2.513
+      },
+      "elapsed": 2.7464,
+      "seconds": 2.0873,
+      "peak_kib": 503056,
+      "cues": 16
+    },
+    {
+      "mode": "candidate",
+      "lang": "es",
+      "text": "¿A qué hora vamos a salir mañana?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.07,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 1282.076,
+        "Dora_viseme_ms": 2.424
+      },
+      "elapsed": 1.2853,
+      "seconds": 2.1727,
+      "peak_kib": 504236,
+      "cues": 15
+    },
+    {
+      "mode": "candidate",
+      "lang": "en",
+      "text": "Have you found your keys?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.009,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 811.877,
+        "Dora_viseme_ms": 1.418
+      },
+      "elapsed": 0.8136,
+      "seconds": 1.406,
+      "peak_kib": 504248,
+      "cues": 11
+    },
+    {
+      "mode": "candidate",
+      "lang": "es",
+      "text": "¡Qué bueno verte!",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.009,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 868.797,
+        "Dora_viseme_ms": 1.545
+      },
+      "elapsed": 0.8706,
+      "seconds": 1.3207,
+      "peak_kib": 504256,
+      "cues": 12
+    },
+    {
+      "mode": "released",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 270.527,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 2509.606,
+        "Dora_viseme_ms": 2.255
+      },
+      "elapsed": 2.7827,
+      "seconds": 2.0873,
+      "peak_kib": 492056,
+      "cues": 16
+    },
+    {
+      "mode": "released",
+      "lang": "es",
+      "text": "¿A qué hora vamos a salir mañana?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.014,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 1384.437,
+        "Dora_viseme_ms": 2.171
+      },
+      "elapsed": 1.3871,
+      "seconds": 2.1727,
+      "peak_kib": 493236,
+      "cues": 15
+    },
+    {
+      "mode": "released",
+      "lang": "en",
+      "text": "Have you found your keys?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.01,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 918.73,
+        "Dora_viseme_ms": 1.622
+      },
+      "elapsed": 0.9207,
+      "seconds": 1.406,
+      "peak_kib": 493248,
+      "cues": 11
+    },
+    {
+      "mode": "released",
+      "lang": "es",
+      "text": "¡Qué bueno verte!",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.008,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 840.508,
+        "Dora_viseme_ms": 1.472
+      },
+      "elapsed": 0.8422,
+      "seconds": 1.3207,
+      "peak_kib": 493256,
+      "cues": 12
+    },
+    {
+      "mode": "candidate",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 245.705,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 2441.311,
+        "Dora_viseme_ms": 2.415
+      },
+      "elapsed": 2.6897,
+      "seconds": 2.0873,
+      "peak_kib": 497924,
+      "cues": 16
+    },
+    {
+      "mode": "candidate",
+      "lang": "es",
+      "text": "¿A qué hora vamos a salir mañana?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.133,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 1420.551,
+        "Dora_viseme_ms": 2.375
+      },
+      "elapsed": 1.4238,
+      "seconds": 2.1727,
+      "peak_kib": 499136,
+      "cues": 15
+    },
+    {
+      "mode": "candidate",
+      "lang": "en",
+      "text": "Have you found your keys?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.01,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 893.216,
+        "Dora_viseme_ms": 1.649
+      },
+      "elapsed": 0.8951,
+      "seconds": 1.406,
+      "peak_kib": 499148,
+      "cues": 11
+    },
+    {
+      "mode": "candidate",
+      "lang": "es",
+      "text": "¡Qué bueno verte!",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.009,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 758.932,
+        "Dora_viseme_ms": 2.137
+      },
+      "elapsed": 0.7613,
+      "seconds": 1.3207,
+      "peak_kib": 499156,
+      "cues": 12
+    },
+    {
+      "mode": "released",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 289.524,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 2767.478,
+        "Dora_viseme_ms": 3.115
+      },
+      "elapsed": 3.0622,
+      "seconds": 2.0873,
+      "peak_kib": 497148,
+      "cues": 16
+    },
+    {
+      "mode": "released",
+      "lang": "es",
+      "text": "¿A qué hora vamos a salir mañana?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.015,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 1396.455,
+        "Dora_viseme_ms": 2.625
+      },
+      "elapsed": 1.3996,
+      "seconds": 2.1727,
+      "peak_kib": 498324,
+      "cues": 15
+    },
+    {
+      "mode": "released",
+      "lang": "en",
+      "text": "Have you found your keys?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.01,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 921.367,
+        "Dora_viseme_ms": 1.617
+      },
+      "elapsed": 0.9233,
+      "seconds": 1.406,
+      "peak_kib": 498336,
+      "cues": 11
+    },
+    {
+      "mode": "released",
+      "lang": "es",
+      "text": "¡Qué bueno verte!",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.01,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 840.547,
+        "Dora_viseme_ms": 1.309
+      },
+      "elapsed": 0.8422,
+      "seconds": 1.3207,
+      "peak_kib": 498344,
+      "cues": 12
+    },
+    {
+      "mode": "candidate",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 257.542,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 2785.43,
+        "Dora_viseme_ms": 2.652
+      },
+      "elapsed": 3.0459,
+      "seconds": 2.0873,
+      "peak_kib": 503036,
+      "cues": 16
+    },
+    {
+      "mode": "candidate",
+      "lang": "es",
+      "text": "¿A qué hora vamos a salir mañana?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.016,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 1439.229,
+        "Dora_viseme_ms": 2.432
+      },
+      "elapsed": 1.4424,
+      "seconds": 2.1727,
+      "peak_kib": 504248,
+      "cues": 15
+    },
+    {
+      "mode": "candidate",
+      "lang": "en",
+      "text": "Have you found your keys?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.013,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 912.611,
+        "Dora_viseme_ms": 1.8
+      },
+      "elapsed": 0.9149,
+      "seconds": 1.406,
+      "peak_kib": 504260,
+      "cues": 11
+    },
+    {
+      "mode": "candidate",
+      "lang": "es",
+      "text": "¡Qué bueno verte!",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.01,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 810.776,
+        "Dora_viseme_ms": 1.296
+      },
+      "elapsed": 0.8125,
+      "seconds": 1.3207,
+      "peak_kib": 504268,
+      "cues": 12
+    }
+  ],
+  "contended_startup": [
+    {
+      "mode": "candidate",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 252.556,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 3474.538,
+        "Dora_viseme_ms": 2.264
+      },
+      "elapsed": 3.7296,
+      "seconds": 2.0873,
+      "peak_kib": 497920,
+      "cues": 16
+    },
+    {
+      "mode": "released",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 421.92,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 5265.834,
+        "Dora_viseme_ms": 2.861
+      },
+      "elapsed": 5.6911,
+      "seconds": 2.0873,
+      "peak_kib": 497160,
+      "cues": 16
+    },
+    {
+      "mode": "released",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 499.267,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 4969.149,
+        "Dora_viseme_ms": 3.272
+      },
+      "elapsed": 5.4723,
+      "seconds": 2.0873,
+      "peak_kib": 497172,
+      "cues": 16
+    },
+    {
+      "mode": "candidate",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 796.787,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 6111.522,
+        "Dora_viseme_ms": 6.368
+      },
+      "elapsed": 6.9151,
+      "seconds": 2.0873,
+      "peak_kib": 503052,
+      "cues": 16
+    },
+    {
+      "mode": "released",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 538.035,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 3975.71,
+        "Dora_viseme_ms": 2.474
+      },
+      "elapsed": 4.5166,
+      "seconds": 2.0873,
+      "peak_kib": 497184,
+      "cues": 16
+    },
+    {
+      "mode": "candidate",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 243.344,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 2426.419,
+        "Dora_viseme_ms": 2.918
+      },
+      "elapsed": 2.673,
+      "seconds": 2.0873,
+      "peak_kib": 503040,
+      "cues": 16
+    },
+    {
+      "mode": "candidate",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 244.955,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 2492.03,
+        "Dora_viseme_ms": 2.334
+      },
+      "elapsed": 2.7397,
+      "seconds": 2.0873,
+      "peak_kib": 497916,
+      "cues": 16
+    },
+    {
+      "mode": "released",
+      "lang": "en",
+      "text": "Glad you are here. How did your trip go?",
+      "timing": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 277.335,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 2764.194,
+        "Dora_viseme_ms": 2.788
+      },
+      "elapsed": 3.0449,
+      "seconds": 2.0873,
+      "peak_kib": 497148,
+      "cues": 16
+    }
+  ]
+}

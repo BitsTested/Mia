@@ -1,0 +1,1499 @@
+{
+  "scope": "Paired isolated DesktopSession.listen with multilingual Whisper base int8 on 2 CPU threads. Identical prerecorded eSpeak NG audio via a stubbed record() call, model loaded. Original and packaged app archives. Ten short challenge clips selected for unsupported auto results with previous language alternating or unchanged. A separate bank of sixteen short phrases. Blocked output counts as all missing words. Digits and spelled numbers score differently. No answers submitted.",
+  "released": {
+    "turns": [
+      {
+        "set": "unsupported_switch",
+        "reference": "No quiero.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 140,
+        "prior": "en",
+        "probs": {
+          "ja": 0.3426,
+          "es": 0.2745,
+          "en": 0.0813
+        },
+        "heard": "Nokia",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 2310.57,
+        "errors": 2,
+        "words": 2
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "Voy para allá.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 140,
+        "prior": "en",
+        "probs": {
+          "ja": 0.3019,
+          "es": 0.0498,
+          "en": 0.0387
+        },
+        "heard": "Boy, pal, I love you!",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1846.38,
+        "errors": 5,
+        "words": 3
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "Sí, de una.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 140,
+        "prior": "en",
+        "probs": {
+          "ja": 0.3168,
+          "en": 0.1558,
+          "es": 0.0084
+        },
+        "heard": "C, B, N, R.",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 2035.69,
+        "errors": 4,
+        "words": 3
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "Uno más.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 140,
+        "prior": "en",
+        "probs": {
+          "ja": 0.5453,
+          "es": 0.1287,
+          "en": 0.0498
+        },
+        "heard": "Uno masu!",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1930.79,
+        "errors": 1,
+        "words": 2
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "Sorry.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "zh": 0.474,
+          "en": 0.1411,
+          "es": 0.0228
+        },
+        "heard": "¡Salud!",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1840.87,
+        "errors": 1,
+        "words": 1
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "My name is April.",
+        "lang": "en",
+        "voice": "en-us",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "vi": 0.3551,
+          "en": 0.1715,
+          "es": 0.0073
+        },
+        "heard": "¡Mai me me he probado!",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 6415.14,
+        "errors": 5,
+        "words": 4
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "Voy mañana.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "ja": 0.265,
+          "en": 0.0694,
+          "es": 0.0379
+        },
+        "heard": "Boy, man, yeah.",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 3393.62,
+        "errors": 3,
+        "words": 2
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "No sé nada.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "ja": 0.2059,
+          "es": 0.1731,
+          "en": 0.0437
+        },
+        "heard": "I don't say that.",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 3056.29,
+        "errors": 5,
+        "words": 3
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "Todavía no.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "ja": 0.2828,
+          "en": 0.1027,
+          "es": 0.0797
+        },
+        "heard": "So now we are going to...",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1824.69,
+        "errors": 6,
+        "words": 2
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "¿A qué hora?",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "ja": 0.5486,
+          "es": 0.1037,
+          "en": 0.053
+        },
+        "heard": "Okay, okay.",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1811.39,
+        "errors": 3,
+        "words": 3
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "No quiero.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "ja": 0.3426,
+          "es": 0.2745,
+          "en": 0.0813
+        },
+        "heard": "No quiero.",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1608.28,
+        "errors": 0,
+        "words": 2
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "Voy para allá.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "ja": 0.3019,
+          "es": 0.0498,
+          "en": 0.0387
+        },
+        "heard": "¡Voy para allá!",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1896.37,
+        "errors": 0,
+        "words": 3
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "Sí, de una.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "ja": 0.3168,
+          "en": 0.1558,
+          "es": 0.0084
+        },
+        "heard": "si, venga",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1906.4,
+        "errors": 2,
+        "words": 3
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "Uno más.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "ja": 0.5453,
+          "es": 0.1287,
+          "en": 0.0498
+        },
+        "heard": "uno más",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1852.02,
+        "errors": 0,
+        "words": 2
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "Sorry.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "en",
+        "probs": {
+          "zh": 0.474,
+          "en": 0.1411,
+          "es": 0.0228
+        },
+        "heard": "Sorry",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1924.0,
+        "errors": 0,
+        "words": 1
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "My name is April.",
+        "lang": "en",
+        "voice": "en-us",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "vi": 0.3551,
+          "en": 0.1715,
+          "es": 0.0073
+        },
+        "heard": "My name is Apro",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1869.43,
+        "errors": 1,
+        "words": 4
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "Voy mañana.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "ja": 0.265,
+          "en": 0.0694,
+          "es": 0.0379
+        },
+        "heard": "¡Voy manja!",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 3812.32,
+        "errors": 1,
+        "words": 2
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "No sé nada.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "ja": 0.2059,
+          "es": 0.1731,
+          "en": 0.0437
+        },
+        "heard": "No sé nada.",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 3806.76,
+        "errors": 0,
+        "words": 3
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "Todavía no.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "ja": 0.2828,
+          "en": 0.1027,
+          "es": 0.0797
+        },
+        "heard": "Toma mi anón.",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1737.51,
+        "errors": 3,
+        "words": 2
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "¿A qué hora?",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "ja": 0.5486,
+          "es": 0.1037,
+          "en": 0.053
+        },
+        "heard": "¡Aquí está!",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1614.13,
+        "errors": 3,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "We should leave.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "en": 0.8724,
+          "es": 0.0035
+        },
+        "heard": "We should leave.",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1953.62,
+        "errors": 0,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "Could you try again?",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "en": 0.798,
+          "es": 0.0018
+        },
+        "heard": "You try again",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1777.11,
+        "errors": 1,
+        "words": 4
+      },
+      {
+        "set": "independent_short",
+        "reference": "I forgot my keys.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "en": 0.8702,
+          "es": 0.0009
+        },
+        "heard": "I forgot my keys.",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1921.33,
+        "errors": 0,
+        "words": 4
+      },
+      {
+        "set": "independent_short",
+        "reference": "A little later.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "en": 0.7774,
+          "es": 0.0024
+        },
+        "heard": "At little later",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1973.33,
+        "errors": 1,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "Give me ten minutes.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "en": 0.9325,
+          "es": 0.0005
+        },
+        "heard": "Give me 10 minutes.",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1733.95,
+        "errors": 1,
+        "words": 4
+      },
+      {
+        "set": "independent_short",
+        "reference": "Turn it off.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "en": 0.4427,
+          "es": 0.0218
+        },
+        "heard": "so it's off",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1748.74,
+        "errors": 2,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "I have an idea.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "en": 0.4939,
+          "es": 0.0395
+        },
+        "heard": "I have a idea.",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1853.85,
+        "errors": 1,
+        "words": 4
+      },
+      {
+        "set": "independent_short",
+        "reference": "Please wait here.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "en": 0.9355,
+          "es": 0.002
+        },
+        "heard": "Please wait here.",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1937.16,
+        "errors": 0,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "Necesito tu ayuda.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "es": 0.2224,
+          "en": 0.0529
+        },
+        "heard": "แฟฟฟุท้าอยู่ห้า",
+        "detected": "es",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 4078.96,
+        "errors": 3,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "¿Puedo pasar?",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "es": 0.7868,
+          "en": 0.0337
+        },
+        "heard": "vengo a pasar",
+        "detected": "es",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1977.91,
+        "errors": 2,
+        "words": 2
+      },
+      {
+        "set": "independent_short",
+        "reference": "¿Dónde lo dejaste?",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "th": 0.9034,
+          "es": 0.0115,
+          "en": 0.0043
+        },
+        "heard": "Don't let them ask that",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1714.84,
+        "errors": 6,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "Te llamo más tarde.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "ja": 0.4281,
+          "es": 0.1212,
+          "en": 0.0186
+        },
+        "heard": "And I'm master",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 3236.5,
+        "errors": 4,
+        "words": 4
+      },
+      {
+        "set": "independent_short",
+        "reference": "Se fue la luz.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "es": 0.8037,
+          "en": 0.0237
+        },
+        "heard": "se fue la luz",
+        "detected": "es",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1877.29,
+        "errors": 0,
+        "words": 4
+      },
+      {
+        "set": "independent_short",
+        "reference": "Pasado mañana.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "el": 0.1277,
+          "es": 0.1082,
+          "en": 0.0231
+        },
+        "heard": "Passa volma mia",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1681.83,
+        "errors": 3,
+        "words": 2
+      },
+      {
+        "set": "independent_short",
+        "reference": "Tengo otra pregunta.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "th": 0.734,
+          "es": 0.0684,
+          "en": 0.0277
+        },
+        "heard": "Then go back to the room.",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1741.7,
+        "errors": 6,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "El viernes a las cinco.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "es": 0.8142,
+          "en": 0.0198
+        },
+        "heard": "El viernes alas tinto.",
+        "detected": "es",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1759.11,
+        "errors": 3,
+        "words": 5
+      }
+    ],
+    "unsupported_switch": {
+      "errors": 35,
+      "words": 25,
+      "exact": 0,
+      "blocked": 0,
+      "timing_ms": {
+        "n": 10,
+        "median": 1983.24,
+        "p95": 6415.14,
+        "maximum": 6415.14
+      }
+    },
+    "unsupported_stay": {
+      "errors": 10,
+      "words": 25,
+      "exact": 5,
+      "blocked": 0,
+      "timing_ms": {
+        "n": 10,
+        "median": 1882.9,
+        "p95": 3812.32,
+        "maximum": 3812.32
+      }
+    },
+    "independent_short": {
+      "errors": 33,
+      "words": 54,
+      "exact": 4,
+      "blocked": 0,
+      "timing_ms": {
+        "n": 16,
+        "median": 1865.57,
+        "p95": 4078.96,
+        "maximum": 4078.96
+      }
+    }
+  },
+  "packaged": {
+    "turns": [
+      {
+        "set": "unsupported_switch",
+        "reference": "No quiero.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 140,
+        "prior": "en",
+        "probs": {
+          "ja": 0.3426,
+          "es": 0.2745,
+          "en": 0.0813
+        },
+        "heard": "No quiero.",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 2483.81,
+        "errors": 0,
+        "words": 2
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "Voy para allá.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 140,
+        "prior": "en",
+        "probs": {
+          "ja": 0.3019,
+          "es": 0.0498,
+          "en": 0.0387
+        },
+        "heard": "Boy, pal, I love you!",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 2023.84,
+        "errors": 5,
+        "words": 3
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "Sí, de una.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 140,
+        "prior": "en",
+        "probs": {
+          "ja": 0.3168,
+          "en": 0.1558,
+          "es": 0.0084
+        },
+        "heard": "C, B, N, R.",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1713.69,
+        "errors": 4,
+        "words": 3
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "Uno más.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 140,
+        "prior": "en",
+        "probs": {
+          "ja": 0.5453,
+          "es": 0.1287,
+          "en": 0.0498
+        },
+        "heard": "uno más",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1724.9,
+        "errors": 0,
+        "words": 2
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "Sorry.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "zh": 0.474,
+          "en": 0.1411,
+          "es": 0.0228
+        },
+        "heard": "Sorry",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1824.1,
+        "errors": 0,
+        "words": 1
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "My name is April.",
+        "lang": "en",
+        "voice": "en-us",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "vi": 0.3551,
+          "en": 0.1715,
+          "es": 0.0073
+        },
+        "heard": "My name is Apro",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1810.76,
+        "errors": 1,
+        "words": 4
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "Voy mañana.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "ja": 0.265,
+          "en": 0.0694,
+          "es": 0.0379
+        },
+        "heard": "Boy, man, yeah.",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 3463.39,
+        "errors": 3,
+        "words": 2
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "No sé nada.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "ja": 0.2059,
+          "es": 0.1731,
+          "en": 0.0437
+        },
+        "heard": "No sé nada.",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 2976.34,
+        "errors": 0,
+        "words": 3
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "Todavía no.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "ja": 0.2828,
+          "en": 0.1027,
+          "es": 0.0797
+        },
+        "heard": "So now we are going to...",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1698.09,
+        "errors": 6,
+        "words": 2
+      },
+      {
+        "set": "unsupported_switch",
+        "reference": "¿A qué hora?",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "ja": 0.5486,
+          "es": 0.1037,
+          "en": 0.053
+        },
+        "heard": "Okay, okay.",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1992.72,
+        "errors": 3,
+        "words": 3
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "No quiero.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "ja": 0.3426,
+          "es": 0.2745,
+          "en": 0.0813
+        },
+        "heard": "No quiero.",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1639.42,
+        "errors": 0,
+        "words": 2
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "Voy para allá.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "ja": 0.3019,
+          "es": 0.0498,
+          "en": 0.0387
+        },
+        "heard": "¡Voy para allá!",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1538.64,
+        "errors": 0,
+        "words": 3
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "Sí, de una.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "ja": 0.3168,
+          "en": 0.1558,
+          "es": 0.0084
+        },
+        "heard": "C, B, N, R.",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1784.5,
+        "errors": 4,
+        "words": 3
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "Uno más.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "ja": 0.5453,
+          "es": 0.1287,
+          "en": 0.0498
+        },
+        "heard": "uno más",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1773.69,
+        "errors": 0,
+        "words": 2
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "Sorry.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "en",
+        "probs": {
+          "zh": 0.474,
+          "en": 0.1411,
+          "es": 0.0228
+        },
+        "heard": "Sorry",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1896.27,
+        "errors": 0,
+        "words": 1
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "My name is April.",
+        "lang": "en",
+        "voice": "en-us",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "vi": 0.3551,
+          "en": 0.1715,
+          "es": 0.0073
+        },
+        "heard": "My name is Apro",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1891.07,
+        "errors": 1,
+        "words": 4
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "Voy mañana.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "ja": 0.265,
+          "en": 0.0694,
+          "es": 0.0379
+        },
+        "heard": "¡Voy manja!",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 2918.72,
+        "errors": 1,
+        "words": 2
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "No sé nada.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "ja": 0.2059,
+          "es": 0.1731,
+          "en": 0.0437
+        },
+        "heard": "No sé nada.",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 3118.35,
+        "errors": 0,
+        "words": 3
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "Todavía no.",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "ja": 0.2828,
+          "en": 0.1027,
+          "es": 0.0797
+        },
+        "heard": "Toma mi anón.",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1757.19,
+        "errors": 3,
+        "words": 2
+      },
+      {
+        "set": "unsupported_stay",
+        "reference": "¿A qué hora?",
+        "lang": "es",
+        "voice": "es-419",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "ja": 0.5486,
+          "es": 0.1037,
+          "en": 0.053
+        },
+        "heard": "¡Aquí está!",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 2008.27,
+        "errors": 3,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "We should leave.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "en": 0.8724,
+          "es": 0.0035
+        },
+        "heard": "We should leave.",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1828.72,
+        "errors": 0,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "Could you try again?",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "en": 0.798,
+          "es": 0.0018
+        },
+        "heard": "You try again",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1711.12,
+        "errors": 1,
+        "words": 4
+      },
+      {
+        "set": "independent_short",
+        "reference": "I forgot my keys.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "en": 0.8702,
+          "es": 0.0009
+        },
+        "heard": "I forgot my keys.",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1874.65,
+        "errors": 0,
+        "words": 4
+      },
+      {
+        "set": "independent_short",
+        "reference": "A little later.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "en": 0.7774,
+          "es": 0.0024
+        },
+        "heard": "At little later",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1793.81,
+        "errors": 1,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "Give me ten minutes.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 140,
+        "prior": "es",
+        "probs": {
+          "en": 0.9325,
+          "es": 0.0005
+        },
+        "heard": "Give me 10 minutes.",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1753.59,
+        "errors": 1,
+        "words": 4
+      },
+      {
+        "set": "independent_short",
+        "reference": "Turn it off.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "en": 0.4427,
+          "es": 0.0218
+        },
+        "heard": "so it's off",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1746.11,
+        "errors": 2,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "I have an idea.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "en": 0.4939,
+          "es": 0.0395
+        },
+        "heard": "I have a idea.",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1929.54,
+        "errors": 1,
+        "words": 4
+      },
+      {
+        "set": "independent_short",
+        "reference": "Please wait here.",
+        "lang": "en",
+        "voice": "en-gb",
+        "speed": 185,
+        "prior": "es",
+        "probs": {
+          "en": 0.9355,
+          "es": 0.002
+        },
+        "heard": "Please wait here.",
+        "detected": "en",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1838.85,
+        "errors": 0,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "Necesito tu ayuda.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "es": 0.2224,
+          "en": 0.0529
+        },
+        "heard": "",
+        "detected": null,
+        "uncertain_retry": null,
+        "blocked": true,
+        "ms": 4588.32,
+        "errors": 3,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "¿Puedo pasar?",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "es": 0.7868,
+          "en": 0.0337
+        },
+        "heard": "vengo a pasar",
+        "detected": "es",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1991.21,
+        "errors": 2,
+        "words": 2
+      },
+      {
+        "set": "independent_short",
+        "reference": "¿Dónde lo dejaste?",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "th": 0.9034,
+          "es": 0.0115,
+          "en": 0.0043
+        },
+        "heard": "Don't let them ask that",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1761.08,
+        "errors": 6,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "Te llamo más tarde.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "ja": 0.4281,
+          "es": 0.1212,
+          "en": 0.0186
+        },
+        "heard": "el agua más tarde",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 3234.62,
+        "errors": 2,
+        "words": 4
+      },
+      {
+        "set": "independent_short",
+        "reference": "Se fue la luz.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "es": 0.8037,
+          "en": 0.0237
+        },
+        "heard": "se fue la luz",
+        "detected": "es",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1858.66,
+        "errors": 0,
+        "words": 4
+      },
+      {
+        "set": "independent_short",
+        "reference": "Pasado mañana.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "el": 0.1277,
+          "es": 0.1082,
+          "en": 0.0231
+        },
+        "heard": "Pasado más allá",
+        "detected": "es",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1711.34,
+        "errors": 2,
+        "words": 2
+      },
+      {
+        "set": "independent_short",
+        "reference": "Tengo otra pregunta.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "th": 0.734,
+          "es": 0.0684,
+          "en": 0.0277
+        },
+        "heard": "Then go back to the room.",
+        "detected": "en",
+        "uncertain_retry": true,
+        "blocked": false,
+        "ms": 1814.08,
+        "errors": 6,
+        "words": 3
+      },
+      {
+        "set": "independent_short",
+        "reference": "El viernes a las cinco.",
+        "lang": "es",
+        "voice": "es",
+        "speed": 185,
+        "prior": "en",
+        "probs": {
+          "es": 0.8142,
+          "en": 0.0198
+        },
+        "heard": "El viernes alas tinto.",
+        "detected": "es",
+        "uncertain_retry": false,
+        "blocked": false,
+        "ms": 1710.62,
+        "errors": 3,
+        "words": 5
+      }
+    ],
+    "unsupported_switch": {
+      "errors": 22,
+      "words": 25,
+      "exact": 4,
+      "blocked": 0,
+      "timing_ms": {
+        "n": 10,
+        "median": 1908.41,
+        "p95": 3463.39,
+        "maximum": 3463.39
+      }
+    },
+    "unsupported_stay": {
+      "errors": 12,
+      "words": 25,
+      "exact": 5,
+      "blocked": 0,
+      "timing_ms": {
+        "n": 10,
+        "median": 1837.785,
+        "p95": 3118.35,
+        "maximum": 3118.35
+      }
+    },
+    "independent_short": {
+      "errors": 30,
+      "words": 54,
+      "exact": 4,
+      "blocked": 1,
+      "timing_ms": {
+        "n": 16,
+        "median": 1821.4,
+        "p95": 4588.32,
+        "maximum": 4588.32
+      }
+    }
+  }
+}

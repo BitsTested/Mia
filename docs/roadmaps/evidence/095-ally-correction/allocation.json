@@ -1,0 +1,75 @@
+{
+  "scope": "Ollama 0.15.6, Linux x64. Mesa llvmpipe software device, Flash Attention disabled, four CPU threads on a two-vCPU quota. Synthetic one-token allocation only. Probe timeout 95 seconds. Second probe used another server with the same driver cache. No evidence of Radeon speed, allocation or eligibility.",
+  "model": {
+    "tag": "qwen3:4b-instruct-2507-q4_K_M",
+    "manifest_sha256": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "first": [
+    {
+      "options": {
+        "num_ctx": 2048,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 128,
+        "num_predict": 1,
+        "temperature": 0
+      },
+      "scope": "Hosted CPU and Mesa llvmpipe allocation only. Flash attention explicitly disabled.",
+      "done": true,
+      "output": " to",
+      "duration_s": 43.812,
+      "offload": [
+        "offloaded 0/37 layers to GPU"
+      ],
+      "size": 3152749568,
+      "context_length": 2048,
+      "size_vram": 0
+    },
+    {
+      "options": {
+        "num_ctx": 2048,
+        "num_thread": 4,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_predict": 1,
+        "temperature": 0
+      },
+      "scope": "Hosted CPU and Mesa llvmpipe allocation only. Flash attention explicitly disabled.",
+      "error": "timed out",
+      "offload": [
+        "offloaded 4/37 layers to GPU"
+      ],
+      "size": 3162449920,
+      "context_length": 2048,
+      "size_vram": 337867776
+    }
+  ],
+  "second": [
+    {
+      "options": {
+        "num_ctx": 2048,
+        "num_thread": 4,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_predict": 1,
+        "temperature": 0
+      },
+      "scope": "Hosted CPU and Mesa llvmpipe allocation only. Flash attention explicitly disabled.",
+      "done": true,
+      "output": " to",
+      "duration_s": 63.333,
+      "offload": [
+        "offloaded 4/37 layers to GPU"
+      ],
+      "size": 3162449920,
+      "context_length": 2048,
+      "size_vram": 337867776
+    }
+  ],
+  "reserve_bytes": {
+    "battery": 3758096384,
+    "ac": 2684354560
+  },
+  "comparison_model_cap": 3355443200,
+  "automatic_compact_model_cap": 3489660928
+}
