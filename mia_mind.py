@@ -1003,6 +1003,13 @@ class LocalModel:
                 dialogue = dialogue_context(message, context, relationship=relation)
             if dialogue is None and not relation:
                 reference = focused_reference(message, context, message_hints)
+                # With no local evidence left, do not serialize ordinary
+                # history as a new reference document. Reuse the native
+                # dialogue prefix and its existing history safety checks.
+                if (reference is not None and reference.keys() <= {"recent_session_turns"}
+                        and all(t.get("status") == "unverified"
+                                for t in reference.get("recent_session_turns", ()))):
+                    dialogue, reference = reference, None
         history = []
         latest_plan = None
         closed = False

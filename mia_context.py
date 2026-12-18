@@ -553,6 +553,7 @@ _LOCAL_SUBJECT = re.compile(
     r"remember|saved|told|earlier|yesterday|last time|profile|preferences?|favou?rite|memory|"
     r"my location|our location|your location|here|nearby|weather|time|clock|today|tomorrow|tonight|date|holiday|calendar|"
     r"battery|device|screen|laptop|computer|camera|file|hear|microphone|voice|see me|wearing|"
+    r"(?:can|could|will) you read.{0,28}(?:aloud|out loud)|"
     r"training|workout|exercise|animation|goals?|skills?|feedback|recall|offline|online|"
     r"eres|tus?|tienes|sientes|quien soy|donde estoy|cumpleanos|naci\w*|nombres?|familia|"
     r"llamo|llamas|creador\w*|recuerd\w*|guard\w*|dije|dijiste|antes|anterior|perfil|favorit\w*|"
@@ -839,7 +840,9 @@ _DEVICE_QUERY = re.compile(
     rf"\b(?:{_DEVICE_TOPIC}|memory|memoria)\b.{{0,24}}\b(?:left|remaining|available|free|"
     r"in use|installed|running|using|do (?:we|i|you) have|disponible|libre|queda|tengo|usando)\b|"
     rf"\b(?:which|what|how much|cuant[oa]|que) (?:free |available )?(?:{_DEVICE_TOPIC}|memory|memoria)\b|"
-    r"\b(?:hear me|me oyes|me escuchas|can you speak|puedes hablar|online|offline|on battery|charging|cargando|"
+    r"\b(?:hear me|me oyes|me escuchas|can you speak|puedes hablar|"
+    r"(?:can|could|will) you read.{0,28}(?:aloud|out loud)|(?:puedes|podrias) leer.{0,28}en voz alta|"
+    r"online|offline|on battery|charging|cargando|"
     r"battery (?:level|percentage|status)|nivel de bateria|free (?:memory|ram)|memoria libre)\b")
 _CLOCK_QUERY = re.compile(
     r"^(?:time|hora|date|fecha|clock|reloj)[?]?$|"
@@ -877,7 +880,7 @@ def focused_reference(message, context, hints):
     if device or clock:
         fields.add("host_device")
     if device and re.search(r"\b(?:input|microphone|voice|hear|microfono|voz|oyes|escuchas|"
-                            r"speak|hablar|online|offline|internet|model|modelo)\b", text):
+                            r"speak|hablar|aloud|out loud|online|offline|internet|model|modelo)\b", text):
         fields.update(("input_mode", "voice_setup_checked", "model_status"))
     if clock:
         fields.update(("calendar", "local_time", "clock_source"))

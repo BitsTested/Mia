@@ -280,6 +280,22 @@ class PhysicalTurn(TestCase):
                 self.assertNotIn("blue bike", wire)
                 self.assertNotIn("Vega", wire)
 
+    def test_empty_evidence_followup_reuses_native_dialogue_with_full_budget(self):
+        self.session.respond("/remember I work in a library.", Mock())
+        for lang, start, question in (("en", "I want to learn new things.", "How does human memory work?"),
+                                      ("es", "Quiero aprender cosas nuevas.", "¿Cómo funciona la memoria humana?")):
+            with self.subTest(lang=lang):
+                self.session.mind.clear_context()
+                self.report = sample()
+                first = self.send(start, lang)
+                second = self.send(question, lang)
+                self.assertEqual(first["messages"][0], second["messages"][0])
+                self.assertEqual([m["role"] for m in second["messages"]], ["system","user","assistant","user"])
+                self.assertEqual(second["messages"][1]["content"], start)
+                self.assertEqual(second["messages"][-1]["content"], question)
+                self.assertEqual(second["options"]["num_predict"], 256)
+                self.assertEqual(second["options"]["num_ctx"], 2048)
+
     def test_explicit_evidence_and_local_observations_survive(self):
         self.assertIn("copper roof", str(self.send("How could I repair my workshop?")))
         self.session.mind.clear_context()
@@ -301,6 +317,9 @@ class PhysicalTurn(TestCase):
         naming = str(self.send("Can you suggest a new name for my cat?"))
         self.assertNotIn("Izzy", naming)
         self.assertIn("Vega", naming)
+        for lang, question in (("en", "Can you read this aloud?"), ("es", "¿Puedes leer en voz alta?")):
+            self.session.mind.clear_context()
+            self.assertIn("voice_setup_checked", str(self.send(question, lang)))
 
     def test_explicit_long_content_and_output_budget_still_fit(self):
         for text in ("a"*2200, "é"*2400):
