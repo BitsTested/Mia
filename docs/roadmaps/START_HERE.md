@@ -1,3 +1,15 @@
+# MIA 0.9.5 · Post-release Ally timeout correction · 18 December 2026
+
+**Feature freeze. Management review only.** Recover `mia/095-performance-recovery` at [application b630d3249595339dc8cf01d2c338c3c4039338bb](https://github.com/BitsTested/Mia/commit/b630d3249595339dc8cf01d2c338c3c4039338bb) and [local QA 28d9e7b30c9b33f520829a3dcec7bf94385373fd](https://github.com/BitsTested/Mia/commit/28d9e7b30c9b33f520829a3dcec7bf94385373fd). Final [Windows and CI evidence](https://github.com/BitsTested/Mia/commit/81fb3535360f30ebcd137f863c16facd0a9e696d) is separate from the executable source. See the [worker handoff](095_ALLY_CORRECTION_WORKER_TO_MANAGER_HANDOFF.md), [validation](095_ALLY_CORRECTION_VALIDATION.md) and [raw measurements](evidence/095-ally-correction/README.md).
+
+The published 0.9.5 on the base Ally discovered Radeon Vulkan but reported 3.77 GiB available before model load. GPU placement remained 0/37. A 2,048 → 8,192 change and 1,974 uncached tokens preceded a 180.032 s timeout. Recovery keeps unrelated personal and device data out of short turns, reuses dialogue history, guards small offload trials and improves first microphone and speech preparation. The final package completed two hosted CPU reproductions in 12.193 s and 7.226 s. Speech review, reasoning errors, physical latency, actual Radeon execution and walking under load remain open. No changes to the installed device, public release, model or art.
+
+**First incomplete objective** — management review of the candidate and authorization of a controlled physical comparison. All ten workflows finished successfully after two job retries. Review [the CI evidence](evidence/095-ally-correction/review/ci.json) before proceeding. The isolated 0.9.4 kit cannot update an installed 0.9.5. In-app delivery needs a separately approved higher version, a rebuilt package and controlled stock 0.9.5 upgrade and rollback. Preserve the public tag.
+
+---
+
+## Earlier checkpoint retained for history
+
 # MIA 0.9.5 · Automatic Radeon startup · 17 December 2026
 
 **Performance freeze.** [MIA 0.9.5](https://github.com/BitsTested/Mia/releases/tag/v0.9.5) is the latest official update. The Director authorized early publication for physical testing. Ally acceptance remains open. Recover `mia/095-performance-recovery` at [application d53717296b456734664fc4b4b40e536d349d085f](https://github.com/BitsTested/Mia/commit/d53717296b456734664fc4b4b40e536d349d085f) and [QA e985a958125d032b5f679fd4c16537c9363bfa10](https://github.com/BitsTested/Mia/commit/e985a958125d032b5f679fd4c16537c9363bfa10). Read the [management handoff](095_VULKAN_WORKER_TO_MANAGER_HANDOFF.md), [technical validation](095_VULKAN_VALIDATION.md) and [packaged launch proof](evidence/095-vulkan/default-launch.json).

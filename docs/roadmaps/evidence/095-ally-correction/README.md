@@ -1,9 +1,27 @@
 # Base Ally corrective build evidence
 
-Review [the implementation](https://github.com/BitsTested/Mia/commit/5a797d97337571451c8561685d13fb52ffcec5cf) on `mia/095-performance-recovery`. Keep the feature freeze. The only owner measurements are [selected counters](physical-counters.json) from the published version. No owner profile, transcript, recording, installation path or raw diagnostic is included.
+**Management review build** · [b630d3249595339dc8cf01d2c338c3c4039338bb](https://github.com/BitsTested/Mia/commit/b630d3249595339dc8cf01d2c338c3c4039338bb) · [management handoff](../../095_ALLY_CORRECTION_WORKER_TO_MANAGER_HANDOFF.md) · [validation](../../095_ALLY_CORRECTION_VALIDATION.md)
+
+Use [the review folder](review/) for final checksums, the controlled kit link and test evidence. Earlier packages and failed trials are retained for comparison. No release or user installation is authorized by this bundle.
+
+| Final evidence | Scope |
+| --- | --- |
+| [Request comparisons](review/requests.json) and [fixture](review/request-audit.py.txt) | Four application revisions. Run as Python with the selected app on PYTHONPATH. Match routes and relevant keys, since local byte counts vary with platform. |
+| [Hosted Linux complete answers](review/turns.json) | Two public timeout reproductions retested against the final archive. Includes the first rejected output on an additional topic and the revised exchanges. |
+| [Speech](review/speech.json) and [synthetic cases](review/speech-ci.json) | Pinned recognition, inference and WAV preparation on the final package. The speech CI includes its four exploratory failures. |
+| [Native run](review/linux-native.txt), [polling failure](review/timing-failure.json) and [direct observations](review/animation.json) | Controls under load and isolated runs. Display hardware was unavailable. |
+| [Windows](review/windows.json) and [workflow inventory](review/ci.json) | Actual hosted CPU sessions, backend, comparison controls and delivery jobs. |
+| [First Windows attempt](review/windows-first-attempt.json) and [legacy controls](review/earlier-controls.json) and [matched modes](review/legacy-scoped.json) | Allocation status timeout under eight threads, earlier recall timeout and the controlled two-subject check on the packaged runtime. |
+| [Regression](review/regression.json) and [earlier workflow inventory](review/earlier-ci.json) | Tests, skips and the previous corrective package. |
+| [Verified delivery](review/delivery.json), [live archive differences](review/live-diff.json) | Final application and legacy bridge, platform checks and stock rollback. Public application stays unchanged. |
+
+## Earlier comparison and shared speech evidence
+
+The initial comparison used [the first corrected implementation](https://github.com/BitsTested/Mia/commit/5a797d97337571451c8561685d13fb52ffcec5cf) on `mia/095-performance-recovery`. Keep the feature freeze. The only owner measurements are [selected counters](physical-counters.json) from the published version. No owner profile, transcript, recording, installation path or raw diagnostic is included.
 
 | Evidence | Scope |
 | --- | --- |
+| [Windows CPU examination](windows.json) | Initial 5a797d9 archive. Matched against the previous release bank and assessed by turn. |
 | [Hosted conversations](hosted-turns.json) | Released code, an earlier prototype and the packaged candidate. Full answers, transport failures, inference and runner counters. |
 | [Request construction](prompt-audit.json) and [fixture](prompt-audit.py.txt) | Same synthetic profile and resident 2,048 context. Run the fixture with the tested source on PYTHONPATH. Its HTTP transport is a stub. |
 | [Existing route controls](payload-controls.json) | Output of qa/095/inspect_routes.py on both versions. |
@@ -23,5 +41,3 @@ Review [the implementation](https://github.com/BitsTested/Mia/commit/5a797d97337
 - Multilingual Whisper base uses the [pinned checkpoint and word scorer](../../../../qa/1ef7/asr.py). For short clips synthesize the reference with eSpeak NG at the recorded words per minute and voice. Feed the same 16 kHz buffer to DesktopSession.listen in automatic language mode with the specified prior language and a pending review. Use a fresh review on each clip. A refusal counts all reference words as missing. Word edits include insertions and can exceed the reference length. A digit can be correct in meaning and score as different from a spelled number.
 - The seven existing [OpenSLR 75](https://www.openslr.org/75/) female read-speech references and transcript derivatives are © Google Inc., 2018–2019 under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Guevara-Rukoz et al., [LREC 2020](https://aclanthology.org/2020.lrec-1.801/). Derived material consists of local decoding, normalization and scoring. No original audio is redistributed.
 - Medians use the mean of the middle pair for even samples. P95 uses nearest rank. Small groups quantify these executions only. Preserve failures, skips and blocked audio in any follow-up analysis.
-
-No release or installation is authorized by this bundle. For recovery, retrieve the terminal Windows CPU log and artifact from [run 50324706465](https://github.com/BitsTested/Mia/actions/runs/50324706465) and consult the active roadmap before changing code.
