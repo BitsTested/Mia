@@ -47,5 +47,57 @@
     "kept_files": 254,
     "canonical_blob_mode_verification": true,
     "ordinary_git_export_mismatch_count": 0
+  },
+  "windows_controlled_desktop": {
+    "source": "b630d3249595339dc8cf01d2c338c3c4039338bb",
+    "baseline": "3420b71195d8641e48f2614b73b7011b9e91acf1",
+    "baseline_version": "0.9.4",
+    "bridge": "d4debe3f6941c0b19f87543187842b0cc3ac3040",
+    "canonical": "499da21c224b70ff5b6999dc422f751de8401bff",
+    "system": "win32",
+    "stock_check_updates_clicked_and_confirmed": true,
+    "new_window_reopened": true,
+    "stock_restore_confirmed": true,
+    "old_window_reopened": true,
+    "original_source_verified_after_restore": true,
+    "two_profiles_and_preferences_verified": true,
+    "candidate_sprite_bytes_verified": true,
+    "model_fixture_and_local_file_preserved": true,
+    "real_preflight_imports_verified": true,
+    "delivery": "controlled release and archives",
+    "runtime_and_audio": "outside this automated GUI fixture"
+  },
+  "windows_application_and_bridge_match": true,
+  "windows_verified_blob_modes": true,
+  "windows_alternate_export_mismatch": 155,
+  "windows_proof": "https://github.com/BitsTested/Mia/actions/runs/50330285800/artifacts/17243345078",
+  "windows_proof_sha256": "e519b1055d720937c7fad6d7ef5437fd5802e53ab65cf5f3d083fc10b3712233",
+  "windows_kit": "https://github.com/BitsTested/Mia/actions/runs/50330285800/artifacts/17242038572",
+  "windows_kit_github_reported_sha256": "87294edc3a7d47fe106e1b829dbd1a4cbb93295df6e915a4a88052c7a258b054",
+  "second_attempt": {
+    "workflow": 50330285800,
+    "job": 155266400524,
+    "artifacts": [
+      {
+        "created_at": "2026-12-18T16:09:25Z",
+        "digest": "sha256:aab4ab0273223e6403fd1e39296272f530e8056da160b243c47d54defb045ccb",
+        "expired": false,
+        "expires_at": "2027-03-18T16:02:25Z",
+        "id": 17242434292,
+        "name": "mia-095-windows-recovery-evidence",
+        "size_in_bytes": 69940
+      },
+      {
+        "created_at": "2026-12-18T16:09:27Z",
+        "digest": "sha256:53119641ad49cb439262a849f51ce802699b2da0e7d86b423a5950daa5c1629f",
+        "expired": false,
+        "expires_at": "2027-03-18T16:02:25Z",
+        "id": 17244216612,
+        "name": "mia-095-controlled-ally-kit",
+        "size_in_bytes": 49556132
+      }
+    ],
+    "verified_three_recovery_reports_match_first": true,
+    "outer_kit_digest_source": "GitHub artifact service. Canonical application, projection, bridge and controlled transaction verified through the Windows recovery reports."
   }
 }

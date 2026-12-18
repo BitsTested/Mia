@@ -1,0 +1,354 @@
+{
+  "workflow": 50330285810,
+  "job": 155255827033,
+  "scope": "Historical baseline and scoped prompt modes, Ollama 0.12.11. These are separate from the ordinary 0.15.6 desktop route. Passing a mechanical test does not establish conversational quality.",
+  "summary": {
+    "baseline": {
+      "rows": 12,
+      "mechanical_pass": 12,
+      "manual_review_required": 10,
+      "under_15s": 4,
+      "medians": {
+        "wall_seconds": {
+          "median": 103.086,
+          "n": 12
+        },
+        "system_prompt_bytes": {
+          "median": 5094,
+          "n": 12
+        },
+        "request_bytes": {
+          "median": 8694.5,
+          "n": 12
+        },
+        "prompt_eval_count": {
+          "median": 1572.5,
+          "n": 12
+        },
+        "prompt_eval_duration": {
+          "median": 93484713793.5,
+          "n": 12
+        },
+        "eval_duration": {
+          "median": 7237296321.5,
+          "n": 12
+        },
+        "load_duration": {
+          "median": 201725165,
+          "n": 12
+        },
+        "http_first_text_seconds": {
+          "median": 93.7325,
+          "n": 12
+        }
+      }
+    },
+    "scoped": {
+      "rows": 12,
+      "mechanical_pass": 12,
+      "manual_review_required": 10,
+      "under_15s": 3,
+      "medians": {
+        "wall_seconds": {
+          "median": 74.5205,
+          "n": 12
+        },
+        "system_prompt_bytes": {
+          "median": 3023,
+          "n": 12
+        },
+        "request_bytes": {
+          "median": 5980,
+          "n": 12
+        },
+        "prompt_eval_count": {
+          "median": 1081.5,
+          "n": 12
+        },
+        "prompt_eval_duration": {
+          "median": 45195629720.5,
+          "n": 12
+        },
+        "eval_duration": {
+          "median": 4444105663.5,
+          "n": 12
+        },
+        "load_duration": {
+          "median": 196518124,
+          "n": 12
+        },
+        "http_first_text_seconds": {
+          "median": 45.3955,
+          "n": 12
+        }
+      }
+    }
+  },
+  "fail": false,
+  "rows": [
+    {
+      "case": "public_en",
+      "arm": "baseline",
+      "order": 0,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 140.792,
+      "neural_calls": 1
+    },
+    {
+      "case": "public_en",
+      "arm": "scoped",
+      "order": 0,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 91.658,
+      "neural_calls": 1
+    },
+    {
+      "case": "public_es",
+      "arm": "scoped",
+      "order": 1,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 75.447,
+      "neural_calls": 1
+    },
+    {
+      "case": "public_es",
+      "arm": "baseline",
+      "order": 1,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 156.329,
+      "neural_calls": 1
+    },
+    {
+      "case": "taught_code",
+      "arm": "baseline",
+      "order": 2,
+      "status": "pass",
+      "manual_review_required": false,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 64.284,
+      "neural_calls": 1
+    },
+    {
+      "case": "taught_code",
+      "arm": "scoped",
+      "order": 2,
+      "status": "pass",
+      "manual_review_required": false,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 82.53,
+      "neural_calls": 1
+    },
+    {
+      "case": "personal_recall",
+      "arm": "scoped",
+      "order": 3,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 48.657,
+      "neural_calls": 1
+    },
+    {
+      "case": "personal_recall",
+      "arm": "baseline",
+      "order": 3,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 138.323,
+      "neural_calls": 1
+    },
+    {
+      "case": "session_followup",
+      "arm": "baseline",
+      "order": 4,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 5.098,
+      "neural_calls": 1
+    },
+    {
+      "case": "session_followup",
+      "arm": "scoped",
+      "order": 4,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 1.275,
+      "neural_calls": 1
+    },
+    {
+      "case": "personality",
+      "arm": "scoped",
+      "order": 5,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 87.917,
+      "neural_calls": 1
+    },
+    {
+      "case": "personality",
+      "arm": "baseline",
+      "order": 5,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 136.594,
+      "neural_calls": 1
+    },
+    {
+      "case": "unknown",
+      "arm": "baseline",
+      "order": 6,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 69.587,
+      "neural_calls": 1
+    },
+    {
+      "case": "unknown",
+      "arm": "scoped",
+      "order": 6,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 86.285,
+      "neural_calls": 1
+    },
+    {
+      "case": "regional_negation",
+      "arm": "scoped",
+      "order": 7,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 24.814,
+      "neural_calls": 1
+    },
+    {
+      "case": "regional_negation",
+      "arm": "baseline",
+      "order": 7,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 1.946,
+      "neural_calls": 1
+    },
+    {
+      "case": "philly",
+      "arm": "baseline",
+      "order": 8,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 7.196,
+      "neural_calls": 1
+    },
+    {
+      "case": "philly",
+      "arm": "scoped",
+      "order": 8,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 1.468,
+      "neural_calls": 1
+    },
+    {
+      "case": "reasoning",
+      "arm": "scoped",
+      "order": 9,
+      "status": "pass",
+      "manual_review_required": false,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 9.101,
+      "neural_calls": 1
+    },
+    {
+      "case": "reasoning",
+      "arm": "baseline",
+      "order": 9,
+      "status": "pass",
+      "manual_review_required": false,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 0.592,
+      "neural_calls": 1
+    },
+    {
+      "case": "public_en_repeat",
+      "arm": "baseline",
+      "order": 10,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 139.556,
+      "neural_calls": 1
+    },
+    {
+      "case": "public_en_repeat",
+      "arm": "scoped",
+      "order": 10,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 92.298,
+      "neural_calls": 1
+    },
+    {
+      "case": "public_es_repeat",
+      "arm": "scoped",
+      "order": 11,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 73.609,
+      "neural_calls": 1
+    },
+    {
+      "case": "public_es_repeat",
+      "arm": "baseline",
+      "order": 11,
+      "status": "pass",
+      "manual_review_required": true,
+      "unrelated_identity_mentioned": false,
+      "outcome": "generated_unverified",
+      "turn_seconds": 155.987,
+      "neural_calls": 1
+    }
+  ]
+}
