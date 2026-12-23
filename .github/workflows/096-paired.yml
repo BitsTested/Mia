@@ -2,7 +2,7 @@ name: MIA 0.9.6 paired CPU conversation evaluation
 on:
   push:
     branches: [mia/095-performance-recovery]
-    paths: ['.github/workflows/096-paired.yml','qa/096/dialogues.json','qa/096/fresh.json','qa/096/paired.py']
+    paths: ['.github/workflows/096-paired.yml','qa/096/dialogues.json','qa/096/fresh.json','qa/096/paired.py','qa/096/holdout.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,28 +13,35 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # This one comparison against d3fe0f8 covers five affected groups and two blind
-        # extensions. All other pushes and manual runs cover the complete bank.
-        group: ${{ fromJSON(github.event.before == 'd3fe0f82cc86d09e8c2b486151cdd72333c2d1ec' && '[0,1,8,10,11,12,13]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13]') }}
+        # Manual dispatch preserves the entire paired stock comparison.
+        # On this revision, retain the archived stock evidence and examine
+        # the corrected application across the existing and independent banks.
+        group: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[0,1,2,3,4,5,6,7,8,9,10,11,12,13]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]') }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Prepare official application and isolated CPU runtime
+      - name: Prepare official comparison installation
+        if: github.event_name == 'workflow_dispatch'
         run: |
           curl -fsSL --retry 2 https://github.com/BitsTested/Mia/releases/download/v0.9.5/application.zip -o stock.zip
           echo '44d67a87a81d4390614567e491d750c8c5bdf68ab9e02b742dc2b6bf14e54ae6  stock.zip' | sha256sum -c -
           unzip -q stock.zip -d stock
+      - name: Start pinned isolated CPU runtime
+        run: |
           docker run -d --name eval096 --cpus=4 --memory=9g -p 127.0.0.1:19365:11434 -e OLLAMA_DEBUG=1 -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_NO_CLOUD=1 ollama/ollama:0.15.6@sha256:5f7a20da9b4d42d1909b4693f90942135bcabc335ee42d529c0d143c44a92311
           bash qa/096/wait_cpu.sh
           docker exec eval096 ollama pull qwen3:4b-instruct-2507-q4_K_M >pull.log 2>&1 || (tail -c 300 pull.log && exit 1)
-      - name: Compare both arms once with unloaded first turns
+      - name: Record each selected arm once with an unloaded first turn
         env:
           GROUP_ID: ${{ matrix.group }}
         run: |
           src=63d6689026f9d22a801f4577c9eb5434d526970f
-          arms="candidate stock"
-          if (( GROUP_ID % 2 )); then arms="stock candidate"; fi
+          arms=candidate
+          if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then
+            arms="candidate stock"
+            if (( GROUP_ID % 2 )); then arms="stock candidate"; fi
+          fi
           mkdir -p results
           for arm in $arms; do
             root=.
@@ -42,8 +49,10 @@ jobs:
             if [[ $arm == stock ]]; then root=stock/Mia-$src; revision=$src; fi
             echo "Running $arm"
             python3 qa/096/paired.py "$root" "$GROUP_ID" "$revision" "results/$arm.json"
-            docker restart eval096
-            bash qa/096/wait_cpu.sh
+            if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then
+              docker restart eval096
+              bash qa/096/wait_cpu.sh
+            fi
           done
       - name: Preserve runner counters
         if: always()
