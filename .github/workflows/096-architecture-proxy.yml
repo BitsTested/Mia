@@ -1,0 +1,41 @@
+name: MIA 0.9.6 Windows proxy recovery
+on:
+  push:
+    branches: [research/mia-096-offline-architecture]
+    paths: ['.github/workflows/096-architecture-proxy.yml']
+permissions:
+  contents: read
+jobs:
+  self-test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      # The frozen Windows job runs the complete unittest suite separately.
+      # Keep the same checks after the cancellation in the earlier shared job.
+      - uses: actions/checkout@v4
+        with:
+          ref: 0da1ddb71b34bdd74b49604359ff212c2e803465
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm frozen revision
+        run: |
+          if ((git rev-parse HEAD) -ne "0da1ddb71b34bdd74b49604359ff212c2e803465") { exit 1 }
+      - name: Cognitive runtime self-test
+        run: python mia_cognition.py --self-test
+      - name: Browser cognitive core
+        run: node tests/core.test.js
+      - name: Benchmark interface
+        run: |
+          python evaluate_handheld.py --help
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python evaluate_gpu.py --help
+      - name: Integrated local-route performance (no model)
+        run: python evaluate_local_routes.py --output local-routes.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-routes-windows-recovery
+          path: local-routes.json
