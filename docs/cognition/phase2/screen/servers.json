@@ -1,0 +1,407 @@
+{
+  "cpu-0": {
+    "zip_sha256": "f31817dc61cb4bd106d451344bb38e68490d5ef91ebce62adb3c281db38f78c2",
+    "arms": {
+      "native": {
+        "config": [
+          "native-no-repack",
+          4,
+          512,
+          "f16"
+        ],
+        "startup": 4.1607,
+        "ollama_launches": 0,
+        "placement": []
+      },
+      "micro": {
+        "config": [
+          "native-no-repack",
+          4,
+          128,
+          "f16"
+        ],
+        "startup": 4.7038,
+        "ollama_launches": 0,
+        "placement": []
+      },
+      "quant": {
+        "config": [
+          "native-no-repack",
+          4,
+          512,
+          "q8_0"
+        ],
+        "startup": 4.5715,
+        "ollama_launches": 0,
+        "placement": []
+      },
+      "managed": {
+        "config": [
+          "ollama",
+          4,
+          512,
+          "f16"
+        ],
+        "startup": 0.043,
+        "ollama_launches": 1,
+        "placement": [
+          "time=2026-12-23T11:31:25.983Z level=INFO source=ggml.go:494 msg=\"offloaded 0/37 layers to GPU\""
+        ]
+      }
+    }
+  },
+  "cpu-1": {
+    "zip_sha256": "0c111a86d6e9acc7799fd7bf7586765df69a4c5f54fa38df88ed3ed6d2a26d69",
+    "arms": {
+      "native": {
+        "config": [
+          "native-no-repack",
+          4,
+          512,
+          "f16"
+        ],
+        "startup": 4.6843,
+        "ollama_launches": 0,
+        "placement": []
+      },
+      "micro": {
+        "config": [
+          "native-no-repack",
+          4,
+          128,
+          "f16"
+        ],
+        "startup": 4.6735,
+        "ollama_launches": 0,
+        "placement": []
+      },
+      "quant": {
+        "config": [
+          "native-no-repack",
+          4,
+          512,
+          "q8_0"
+        ],
+        "startup": 4.5968,
+        "ollama_launches": 0,
+        "placement": []
+      },
+      "managed": {
+        "config": [
+          "ollama",
+          4,
+          512,
+          "f16"
+        ],
+        "startup": 0.0922,
+        "ollama_launches": 1,
+        "placement": [
+          "time=2026-12-23T11:30:03.956Z level=INFO source=ggml.go:494 msg=\"offloaded 0/37 layers to GPU\""
+        ]
+      }
+    }
+  },
+  "screen-0": {
+    "zip_sha256": "1f945bcb89f874b03cdd1c286ab103f1e9fa893c4fbceaaaec21b07c4551c724",
+    "arms": {
+      "E-exposure": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E-exposure",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.10.322.235 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      },
+      "E": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.11.725.141 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      }
+    }
+  },
+  "screen-1": {
+    "zip_sha256": "ae72992c375932a482132f35a8747f78428ddb2f4c9e54c917e0c4e4ce0698e4",
+    "arms": {
+      "E-exposure": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E-exposure",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.04.652.378 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      },
+      "E": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.04.105.434 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      }
+    }
+  },
+  "screen-2": {
+    "zip_sha256": "22c32037cb7895f349f001973a81608292e0642a172ebe54ade30c38e7c02322",
+    "arms": {
+      "E-exposure": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E-exposure",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.06.530.872 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      },
+      "E": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.06.272.653 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      }
+    }
+  },
+  "screen-3": {
+    "zip_sha256": "d1be90a869dd91c38217d771105102b58861b5062103f503e9ce235e916817ab",
+    "arms": {
+      "E-prior": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E-prior",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.07.877.400 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      },
+      "E": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.07.255.663 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      }
+    }
+  },
+  "screen-4": {
+    "zip_sha256": "f10d84cfb34d1df4365157fc1fd6a03c902fe5ea17af9f24f3f27ad3bc088579",
+    "arms": {
+      "E-prior": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E-prior",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.06.643.262 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      },
+      "E": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.06.769.644 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      }
+    }
+  },
+  "screen-5": {
+    "zip_sha256": "9b7d2e2269e75bedd305f8e399f53608be96de2c5d7a24d9dd939f343c482e50",
+    "arms": {
+      "E-prior": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E-prior",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.06.414.612 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      },
+      "E": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.06.419.601 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      }
+    }
+  },
+  "screen-6": {
+    "zip_sha256": "a254a048f8786ffb961bc245cb11ce532c33b96e87061e8faa50442ccc377e18",
+    "arms": {
+      "E-prior": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E-prior",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.06.326.320 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      },
+      "E": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.06.399.916 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      }
+    }
+  },
+  "screen-7": {
+    "zip_sha256": "08c7e0501cf242ce0f04a920d7a0b2a6cca7bce39b34328d051e64e0061061e4",
+    "arms": {
+      "E-ownership": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E-ownership",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.06.625.338 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      },
+      "E": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.06.730.774 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      }
+    }
+  },
+  "screen-8": {
+    "zip_sha256": "a4d7907d03fb774c37c4fe6700929f76bf8cf38d542a9bf016c2abf04890019b",
+    "arms": {
+      "E-revision": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E-revision",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.06.483.413 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      },
+      "E": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.06.472.487 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      }
+    }
+  },
+  "screen-9": {
+    "zip_sha256": "71690c74ccdfe20dc38eb69811e731744f407c6976e9bd4f3a3c96631edffc16",
+    "arms": {
+      "A": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "A",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.04.654.539 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      },
+      "B": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "B",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.04.653.539 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      },
+      "C": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "C",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.04.138.940 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      },
+      "D": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "D",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.04.657.242 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      },
+      "E": {
+        "checkpoint": "0e59917b42f92647df693078748dc4ef25d421f3",
+        "kind": "native-no-repack",
+        "arm": "E",
+        "requested_layers": 0,
+        "alive_at_end": true,
+        "launch_count": 1,
+        "allocations": [
+          "0.04.654.714 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+        ]
+      }
+    }
+  }
+}
