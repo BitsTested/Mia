@@ -8,7 +8,7 @@ from collections import defaultdict
 
 def ballots(root):
     directory = Path(__file__).parent
-    for prefix,source in (("cognition","bank"),("intervention","interventions"),("check","checks")):
+    for prefix,source in (("cognition","bank"),("intervention","interventions"),("check","checks"),("reserve","reserve")):
         bank = json.loads((directory/f"{source}.json").read_text(encoding="utf8"))
         for n,batch in enumerate(bank):
             d = root/f"{prefix}-{n}"

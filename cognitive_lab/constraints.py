@@ -69,3 +69,40 @@ def advisory(packet, lang):
         + ("Responde solo en español. " if lang=="es" else "Answer only in English. ")
         + source + " guidance: " + facts[lang])
     packet.audit["reference"] = source
+
+
+def single_offset(q):
+    """Independent arithmetic for one explicit 24-hour clock and one minute offset."""
+    clocks = re.findall(r"(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])",q)
+    offsets = re.findall(r"\b(\d{1,3}) (?:minutes?|minutos?) (before|after|antes|despues)\b",q)
+    if (len(clocks)!=1 or len(offsets)!=1 or len(re.findall(r"\d+",q))!=3 or
+            re.search(r"\b(?:not|no|except|about|around|casi|aproximadamente|am|pm|utc|gmt|a\.m|p\.m)\b",q)):
+        return None
+    hour,minute=map(int,clocks[0])
+    delta,direction=offsets[0]
+    target=60*hour+minute+int(delta)*(-1 if direction in ("before","antes") else 1)
+    if not 0<=target<1440 or hour//12 != (target//60)//12:
+        return None
+    return f"{target//60}:{target%60:02d}"
+
+
+def saved_exclusion(answer,question,restrictions):
+    """Never turn a saved exclusion into a medical diagnosis."""
+    from mia_turn_facts import _triggers
+    for line in restrictions:
+        for pattern in _triggers(line):
+            if pattern.search(question) and re.match(r"^\W*(?:yes|si|claro|sure|of course)\b",answer):
+                return True
+            for part in re.split(r"[,;.?!\n]|\b(?:but|pero|then|luego)\b",answer):
+                if not pattern.search(part):
+                    continue
+                if re.search(r"\b(?:avoid|without|exclude\w*|exclusion|free of|do not|don't|never|not|no|sin|"
+                             r"evit\w*|exclu\w*|prohib\w*|restriction|cannot|mustn't|libre de)\b",part):
+                    continue
+                if re.search(r"\b(?:include|contains?|are|son|contiene\w*)\b",part) and re.match(
+                        r"^\W*(?:no|avoid|never)\b",answer):
+                    continue
+                if re.search(r"[- ]free\b",part):
+                    continue
+                return True
+    return False

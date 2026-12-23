@@ -143,7 +143,19 @@ class Session:
         token = self.control.begin(resources=use)
         self._generation += 1
         self.phase = "thinking"
-        return self._pool.submit(self._run,self._generation,token,question,words,observations,"memory" in use)
+        generation = self._generation
+
+        def rollback():
+            with self._lock:
+                if self.control.finish(token) and generation==self._generation:
+                    self.phase = "idle"
+        try:
+            job = self._pool.submit(self._run,generation,token,question,words,observations,"memory" in use)
+        except BaseException:
+            rollback()
+            raise
+        job.add_done_callback(lambda item: rollback() if item.cancelled() else None)
+        return job
 
     def _run(self, generation, token, question, words, observations, memory):
         pending = []

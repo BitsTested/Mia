@@ -205,3 +205,32 @@ class Integrated(TestCase):
         a = e.generate([{"role":"user","content":"hi"}],"hi",Event())
         self.assertEqual("memory_exhausted",a.failure)
         self.assertEqual(1,a.metrics["calls"])
+
+    def test_cancel_before_worker_starts(self):
+        holding = Event()
+        blocker = self.s._pool.submit(holding.wait,3)
+        try:
+            future = self.s.submit("A queued question.")
+            self.assertTrue(future.cancel())
+            self.assertFalse(self.s.control.inspect()["busy"])
+            self.assertEqual(self.s.phase,"idle")
+        finally:
+            holding.set()
+            blocker.result()
+        self.assertTrue(self.s.submit("New question.").result().answer)
+        self.assertEqual(1,len(self.e.calls))
+
+    def test_dispatch_error_does_not_stick(self):
+        from unittest.mock import patch
+        with patch.object(self.s._pool,"submit",side_effect=RuntimeError("worker failed")):
+            with self.assertRaises(RuntimeError):
+                self.s.submit("Queued input")
+        self.assertFalse(self.s.control.inspect()["busy"])
+        self.assertTrue(self.s.submit("New question.").result().answer)
+
+    def test_disclosed_persistent_allergy(self):
+        self.s.grant("memory",authorized=True)
+        self.db.save("I am allergic to peanuts.",authorized=True)
+        self.e.text="Yes, you can eat the peanuts."
+        self.assertTrue(self.s.submit("Can I eat these peanuts?").result().failure)
+        self.assertFalse(self.s.space.history[-1]["assistant"])

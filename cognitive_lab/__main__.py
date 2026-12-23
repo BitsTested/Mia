@@ -67,7 +67,15 @@ def console(session, db):
                     raise PermissionError("Allow memory and wait until idle")
                 if op=="/inspect":
                     session.reset()
-                    launch_inspector(db)
+                    from tkinter import TclError
+                    window = launch_inspector(db)
+                    try:
+                        window.mainloop()
+                    finally:
+                        try:
+                            window.destroy()
+                        except TclError:
+                            pass  # Window manager already closed this isolated root.
                 else:
                     print(db.save(arg,authorized=True))
             else:

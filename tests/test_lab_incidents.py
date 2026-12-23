@@ -26,3 +26,28 @@ class Incidents(TestCase):
         p = Workspace(grounded=True).prepare(q,None,{})
         self.assertTrue(verify("Stay clear, but it's not a sign of a live electrical hazard.",q,p))
         self.assertFalse(verify("Stay clear and call a qualified electrician from safety.",q,p))
+
+    def test_relative_time(self):
+        from cognitive_lab.constraints import single_offset
+        for q,expected in (("Arrive 14 minutes before 8:03","7:49"),
+                           ("a las 14:51, 20 minutos despues","15:11"),
+                           ("15 minutes after 23:58",None),("not 5 minutes before 12:00",None),
+                           ("15 minutes before 5:00 or 16:00",None)):
+            self.assertEqual(expected,single_offset(q))
+        q="Doors open 22 minutes before 17:10."
+        p=Workspace(grounded=True).prepare(q,None,{})
+        self.assertEqual("clock_mismatch",verify("16:38.",q,p))
+        self.assertFalse(verify("Doors open at 16:48.",q,p))
+
+    def test_saved_family_exclusion(self):
+        from cognitive_lab.ledger import Ledger
+        import tempfile
+        with tempfile.TemporaryDirectory() as home, Ledger(home,"synthetic") as db:
+            db.save("My workshop refreshments must exclude all dairy.",authorized=True)
+            q="What would travel well for my workshop?"
+            p=Workspace(grounded=True).prepare(q,db,{})
+            self.assertIn("mandatory user restriction",p.audit["selected"])
+            self.assertEqual("saved_exclusion",verify("Pack dried fruit and cheese.",q,p))
+            self.assertFalse(verify("Take a washed apple.",q,p))
+            other=Workspace(grounded=True).prepare("What is the boiling point of water?",db,{})
+            self.assertFalse(other.limits)

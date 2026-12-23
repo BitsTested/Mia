@@ -78,8 +78,9 @@ def main():
     parser.add_argument("output",type=Path)
     parser.add_argument("--intervene", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--reserve", action="store_true")
     args = parser.parse_args()
-    data = Path(__file__).with_name("checks.json" if args.check else "interventions.json" if args.intervene else "bank.json").read_bytes()
+    data = Path(__file__).with_name("reserve.json" if args.reserve else "checks.json" if args.check else "interventions.json" if args.intervene else "bank.json").read_bytes()
     bank = json.loads(data)
     index = args.index
     batch = bank[index]
@@ -90,6 +91,8 @@ def main():
         order = [(a,NATIVE) for a in (("first","third") if index==4 else ("E","grounded"))]
     if args.check:
         order = [(a,NATIVE) for a in (("t2","t4","b128") if index==3 else ("checked",))]
+    if args.reserve:
+        order = [("reserve",NATIVE)]
     random.Random(9623+index).shuffle(order)
     host = next(line.split(":",1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
                 if line.startswith("model name"))
