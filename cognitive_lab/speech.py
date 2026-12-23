@@ -1,4 +1,4 @@
-"""Offline experiment. No recording, model loading, storage, actions or worker threads."""
+"""Offline experiment. No device opened or assets loaded on import."""
 from dataclasses import dataclass, field
 from functools import lru_cache
 from math import exp, isfinite
@@ -7,7 +7,8 @@ from threading import Lock
 import unicodedata
 
 from mia_cognition import conversational_language, requested_language
-from mia_voice import _protect_utterance
+from mia_voice import (LocalSpeech, Transcript, _capture_decoder, _clause_break, _NoSpeechFrames,
+                       _protect_utterance, summarize_segments, supported_transcript)
 
 
 def _text(value):
@@ -204,3 +205,108 @@ def avatar_cue(phase, *, uncertainty=0.0, engagement=0.0, elapsed=0.0,
             "mouth": mouth, "processing": phase == "thinking",
             "engagement": round(attention, 5) if phase != "failed" else 0.0,
             "uncertainty": caution, "listen": phase == "listening"}
+
+
+def greeting_intent(text):
+    """High precision hint, never alter the transcript or authorize an action.
+
+    A clipped salutation like "I" only counts immediately before a complete
+    check-in. Do not mask a separate request, quoted example or correction.
+    """
+    if not isinstance(text, str) or not text or len(text) > 128:
+        return False
+    line = re.sub(r"[\s,¡!¿?.…—-]+", " ", text.casefold()).strip()
+    line = re.sub(r"^(?:(?:um+|uh+|erm|eh+|este|bueno) ){1,2}", "", line)
+    en = r"(?:(?:hello|hi|hey)(?: there)?(?: mia)? )?"
+    check = r"how (?:are you(?: doing| feeling)?|is it going|have you been)(?: today| this morning| tonight)?(?: mia)?"
+    es = r"(?:hola(?: m[ií]a)? )?(?:qu[eé] tal|c[oó]mo (?:est[aá]s|vas|te va|andas))(?: hoy)?(?: m[ií]a)?"
+    bare = r"(?:hi|hey|hello|hola|buenas|buenos d[ií]as|buenas (?:tardes|noches))(?: m[ií]a)?"
+    return bool(re.fullmatch(fr"(?:{bare}|(?:i |{en}){check}|{es})", line))
+
+
+class PauseSpeech(LocalSpeech):
+    """Lab-only alternative. Check a single clear pause before guessing one language.
+
+    Never combine a forced-language guess with a detected clause. Both
+    sides must independently pass the same checks as the existing split.
+    """
+    def transcribe(self, audio, language="auto", *, supported_only=False, decoder=None):
+        split = (_clause_break(audio) if language == "auto" and supported_only
+                 and decoder is not None and self.model is not None else None)
+        if split is None:
+            return super().transcribe(audio, language, supported_only=supported_only, decoder=decoder)
+
+        from time import perf_counter
+        self.last_decode_metrics = {}
+        started = perf_counter()
+        parts = []
+        for piece in (audio[:split], audio[split:]):
+            wrapper = _capture_decoder(self.model)
+            if wrapper is None:
+                break
+            try:
+                stream, info = self._segments(wrapper, piece, "auto", deterministic=True)
+            except _NoSpeechFrames:
+                break
+            if info.language not in ("en", "es") or not .4 <= info.language_probability <= 1:
+                break
+            parts.append((stream, info))
+        if len(parts) == 2 and parts[0][1].language != parts[1][1].language:
+            ready = perf_counter()
+            left, right = (summarize_segments(*part) for part in parts)
+            if supported_transcript(left) and supported_transcript(right):
+                self.last_decode_metrics = {"asr_setup_vad_ms": round((ready-started)*1000,3),
+                                            "asr_decode_ms": round((perf_counter()-ready)*1000,3)}
+                return Transcript(left.text + " " + right.text, right.language,
+                                  min(left.language_probability, right.language_probability),
+                                  (left.uncertain + right.uncertain)[:20], mixed=True)
+        # Keep the whole clip when split evidence is inconclusive. Avoid
+        # another split on the parent path and retain explicit review.
+        fallback = perf_counter()
+        result = super().transcribe(audio, language, supported_only=True, decoder=None)
+        self.last_decode_metrics["asr_setup_vad_ms"] += round((fallback-started)*1000,3)
+        return result
+
+
+def _boundary(text):
+    """One conservative prose break. Keep abbreviations, quotes and lists intact."""
+    if len(text) < 48 or re.search(r'[0-9\n<>:/_"“”*=\x60]', text):
+        return None
+    stop = re.search(r"[.!?]", text)
+    if stop is None or not 14 <= stop.end() <= 140:
+        return None
+    pos = stop.end()
+    if not re.search(r"[a-záéíóúñ]{3}[.!?]$", text[:pos]):
+        return None
+    if not re.match(r" [¿¡]?[A-ZÁÉÍÓÚÑ]", text[pos:]):
+        return None
+    return pos
+
+
+def prepared_parts(result, render, *, cancelled, split=False):
+    """Pull at most two audio buffers from a *completed* accepted lab turn.
+
+    The owner must supply the current turn cancellation callback and a
+    verified local renderer. Recheck the same callback at the sink. The
+    generator owns neither an audio device nor a background producer.
+    """
+    from .engine import Completion
+    if not isinstance(result, Completion) or result.failure or not result.answer.strip():
+        return
+    audit = result.metrics.get("audit", {})
+    if ("verification_s" not in result.metrics or result.metrics.get("done_reason") != "stop"
+            or audit.get("arm") != "E" or audit.get("language") not in ("en", "es")):
+        return
+    text = result.answer
+    ordinary = audit.get("mode") == "ordinary" and not audit.get("exposure")
+    cut = _boundary(text) if split and ordinary else None
+    if cut and (_protect_utterance(text[:cut]) or _protect_utterance(text[cut+1:])):
+        cut = None
+    segments = (text[:cut], text[cut+1:]) if cut else (text,)
+    for part in segments:
+        if cancelled():
+            return
+        rendered = render(part, audit["language"], cancelled=cancelled)
+        if rendered is None or cancelled():
+            return
+        yield rendered

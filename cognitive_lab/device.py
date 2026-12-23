@@ -218,6 +218,26 @@ def _runtime(runtime):
     return out
 
 
+def attributed_compute(report, evidence):
+    """Accept only fresh process/adapter/turn-matched compute, never generic GPU load."""
+    from qa.architecture.layer_trial import matched_compute
+    if not isinstance(evidence,dict) or _runtime(report)["backend"] != "vulkan":
+        return False
+    for key in ("runner_pid", "engine_epoch", "runner_generation"):
+        if type(report.get(key)) is not int or report[key] <= 0:
+            return False
+    if not all(type(report.get(k)) is str and report[k] for k in ("adapter","turn_id")):
+        return False
+    import math
+    start, end = report.get("started"), report.get("ended")
+    if (not all(type(x) in (int,float) and math.isfinite(x) for x in (start,end)) or
+            not 0 < start < end or not 0 <= monotonic()-end <= 1):
+        return False
+    if any(type(evidence.get(k)) is not int for k in ("generation","engine_epoch","runner_pid")):
+        return False
+    return matched_compute(dict(report, generation=report["runner_generation"], activity=evidence)) is True
+
+
 def snapshot(*, detailed=False, runtime=None):
     host = host_identity()
     state = device_status(include_commit=True)

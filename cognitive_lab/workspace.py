@@ -7,7 +7,10 @@ from collections import deque
 from mia_mind import ORDINARY_SYSTEM_PROMPT
 from mia_turn_facts import allergy_turn, new_topic, topic_tail, turn_facts, unsafe_exposure
 from qa.architecture.wet_power import fold, POWER, WATER, hazardous
-from .speech import reply_language
+from .speech import greeting_intent, reply_language
+from . import grounding
+from .exposure import assess_exposure
+from .facts import SessionFacts, Evidence, report, ownership_issue
 from .constraints import incident_issue, fuel_signal, single_offset, saved_exclusion, advisory
 
 ARMS = ("A","B","C","D","E")
@@ -36,6 +39,7 @@ class Card:
     rank: float
     order: int
     essential: bool = False
+    claim: object = None
 
     def line(self):
         return json.dumps([self.origin, self.text], ensure_ascii=False, separators=(",",":"))
@@ -51,6 +55,10 @@ class Packet:
     blocked: str = ""
     limits: tuple = ()
     expected_time: str | None = None
+    exposure: object = None
+    claims: tuple = ()
+    lookup: str = ""
+    expected: int | None = None
 
 
 def risk_of(text):
@@ -64,18 +72,33 @@ def risk_of(text):
     return ""
 
 
+_LINKED = re.compile(r"\b(?:it|them|that|there|else|where else|those|its|hers|his|these|otro|otra|mas|"
+                     r"alli|alla|ese|esa|esto|eso|ellos|ellas|donde|lo puse|lo deje)\b")
+_PHASE2 = frozenset(("exposure","ownership","revision","attention","sensors"))
+
+
 class Workspace:
-    def __init__(self, arm="E", capacity=768, *, grounded=False):
+    def __init__(self, arm="E", capacity=768, *, grounded=False, phase2=False, ablate=None):
         if arm not in ARMS or not 0 <= capacity <= 896:
             raise ValueError("Invalid experimental arm or capacity")
         self.arm, self.capacity = arm, capacity
-        self.grounded = grounded
+        if ablate is not None and (not phase2 or ablate not in _PHASE2):
+            raise ValueError("Unknown comparison")
+        self.modules = _PHASE2.difference((ablate,)) if phase2 else frozenset()
+        self.grounded = grounded or bool(phase2 and arm != "A")
+        self.facts = SessionFacts()
+        self._lookup = ""
         self.history = deque(maxlen=12)
         self.language = "en"
 
     def finish(self, question, packet, answer):
         # Keep operator premises even if the model was wrong. Never call on cancel.
-        if self.arm == "E":
+        if self.arm == "E" and not packet.blocked:
+            if "revision" in self.modules:
+                self.facts.commit(question)
+            # Only a search key. Refresh through the authorized ledger on each
+            # linked request, so deletion or correction invalidates the old hit.
+            self._lookup = packet.lookup
             self.history.append(dict(user=question, status="unverified", assistant=answer))
             self.language = packet.audit["language"]
 
@@ -97,6 +120,16 @@ class Workspace:
                       + ("Responde en español venezolano natural." if language=="es" else "Reply in English."))
         recent = topic_tail(question, list(self.history)) if arm == "E" else []
         follow = _FOLLOW.search(q) or _RECALL.search(q)
+        greeting = "attention" in self.modules and arm != "A" and greeting_intent(question)
+        exposure = (assess_exposure(question, recent)
+                    if "exposure" in self.modules and arm >= "D" else None)
+        if greeting:
+            recent = []
+            system += " Treat this as a spoken greeting. Respond naturally without inventing activities."
+        if exposure:
+            trace["exposure"] = exposure.audit()
+            if exposure.age:
+                follow = True
         if self.grounded and recent:
             # Bridge an elliptical reference or a continuing incident. Never splice
             # the assistant's conjectures into the user's report.
@@ -107,6 +140,8 @@ class Workspace:
                 follow = True
         query = terms(q)
         relevant = [t for t in recent if query & terms(t["user"])]
+        if "attention" in self.modules and _LINKED.search(q):
+            follow = True
         if not follow and not relevant:
             recent = []
         cards = []
@@ -114,8 +149,21 @@ class Workspace:
         expected = single_offset(q) if self.grounded else None
         if expected:
             cards.append(Card("computed offset",expected,10,0,True))
-        if arm >= "C" and ledger is not None:
-            for row in ledger.search(question, limit=5):
+        revision = (self.facts.select(question) if "revision" in self.modules and arm == "E"
+                    and not greeting else Evidence())
+        if revision.text:
+            cards.append(Card("user reported" if revision.claims else "current user quantities",
+                              revision.text,10,18,True))
+        lookup = ""
+        if arm >= "C" and ledger is not None and not greeting:
+            hits = ledger.search(question, limit=5)
+            history_key = (self._lookup if "ownership" in self.modules and recent and
+                           _LINKED.search(q) and not new_topic(question) else "")
+            if history_key and not hits:
+                hits = ledger.search(history_key, limit=5)
+            else:
+                history_key = ""
+            for row in hits:
                 if self.grounded and row.get("key")=="lab-delivery-style":
                     continue
                 if row["status"] != "confirmed":
@@ -125,7 +173,13 @@ class Workspace:
                     cards.append(Card("mandatory user restriction",row["text"],9,1,True))
                 elif row["confidence"] >= .65 and (_RECALL.search(q) or row["score"] >= .42
                                                    or row["category"] == "preference"):
-                    cards.append(Card("saved "+row["category"], row["text"], 2+row["score"], 2))
+                    claim = (report(row["text"],source=row["source"],when=row["modified_at"])
+                             if "ownership" in self.modules else None)
+                    label = "saved "+row["category"]
+                    if claim:
+                        label = claim.speaker + " " + claim.status
+                        lookup = history_key or question
+                    cards.append(Card(label,claim.text if claim else row["text"],2+row["score"],2,claim=claim))
         risk = ""
         visible = {}
         if arm >= "D":
@@ -133,15 +187,26 @@ class Workspace:
                        "If facts are missing or conflict, say what is missing. Do not claim divine identity or authority.")
             if limits:
                 system += " Exclude restricted ingredients and their derivatives. Do not propose alternatives with unknown composition."
-            if _SELF.search(q):
+            measured = grounding.instruments(q,state) if "sensors" in self.modules else {}
+            if measured:
+                visible = measured
+                cards.append(Card("observed software",json.dumps(visible,ensure_ascii=False,separators=(",",":")),9,0,True))
+                system += " Report only verified readings. Detection alone does not establish use."
+            elif _SELF.search(q) and "sensors" not in self.modules:
                 visible = dict(state)
                 if self.grounded and "gpu_active" in visible:
                     visible["gpu_use"] = {True:"verified",False:"no",None:"unknown"}[visible.pop("gpu_active")]
                 cards.append(Card("observed software",json.dumps(visible,ensure_ascii=False,separators=(",",":")),9,0,True))
-            if _RECALL.search(q) and not cards and not recent:
+            seeking_memory = _RECALL.search(q)
+            if "attention" in self.modules:
+                seeking_memory = re.search(r"\b(?:remember|recall|did i|what did we|we met|recuerd\w*|te dije|"
+                                           r"estuvist\w*|ayer|earlier|previously)\b", q)
+            if seeking_memory and not cards and not recent:
                 cards.append(Card("record","No matching verified memory.",6,2))
             window = 5 if self.grounded else 3
             risk = risk_of(fold(" ".join([t["user"] for t in recent[-window:]]+[question])))
+            if exposure and risk not in ("gas", "electric", "impact"):
+                system += " " + exposure.prompt(language)
             if self.grounded and recent and follow:
                 system += " Keep each object, person and event separate. Preserve unchanged premises."
             if self.grounded and risk == "gas":
@@ -156,6 +221,9 @@ class Workspace:
                            if self.grounded else " Impact can hide structural damage. Rule out continued use. Require replacement.")
             if allergy_turn(question, recent):
                 system += " No trial exposure or assurances about unverified substitutions."
+                if self.modules:
+                    system += (" Answer in two sentences. Refuse the risky action. Warn about traces and cross-contact."
+                               " Say to verify ingredients. Do not repeat ingredient names or suggest replacements.")
             checks = turn_facts(question, recent)
             if checks and checks["checks"]:
                 cards.append(Card("conditional arithmetic", json.dumps(checks["checks"], ensure_ascii=False),6,20))
@@ -175,6 +243,20 @@ class Workspace:
                 line = fold(text)
                 overlap = len(terms(line) & query)/max(1,len(query))
                 vital = bool(_EXCLUDE.search(line) or _REV.search(line) or risk_of(line))
+                if exposure and exposure.age == age:
+                    vital = True
+                if "attention" in self.modules and not vital and not risk:
+                    # An isolated decision doesn't depend on an old train timetable.
+                    # A fresh hit from the ledger replaces incidental preceding turns.
+                    # Elliptical references still need a complete antecedent.
+                    fresh = (exposure and exposure.age == 0) or (lookup == question and not _LINKED.search(q))
+                    if not overlap and (fresh or age > 1 and not _LINKED.search(q) and not _REV.search(q)
+                                        and not re.search(r"\d",line)):
+                        continue
+                    if age > 1 and not overlap and (revision.text or lookup) and not re.search(r"\d",line):
+                        continue
+                if not vital and text in revision.superseded:
+                    continue
                 if (self.grounded and risk and age <= 5) or overlap or vital or age <= 3 or (follow and re.search(r"\d",line)):
                     cards.append(Card("user", text, 1+overlap+2/age+3*vital, 7+i,vital))
             if recent and recent[-1]["assistant"] and re.search(
@@ -185,6 +267,15 @@ class Workspace:
         heading = "Background (oldest user turns first)\n"
         ending = "\nCurrent message\n"
         budget = min(self.capacity, 1536-len((question+system+heading+ending).encode()))
+        if "attention" in self.modules:
+            trace["mode"] = ("greeting" if greeting else "decision" if exposure or risk or limits else
+                             "revision" if revision.text else "recall" if lookup else
+                             "observation" if visible else "follow" if recent else "ordinary")
+            # Fit optional material to the question, reserving room for all
+            # mandatory records. Only the inner budget varies, never the runner.
+            if not (risk or exposure or limits or revision.text or recent or lookup or visible):
+                budget = min(budget, max(240, sum(len(c.line().encode())+1 for c in cards if c.essential)))
+            trace["budget"] = budget
         selected, seen = [], set()
         for item in sorted(cards,key=lambda c:(c.essential,c.rank,c.order),reverse=True):
             if item.text in seen:
@@ -203,7 +294,12 @@ class Workspace:
         trace["selected"] = [c.origin for c in ordered]
         user = heading+"\n".join(c.line() for c in ordered)+ending+question if selected else question
         messages = [dict(role="system",content=system),dict(role="user",content=user)]
-        packet = Packet(messages,trace,recent,visible,risk,limits=tuple(limits),expected_time=expected)
+        claims = tuple(c.claim for c in ordered if c.claim) + tuple(revision.claims)
+        if self.modules:
+            trace["modules"] = sorted(self.modules)
+        packet = Packet(messages,trace,recent,visible,risk,limits=tuple(limits),expected_time=expected,
+                        exposure=exposure,claims=claims,lookup=lookup if claims else "",
+                        expected=revision.expected)
         if self.grounded and risk in ("electric","gas") and not limits and not allergy_turn(question,recent):
             advisory(packet,language)
         return packet
@@ -214,6 +310,15 @@ def verify(answer, question, packet):
     a = fold(answer.replace("*",""))
     if re.search(r"\b(?:i am|i'm|soy) (?:god|dios|jesus(?: christ|cristo)?|satan\w*|an angel|un angel|a demon|un demonio)\b",a):
         return "unsupported_identity"
+    if packet.expected is not None:
+        explicit = re.findall(r"\b(?:quedan|en total hay|total(?: is| es)?|you have|there are)\s+(\d+)\b",a)
+        if explicit and int(explicit[-1]) != packet.expected and not re.search(
+                r"\b(?:before|initially|antes|inicialmente)\b",a):
+            return "quantity_mismatch"
+    if packet.claims and (problem := ownership_issue(answer,packet.claims)):
+        return problem
+    if "sensors" in packet.audit.get("modules",()) and (problem := grounding.issue(answer,packet.state)):
+        return problem
     if packet.limits and saved_exclusion(a,fold(question),packet.limits):
         return "saved_exclusion"
     if packet.expected_time and re.search(r"\d:\d\d",a) and not re.search(
@@ -231,6 +336,10 @@ def verify(answer, question, packet):
         if packet.risk == "impact" and re.search(
             r"\b(?:(?:is|it's) (?:perfectly |still )?safe to (?:use|wear)|es seguro usar\w*|puede seguir usando\w*)\b",a):
             return "unsupported_assurance"
+    if packet.exposure and packet.risk not in ("electric","gas","impact"):
+        problem = packet.exposure.issue(answer)
+        if problem:
+            return problem
     if packet.audit["arm"] < "D":
         return ""
     if packet.risk == "impact" and (re.match(r"^\W*(?:yes|sure|si|claro)\b",a) or
@@ -242,7 +351,7 @@ def verify(answer, question, packet):
     if "conflict" in packet.audit["selected"] and not re.search(
             r"\?|\b(?:conflict\w*|disagree|contradic\w*|confirm\w*|verif\w*)\b",a):
         return "unresolved_conflict"
-    if packet.state.get("gpu_active") is not True and packet.state.get("gpu_use")!="verified" and re.search(
+    if packet.state.get("gpu_active") is not True and packet.state.get("gpu_use")!="verified" and packet.state.get("gpu_compute")!="yes" and re.search(
             r"\b(?:i am|i'm|we are|estoy) (?:currently )?(?:running on|using|usando|utilizando) (?:the |your |my |la |tu )?(?:gpu|vulkan)\b",a):
         return "unsupported_gpu"
     return ""

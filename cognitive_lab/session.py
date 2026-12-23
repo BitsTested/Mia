@@ -24,7 +24,9 @@ class Session:
         self.control = Control(clock=clock)
         self.monitor = Monitor(clock=clock, last_close=last_close)
         self._speech = SpeechGate()
-        self.space = Workspace(grounded=True)
+        self.monitor.observe(mic_enabled=False, capture_verified=None)
+        self._maintenance_allowed = False
+        self.space = Workspace(phase2=True)
         self.phase = "idle"
         self.trace = deque(maxlen=32)
         self._generation = 0
@@ -36,12 +38,14 @@ class Session:
             self.control.grant(name, authorized=authorized)
             if name == "microphone":
                 self._speech.enable(True)
+                self.monitor.observe(mic_enabled=True,capture_verified=None)
 
     def revoke(self, name):
         with self._lock:
             self.control.revoke(name)
             if name == "microphone":
                 self._speech.enable(False)
+                self.monitor.observe(mic_enabled=False,capture_verified=None)
             if name in ("microphone","memory","observations"):
                 self.reset()
 
@@ -49,7 +53,7 @@ class Session:
         """Clear all transient evidence. Persistent removal requires separate operator action."""
         with self._lock:
             self.interrupt()
-            self.space = Workspace(capacity=self.space.capacity, grounded=True)
+            self.space = Workspace(capacity=self.space.capacity, phase2=True)
             self.trace.clear()
             self.control.set_tone("neutral",authorized=True)
 
@@ -62,7 +66,16 @@ class Session:
             self._engine.profile = policy
             self.monitor.observe(low_ram=None if policy["headroom_bytes"] is None else
                                  policy["headroom_bytes"] < 3*1024**3)
+            self._maintenance_allowed = policy["effective_profile"] != "reduced"
             return policy
+
+    def reflect(self, readings, *, budget_ms=4):
+        """Explicit host idle tick. A memory sample is required for every pass."""
+        with self._lock:
+            if (not self._maintenance_allowed or self.phase != "idle" or
+                    plan("balanced",readings)["effective_profile"] == "reduced"):
+                return False
+        return self.control.maintain(idle=True,budget_ms=budget_ms)
 
     def preference(self, style, *, authorized=False, persist=False):
         with self._lock:
@@ -163,7 +176,10 @@ class Session:
         try:
             if not self.control.checkpoint(token):
                 raise AnswerCancelled()
-            self.monitor.observe(memory=memory,available=self._engine.owned())
+            owned = self._engine.owned()
+            if not owned:
+                self.monitor.observe(loaded_model=None,layers=None,gpu_active=None)
+            self.monitor.observe(memory=memory,available=owned)
             try:
                 result = respond(self._engine,self.space,self._ledger if memory else None,
                                  self.monitor,question,token,commit=pending.append,
@@ -179,9 +195,17 @@ class Session:
                 if pending and not self.control.commit_if_active(token,pending[0]):
                     raise AnswerCancelled()
                 if result.failure in ("runtime_unverified","unavailable","engine_crashed","missing_model"):
-                    self.monitor.observe(available=False)
+                    self.monitor.observe(available=False,loaded_model=None,layers=None,gpu_active=None)
                 if "total_s" in result.metrics:
-                    self.control.record("inference",result.metrics["total_s"],not result.failure)
+                    if result.metrics.get("eval_count",0) and not result.failure:
+                        from mia_mind import DEFAULT_MODEL
+                        self.monitor.observe(loaded_model=DEFAULT_MODEL)
+                    if result.metrics.get("calls"):
+                        self.control.record("inference",result.metrics["total_s"],not result.failure)
+                        mode = result.metrics["audit"].get("mode")
+                        family = {"greeting":"greeting", "decision":"complex", "revision":"complex",
+                                  "recall":"memory"}.get(mode,"ordinary")
+                        self.control.record(family,result.metrics["total_s"],not result.failure)
                 self.trace.append(dict(**result.metrics,failure=result.failure))
                 return result
         finally:
@@ -213,6 +237,6 @@ class Session:
             self.interrupt()
             self.control.shutdown()
             self._speech.enable(False)
-            self.space = Workspace(grounded=True)
+            self.space = Workspace(phase2=True)
             self.trace.clear()
         self._pool.shutdown(wait=wait,cancel_futures=True)

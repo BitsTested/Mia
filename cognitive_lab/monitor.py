@@ -6,6 +6,12 @@ import time
 
 class Monitor:
     FIELDS = {
+        "loaded_model": ("Residency changed", "check owned runtime"),
+        "previous_version": ("Version history changed", "check previous launch record"),
+        "mic_enabled": ("Microphone permission changed", "verify capture separately"),
+        "capture_verified": ("Capture state changed", "test input before assuming audio"),
+        "gpu_detected": ("Graphics discovery changed", "check execution independently"),
+        "layers": ("Placement changed", "check runner and activity"),
         "model": ("Model identity changed", "recheck compatibility"),
         "engine": ("Engine changed", "check local backend"),
         "gpu_active": ("GPU execution changed", "verify placement and compute again"),
@@ -29,7 +35,10 @@ class Monitor:
         for key,value in readings.items():
             if key not in self.FIELDS:
                 raise ValueError("Unrecognized instrument")
-            if key in ("engine","model","tools"):
+            if key == "layers":
+                if value is not None and (type(value) is not int or not 0 <= value <= 37):
+                    raise ValueError("Invalid layer count")
+            elif key in ("engine","model","tools","loaded_model","previous_version"):
                 if value is not None and (not isinstance(value,str) or len(value)>64 or "<|" in value):
                     raise ValueError("Invalid inventory")
             elif value is not None and type(value) is not bool:
@@ -40,6 +49,16 @@ class Monitor:
                 self.events.append(dict(time=self._clock(),field=key,was=self._facts[key],
                                         now=value,effect=effect,check=action))
             self._facts[key] = value
+
+    def runtime(self, observed, *, activity=None):
+        """Publish one trusted owned observation. Never retain activity across turns."""
+        from .device import _runtime, attributed_compute
+        data = _runtime(observed)
+        active = data["gpu_active"]
+        if data["backend"] == "vulkan" and attributed_compute(observed,activity):
+            active = True
+        self.observe(gpu_detected=data["radeon_vulkan_discovered"], gpu_active=active,
+                     layers=data["offloaded_layers"])
 
     def report(self):
         return {"app":"MIA 0.9.6 lab","local":True,"internet":"disabled","permissions":"no actions",

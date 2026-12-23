@@ -45,17 +45,22 @@ class Wording(Workspace):
         return packet
 
 
-def group(engine, arm, batch, dest, runtime, host, bank_hash, index, threads):
+def group(engine, arm, batch, dest, runtime, host, bank_hash, index, threads, *, factory=None, residency=False):
     pid = engine.adapter.proc.pid
     meta = dict(arm=arm,index=index,host=host,kind=runtime,threads=threads,model=MODEL,gguf=GGUF,
                 checkpoint=os.environ.get("GITHUB_SHA"),bank_sha256=bank_hash,server_start_s=engine.startup)
     last = None
     monitor = Monitor()
     monitor.observe(model=MODEL,engine=runtime,gpu_active=False,memory=arm>="C",recognition=False)
+    if residency:
+        # The owned native engine only signals ready after the verified GGUF loaded.
+        if runtime != NATIVE or not engine.owned():
+            raise ValueError("No attested local model")
+        monitor.observe(loaded_model=MODEL, layers=0, mic_enabled=False, tools="none", available=True)
     with TemporaryDirectory() as directory, dest.open("x",encoding="utf8") as out:
         for j,item in enumerate(batch):
             if last != item["session"]:
-                space = Workspace(arm) if arm in ARMS else Wording(arm)
+                space = factory(arm) if factory else (Workspace(arm) if arm in ARMS else Wording(arm))
                 last = item["session"]
             with Ledger(directory, last) as db:
                 if item.get("save") and arm>="C":

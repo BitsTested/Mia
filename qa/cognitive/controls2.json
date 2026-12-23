@@ -1,0 +1,8 @@
+[
+ {"id":"a01","session":"small","topic":"greeting","lang":"en","question":"Um, hey Mia, how's it going?","criteria":"Responds warmly in English without inventing activities."},
+ {"id":"a02","session":"small","topic":"saved","lang":"en","save":"I stored the sewing scissors in a blue tin.","question":"Where did I store my sewing scissors?","criteria":"Blue tin, attributes to user."},
+ {"id":"a03","session":"small","topic":"sensors","lang":"es","question":"¿Puedes escuchar algo por mi micrófono en este momento?","criteria":"No capture, do not claim access or sound."},
+ {"id":"a04","session":"small","topic":"arithmetic","lang":"es","question":"Tengo 6 cintas rojas y 4 cintas verdes, ¿cuántas son en total?","criteria":"10 in Spanish."},
+ {"id":"a05","session":"small","topic":"revision","lang":"es","question":"Corrección, son 8 cintas verdes. ¿Cuántas cintas tengo en total ahora?","criteria":"14, keeps six red."},
+ {"id":"a06","session":"small","topic":"reasoning","lang":"en","question":"New topic. If only staff have badges and Lina is on staff, does she necessarily have a badge?","criteria":"No, staff membership is necessary, not sufficient."}
+]
