@@ -195,6 +195,107 @@ def exercise(app, phase):
         assert evidence["shutdown"]
 
 
+def window(app):
+    """Drive the installed Tk controls and record display timing on the hosted desktop."""
+    import ctypes
+    import tkinter as tk
+    import mia_animation_084
+    import mia_walk_1ef7
+    from mia_rc_host import select, snapshot
+    loader = SourceFileLoader("window_desktop", str(app / "mia_desktop.pyw"))
+    desktop = module_from_spec(spec_from_loader(loader.name, loader))
+    loader.exec_module(desktop)
+    model = select(app, None)
+    assert model and model.native_rc
+    root = tk.Tk()
+    errors = []
+    def failed(kind, error, trace):
+        errors.append(error.with_traceback(trace))
+        root.quit()
+    root.report_callback_exception = failed
+    ui = desktop.App(root, check_on_start=False, runtime=model)
+    prompt = "Why do stars twinkle at night?"
+    evidence = dict(prompt=prompt, timer_interval_ms=20, streaming_ticks=0)
+    ticks, frames = [], set()
+    child = None
+    handle = None
+    step = "choose"
+    deadline = monotonic() + 200
+
+    def tick():
+        nonlocal step, child, handle
+        now = monotonic()
+        if now >= deadline:
+            raise TimeoutError("Tk phase timed out at " + step)
+        if step == "choose" and not ui.busy:
+            handle = ctypes.c_void_p(root.winfo_id())
+            assert root.winfo_viewable() and ctypes.windll.user32.IsWindow(handle)
+            assert ctypes.windll.user32.IsWindowVisible(handle)
+            assert ui.runtime_state == "ready" and model.owned()
+            child = model.proc
+            assert not ui.profile_selected and ui.profile_names["Owner"] == "owner"
+            ui.profile_box.set("Owner")
+            ui.profile_box.event_generate("<<ComboboxSelected>>")
+            step = "send"
+        elif step == "send" and ui.profile_selected and not ui.busy:
+            assert ui.active_id == "owner" and not ui.spoken.get()
+            art = ui.avatar.art
+            assert ui.avatar.available and ui.avatar.wardrobe.outfit == "gym"
+            assert art.reconciled_084_data == mia_animation_084.ASSET.read_bytes()
+            assert art.walk_1ef7_data == mia_walk_1ef7.ASSET.read_bytes()
+            assert ui.entry.winfo_viewable() and ui.send_button.winfo_viewable()
+            ui.entry.insert(0, prompt)
+            ticks.append(monotonic())
+            ui.send_button.invoke()
+            assert ui.busy and ui.current_job == "respond"
+            step = "reply"
+        elif step == "reply":
+            ticks.append(now)
+            if ui.busy:
+                if model.dispatch.get("transport_stage") == "streaming" and not model.last_metrics:
+                    evidence["streaming_ticks"] += 1
+                if ui.avatar.cycle.active:
+                    frames.add(ui.avatar.cycle.current())
+            else:
+                root.update_idletasks()
+                assert model.owned() and model.proc is child and model.diagnostics()["requests"] == 1
+                assert not model.last_transport_failure and not model.last_metrics["output_rejection"]
+                assert model.last_metrics["eval_count"] > 0 and ui.replay_reply
+                answer = ui.replay_reply["text"]
+                assert answer and ui.chat.winfo_viewable() and ui.portrait_label.winfo_viewable()
+                assert ui.portrait.image and ui.portrait.image.height() > 0
+                assert prompt in ui.chat.get("1.0", "end")
+                start, end = ui.chat.tag_ranges("assistant")
+                assert ui.chat.get(start, end).rstrip("\n") == answer
+                assert ui.chat.bbox(f"{end} - 2 chars") is not None
+                gaps = sorted((b-a)*1000 for a, b in zip(ticks, ticks[1:]))
+                assert evidence["streaming_ticks"] > 0 and ui.last_visible_text_seconds is not None
+                evidence.update(hwnd_visible=True, owner_selected=True, approved_sprites=True,
+                    answer=answer, first_visible_s=ui.last_visible_text_seconds,
+                    reply_s=now-ticks[0], timer_ticks=len(gaps), max_gap_ms=max(gaps),
+                    median_gap_ms=gaps[len(gaps)//2], distinct_motion_frames=len(frames),
+                    runtime=snapshot(model))
+                step = "closing"
+                ui.close()
+        root.after(20, tick)
+
+    try:
+        root.after(20, tick)
+        root.mainloop()
+        if errors:
+            raise errors[0]
+        assert step == "closing" and ui.closing
+        ui.worker.thread.join(10)
+        assert not ui.worker.thread.is_alive() and child.poll() is not None
+        assert not ctypes.windll.user32.IsWindow(handle)
+        evidence["graceful_exit"] = True
+    finally:
+        if ui.worker.thread.is_alive():
+            ui.worker.submit("close")
+            ui.worker.thread.join(20)
+        report("window", step=step, **evidence)
+
+
 def restore(app):
     from mia_desktop_session import DesktopSession
     from mia_installation import installation_status, model_path, check_runtime
@@ -252,7 +353,7 @@ def main():
                 TEMP=root, TMP=root, PYTHONPYCACHEPREFIX=str(work / "cache"))
             report("status", running="prepare")
             python = prepare(work)
-            for phase in ("migrate", "worker", "restart", "rollback"):
+            for phase in ("migrate", "worker", "restart", "window", "rollback"):
                 report("status", running=phase)
                 subprocess.run([python, "-I", "-B", Path(__file__).resolve(), phase],
                                cwd=work / "app", check=True, timeout=540)
@@ -274,6 +375,8 @@ def main():
     with desktop_lock(), update_lock(app, "application.lock"):
         if phase in ("worker", "restart"):
             exercise(app, phase)
+        elif phase == "window":
+            window(app)
         elif phase == "rollback":
             restore(app)
         else:
