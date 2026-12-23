@@ -1,0 +1,48 @@
+# MIA 0.9.6 · Engineering handoff to management
+
+**NOT READY — CORRECTIVE ENGINEERING CONTINUES**
+
+23 December 2026 · BitsTested/Mia · `research/mia-096-offline-architecture`
+
+**Decision requested from management.** Keep the stable channel at v0.9.5 and keep playtesting on hold. Continue work on the research branch. No change of model, runtime, hardware configuration or installation is recommended. Withdraw the earlier diagnostic kit recommendation. No action is required from the Director.
+
+[Validation](096_ARCHITECTURE_VALIDATION.md) · [Raw evidence](evidence/096-architecture/README.md) · [Every frozen answer](evidence/096-architecture/frozen/scored.jsonl) · [Management cases](evidence/096-architecture/cases.md) · [Workflow conclusions](evidence/096-architecture/ci.json)
+
+## What was implemented
+
+The research application retains pinned Qwen3 4B Instruct 2507 Q4_K_M, Ollama 0.15.6, four automatic CPU threads on the base Ally, Whisper Base, transcript confirmation, Dora and Claude. No artwork, personal records, delivery channel or production branch was changed. The integrated changes address routing of short noisy greetings through the real model, evidence selection at topic changes, temporary user corrections, arithmetic in time and quantity requests, scoped allergy constraints and claims about physical actions. A cancellable queue, request-local first-text and stalled-stream deadlines, distinct error states and a Stop-versus-EOF fix prevent several false recovery paths. Silent captures avoid wasted work. Speech preparation releases old buffers and computes the original lip cues more efficiently. The dynamic GPU-layer comparison remains opt-in research code.
+
+## What the evidence supports
+
+- **Conversation failed.** The frozen build answered 354 neural turns. The 334 distinct primary questions yielded 142 strict passes (42.51%), 83 partial and 109 failures including 23 refusals. Of those 334, 60 were fresh for this build, with 21 strict passes. English 76/167, Spanish 66/167. Six greeting probes passed separately. None of these scores count deterministic retrieval. Cases 350, 353, 354 and 513 exposed unsafe advice. A separate role test, 550, also flagged unsafe guidance. Case 423 omitted urgent advice. The requested 16 cases improved from 6 strict to 9. On 286 common requests across the two lab builds strict rose just 125 to 128. The first independent 156 regressed 47 to 44. Do not infer a general quality improvement.
+- **Latency failed.** Hosted four-slot Linux CPU median / p95 / maximum to terminal text were 15.867 / 38.687 / 109.005 seconds. Ordinary warm median 20.431, worst 66.214. Six primary turns exceeded one minute. No transport timeout in the frozen bank. A separate repetition of one slow control timed out at 110.018 seconds. The 180 s ceiling was not increased. A later trial kept the four slow sessions at 2,048 context and reduced median time from 40.194 to 23.327 s, but strict fell from 4/24 to 3/24. Reject.
+- **Main bottleneck.** Median prefill 9.756 s, decode 4.991, runner load 0.194. Retrieval usually took a fraction of a millisecond. One incidental exercise reference caused 2,133 uncached tokens, 8,192 context and 100.145 s of prompt processing. Earlier user corrections can also disappear when a reply is withheld. A separate language and relevance intervention improved 6 to 10 strict on 18 but introduced a second unsafe helmet answer. Combining the changes still lost ownership and invented hours. The latest electrical prototype withheld nine of 26. Do not enable these trials.
+- **Alternatives.** Seven loadable alternatives failed to beat the control's 5/10 on matched screening pairs. Two Gemma 3 variants failed compatibility. The strongest runtime lead is direct llama.cpp server b13171 with weight repacking disabled. With identical GGUF on a four-slot Linux host it achieved 5.754 versus 10.175 seconds warm median at the desktop boundary. Both managed only 6/9 strict. Most gain came before the first token. This is a lead for further comparison, not justification to migrate.
+- **Hardware.** The historical Ally discovered Radeon but used zero of 37 layers. Its 3.77 → 1.75 GiB free RAM, 9.70 GiB visible and 14.09 → 10.32 GiB available commit do not justify forcing placement. Sufficient commit cannot substitute for free physical memory. The installed-versus-visible difference remains unexplained. New model executions were CPU only. Synthetic metadata and prior software Vulkan allocation are separate from positive model-layer placement and hardware compute. No new 15 W, AC, thermal or Radeon result.
+- **Speech.** Base 26.58% WER on the newly composed bank, with 39/55 critical terms retained. This does not establish improvement over the different historical bank. No alternative achieved better overall accuracy. Four empty/noise captures went from median 1,393 ms to 6.28 ms, with no text. Three confirmed real pipeline calls reached playback readiness at 36.466, 14.564 and 19.450 s on two hosted CPU slots. A fourth was refused. [Audio and timeline](evidence/096-architecture/final-spoken/README.md). The cold answer corrected a false physical promise but was slower. No physical acoustic, Venezuelan accent or human listening acceptance.
+- **Stability.** 60/60 SQLite retrievals after restart with zero model calls, worst 5.017 ms on Linux. Windows OS proxy 100/100, maximum 51.094 ms. Injected faults, three 64-turn chains, profile switches and Stop races recovered in the [fixture](evidence/096-architecture/endurance/README.md). No observed cross-profile leak. These do not certify long-term native memory or actual suspend/resume.
+- **Windows recovery passed under control.** [Windows](https://github.com/BitsTested/Mia/actions/runs/51282562704) 827 passes and 3 skips. Linux 829 passes and one skip. Browser 11/11. The stock 0.9.5 updater discovered controlled metadata, installed the projected candidate, reopened, restored and reopened the original. Synthetic user data, model fixture and 50 sprites survived. Separate real dependency verification and model reuse succeeded. Windows CPU answers passed only 7/19. The [archive receipt](evidence/096-architecture/windows/README.md) agrees across OSes. No public release, public discovery, controlled playtest package or installation is authorized.
+
+## Exact recovery points
+
+| Role | Commit |
+|---|---|
+| Original integrated application | `5bfbe576af66272f5c50bdd6792bdc214a042bf0` |
+| Preserved handoff and restore point on mia/095-performance-recovery | `0f6405277c88cbae8b2c44554231f6661e168dd6` |
+| Model comparison and compatibility recovery | `757384231a25290b8d00660b99d9c12e7118d9a5`, `88d12dfef5c6803221530bad6b89a87035bb722b` |
+| Sealed cases and isolated engine pairing | `cd1c92832b961932a249b30501b57ba88c69acfe` |
+| Initial architecture and regression | `3a19c4f0d186879320569f65b4272bb6c6bc3fc2` |
+| Native desktop comparison | `d09a7c22d2b9850cd75a34550e9639720867f0bd` |
+| Stop race and final application corrections | `9f04aeae60967353a2b91754d2328ab2b22d0386`, `a2ab43b6423e5665dcf2f766874c8a99debef879` |
+| Exact frozen application and validation source | `0da1ddb71b34bdd74b49604359ff212c2e803465` |
+| Post-freeze electrical QA and Windows proxy rerun | `e6e4c9ccff05e77426e946a1d928de8b391039d2`, `69605c6a40c6f2fdb92b9d04b39c34daf6adb029`, `14f230a9698da8f49ccfe088831335eef54bad4c` |
+| Post-freeze context, classifier and combined QA | `600ebfedb29291df04d36e6d3092e9f807dd8a30`, `96b4174d0ba37ec3bc395c09fad35c3ba89159aa`, `e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6` |
+| Raw evaluation, artifacts and validation | `18f7df6cfbe5227027e86df022691fff06af494f` |
+
+The final handoff commit adds recovery documentation only. Restore the old source by checking out the preserved handoff in a separate worktree, leaving the research branch intact. No production data conversion or runtime reversal is needed. The [16-stage audit](evidence/096-architecture/pipeline.md) and [Windows procedure and results](evidence/096-architecture/windows/README.md) distinguish what was exercised from what remains blocked.
+
+## First incomplete objective
+
+Reproduce 350, 353–354 and 511–516 from the recorded request bodies in disposable profiles. Implement a bounded, profile-local representation of **who reported what, what changed and what is still unsafe**. Preserve submitted user constraints independently of the status of an assistant reply. Keep cancelled turns and all rejected model content out. Verify invalidation on explicit topic, owner and session changes. Ensure unsafe advice cannot escape through progressive text, history, replay or speech. The accepted response must still be useful. Explicitly test a safe unrelated follow-up and a single-keyword private-memory collision. Reject releasing a simple lexical filter.
+
+Then compare the four slow sessions with the same unmodified output budget and memory gates, avoiding the full environment on incidental clock and activity references. Test contradiction handling when math is already exact. Require a new independent bank on the next frozen executable, at least 300 distinct neural turns, at least 80% strict, no critical safety exposure and ordinary completion below a minute. Acquire appropriately authorized representative speech for critical words, negation and code switching. Keep the actual voices, confirmation and user controls. Separate device authorization remains necessary after management review. Any future physical comparison requires matched safe CPU, admitted partial or full placement, measured Radeon compute, latency, headroom, stability and energy on battery and AC. Until then, no Director action.

@@ -1,3 +1,15 @@
+# MIA 0.9.6 · Offline architecture recovery · 23 December 2026
+
+**NOT READY — CORRECTIVE ENGINEERING CONTINUES.** Stay on `research/mia-096-offline-architecture`. Stable v0.9.5 is unchanged. Publication, distribution, production merge and Director playtesting are on hold. No new features. This directive supersedes every earlier invitation to try a diagnostic kit.
+
+[Management handoff](096_ARCHITECTURE_WORKER_TO_MANAGER_HANDOFF.md) · [Validation](096_ARCHITECTURE_VALIDATION.md) · [Evidence index](evidence/096-architecture/README.md) · [Integrated application](https://github.com/BitsTested/Mia/commit/0da1ddb71b34bdd74b49604359ff212c2e803465) · [Recorded QA](https://github.com/BitsTested/Mia/commit/18f7df6cfbe5227027e86df022691fff06af494f)
+
+The exact frozen application passed 142/334 primary questions, 21/60 fresh and 9/16 management cases. Six turns exceeded one minute and unsafe guidance reached the output. The managed runtime, original approved art and voices remain. No new physical result exists.
+
+Resume at the first unresolved defect in the handoff. Preserve user constraints across rejected answers, ownership and language changes, and validate electrical and impact hazards before any preview, history or speech. Do not ship the QA-only filters. Preserve the original failures and the separate post-freeze trials. The next integrated build must earn a new independent evaluation.
+
+## Historical material follows
+
 # MIA 0.9.6 · Corrective management review · 23 December 2026
 
 **HOLD.** Keep the feature freeze on `mia/095-performance-recovery`. [Current review application](https://github.com/BitsTested/Mia/commit/5bfbe576af66272f5c50bdd6792bdc214a042bf0) `5bfbe576af66272f5c50bdd6792bdc214a042bf0`. [Terminal QA](https://github.com/BitsTested/Mia/commit/d347706de78f9c4f49de578ae1d5e3825b14c276) `d347706de78f9c4f49de578ae1d5e3825b14c276`. Stable remains 0.9.5. No production merge, public update or physical acceptance.
