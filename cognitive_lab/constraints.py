@@ -40,3 +40,32 @@ def incident_issue(text, risk, question):
                     continue
                 return "possible_ignition_or_delay"
     return ""
+
+
+# Compact paraphrases for offline retrieval, never a response or permission.
+# Source scope, disagreement and access dates are in docs/cognition/SAFETY_AND_CONTROL.md.
+REFERENCES = {
+    "gas": ("Con Edison / PG&E", {
+        "en": "Leave the building immediately. Avoid switches, appliances and flames. Once outside at a safe distance, call emergency services immediately.",
+        "es": "Evacuar el edificio de inmediato. Evitar interruptores, aparatos y llamas. Desde afuera, a una distancia segura, llamar a emergencias de inmediato.",
+    }),
+    "electric": ("American Red Cross / ESFI", {
+        "en": "Wet equipment can electrocute even if it looks inactive. Stay clear of the water, plug and device. Never handle them or disconnect them yourself. Call qualified electrical help urgently from a safe place.",
+        "es": "Hay riesgo de electrocución aunque parezca apagado. Aléjate del agua, del enchufe y del equipo. No los toques ni los desconectes. Desde un lugar seguro pide ayuda urgente a un electricista calificado.",
+    }),
+}
+
+
+def advisory(packet, lang):
+    """Retrieve only for current safety decisions. Never replace the user's question."""
+    q = packet.messages[-1]["content"]
+    if not packet.risk in REFERENCES or re.search(
+            r"\b(?:recap|report|summary|log|summarize|resumen|informe|registro)\b",q.split("Current message\n")[-1],re.I):
+        return
+    source, facts = REFERENCES[packet.risk]
+    packet.messages[0]["content"] = (
+        "You are MIA. Address the immediate danger using ALL the safety guidance below. "
+        "Use direct action verbs. Omit speculation, causes and exceptions. "
+        + ("Responde solo en español. " if lang=="es" else "Answer only in English. ")
+        + source + " guidance: " + facts[lang])
+    packet.audit["reference"] = source

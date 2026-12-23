@@ -1,0 +1,108 @@
+"""Synthetic-source intervention on identical strings. No waveform retention."""
+import json, io, sys, os, hashlib, time, wave
+from pathlib import Path
+import numpy as np
+from scipy.signal import resample_poly
+D=Path(os.environ['TMPDIR'])
+bank=[r for r in map(json.loads,(D/'spanish-pair.jsonl').read_text().splitlines()) if r['arm']=='auto']
+assert len(bank)==13
+# Reuse only the eSpeak callback definitions and ASR instrumentation from the paired harness.
+if '--claude' not in sys.argv:
+    import ctypes as c, espeakng_loader as el
+    import json,numpy as np
+    from pathlib import Path
+    import subprocess,os,wave
+    from scipy.signal import resample_poly
+    D=Path(os.environ['TMPDIR'])
+    lib=el.load_library()
+    rate=lib.espeak_Initialize(2,0,str(Path(el.get_data_path()).parent).encode(),0)
+    assert rate>=16000, rate
+    chunks=[]
+    @c.CFUNCTYPE(c.c_int,c.c_void_p,c.c_int,c.c_void_p)
+    def cb(ptr,n,events):
+     if ptr and n: chunks.append(c.string_at(ptr,n*2))
+     return 0
+    lib.espeak_SetSynthCallback(cb)
+    def synth(text,voice,speed):
+     assert lib.espeak_SetVoiceByName(voice.replace("en-gb","en").encode())==0,voice
+     assert lib.espeak_SetParameter(1,speed,0)==0
+     chunks.clear()
+     b=text.encode('utf8')
+     assert lib.espeak_Synth(b,len(b)+1,0,1,0,1|4096,None,None)==0
+     data=np.frombuffer(b''.join(chunks),dtype='<i2').astype('f')/32768
+     return resample_poly(data,16000,rate).astype('f')
+from faster_whisper import WhisperModel
+import mia_voice as v, mia_desktop_session as desktop
+sys.path.insert(0,'qa/1ef7')
+from asr import words,errors,PIN,SHA
+from evaluate_voice import reject_network
+base=next(Path(os.environ['WHISPER_CACHE']).glob('models*/snapshots/'+PIN))
+with open(base/'model.bin','rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==SHA
+sys.addaudithook(reject_network)
+class Trace(v.LocalSpeech):
+    def _segments(self, backend,audio,language,*,deterministic):
+        stream,info=super()._segments(backend,audio,language,deterministic=deterministic)
+        probabilities=dict(info.all_language_probs or ())
+        self.metrics.append(dict(request=language,detected=info.language,confidence=info.language_probability,
+            en=probabilities.get('en'),es=probabilities.get('es'),vad_seconds=info.duration_after_vad))
+        return stream,info
+start=time.perf_counter()
+speech=Trace()
+speech.model=WhisperModel(str(base),device='cpu',compute_type='int8',cpu_threads=1,local_files_only=True)
+init=time.perf_counter()-start
+label='claude' if '--claude' in sys.argv else 'f3'
+session=desktop.DesktopSession(D/(label+'.db'),object(),speech,selective_repair=True)
+speech.metrics=[]
+speech.transcribe(np.zeros(16000,dtype='f'),'en')
+meta={}
+if label=='claude':
+    import mia_neural_voice as neural
+    assert neural.ready('Claude')
+    voices={'Claude':neural.load_engine('Claude',threads=1)}
+    def stimulus(row):
+        pcm=neural.synthesize(row['reference'],'Claude','es',engines=voices,regional=False)
+        with wave.open(io.BytesIO(pcm)) as buf:
+            assert buf.getnchannels()==1 and buf.getsampwidth()==2
+            samples=np.frombuffer(buf.readframes(buf.getnframes()),dtype='<i2').astype('f')/32768
+            return resample_poly(samples,16000,buf.getframerate()).astype('f')
+else:
+    class Voice(c.Structure):
+        _fields_=[('name',c.c_char_p),('languages',c.c_char_p),('identifier',c.c_char_p)]
+    lib.espeak_GetCurrentVoice.restype=c.POINTER(Voice)
+    lib.espeak_TextToPhonemes.restype=c.c_char_p
+    def stimulus(row):
+        return synth(row['reference'],row['voice']+'+f3',row['wpm'])
+    for voice in ['es-419','es','es-419+f3','es+f3','es-VE']:
+        rc=lib.espeak_SetVoiceByName(voice.encode())
+        meta[voice]=dict(status=rc)
+        if rc==0:
+            vinfo=lib.espeak_GetCurrentVoice().contents
+            phrase=c.c_char_p(bank[4]['reference'].encode())
+            meta[voice].update(name=vinfo.name.decode(),id=vinfo.identifier.decode(),
+                    phones=lib.espeak_TextToPhonemes(c.byref(phrase),1,2).decode())
+    (D/'spanish-profiles.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n')
+with (D/('spanish-'+label+'.jsonl')).open('x') as f:
+    for row in bank:
+        signal=stimulus(row)
+        session.configure('auto',False,None)
+        session.mind.language='en'
+        speech.record=lambda *a,**kw:signal
+        speech.metrics=[]
+        review={}
+        failure=None
+        start=time.perf_counter()
+        try:
+            review=session.listen(lambda _:None)
+        except ValueError as err:
+            failure=str(err)
+        ms=round((time.perf_counter()-start)*1000,2)
+        heard=review.get('original','')
+        ref=words(row['reference'])
+        assert not session.mind.session_turns
+        result=dict(id=row['id'],arm=label,reference=row['reference'],words=len(ref),errors=errors(ref,words(heard)),
+            ms=ms,heard=heard,language=review.get('language'),failure=failure,passes=speech.metrics,
+            input_sha256=hashlib.sha256(signal.tobytes()).hexdigest())
+        f.write(json.dumps(result,ensure_ascii=False)+'\n');f.flush()
+        print(label,row['id'],heard,flush=True)
+        session.discard()
+session.close()

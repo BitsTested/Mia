@@ -1,0 +1,108 @@
+import ctypes as c, espeakng_loader as el
+import json,numpy as np
+from pathlib import Path
+import subprocess,os,wave
+from scipy.signal import resample_poly
+D=Path(os.environ['TMPDIR'])
+lib=el.load_library()
+rate=lib.espeak_Initialize(2,0,str(Path(el.get_data_path()).parent).encode(),0)
+assert rate>=16000, rate
+chunks=[]
+@c.CFUNCTYPE(c.c_int,c.c_void_p,c.c_int,c.c_void_p)
+def cb(ptr,n,events):
+ if ptr and n: chunks.append(c.string_at(ptr,n*2))
+ return 0
+lib.espeak_SetSynthCallback(cb)
+def synth(text,voice,speed):
+ assert lib.espeak_SetVoiceByName(voice.replace("en-gb","en").encode())==0,voice
+ assert lib.espeak_SetParameter(1,speed,0)==0
+ chunks.clear()
+ b=text.encode('utf8')
+ assert lib.espeak_Synth(b,len(b)+1,0,1,0,1|4096,None,None)==0
+ data=np.frombuffer(b''.join(chunks),dtype='<i2').astype('f')/32768
+ return resample_poly(data,16000,rate).astype('f')
+import hashlib,sys,time,resource
+E=Path('docs/cognition/evidence')
+# Reproduce the preceding eSpeak calls, including order and speed.
+if '--pipeline' in sys.argv:
+    for text in ('Hello, how are you doing?', 'How can I keep a book dry in my bag?'):
+        synth(text,'en-us',145)
+    np.save(D/'pipeline.npy',synth('¿Qué hora es en mi casa?','es-419',145))
+    sys.exit(0)
+rows=list(map(json.loads,(E/'speech-asr.jsonl').read_text().splitlines()))
+clips=[]
+for r in sorted((r for r in rows if r['arm']=='auto' and r['id']<=22),key=lambda r:r['id']):
+    pcm=synth(r['reference'],r['voice'],r['wpm'])
+    if r['id']>=19:
+        pcm=np.clip(pcm,-1,1)
+        assert hashlib.sha256(pcm.tobytes()).hexdigest()==r['pcm_sha256']
+        clips.append((r['reference'],r['voice'],r['wpm'],pcm))
+clips.append(('¿Qué hora es en mi casa?', 'es-419',145,np.load(D/'pipeline.npy')))
+for text,speed in [
+    ('Hola, ¿cómo te va?',145),
+    ('Buenas tardes, ¿todo bien?',165),
+    ('¿Tienes tiempo para conversar?',155),
+    ('¿Cuánto falta para el viernes?',170),
+    ('Eran cuarenta y dos personas.',180),
+    ('Faltan nueve minutos, no cinco.',165),
+    ('No toques el cable mojado.',150),
+    ('Nunca uses esa escalera rota.',185)]:
+    clips.append((text,'es-419',speed,synth(text,'es-419',speed)))
+from faster_whisper import WhisperModel
+import mia_voice as v, mia_desktop_session as desktop
+sys.path.insert(0,'qa/1ef7')
+from asr import words,errors,PIN,SHA
+from evaluate_voice import reject_network
+base=next(Path(os.environ['WHISPER_CACHE']).glob('models*/snapshots/'+PIN))
+with open(base/'model.bin','rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==SHA
+sys.addaudithook(reject_network)
+fixed = "--fixed" in sys.argv
+class Trace(v.LocalSpeech):
+    def _segments(self, backend,audio,language,*,deterministic):
+        stream,info=super()._segments(backend,audio,language,deterministic=fixed or deterministic)
+        probabilities=dict(info.all_language_probs or ())
+        self.metrics.append(dict(request=language,detected=info.language,confidence=info.language_probability,
+            en=probabilities.get('en'),es=probabilities.get('es'),vad_seconds=info.duration_after_vad))
+        return stream,info
+start=time.perf_counter()
+speech=Trace()
+speech.model=WhisperModel(str(base),device='cpu',compute_type='int8',cpu_threads=1,local_files_only=True)
+init=time.perf_counter()-start
+session=desktop.DesktopSession(D/('spanish-fixed.db' if fixed else 'spanish-lab.db'),object(),speech,selective_repair=True)
+speech.metrics=[]
+speech.transcribe(np.zeros(16000,dtype='f'),'en')
+output=D/('spanish-fixed.jsonl' if fixed else 'spanish-pair.jsonl')
+with output.open('x') as f:
+ for i,(text,voice,speed,pcm) in enumerate(clips,1):
+    arms=['fixed'] if fixed else ['auto','es','slow']
+    for arm in arms[i%3:]+arms[:i%3]:
+        session.configure('auto' if arm in ('auto','fixed') else 'es',False,None)
+        session.mind.language='en'
+        started=time.perf_counter()
+        signal=pcm
+        if arm=='slow':
+            cmd=['ffmpeg','-loglevel','error','-f','f32le','-ar','16000','-ac','1','-i','pipe:0',
+                 '-filter_threads','1','-af','atempo=0.85','-f','f32le','pipe:1']
+            signal=np.frombuffer(subprocess.run(cmd,input=pcm.tobytes(),stdout=subprocess.PIPE,check=True).stdout,dtype='<f4').copy()
+        speech.record=lambda *a,**kw:signal
+        review={}
+        failure=None
+        speech.metrics=[]
+        try:
+            review=session.listen(lambda _:None)
+            assert session.pending is not None
+        except ValueError as err:
+            failure=str(err)
+            assert session.pending is None
+        ms=round((time.perf_counter()-started)*1000,2)
+        heard=review.get('original','')
+        ref=words(text)
+        assert not session.mind.session_turns
+        serial=dict(id=i,reference=text,voice=voice,wpm=speed,arm=arm,heard=heard,language=review.get('language'),
+            errors=errors(ref,words(heard)),words=len(ref),ms=ms,init_ms=round(init*1000,2),
+            peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,failure=failure,passes=speech.metrics,
+            pcm_sha256=hashlib.sha256(pcm.tobytes()).hexdigest(),input_sha256=hashlib.sha256(signal.tobytes()).hexdigest())
+        f.write(json.dumps(serial,ensure_ascii=False)+'\n');f.flush()
+        print(arm,i,ms,text,heard,flush=True)
+        session.discard()
+session.close()
