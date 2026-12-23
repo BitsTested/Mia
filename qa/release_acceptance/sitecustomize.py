@@ -55,8 +55,63 @@ def enable(base):
     http.build_opener = controlled_opener
     http.install_opener(controlled_opener())
 
+    work = Path(os.environ["MIA_CONTROLLED_WORK"])
+    app = work / "app"
+    if (tag == "v0.9.6" and Path(sys.argv[0]).resolve() == (app / "mia_desktop.pyw").resolve()
+            and (app / "mia_diagnostics.py").is_file()  # skip the minimal bridge
+            and (app / "MIA-VERSION.txt").read_text().strip() == "0.9.6"
+            and Path.home().resolve() == (work / "home").resolve()):
+        # Only observe the controlled candidate. The baseline, dependency tools
+        # and updater retain their own import paths and normal execution.
+        sys.path.insert(0, str(app))
+        record_measurements(app, work)
+
     if os.environ.get("MIA_CONTROLLED_AUTOMATE") == "1":
-        automate(Path(os.environ["MIA_CONTROLLED_WORK"]), meta)
+        automate(work, meta)
+
+
+def record_measurements(app, work):
+    """Mirror existing privacy-filtered data without adding any engine probes."""
+    from collections import deque
+    import mia_diagnostics as diagnostics
+    from mia_runtime import LocalRuntime
+
+    destination = work / "diagnostics" / f"MIA-0.9.6-{os.getpid()}.json"
+    events = deque(maxlen=128)
+    snapshot = {}
+    observe = LocalRuntime.performance_snapshot
+    measure = diagnostics.turn_measurements
+    mark = diagnostics.measurement_window
+
+    def save():
+        try:
+            diagnostics.export(destination, app, snapshot, events)
+        except (OSError, ValueError, TypeError):
+            # A full/unavailable disk must not interrupt a reply.
+            print("Could not save automatic rehearsal diagnostics.", file=sys.stderr)
+
+    def observed(*args, **kwargs):
+        nonlocal snapshot
+        result = observe(*args, **kwargs)
+        snapshot = result
+        return result
+
+    def measured(*args, **kwargs):
+        event = measure(*args, **kwargs)
+        events.append(event)
+        save()
+        return event
+
+    def marked(*args, **kwargs):
+        event = mark(*args, **kwargs)
+        events.append(event)
+        save()
+        return event
+
+    LocalRuntime.performance_snapshot = observed
+    diagnostics.turn_measurements = measured
+    diagnostics.measurement_window = marked
+    save()
 
 
 def automate(work, meta):

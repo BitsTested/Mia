@@ -12,6 +12,7 @@ from pathlib import Path
 from threading import Lock
 from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
 
+from mia_turn_facts import turn_facts, constraint_prompt, allergy_turn, unsafe_exposure
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
                          RECENT_TURNS, question_subject, memory_subject, model_memories, terms,
                          dialogue_context, everyday_check_in, focused_reference, additional_limit, further_exclusion, revised_inventory,
@@ -968,6 +969,9 @@ class LocalModel:
     def _answer(self, message, context):
         self.last_metrics = {}
         # This marker is consumed locally and never sent as model evidence.
+        facts = context.get("_turn_facts")
+        if facts:
+            context = {k: v for k, v in context.items() if k != "_turn_facts"}
         full_window = context.get("_complete_public_window") is True
         public_tail = context.get("_complete_public_tail") is True
         if "_complete_public_window" in context or "_complete_public_tail" in context:
@@ -1598,6 +1602,20 @@ class LocalModel:
                                " Explica solo qué cambia. Verifica que cada paso sea posible sin suponer datos.")
         explanation_rule=explanation_guidance(message) if ordinary_contract and not (refined_prefix_applied or standalone or check_in or dialogue is not None) else ""
         system += explanation_rule
+        # Only replace ordinary dialogue, never a selected memory, runtime
+        # observation, requested translation, file or structured format.
+        recent_turns = context.get("recent_session_turns", [])
+        constraints = context.get("recalled_session_turns", []) + recent_turns
+        protect = ordinary_contract and allergy_turn(message, constraints)
+        if (facts and ordinary_contract and short_route_ok and self.ordinary_prompt
+                and (dialogue is not None or reference is not None or standalone)
+                and not set(sent_context).difference({"recent_session_turns", "recalled_session_turns"})):
+            history = []
+            sent_context = {"recent_session_turns": [{"user": t} for t in facts["statements"]]}
+            constraints = sent_context["recent_session_turns"]
+            protect = protect or allergy_turn(message, constraints)
+            system, user = constraint_prompt(facts, message, context["language"])
+            context_scope = "session_" + facts["mode"]
         payload = {
             "model": self.model, "stream": self.stream, "keep_alive": self.effective_keep_alive(),
             "options": {**self.runner_options, "num_predict": budget, "temperature": 0.2, "seed": 42},
@@ -1655,7 +1673,7 @@ class LocalModel:
                 if first_text is None:
                     first_text = last_text
                     self.dispatch.update(transport_stage="streaming", http_first_text_seconds=round(first_text,3))
-                if self.on_text is not None and boundary is None and check_in != "message_check_in":
+                if not protect and self.on_text is not None and boundary is None and check_in != "message_check_in":
                     if not ordinary_contract or not structured_prefix(text):
                         self.on_text(text)
             with self._open_chat(request, 180) as response:
@@ -1682,6 +1700,8 @@ class LocalModel:
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError("Empty or invalid model reply")
         output_rejection=rejection_reason(answer,message,data.get("done_reason")) if ordinary_contract else None
+        if protect and not output_rejection and unsafe_exposure(answer, message, constraints):
+            output_rejection = "unsafe_exposure"
         if check_in == "message_check_in":
             claims = HEARING_CLAIM.finditer(answer)
             if any(not re.search(r"\b(?:no|no sé si)\s*$", answer[max(0, claim.start() - 12):claim.start()], re.I)
@@ -2053,6 +2073,11 @@ class Mind:
                     if len(json.dumps(reasoning,ensure_ascii=False).encode("utf-8")) <= 2000:
                         context["reasoning_evidence"] = reasoning
         context = fit_context(context)
+        if (isinstance(self.model, LocalModel) and self.model.ordinary_prompt
+                and "recent_session_turns" in context and not context.get("reasoning_evidence")):
+            facts = turn_facts(message, self.session_turns)
+            if facts:
+                context["_turn_facts"] = facts
         if (isinstance(self.model, LocalModel) and (self.model.standalone_prompt or self.model.ordinary_prompt)
                 and len(self.session_turns) == len(context.get("recent_session_turns", [])) == RECENT_TURNS):
             context["_complete_public_window"] = True
@@ -2077,6 +2102,10 @@ class Mind:
             reply=("Mi respuesta local salió incompleta o con un formato incorrecto. No la guardé como respuesta."
                    if context.get("language")=="es" else
                    "My local reply was incomplete or incorrectly formatted. I did not save it as an answer.")
+            if str(exc) == "unsafe_exposure":
+                reply = ("Descarté una sugerencia que no pude verificar frente a la alergia. ¿Qué opciones ya sabes que tolera?"
+                         if context.get("language") == "es" else
+                         "I discarded a suggestion I couldn't verify against the allergy. Which options are already known to be tolerated?")
             if str(exc) == "unobserved_hearing":
                 reply = ("Descarté la respuesta porque afirmaba que podía oírte sin tener cómo verificarlo."
                          if context.get("language") == "es" else

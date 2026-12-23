@@ -28,6 +28,7 @@ class Transcript:
     language_probability: float
     uncertain: tuple = ()
     retry_language: str | None = None
+    mixed: bool = False
 
 
 def _supported_retry_language(probabilities):
@@ -139,6 +140,13 @@ PROTECTED_WORDS = {"no","not","never","none","without","cannot","nunca","jamás"
              "thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen",
              "trece","catorce","quince","dieciseis","dieciséis","diecisiete","dieciocho","diecinueve",
              "twenty","hundred","thousand","veinte","cien","mil","minus","menos"}
+PROTECTED_WORDS.update("""
+    nothing nobody neither nor nowhere dont cant wont nada nadie
+    ningun ninguno tampoco salvo excepto except
+    thirty forty fifty sixty seventy eighty ninety million billion half dozen
+    treinta cuarenta cincuenta sesenta setenta ochenta noventa ciento millón
+    millon millones medio media docena un
+""".split())
 
 # Recognized slang is not a spelling error. Keep it in model suggestions.
 # The operator can still explicitly edit the review text.
@@ -186,11 +194,25 @@ def transcript_words(text):
     return re.findall(r"\w+(?:[.,]\d+|['-]\w+)*", text.replace("’", "'").casefold())
 
 def sensitive_words(sequence):
-    return any(word in PROTECTED_WORDS or word.endswith("n't") or any(char.isdigit() for char in word)
-               for word in sequence)
+    return any(part in PROTECTED_WORDS or part.endswith("n't") or part.startswith("veinti")
+               or part.endswith(("cientos", "cientas")) or any(char.isdigit() for char in part)
+               for word in sequence for part in word.split("-"))
+
+
+def _protect_utterance(text):
+    """A changed verb can reverse a prohibition even if 'not' survives."""
+    if sensitive_words(transcript_words(text)):
+        return True
+    if re.search(r"\b(?:name|named|call|called|nombre|llamo|llama|llaman|apellido)\b", text, re.I):
+        return True
+    # An internal capital can identify a person or place. Don't infer a
+    # replacement from the profile, even when Whisper marked it uncertain.
+    return any(token[0].isupper() for token in re.findall(r"\w+", text)[1:])
 
 def repairable_uncertain_words(text, uncertain):
     """Skip neural repair if no uncertain word is eligible to change."""
+    if not uncertain or _protect_utterance(text):
+        return ()
     present = set(transcript_words(text))
     return tuple(dict.fromkeys(word for span in uncertain for word in transcript_words(span)
                  if word in present and word not in DIALECT_WORDS and not sensitive_words([word])))
@@ -200,7 +222,7 @@ def safe_transcript_suggestion(original, candidate, uncertain):
     """Permit a model to change recognized uncertain spans only."""
     if not isinstance(candidate, str) or not candidate.strip() or candidate.lstrip().startswith("/"):
         return False
-    if len(candidate) > 4000 or "\n" in candidate or "\x00" in candidate:
+    if len(candidate) > 4000 or "\n" in candidate or "\x00" in candidate or _protect_utterance(original):
         return False
     numeric = r"(?<!\w)[+\-−]?\s*\d+(?:[.,:/]\d+)*"
     if [part.strip() for part in re.findall(numeric, original)] != [part.strip() for part in re.findall(numeric, candidate)]:
@@ -219,13 +241,20 @@ def safe_transcript_suggestion(original, candidate, uncertain):
             return False
     return True
 
-def summarize_segments(segments, info):
+def summarize_segments(segments, info, *, forced_retry=False):
     chunks, uncertain = [], []
     for segment in segments:
         if getattr(segment, "no_speech_prob", 0) > 0.6 and getattr(segment, "avg_logprob", 0) < -1:
             continue
+        words = getattr(segment, "words", None) or []
+        if (forced_retry and len(words) >= 4 and getattr(segment, "avg_logprob", 0) <= -.9
+                and 4 * sum(w.probability < .5 for w in words) >= 3 * len(words)):
+            # A forced language can turn unsupported audio into fluent
+            # hallucinations. Abstain on the entire recording, never on
+            # one clause which could contain a negation or correction.
+            raise ValueError("Speech was too uncertain. Please repeat or select English/Spanish in Settings.")
         chunks.append(segment.text.strip())
-        for word in getattr(segment, "words", None) or []:
+        for word in words:
             if word.probability < WORD_THRESHOLD:
                 uncertain.append(word.word.strip())
     return Transcript(" ".join(chunks).strip(), info.language,
@@ -346,9 +375,18 @@ def onset_padding_ms(levels):
     threshold = max(MIN_RMS, 2 * floor)
     if speech <= threshold or max(levels[:3]) <= threshold:
         return 0
-    # A strong initial vowel needs less separation than a quiet attack.
-    # Stay inside the existing VAD's 400 ms speech padding.
+    # Stay inside the existing VAD's 400 ms speech padding. With a quiet
+    # floor, a sustained voiced onset needs less pre-roll. For a clearly
+    # rising attack (12 dB over 60 ms), excess silence can turn a weak
+    # opening consonant into a number. Never trim actual PCM.
     pad = 200 if levels[0] >= speech else 350
+    if floor < MIN_RMS and levels[0] > threshold:
+        if len(levels) >= 75 and levels[2] >= 4 * levels[0]:
+            return 150
+        # The sustained-onset adjustment helps brief utterances but can
+        # damage names in longer, multi-clause speech.
+        if len(levels) < 75 and min(levels[:3]) > .25 * speech and max(levels[:3]) < 1.25 * min(levels[:3]):
+            return 200
     # Language detection regressed on very short, noisy speech. Avoid
     # changing the noise distribution when padding would exceed 15%
     # of an input with a sustained, non-silent floor.
@@ -394,6 +432,27 @@ def _prepare_onset(audio):
         return audio
     padding = onset_padding_ms(levels.tolist())
     return np.pad(audio, (padding * 16, 0)) if padding else audio
+
+
+def _clause_break(audio):
+    """One clear pause with speech on both sides, in short 16 kHz captures only."""
+    if getattr(audio, "ndim", None) != 1 or not 24000 <= len(audio) <= 5 * 16000:
+        return None
+    import numpy as np
+    if not isinstance(audio, np.ndarray) or audio.dtype != np.float32:
+        return None
+    frames = audio[:len(audio) // 320 * 320].reshape(-1, 320)
+    rms = np.sqrt(np.mean(frames * frames, axis=1))
+    if not np.isfinite(rms).all():
+        return None
+    active = np.flatnonzero(rms >= MIN_RMS)
+    gaps = np.flatnonzero(np.diff(active) > 25)  # 500 ms of quiet
+    if len(gaps) != 1:
+        return None
+    i = int(gaps[0])
+    if min(i + 1, len(active) - i - 1) < 16:
+        return None
+    return int(active[i] + 1 + active[i + 1]) * 160
 
 
 def _capture_decoder(model):
@@ -501,28 +560,55 @@ class LocalSpeech:
         if self.model is None:
             self.load(download=False)
         started = perf_counter()
-        audio = _prepare_onset(audio)
         backend = self.model if decoder is None else decoder
+        split = _clause_break(audio) if decoder is not None and supported_only and language == "auto" else None
+        if split is not None:
+            # Whisper detects one language per window. Keep both clauses
+            # only for a supported language change. Never splice guesses
+            # from a forced retry or present half of a recording.
+            parts = []
+            for clause in (audio[:split], audio[split:]):
+                part_decoder = _capture_decoder(self.model)
+                if part_decoder is None:
+                    break
+                stream, metadata = self._segments(part_decoder, clause, "auto", deterministic=True)
+                if metadata.language not in ("en", "es") or metadata.language_probability < .4:
+                    break
+                parts.append((stream, metadata))
+            if len(parts) == 2 and parts[0][1].language != parts[1][1].language:
+                prepared = perf_counter()
+                left, right = (summarize_segments(*part) for part in parts)
+                if supported_transcript(left) and supported_transcript(right):
+                    self.last_decode_metrics = {"asr_setup_vad_ms": round((prepared-started)*1000,3),
+                                                "asr_decode_ms": round((perf_counter()-prepared)*1000,3)}
+                    return Transcript(left.text + " " + right.text, right.language,
+                                      min(left.language_probability, right.language_probability),
+                                      (left.uncertain + right.uncertain)[:20], mixed=True)
         # After a failed automatic detection, a forced-language retry used
         # up to five extra stochastic decodes on poor audio. Keep the
         # five-beam result for explicit review instead of sampling guesses.
-        options = {"temperature": 0.0} if decoder is not None and language != "auto" else {}
-        segments, info = backend.transcribe(audio, task="transcribe", **options,
-            language=None if language == "auto" else language, beam_size=5,
-            vad_filter=True, vad_parameters={"speech_pad_ms":400,"min_silence_duration_ms":500},
-            word_timestamps=True, condition_on_previous_text=False,
-            multilingual=language == "auto")
+        retry = decoder is not None and language != "auto"
+        segments, info = self._segments(backend, audio, language, deterministic=retry)
         features_ready = perf_counter()
         # Whisper's segments are lazy. Keep only a supported language
         # hint from the detector and discard the unsupported decode.
         skipped = supported_only and language == "auto" and info.language not in ("en", "es")
-        transcript = summarize_segments(() if skipped else segments, info)
+        transcript = summarize_segments(() if skipped else segments, info, forced_retry=retry)
         if skipped:
             transcript.retry_language = _supported_retry_language(getattr(info, "all_language_probs", None))
         self.last_decode_metrics = {"asr_setup_vad_ms": round((features_ready-started)*1000,3),
                                     "asr_decode_ms": round((perf_counter()-features_ready)*1000,3),
                                     "unsupported_language_decode_skipped": skipped}
         return transcript
+
+    @staticmethod
+    def _segments(backend, audio, language, *, deterministic):
+        options = {"temperature": 0.0} if deterministic else {}
+        return backend.transcribe(_prepare_onset(audio), task="transcribe", **options,
+            language=None if language == "auto" else language, beam_size=5,
+            vad_filter=True, vad_parameters={"speech_pad_ms":400,"min_silence_duration_ms":500},
+            word_timestamps=True, condition_on_previous_text=False,
+            multilingual=language == "auto")
 
 # Fixed PowerShell script; reply text is supplied as JSON on stdin, never executable code.
 TTS_SCRIPT = r"""

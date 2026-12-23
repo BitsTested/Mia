@@ -254,6 +254,10 @@ def conversational_language(text, fallback="en"):
     # override, explicit language requests and ordinary grammatical evidence.
     regional_es = set("epa chamo chama pana chevere quiubo parce parcero bacano cachai bacan porfa xfa tqm ntp kiero".split())
     regional_en = set("jawn jawns drawlin boul youse tryna wanna gotta idk lmk pls thx".split())
+    # Brief declarative corrections often have neither punctuation nor a
+    # question word. Don't keep the previous turn's language by accident.
+    es.update("perdon correccion rectifico alergia alergias alergico alergica mejor dijeron acaban avisaron prefiero sabemos ahora".split())
+    en.update("sorry correction actually allergic allergy meant checked instead prefer".split())
     a,b=len(words&es),len(words&en)
     a += len(words & regional_es)
     b += len(words & regional_en)

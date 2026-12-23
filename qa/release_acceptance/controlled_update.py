@@ -100,8 +100,10 @@ def build_kit(delivery, kit, *, upgrade_093=False, upgrade_094=False, upgrade_09
     meta.update(baseline=revision, baseline_sha256=checksum, baseline_version=version,
                 target_version=bridge.get("version", "0.9.2"))
     (kit / "acceptance.json").write_text(json.dumps(meta, indent=2)+"\n", encoding="utf-8")
-    for name in ("controlled_update.py","sitecustomize.py","Start-Controlled-Update.cmd"):
+    for name in ("controlled_update.py","sitecustomize.py"):
         shutil.copyfile(HERE / name, kit / name)
+    launcher = "Start-Controlled-Update.cmd"
+    (kit / launcher).write_text((HERE / launcher).read_text(encoding="ascii"), encoding="ascii", newline="\r\n")
     if upgrade_094 and meta["target_version"] != "0.9.5":
         raise ValueError("Expected the 0.9.5 recovery candidate.")
     if upgrade_095:
@@ -200,6 +202,61 @@ def existing_model_cache(home):
     return None
 
 
+def copy_review_model(source, home):
+    """Copy only pinned Qwen blobs. Never give the review runtime a writable production path."""
+    with source.joinpath(*MODEL_TAG_PATH).open("rb") as stream:
+        data = stream.read(8193)
+    if sha256(data).hexdigest() != MODEL_MANIFEST:
+        raise ValueError("The selected cache does not contain the pinned Qwen manifest.")
+    manifest = json.loads(data)
+    records = (manifest["config"], *manifest["layers"])
+    if shutil.disk_usage(home).free < sum(item["size"] for item in records) + 1024**3:
+        raise OSError("Insufficient storage for the disposable model copy and working space.")
+    destination = home / ".ollama" / "models"
+    print("Preparing a private copy of the verified Qwen files for this rehearsal...", flush=True)
+    with tempfile.TemporaryDirectory(dir=home) as scratch:
+        staged = Path(scratch) / "models"
+        (staged / "blobs").mkdir(parents=True)
+        for record in records:
+            digest = record["digest"].removeprefix("sha256:")
+            relative = Path("blobs") / ("sha256-" + digest)
+            if (source / relative).stat().st_size != record["size"]:
+                raise ValueError("Unexpected model blob size.")
+            shutil.copyfile(source / relative, staged / relative)
+            if sha(staged / relative) != digest:
+                raise ValueError("Model integrity check failed. The original cache was left untouched.")
+        target = staged.joinpath(*MODEL_TAG_PATH)
+        target.parent.mkdir(parents=True)
+        target.write_bytes(data)
+        destination.parent.mkdir(exist_ok=True)
+        staged.rename(destination)
+
+
+def isolate_review(env, work):
+    home = work / "home"
+    # Do not accept redirected storage (including on reopening an existing rehearsal).
+    for root, folders, files in os.walk(work):
+        file_names = set(files)
+        for name in folders + files:
+            path = Path(root) / name
+            if (path.is_symlink() or getattr(path, "is_junction", lambda: False)()
+                    or (name in file_names and path.stat().st_nlink > 1)):
+                raise ValueError("This rehearsal contains linked files or directories. Use a fresh copy.")
+    for key in list(env):
+        if key.startswith(("OLLAMA_", "HF_", "MIA_", "PIP_")) and key not in {
+                "MIA_CONTROLLED_WORK", "MIA_CONTROLLED_KIT"}:
+            del env[key]
+    for key in ("PYTHONHOME", "PYTHONUSERBASE", "VIRTUAL_ENV", "TRANSFORMERS_CACHE"):
+        env.pop(key, None)
+    temp = home / "temp"
+    temp.mkdir(exist_ok=True)
+    env.update(TEMP=str(temp), TMP=str(temp), TMPDIR=str(temp),
+               PYTHONNOUSERSITE="1", PIP_CONFIG_FILE=os.devnull,
+               XDG_CACHE_HOME=str(home / ".cache"), HF_HOME=str(home / ".cache" / "huggingface"),
+               OLLAMA_MODELS=str(home / ".ollama" / "models"))
+    (work / "diagnostics").mkdir(exist_ok=True)
+
+
 def launch(kit, work, *, automatic=False, model_cache=None):
     meta = check_kit(kit)
     receipt = work / "rehearsal.json"
@@ -229,7 +286,7 @@ def launch(kit, work, *, automatic=False, model_cache=None):
         saved = json.loads(receipt.read_text(encoding="utf-8"))
         if saved.get("application") != meta["projection_commit"] or not (home.is_dir() and app.is_dir()):
             raise ValueError("The existing rehearsal directory belongs to a different application.")
-        if model_cache is None and saved.get("model_cache"):
+        if version != "0.9.5" and model_cache is None and saved.get("model_cache"):
             model_cache = Path(saved["model_cache"])
     env = dict(os.environ, HOME=str(home), USERPROFILE=str(home),
                APPDATA=str(home/"AppData"/"Roaming"), LOCALAPPDATA=str(home/"AppData"/"Local"),
@@ -238,17 +295,21 @@ def launch(kit, work, *, automatic=False, model_cache=None):
     for key in ("GH_TOKEN","GITHUB_TOKEN","GH_ENTERPRISE_TOKEN","GITHUB_PAT","OLLAMA_MODELS",
                 "MIA_RESTART_ACK","MIA_CONTROLLED_AUTOMATE"):
         env.pop(key,None)
-    if model_cache:
+    if version == "0.9.5":
+        isolate_review(env, work)
+        if new_session and model_cache:
+            copy_review_model(model_cache, home)
+    elif model_cache:
         env["OLLAMA_MODELS"] = str(model_cache.resolve(strict=new_session))
     if automatic:
         env["MIA_CONTROLLED_AUTOMATE"] = "1"
     if new_session:
         subprocess.run([sys.executable, "-c", SEED], cwd=app, env=env, check=True, timeout=30)
         receipt.write_text(json.dumps({"application": meta["projection_commit"],
-                                       "model_cache": env.get("OLLAMA_MODELS")}), encoding="utf-8")
+                                       "model_cache": None if version == "0.9.5" else env.get("OLLAMA_MODELS")}), encoding="utf-8")
     if automatic:
         (app / "acceptance-local.txt").write_text("local fixture",encoding="ascii")
-        (home / ".ollama").mkdir()
+        (home / ".ollama").mkdir(exist_ok=True)
         model = home / ".ollama" / "model-fixture"
         model.write_bytes(b"existing model fixture")
         expected = sha(model)
@@ -286,6 +347,15 @@ def launch(kit, work, *, automatic=False, model_cache=None):
     assert (app / "acceptance-local.txt").read_text(encoding="ascii") == "local fixture"
     verify_installed(kit, app)
     subprocess.run([sys.executable,"-c",VERIFY,version],cwd=app,env=env,check=True,timeout=30)
+    auto_export = False
+    if version == "0.9.5":
+        for report in (work / "diagnostics").glob("MIA-0.9.6-*.json"):
+            data = json.loads(report.read_text(encoding="utf-8"))
+            if (data["application_version"] == "0.9.6"
+                    and data["application_checkpoint"] == meta["projection_commit"]):
+                auto_export = True
+        if not auto_export:
+            raise RuntimeError("Candidate did not produce a checkpoint-matched automatic diagnostic.")
     real_preflight = (work / "preflight-real-imports").exists()
     if version in ("0.9.3", "0.9.4", "0.9.5"):
         assert real_preflight, "The bridge did not execute real preflight imports with bytecode suppression."
@@ -299,6 +369,7 @@ def launch(kit, work, *, automatic=False, model_cache=None):
         "original_source_verified_after_restore":True, "two_profiles_and_preferences_verified":True,
         "candidate_sprite_bytes_verified":True, "model_fixture_and_local_file_preserved":True,
         "real_preflight_imports_verified":real_preflight,
+        "candidate_diagnostic_checkpoint_verified":auto_export,
         "delivery":"controlled release and archives",
         "runtime_and_audio":"outside this automated GUI fixture",
     },indent=2)+"\n",encoding="utf-8")

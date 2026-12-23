@@ -278,7 +278,10 @@ class DesktopSession:
         suggestion=contextual
         repaired=False
         repair=getattr(self.model,"repair_transcript",None)
-        eligible = repairable_uncertain_words(suggestion, transcript.uncertain)
+        # Never let the model reinterpret a forced-language decode, a
+        # bilingual clause boundary or a correction taught by the operator.
+        eligible = () if (recognition_retry or getattr(transcript, "mixed", False)
+                          or suggestion != transcript.text) else repairable_uncertain_words(suggestion, transcript.uncertain)
         self.pipeline_timings["transcript_suggestion_ms"] = round((perf_counter()-suggestion_started)*1000,3)
         self.voice_timings["transcript_repair_attempted"] = False
         self.voice_timings["transcript_repair_ms"] = 0.0

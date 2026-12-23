@@ -50,7 +50,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python qa/release_acceptance/controlled_update.py --upgrade-095 --make-kit review-application review-kit
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python qa/release_acceptance/controlled_update.py --kit review-kit --work review-scratch --automate
+          & .\review-kit\Start-Controlled-Update.cmd --automate --work review-scratch
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -59,6 +59,7 @@ jobs:
             review-application/package-report.json
             review-application/legacy-delivery.json
             review-scratch/controlled-ui.json
+            review-scratch/diagnostics/*.json
             review-scratch/launcher.log
             review-scratch/ui-error.txt
           if-no-files-found: warn

@@ -1,4 +1,5 @@
 """Opt-in GPU-first candidate policy; requests are not hardware measurements."""
+from datetime import datetime, timezone
 from http.client import HTTPException
 from time import monotonic
 
@@ -388,6 +389,17 @@ def compact_hybrid_admitted(report, *, reuse=False, small_comparison=False):
             and a["model_bytes"] <= cap and min(ram, commit) >= reserve)
 
 
+def _lease_allows_reuse(allocation):
+    """Leave a short dispatch margin if /api/ps reports an unload deadline."""
+    if "expires_at" not in allocation:
+        return True
+    try:
+        expires = datetime.fromisoformat(allocation["expires_at"])
+        return (expires - datetime.now(timezone.utc)).total_seconds() > 2
+    except (ValueError, TypeError, OverflowError):
+        return False
+
+
 class AllyRequestPolicy(AdaptiveRadeonPolicy):
     """Automatic managed Z2 A policy. Discovery is independent of allocation."""
 
@@ -449,11 +461,13 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
                 effective["num_ctx"] = 2048
         if self.tier != "hybrid":
             self.last.pop("compact_hybrid", None)
-        # Reuse eligibility doesn't authorize a fresh, larger GPU allocation.
-        if self.tier != "cpu" and resident is not None and (
-                effective["num_ctx"] != resident or not self._matching_runner):
-            if ram < fresh[self.tier] * GIB:
-                self._validated_gpu = None
+        # A replacement may fit the fresh budget, but speech overlap still
+        # needs a subsequent observation of the replacement runner itself.
+        if self.tier != "cpu" and not (
+                self._same_placement and self._matching_runner
+                and effective["num_ctx"] == resident and effective["num_gpu"] == self._resident_layers):
+            self._validated_gpu = None
+            if resident is not None and ram < fresh[self.tier] * GIB:
                 self._blocked_until = self.clock() + 30
                 self.tier = "cpu"
                 effective.update(num_gpu=0, num_thread=4)
@@ -467,9 +481,14 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
         allocation = report.get("allocation") or {}
         # The owned runner can be reconfigured outside the automatic
         # policy. Reuse never covers a thread or batch change.
+        # Live snapshots always carry the OS-visible RAM field. Older
+        # policy reports predate the additional runner and adapter fields.
+        live = "os_visible_ram_bytes" in report
         threads = self.TIERS[self.tier]["num_thread"]
-        self._matching_runner = (report.get("runner_threads", threads) == threads
-                                 and report.get("runner_batch", 512) == 512)
+        self._matching_runner = (report.get("runner_threads", None if live else threads) == threads
+                                 and report.get("runner_batch", None if live else 512) == 512
+                                 and report.get("total_layers", None if live else 37) == 37
+                                 and _lease_allows_reuse(allocation))
         # A restricted process can see fewer than the Ally's four cores.
         # Leave the normal four-thread control and GPU settings unchanged.
         slots = report.get("engine_cpu_slots")
@@ -496,6 +515,8 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
             return "cpu", "vulkan_disabled"
         if report.get("radeon_vulkan_discovered") is not True:
             return "cpu", "radeon_not_discovered"
+        if live and report.get("integrated_radeon_vulkan") is not True:
+            return "cpu", "runtime_evidence_unavailable"
         if report.get("resident_models_count") == 1 and type(allocation.get("context_length")) is not int:
             return "cpu", "runtime_evidence_unavailable"
         tier, reason = super()._eligible(report)
