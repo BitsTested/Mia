@@ -1,0 +1,422 @@
+{
+  "asr": {
+    "clean": {
+      "PauseSpeech": {
+        "n": 8,
+        "exact": 5,
+        "edits": 10,
+        "words": 40,
+        "hits": 12,
+        "terms": 17,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 8,
+        "median_p95_max_ms": [
+          1630.975,
+          1808.9,
+          1808.9
+        ]
+      },
+      "LocalSpeech": {
+        "n": 8,
+        "exact": 5,
+        "edits": 10,
+        "words": 40,
+        "hits": 12,
+        "terms": 17,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 7,
+        "median_p95_max_ms": [
+          1527.24,
+          2031.03,
+          2031.03
+        ]
+      }
+    },
+    "all-speech": {
+      "PauseSpeech": {
+        "n": 47,
+        "exact": 22,
+        "edits": 72,
+        "words": 336,
+        "hits": 96,
+        "terms": 121,
+        "rejected": 0,
+        "mixed_detected": 4,
+        "below_two_s": 30,
+        "median_p95_max_ms": [
+          1808.9,
+          5205.38,
+          10719.19
+        ]
+      },
+      "LocalSpeech": {
+        "n": 47,
+        "exact": 21,
+        "edits": 74,
+        "words": 336,
+        "hits": 97,
+        "terms": 121,
+        "rejected": 0,
+        "mixed_detected": 3,
+        "below_two_s": 33,
+        "median_p95_max_ms": [
+          1777.32,
+          3997.14,
+          6482.86
+        ]
+      }
+    },
+    "noisy": {
+      "LocalSpeech": {
+        "n": 4,
+        "exact": 1,
+        "edits": 11,
+        "words": 23,
+        "hits": 8,
+        "terms": 13,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 2,
+        "median_p95_max_ms": [
+          1909.67,
+          4809.3,
+          4809.3
+        ]
+      },
+      "PauseSpeech": {
+        "n": 4,
+        "exact": 1,
+        "edits": 11,
+        "words": 23,
+        "hits": 7,
+        "terms": 13,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 3,
+        "median_p95_max_ms": [
+          1620.11,
+          10719.19,
+          10719.19
+        ]
+      }
+    },
+    "mixed": {
+      "PauseSpeech": {
+        "n": 4,
+        "exact": 1,
+        "edits": 13,
+        "words": 28,
+        "hits": 7,
+        "terms": 13,
+        "rejected": 0,
+        "mixed_detected": 2,
+        "below_two_s": 0,
+        "median_p95_max_ms": [
+          3510.96,
+          5041.56,
+          5041.56
+        ]
+      },
+      "LocalSpeech": {
+        "n": 4,
+        "exact": 0,
+        "edits": 15,
+        "words": 28,
+        "hits": 7,
+        "terms": 13,
+        "rejected": 0,
+        "mixed_detected": 1,
+        "below_two_s": 3,
+        "median_p95_max_ms": [
+          1737.37,
+          3997.14,
+          3997.14
+        ]
+      }
+    },
+    "no-speech": {
+      "PauseSpeech": {
+        "n": 4,
+        "exact": 4,
+        "edits": 0,
+        "words": 0,
+        "hits": 0,
+        "terms": 0,
+        "rejected": 4,
+        "mixed_detected": 0,
+        "below_two_s": 4,
+        "median_p95_max_ms": [
+          5.43,
+          6.01,
+          6.01
+        ]
+      },
+      "LocalSpeech": {
+        "n": 4,
+        "exact": 4,
+        "edits": 0,
+        "words": 0,
+        "hits": 0,
+        "terms": 0,
+        "rejected": 4,
+        "mixed_detected": 0,
+        "below_two_s": 4,
+        "median_p95_max_ms": [
+          5.135,
+          6.21,
+          6.21
+        ]
+      }
+    },
+    "slr75": {
+      "PauseSpeech": {
+        "n": 7,
+        "exact": 4,
+        "edits": 6,
+        "words": 67,
+        "hits": 12,
+        "terms": 12,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 6,
+        "median_p95_max_ms": [
+          1593.69,
+          2134.27,
+          2134.27
+        ]
+      },
+      "LocalSpeech": {
+        "n": 7,
+        "exact": 4,
+        "edits": 6,
+        "words": 67,
+        "hits": 12,
+        "terms": 12,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 5,
+        "median_p95_max_ms": [
+          1713.28,
+          2179.76,
+          2179.76
+        ]
+      }
+    },
+    "male-clean": {
+      "LocalSpeech": {
+        "n": 6,
+        "exact": 3,
+        "edits": 6,
+        "words": 50,
+        "hits": 17,
+        "terms": 17,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 4,
+        "median_p95_max_ms": [
+          1964.3,
+          2211.55,
+          2211.55
+        ]
+      },
+      "PauseSpeech": {
+        "n": 6,
+        "exact": 3,
+        "edits": 6,
+        "words": 50,
+        "hits": 17,
+        "terms": 17,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 4,
+        "median_p95_max_ms": [
+          1803.305,
+          2040.58,
+          2040.58
+        ]
+      }
+    },
+    "male-noise": {
+      "PauseSpeech": {
+        "n": 6,
+        "exact": 3,
+        "edits": 6,
+        "words": 50,
+        "hits": 17,
+        "terms": 17,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 6,
+        "median_p95_max_ms": [
+          1818.625,
+          1982.81,
+          1982.81
+        ]
+      },
+      "LocalSpeech": {
+        "n": 6,
+        "exact": 3,
+        "edits": 6,
+        "words": 50,
+        "hits": 17,
+        "terms": 17,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 6,
+        "median_p95_max_ms": [
+          1661.095,
+          1908.07,
+          1908.07
+        ]
+      }
+    },
+    "new-paused": {
+      "LocalSpeech": {
+        "n": 4,
+        "exact": 3,
+        "edits": 1,
+        "words": 25,
+        "hits": 9,
+        "terms": 10,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 3,
+        "median_p95_max_ms": [
+          1783.74,
+          2149.55,
+          2149.55
+        ]
+      },
+      "PauseSpeech": {
+        "n": 4,
+        "exact": 3,
+        "edits": 1,
+        "words": 25,
+        "hits": 9,
+        "terms": 10,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 0,
+        "median_p95_max_ms": [
+          4877.06,
+          5205.38,
+          5205.38
+        ]
+      }
+    },
+    "new-mixed": {
+      "LocalSpeech": {
+        "n": 4,
+        "exact": 0,
+        "edits": 14,
+        "words": 26,
+        "hits": 6,
+        "terms": 11,
+        "rejected": 0,
+        "mixed_detected": 2,
+        "below_two_s": 1,
+        "median_p95_max_ms": [
+          3027.26,
+          6482.86,
+          6482.86
+        ]
+      },
+      "PauseSpeech": {
+        "n": 4,
+        "exact": 0,
+        "edits": 14,
+        "words": 26,
+        "hits": 6,
+        "terms": 11,
+        "rejected": 0,
+        "mixed_detected": 2,
+        "below_two_s": 0,
+        "median_p95_max_ms": [
+          4062.53,
+          5643.77,
+          5643.77
+        ]
+      }
+    },
+    "new-short": {
+      "LocalSpeech": {
+        "n": 4,
+        "exact": 2,
+        "edits": 5,
+        "words": 27,
+        "hits": 9,
+        "terms": 11,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 2,
+        "median_p95_max_ms": [
+          2008.515,
+          2122.93,
+          2122.93
+        ]
+      },
+      "PauseSpeech": {
+        "n": 4,
+        "exact": 2,
+        "edits": 5,
+        "words": 27,
+        "hits": 9,
+        "terms": 11,
+        "rejected": 0,
+        "mixed_detected": 0,
+        "below_two_s": 3,
+        "median_p95_max_ms": [
+          1689.375,
+          2063.61,
+          2063.61
+        ]
+      }
+    }
+  },
+  "tts": {
+    "Dora-en-whole": {
+      "n": 2,
+      "first_median_ms": 3529.89,
+      "full_median_ms": 3529.89,
+      "cues": 143,
+      "peak_kib": 555508
+    },
+    "Dora-en-parts": {
+      "n": 2,
+      "first_median_ms": 1092.84,
+      "full_median_ms": 3551.21,
+      "cues": 154,
+      "peak_kib": 554612
+    },
+    "Dora-es-whole": {
+      "n": 2,
+      "first_median_ms": 4423.82,
+      "full_median_ms": 4423.82,
+      "cues": 169,
+      "peak_kib": 566160
+    },
+    "Dora-es-parts": {
+      "n": 2,
+      "first_median_ms": 1455.27,
+      "full_median_ms": 4812.74,
+      "cues": 191,
+      "peak_kib": 556304
+    },
+    "Claude-es-whole": {
+      "n": 2,
+      "first_median_ms": 628.8,
+      "full_median_ms": 628.8,
+      "cues": 84,
+      "peak_kib": 263696
+    },
+    "Claude-es-parts": {
+      "n": 2,
+      "first_median_ms": 205.2,
+      "full_median_ms": 661.43,
+      "cues": 83,
+      "peak_kib": 263312
+    }
+  }
+}
