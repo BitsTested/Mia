@@ -71,7 +71,7 @@ def prepare(work):
 
 def migrate(app):
     from mia_desktop_session import DesktopSession
-    from mia_rc_host import stage
+    from mia_update_window import prepare_review_engine
     from mia_rc_migrate import active, ARCHIVE_SHA256, BUNDLE_SHA256
     assert active(app) is None
     with closing(DesktopSession()) as session:
@@ -79,8 +79,11 @@ def migrate(app):
         session.respond("/remember The sample binder is turquoise.", progress)
         assert "turquoise" in session.respond("/memory", progress)["text"]
     started = monotonic()
-    paths = stage(app, progress, Event())
-    assert active(app) == paths
+    os.environ.update(MIA_CONTROLLED_WORK=str(app.parent), MIA_096_RC_STAGE="1")
+    prepare_review_engine(app, Path(sys.executable).with_name("pythonw.exe"))
+    assert "MIA_096_RC_STAGE" not in os.environ
+    paths = active(app)
+    assert paths is not None
     with closing(sqlite3.connect((paths.backup / "mind.sqlite3").as_uri() + "?mode=ro", uri=True)) as db:
         assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
         assert db.execute("SELECT COUNT(*) FROM memories WHERE text LIKE '%turquoise%'").fetchone() == (1,)
@@ -88,11 +91,13 @@ def migrate(app):
            runtime_inventory_sha256=BUNDLE_SHA256, verified_backup=True, speech_loaded=True)
 
 
-def until(worker, event, timeout=120):
+def until(worker, event, timeout=120, *, allow_preview=False):
     deadline = monotonic() + timeout
     seen = {}
     while True:
         key, value = worker.events.get(timeout=max(.01, deadline - monotonic()))
+        if key=="reply_partial" and allow_preview:
+            continue
         if key in ("error", "fatal", "closed", "speech_failed", "playback_ready", "reply_partial"):
             raise RuntimeError(f"Unexpected worker event {key}: {value}")
         if key == "reply" and "reply" in seen:
@@ -123,14 +128,15 @@ def interrupt(worker, model):
 
 
 def exercise(app, phase):
-    from mia_rc_host import model_for, snapshot
+    from mia_rc_host import select, snapshot
     from mia_rc_migrate import active
     loader = SourceFileLoader("installed_desktop", str(app / "mia_desktop.pyw"))
     desktop = module_from_spec(spec_from_loader(loader.name, loader))
     loader.exec_module(desktop)
     paths = active(app)
     assert paths is not None
-    model = model_for(paths)
+    model = select(app, None)
+    assert model and model.native_rc is True
     worker = desktop.Worker(runtime=model)
     evidence = dict(turns=[])
 
@@ -202,7 +208,29 @@ def restore(app):
     with closing(DesktopSession()) as session:
         memory = session.respond("/memory", progress)["text"]
         assert "maroon" in memory and "turquoise" in memory and not session.preferences()["spoken"]
-    report("rollback", prior_owned_engine_checked=True, memory_retained=True, settings_retained=True)
+    from mia_installation import PORT
+    from mia_runtime import LocalRuntime
+    from mia_rc_host import select
+    managed = LocalRuntime(port=PORT, managed_cache=model_path(Path.home(),receipt["model_mode"]))
+    assert select(app,managed) is managed
+    loader = SourceFileLoader("restored_desktop", str(app / "mia_desktop.pyw"))
+    desktop = module_from_spec(spec_from_loader(loader.name, loader))
+    loader.exec_module(desktop)
+    worker = desktop.Worker(runtime=managed)
+    try:
+        assert until(worker,"ready")["runtime"] == "ready"
+        worker.submit("respond","/memory")
+        restored = until(worker,"idle")["reply"]["text"]
+        assert "maroon" in restored and "turquoise" in restored
+        worker.submit("respond","How does a rainbow form?")
+        result = until(worker,"idle",allow_preview=True)["reply"]
+        assert result["model_status"]=="responded" and not result["inference_failure"] and result["text"]
+    finally:
+        worker.submit("close")
+        worker.thread.join(25)
+        assert not worker.thread.is_alive()
+    report("rollback", prior_owned_engine_checked=True, memory_retained=True, settings_retained=True,
+           restored_answer=result["text"])
 
 
 def main():
@@ -240,10 +268,11 @@ def main():
     _, receipt = installation_status(app)
     assert Path(sys.prefix).resolve() == installation_voice_dir(Path.home(), receipt["speech"]).resolve()
     phase, = sys.argv[1:]
+    if phase == "migrate":
+        migrate(app)
+        return
     with desktop_lock(), update_lock(app, "application.lock"):
-        if phase == "migrate":
-            migrate(app)
-        elif phase in ("worker", "restart"):
+        if phase in ("worker", "restart"):
             exercise(app, phase)
         elif phase == "rollback":
             restore(app)

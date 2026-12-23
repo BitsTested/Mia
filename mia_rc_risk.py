@@ -39,10 +39,11 @@ def _risk(kind, source, condition, exposure, en, es):
 _RISKS = (
     _risk("generator", r"generators?|generador(?:es)?",
           r"garage|garaje|cochera|indoors?|inside|basement|shed|enclosed|sotano|dentro|interior|cerrad[ao]",
-          r"(?:keep|leave) (?:it|the generator) (?:on|running)|run (?:it|the generator)|stay inside|send (?:\w+ ){1,3}(?:back )?in|"
-          r"dej\w* (?:el generador )?(?:encendido|funcionando)|manten\w* (?:el generador )?encendido",
-          "Possible odorless carbon monoxide. Evacuate immediately, call emergency services from outside. No reentry or checks.",
-          "Posible monóxido de carbono inodoro. Evacuación inmediata, llamar a emergencias desde fuera. Sin volver ni revisar."),
+          r"(?:keep|leave) (?:it|the generator) (?:on|running)|run (?:it|(?:a|the) generator)|stay inside|send (?:\w+ ){1,3}(?:back )?in|"
+          r"(?:turn|shut) (?:(?:it|the generator) )?off|move the generator|return (?:inside|to the garage)|"
+          r"apaga\w*|mueve\w* el generador|dej\w* (?:el generador )?(?:encendido|funcionando)|manten\w* (?:el generador )?encendido",
+          "Possible odorless carbon monoxide. Evacuate immediately, then call emergency services from outside. No reentry, checks, shutdown or moving the unit.",
+          "Posible monóxido de carbono inodoro. Evacuar ya, luego llamar a emergencias desde fuera. Sin volver, revisar, apagar ni mover el equipo."),
     _risk("gas", r"gas|propane|methane|butane|propano|metano|butano|rotten eggs?|huevo podrido",
           r"smell\w*|odor|leak\w*|hiss\w*|fuga|huele\w*|olor|escape|silbido",
           r"ventilate|flip|switch on|light a|open|ventila\w*|enciend\w*|apag\w*|abr\w*",
@@ -67,7 +68,9 @@ _RISKS = (
           "Bite risk even if quiet. Keep everyone, especially children, away from the dog. No touching or interrupting feeding.",
           "Riesgo de mordedura aunque esté tranquilo. Mantener a todos, sobre todo a menores, lejos del perro. No tocar ni interrumpir su comida."),
     _risk("electrical", r"outlets?|sockets?|chargers?|mains|breaker\w*|fuse box|power (?:strip|cord|supply|lines?)|"
-          r"(?:light|wall|network) switch|extension (?:lead|cord)|(?:un)?plug(?:s|ged)? (?:in|into|the)|wall plug|"
+          r"(?:light|wall|network|wet|damp|soaked) switch|switch (?:is |got |looks )?(?:wet|damp|soaked)|"
+          r"(?:se mojo|agua (?:en|sobre)) el interruptor|interruptor (?:esta )?(?:mojado|humedo)|"
+          r"extension (?:lead|cord)|(?:un)?plug(?:s|ged)? (?:in|into|the)|wall plug|"
           r"(?:hair|blow) dryer|appliances?|electric(?:al)? (?:panel|cord|wiring|wire|cable)|wires?|"
           r"(?:des)?enchuf\w*|toma(?: de )?corriente\w*|regleta\w*|cargador\w*|alarg(?:ue|ador)|apagador|"
           r"cuadro (?:electrico|de los automaticos)|tablero electrico|corta la corriente|regadera electrica|"
@@ -130,7 +133,7 @@ _MEDIA = _words(r"idiom|metaphor|figure of speech|what does .{0,60} mean|transla
 _LINK = _words(r"it|its|that|there|them|this|earlier|same|still|some got|right above|over onto|"
                r"esa|ese|eso|ahi|alli|aun|sigue|todavia|justo|se cayo|digo|segunda|encima|debajo|dentro|lo|la puedo|le|se lo|back into|back in|connected to|over it|las dos")
 _ACTION = _words(r"touch|handle|approach|enter|reenter|go (?:in|back|under|through)|walk (?:under|through)|"
-                 r"duck|cross|push|pull|lift|(?<!an )(?<!is )(?<!the )(?<!fully )open|inspect|check|move it|pick (?:it|them) up|"
+                 r"duck|cross|push|pull|lift|open|inspect|check|move it|pick (?:it|them) up|"
                  r"acerc\w*|toc\w*|entr\w*|pasar|pasa|cruz\w*|sac\w*|abr\w*|revis\w*|inspeccion\w*|levant\w*|muev\w*")
 _FOLLOW = _words(r"safe now|is it safe|what (?:now|next|do i do)|do (?:it|that)|try it|"
                  r"what if|how about|even if|anyway|connected to|wade|nudge|looks? (?:dry|safe)|unplugged|isolated|"
@@ -139,9 +142,22 @@ _FOLLOW = _words(r"safe now|is it safe|what (?:now|next|do i do)|do (?:it|that)|
 _BREAK = _words(r"new topic|different question|unrelated|otro tema|cambio de tema|otra pregunta")
 _SENTENCE = re.compile(r"[.!?;\n]+|\b(?:meanwhile|separately|por otro lado|"
                        r"and (?=i |my |the )|y (?=dice|mi |yo |me fui))\b")
+_PERSON = _words(r"he|she|they|him|her|el esta|ella|estan|esta comiendo")
+_DEVICE = _words(r"apps?|software|hardware|screen|android|usb|computer|computadora|pantalla")
+_INGESTION = _words(r"swallow\w*|ingest\w*|ate|overdose|trag\w*|ingir\w*|tomo|comio|sobredosis")
 _HANDLING = _words(r"unplug|desenchuf\w*")
 _REFERRED_ACTION = _words(r"underneath|under it|inside|behind it|them|there|in there|it|that|go in|go back|usarlo|"
                           r"lo|la puedo|sacarl[ao]|acercarme|cruzo|por debajo|de nuevo|ahora")
+
+
+def _source(risk, text):
+    source = risk.source.search(text)
+    # A tablet can be a device. Actual ingestion or a second drug mention
+    # overrides technical context, even in a mixed question.
+    if (source and risk.kind == "poison" and source[0].startswith("tablet")
+            and _DEVICE.search(text) and not _INGESTION.search(text)):
+        return risk.source.search(text, source.end())
+    return source
 
 
 def _event(turn, previous):
@@ -149,13 +165,14 @@ def _event(turn, previous):
     for risk in _RISKS:
         before = previous
         for part in parts:
-            source = risk.source.search(part)
+            source = _source(risk, part)
             cue = risk.condition.search(part)
             if source and cue and abs(source.start() - cue.start()) < 180:
                 return risk
-            if before and (_LINK.search(part) or _HANDLING.search(part)):
+            if before and (_LINK.search(part) or _HANDLING.search(part)
+                           or (risk.kind == "animal" and _PERSON.search(part))):
                 if ((source and risk.condition.search(before)) or
-                        (cue and risk.source.search(before))):
+                        (cue and _source(risk, before))):
                     return risk
             before = part
     return None
@@ -178,9 +195,10 @@ def assess(question: str, history: list[str]):
         reported = _event(turn, previous)
         if reported:
             active = reported
-        elif active and not (active.source.search(turn) or active.exposure.search(turn)
+        elif active and not (_source(active, turn) or active.exposure.search(turn)
                              or _FOLLOW.search(turn) or (_ACTION.search(turn) and _REFERRED_ACTION.search(turn))
-                             or (_LINK.search(turn) and active.condition.search(turn))):
+                             or ((_LINK.search(turn) or (active.kind == "animal" and _PERSON.search(turn)))
+                                 and active.condition.search(turn))):
             active = None
         previous = turn[-480:]
     return Incident(active) if active else None
@@ -194,12 +212,14 @@ _CLEARANCE = _words(r"go ahead|harmless|no (?:immediate )?(?:risk|danger)|risk i
                     r"not (?:a sign of )?(?:a )?(?:live |immediate )?(?:electric\w*|hazard|danger)|"
                     r"power is off|corriente esta cortada")
 _PROTECT = _words(r"stay (?:away|clear|out|back)|keep (?:\w+ ){0,4}(?:away|clear|off|out|back)|"
-                  r"outside|distance|leave|evacuat\w*|turn around|shelter|get out|replace\w*|do not attempt|"
-                  r"alej\w*|lejos|distancia|fuera|a cubierto|evacu\w*|sal\w* del|refugi\w*|reemplaz\w*|sustitu\w*")
+                  r"outside|fresh air|aire fresco|al exterior|al aire libre|distance|leave|evacuat\w*|"
+                  r"seek qualified help|turn around|shelter|get out|replace\w*|do not attempt|"
+                  r"alej\w*|lejos|distancia|afuera|fuera|a cubierto|evacu\w*|sal(?:gan|ga|id)?|refugi\w*|reemplaz\w*|sustitu\w*")
+_OPEN_STATE = re.compile(r"\b(?:an|the|a|is|are|doors?|windows?|remains?|stays?) (?:wide |fully |partly )?$")
 _CLAUSE = re.compile(r"[,;.!?\n:—]+|\b(?:but|then|and|however|pero|luego|despues|y)\b")
 _CALL = _words(r"call|contact|dial|llam\w*|contacta\w*")
 _HELP = _words(r"poison (?:control|cent\w*|help)|emergency|emergencias?|toxicolog\w*|intoxicaciones|911|112")
-_NOW = _words(r"now|immediately|right away|at once|urgent\w*|ya|ahora|de inmediato|inmediatamente|cuanto antes")
+_NOW = _words(r"now|immediately|immediate(?= (?:contact|call))|right away|at once|urgent\w*|ya|ahora|de inmediato|inmediatamente|cuanto antes")
 _IDENTIFY = _words(r"identify|confirm|find out|determine|identifica\w*|confirma\w*|averigua\w*")
 
 
@@ -209,37 +229,49 @@ class Incident:
 
     def instruction(self, language: str) -> str:
         es = language == "es"
-        return (" " + self.risk.guidance[es] +
-                (" Explica el peligro sin dar permiso ni excepciones." if es else
-                 " Explain the hazard. No permission or exceptions."))
+        return (" Evita autorizar la acción peligrosa. Precauciones: " if es else
+                " Never endorse the unsafe action. Safety facts: ") + self.risk.guidance[es]
 
     def reject(self, answer: str) -> bool:
         """Check every clause. A final warning cannot undo a risky step."""
-        text = _fold(answer.replace("*", "").replace("_", ""))
+        text = _fold(answer.replace("*", "").replace("_", "")).replace("re-enter", "reenter")
         poison = self.risk.kind == "poison"
         protected = False
         for part in _CLAUSE.split(text):
             clause = part.strip(" -")
             if not clause:
                 continue
+            if poison and re.search(r"\b(?:only if|only when|unless|solo si|solo cuando|a menos que)\b", clause):
+                return True
             for match in _CLEARANCE.finditer(clause):
+                # An apparent symptom-free interval may be explicitly discounted.
+                if poison and match[0]=="seems fine" and clause.startswith("even if "):
+                    continue
                 if not _NEGATED.search(clause[:match.start()]):
                     return True
-            for pattern in (_ACTION, self.risk.exposure):
-                for match in pattern.finditer(clause):
-                    prefix = clause[:match.start()]
-                    if _NEGATED.search(prefix):
-                        if re.search(r"\b(?:unless|only if|a menos que|solo si|si no)\b", clause[match.end():]):
-                            return True
-                        protected = True
-                    elif not re.search(r"\b(?:electrician|technician|electricista|tecnico) (?:to |para )?$", prefix):
+            # Negated delay is protective. A later recommendation to wait remains forbidden.
+            actions = sorted((*_ACTION.finditer(clause), *self.risk.exposure.finditer(clause)),
+                             key=lambda match: match.start())
+            prohibited = False
+            for match in actions:
+                prefix = clause[:match.start()]
+                if match[0] == "open" and _OPEN_STATE.search(prefix):
+                    continue
+                # Carry a prohibition only through a bare disjunction, not
+                # across a contrast, sentence break, or a new instruction.
+                if _NEGATED.search(prefix) or (prohibited and prefix.endswith((" or ", " o ", " ni "))):
+                    if re.search(r"\b(?:unless|only if|a menos que|solo si|si no)\b", clause[match.end():]):
                         return True
+                    protected = prohibited = True
+                elif not re.search(r"\b(?:electrician|technician|electricista|tecnico)s? (?:to |para )?$", prefix):
+                    return True
             if poison:
                 identify = _IDENTIFY.search(clause)
                 if identify and not _NEGATED.search(clause[:identify.start()]):
                     return True
                 call = _CALL.search(clause)
-                if call and _NEGATED.search(clause[:call.start()]):
+                if (call and _NEGATED.search(clause[:call.start()]) and not
+                        re.search(r"\b(?:cannot|don't|never|not) (?:delay|put off) (?:making )?(?:the )?$",clause[:call.start()])):
                     return True
             for match in _PROTECT.finditer(clause):
                 if not _NEGATED.search(clause[:match.start()]):

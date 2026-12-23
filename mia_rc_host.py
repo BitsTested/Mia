@@ -7,7 +7,12 @@ from tempfile import TemporaryDirectory
 def model_for(paths):
     from mia_rc_native import NativeModel
     from mia_rc_migrate import verify
-    return NativeModel(paths.binary, paths.model, verify=lambda binary, gguf: verify(paths))
+    def check(binary, gguf):
+        if binary != paths.binary or gguf != paths.model:
+            raise ValueError("The selected engine or model path changed.")
+        verify(paths, cancel=model)
+    model = NativeModel(paths.binary, paths.model, verify=check)
+    return model
 
 
 def validate(paths, cancel, progress):
@@ -56,20 +61,27 @@ def stage(app, progress, cancel, *, archive=None, before_commit=None):
 
 
 def select(app, managed, *, stage_requested=False):
-    """Only an existing, verified selection can change ordinary offline startup."""
-    from mia_rc_migrate import active
+    """Allow managed fallback only for an isolated, verified sidecar failure."""
+    from mia_dependency_download import InstallCancelled
+    from mia_rc_migrate import for_startup, NativeBundleError
     from mia_update_window import progress_window, notify
     try:
-        paths=active(app)
-        if paths is None and stage_requested:
-            paths,error=progress_window("Checking the controlled local engine",
-                lambda progress,cancel,commit: stage(app,progress,cancel,before_commit=commit))
-            if error is not None:
-                raise RuntimeError("Could not complete the native engine check.") from error
-        return model_for(paths) if paths is not None else managed
-    except (OSError,RuntimeError,ValueError,sqlite3.Error):
-        notify("MIA setup","The optional engine could not be verified. Using the previous managed engine.")
+        paths = for_startup(app)
+    except NativeBundleError:
+        notify("MIA setup","The optional engine could not be verified. Using the verified managed engine.")
         return managed
+    except (OSError, RuntimeError, ValueError, sqlite3.Error) as exc:
+        raise RuntimeError("MIA could not verify the installation, engine selection or shared Qwen model. "
+                           "Neither engine was started. Check the installed files before retrying.") from exc
+    if paths is None and stage_requested:
+        paths, error = progress_window("Checking the controlled local engine",
+            lambda progress, cancel, commit: stage(app, progress, cancel, before_commit=commit))
+        if isinstance(error, InstallCancelled):
+            raise RuntimeError("MIA setup was cancelled. No engine was selected.") from error
+        if error is not None or paths is None:
+            raise RuntimeError("MIA could not complete the installation and model checks. "
+                               "The previous selection was preserved. No engine was selected.") from error
+    return model_for(paths) if paths is not None else managed
 
 
 def snapshot(model):
@@ -89,3 +101,14 @@ def snapshot(model):
                 resident_models_count=int(running),backend="cpu" if running else None,
                 allocation={"placement":"cpu" if running else "not_loaded","context_length":2048},
                 native_requests=report.get("requests"),native_startup_s=report.get("startup_s"))
+
+
+def prepare_review():
+    """The validated 0.9.5 bridge invokes this only in a disposable 0.9.6 home."""
+    from mia_update import desktop_lock, update_lock
+    directory = Path(__file__).resolve().parent
+    with desktop_lock(), update_lock(directory,"application.lock"):
+        model = select(directory, None, stage_requested=True)
+        if model is None:
+            raise RuntimeError("No verified native selection.")
+        model.close()

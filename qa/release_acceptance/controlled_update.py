@@ -293,10 +293,19 @@ def launch(kit, work, *, automatic=False, model_cache=None):
                PYTHONPATH=str(kit), PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1",
                MIA_CONTROLLED_KIT=str(kit), MIA_CONTROLLED_WORK=str(work))
     for key in ("GH_TOKEN","GITHUB_TOKEN","GH_ENTERPRISE_TOKEN","GITHUB_PAT","OLLAMA_MODELS",
-                "MIA_RESTART_ACK","MIA_CONTROLLED_AUTOMATE"):
+                "MIA_RESTART_ACK","MIA_CONTROLLED_AUTOMATE","MIA_096_RC_STAGE"):
         env.pop(key,None)
     if version == "0.9.5":
         isolate_review(env, work)
+        # Only the isolated launcher can offer this one-time managed check.
+        # Declining keeps Ollama and its cache. A rollback must not re-enroll.
+        if new_session and not automatic:
+            from tkinter import messagebox
+            if messagebox.askyesno("MIA isolated review",
+                    "After updating this temporary copy, download and verify the 25 MB "
+                    "llama.cpp CPU engine and test it with the existing Qwen model? "
+                    "Choose No to keep Ollama."):
+                env["MIA_096_RC_STAGE"] = "1"
         if new_session and model_cache:
             copy_review_model(model_cache, home)
     elif model_cache:

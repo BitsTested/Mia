@@ -93,7 +93,11 @@ def report(text, *, source="user", when=None):
     return Claim(speaker,actor,owner,action,obj,when,source,status,text,rendered)
 
 
-def ownership_issue(answer, claims):
+_FIRST = re.compile(r"^(?:yes[, ]+|si[, ]+)?(?:i did|it was me|me|yo|fui yo|yo fui)(?:,.*)?$")
+_EITHER = re.compile(r"\b(?:you or (?:me|i)|(?:me|i) or you|tu o yo|yo o tu)\b")
+
+
+def ownership_issue(answer, claims, question=""):
     """Flag a narrow set of speaker reversals, exempting quoted material."""
     if not claims:
         return ""
@@ -103,7 +107,19 @@ def ownership_issue(answer, claims):
             continue
         words = _words(clause)
         for c in claims:
-            if c.speaker!="user" or c.status!="reported" or not words & _words(c.object):
+            if c.speaker!="user" or c.status!="reported":
+                continue
+            # On a binary attribution question the object is often elided. Only bind
+            # an unqualified answer to a single report that actually names its actor.
+            if len(claims)==1 and c.subject=="user" and _EITHER.search(fold(question)):
+                short=fold(clause.strip())
+                if (_FIRST.fullmatch(short)
+                        or re.match(r"^i (?:also )?"+re.escape(c.action)+r"(?: it| them)?$",short)
+                        or (c.action in _ES and re.match(
+                            r"^(?:yo )?(?:(?:se|l[oa]s?|le) ){0,2}"+re.escape(c.action)+r"(?: yo)?$",
+                            clause.strip(),re.I))):
+                    return "ownership_mismatch"
+            if not words & _words(c.object):
                 continue
             if c.owner=="user" and any(_words(clause[m.end():].split(",")[0]) & _words(c.object)
                                        for m in _POSSESSIVE.finditer(clause)):

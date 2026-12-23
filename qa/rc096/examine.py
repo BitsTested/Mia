@@ -49,7 +49,10 @@ def run(index,bank,binary,store,output):
     batch=json.loads(bank.read_bytes())[index]
     checkpoint=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     model = NativeModel(binary,verify(store))
-    metadata=dict(checkpoint=checkpoint,gguf=GGUF,bank=sha256(bank.read_bytes()).hexdigest(),block=index,
+    app = sha256()
+    for path in sorted([*ROOT.glob("mia_*.py"),ROOT/"mia_desktop.pyw"]):
+        app.update(path.name.encode() + b"\0" + sha256(path.read_bytes()).digest())
+    metadata=dict(application_sha256=app.hexdigest(),checkpoint=checkpoint,gguf=GGUF,bank=sha256(bank.read_bytes()).hexdigest(),block=index,
                   engine_sha256=sha256(binary.read_bytes()).hexdigest())
     output.mkdir(parents=True,exist_ok=False)
     try:

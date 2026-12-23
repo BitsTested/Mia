@@ -110,6 +110,25 @@ def reopen(directory, interpreter=None):
     subprocess.Popen([str(interpreter or sys.executable), str(directory / "mia_desktop.pyw")], cwd=directory)
 
 
+def prepare_review_engine(directory, python):
+    """Run consented engine setup before starting the normal 45-second desktop check."""
+    if os.environ.pop("MIA_096_RC_STAGE","") != "1":
+        return
+    work = os.environ.get("MIA_CONTROLLED_WORK")
+    if not work or (Path(work).resolve() / "app" != Path(directory).resolve()
+                    or Path(work).resolve() / "home" != Path.home().resolve()):
+        raise RuntimeError("Native review requires an isolated rehearsal directory.")
+    # Setup runs inside the verified speech environment. No import from cwd
+    # until the parent has checked the installation and scoped review root.
+    code = ("import sys; sys.path.insert(0,sys.argv[1]); "
+            "from mia_rc_host import prepare_review; prepare_review()")
+    try:
+        subprocess.run([str(python), "-I", "-B", "-c", code, str(directory)],
+                       cwd=directory, timeout=420, check=True)
+    except subprocess.SubprocessError as exc:
+        raise RuntimeError("The isolated native engine setup was cancelled or failed verification.") from exc
+
+
 def reopen_checked(directory):
     _, state = installation_status(directory)
     if state is None:
@@ -117,6 +136,7 @@ def reopen_checked(directory):
         return
     from mia_start import environment_python, installation_voice_dir
     python = environment_python(installation_voice_dir(Path.home(),state["speech"])).with_name("pythonw.exe")
+    prepare_review_engine(directory, python)
     with tempfile.TemporaryDirectory(prefix="mia-restart-") as tmp:
         ready = Path(tmp) / "ready"
         child = subprocess.Popen([str(python), str(directory / "mia_desktop.pyw")], cwd=directory,

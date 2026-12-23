@@ -2,7 +2,7 @@ name: MIA 0.9.6 controlled native Windows recovery
 on:
   push:
     branches: [mia/096-rc-recovery]
-    paths: ['.github/workflows/096-rc-windows.yml', 'qa/rc096/windows.py']
+    paths: ['mia_rc_*.py', 'mia_update_window.py', 'mia_desktop.pyw', 'mia_mind.py', 'mia_cognition.py', '.github/workflows/096-rc-windows.yml', 'qa/rc096/windows.py']
 permissions:
   contents: read
 jobs:

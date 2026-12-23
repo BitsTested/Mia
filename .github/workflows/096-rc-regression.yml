@@ -3,7 +3,7 @@ name: MIA 0.9.6 RC stock updater and Windows regression
 on:
   push:
     branches: [mia/096-rc-recovery]
-    paths: ['.github/workflows/096-rc-regression.yml']
+    paths: ['mia_rc_*.py', 'mia_update_window.py', 'mia_desktop.pyw', 'mia_mind.py', 'mia_cognition.py', '.github/workflows/096-rc-regression.yml']
   workflow_dispatch:
 
 permissions:

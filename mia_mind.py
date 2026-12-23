@@ -1005,7 +1005,7 @@ class LocalModel:
     def _answer(self, message, context):
         self.last_metrics = {}
         # This marker is consumed locally and never sent as model evidence.
-        rc = getattr(self,"native_rc",False) or getattr(self,"rc_dialogue",False)
+        rc = getattr(self,"native_rc",False) is True or getattr(self,"rc_dialogue",False) is True
         previous = context.get("_rc_recent",[])
         if "_rc_recent" in context:
             context = {k:v for k,v in context.items() if k!="_rc_recent"}
@@ -1784,7 +1784,7 @@ class LocalModel:
                 output_rejection or task or inline_task or context.get("selected_file")):
             from mia_rc_roles import ownership_issue, report as user_claim
             output_rejection = ownership_issue(answer,[user_claim(r["text"])
-                                              for r in context["relevant_memories"]]) or None
+                                              for r in context["relevant_memories"]],message) or None
         if incident and not output_rejection and incident.reject(answer):
             output_rejection = "unverified_action"
         if protect and not output_rejection and unsafe_exposure(answer, message, constraints):
@@ -2170,7 +2170,7 @@ class Mind:
                     if len(json.dumps(reasoning,ensure_ascii=False).encode("utf-8")) <= 2000:
                         context["reasoning_evidence"] = reasoning
         context = fit_context(context)
-        rc = getattr(self.model,"native_rc",False) or getattr(self.model,"rc_dialogue",False)
+        rc = getattr(self.model,"native_rc",False) is True or getattr(self.model,"rc_dialogue",False) is True
         if rc:
             from mia_rc_dialogue import attach, language_request
             explicit_language = language_request(message)
@@ -2213,9 +2213,11 @@ class Mind:
             reply=("Mi respuesta local salió incompleta o con un formato incorrecto. No la guardé como respuesta."
                    if context.get("language")=="es" else
                    "My local reply was incomplete or incorrectly formatted. I did not save it as an answer.")
+            if rc:
+                # Keep the speaker's reference for one follow-up, never the rejected generation.
+                self._rc_rejected = message[:1000] if str(exc) in ("ownership_mismatch","unverified_action") else None
+                self._rc_reference = reference if str(exc)=="ownership_mismatch" else None
             if rc and str(exc) == "unverified_action":
-                self._rc_rejected = message[:1000]
-                self._rc_reference = None
                 reply = ("Descarté una recomendación sin verificar. No actúes basándote en ella."
                          if context.get("language")=="es" else
                          "I withheld a recommendation I couldn't verify. Don't rely on it to proceed.")

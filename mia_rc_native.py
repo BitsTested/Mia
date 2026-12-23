@@ -183,10 +183,12 @@ class NativeModel(LocalModel):
         self.answer_cancelled = self.is_set
         self.proc = self._job = self._key = None
         self._stats = dict(starts=0, requests=0, startup_s=None, failure=None, headroom_bytes=None)
+        self.verification_failed = False
 
     def is_set(self):
         """Cancellation source for the interruptible reader, including window close."""
-        return self._stopping.is_set() or (self.cancel_event is not None and self.cancel_event.is_set())
+        cancel = self.cancel_event
+        return self._closed or self._stopping.is_set() or (cancel is not None and cancel.is_set())
 
     def owned(self, peer=None):
         proc = self.proc
@@ -201,6 +203,7 @@ class NativeModel(LocalModel):
     def diagnostics(self):
         proc = self.proc
         return dict(self._stats, engine="llama.cpp b13171", model=MODEL, owned=self.owned(),
+                    verification_failed=self.verification_failed,
                     pid=proc.pid if proc else None, options=dict(_OPTIONS), kv="f16", slots=1,
                     repack=False, mmap=True, gpu_layers_requested=0)
 
@@ -226,8 +229,13 @@ class NativeModel(LocalModel):
             self._retire()
             self._stopping.clear()
 
-    def close(self):
+    def request_close(self):
+        """Signal immediately from the UI. The worker owns process cleanup."""
         self._closed = True
+        self._stopping.set()
+
+    def close(self):
+        self.request_close()
         self.stop()
 
     def _memory_ok(self, resident):
@@ -324,10 +332,20 @@ class NativeModel(LocalModel):
                 resident = self.owned()
                 if not resident:
                     self._retire()
-                    if not self.gguf.is_file():
-                        raise RuntimeNotReady("missing_model")
-                    if not self.binary.is_file() or (self._verify and self._verify(self.binary, self.gguf) is False):
-                        raise RuntimeNotReady("startup_failed")
+                    self.verification_failed = False
+                    try:
+                        if not self.gguf.is_file():
+                            raise RuntimeNotReady("missing_model")
+                        if not self.binary.is_file() or (self._verify and self._verify(self.binary, self.gguf) is False):
+                            raise RuntimeNotReady("startup_failed")
+                    except AnswerCancelled:
+                        raise
+                    except Exception as exc:
+                        if self.is_set():
+                            raise AnswerCancelled() from exc
+                        self.verification_failed = True
+                        raise
+                    check_interruption(self, deadline)
                 if not self._memory_ok(resident):
                     raise RuntimeNotReady("memory_exhausted")
                 check_interruption(self, deadline)
@@ -354,7 +372,9 @@ class NativeModel(LocalModel):
                 return "missing_model" if failure == "missing_model" else "startup_failed"
 
     def _require_ready(self):
-        if self.ensure_ready() != "ready":
+        # After a failed integrity check only an explicit Retry may recheck
+        # this installation. Ordinary turns must not keep hashing a bad cache.
+        if self.verification_failed or self.ensure_ready() != "ready":
             raise RuntimeNotReady(self._stats["failure"] or "startup_failed")
 
     def preload(self, *, options=None):

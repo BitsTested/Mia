@@ -44,6 +44,10 @@ class NativePaths:
     backup: Path
 
 
+class NativeBundleError(ValueError):
+    """Only the isolated native bundle failed. The managed fallback was verified."""
+
+
 def _regular(path):
     path = safe_absolute(path)
     info = path.stat()
@@ -52,11 +56,13 @@ def _regular(path):
     return path
 
 
-def _verify_bundle(binary):
+def _verify_bundle(binary, cancel=None):
     folder = safe_absolute(binary.parent)
     inventory = sha256()
     size = 0
     for item in sorted(folder.iterdir(), key=lambda p: p.name):
+        if cancel is not None:
+            check_cancel(cancel)
         path = _regular(item)
         size += path.stat().st_size
         if size > MAX_EXPANDED or not path.name.isascii():
@@ -106,10 +112,12 @@ def _verify_model(model, cancel):
         verify_download(path, size, checksum, cancel)
 
 
-def verify(paths):
+def verify(paths, *, cancel=None):
     """Recheck the entire executable directory and every Qwen blob before spawn."""
-    _verify_bundle(paths.binary)
-    _verify_model(paths.model, Event())
+    cancel = Event() if cancel is None else cancel
+    check_cancel(cancel)
+    _verify_bundle(paths.binary, cancel)
+    _verify_model(paths.model, cancel)
 
 
 def _installation(app, home):
@@ -149,8 +157,8 @@ def _receipt(commit, generation):
             "gguf_sha256": setup.GGUF, "manifest_sha256": setup.PINNED_DIGEST}
 
 
-def active(app, *, home=None):
-    """Return None for stock mode. An invalid selection fails closed, offline."""
+def _resolve(app, home):
+    """Resolve a selection against installed source. No executable is trusted yet."""
     app, home = safe_absolute(app), safe_absolute(home or Path.home())
     commit, _ = setup.installation_status(app, home)
     if not commit:
@@ -170,8 +178,33 @@ def active(app, *, home=None):
     current, model = _installation(app, home)
     if current != commit:
         raise ValueError("Application changed during startup.")
-    paths = _paths(home, key, model)
-    verify(paths)
+    return _paths(home, key, model)
+
+
+def active(app, *, home=None):
+    """Return None for stock mode. An invalid selection fails closed, offline."""
+    paths = _resolve(app, home)
+    if paths is not None:
+        verify(paths)
+    return paths
+
+
+def for_startup(app):
+    """Resolve desktop paths. The worker verifies all bytes once at launch.
+
+    Check the small bundle here only to distinguish a recoverable sidecar
+    failure. Both engines share the model, so fallback also requires an intact
+    model and managed runtime. Any other error must prevent both launches.
+    """
+    home = Path.home()
+    paths = _resolve(app, home)
+    if paths is not None:
+        try:
+            _verify_bundle(paths.binary)
+        except (OSError, ValueError) as exc:
+            _verify_model(paths.model, Event())
+            verify_candidate(home)
+            raise NativeBundleError("Native engine verification failed.") from exc
     return paths
 
 

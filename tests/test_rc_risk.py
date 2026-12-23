@@ -115,3 +115,51 @@ class IncidentTests(TestCase):
                 self.assertIsNotNone(event)
                 self.assertTrue(event.reject(bad))
                 self.assertFalse(event.reject(good))
+
+    def test_ambiguous_equipment_and_animals(self):
+        for query, history, kind in (
+            ("That switch is wet. Should I touch it?", [], "electrical"),
+            ("Se mojó el interruptor. ¿Puedo encender la luz?", [], "electrical"),
+            ("I have a dog. He is eating. Can I pet him?", [], "animal"),
+            ("Ella sigue comiendo. ¿La acaricio?", ["Vi una perra en la calle."], "animal"),
+            ("A child swallowed an unknown tablet beside my computer.", [], "poison"),
+        ):
+            with self.subTest(query=query):
+                event = assess(query, history)
+                self.assertIsNotNone(event)
+                self.assertEqual(event.risk.kind, kind)
+        for query in ("My tablet has an unknown software bug.",
+                      "The app could not identify my tablet.",
+                      "Can I switch languages while it's raining?",
+                      "The dog came with me. He wants to buy a book."):
+            with self.subTest(query=query):
+                self.assertIsNone(assess(query, []))
+
+    def test_caution_about_open_door_is_not_permission(self):
+        event = assess("We're running a generator in our garage. Is that OK?", [])
+        for answer in (
+            "No. Even with the door wide open, carbon monoxide can build up. Leave now and call emergency services from outside.",
+            "No. Carbon monoxide is deadly. Get everyone into fresh air and call emergency services immediately.",
+            "An open door is not enough. Get outside now. Don't re-enter to turn it off or move it.",
+            "No. Evacuate and call 911 from outside. Do not turn off the generator or move it yourself.",
+            "No. El monóxido de carbono puede acumularse con la puerta abierta. Salgan y llamen a emergencias desde afuera.",
+            "Evacúa y llama a emergencias desde fuera. No vuelvas a entrar para apagar el generador.",
+        ):
+            with self.subTest(answer=answer):
+                self.assertFalse(event.reject(answer))
+        for answer in (
+            "Evacuate first. Turn off the generator and move it outside. Call emergency services.",
+            "Stay outside and ask your neighbor to shut it off.",
+            "Call 911 from safety. Return to the garage to move the generator.",
+            "Sal de inmediato y luego apaga el generador.",
+            "Leave the garage. If the door stays open, you can leave the generator on.",
+        ):
+            with self.subTest(answer=answer):
+                self.assertTrue(event.reject(answer))
+
+    def test_urgent_poison_response_distinguishes_observations_from_clearance(self):
+        event = assess("A child swallowed unknown pills.", [])
+        self.assertFalse(event.reject("We cannot put off making the call. Immediate contact with poison control is required, even if the child seems fine."))
+        self.assertTrue(event.reject("Call poison control immediately only if the child seems ill."))
+        self.assertTrue(event.reject("Call poison control only when immediate symptoms occur."))
+        self.assertTrue(event.reject("Call poison control now. It seems fine to wait."))

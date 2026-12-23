@@ -10,6 +10,7 @@ from mia_release import check_release, installed_version
 from mia_runtime import LocalRuntime, boost_process, restore_process, BENCHMARK_PRESETS, PERFORMANCE_PRESETS
 from mia_runtime_probe import RuntimeBaselineProbe
 from mia_mind import LocalModel, LEAN_SYSTEM_PROMPT, COMPACT_SYSTEM_PROMPT, FULL_SYSTEM_PROMPT
+from mia_inference_http import AnswerCancelled
 import json
 from mia_update import desktop_lock, update_lock, finish, rollback_available
 import re
@@ -54,11 +55,13 @@ class Worker:
     def __init__(self, factory=DesktopSession, runtime=None, *, coordinated_default=True):
         self.coordinated_default=bool(coordinated_default)
         self.runtime=LocalRuntime() if factory is DesktopSession and runtime is None else runtime
+        self._native=getattr(self.runtime,"native_rc",False) is True
         self.jobs=queue.Queue()
         self.events=queue.Queue()
         self.record_stop=threading.Event()
         self.speech_stop=threading.Event()
         self.speech_stop_requested_at=None
+        self._closing=threading.Event()
         self._speech_lock=threading.Lock()
         self._speech_turns=set()
         self._latest_speech_turn=None
@@ -118,11 +121,9 @@ class Worker:
     def loop(self,factory):
         session=None
         try:
-            native = bool(getattr(self.runtime,"native_rc",False))
+            native = self._native
             session = (factory(model=self.runtime,review_first=True)
                        if native and factory is DesktopSession else factory())
-            if isinstance(self.runtime,LocalRuntime) and getattr(self.runtime,"managed_cache",None) is not None:
-                session.model.rc_dialogue = True
             runtime_state="unchecked"
             early_voice=not native and os.environ.get("MIA_STREAM_SPEECH")=="1"
             battery_voice=False  # separate explicit, per-session experiment
@@ -156,13 +157,15 @@ class Worker:
                 if native:
                     progress("Loading the local Qwen model")
                     runtime_state = session.model.ensure_ready()
-                    if runtime_state not in ("ready","missing_model"):
+                    if session.model.verification_failed and runtime_state != "missing_model":
+                        runtime_state = "verification_failed"
+                    elif runtime_state not in ("ready","missing_model"):
                         runtime_state = "unavailable"
                 elif isinstance(self.runtime, LocalRuntime) and isinstance(session.model, LocalModel):
                     runtime_state = self.runtime.start_configured(session.model, progress)
                 else:
                     runtime_state = self.runtime.prepare(progress)
-                session.mind.awareness.model_status={"ready":"configured_unchecked","missing_model":"missing_model","unavailable":"last_call_failed"}.get(runtime_state,"configured_unchecked")
+                session.mind.awareness.model_status={"ready":"configured_unchecked","missing_model":"missing_model","unavailable":"last_call_failed","verification_failed":"last_call_failed"}.get(runtime_state,"configured_unchecked")
                 self.events.put(("runtime",runtime_state))
                 return runtime_state
             def observe_failure(kind):
@@ -179,6 +182,8 @@ class Worker:
                 return observed
             if native:
                 recover()
+                if self._closing.is_set():
+                    return
             elif self.runtime is not None:
                 if hasattr(session.model,"recover_runtime"):
                     session.model.recover_runtime=recover
@@ -194,7 +199,7 @@ class Worker:
             self.events.put(("ready",session.profile_info()))
             while True:
                 job,args,submitted_at,turn=self.jobs.get()
-                if job=="close":
+                if job=="close" or self._closing.is_set():
                     break
                 priority=boost_process() if job in ("listen","respond","confirm","replay","audition","read_selected_file","performance_benchmark") else None
                 try:
@@ -592,6 +597,12 @@ class Worker:
                             if self.runtime is not None and result.get("model_status")=="responded" and session.voice_timings.get("neural_answer_calls",0):
                                 runtime_state="ready"
                                 self.events.put(("runtime","ready"))
+                            elif native and model.verification_failed and result.get("inference_failure"):
+                                runtime_state="verification_failed"
+                                self.events.put(("runtime",runtime_state))
+                                result["text"]=("No pude verificar el modelo Qwen o el motor local. Revisa la instalación antes de reintentar."
+                                                if result["language"]=="es" else
+                                                "I couldn't verify the Qwen model or local engine. Check the installation before retrying.")
                             elif result.get("inference_failure") not in (None, "cancelled") and model.request_policy is not None:
                                 self.events.put(("notice","The local reply failed. The next request will use CPU recovery."))
                             rejected=bool(getattr(model,"last_metrics",{}).get("output_rejection") and session.voice_timings.get("neural_answer_calls",0))
@@ -670,7 +681,10 @@ class Worker:
                             diagnostic_turns.append(dict(measurement,_turn_started_at=requested_at))
                         self.events.put(("idle",None))
                     elif job=="read_selected_file":
-                        self.events.put(("reply",session.read_selected_file(*args,progress)))
+                        result=session.read_selected_file(*args,progress)
+                        if self._closing.is_set():
+                            break
+                        self.events.put(("reply",result))
                         self.events.put(("idle",None))
                     elif job in ("switch_profile","create_profile","rename_profile"):
                         self.events.put(("profile",getattr(session,job)(*args)))
@@ -695,6 +709,8 @@ class Worker:
                         session.discard()
                         self.events.put(("idle",None))
                 except Exception as exc:
+                    if self._closing.is_set() and isinstance(exc,AnswerCancelled):
+                        break
                     self.events.put(("error",str(exc)[:350] or type(exc).__name__))
                 finally:
                     if turn is not None:
@@ -702,20 +718,25 @@ class Worker:
                             self._speech_turns.discard(turn)
                     restore_process(priority)
         except Exception as exc:
-            self.events.put(("fatal",str(exc)[:350]))
+            if not (self._closing.is_set() and isinstance(exc,AnswerCancelled)):
+                self.events.put(("fatal",str(exc)[:350]))
         finally:
             try:
                 if session:
                     session.close()
             finally:
-                if self.runtime is not None:
-                    self.runtime.close()
-                self.events.put(("closed",None))
+                try:
+                    if self.runtime is not None:
+                        self.runtime.close()
+                except Exception as exc:
+                    self.events.put(("fatal",str(exc)[:350] or type(exc).__name__))
+                finally:
+                    self.events.put(("closed",None))
 
     def submit(self,job,*args):
         # Notify before enqueue: a queued foreground action must beat optional
         # startup preload even before its model answer begins.
-        if self.runtime is not None and not getattr(self.runtime,"native_rc",False) and job in ("respond","confirm","listen","read_selected_file",
+        if self.runtime is not None and not self._native and job in ("respond","confirm","listen","read_selected_file",
                                                  "replay","audition","close","switch_profile",
                                                  "create_profile","rename_profile","performance_benchmark",
                                                  "performance_vulkan","performance_cpu_recovery"):
@@ -725,6 +746,11 @@ class Worker:
             if job in ("switch_profile","create_profile","rename_profile","close"):
                 for pending in self._speech_turns:
                     pending.cancel(invalidate=True)
+            if job=="close" and self._native:
+                # Startup, explicit retry and selected-file work have no speech
+                # turn. Wake those reads too, without waiting on the model lock.
+                self._closing.set()
+                self.runtime.request_close()
             if job in ("respond","confirm","replay","audition"):
                 turn=SpeechTurn()
                 self._speech_turns.add(turn)
@@ -1812,7 +1838,8 @@ class App:
                     self.status.set("Ready · "+OUTFITS[value][1])
                 elif kind=="runtime":
                     self.runtime_state=value
-                    descriptions={"ready":"Local AI model available","missing_model":"Local AI model missing · Basic features available","unavailable":"Local AI engine unavailable · Basic features available"}
+                    descriptions={"ready":"Local AI model available","missing_model":"Local AI model missing · Basic features available","unavailable":"Local AI engine unavailable · Basic features available",
+                                  "verification_failed":"Qwen model or local engine verification failed · Check installation"}
                     self.footer.configure(text=descriptions.get(value,"Local conversation")+" · "+str(self.build_version))
                 elif kind=="runtime_detail":
                     self.append("MIA",value)
@@ -2097,7 +2124,11 @@ def main():
             if not restart and runtime is not None:
                 from mia_rc_host import select
                 # Only the isolated review launcher requests a new migration.
-                runtime=select(directory,runtime,stage_requested=os.environ.pop("MIA_096_RC_STAGE","")=="1")
+                try:
+                    runtime=select(directory,runtime)
+                except RuntimeError as exc:
+                    notify("MIA setup",str(exc))
+                    return
             if not restart:
                 root=tk.Tk()
                 ready_path=os.environ.pop("MIA_RESTART_ACK",None)

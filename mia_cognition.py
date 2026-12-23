@@ -1794,7 +1794,13 @@ class CognitiveMind(Mind):
         current_activity = {"what are you doing","what are you doing right now","what exercise are you doing",
                             "que estas haciendo","que haces ahora","que ejercicio estas haciendo"}
         outfit_questions = {"what are you wearing","que ropa llevas"}
-        if has_avatar and n in past_activity | current_activity | outfit_questions:
+        # When no activity has been observed, ordinary social questions belong
+        # to the conversation. Retain verified exercise and apparel answers.
+        casual_activity = (getattr(self.model,"native_rc",False) is True and
+                           n in {"what are you doing","what are you doing right now",
+                                 "que estas haciendo","que haces ahora"} and
+                           not (self.awareness.render_state or {}).get("clip"))
+        if has_avatar and not casual_activity and n in past_activity | current_activity | outfit_questions:
             from mia_avatar_context import activity_reply
             self.awaiting_memory=False
             self._language(conversational_language(natural,self.language))
@@ -1828,7 +1834,7 @@ class CognitiveMind(Mind):
                              "can you see your frames","can you see yourself","do you know your current animation",
                              "que estas haciendo","que haces ahora","que animacion estas mostrando",
                              "que ropa llevas","puedes ver tus animaciones","puedes ver tus cuadros"}
-        if n in animation_questions and self.awareness.visual_interface.get("avatar_available"):
+        if not casual_activity and n in animation_questions and self.awareness.visual_interface.get("avatar_available"):
             self.awaiting_memory=False
             self._language(conversational_language(natural,self.language))
             frame=self.awareness.render_state
@@ -1908,6 +1914,9 @@ class CognitiveMind(Mind):
             requested = requested_language(natural)
             if requested:
                 self._language(requested)
+                if getattr(self.model,"native_rc",False) is True and n.startswith(("can you ","could you ","puedes ")):
+                    # A question about language ability still merits a real reply.
+                    return super().respond(message)
                 return self._record("language","ok","Explicit conversational language request.",
                     self.say("Of course. Let's speak English.","Claro. Hablemos en español."))
             detected=conversational_language(message,self.language)
