@@ -69,11 +69,14 @@ def report(folder):
             'first_holdout_48':[r for r in rows if 14<=r['g']<20],
             'seeded_6':[r for r in rows if r['g']==20],
             'reserve_24':[r for r in rows if 21<=r['g']<25],
-            'independent_12':[r for r in rows if r['g']>=25],
+            'independent_12':[r for r in rows if 25<=r['g']<=26],
+            'marine_6':[r for r in rows if r['g']==27],
             'all_distinct_neural':[r for r in rows if r['g']!=20 and r['calls']],
             'all_local':[r for r in rows if not r['calls']],
             'target_cases':[r for r in rows if r['id'] in (62,130,132,144,214,226)]}
-    if folder.name=="focused":
+    if folder.name in ("focused","kit"):
+        if folder.name=="kit":
+            groups["dinner_6"]=groups.pop("independent_12")
         groups['historical_subset']=groups.pop('historical_168')
         groups['first_holdout_subset']=groups.pop('first_holdout_48')
     out={'jobs':runs}

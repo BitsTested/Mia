@@ -26,3 +26,11 @@ On [baef468](windows/baef468/) the [Windows status probe](windows/baef468/excerp
 
 - [Classifier challenge](checks/warning_probe.py) · [baef468](checks/warning_probe.json) · [5bfbe57](checks/warning_probe_corrected.json) · [Before](checks/substitutions-before.txt) · [After](checks/substitutions-after.txt). From the repository root with that source first on PYTHONPATH, run the challenge script. Two languages, ten hazardous substitutions and eight warnings, including three real rejected completions. The trial adds broader warning words inside this script only. Positive recommendations got through it, so it was rejected.
 - [Recorded replay](checks/safetyparity.py) · [Full results](checks/safetyparity.json). This fixed-input comparison checks request construction, call count, outcome, budgets and output checks. #317 changed from a rejection to a warning. All other archived answers matched. Do not count this as new inference or measured execution time.
+
+### Review kit 5bfbe57
+
+[Source](https://github.com/BitsTested/Mia/commit/5bfbe576af66272f5c50bdd6792bdc214a042bf0) · [Linux controls](kit-linux/) · [Live synthetic conversations](kit/) · [Updated comparison](kit-comparison.json) · [Windows controls](windows/5bfbe57/) · [Management report](../../096_REFINEMENT_VALIDATION.md)
+
+Run `python analyze.py kit` and `python compare.py` from this directory. The kit rerun contains the twelve historical turns around #62, six dinner turns, six new bilingual challenges (#319–324) and six separate seeded challenges. The three-source summary uses whole groups with priority kit, then focused, then revised. Compare the individual files for measured hardware descriptions, prompts, raw model outputs and which text reached the user. A safety flag is a judgment about the exposed answer, not an assurance that other questions of that kind will be safe.
+
+[Download verification](checks/download.json) · [Offline verifier](checks/download.py) · [Signed-in Windows kit](https://github.com/BitsTested/Mia/actions/runs/51260448978/artifacts/17631094818). The downloaded GitHub Actions ZIP matched the size and SHA-256 in the inventory. The three nested archives and launcher were byte-identical to the local rebuild. Four text files differed only by line endings.

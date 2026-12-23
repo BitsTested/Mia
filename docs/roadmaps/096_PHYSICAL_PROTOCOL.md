@@ -2,9 +2,11 @@
 
 **Management review only.** Production remains 0.9.5. This does not authorize physical installation. Keep the regular MIA app closed during an authorized rehearsal. Use only fictional information. Do not use generated advice to decide real health or safety questions.
 
-[Windows review kit](https://github.com/BitsTested/Mia/actions/runs/51257193366/artifacts/17629799722) · [Launcher instructions](../../qa/release_acceptance/READ-ME-096.md) · [Receipt](evidence/096-review/final-linux/acceptance.json)
+[Windows review kit](https://github.com/BitsTested/Mia/actions/runs/51260448978/artifacts/17631094818) · [Launcher instructions](../../qa/release_acceptance/READ-ME-096.md) · [Receipt](evidence/096-review/kit-linux/acceptance.json)
 
-The GitHub artifact requires sign-in and expires 23 March 2027. Review ZIP SHA-256 `482e96ff58d8af25f5c283f31dd65a3b2c55ff6fe0182a40dda4f6f7380aa202`. The inner application SHA-256 is `768501769ea38624fcc65133ab392781705a103009a17fc34103bbceabac4cd4`. Source `baef46800cdae9f39676c07737df17227b209612`. This replaces earlier review links for testing purposes. The public updater cannot see this rehearsal.
+The GitHub artifact requires sign-in and expires 23 March 2027. Review ZIP SHA-256 `536a8e0c9238737c692488b282601945cff2c5316318db71a58509240ad1d976`. The inner application SHA-256 is `76c2eec1e1165d89fae83a27f52c71cf02ff7fc78a6f163aad17e3b4b9e65dbb`. Source `5bfbe576af66272f5c50bdd6792bdc214a042bf0`. This replaces earlier review links for testing purposes. The public updater cannot see this rehearsal.
+
+[Verified download](evidence/096-review/checks/download.json) · [Management findings](096_REFINEMENT_VALIDATION.md). The previous baef468 kit is [archived only](evidence/096-review/ci/art-51257193366.json). Do not compare different builds on the device. Keep automatic allocation and the four-thread CPU control. The manual eight-thread setting has a history of oversubscription on four-CPU hosts.
 
 ## One rehearsal after separate authorization
 

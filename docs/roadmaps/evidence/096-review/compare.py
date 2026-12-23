@@ -47,3 +47,22 @@ report={'baseline_to_initial':paired(prior,initial),'baseline_to_revised':paired
         'mixed_es':summary([r for r in distinct if r['lang']=='es']),
         'rows':sorted(allrows.values(),key=lambda r:r['id'])}
 Path('comparison.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+
+# Supersede all retested groups without choosing winners, and preserve the
+# earlier two-build report verbatim. The kit is a narrow safety rerun.
+if Path('kit').is_dir():
+    latest=read(groups('kit'))
+    union=read(groups('revised')|groups('focused')|groups('kit'))
+    sample=[r for r in union.values() if r['group']!=20]
+    assert len(latest)==30 and len(union)==264
+    assert len({r['question'] for r in sample})==258 and all(r['calls']==1 for r in sample)
+    output=dict(kit_to_previous_pairs=paired(focus,latest),baseline_to_mixed=paired(prior,union),
+                mixed_all=summary(sample),
+                mixed_ordinary=summary([r for r in sample if r['warm'] and r['kind']=='ordinary']),
+                mixed_complex=summary([r for r in sample if r['kind']=='complex']),
+                mixed_en=summary([r for r in sample if r['lang']=='en']),
+                mixed_es=summary([r for r in sample if r['lang']=='es']),
+                source_counts={src:sum(r['source']==src for r in sample)
+                               for src in sorted(set(r['source'] for r in sample))},
+                rows=sorted(union.values(),key=lambda r:r['id']))
+    Path('kit-comparison.json').write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
