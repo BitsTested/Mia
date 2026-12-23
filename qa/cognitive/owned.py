@@ -15,9 +15,11 @@ from cognitive_lab.engine import LocalEngine
 
 
 @contextmanager
-def cpu(kind, binary, store, *, threads=4, batch=512, microbatch=512, repack=False):
+def cpu(kind, binary, store, *, threads=4, batch=512, microbatch=512, repack=False, kv="f16"):
     if kind not in DIGEST or sha(binary) != DIGEST[kind]:
         raise ValueError("Unverified CPU server")
+    if kv not in ("f16", "q8_0") or kind != NATIVE and kv != "f16":
+        raise ValueError("Unsupported lab KV configuration")
     gguf = verify(store)
     with gguf.open("rb") as handle:
         os.posix_fadvise(handle.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
@@ -36,6 +38,8 @@ def cpu(kind, binary, store, *, threads=4, batch=512, microbatch=512, repack=Fal
             cmd = [binary,"-m",gguf,"--host","127.0.0.1","--port",str(port),"-np","1","-ngl","0",
                    "-t",str(threads),"-tb",str(threads),"-c","2048","-b",str(batch),"-ub",str(microbatch),
                    "-fa","on","--no-warmup","--cache-ram","0","--no-webui","--api-key-file",keyfile]
+            if kv != "f16":
+                cmd.extend(["-ctk",kv,"-ctv",kv])
             if not repack:
                 cmd.append("--no-repack")
         else:
