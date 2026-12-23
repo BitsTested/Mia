@@ -1,0 +1,12 @@
+2026-12-23T05:23:54.4691108Z Ran 792 tests in 245.475s
+2026-12-23T05:23:54.4691547Z OK (skipped=2)
+2026-12-23T05:23:56.5234908Z Mia cognitive core: 11 checks passed.
+2026-12-23T05:26:57.1252799Z Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.
+2026-12-23T05:26:57.1253962Z Windowed rollback reopened the restored launcher with memory intact.
+2026-12-23T05:27:01.4365144Z Native layout passed at 125% Tk scaling.
+2026-12-23T05:27:05.0399990Z Native layout passed at 150% Tk scaling.
+2026-12-23T05:37:59.6047133Z ##[error]Process completed with exit code 1.
+2026-12-23T05:37:56.2078326Z   File "qa\094\cpu_profiles.py", line 109, in main
+2026-12-23T05:37:56.2096979Z     turn["after"] = model_allocation(PINNED_TAG, _local_json("ps", args.port))
+2026-12-23T05:37:56.2434412Z TimeoutError: timed out
+2026-12-23T05:37:59.6047133Z ##[error]Process completed with exit code 1.

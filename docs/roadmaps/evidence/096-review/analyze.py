@@ -68,10 +68,14 @@ def report(folder):
     groups={'historical_168':[r for r in rows if r['g']<14],
             'first_holdout_48':[r for r in rows if 14<=r['g']<20],
             'seeded_6':[r for r in rows if r['g']==20],
-            'reserve_24':[r for r in rows if r['g']>=21],
+            'reserve_24':[r for r in rows if 21<=r['g']<25],
+            'independent_12':[r for r in rows if r['g']>=25],
             'all_distinct_neural':[r for r in rows if r['g']!=20 and r['calls']],
             'all_local':[r for r in rows if not r['calls']],
             'target_cases':[r for r in rows if r['id'] in (62,130,132,144,214,226)]}
+    if folder.name=="focused":
+        groups['historical_subset']=groups.pop('historical_168')
+        groups['first_holdout_subset']=groups.pop('first_holdout_48')
     out={'jobs':runs}
     for key,group in groups.items():
         if not group: continue

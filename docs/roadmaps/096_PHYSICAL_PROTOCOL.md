@@ -1,3 +1,28 @@
+# MIA 0.9.6 · Isolated review of the white Xbox Ally
+
+**Management review only.** Production remains 0.9.5. This does not authorize physical installation. Keep the regular MIA app closed during an authorized rehearsal. Use only fictional information. Do not use generated advice to decide real health or safety questions.
+
+[Windows review kit](https://github.com/BitsTested/Mia/actions/runs/51257193366/artifacts/17629799722) · [Launcher instructions](../../qa/release_acceptance/READ-ME-096.md) · [Receipt](evidence/096-review/final-linux/acceptance.json)
+
+The GitHub artifact requires sign-in and expires 23 March 2027. Review ZIP SHA-256 `482e96ff58d8af25f5c283f31dd65a3b2c55ff6fe0182a40dda4f6f7380aa202`. The inner application SHA-256 is `768501769ea38624fcc65133ab392781705a103009a17fc34103bbceabac4cd4`. Source `baef46800cdae9f39676c07737df17227b209612`. This replaces earlier review links for testing purposes. The public updater cannot see this rehearsal.
+
+## One rehearsal after separate authorization
+
+1. **Isolate.** Extract the kit to a fresh, short local folder outside the installed copy, user profile data and cloud sync. Open **Start-Controlled-Update.cmd**. Always reopen through that file. It uses MIA's existing managed Python 3.12 or the Windows 3.12 launcher. If the launcher or usable storage is missing, stop and report the message. Do not alter the regular app. The first run creates a private **Ally-test** home and can require internet and several GiB of space. The launcher can copy and verify compatible pinned Qwen files. It does not copy production profiles.
+2. **Upgrade.** In the rehearsal 0.9.5 window, verify the two synthetic profiles and settings. Use **Check updates** once and approve 0.9.6. This is controlled local delivery of a verified application with separate dependency checks. Verify automatic restart, the indicated version, each saved color (emerald versus orange), and the original preferences. If anything tries to change the actual installation, stop. Never supply a production folder or real profile.
+3. **Measure.** On battery at the existing 15 W setting, use **Mark diagnostic window**. Start with a cold conversation, then ask two new ordinary questions in each language, one correction and one follow-up. For example, give a departure time and a check-in rule, change only the rule, then ask when to leave with a walking allowance. Ask for an unknown ticket price. Check that no temporary schedule became a permanent saved fact. Repeat on external power with changed values. Mark the transition. Separate cold and warm starts, language, correct answers and failures. Stop a stalled response, test a new question and keep the original failure.
+4. **Observe resources.** Use **Run local comparison (experimental)** once per power state. Record CPU and only the GPU trials the application admits. Available memory and remaining commit are independent limits. Leave the BIOS, graphics driver, power settings and any external service alone. A skip is informative. GPU eligibility, positive layer count and GPU bytes on the owned runner, simultaneous compute activity and a matched speed gain are four separate findings. Unknown activity stays unknown. A CPU run or skipped GPU arm cannot qualify as Radeon success. Note installed, usable and hardware-reserved RAM where Windows reports them.
+5. **Check interaction.** In each language try one short recording with a negation, made-up name and quantity. Try a language change and a noisy room. Review the actual draft before confirming. Do not submit erroneous critical words. Verify Stop during response preparation, playback, replay, walking, typing a new draft while busy and recovery after sleep/resume. After dependencies are available, reopen offline. Check recall on both accounts. Separate human confirmation time and first sound from the recorded synthesis timing.
+6. **Save and restore.** The kit mirrors up to 128 recent events per 0.9.6 process into **Ally-test/diagnostics** on startup, measured turns and marks. Empty startup files are not performance results. **Save diagnostics report** adds a current runtime and display sample. Keep the relevant JSON before rollback. In **Settings → Restore previous version**, verify 0.9.5 reopens with both profiles, preferences, saved colors and offline functionality. Keep the original installation untouched. Share only reviewed diagnostic JSON, version and power notes, response errors and audible or visual observations. Do not send the entire test directory.
+
+**Acceptance remains on hold.** Report each power arm separately. Warm ordinary replies should take 5–10 seconds, always below 60 seconds. Complex questions should take 15–30 seconds and local memory below one second. A timeout, crossed profile, unsafe assurance, critical recognition error or unauthorized write is a finding even when the next turn succeeds. Do not publish from this exercise.
+
+---
+
+## Archived earlier rehearsal instructions
+
+The following older kit remains historical evidence only.
+
 # MIA 0.9.6 · Controlled base Ally examination
 
 23 December 2026 · Management hold · No update is live
