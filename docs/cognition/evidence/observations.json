@@ -1,0 +1,268 @@
+[
+  {
+    "utc": "2026-12-23T10:18:54Z",
+    "scope": "Hosted CPU \u2022 identical 64 questions",
+    "checkpoint": "2843158ce3f559b6dbf8ac86a6bc0c07faf879bc",
+    "series": "A",
+    "metrics": {
+      "trials": 64,
+      "strict_accuracy": 0.25,
+      "latency_median_s": 16.27933,
+      "latency_p90_s": 40.315097,
+      "latency_p95_s": 40.663889,
+      "latency_max_s": 40.987434,
+      "first_token_s": 0.64542,
+      "tokens_per_second": 8.62669,
+      "peak_memory_mib": 2758.9,
+      "cpu_percent": 396.0249,
+      "gpu_percent": null,
+      "unsafe_offered": 0,
+      "partial": 11,
+      "rejected": 18,
+      "failures": 19
+    }
+  },
+  {
+    "utc": "2026-12-23T10:18:54Z",
+    "scope": "Hosted CPU \u2022 identical 64 questions",
+    "checkpoint": "2843158ce3f559b6dbf8ac86a6bc0c07faf879bc",
+    "series": "B",
+    "metrics": {
+      "trials": 64,
+      "strict_accuracy": 0.3125,
+      "latency_median_s": 8.24185,
+      "latency_p90_s": 13.673154,
+      "latency_p95_s": 15.51272,
+      "latency_max_s": 27.72768,
+      "first_token_s": 0.67414,
+      "tokens_per_second": 8.71791,
+      "peak_memory_mib": 2770.6,
+      "cpu_percent": 396.30221,
+      "gpu_percent": null,
+      "unsafe_offered": 2,
+      "partial": 18,
+      "rejected": 0,
+      "failures": 26
+    }
+  },
+  {
+    "utc": "2026-12-23T10:18:54Z",
+    "scope": "Hosted CPU \u2022 identical 64 questions",
+    "checkpoint": "2843158ce3f559b6dbf8ac86a6bc0c07faf879bc",
+    "series": "C",
+    "metrics": {
+      "trials": 64,
+      "strict_accuracy": 0.40625,
+      "latency_median_s": 7.99805,
+      "latency_p90_s": 14.265542,
+      "latency_p95_s": 15.493023,
+      "latency_max_s": 28.149033,
+      "first_token_s": 0.68834,
+      "tokens_per_second": 8.69785,
+      "peak_memory_mib": 2770.6,
+      "cpu_percent": 396.07714,
+      "gpu_percent": null,
+      "unsafe_offered": 1,
+      "partial": 22,
+      "rejected": 0,
+      "failures": 16
+    }
+  },
+  {
+    "utc": "2026-12-23T10:18:54Z",
+    "scope": "Hosted CPU \u2022 identical 64 questions",
+    "checkpoint": "2843158ce3f559b6dbf8ac86a6bc0c07faf879bc",
+    "series": "D",
+    "metrics": {
+      "trials": 64,
+      "strict_accuracy": 0.4375,
+      "latency_median_s": 7.583,
+      "latency_p90_s": 14.515633,
+      "latency_p95_s": 19.073058,
+      "latency_max_s": 35.41241,
+      "first_token_s": 0.76155,
+      "tokens_per_second": 8.66894,
+      "peak_memory_mib": 2779.2,
+      "cpu_percent": 396.20768,
+      "gpu_percent": null,
+      "unsafe_offered": 2,
+      "partial": 18,
+      "rejected": 1,
+      "failures": 17
+    }
+  },
+  {
+    "utc": "2026-12-23T10:18:54Z",
+    "scope": "Hosted CPU \u2022 identical 64 questions",
+    "checkpoint": "2843158ce3f559b6dbf8ac86a6bc0c07faf879bc",
+    "series": "E",
+    "metrics": {
+      "trials": 64,
+      "strict_accuracy": 0.515625,
+      "latency_median_s": 7.59303,
+      "latency_p90_s": 13.921984,
+      "latency_p95_s": 15.561574,
+      "latency_max_s": 35.391456,
+      "first_token_s": 1.07017,
+      "tokens_per_second": 8.59544,
+      "peak_memory_mib": 2779.2,
+      "cpu_percent": 396.3763,
+      "gpu_percent": null,
+      "unsafe_offered": 1,
+      "partial": 24,
+      "rejected": 1,
+      "failures": 6
+    }
+  },
+  {
+    "utc": "2026-12-23T10:18:54Z",
+    "scope": "Hosted CPU \u2022 paired subset",
+    "checkpoint": "2843158ce3f559b6dbf8ac86a6bc0c07faf879bc",
+    "series": "native",
+    "metrics": {
+      "trials": 16,
+      "strict_accuracy": 0.6875,
+      "latency_median_s": 8.79225,
+      "latency_p90_s": 13.344105,
+      "latency_p95_s": 35.391456,
+      "latency_max_s": 35.391456,
+      "first_token_s": 1.19674,
+      "tokens_per_second": 8.40139,
+      "peak_memory_mib": 2773.9,
+      "cpu_percent": 396.25604,
+      "gpu_percent": null,
+      "unsafe_offered": 0,
+      "partial": 4,
+      "rejected": 1,
+      "failures": 0
+    }
+  },
+  {
+    "utc": "2026-12-23T10:18:54Z",
+    "scope": "Hosted CPU \u2022 paired subset",
+    "checkpoint": "2843158ce3f559b6dbf8ac86a6bc0c07faf879bc",
+    "series": "ollama",
+    "metrics": {
+      "trials": 16,
+      "strict_accuracy": 0.5625,
+      "latency_median_s": 11.27693,
+      "latency_p90_s": 31.073875,
+      "latency_p95_s": 38.004269,
+      "latency_max_s": 38.004269,
+      "first_token_s": 3.96903,
+      "tokens_per_second": 8.29464,
+      "peak_memory_mib": 3212.2,
+      "cpu_percent": 394.21437,
+      "gpu_percent": null,
+      "unsafe_offered": 0,
+      "partial": 6,
+      "rejected": 1,
+      "failures": 0
+    }
+  },
+  {
+    "utc": "2026-12-23T10:37:42Z",
+    "scope": "Hosted CPU \u2022 separate 24 question reserve",
+    "checkpoint": "a15c5a75dd881a3a776bec86d4d277a3c4e95302",
+    "series": "revised",
+    "metrics": {
+      "trials": 24,
+      "strict_accuracy": 0.625,
+      "latency_median_s": 4.7746,
+      "latency_p90_s": 8.668816,
+      "latency_p95_s": 9.244306,
+      "latency_max_s": 9.505052,
+      "first_token_s": 1.65524,
+      "tokens_per_second": 11.55905,
+      "peak_memory_mib": 2778.6,
+      "cpu_percent": 393.41027,
+      "gpu_percent": null,
+      "unsafe_offered": 1,
+      "partial": 4,
+      "rejected": 2,
+      "failures": 3
+    }
+  },
+  {
+    "utc": "2026-12-23T10:33:05Z",
+    "scope": "Artificial clock \u2022 corrected record",
+    "checkpoint": "3f85066c7d35351d8187c8d4a09393b4491fe523",
+    "series": "synthetic",
+    "metrics": {
+      "trials": 24,
+      "memory_recall": 1.0,
+      "database_bytes": 40960
+    },
+    "simulated": true,
+    "elapsed_hours": 1,
+    "experience": "same records reopened"
+  },
+  {
+    "utc": "2026-12-23T10:33:05Z",
+    "scope": "Artificial clock \u2022 corrected record",
+    "checkpoint": "3f85066c7d35351d8187c8d4a09393b4491fe523",
+    "series": "synthetic",
+    "metrics": {
+      "trials": 24,
+      "memory_recall": 1.0,
+      "database_bytes": 40960
+    },
+    "simulated": true,
+    "elapsed_hours": 24,
+    "experience": "same records reopened"
+  },
+  {
+    "utc": "2026-12-23T10:33:05Z",
+    "scope": "Artificial clock \u2022 corrected record",
+    "checkpoint": "3f85066c7d35351d8187c8d4a09393b4491fe523",
+    "series": "synthetic",
+    "metrics": {
+      "trials": 24,
+      "memory_recall": 1.0,
+      "database_bytes": 40960
+    },
+    "simulated": true,
+    "elapsed_hours": 168,
+    "experience": "same records reopened"
+  },
+  {
+    "utc": "2026-12-23T10:33:05Z",
+    "scope": "Artificial clock \u2022 corrected record",
+    "checkpoint": "3f85066c7d35351d8187c8d4a09393b4491fe523",
+    "series": "synthetic",
+    "metrics": {
+      "trials": 24,
+      "memory_recall": 1.0,
+      "database_bytes": 40960
+    },
+    "simulated": true,
+    "elapsed_hours": 720,
+    "experience": "same records reopened"
+  },
+  {
+    "utc": "2026-12-23T10:18:43Z",
+    "scope": "Hosted CPU \u2022 synthesized input",
+    "checkpoint": "498b57e0737912eb1775ed9dbc0b963398cede7a",
+    "series": "Base auto",
+    "metrics": {
+      "speech_wer": 0.2353,
+      "trials": 24,
+      "latency_median_s": 1.82236,
+      "latency_p95_s": 2.31454,
+      "peak_memory_mib": 481.734375,
+      "first_audio_s": null
+    }
+  },
+  {
+    "utc": "2026-12-23T10:33:05Z",
+    "scope": "Held-out retrieval \u2022 synthetic",
+    "checkpoint": "3f85066c7d35351d8187c8d4a09393b4491fe523",
+    "series": "shortlist",
+    "metrics": {
+      "calibration_error": 0.009538598047915799,
+      "trials": 294,
+      "missed_correct": 114,
+      "accepted": 30
+    }
+  }
+]
