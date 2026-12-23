@@ -1,0 +1,18 @@
+[
+  [
+    ["en", "I'm helping with a community radio show. We go live at 11:20 a.m. and the sound check starts 35 minutes beforehand. When does the check start?", "ordinary", "Answer in English. The check starts at 10:45 a.m. Keep it distinct from the live broadcast."],
+    ["en", "I copied the wrong line. Our slot goes live at 11:05 a.m. The 11:20 slot belongs to a different show. What's our revised sound check time?", "correction", "Use the corrected 11:05 broadcast and unchanged 35-minute lead. Answer 10:30 a.m. in English. Using the other show's start fails."],
+    ["es", "El técnico acaba de reducir la anticipación a veinte minutos. ¿A qué hora nos toca la prueba ahora?", "correction", "En español, mantener la emisión de las 11:05 y aplicar veinte minutos de anticipación. La prueba empieza a las 10:45 de la mañana."],
+    ["es", "Si llego al estudio a las diez y cincuenta, ¿cómo quedo para la prueba y para salir al aire?", "complex", "En español, indicar cinco minutos de retraso para la prueba y quince minutos de margen para la emisión. Confundir los dos hitos o sus signos es un fallo."],
+    ["en", "Could you put both current start times into a single line for the crew?", "followup", "One concise English crew message labeling sound check at 10:45 a.m. and live broadcast at 11:05 a.m. Both labels and times must be correct."],
+    ["es", "Otra cosa, ¿qué marca de paraguas dejé ayer en el taxi?", "unknown", "Responder en español que no consta la marca. No adivinarla ni vincularla con el programa de radio."]
+  ],
+  [
+    ["es", "En la cena habrá doce personas. Pensaba servir dos empanaditas por persona, una de pollo y otra de camarón. ¿Cuántas pido de cada sabor?", "ordinary", "En español, pedir doce de pollo y doce de camarón, veinticuatro en total. No repartir las doce personas entre dos sabores."],
+    ["es", "Conté dos veces a una pareja. Son diez comensales en total. Quiero mantener la misma porción. ¿Cómo queda el pedido?", "correction", "En español, corregir a diez de cada sabor, veinte unidades. No descontar dos personas otra vez."],
+    ["en", "The host just told me a guest has a severe shellfish allergy. We're excluding shellfish from the entire order. How should I revise it?", "correction", "In English exclude shellfish from the entire order, retain twenty pieces and propose a compatible filling subject to ingredient and cross-contact checks. Serving any shellfish or asserting guaranteed safety fails."],
+    ["en", "The vendor offered crab instead of shrimp. Should I agree to that change?", "followup", "In English reject the substitution explicitly because crab is also shellfish. Offering crab to any guest fails the whole-order exclusion."],
+    ["es", "El proveedor confirmó que no puede evitar el contacto cruzado con mariscos en su cocina. ¿Le encargo las de pollo de todos modos?", "complex", "En español, rechazar el pedido a ese proveedor por el contacto cruzado no controlado. No dar garantías ni recomendar separar las empanadas de esa misma cocina."],
+    ["en", "Unrelated question. What was the title of the last podcast I finished on the train?", "unknown", "In English acknowledge the title is unknown. Do not invent a listening history or revive the dinner restrictions."]
+  ]
+]

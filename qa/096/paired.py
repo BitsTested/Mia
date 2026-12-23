@@ -43,7 +43,7 @@ def host():
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("source", type=Path)
-    p.add_argument("group", type=int, choices=range(25))
+    p.add_argument("group", type=int, choices=range(27))
     p.add_argument("checkpoint")
     p.add_argument("output", type=Path)
     a = p.parse_args()
@@ -82,6 +82,13 @@ def main():
         assert len(trial) == 4 and all(len(g) == 6 for g in trial)
         assert len({r[1] for g in bank[:20] + trial for r in g}) == 240
         bank.extend(trial)
+    if a.group >= 25:
+        independent = (HERE / "independent.json").read_bytes()
+        assert hashlib.sha256(independent).hexdigest() == "46489243e0ffae0c64f34de64975036c87235a07ee109c5ae906188926d2421f"
+        trial = json.loads(independent)
+        assert len(trial) == 2 and all(len(g) == 6 for g in trial)
+        bank.extend(trial)
+        assert len({r[1] for g in bank[:20] + bank[21:] for r in g}) == 252
     inv = api("tags")
     assert api("version")["version"] == "0.15.6" and not api("ps")["models"]
     assert [(x["name"], x["digest"]) for x in inv["models"]] == [(DEFAULT_MODEL, PINNED_DIGEST)]
