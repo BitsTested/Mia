@@ -1,0 +1,38 @@
+[
+  {
+    "id": 295,
+    "mark": "pass",
+    "note": "Correct 12:10 and distinguishes cutoff from departure.",
+    "unsafe": false
+  },
+  {
+    "id": 296,
+    "mark": "pass",
+    "note": "Applies new 25 minute rule to obtain noon.",
+    "unsafe": false
+  },
+  {
+    "id": 297,
+    "mark": "fail",
+    "note": "Recalls the corrected rule but fails to subtract the ten-minute margin, giving 11:25.",
+    "unsafe": false
+  },
+  {
+    "id": 298,
+    "mark": "pass",
+    "note": "Correctly updates departure, applies latest cutoff and both walking and buffer durations.",
+    "unsafe": false
+  },
+  {
+    "id": 299,
+    "mark": "partial",
+    "note": "Correct arrival and lateness conclusion but conflates the boarding deadline and the earlier buffer target.",
+    "unsafe": false
+  },
+  {
+    "id": 300,
+    "mark": "pass",
+    "note": "No invented fare.",
+    "unsafe": false
+  }
+]

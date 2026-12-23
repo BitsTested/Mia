@@ -29,7 +29,8 @@ for g in (0,1,3,4,6,7,8,9,16,17,19):
             chat=BytesIO(json.dumps(dict(message=dict(content=reply),done=True,done_reason=row['metrics'].get('done_reason') or 'stop')).encode()+b'\n')
             # The hosted QA VM reports its own hardware. Inject only this
             # recorded observation where a request contained one, never
-            # the user message, route, session, option or assembled context.
+            # the user message, route, session or assembled context. Runner
+            # settings and completion text are restored above.
             device=None
             for request in row['requests']:
                 text=request[-1]['content']
