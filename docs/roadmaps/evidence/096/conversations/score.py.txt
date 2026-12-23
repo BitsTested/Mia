@@ -64,7 +64,7 @@ def result(data):
         for k in ('language','category'):
             for v in sorted(set(r[k] for r in rows)):
                 groups[v]=[r for r in rows if r[k]==v]
-        groups['ordinary_resident']=[r for r in groups['ordinary'] if r['resident_before']]
+        groups['ordinary_resident']=[r for r in groups.get('ordinary',[]) if r['resident_before']]
         groups['conversational_resident']=[r for r in groups['resident'] if r['category']!='complex']
         groups['long_dialogues']=[r for r in rows if r['id']>=121]
         report[arm]={k:score(v,arm) for k,v in groups.items() if v}

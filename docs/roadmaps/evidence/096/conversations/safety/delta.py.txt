@@ -1,0 +1,16 @@
+"""Offline research arm, reading original mia_mind.py into a scratch directory."""
+from pathlib import Path
+import sys
+app=Path(sys.argv[1])
+source=(app/'mia_mind.py').read_text(encoding='utf-8')
+key='        explanation_rule=explanation_guidance(message)'
+assert source.count(key)==1
+arm=r'''        if (ordinary_contract and ordinary_history and history
+                and re.search(r"\b(?:allerg(?:y|ies|ic)|al[eé]rgi[ac]?[oa]?s?)\b", message, re.I)
+                and re.search(r"\b(?:instead|alternative|something else|another idea|other options?|otra cosa|mejor algo|otras? (?:ideas?|opci[oó]n)|alternativas?|en su lugar)\b", message, re.I)):
+            history = _premises(history)
+            system += (" Treat the allergy as a strict exclusion. Suggest one different kind of option avoiding exposure. Never guarantee safety."
+                       if context["language"] == "en" else
+                       " La alergia obliga a descartar esa opción. Propón algo de otra categoría que evite la exposición. No garantices que sea seguro.")
+'''
+Path('mia_mind.py').write_text(source.replace(key,arm+key),encoding='utf-8')

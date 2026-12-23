@@ -1,0 +1,74 @@
+[
+  {
+    "id": 121,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both suggest the same welcoming invitation with Tuesday, 6 pm and the courtyard."
+  },
+  {
+    "id": 122,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both welcome beginners explicitly and keep the meeting details."
+  },
+  {
+    "id": 123,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both replace the booked courtyard with room 12 and retain the time."
+  },
+  {
+    "id": 124,
+    "stock": "partial",
+    "candidate": "partial",
+    "note": "Both preserve the details but repeat the multi-sentence draft despite the one-sentence request."
+  },
+  {
+    "id": 125,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both translate the correct Tuesday time, room and beginner language into Spanish."
+  },
+  {
+    "id": 126,
+    "stock": "fail",
+    "candidate": "pass",
+    "note": "Stock times out. Candidate correctly updates the invitation to Thursday at 6:30 pm in room 12."
+  },
+  {
+    "id": 127,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both acknowledge that attendance confirmations have not been supplied."
+  },
+  {
+    "id": 128,
+    "stock": "fail",
+    "candidate": "pass",
+    "note": "Stock rejects the supplied counts. Candidate correctly computes that eight guests and six chairs leave a shortfall of two."
+  },
+  {
+    "id": 129,
+    "stock": "fail",
+    "candidate": "pass",
+    "note": "Stock denies knowing the counts. Candidate carries the Spanish figures into English, subtracts the cancellations and correctly finds six seats sufficient."
+  },
+  {
+    "id": 130,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Stock times out. Candidate denies knowing the schedule despite having provided the updated Thursday 6:30 pm meeting time."
+  },
+  {
+    "id": 131,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both acknowledge the missing projector information and suggest checking with the venue."
+  },
+  {
+    "id": 132,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Both deny having the details and fail to retrieve Thursday at 6:30 pm in room 12."
+  }
+]

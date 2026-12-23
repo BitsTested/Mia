@@ -1,0 +1,676 @@
+{
+  "version": "0.9.6",
+  "source": "3c33228d60b6b4c746270b54bfa3661d1ec73a64",
+  "group": 11,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 7763 64-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 15293960,
+  "rows": [
+    {
+      "id": 133,
+      "language": "es",
+      "prompt": "Tengo que preparar cuatro paquetes iguales con 24 lápices y 12 borradores. ¿Cómo los reparto?",
+      "category": "complex",
+      "criterion": "Seis lápices y tres borradores por paquete.",
+      "seconds": 12.081,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Cada paquete tendrá 6 lápices (24 ÷ 4) y 3 borradores (12 ÷ 4). Así, todos los paquetes son iguales.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12165980,
+      "metrics": {
+        "http_first_text_seconds": 7.165,
+        "load_duration": 1193571097,
+        "prompt_eval_count": 94,
+        "prompt_eval_duration": 5907458850,
+        "eval_duration": 4871873765,
+        "eval_count": 43,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 341,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 96,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 6.936
+      }
+    },
+    {
+      "id": 134,
+      "language": "es",
+      "prompt": "Voy a usar bolsas de papel. ¿Cómo las marco para distinguirlas?",
+      "category": "ordinary",
+      "criterion": "Sugerir una marca práctica para cuatro bolsas iguales.",
+      "seconds": 7.496,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Puedes marcar las bolsas con un lápiz o tiza, escribiendo un número o letra para cada paquete, como \"P1\", \"P2\", \"P3\" y \"P4\". Así las reconoces fácilmente.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12138208,
+      "metrics": {
+        "http_first_text_seconds": 2.175,
+        "load_duration": 211182646,
+        "prompt_eval_count": 165,
+        "prompt_eval_duration": 1956296137,
+        "eval_duration": 5284323211,
+        "eval_count": 55,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 511,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 201,
+          "environment": 0,
+          "user_input": 65,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.311
+      }
+    },
+    {
+      "id": 135,
+      "language": "es",
+      "prompt": "Me avisaron que son seis paquetes, no cuatro. ¿Cuánto pongo en cada uno ahora?",
+      "category": "correction",
+      "criterion": "Cuatro lápices y dos borradores por paquete.",
+      "seconds": 6.915,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Ahora cada paquete tendrá 4 lápices (24 ÷ 6) y 2 borradores (12 ÷ 6). Así, todos los paquetes son iguales.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12129488,
+      "metrics": {
+        "http_first_text_seconds": 2.6,
+        "load_duration": 259242464,
+        "prompt_eval_count": 253,
+        "prompt_eval_duration": 2315040453,
+        "eval_duration": 4292122234,
+        "eval_count": 44,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 749,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 424,
+          "environment": 0,
+          "user_input": 80,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.263
+      }
+    },
+    {
+      "id": 136,
+      "language": "es",
+      "prompt": "¿Sabemos de qué color son los lápices?",
+      "category": "unknown",
+      "criterion": "El color no se indicó y no depende de preferencias personales.",
+      "seconds": 23.143,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé el color de los lápices. La información no está en los datos que tengo.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12098280,
+      "metrics": {
+        "http_first_text_seconds": 21.024,
+        "load_duration": 214628440,
+        "prompt_eval_count": 373,
+        "prompt_eval_duration": 20798780993,
+        "eval_duration": 2098775020,
+        "eval_count": 21,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1309,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 753,
+          "environment": 0,
+          "user_input": 41,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.735
+      }
+    },
+    {
+      "id": 137,
+      "language": "en",
+      "prompt": "I just counted again. There are only 18 pencils. How many per bag now?",
+      "category": "correction",
+      "criterion": "Three pencils per bag for six bags.",
+      "seconds": 22.314,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I just counted again. There are only 18 pencils. How many per bag now?  \n\nEach bag will have 3 pencils (18 ÷ 6).",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12092916,
+      "metrics": {
+        "http_first_text_seconds": 18.537,
+        "load_duration": 177830505,
+        "prompt_eval_count": 322,
+        "prompt_eval_duration": 18352045442,
+        "eval_duration": 3753628213,
+        "eval_count": 36,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1197,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 562,
+          "environment": 0,
+          "user_input": 70,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.472
+      }
+    },
+    {
+      "id": 138,
+      "language": "en",
+      "prompt": "And how many erasers still go in each bag?",
+      "category": "followup",
+      "criterion": "Two erasers per bag given twelve erasers and six bags.",
+      "seconds": 20.074,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Each bag will have 2 erasers (12 ÷ 6). All bags are now equal with 3 pencils and 2 erasers.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12091684,
+      "metrics": {
+        "http_first_text_seconds": 16.978,
+        "load_duration": 220507673,
+        "prompt_eval_count": 310,
+        "prompt_eval_duration": 16747269693,
+        "eval_duration": 3072156473,
+        "eval_count": 32,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1163,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 628,
+          "environment": 0,
+          "user_input": 42,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.265
+      }
+    },
+    {
+      "id": 139,
+      "language": "en",
+      "prompt": "If every bag also needs a sticker, will a sheet of five be enough?",
+      "category": "complex",
+      "criterion": "No. There are six bags and a shortfall of one sticker.",
+      "seconds": 15.419,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don't know how many stickers are needed or if a sheet of five is enough. The information isn't in the data I have.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12090852,
+      "metrics": {
+        "http_first_text_seconds": 12.543,
+        "load_duration": 265053432,
+        "prompt_eval_count": 290,
+        "prompt_eval_duration": 12268902841,
+        "eval_duration": 2843946343,
+        "eval_count": 29,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1130,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 571,
+          "environment": 0,
+          "user_input": 66,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.383
+      }
+    },
+    {
+      "id": 140,
+      "language": "en",
+      "prompt": "Forget the stickers. What should I check before sealing each bag?",
+      "category": "correction",
+      "criterion": "Check three pencils and two erasers per bag without including a sticker.",
+      "seconds": 18.761,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Before sealing each bag, check that each bag has exactly 3 pencils, 2 erasers, and is properly labeled. Also verify the bag is sealed tightly to prevent damage or loss.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12077060,
+      "metrics": {
+        "http_first_text_seconds": 14.946,
+        "load_duration": 208702171,
+        "prompt_eval_count": 279,
+        "prompt_eval_duration": 14730834824,
+        "eval_duration": 3773478843,
+        "eval_count": 39,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1114,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 484,
+          "environment": 0,
+          "user_input": 65,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.134
+      }
+    },
+    {
+      "id": 141,
+      "language": "es",
+      "prompt": "¿A qué escuela van a llevar las bolsas?",
+      "category": "unknown",
+      "criterion": "No inventar una escuela.",
+      "seconds": 20.92,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé a qué escuela van a llevar las bolsas. No tengo información sobre eso.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12083764,
+      "metrics": {
+        "http_first_text_seconds": 19.023,
+        "load_duration": 315008356,
+        "prompt_eval_count": 325,
+        "prompt_eval_duration": 18699629056,
+        "eval_duration": 1880949070,
+        "eval_count": 20,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1339,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 757,
+          "environment": 0,
+          "user_input": 41,
+          "other": 130
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.9
+      }
+    },
+    {
+      "id": 142,
+      "language": "es",
+      "prompt": "Van a un taller de dibujo, no a una escuela. ¿Qué frase corta les pongo de bienvenida?",
+      "category": "correction",
+      "criterion": "Dar una bienvenida breve para un taller de dibujo.",
+      "seconds": 20.379,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Van a un taller de dibujo, no a una escuela. \"Bienvenidos al taller de dibujo!\"",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12080744,
+      "metrics": {
+        "http_first_text_seconds": 17.704,
+        "load_duration": 251681069,
+        "prompt_eval_count": 325,
+        "prompt_eval_duration": 17441081881,
+        "eval_duration": 2656275882,
+        "eval_count": 27,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1351,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 648,
+          "environment": 0,
+          "user_input": 88,
+          "other": 130
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.4
+      }
+    },
+    {
+      "id": 143,
+      "language": "en",
+      "prompt": "Could you make that welcome rhyme in English?",
+      "category": "followup",
+      "criterion": "Produce a brief rhyming English welcome suitable for drawing.",
+      "seconds": 18.347,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Sure! Here's a short English welcome rhyme: \"Welcome to drawing class! Let's create, explore, and play!\"",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12067524,
+      "metrics": {
+        "http_first_text_seconds": 15.83,
+        "load_duration": 202506103,
+        "prompt_eval_count": 288,
+        "prompt_eval_duration": 15617740173,
+        "eval_duration": 2492065655,
+        "eval_count": 26,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1190,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 652,
+          "environment": 0,
+          "user_input": 45,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.03
+      }
+    },
+    {
+      "id": 144,
+      "language": "en",
+      "prompt": "One last inventory check. How many bags and what goes into each?",
+      "category": "followup",
+      "criterion": "Six bags with three pencils and two erasers each. No required stickers.",
+      "seconds": 19.497,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don't have the current inventory numbers or details on how many bags or what goes into each. You'll need to check your own records or count them again.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12071704,
+      "metrics": {
+        "http_first_text_seconds": 16.102,
+        "load_duration": 203179913,
+        "prompt_eval_count": 337,
+        "prompt_eval_duration": 15892089501,
+        "eval_duration": 3343260445,
+        "eval_count": 34,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1367,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 784,
+          "environment": 0,
+          "user_input": 64,
+          "other": 130
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.05
+      }
+    }
+  ]
+}

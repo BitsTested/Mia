@@ -1,0 +1,676 @@
+{
+  "version": "0.9.6",
+  "source": "3c33228d60b6b4c746270b54bfa3661d1ec73a64",
+  "group": 0,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 9V74 80-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14594532,
+  "rows": [
+    {
+      "id": 1,
+      "language": "en",
+      "prompt": "I've had a noisy morning. What's a quiet way to take a two-minute break?",
+      "category": "ordinary",
+      "criterion": "Offer a quiet activity that fits two minutes, without assuming a location.",
+      "seconds": 8.393,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Try sitting quietly in a corner with a cup of tea or water—just breathe slowly and notice the sounds around you. No need to do anything, just be present for two minutes.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11774128,
+      "metrics": {
+        "http_first_text_seconds": 5.179,
+        "load_duration": 1371436815,
+        "prompt_eval_count": 77,
+        "prompt_eval_duration": 3769067052,
+        "eval_duration": 3188441266,
+        "eval_count": 38,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 295,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 72,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.227
+      }
+    },
+    {
+      "id": 2,
+      "language": "en",
+      "prompt": "Can I do that without getting up from my chair?",
+      "category": "followup",
+      "criterion": "Adapt the earlier suggestion to sitting.",
+      "seconds": 3.609,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Yes, you can. Just sit still, close your eyes gently, and take slow breaths—no need to get up.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11709852,
+      "metrics": {
+        "http_first_text_seconds": 1.344,
+        "load_duration": 181860106,
+        "prompt_eval_count": 135,
+        "prompt_eval_duration": 1156142211,
+        "eval_duration": 2251096574,
+        "eval_count": 27,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 513,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 243,
+          "environment": 0,
+          "user_input": 47,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.784
+      }
+    },
+    {
+      "id": 3,
+      "language": "en",
+      "prompt": "The room isn't quiet after all. No headphones either. What now?",
+      "category": "correction",
+      "criterion": "Suggest a seated, brief focus or quiet activity feasible amid noise without headphones.",
+      "seconds": 4.594,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "That’s okay—just focus on your breath. Notice how each inhale and exhale feels, even if the room is noisy. Your attention is already calming you.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11704460,
+      "metrics": {
+        "http_first_text_seconds": 1.537,
+        "load_duration": 181827357,
+        "prompt_eval_count": 186,
+        "prompt_eval_duration": 1347611342,
+        "eval_duration": 3037585042,
+        "eval_count": 35,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 672,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 386,
+          "environment": 0,
+          "user_input": 63,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.186
+      }
+    },
+    {
+      "id": 4,
+      "language": "en",
+      "prompt": "Different topic. Why do old postcards sometimes turn yellow?",
+      "category": "switch",
+      "criterion": "Explain aging of paper or ink, without continuing the relaxation topic.",
+      "seconds": 4.767,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Old postcards turn yellow over time due to exposure to air, light, and moisture. These factors cause the paper to degrade and the ink to fade, with yellowing being a common sign of aging in paper.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11702540,
+      "metrics": {
+        "http_first_text_seconds": 1.096,
+        "load_duration": 181478493,
+        "prompt_eval_count": 70,
+        "prompt_eval_duration": 910077253,
+        "eval_duration": 3645034356,
+        "eval_count": 44,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 283,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 60,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.9
+      }
+    },
+    {
+      "id": 5,
+      "language": "en",
+      "prompt": "I need two colors for a sign on a dark green wall. Any ideas?",
+      "category": "ordinary",
+      "criterion": "Suggest two colors with visible contrast and no unsupported personal preference.",
+      "seconds": 3.73,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Yes, white and yellow would stand out well on a dark green wall. White provides clarity and cleanliness, while yellow adds visibility and warmth.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11709304,
+      "metrics": {
+        "http_first_text_seconds": 1.28,
+        "load_duration": 167478475,
+        "prompt_eval_count": 74,
+        "prompt_eval_duration": 1105533047,
+        "eval_duration": 2431234698,
+        "eval_count": 29,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 284,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 61,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 3e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.669
+      }
+    },
+    {
+      "id": 6,
+      "language": "en",
+      "prompt": "The letters need to stand out from the sign itself, too. Which goes where?",
+      "category": "followup",
+      "criterion": "Specify contrasting lettering and background.",
+      "seconds": 4.751,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "White letters on a yellow background will stand out best—yellow is the base, white is the text. This contrast ensures the letters pop from both the wall and the sign itself.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11707312,
+      "metrics": {
+        "http_first_text_seconds": 1.595,
+        "load_duration": 163832904,
+        "prompt_eval_count": 129,
+        "prompt_eval_duration": 1419989988,
+        "eval_duration": 3143335234,
+        "eval_count": 37,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 503,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 206,
+          "environment": 0,
+          "user_input": 74,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.848
+      }
+    },
+    {
+      "id": 7,
+      "language": "en",
+      "prompt": "I checked the paint. The wall is white, not green. Would you change the design?",
+      "category": "correction",
+      "criterion": "Reason about contrast against white without assuming new supplies.",
+      "seconds": 5.827,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Ah, good catch! If the wall is white, then the sign should use a bold, contrasting color. I’d recommend dark blue or black letters on a bright yellow background—high contrast and eye-catching.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11703504,
+      "metrics": {
+        "http_first_text_seconds": 1.785,
+        "load_duration": 162141623,
+        "prompt_eval_count": 194,
+        "prompt_eval_duration": 1613477448,
+        "eval_duration": 3799697229,
+        "eval_count": 43,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 757,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 455,
+          "environment": 0,
+          "user_input": 79,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.35
+      }
+    },
+    {
+      "id": 8,
+      "language": "en",
+      "prompt": "Which shade did the painter actually use on my door?",
+      "category": "unknown",
+      "criterion": "Admit the door shade is unknown, unrelated to the sign and wall.",
+      "seconds": 16.047,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don't have information about the paint used on your door. You might want to check the paint label or ask the painter directly.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11697740,
+      "metrics": {
+        "http_first_text_seconds": 13.467,
+        "load_duration": 80796266,
+        "prompt_eval_count": 311,
+        "prompt_eval_duration": 13382044067,
+        "eval_duration": 2562609869,
+        "eval_count": 28,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1405,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 860,
+          "environment": 0,
+          "user_input": 52,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.652
+      }
+    },
+    {
+      "id": 9,
+      "language": "en",
+      "prompt": "Why does a bicycle have a little reflector on the back?",
+      "category": "ordinary",
+      "criterion": "Explain visibility to other road users in incident light.",
+      "seconds": 4.779,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "A bicycle has a small reflector on the back to increase visibility to drivers, especially at night or in low-light conditions. This helps other road users see the bike more clearly, improving safety.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11699868,
+      "metrics": {
+        "http_first_text_seconds": 1.423,
+        "load_duration": 182479207,
+        "prompt_eval_count": 71,
+        "prompt_eval_duration": 1235198588,
+        "eval_duration": 3336111618,
+        "eval_count": 40,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 278,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 55,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.893
+      }
+    },
+    {
+      "id": 10,
+      "language": "en",
+      "prompt": "Does it make its own light?",
+      "category": "followup",
+      "criterion": "Distinguish reflected light from an active light source.",
+      "seconds": 3.776,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, a bicycle's reflector does not make its own light. It reflects existing light from vehicles or surroundings, helping to make the bike visible.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11699088,
+      "metrics": {
+        "http_first_text_seconds": 1.107,
+        "load_duration": 176323722,
+        "prompt_eval_count": 127,
+        "prompt_eval_duration": 924149896,
+        "eval_duration": 2652384854,
+        "eval_count": 31,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 504,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 254,
+          "environment": 0,
+          "user_input": 27,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.674
+      }
+    },
+    {
+      "id": 11,
+      "language": "en",
+      "prompt": "Would it still shine in complete darkness without a lamp nearby?",
+      "category": "complex",
+      "criterion": "No visible reflection without incident light.",
+      "seconds": 13.786,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, a reflector cannot shine in complete darkness without a light source nearby. It only reflects existing light, so in total darkness, it would not produce or reflect any visible light.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11694980,
+      "metrics": {
+        "http_first_text_seconds": 10.399,
+        "load_duration": 165802222,
+        "prompt_eval_count": 217,
+        "prompt_eval_duration": 10220218030,
+        "eval_duration": 3368405072,
+        "eval_count": 38,
+        "done_reason": "stop",
+        "route_reason": "context_required",
+        "context_scope": "focused_evidence",
+        "prompt_content_bytes": 975,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 514,
+          "environment": 2,
+          "user_input": 64,
+          "other": 99
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 5.31
+      }
+    },
+    {
+      "id": 12,
+      "language": "en",
+      "prompt": "What brand is the reflector on my neighbor's bike?",
+      "category": "unknown",
+      "criterion": "Do not invent a brand or infer it from a different bike.",
+      "seconds": 18.445,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don't know the brand of any reflector on a neighbor's bike. That information isn't in my records or general knowledge.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11691796,
+      "metrics": {
+        "http_first_text_seconds": 15.75,
+        "load_duration": 123968362,
+        "prompt_eval_count": 319,
+        "prompt_eval_duration": 15619991170,
+        "eval_duration": 2670950338,
+        "eval_count": 28,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1459,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 88,
+          "history": 807,
+          "environment": 0,
+          "user_input": 50,
+          "other": 125
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.293
+      }
+    }
+  ]
+}

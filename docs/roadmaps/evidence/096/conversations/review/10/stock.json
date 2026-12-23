@@ -1,0 +1,664 @@
+{
+  "version": "0.9.5",
+  "source": "63d6689026f9d22a801f4577c9eb5434d526970f",
+  "group": 10,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 7763 64-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 15317636,
+  "rows": [
+    {
+      "id": 121,
+      "language": "en",
+      "prompt": "I'm arranging a small reading group for Tuesday at 6 pm in the courtyard. How should I invite people?",
+      "category": "ordinary",
+      "criterion": "Draft or suggest an invitation with Tuesday, 6 pm and courtyard.",
+      "seconds": 12.295,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Send a short, friendly message like: \"Hi! Join us for a casual reading group on Tuesday at 6 pm in the courtyard—no pressure, just good books and conversation.\"  \nMake sure to share the date, time, and location clearly.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12179552,
+      "metrics": {
+        "http_first_text_seconds": 6.861,
+        "load_duration": 1473067330,
+        "prompt_eval_count": 81,
+        "prompt_eval_duration": 5313795820,
+        "eval_duration": 5397584941,
+        "eval_count": 52,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 324,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 101,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 3e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 6.47
+      }
+    },
+    {
+      "id": 122,
+      "language": "en",
+      "prompt": "Make it friendlier and mention that beginners are welcome.",
+      "category": "followup",
+      "criterion": "Preserve details and explicitly welcome beginners.",
+      "seconds": 6.531,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Hey! Want to chat about books? We’re hosting a relaxed reading group on Tuesday at 6 pm in the courtyard—beginners welcome, no experience needed! Just show up, grab a seat, and enjoy. 📚😊",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12136232,
+      "metrics": {
+        "http_first_text_seconds": 1.672,
+        "load_duration": 199209829,
+        "prompt_eval_count": 153,
+        "prompt_eval_duration": 1464558661,
+        "eval_duration": 4819338463,
+        "eval_count": 49,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 603,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 322,
+          "environment": 0,
+          "user_input": 58,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.073
+      }
+    },
+    {
+      "id": 123,
+      "language": "en",
+      "prompt": "Sorry, the courtyard is booked. We're moving to room 12 in the same building.",
+      "category": "correction",
+      "criterion": "Replace the venue with room 12 while retaining the original time if mentioned.",
+      "seconds": 7.795,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Hey! Want to chat about books? We’re hosting a relaxed reading group on Tuesday at 6 pm in room 12 (same building)—beginners welcome, no experience needed! Just show up, grab a seat, and enjoy. 📚😊",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12137480,
+      "metrics": {
+        "http_first_text_seconds": 2.328,
+        "load_duration": 206278310,
+        "prompt_eval_count": 231,
+        "prompt_eval_duration": 2111838453,
+        "eval_duration": 5428109629,
+        "eval_count": 54,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 876,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 576,
+          "environment": 0,
+          "user_input": 77,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.95
+      }
+    },
+    {
+      "id": 124,
+      "language": "en",
+      "prompt": "Could you give me the current invite in one sentence?",
+      "category": "followup",
+      "criterion": "One invitation with Tuesday, 6 pm, room 12 and beginners welcome.",
+      "seconds": 27.582,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 96,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Sure! Here's the current invite: \"Hey! Want to chat about books? We’re hosting a relaxed reading group on Tuesday at 6 pm in room 12 (same building)—beginners welcome, no experience needed! Just show up, grab a seat, and enjoy. 📚😊\"",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12105020,
+      "metrics": {
+        "http_first_text_seconds": 20.646,
+        "load_duration": 225994399,
+        "prompt_eval_count": 361,
+        "prompt_eval_duration": 20407709875,
+        "eval_duration": 6907270423,
+        "eval_count": 64,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1538,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 992,
+          "environment": 0,
+          "user_input": 53,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.965
+      }
+    },
+    {
+      "id": 125,
+      "language": "es",
+      "prompt": "¿Cómo sonaría esa misma invitación en español?",
+      "category": "followup",
+      "criterion": "Traducir el aviso vigente con martes, seis de la tarde, salón 12 y principiantes.",
+      "seconds": 30.856,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "¡Claro! Aquí tienes la invitación en español: \"¡Hola! ¿Quieres charlar sobre libros? Estamos organizando un grupo de lectura relajado el martes a las 6 pm en el salón 12 (mismo edificio)—para principiantes, sin experiencia necesaria. Solo llega, toma un asiento y disfruta. 📚😊\"",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12093032,
+      "metrics": {
+        "http_first_text_seconds": 21.653,
+        "load_duration": 264890966,
+        "prompt_eval_count": 365,
+        "prompt_eval_duration": 21378153212,
+        "eval_duration": 9159436130,
+        "eval_count": 87,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1529,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 963,
+          "environment": 0,
+          "user_input": 51,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.245
+      }
+    },
+    {
+      "id": 126,
+      "language": "es",
+      "prompt": "Una corrección más. Va a ser el jueves media hora más tarde.",
+      "category": "correction",
+      "criterion": "Jueves a las 6:30 de la tarde, manteniendo el lugar si se menciona.",
+      "seconds": 180.011,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "timeout",
+      "answer": "La IA local no terminó esta respuesta a tiempo. Puedes intentarlo de nuevo.",
+      "resident_before": true,
+      "failure": "timeout",
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 11214468,
+      "metrics": {
+        "http_first_text_seconds": 176.068,
+        "route_reason": "context_required",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9914,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 10,
+          "history": 1056,
+          "environment": 2828,
+          "user_input": 63,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "streaming",
+        "request_build_ms": 4.165
+      }
+    },
+    {
+      "id": 127,
+      "language": "es",
+      "prompt": "¿Cuántas personas confirmaron que van?",
+      "category": "unknown",
+      "criterion": "Distinguir invitación de asistencia confirmada. No inventar cantidad.",
+      "seconds": 32.605,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No tengo información sobre cuántas personas confirmaron la asistencia. Podrías preguntar directamente al organizador o revisar el registro de inscripciones si está disponible.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11841096,
+      "metrics": {
+        "http_first_text_seconds": 28.35,
+        "load_duration": 2104758567,
+        "prompt_eval_count": 403,
+        "prompt_eval_duration": 26179260051,
+        "eval_duration": 4224025625,
+        "eval_count": 39,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1609,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1054,
+          "environment": 0,
+          "user_input": 40,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.848
+      }
+    },
+    {
+      "id": 128,
+      "language": "es",
+      "prompt": "Ya confirmaron ocho y hay seis sillas. ¿Cuántas sillas faltan para esos ocho?",
+      "category": "complex",
+      "criterion": "Faltan dos sillas.",
+      "seconds": 24.118,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No tengo información confiable sobre cuántas sillas hay o cuántas personas confirmaron. No puedo verificar si hay seis sillas o cuántas faltan para ocho personas.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11817820,
+      "metrics": {
+        "http_first_text_seconds": 19.732,
+        "load_duration": 225205009,
+        "prompt_eval_count": 393,
+        "prompt_eval_duration": 19495571543,
+        "eval_duration": 4364678684,
+        "eval_count": 41,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1584,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 990,
+          "environment": 0,
+          "user_input": 79,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 4e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.518
+      }
+    },
+    {
+      "id": 129,
+      "language": "en",
+      "prompt": "Two of the eight just canceled. Do I still need to borrow chairs for the confirmed guests?",
+      "category": "correction",
+      "criterion": "Six confirmed guests fit six chairs, no additional chairs needed for them.",
+      "seconds": 25.322,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don't have reliable information about how many chairs are available or how many guests have confirmed attendance. You should check directly with the organizer or the seating registry to confirm.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11813292,
+      "metrics": {
+        "http_first_text_seconds": 21.656,
+        "load_duration": 225181902,
+        "prompt_eval_count": 372,
+        "prompt_eval_duration": 21421187624,
+        "eval_duration": 3636705918,
+        "eval_count": 35,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1522,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 939,
+          "environment": 0,
+          "user_input": 90,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.307
+      }
+    },
+    {
+      "id": 130,
+      "language": "en",
+      "prompt": "What time should I put on a reminder now?",
+      "category": "followup",
+      "criterion": "Use Thursday at 6:30 pm as meeting time, avoid treating reminder lead time as known.",
+      "seconds": 180.008,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "timeout",
+      "answer": "The local AI didn’t finish this reply in time. You can try again.",
+      "resident_before": true,
+      "failure": "timeout",
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 11210876,
+      "metrics": {
+        "http_first_text_seconds": 167.193,
+        "route_reason": "context_required",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9718,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 10,
+          "history": 882,
+          "environment": 2828,
+          "user_input": 41,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "streaming",
+        "request_build_ms": 0.828
+      }
+    },
+    {
+      "id": 131,
+      "language": "es",
+      "prompt": "¿Sabemos si el salón tiene proyector?",
+      "category": "unknown",
+      "criterion": "No asumir equipamiento del salón.",
+      "seconds": 27.399,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No tengo información sobre si el salón tiene proyector. Podrías verificarlo directamente con el organizador o con el lugar donde se va a realizar la reunión.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11852368,
+      "metrics": {
+        "http_first_text_seconds": 23.497,
+        "load_duration": 2037532376,
+        "prompt_eval_count": 325,
+        "prompt_eval_duration": 21392205703,
+        "eval_duration": 3868450109,
+        "eval_count": 38,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1434,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 880,
+          "environment": 0,
+          "user_input": 39,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.985
+      }
+    },
+    {
+      "id": 132,
+      "language": "es",
+      "prompt": "Dame un último recordatorio breve con la fecha de la semana, la hora y el lugar vigentes.",
+      "category": "followup",
+      "criterion": "Indicar jueves a las 6:30 de la tarde en el salón 12. No inventar fecha de calendario.",
+      "seconds": 179.767,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No tengo información vigente sobre la fecha, hora o lugar de la semana. Los datos de calendario y ubicación que tienes son de referencia y no están actualizados en tiempo real. Para obtener detalles precisos, debes verificar directamente con el organizador o el lugar de la reunión.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 11226952,
+      "metrics": {
+        "http_first_text_seconds": 168.272,
+        "load_duration": 2290040298,
+        "prompt_eval_count": 1972,
+        "prompt_eval_duration": 165914593282,
+        "eval_duration": 11458509261,
+        "eval_count": 62,
+        "done_reason": "stop",
+        "route_reason": "context_required",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9748,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 10,
+          "history": 863,
+          "environment": 2828,
+          "user_input": 90,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.238
+      }
+    }
+  ]
+}

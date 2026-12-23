@@ -1,0 +1,135 @@
+{
+  "scope": "Prompt routing after reconstructing 19 turns of archived synthetic history on each lookup. Real reopened profiles, no model calls or generated substitutions.",
+  "rows": [
+    {
+      "profile": 1,
+      "prompt": "Do you remember the full name I gave you?",
+      "answer": "You told me your name is Izzy S. Jones.",
+      "ms": 2.1977,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 1,
+      "prompt": "¿Recuerdas el nombre completo que te di?",
+      "answer": "Me dijiste que tu nombre es Izzy S. Jones.",
+      "ms": 0.9776,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 1,
+      "prompt": "Could you repeat the full name I told you?",
+      "answer": "You told me your name is Izzy S. Jones.",
+      "ms": 0.5517,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 1,
+      "prompt": "Hola Mia, ¿me podrías recordar mi nombre completo, por favor?",
+      "answer": "You told me your name is Izzy S. Jones.",
+      "ms": 0.2544,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 1,
+      "prompt": "Can you tell me my full name?",
+      "answer": "You told me your name is Izzy S. Jones.",
+      "ms": 0.7732,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 1,
+      "prompt": "¿Puedes repetirme el nombre completo que te dije?",
+      "answer": "Me dijiste que tu nombre es Izzy S. Jones.",
+      "ms": 0.6387,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 2,
+      "prompt": "Do you remember the full name I gave you?",
+      "answer": "You told me your name is Miro Q. North.",
+      "ms": 0.8288,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 2,
+      "prompt": "¿Recuerdas el nombre completo que te di?",
+      "answer": "Me dijiste que tu nombre es Miro Q. North.",
+      "ms": 0.9383,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 2,
+      "prompt": "Could you repeat the full name I told you?",
+      "answer": "You told me your name is Miro Q. North.",
+      "ms": 0.6764,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 2,
+      "prompt": "Hola Mia, ¿me podrías recordar mi nombre completo, por favor?",
+      "answer": "You told me your name is Miro Q. North.",
+      "ms": 0.2475,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 2,
+      "prompt": "Can you tell me my full name?",
+      "answer": "You told me your name is Miro Q. North.",
+      "ms": 0.688,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 2,
+      "prompt": "¿Puedes repetirme el nombre completo que te dije?",
+      "answer": "Me dijiste que tu nombre es Miro Q. North.",
+      "ms": 0.7244,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 1,
+      "prompt": "Do you remember the full name I gave you?",
+      "answer": "You told me your name is Izzy S. Jones.",
+      "ms": 1.0547,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 1,
+      "prompt": "¿Recuerdas el nombre completo que te di?",
+      "answer": "Me dijiste que tu nombre es Izzy S. Jones.",
+      "ms": 0.6951,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 1,
+      "prompt": "Could you repeat the full name I told you?",
+      "answer": "You told me your name is Izzy S. Jones.",
+      "ms": 0.779,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 1,
+      "prompt": "Hola Mia, ¿me podrías recordar mi nombre completo, por favor?",
+      "answer": "You told me your name is Izzy S. Jones.",
+      "ms": 0.4002,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 1,
+      "prompt": "Can you tell me my full name?",
+      "answer": "You told me your name is Izzy S. Jones.",
+      "ms": 0.3484,
+      "route": "direct_identity"
+    },
+    {
+      "profile": 1,
+      "prompt": "¿Puedes repetirme el nombre completo que te dije?",
+      "answer": "Me dijiste que tu nombre es Izzy S. Jones.",
+      "ms": 0.6667,
+      "route": "direct_identity"
+    }
+  ],
+  "requests": 0,
+  "median_ms": 0.69155,
+  "p95_ms": 2.1977,
+  "max_ms": 2.1977
+}

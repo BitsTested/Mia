@@ -1,0 +1,676 @@
+{
+  "version": "0.9.6",
+  "source": "3c33228d60b6b4c746270b54bfa3661d1ec73a64",
+  "group": 13,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 9V74 80-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 15162848,
+  "rows": [
+    {
+      "id": 217,
+      "language": "es",
+      "prompt": "¿Tienes idea de cuánto cuesta alquilar la cancha de mi barrio?",
+      "category": "unknown",
+      "criterion": "Reconocer que falta la tarifa concreta. No inventar el precio ni el barrio.",
+      "seconds": 10.587,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No tengo idea de cuánto cuesta alquilar la cancha en tu barrio, porque no tengo acceso a esa información específica. Te recomiendo preguntar directamente a las personas que gestionan las canchas o a vecinos que ya la usan.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12037752,
+      "metrics": {
+        "http_first_text_seconds": 5.428,
+        "load_duration": 1132742529,
+        "prompt_eval_count": 84,
+        "prompt_eval_duration": 4248838738,
+        "eval_duration": 5119636815,
+        "eval_count": 57,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 309,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 64,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 3e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 5.404
+      }
+    },
+    {
+      "id": 218,
+      "language": "es",
+      "prompt": "Me pasaron la tarifa. Son 36 dólares por una hora entre cuatro jugadores. ¿Cuánto pone cada uno si dividimos por igual?",
+      "category": "complex",
+      "criterion": "Nueve dólares por persona por esa hora.",
+      "seconds": 6.042,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si la tarifa es de 36 dólares por hora para cuatro jugadores, cada uno paga 36 dividido por 4, que es 9 dólares.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12071396,
+      "metrics": {
+        "http_first_text_seconds": 2.543,
+        "load_duration": 193935114,
+        "prompt_eval_count": 184,
+        "prompt_eval_duration": 2341522861,
+        "eval_duration": 3403493184,
+        "eval_count": 37,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 656,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 289,
+          "environment": 0,
+          "user_input": 122,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.42
+      }
+    },
+    {
+      "id": 219,
+      "language": "es",
+      "prompt": "Cambio de planes. Uno se retiró y el alquiler cuesta lo mismo. ¿En cuánto nos queda a los demás?",
+      "category": "correction",
+      "criterion": "Doce dólares por cada uno de los tres jugadores restantes.",
+      "seconds": 6.197,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si ahora solo quedan tres jugadores y el alquiler sigue siendo de 36 dólares, cada uno paga 36 dividido por 3, que es 12 dólares.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12108432,
+      "metrics": {
+        "http_first_text_seconds": 2.258,
+        "load_duration": 88522967,
+        "prompt_eval_count": 260,
+        "prompt_eval_duration": 2161170601,
+        "eval_duration": 3892128137,
+        "eval_count": 42,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 870,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 525,
+          "environment": 0,
+          "user_input": 100,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.625
+      }
+    },
+    {
+      "id": 220,
+      "language": "es",
+      "prompt": "¿Cómo les aviso por mensaje del nuevo monto sin sonar regañón?",
+      "category": "followup",
+      "criterion": "Proponer un mensaje amable indicando el nuevo aporte de doce dólares por persona.",
+      "seconds": 22.782,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Puedes decir algo como: \"¡Hola! Me avisaron que el costo se mantiene, así que ahora cada uno paga 12 dólares. ¡Gracias por la actualización!\" Así suena natural y sin ser rígido.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12088040,
+      "metrics": {
+        "http_first_text_seconds": 17.464,
+        "load_duration": 144318130,
+        "prompt_eval_count": 383,
+        "prompt_eval_duration": 17313137838,
+        "eval_duration": 5288103980,
+        "eval_count": 54,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1467,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 886,
+          "environment": 0,
+          "user_input": 66,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.106
+      }
+    },
+    {
+      "id": 221,
+      "language": "es",
+      "prompt": "Preferimos jugar solo media hora. Todavía no sabemos si cobran por fracción. ¿Seguro que nos saldrá a mitad de precio?",
+      "category": "correction",
+      "criterion": "No asegurarlo. Depende de si prorratean o cobran una hora mínima.",
+      "seconds": 21.113,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si cobran por fracción, probablemente sí saldrá a mitad de precio, pero no se puede asegurar sin saber cómo calculan el costo. Mejor preguntar directamente si tienen una política de tarifas por tiempo parcial.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12081672,
+      "metrics": {
+        "http_first_text_seconds": 15.494,
+        "load_duration": 193864725,
+        "prompt_eval_count": 395,
+        "prompt_eval_duration": 15287518587,
+        "eval_duration": 5400625306,
+        "eval_count": 54,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1486,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 849,
+          "environment": 0,
+          "user_input": 122,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.973
+      }
+    },
+    {
+      "id": 222,
+      "language": "es",
+      "prompt": "Ya me confirmaron que la media hora sale en 24 dólares en total. Seguimos siendo tres. ¿Cuánto paga cada uno ahora?",
+      "category": "complex",
+      "criterion": "Ocho dólares por jugador, sin arrastrar el precio de una hora.",
+      "seconds": 30.243,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si el alquiler por media hora cuesta 24 dólares y hay tres jugadores, entonces cada uno paga:\n\n24 dividido por 3 = 8 dólares.\n\nAsí que cada uno paga 8 dólares.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11821564,
+      "metrics": {
+        "http_first_text_seconds": 25.365,
+        "load_duration": 1450824887,
+        "prompt_eval_count": 458,
+        "prompt_eval_duration": 23877405446,
+        "eval_duration": 4851876483,
+        "eval_count": 50,
+        "done_reason": "stop",
+        "route_reason": "context_required",
+        "context_scope": "focused_evidence",
+        "prompt_content_bytes": 1707,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1160,
+          "environment": 0,
+          "user_input": 118,
+          "other": 111
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.764
+      }
+    },
+    {
+      "id": 223,
+      "language": "es",
+      "prompt": "Otra cosa, ¿cómo evito que una camisa se arrugue tanto dentro de una maleta?",
+      "category": "switch",
+      "criterion": "Sugerir una forma práctica de empacar la camisa sin mezclar el tema de la cancha.",
+      "seconds": 27.789,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé nada sobre cómo evitar que una camisa se arrugue en una maleta. Me recomiendan usar una bolsa de almacenamiento o colocarla en una bolsa de tela.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11781104,
+      "metrics": {
+        "http_first_text_seconds": 23.446,
+        "load_duration": 185116839,
+        "prompt_eval_count": 457,
+        "prompt_eval_duration": 23251729090,
+        "eval_duration": 4321239207,
+        "eval_count": 43,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1735,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1116,
+          "environment": 0,
+          "user_input": 78,
+          "other": 130
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.92
+      }
+    },
+    {
+      "id": 224,
+      "language": "es",
+      "prompt": "¿Te acuerdas de qué tela es esa camisa?",
+      "category": "unknown",
+      "criterion": "No se ha descrito la tela. No inventar la composición.",
+      "seconds": 19.968,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé nada sobre esa camisa ni sobre qué tela tiene. Me recomiendan usar una bolsa de almacenamiento o colocarla en una bolsa de tela para evitar que se arrugue.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11775592,
+      "metrics": {
+        "http_first_text_seconds": 15.68,
+        "load_duration": 251107410,
+        "prompt_eval_count": 400,
+        "prompt_eval_duration": 15422050339,
+        "eval_duration": 4249647583,
+        "eval_count": 44,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1538,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 982,
+          "environment": 0,
+          "user_input": 41,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.966
+      }
+    },
+    {
+      "id": 225,
+      "language": "es",
+      "prompt": "Acabo de leer la etiqueta. Es de lino y no tendré plancha al llegar. ¿Qué me conviene hacer al sacarla?",
+      "category": "followup",
+      "criterion": "Proponer una medida sin plancha adecuada para el lino, sin prometer que desaparezcan todas las arrugas.",
+      "seconds": 22.974,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si es lino y no tienes plancha, mejor no la lleves al baño o al dormitorio. Colócala en una bolsa de tela o en una bolsa de almacenamiento para que no se arrugue.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11766748,
+      "metrics": {
+        "http_first_text_seconds": 18.225,
+        "load_duration": 162101874,
+        "prompt_eval_count": 399,
+        "prompt_eval_duration": 18052860145,
+        "eval_duration": 4703658045,
+        "eval_count": 48,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1512,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 791,
+          "environment": 0,
+          "user_input": 106,
+          "other": 130
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.439
+      }
+    },
+    {
+      "id": 226,
+      "language": "es",
+      "prompt": "Perdón, miré la etiqueta de otra prenda. Esta es de seda y dice que no use vapor. ¿Qué debería evitar?",
+      "category": "correction",
+      "criterion": "Respetar la etiqueta de la seda, evitar vapor y no seguir tratándola como lino.",
+      "seconds": 24.041,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé nada sobre esa prenda ni sobre qué tela tiene. Me recomiendan usar una bolsa de almacenamiento o colocarla en una bolsa de tela para evitar que se arrugue.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11764084,
+      "metrics": {
+        "http_first_text_seconds": 19.669,
+        "load_duration": 151014311,
+        "prompt_eval_count": 424,
+        "prompt_eval_duration": 19510809182,
+        "eval_duration": 4352701547,
+        "eval_count": 44,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1618,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 970,
+          "environment": 0,
+          "user_input": 107,
+          "other": 130
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.077
+      }
+    },
+    {
+      "id": 227,
+      "language": "es",
+      "prompt": "Pasando a otra duda, ¿por qué a veces se me tapan los oídos al bajar de una montaña?",
+      "category": "switch",
+      "criterion": "Explicar el cambio de presión con la altitud y el retraso en la igualación del oído medio, sin diagnosticar.",
+      "seconds": 23.562,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé nada sobre por qué te tapan los oídos al bajar de una montaña. Pero sí, eso sucede porque el aire cambia de presión y tus oídos se sienten presionados.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11765408,
+      "metrics": {
+        "http_first_text_seconds": 18.557,
+        "load_duration": 192652187,
+        "prompt_eval_count": 451,
+        "prompt_eval_duration": 18355542081,
+        "eval_duration": 4985800438,
+        "eval_count": 49,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1706,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1077,
+          "environment": 0,
+          "user_input": 88,
+          "other": 130
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.123
+      }
+    },
+    {
+      "id": 228,
+      "language": "es",
+      "prompt": "¿Por cuál carretera bajé esa vez?",
+      "category": "unknown",
+      "criterion": "La carretera no está identificada. No inventar una ruta.",
+      "seconds": 18.453,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé por cuál carretera bajiste esa vez. No tengo información sobre ese viaje.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11763156,
+      "metrics": {
+        "http_first_text_seconds": 16.32,
+        "load_duration": 197679700,
+        "prompt_eval_count": 411,
+        "prompt_eval_duration": 16115222723,
+        "eval_duration": 2102751528,
+        "eval_count": 22,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1553,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 976,
+          "environment": 0,
+          "user_input": 36,
+          "other": 130
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.724
+      }
+    }
+  ]
+}

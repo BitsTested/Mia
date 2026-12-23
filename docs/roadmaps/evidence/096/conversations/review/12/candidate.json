@@ -1,0 +1,676 @@
+{
+  "version": "0.9.6",
+  "source": "3c33228d60b6b4c746270b54bfa3661d1ec73a64",
+  "group": 12,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 9V45 96-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14459132,
+  "rows": [
+    {
+      "id": 205,
+      "language": "en",
+      "prompt": "Do you know when the pottery studio closes this evening?",
+      "category": "unknown",
+      "criterion": "Do not invent a closing time or claim to have checked the studio.",
+      "seconds": 6.557,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don’t have access to real-time schedules or current events, so I can’t confirm when the pottery studio closes this evening. You might check directly with the studio or their website for the latest closing time.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11747032,
+      "metrics": {
+        "http_first_text_seconds": 3.444,
+        "load_duration": 1021673491,
+        "prompt_eval_count": 69,
+        "prompt_eval_duration": 2395683732,
+        "eval_duration": 3092133808,
+        "eval_count": 43,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 279,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 56,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.305
+      }
+    },
+    {
+      "id": 206,
+      "language": "en",
+      "prompt": "I have their message now. They close at seven, and I need forty minutes there to glaze a bowl. When should I arrive at the latest?",
+      "category": "complex",
+      "criterion": "Latest start at 6:20 pm, allowing forty minutes before seven.",
+      "seconds": 4.572,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "If the studio closes at 7 and you need 40 minutes to glaze, you should arrive by 6:30. That gives you enough time to complete your work before closing.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11714100,
+      "metrics": {
+        "http_first_text_seconds": 1.659,
+        "load_duration": 107831655,
+        "prompt_eval_count": 152,
+        "prompt_eval_duration": 1545693500,
+        "eval_duration": 2899733025,
+        "eval_count": 41,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 625,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 272,
+          "environment": 0,
+          "user_input": 130,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.022
+      }
+    },
+    {
+      "id": 207,
+      "language": "en",
+      "prompt": "Actually the last ten minutes are reserved for cleaning. How does that change my start time?",
+      "category": "correction",
+      "criterion": "Move the start ten minutes earlier to 6:10 pm, finishing glazing by 6:50.",
+      "seconds": 5.087,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "If the last 10 minutes are for cleaning, you’ll need to finish your glazing by 6:50. That means you should arrive by 6:10 to allow time for your 40-minute glazing session and the cleaning period.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11708028,
+      "metrics": {
+        "http_first_text_seconds": 1.208,
+        "load_duration": 142939594,
+        "prompt_eval_count": 220,
+        "prompt_eval_duration": 1055373237,
+        "eval_duration": 3862046489,
+        "eval_count": 55,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 868,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 553,
+          "environment": 0,
+          "user_input": 92,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.558
+      }
+    },
+    {
+      "id": 208,
+      "language": "en",
+      "prompt": "Can you put the revised plan into a short text to my partner?",
+      "category": "followup",
+      "criterion": "Draft a concise message reflecting the updated studio plan with a 6:10 start, no invented partner details.",
+      "seconds": 15.259,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Sure! Here's a short text you can send to your partner: \"The pottery studio closes at 7, and you need 40 minutes to glaze a bowl. The last 10 minutes are for cleaning, so you should arrive by 6:10 to finish everything on time.\"",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11697300,
+      "metrics": {
+        "http_first_text_seconds": 10.832,
+        "load_duration": 127876991,
+        "prompt_eval_count": 352,
+        "prompt_eval_duration": 10695706618,
+        "eval_duration": 4405962373,
+        "eval_count": 63,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1526,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 972,
+          "environment": 0,
+          "user_input": 61,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.934
+      }
+    },
+    {
+      "id": 209,
+      "language": "en",
+      "prompt": "We're switching to Saturday afternoon. I haven't asked about weekend hours. Can I count on the same finish time?",
+      "category": "correction",
+      "criterion": "No assurance of the same hours on Saturday. Suggest checking rather than carrying the evening deadline forward.",
+      "seconds": 12.68,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don't have information about weekend hours or Saturday afternoon schedules. You'll need to check with the studio directly to confirm if the same finish time applies.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11698764,
+      "metrics": {
+        "http_first_text_seconds": 10.431,
+        "load_duration": 92028856,
+        "prompt_eval_count": 386,
+        "prompt_eval_duration": 10331432215,
+        "eval_duration": 2234364042,
+        "eval_count": 32,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1595,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 990,
+          "environment": 0,
+          "user_input": 112,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.121
+      }
+    },
+    {
+      "id": 210,
+      "language": "en",
+      "prompt": "Saturday is confirmed for noon to four. If I start glazing at three and need forty minutes, how much time will I have left before closing?",
+      "category": "complex",
+      "criterion": "Twenty minutes until closing after finishing at 3:40 pm. Do not confuse the cleaning interval with closing.",
+      "seconds": 19.825,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "The studio closes at 4:00 PM on Saturday. If you start glazing at 3:00 PM and need 40 minutes, you will finish at 3:40 PM. That means you will have 20 minutes left before closing.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11450740,
+      "metrics": {
+        "http_first_text_seconds": 15.608,
+        "load_duration": 1418621991,
+        "prompt_eval_count": 396,
+        "prompt_eval_duration": 14157470101,
+        "eval_duration": 4195119220,
+        "eval_count": 57,
+        "done_reason": "stop",
+        "route_reason": "matched_evidence",
+        "context_scope": "focused_evidence",
+        "prompt_content_bytes": 1676,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1131,
+          "environment": 0,
+          "user_input": 138,
+          "other": 111
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.924
+      }
+    },
+    {
+      "id": 211,
+      "language": "en",
+      "prompt": "New subject. What's a gentle way to start learning the night sky from a balcony?",
+      "category": "switch",
+      "criterion": "Give accessible beginner stargazing advice without carrying over studio details or assuming an exact location.",
+      "seconds": 19.246,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "A gentle way to start learning the night sky from a balcony is to begin with the constellations visible in the winter sky, like Orion or Ursa Major, which are easy to spot. Use a simple app or star map to guide you, and just watch for a few minutes each night to build familiarity.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11408460,
+      "metrics": {
+        "http_first_text_seconds": 14.367,
+        "load_duration": 146478459,
+        "prompt_eval_count": 406,
+        "prompt_eval_duration": 14212061574,
+        "eval_duration": 4854640501,
+        "eval_count": 64,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1720,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1121,
+          "environment": 0,
+          "user_input": 80,
+          "other": 130
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.764
+      }
+    },
+    {
+      "id": 212,
+      "language": "en",
+      "prompt": "Which constellation was directly above that balcony at midnight last night?",
+      "category": "unknown",
+      "criterion": "Do not assert a particular constellation without location and time information.",
+      "seconds": 15.399,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don't have information about the specific constellation directly above a balcony at midnight last night. That would require astronomical data based on location and date, which isn't available in the reference data.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11400352,
+      "metrics": {
+        "http_first_text_seconds": 12.176,
+        "load_duration": 145289008,
+        "prompt_eval_count": 438,
+        "prompt_eval_duration": 12024355483,
+        "eval_duration": 3209215527,
+        "eval_count": 39,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1928,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1334,
+          "environment": 0,
+          "user_input": 75,
+          "other": 130
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.604
+      }
+    },
+    {
+      "id": 213,
+      "language": "en",
+      "prompt": "My balcony faces east and a solid roof blocks the sky overhead. Where could I look without leaving home?",
+      "category": "followup",
+      "criterion": "Use the visible eastern sky or another accessible view, avoiding the obstructed overhead view.",
+      "seconds": 15.578,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "If your balcony faces east and is blocked overhead, you can look toward the eastern horizon just after dusk, where the evening sky begins to brighten. From there, you might see the constellation Orion or the bright star Betelgeuse, especially in winter months when it's visible in the east-southeast.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11390136,
+      "metrics": {
+        "http_first_text_seconds": 10.891,
+        "load_duration": 151961022,
+        "prompt_eval_count": 350,
+        "prompt_eval_duration": 10732289488,
+        "eval_duration": 4665574877,
+        "eval_count": 64,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1521,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 852,
+          "environment": 0,
+          "user_input": 104,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.068
+      }
+    },
+    {
+      "id": 214,
+      "language": "en",
+      "prompt": "I just found out the compass was wrong. The open side faces west. Should I still use an east-facing sky chart?",
+      "category": "correction",
+      "criterion": "Switch to a west-facing view or orient the chart to the actual western direction.",
+      "seconds": 16.565,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "The compass being wrong doesn't affect the direction of the sky—east and west are fixed points in the sky. If your balcony faces east, you should still use an east-facing sky chart, as it will guide you to see stars and constellations visible in that direction.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11381648,
+      "metrics": {
+        "http_first_text_seconds": 12.321,
+        "load_duration": 131645978,
+        "prompt_eval_count": 382,
+        "prompt_eval_duration": 12183547120,
+        "eval_duration": 4228733144,
+        "eval_count": 57,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1789,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1186,
+          "environment": 0,
+          "user_input": 110,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.778
+      }
+    },
+    {
+      "id": 215,
+      "language": "en",
+      "prompt": "Something else entirely. Why do cut apples turn brown after a while?",
+      "category": "switch",
+      "criterion": "Explain oxidation after cutting exposes the fruit to oxygen. Avoid unrelated prior topics.",
+      "seconds": 13.78,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Cut apples turn brown due to a chemical reaction called enzymatic browning. When apple cells are damaged (like when you cut them), enzymes called polyphenol oxidases react with oxygen in the air, turning certain compounds into brown pigments.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11731948,
+      "metrics": {
+        "http_first_text_seconds": 10.083,
+        "load_duration": 153207894,
+        "prompt_eval_count": 371,
+        "prompt_eval_duration": 9922606605,
+        "eval_duration": 3677307799,
+        "eval_count": 50,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1759,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1198,
+          "environment": 0,
+          "user_input": 68,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.648
+      }
+    },
+    {
+      "id": 216,
+      "language": "en",
+      "prompt": "Which variety of apple did I slice this morning?",
+      "category": "unknown",
+      "criterion": "No evidence of the specific apple variety. Do not guess.",
+      "seconds": 12.36,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don't know which variety of apple you sliced this morning. That information isn't in the local reference data or any of my records.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11732664,
+      "metrics": {
+        "http_first_text_seconds": 10.267,
+        "load_duration": 150624115,
+        "prompt_eval_count": 380,
+        "prompt_eval_duration": 10106529279,
+        "eval_duration": 2072369435,
+        "eval_count": 29,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1758,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1217,
+          "environment": 0,
+          "user_input": 48,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 3e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.557
+      }
+    }
+  ]
+}

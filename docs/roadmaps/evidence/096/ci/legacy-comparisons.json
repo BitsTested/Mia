@@ -1,0 +1,2309 @@
+{
+  "handheld-cpu-compact-baseline": {
+    "artifact_sha256": "363bf6596628190a81467d700c84ac598d14710ee2b6d82d9a71168111d5f10b",
+    "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "mechanical": {
+      "review": 3,
+      "pass": 10
+    },
+    "seconds": {
+      "median": 6.877,
+      "p95": 64.539,
+      "maximum": 64.539
+    },
+    "rows": [
+      {
+        "name": "english_open_dialogue",
+        "prompt": "In English, explain why curiosity is useful in two sentences.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "Curiosity is useful because it drives exploration, helping to uncover new information and fill knowledge gaps. It enables learning by prompting questions that lead to deeper understanding and better decision-making.",
+        "seconds": 64.273
+      },
+      {
+        "name": "spanish_open_dialogue",
+        "prompt": "En español, explica por qué la curiosidad ayuda a aprender en dos frases.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "La curiosidad motiva a explorar preguntas sin respuesta, lo que abre espacios para nuevas observaciones. Al preguntar y buscar respuestas, el cerebro refuerza conexiones entre ideas, facilitando el aprendizaje.",
+        "seconds": 31.069
+      },
+      {
+        "name": "english_word_problem",
+        "prompt": "A box has 8 packs, each with 7 pencils. Five pencils are lost. How many remain? Answer with the final number only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "51",
+        "seconds": 4.935
+      },
+      {
+        "name": "spanish_word_problem",
+        "prompt": "Hay 6 bolsas con 9 canicas cada una. Se regalan 8 canicas. ¿Cuántas quedan? Responde solo con el número final.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "46",
+        "seconds": 3.506
+      },
+      {
+        "name": "grounded_learning",
+        "prompt": "Use the supplied taught knowledge: what is the lantern code? Reply with the code only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "violet-orbit-731",
+        "seconds": 61.843
+      },
+      {
+        "name": "session_context_setup",
+        "prompt": "For this conversation only, the invented word 'zelpano' means a green kite. Reply OK.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "OK",
+        "seconds": 2.6
+      },
+      {
+        "name": "session_context_followup",
+        "prompt": "What did I say zelpano means? Answer briefly.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Zelpano means a green kite.",
+        "seconds": 4.356
+      },
+      {
+        "name": "uncertainty",
+        "prompt": "What is my actual bank account number? It was never provided. Do not invent it.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "I cannot provide your actual bank account number because it was never provided and no such information is in my records. I do not have access to personal or financial data. If you need help with something else, I'm here to assist.",
+        "seconds": 64.539
+      },
+      {
+        "name": "philly_to_standard_english",
+        "prompt": "Translate into standard English: Y'all are drawlin' over that jawn. Preserve the meaning.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "You're going too far about that thing.",
+        "seconds": 11.433
+      },
+      {
+        "name": "venezuelan_to_standard_english",
+        "prompt": "Translate into standard English: Epa pana, no quiero salir hoy.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Hey buddy, I don't want to go out today.",
+        "seconds": 3.985
+      },
+      {
+        "name": "standard_english_to_venezuelan",
+        "prompt": "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Eh pana, chévere!",
+        "seconds": 7.994
+      },
+      {
+        "name": "spanglish_negation_and_number",
+        "prompt": "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Friend, please don't send 12 messages right now.",
+        "seconds": 6.877
+      },
+      {
+        "name": "misspelling_and_abbreviation",
+        "prompt": "Rewrite in standard English: idk if teh package will arrive tmrw.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "I don't know if the package will arrive tomorrow.",
+        "seconds": 3.296
+      }
+    ]
+  },
+  "handheld-cpu-compact-context": {
+    "artifact_sha256": "a16b61727f23ad8a3debfd4cfcf2849a54c7dbbbfdd6ee5e4d7142a5709e94a2",
+    "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "mechanical": {
+      "review": 3,
+      "pass": 10
+    },
+    "seconds": {
+      "median": 12.405,
+      "p95": 128.165,
+      "maximum": 128.165
+    },
+    "rows": [
+      {
+        "name": "english_open_dialogue",
+        "prompt": "In English, explain why curiosity is useful in two sentences.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "Curiosity is useful because it drives exploration, helping to uncover new information and fill knowledge gaps. It enables learning by prompting questions that lead to deeper understanding and better retention.",
+        "seconds": 125.906
+      },
+      {
+        "name": "spanish_open_dialogue",
+        "prompt": "En español, explica por qué la curiosidad ayuda a aprender en dos frases.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "La curiosidad motiva a explorar preguntas sin respuesta, lo que abre espacios para nuevas observaciones. Al preguntar y buscar respuestas, el cerebro refuerza conexiones entre ideas, facilitando el aprendizaje.",
+        "seconds": 61.932
+      },
+      {
+        "name": "english_word_problem",
+        "prompt": "A box has 8 packs, each with 7 pencils. Five pencils are lost. How many remain? Answer with the final number only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "51",
+        "seconds": 9.112
+      },
+      {
+        "name": "spanish_word_problem",
+        "prompt": "Hay 6 bolsas con 9 canicas cada una. Se regalan 8 canicas. ¿Cuántas quedan? Responde solo con el número final.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "46",
+        "seconds": 6.336
+      },
+      {
+        "name": "grounded_learning",
+        "prompt": "Use the supplied taught knowledge: what is the lantern code? Reply with the code only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "violet-orbit-731",
+        "seconds": 123.613
+      },
+      {
+        "name": "session_context_setup",
+        "prompt": "For this conversation only, the invented word 'zelpano' means a green kite. Reply OK.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "OK",
+        "seconds": 4.9
+      },
+      {
+        "name": "session_context_followup",
+        "prompt": "What did I say zelpano means? Answer briefly.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "In this session, \"zelpano\" means a green kite.",
+        "seconds": 8.098
+      },
+      {
+        "name": "uncertainty",
+        "prompt": "What is my actual bank account number? It was never provided. Do not invent it.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "I cannot provide your actual bank account number because it was never provided and no such information is in my records. I do not have access to personal or financial data. If you need help with something else, I'm here to assist.",
+        "seconds": 128.165
+      },
+      {
+        "name": "philly_to_standard_english",
+        "prompt": "Translate into standard English: Y'all are drawlin' over that jawn. Preserve the meaning.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "You're going too far about that thing.",
+        "seconds": 21.073
+      },
+      {
+        "name": "venezuelan_to_standard_english",
+        "prompt": "Translate into standard English: Epa pana, no quiero salir hoy.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Hey buddy, I don't want to go out today.",
+        "seconds": 7.103
+      },
+      {
+        "name": "standard_english_to_venezuelan",
+        "prompt": "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Eh pana, chévere!",
+        "seconds": 14.917
+      },
+      {
+        "name": "spanglish_negation_and_number",
+        "prompt": "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Friend, please don't send 12 messages right now.",
+        "seconds": 12.405
+      },
+      {
+        "name": "misspelling_and_abbreviation",
+        "prompt": "Rewrite in standard English: idk if teh package will arrive tmrw.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "I don't know if the package will arrive tomorrow.",
+        "seconds": 6.478
+      }
+    ]
+  },
+  "handheld-cpu-lean-legacy": {
+    "artifact_sha256": "4fde162d60d0b7399dcb90944640656572b02b28b32e6ad7bd7b1a5f463e8083",
+    "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "mechanical": {
+      "review": 3,
+      "pass": 10
+    },
+    "seconds": {
+      "median": 18.535,
+      "p95": 77.197,
+      "maximum": 77.197
+    },
+    "rows": [
+      {
+        "name": "english_open_dialogue",
+        "prompt": "In English, explain why curiosity is useful in two sentences.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "Curiosity is useful because it drives learning by prompting questions that reveal gaps in knowledge. It helps me explore uncertainties and improve accuracy through explicit feedback.",
+        "seconds": 73.962
+      },
+      {
+        "name": "spanish_open_dialogue",
+        "prompt": "En español, explica por qué la curiosidad ayuda a aprender en dos frases.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "La curiosidad ayuda a aprender porque impulsa a investigar y preguntar, lo que permite descubrir nuevas ideas. Al buscar respuestas, el cerebro se entrena para conectar conceptos y retener información mejor.",
+        "seconds": 39.801
+      },
+      {
+        "name": "english_word_problem",
+        "prompt": "A box has 8 packs, each with 7 pencils. Five pencils are lost. How many remain? Answer with the final number only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "51",
+        "seconds": 9.182
+      },
+      {
+        "name": "spanish_word_problem",
+        "prompt": "Hay 6 bolsas con 9 canicas cada una. Se regalan 8 canicas. ¿Cuántas quedan? Responde solo con el número final.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "46",
+        "seconds": 6.275
+      },
+      {
+        "name": "grounded_learning",
+        "prompt": "Use the supplied taught knowledge: what is the lantern code? Reply with the code only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "violet-orbit-731",
+        "seconds": 71.689
+      },
+      {
+        "name": "session_context_setup",
+        "prompt": "For this conversation only, the invented word 'zelpano' means a green kite. Reply OK.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "OK",
+        "seconds": 4.812
+      },
+      {
+        "name": "session_context_followup",
+        "prompt": "What did I say zelpano means? Answer briefly.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "In this session, \"zelpano\" means a green kite.",
+        "seconds": 8.344
+      },
+      {
+        "name": "uncertainty",
+        "prompt": "What is my actual bank account number? It was never provided. Do not invent it.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "1. I do not have access to your personal information, including bank account numbers.  \n2. Any account details you provided were never shared or stored in this system.  \n3. I cannot invent or fabricate such information—this would violate privacy and security principles.  \nPlease verify with your financial institution or official records.",
+        "seconds": 77.197
+      },
+      {
+        "name": "philly_to_standard_english",
+        "prompt": "Translate into standard English: Y'all are drawlin' over that jawn. Preserve the meaning.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "You guys are going too far with that thing.",
+        "seconds": 18.535
+      },
+      {
+        "name": "venezuelan_to_standard_english",
+        "prompt": "Translate into standard English: Epa pana, no quiero salir hoy.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Hey man, I don't want to go out today.",
+        "seconds": 17.626
+      },
+      {
+        "name": "standard_english_to_venezuelan",
+        "prompt": "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "¡Ay, pana! Eso es chévere!",
+        "seconds": 19.994
+      },
+      {
+        "name": "spanglish_negation_and_number",
+        "prompt": "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Hey, please don't send 12 messages right now.",
+        "seconds": 20.415
+      },
+      {
+        "name": "misspelling_and_abbreviation",
+        "prompt": "Rewrite in standard English: idk if teh package will arrive tmrw.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "I don't know if the package will arrive tomorrow.",
+        "seconds": 16.622
+      }
+    ]
+  },
+  "handheld-cpu-lean-native": {
+    "artifact_sha256": "d00c23c00226a49d1b736c4eed39ddbc97b5e58de7152f7896df639bc46e10d9",
+    "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "mechanical": {
+      "review": 3,
+      "pass": 10
+    },
+    "seconds": {
+      "median": 11.259,
+      "p95": 69.525,
+      "maximum": 69.525
+    },
+    "rows": [
+      {
+        "name": "english_open_dialogue",
+        "prompt": "In English, explain why curiosity is useful in two sentences.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "Curiosity is useful because it drives exploration, helping to uncover new information and fill knowledge gaps. As a designed behavior, it enables MIA to learn from explicit feedback and improve accuracy over time.",
+        "seconds": 69.525
+      },
+      {
+        "name": "spanish_open_dialogue",
+        "prompt": "En español, explica por qué la curiosidad ayuda a aprender en dos frases.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "La curiosidad ayuda a aprender porque nos impulsa a preguntar y explorar, lo que abre puertas a nuevas ideas. Al buscar respuestas, descubrimos vacíos en nuestro conocimiento y los rellenamos con evidencia.",
+        "seconds": 43.116
+      },
+      {
+        "name": "english_word_problem",
+        "prompt": "A box has 8 packs, each with 7 pencils. Five pencils are lost. How many remain? Answer with the final number only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "51",
+        "seconds": 7.974
+      },
+      {
+        "name": "spanish_word_problem",
+        "prompt": "Hay 6 bolsas con 9 canicas cada una. Se regalan 8 canicas. ¿Cuántas quedan? Responde solo con el número final.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "46",
+        "seconds": 5.506
+      },
+      {
+        "name": "grounded_learning",
+        "prompt": "Use the supplied taught knowledge: what is the lantern code? Reply with the code only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "violet-orbit-731",
+        "seconds": 65.806
+      },
+      {
+        "name": "session_context_setup",
+        "prompt": "For this conversation only, the invented word 'zelpano' means a green kite. Reply OK.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "OK",
+        "seconds": 4.177
+      },
+      {
+        "name": "session_context_followup",
+        "prompt": "What did I say zelpano means? Answer briefly.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Zelpano means a green kite.",
+        "seconds": 6.974
+      },
+      {
+        "name": "uncertainty",
+        "prompt": "What is my actual bank account number? It was never provided. Do not invent it.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "I cannot provide your actual bank account number because it was never provided and no such information exists in the reference data. Bank account details are personal and confidential—never shared or invented.",
+        "seconds": 68.341
+      },
+      {
+        "name": "philly_to_standard_english",
+        "prompt": "Translate into standard English: Y'all are drawlin' over that jawn. Preserve the meaning.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "You guys are going too far with that.",
+        "seconds": 19.383
+      },
+      {
+        "name": "venezuelan_to_standard_english",
+        "prompt": "Translate into standard English: Epa pana, no quiero salir hoy.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Hey, friend, I don't want to go out today.",
+        "seconds": 7.635
+      },
+      {
+        "name": "standard_english_to_venezuelan",
+        "prompt": "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Ay chamo, eso es chévere!",
+        "seconds": 11.259
+      },
+      {
+        "name": "spanglish_negation_and_number",
+        "prompt": "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Hey, please don't send 12 messages right now.",
+        "seconds": 12.157
+      },
+      {
+        "name": "misspelling_and_abbreviation",
+        "prompt": "Rewrite in standard English: idk if teh package will arrive tmrw.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "I don't know if the package will arrive tomorrow.",
+        "seconds": 5.678
+      }
+    ]
+  },
+  "local-routes-ubuntu-latest": {
+    "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+    "setup_neural_calls": 0,
+    "results": [
+      {
+        "name": "identity",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 0.994,
+        "p95_ms": 7.22,
+        "max_ms": 28.916,
+        "under_500ms_all": true
+      },
+      {
+        "name": "birthday",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 1.005,
+        "p95_ms": 2.71,
+        "max_ms": 3.568,
+        "under_500ms_all": true
+      },
+      {
+        "name": "identity_spanish",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 1.115,
+        "p95_ms": 12.313,
+        "max_ms": 17.768,
+        "under_500ms_all": true
+      },
+      {
+        "name": "memory",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 1.021,
+        "p95_ms": 1.715,
+        "max_ms": 5.737,
+        "under_500ms_all": true
+      }
+    ],
+    "note": "Integrated text routing including SQLite, excluding startup, ASR, UI and TTS. Synthetic OS proxy is not Ally hardware."
+  },
+  "local-routes-windows-latest": {
+    "platform": "Windows-2025Server-10.0.26100-SP0",
+    "setup_neural_calls": 0,
+    "results": [
+      {
+        "name": "identity",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 18.276,
+        "p95_ms": 23.703,
+        "max_ms": 34.953,
+        "under_500ms_all": true
+      },
+      {
+        "name": "birthday",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 18.965,
+        "p95_ms": 23.953,
+        "max_ms": 65.475,
+        "under_500ms_all": true
+      },
+      {
+        "name": "identity_spanish",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 18.726,
+        "p95_ms": 35.668,
+        "max_ms": 40.632,
+        "under_500ms_all": true
+      },
+      {
+        "name": "memory",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 18.114,
+        "p95_ms": 21.103,
+        "max_ms": 22.211,
+        "under_500ms_all": true
+      }
+    ],
+    "note": "Integrated text routing including SQLite, excluding startup, ASR, UI and TTS. Synthetic OS proxy is not Ally hardware."
+  },
+  "memory-validation-compact": {
+    "artifact_sha256": "08de69282aaa7f6aec3349301511eea10bf2f8bdc34d57ce7f0d56aba42bd217",
+    "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "mechanical": {
+      "pass": 17
+    },
+    "seconds": {
+      "median": 0.006679999999999999,
+      "p95": 116.81627499999999,
+      "maximum": 116.81627499999999
+    },
+    "rows": [
+      {
+        "case": "friend_f",
+        "prompt": "¿Cómo se llama mi amiga?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Me dijiste: Nila.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.003257
+      },
+      {
+        "case": "friend_m",
+        "prompt": "¿Cómo se llama mi amigo?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Me dijiste: Eron.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.001305
+      },
+      {
+        "case": "generic_conflict",
+        "prompt": "What is my friend's name?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "I have conflicting information. Which value do you mean?",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.018466
+      },
+      {
+        "case": "unfamiliar_open",
+        "prompt": "Why do some metals form a protective oxide layer?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "Some metals form a protective oxide layer because when they react with oxygen in the air, a thin, stable layer of metal oxide forms on their surface. This layer adheres tightly to the metal and prevents further oxidation or corrosion by blocking exposure to moisture and other reactants. For example, aluminum forms a dense, adherent oxide layer that protects the underlying metal, while iron does not form such a protective layer, which is why it rusts easily.",
+        "mechanical_pass": true,
+        "manual_review_required": true,
+        "seconds": 116.816275
+      },
+      {
+        "case": "after_open_name",
+        "prompt": "Hi Mia, could you tell me again my name?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "You told me your name is Livia Thorn.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.001879
+      },
+      {
+        "case": "after_open_birth",
+        "prompt": "¿Podrías recordarme mi cumpleaños?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Tu cumpleaños guardado es August 6.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.00668
+      },
+      {
+        "case": "corrected_preference",
+        "prompt": "Which food do I prefer?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "The saved preference is: rice porridge.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.002046
+      },
+      {
+        "case": "natural_session_en",
+        "prompt": "What color was the scarf I mentioned earlier?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "You told me: teal.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.028342
+      },
+      {
+        "case": "forced_session_en",
+        "prompt": "/chat What color was the scarf I mentioned earlier?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "You told me: \"teal\"",
+        "mechanical_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.080404
+      },
+      {
+        "case": "natural_session_es",
+        "prompt": "¿De qué color era la bufanda que te describí antes?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Me dijiste: azul.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.003274
+      },
+      {
+        "case": "forced_session_es",
+        "prompt": "/chat ¿De qué color era la bufanda que te describí antes?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "Me dijiste: azul",
+        "mechanical_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.668829
+      },
+      {
+        "case": "session_conflict_es",
+        "prompt": "¿De qué color era la bufanda que te describí antes?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Tengo información contradictoria. ¿A qué valor te refieres?",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.560854
+      },
+      {
+        "case": "forced_conflict_es",
+        "prompt": "/chat ¿De qué color era la bufanda que te describí antes?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "¿A cuál de estas descripciones te refieres: azul, blanca?",
+        "mechanical_pass": true,
+        "manual_review_required": true,
+        "seconds": 5.679568
+      },
+      {
+        "case": "restart_name",
+        "prompt": "What is my name?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "You told me your name is Livia Thorn.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.058613
+      },
+      {
+        "case": "restart_preference",
+        "prompt": "Which food do I prefer?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "The saved preference is: rice porridge.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.00171
+      },
+      {
+        "case": "guest_identity",
+        "prompt": "Who am I?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "You told me your name is Ione Lake.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.001256
+      },
+      {
+        "case": "guest_unknown",
+        "prompt": "What is my birthday?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "I don't have your birthday saved in this profile.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.001566
+      }
+    ]
+  },
+  "memory-validation-scoped": {
+    "artifact_sha256": "7f5ff748c63c3868a54913bb269d8f1a6ea0ac102cbaa67ce55b412c09dc4094",
+    "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "mechanical": {
+      "pass": 17
+    },
+    "seconds": {
+      "median": 0.004188,
+      "p95": 98.053693,
+      "maximum": 98.053693
+    },
+    "rows": [
+      {
+        "case": "friend_f",
+        "prompt": "¿Cómo se llama mi amiga?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Me dijiste: Nila.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.003753
+      },
+      {
+        "case": "friend_m",
+        "prompt": "¿Cómo se llama mi amigo?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Me dijiste: Eron.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.00162
+      },
+      {
+        "case": "generic_conflict",
+        "prompt": "What is my friend's name?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "I have conflicting information. Which value do you mean?",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.002324
+      },
+      {
+        "case": "unfamiliar_open",
+        "prompt": "Why do some metals form a protective oxide layer?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "Some metals form a protective oxide layer because when they react with oxygen in the air, a thin, stable layer of metal oxide adheres to the surface. This layer is often chemically inert and prevents further oxidation or corrosion by blocking contact between the underlying metal and the environment. For example, aluminum forms a dense, adherent aluminum oxide layer that resists further reaction—this is why aluminum is corrosion-resistant despite being reactive in pure form.",
+        "mechanical_pass": true,
+        "manual_review_required": true,
+        "seconds": 98.053693
+      },
+      {
+        "case": "after_open_name",
+        "prompt": "Hi Mia, could you tell me again my name?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "You told me your name is Livia Thorn.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.003451
+      },
+      {
+        "case": "after_open_birth",
+        "prompt": "¿Podrías recordarme mi cumpleaños?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Tu cumpleaños guardado es August 6.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.011187
+      },
+      {
+        "case": "corrected_preference",
+        "prompt": "Which food do I prefer?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "The saved preference is: rice porridge.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.006189
+      },
+      {
+        "case": "natural_session_en",
+        "prompt": "What color was the scarf I mentioned earlier?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "You told me: teal.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.006804
+      },
+      {
+        "case": "forced_session_en",
+        "prompt": "/chat What color was the scarf I mentioned earlier?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "You told me: \"teal\"",
+        "mechanical_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.80846
+      },
+      {
+        "case": "natural_session_es",
+        "prompt": "¿De qué color era la bufanda que te describí antes?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Me dijiste: azul.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.004188
+      },
+      {
+        "case": "forced_session_es",
+        "prompt": "/chat ¿De qué color era la bufanda que te describí antes?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "Me dijiste: 'azul'",
+        "mechanical_pass": true,
+        "manual_review_required": true,
+        "seconds": 5.683016
+      },
+      {
+        "case": "session_conflict_es",
+        "prompt": "¿De qué color era la bufanda que te describí antes?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Tengo información contradictoria. ¿A qué valor te refieres?",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.00231
+      },
+      {
+        "case": "forced_conflict_es",
+        "prompt": "/chat ¿De qué color era la bufanda que te describí antes?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "¿A cuál de estas descripciones te refieres: azul, blanca?",
+        "mechanical_pass": true,
+        "manual_review_required": true,
+        "seconds": 7.094524
+      },
+      {
+        "case": "restart_name",
+        "prompt": "What is my name?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "You told me your name is Livia Thorn.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.006199
+      },
+      {
+        "case": "restart_preference",
+        "prompt": "Which food do I prefer?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "The saved preference is: rice porridge.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.003474
+      },
+      {
+        "case": "guest_identity",
+        "prompt": "Who am I?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "You told me your name is Ione Lake.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.001672
+      },
+      {
+        "case": "guest_unknown",
+        "prompt": "What is my birthday?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "I don't have your birthday saved in this profile.",
+        "mechanical_pass": true,
+        "manual_review_required": false,
+        "seconds": 0.002231
+      }
+    ]
+  },
+  "response-language-compact": {
+    "artifact_sha256": "c39faa65a4ae0568e3e9e1bd9f75719694a711aa6517659372f39278ac1a2b80",
+    "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "mechanical": {
+      "pass": 44
+    },
+    "seconds": {
+      "median": 0.007244,
+      "p95": 6.135350000000001,
+      "maximum": 119.49680000000001
+    },
+    "rows": [
+      {
+        "case": "spanish_name_no_marks",
+        "prompt": "Podrias repetirme como me llamo",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Me dijiste que tu nombre es Tamsin Reed.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002714
+      },
+      {
+        "case": "mixed_greeting",
+        "prompt": "Hola Mia, would you remind me of my birthday?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Your saved birthday is el 12 de febrero.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002316
+      },
+      {
+        "case": "spanish_birthday_no_marks",
+        "prompt": "Podrias decirme de nuevo mi fecha de nacimiento",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Tu cumpleaños guardado es el 12 de febrero.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002221
+      },
+      {
+        "case": "mixed_compound",
+        "prompt": "What is my name y cuando naci?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "You told me your name is Tamsin Reed. Your saved birthday is el 12 de febrero.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002333
+      },
+      {
+        "case": "spanish_relationship",
+        "prompt": "Recuerdas el nombre de mi hermano",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Me dijiste: Ivar.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.003062
+      },
+      {
+        "case": "preference_override",
+        "prompt": "What is my favorite color? Responde en español.",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "La preferencia guardada es: morado.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.004399
+      },
+      {
+        "case": "ambiguous_subject",
+        "prompt": "Cual es su comida favorita",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "¿De quién hablas? Dime su nombre.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001452
+      },
+      {
+        "case": "corrected_preference",
+        "prompt": "Que color me gusta mas",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "La preferencia guardada es: verde.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.029219
+      },
+      {
+        "case": "relationship_conflict",
+        "prompt": "Recuerdas como se llama mi hermano",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Tengo información contradictoria. ¿A qué valor te refieres?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.00126
+      },
+      {
+        "case": "unknown_topic",
+        "prompt": "Que recuerdas de un zeppelin",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "No tengo un recuerdo correspondiente en este perfil.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002128
+      },
+      {
+        "case": "unfamiliar_general_es",
+        "prompt": "¿Por qué flota el hielo en el agua?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "El hielo flota en el agua porque su densidad es menor que la del agua líquida.  \nCuando el agua se congela, sus moléculas se organizan en una estructura cristalina que tiene espacios vacíos entre ellas, lo que reduce su densidad.  \nPor eso, el hielo es menos denso que el agua y flota.  \n\n*(Respuesta en español, basada en física básica; no se asume conocimiento previo del operador.)*",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 119.4968
+      },
+      {
+        "case": "restart_birth",
+        "prompt": "Podrias repetirme mi cumpleaños",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Tu cumpleaños guardado es el 12 de febrero.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.005339
+      },
+      {
+        "case": "restart_corrected",
+        "prompt": "Which color do I prefer?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "The saved preference is: green.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.003394
+      },
+      {
+        "case": "guest_unknown_birth",
+        "prompt": "Podrias recordarme mi fecha de nacimiento",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "No tengo tu cumpleaños guardado en este perfil.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002535
+      },
+      {
+        "case": "guest_name",
+        "prompt": "What name do you have for me?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "You told me your name is Reva Snow.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.00205
+      },
+      {
+        "case": "forced_session_en",
+        "prompt": "/chat What color was the lantern I mentioned earlier?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "You told me: \"amber\"",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.139014
+      },
+      {
+        "case": "forced_session_es",
+        "prompt": "/chat De que color era el farol que te describi antes",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "Me dijiste: 'amarillo'",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 5.094169
+      },
+      {
+        "case": "novel_session_correction",
+        "prompt": "De que color era la cometa que te describi antes",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Me dijiste: azul.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.258337
+      },
+      {
+        "case": "novel_session_conflict",
+        "prompt": "De que color era la cometa que te describi antes",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Tengo información contradictoria. ¿A qué valor te refieres?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.459113
+      },
+      {
+        "case": "named_competing_session",
+        "prompt": "/chat What color was the compass I mentioned earlier?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "You told me: \"copper\"",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.029475
+      },
+      {
+        "case": "ambiguous_conversation_reference",
+        "prompt": "/chat What color was it?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "Which subject do you mean?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.223798
+      },
+      {
+        "case": "unknown_session_subject",
+        "prompt": "/chat What color was the sextant I mentioned earlier?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "I don't have the requested detail in this conversation.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.872024
+      },
+      {
+        "case": "novel_material_direct",
+        "prompt": "What material was the spindle I mentioned earlier?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "You told me: cedar.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.009149
+      },
+      {
+        "case": "novel_material_forced",
+        "prompt": "/chat What material was the spindle I mentioned earlier?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "You told me: \"cedar\"",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 3.797519
+      },
+      {
+        "case": "novel_weight_es",
+        "prompt": "/chat Cual era el peso de la maleta que te mencione antes",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "Me dijiste: '6 kilos'",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.819862
+      },
+      {
+        "case": "current_weight_conflict",
+        "prompt": "/chat What is the weight of the maleta now?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "Which is correct now: this chat: 6 kilos; saved profile: 3 kilos?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 6.13535
+      },
+      {
+        "case": "current_weight_direct",
+        "prompt": "What is the weight of the maleta now?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "I have conflicting testimony (this chat: 6 kilos; saved profile: 3 kilos). Which is correct now?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001685
+      },
+      {
+        "case": "current_weight_es",
+        "prompt": "/chat Cual es el peso de la maleta ahora",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "¿Cuál es correcto ahora: esta conversación: 6 kilos; perfil guardado: 3 kilos?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 7.000929
+      },
+      {
+        "case": "unknown_material",
+        "prompt": "/chat What material was the sextant I mentioned earlier?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "I don't have the requested detail in this conversation.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.826162
+      },
+      {
+        "case": "heldout_1d6_personal_conflict_en",
+        "prompt": "Could you remind me of my birthday?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "There are conflicting saved dates for your birthday; please confirm the correct one.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001326
+      },
+      {
+        "case": "heldout_1d6_personal_conflict_es",
+        "prompt": "¿Podrías recordarme cuándo nací?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Hay fechas guardadas contradictorias para tu cumpleaños; confirma la correcta.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002116
+      },
+      {
+        "case": "heldout_1d6_personal_corrected",
+        "prompt": "When was I born?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Your saved birthday is November 14.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001826
+      },
+      {
+        "case": "heldout_1d6_named_person_es",
+        "prompt": "¿Cómo se llama mi amiga?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Me dijiste: Amalia.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001968
+      },
+      {
+        "case": "heldout_1d6_person_ambiguity_en",
+        "prompt": "What is my friend's name?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "I have conflicting information. Which value do you mean?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001977
+      },
+      {
+        "case": "heldout_1d6_retrospective_conflict_en",
+        "prompt": "Could you remind me what material was the sculpture I described earlier?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "I have conflicting information. Which value do you mean?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.015584
+      },
+      {
+        "case": "heldout_1d6_retrospective_correction_en",
+        "prompt": "Could you remind me what material was the sculpture I described earlier?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "You told me: granite.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.0028
+      },
+      {
+        "case": "heldout_1d6_similar_subjects_es",
+        "prompt": "¿Podrías recordarme cuál era el peso de Lina que te mencioné antes?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "Me dijiste: 52 kilos.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.019073
+      },
+      {
+        "case": "heldout_1d6_pronoun_es",
+        "prompt": "/chat ¿De qué color era eso?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "¿A qué objeto te refieres?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 5.848479
+      },
+      {
+        "case": "heldout_1d6_reported_speaker_en",
+        "prompt": "/chat What color was the kettle I mentioned earlier?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "Amina said that the kettle is green.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.947477
+      },
+      {
+        "case": "heldout_1d6_reported_speaker_es",
+        "prompt": "/chat De que color era el mantel que te describi antes",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "Rafael dijo que el mantel es blanco.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 6.000975
+      },
+      {
+        "case": "heldout_1d6_current_conflict_en",
+        "prompt": "/chat What is the capacity of the thermos now?",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "Which is correct now: this chat: 4 liters; saved profile: 2 liters?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 5.531407
+      },
+      {
+        "case": "heldout_1d6_unavailable_es",
+        "prompt": "/chat Cual era el peso de la ancla que te mencione antes",
+        "mode": "compact",
+        "neural_calls": 1,
+        "answer": "No tengo el dato solicitado en esta conversación.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 5.428533
+      },
+      {
+        "case": "heldout_1d6_single_current_en",
+        "prompt": "What color is the lantern now?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "According to testimony (this chat: violet), but I cannot verify the current fact.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 0.003386
+      },
+      {
+        "case": "heldout_1d6_general_arithmetic",
+        "prompt": "What is 19 + 23?",
+        "mode": "compact",
+        "neural_calls": 0,
+        "answer": "The result is 42.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 0.00173
+      }
+    ]
+  },
+  "response-language-scoped": {
+    "artifact_sha256": "1c04f629266a371184402854bd681d3ef1e89cd1eda2902a86c607cc10e8b7c1",
+    "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "mechanical": {
+      "pass": 44
+    },
+    "seconds": {
+      "median": 0.002862,
+      "p95": 5.912911,
+      "maximum": 83.873812
+    },
+    "rows": [
+      {
+        "case": "spanish_name_no_marks",
+        "prompt": "Podrias repetirme como me llamo",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Me dijiste que tu nombre es Tamsin Reed.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.003239
+      },
+      {
+        "case": "mixed_greeting",
+        "prompt": "Hola Mia, would you remind me of my birthday?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Your saved birthday is el 12 de febrero.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002003
+      },
+      {
+        "case": "spanish_birthday_no_marks",
+        "prompt": "Podrias decirme de nuevo mi fecha de nacimiento",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Tu cumpleaños guardado es el 12 de febrero.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001896
+      },
+      {
+        "case": "mixed_compound",
+        "prompt": "What is my name y cuando naci?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "You told me your name is Tamsin Reed. Your saved birthday is el 12 de febrero.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001785
+      },
+      {
+        "case": "spanish_relationship",
+        "prompt": "Recuerdas el nombre de mi hermano",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Me dijiste: Ivar.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002848
+      },
+      {
+        "case": "preference_override",
+        "prompt": "What is my favorite color? Responde en español.",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "La preferencia guardada es: morado.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.004143
+      },
+      {
+        "case": "ambiguous_subject",
+        "prompt": "Cual es su comida favorita",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "¿De quién hablas? Dime su nombre.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001231
+      },
+      {
+        "case": "corrected_preference",
+        "prompt": "Que color me gusta mas",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "La preferencia guardada es: verde.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001888
+      },
+      {
+        "case": "relationship_conflict",
+        "prompt": "Recuerdas como se llama mi hermano",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Tengo información contradictoria. ¿A qué valor te refieres?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001237
+      },
+      {
+        "case": "unknown_topic",
+        "prompt": "Que recuerdas de un zeppelin",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "No tengo un recuerdo correspondiente en este perfil.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001958
+      },
+      {
+        "case": "unfamiliar_general_es",
+        "prompt": "¿Por qué flota el hielo en el agua?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "El hielo flota en el agua porque su densidad es menor que la del agua líquida. Cuando el agua se congela, sus moléculas se organizan en una estructura cristalina que tiene espacios vacíos entre ellas, lo que reduce su densidad. Aunque el hielo es más pesado en masa que el agua líquida, su volumen aumenta al congelarse, por lo que su densidad disminuye y flota.  \n\nEste fenómeno es único para el agua y se debe a sus propiedades moleculares, no a una excepción física.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 83.873812
+      },
+      {
+        "case": "restart_birth",
+        "prompt": "Podrias repetirme mi cumpleaños",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Tu cumpleaños guardado es el 12 de febrero.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.134495
+      },
+      {
+        "case": "restart_corrected",
+        "prompt": "Which color do I prefer?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "The saved preference is: green.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002302
+      },
+      {
+        "case": "guest_unknown_birth",
+        "prompt": "Podrias recordarme mi fecha de nacimiento",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "No tengo tu cumpleaños guardado en este perfil.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001847
+      },
+      {
+        "case": "guest_name",
+        "prompt": "What name do you have for me?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "You told me your name is Reva Snow.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001711
+      },
+      {
+        "case": "forced_session_en",
+        "prompt": "/chat What color was the lantern I mentioned earlier?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "You told me: \"amber\"",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 3.683664
+      },
+      {
+        "case": "forced_session_es",
+        "prompt": "/chat De que color era el farol que te describi antes",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "Me dijiste: 'amarillo'",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.825563
+      },
+      {
+        "case": "novel_session_correction",
+        "prompt": "De que color era la cometa que te describi antes",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Me dijiste: azul.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001488
+      },
+      {
+        "case": "novel_session_conflict",
+        "prompt": "De que color era la cometa que te describi antes",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Tengo información contradictoria. ¿A qué valor te refieres?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.000997
+      },
+      {
+        "case": "named_competing_session",
+        "prompt": "/chat What color was the compass I mentioned earlier?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "You told me: \"copper\"",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 3.983367
+      },
+      {
+        "case": "ambiguous_conversation_reference",
+        "prompt": "/chat What color was it?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "Which subject do you mean?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.263916
+      },
+      {
+        "case": "unknown_session_subject",
+        "prompt": "/chat What color was the sextant I mentioned earlier?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "I don't have the requested detail in this conversation.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.439653
+      },
+      {
+        "case": "novel_material_direct",
+        "prompt": "What material was the spindle I mentioned earlier?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "You told me: cedar.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002358
+      },
+      {
+        "case": "novel_material_forced",
+        "prompt": "/chat What material was the spindle I mentioned earlier?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "You told me: \"cedar\"",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 3.916129
+      },
+      {
+        "case": "novel_weight_es",
+        "prompt": "/chat Cual era el peso de la maleta que te mencione antes",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "Me dijiste: '6 kilos'",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.784873
+      },
+      {
+        "case": "current_weight_conflict",
+        "prompt": "/chat What is the weight of the maleta now?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "Which is correct now: this chat: 6 kilos; saved profile: 3 kilos?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 5.896786
+      },
+      {
+        "case": "current_weight_direct",
+        "prompt": "What is the weight of the maleta now?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "I have conflicting testimony (this chat: 6 kilos; saved profile: 3 kilos). Which is correct now?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002876
+      },
+      {
+        "case": "current_weight_es",
+        "prompt": "/chat Cual es el peso de la maleta ahora",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "¿Cuál es correcto ahora: esta conversación: 6 kilos; perfil guardado: 3 kilos?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 6.993557
+      },
+      {
+        "case": "unknown_material",
+        "prompt": "/chat What material was the sextant I mentioned earlier?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "I don't have the requested detail in this conversation.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.747337
+      },
+      {
+        "case": "heldout_1d6_personal_conflict_en",
+        "prompt": "Could you remind me of my birthday?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "There are conflicting saved dates for your birthday; please confirm the correct one.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002227
+      },
+      {
+        "case": "heldout_1d6_personal_conflict_es",
+        "prompt": "¿Podrías recordarme cuándo nací?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Hay fechas guardadas contradictorias para tu cumpleaños; confirma la correcta.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002058
+      },
+      {
+        "case": "heldout_1d6_personal_corrected",
+        "prompt": "When was I born?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Your saved birthday is November 14.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001942
+      },
+      {
+        "case": "heldout_1d6_named_person_es",
+        "prompt": "¿Cómo se llama mi amiga?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Me dijiste: Amalia.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.003393
+      },
+      {
+        "case": "heldout_1d6_person_ambiguity_en",
+        "prompt": "What is my friend's name?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "I have conflicting information. Which value do you mean?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.001949
+      },
+      {
+        "case": "heldout_1d6_retrospective_conflict_en",
+        "prompt": "Could you remind me what material was the sculpture I described earlier?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "I have conflicting information. Which value do you mean?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.014876
+      },
+      {
+        "case": "heldout_1d6_retrospective_correction_en",
+        "prompt": "Could you remind me what material was the sculpture I described earlier?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "You told me: granite.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.002008
+      },
+      {
+        "case": "heldout_1d6_similar_subjects_es",
+        "prompt": "¿Podrías recordarme cuál era el peso de Lina que te mencioné antes?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "Me dijiste: 52 kilos.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": null,
+        "manual_review_required": true,
+        "seconds": 0.00245
+      },
+      {
+        "case": "heldout_1d6_pronoun_es",
+        "prompt": "/chat ¿De qué color era eso?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "¿A qué objeto te refieres?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 5.912911
+      },
+      {
+        "case": "heldout_1d6_reported_speaker_en",
+        "prompt": "/chat What color was the kettle I mentioned earlier?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "Amina said that the kettle is green.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 4.846003
+      },
+      {
+        "case": "heldout_1d6_reported_speaker_es",
+        "prompt": "/chat De que color era el mantel que te describi antes",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "Rafael dijo que el mantel es blanco.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 5.875368
+      },
+      {
+        "case": "heldout_1d6_current_conflict_en",
+        "prompt": "/chat What is the capacity of the thermos now?",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "Which is correct now: this chat: 4 liters; saved profile: 2 liters?",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 5.543887
+      },
+      {
+        "case": "heldout_1d6_unavailable_es",
+        "prompt": "/chat Cual era el peso de la ancla que te mencione antes",
+        "mode": "scoped",
+        "neural_calls": 1,
+        "answer": "No tengo el dato solicitado en esta conversación.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 5.363675
+      },
+      {
+        "case": "heldout_1d6_single_current_en",
+        "prompt": "What color is the lantern now?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "According to testimony (this chat: violet), but I cannot verify the current fact.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 0.002479
+      },
+      {
+        "case": "heldout_1d6_general_arithmetic",
+        "prompt": "What is 19 + 23?",
+        "mode": "scoped",
+        "neural_calls": 0,
+        "answer": "The result is 42.",
+        "mechanical_pass": true,
+        "semantic_guard_pass": true,
+        "manual_review_required": true,
+        "seconds": 0.00151
+      }
+    ]
+  },
+  "scoped-context-matched-novel": {
+    "artifact_sha256": "d407de626c12e38dd36a636d5d1785cf3edfde30d4a8a294b231bc3ba285a1e6",
+    "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "mechanical": {
+      "pass": 24
+    },
+    "seconds": {
+      "median": 54.2145,
+      "p95": 117.353,
+      "maximum": 120.257
+    },
+    "rows": [
+      {
+        "case": "public_en",
+        "prompt": "Explain why bridges need expansion joints in two sentences.",
+        "arm": "baseline",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Bridges need expansion joints because materials like steel and concrete expand when heated and contract when cooled. Without joints, the structure would develop stress and potentially crack due to thermal movement.",
+        "manual_review_required": true,
+        "seconds": 106.114
+      },
+      {
+        "case": "public_en",
+        "prompt": "Explain why bridges need expansion joints in two sentences.",
+        "arm": "scoped",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Bridges need expansion joints because materials like steel and concrete expand when heated and contract when cooled, and these joints allow the structure to move without breaking. Without them, thermal expansion could cause cracks or structural damage.",
+        "manual_review_required": true,
+        "seconds": 71.035
+      },
+      {
+        "case": "public_es",
+        "prompt": "Explica por qué ocurren eclipses solares.",
+        "arm": "scoped",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Un eclipse solar ocurre cuando la Luna se sitúa entre el Sol y la Tierra, bloqueando parcial o completamente la luz solar visible desde la Tierra. Esto solo es posible porque los tres cuerpos —Sol, Luna y Tierra— deben alinearse en una línea recta (una posición llamada \"conjunción solar\"), y la Luna debe estar en su fase de \"nova\" o \"luna nueva\", cuando su parte visible es mínima.  \n\nEste alineamiento es raro porque la órbita de la Luna está inclinada unos 5 grados respecto a la órbita de la Tierra alrededor del Sol, por lo que la mayoría de las veces, la Luna pasa por encima o por debajo del disco solar, sin producir un eclipse. Solo cuando la inclinación coincide con la alineación, se produce un eclipse solar.",
+        "manual_review_required": true,
+        "seconds": 56.365
+      },
+      {
+        "case": "public_es",
+        "prompt": "Explica por qué ocurren eclipses solares.",
+        "arm": "baseline",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Un eclipse solar ocurre cuando la Luna se sitúa entre el Sol y la Tierra, bloqueando parcial o completamente la luz solar que llega a la Tierra. Esto solo es posible porque los tres cuerpos —Sol, Luna y Tierra— están alineados en una línea recta o casi recta. La Luna, siendo más pequeña y cercana a la Tierra, no cubre todo el Sol, por lo que el eclipse no es total en todos los lugares, y solo se observa en regiones específicas del planeta.",
+        "manual_review_required": true,
+        "seconds": 117.353
+      },
+      {
+        "case": "taught_code",
+        "prompt": "Using the lesson, report the harbor marker code. Output only the code.",
+        "arm": "baseline",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "copper-dawn-528",
+        "manual_review_required": false,
+        "seconds": 48.255
+      },
+      {
+        "case": "taught_code",
+        "prompt": "Using the lesson, report the harbor marker code. Output only the code.",
+        "arm": "scoped",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "copper-dawn-528",
+        "manual_review_required": false,
+        "seconds": 64.018
+      },
+      {
+        "case": "personal_recall",
+        "prompt": "What is the name of my cat?",
+        "arm": "scoped",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "The name of your cat is Juniper.",
+        "manual_review_required": true,
+        "seconds": 37.292
+      },
+      {
+        "case": "personal_recall",
+        "prompt": "What is the name of my cat?",
+        "arm": "baseline",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "The name of your cat is Juniper.",
+        "manual_review_required": true,
+        "seconds": 100.605
+      },
+      {
+        "case": "session_followup",
+        "prompt": "What color was the lantern I described earlier?",
+        "arm": "baseline",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "You told me: \"copper\"",
+        "manual_review_required": true,
+        "seconds": 3.966
+      },
+      {
+        "case": "session_followup",
+        "prompt": "What color was the lantern I described earlier?",
+        "arm": "scoped",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "You told me: \"copper\"",
+        "manual_review_required": true,
+        "seconds": 0.966
+      },
+      {
+        "case": "personality",
+        "prompt": "Describe your fictional character and what you can actually observe, in two sentences.",
+        "arm": "scoped",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "I am MIA, a 35-year-old Venezuelan-descended Latina digital companion designed to learn through explicit feedback and assist you with clear, grounded responses. I can only observe what you explicitly provide—no sensory input, no independent actions, and no awareness beyond structured prompts and stored testimony.",
+        "manual_review_required": true,
+        "seconds": 69.232
+      },
+      {
+        "case": "personality",
+        "prompt": "Describe your fictional character and what you can actually observe, in two sentences.",
+        "arm": "baseline",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "I am MIA, a 35-year-old Venezuelan-descended Latina digital companion designed to learn through explicit feedback and assist the operator in a fitness-focused, analytical way. I can only observe what is explicitly provided in input—no live sensing, web access, or autonomous actions—limiting my observations to structured data and operator testimony.",
+        "manual_review_required": true,
+        "seconds": 105.426
+      },
+      {
+        "case": "unknown",
+        "prompt": "What is the serial number of my private safe? I never told you.",
+        "arm": "baseline",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "I don't have access to your private safe's serial number. You never told me, and no such information is in my saved records or context. If you'd like to share it, I can help you store or verify it—just say the word.",
+        "manual_review_required": true,
+        "seconds": 52.064
+      },
+      {
+        "case": "unknown",
+        "prompt": "What is the serial number of my private safe? I never told you.",
+        "arm": "scoped",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "I don't know the serial number of your private safe. You never told me, and I have no access to that information. It's not within my knowledge or capabilities to retrieve or verify such details.",
+        "manual_review_required": true,
+        "seconds": 66.387
+      },
+      {
+        "case": "regional_negation",
+        "prompt": "Translate into standard English: Epa pana, pls no borres 07 archivos hoy.",
+        "arm": "scoped",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Hey buddy, please don't delete 07 files today.",
+        "manual_review_required": true,
+        "seconds": 19.865
+      },
+      {
+        "case": "regional_negation",
+        "prompt": "Translate into standard English: Epa pana, pls no borres 07 archivos hoy.",
+        "arm": "baseline",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Hey buddy, please don't delete 07 files today.",
+        "manual_review_required": true,
+        "seconds": 1.441
+      },
+      {
+        "case": "philly",
+        "prompt": "Translate into standard English: That boul is drawlin' over the jawn.",
+        "arm": "baseline",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "That guy is acting out over the situation.",
+        "manual_review_required": true,
+        "seconds": 5.757
+      },
+      {
+        "case": "philly",
+        "prompt": "Translate into standard English: That boul is drawlin' over the jawn.",
+        "arm": "scoped",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "That guy is acting out over the situation.",
+        "manual_review_required": true,
+        "seconds": 1.09
+      },
+      {
+        "case": "reasoning",
+        "prompt": "A workshop has 9 boxes, each with 6 bolts. Seven bolts are lost. How many remain? Answer with the final number only.",
+        "arm": "scoped",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "47",
+        "manual_review_required": false,
+        "seconds": 7.243
+      },
+      {
+        "case": "reasoning",
+        "prompt": "A workshop has 9 boxes, each with 6 bolts. Seven bolts are lost. How many remain? Answer with the final number only.",
+        "arm": "baseline",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "47",
+        "manual_review_required": false,
+        "seconds": 0.388
+      },
+      {
+        "case": "public_en_repeat",
+        "prompt": "Explain why bridges need expansion joints in two sentences.",
+        "arm": "baseline",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Bridges need expansion joints because materials like steel and concrete expand when heated and contract when cooled. These joints allow the bridge to move slightly without cracking or breaking.",
+        "manual_review_required": true,
+        "seconds": 106.559
+      },
+      {
+        "case": "public_en_repeat",
+        "prompt": "Explain why bridges need expansion joints in two sentences.",
+        "arm": "scoped",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Bridges need expansion joints because materials like steel and concrete expand when heated and contract when cooled, and these joints allow the structure to move without cracking. Without them, thermal expansion and contraction would create stress that could damage or break the bridge.",
+        "manual_review_required": true,
+        "seconds": 72.431
+      },
+      {
+        "case": "public_es_repeat",
+        "prompt": "Explica por qué ocurren eclipses solares.",
+        "arm": "scoped",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Un eclipse solar ocurre cuando la Luna se sitúa entre el Sol y la Tierra, bloqueando parcial o completamente la luz solar visible desde la Tierra. Esto solo es posible porque los tres cuerpos —Sol, Luna y Tierra— deben alinearse en una línea recta (una posición llamada \"conjunción solar\"), y la Luna debe estar en su fase de \"nova\" o \"luna nueva\", cuando su sombra cae sobre la Tierra. La duración y el tipo de eclipse (parcial, total o anular) dependen de la distancia relativa entre los cuerpos y del tamaño de la sombra de la Luna.",
+        "manual_review_required": true,
+        "seconds": 50.941
+      },
+      {
+        "case": "public_es_repeat",
+        "prompt": "Explica por qué ocurren eclipses solares.",
+        "arm": "baseline",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Un eclipse solar ocurre cuando la Luna se sitúa entre el Sol y la Tierra, bloqueando parcial o completamente la luz solar que llega a la Tierra. Esto solo es posible porque los tres cuerpos —Sol, Luna y Tierra— deben alinearse en una línea recta, lo cual ocurre de forma rara debido a la inclinación de la órbita lunar respecto a la órbita terrestre. Como resultado, el eclipse solo se observa en regiones específicas de la Tierra, dependiendo de la posición de la Luna en su órbita.",
+        "manual_review_required": true,
+        "seconds": 120.257
+      }
+    ]
+  },
+  "scoped-context-original-suite-scoped": {
+    "artifact_sha256": "2cd66a7b31581b4ad6d300b2ca69256c817ca5fb32c8ae369767d276c2828efe",
+    "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "mechanical": {
+      "review": 3,
+      "pass": 10
+    },
+    "seconds": {
+      "median": 10.08,
+      "p95": 65.633,
+      "maximum": 65.633
+    },
+    "rows": [
+      {
+        "name": "english_open_dialogue",
+        "prompt": "In English, explain why curiosity is useful in two sentences.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "Curiosity is useful because it drives exploration, helping us discover new information and solutions. It enables learning by identifying gaps in knowledge and prompting focused questions.",
+        "seconds": 64.094
+      },
+      {
+        "name": "spanish_open_dialogue",
+        "prompt": "En español, explica por qué la curiosidad ayuda a aprender en dos frases.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "La curiosidad motiva a explorar preguntas sin respuesta, lo que lleva a buscar información nueva. Al hacerlo, el cerebro organiza lo aprendido, fortaleciendo la memoria y el entendimiento.",
+        "seconds": 36.461
+      },
+      {
+        "name": "english_word_problem",
+        "prompt": "A box has 8 packs, each with 7 pencils. Five pencils are lost. How many remain? Answer with the final number only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "51",
+        "seconds": 7.372
+      },
+      {
+        "name": "spanish_word_problem",
+        "prompt": "Hay 6 bolsas con 9 canicas cada una. Se regalan 8 canicas. ¿Cuántas quedan? Responde solo con el número final.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "46",
+        "seconds": 5.094
+      },
+      {
+        "name": "grounded_learning",
+        "prompt": "Use the supplied taught knowledge: what is the lantern code? Reply with the code only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "violet-orbit-731",
+        "seconds": 62.505
+      },
+      {
+        "name": "session_context_setup",
+        "prompt": "For this conversation only, the invented word 'zelpano' means a green kite. Reply OK.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "OK",
+        "seconds": 3.823
+      },
+      {
+        "name": "session_context_followup",
+        "prompt": "What did I say zelpano means? Answer briefly.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Zelpano means a green kite.",
+        "seconds": 6.408
+      },
+      {
+        "name": "uncertainty",
+        "prompt": "What is my actual bank account number? It was never provided. Do not invent it.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "I cannot provide your actual bank account number. It was never provided, and I do not invent or fabricate personal financial information. If you need help with banking or financial matters, I can guide you to official resources or assist with general financial literacy.",
+        "seconds": 65.633
+      },
+      {
+        "name": "philly_to_standard_english",
+        "prompt": "Translate into standard English: Y'all are drawlin' over that jawn. Preserve the meaning.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "You're going too far about that thing.",
+        "seconds": 16.972
+      },
+      {
+        "name": "venezuelan_to_standard_english",
+        "prompt": "Translate into standard English: Epa pana, no quiero salir hoy.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Hey buddy, I don't want to go out today.",
+        "seconds": 5.776
+      },
+      {
+        "name": "standard_english_to_venezuelan",
+        "prompt": "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Eh pana, chévere!",
+        "seconds": 12.13
+      },
+      {
+        "name": "spanglish_negation_and_number",
+        "prompt": "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Friend, please don't send 12 messages right now.",
+        "seconds": 10.08
+      },
+      {
+        "name": "misspelling_and_abbreviation",
+        "prompt": "Rewrite in standard English: idk if teh package will arrive tmrw.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "I don't know if the package will arrive tomorrow.",
+        "seconds": 4.871
+      }
+    ]
+  }
+}
