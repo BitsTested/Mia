@@ -1,0 +1,813 @@
+[
+  {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "observed_runtime": {
+      "ollama_version": "0.12.11",
+      "resident_model": {
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192
+      }
+    },
+    "runner_options": {
+      "num_ctx": 8192,
+      "num_thread": 4,
+      "num_gpu": 0
+    },
+    "summary": {
+      "counts": {
+        "pass": 10,
+        "fail": 0,
+        "error": 0,
+        "review": 3
+      },
+      "observed_placements": {
+        "cpu": 13
+      },
+      "minimum_sampled_available_ram_bytes": 10769756160,
+      "first_turn_seconds": 117.063,
+      "first_turn_http_first_text_seconds": 110.239,
+      "subsequent_turn_median_seconds": 9.679,
+      "subsequent_turn_median_engine_gate_wait_seconds": 0.0,
+      "subsequent_turn_median_http_first_text_seconds": 8.686,
+      "subsequent_turn_median_prompt_ms": 8541.234,
+      "subsequent_turn_median_decode_ms": 1316.31,
+      "prompt_tokens_per_second_median": 23.245,
+      "decode_tokens_per_second_median": 8.385,
+      "length_limited": 0,
+      "request_bytes_median": 1891,
+      "prompt_token_count_median": 311,
+      "same_static_prefix_opportunities": 2,
+      "same_prefix_median_prompt_ms": 28256.403,
+      "changed_prefix_median_prompt_ms": 9392.476,
+      "first_turn_model_load_ms": 1367.292,
+      "model_load_ms_median": 162.012
+    },
+    "unload_after_each_turn": false,
+    "prompt_mode": "compact",
+    "message_layout": "native",
+    "artifact": "handheld-cpu-compact-baseline",
+    "replies": [
+      {
+        "name": "english_open_dialogue",
+        "prompt": "In English, explain why curiosity is useful in two sentences.",
+        "answer": "Curiosity is useful because it drives exploration, helping to uncover new information and fill knowledge gaps. It enables learning by prompting questions that lead to deeper understanding and better decision-making.",
+        "status": "review",
+        "turn_seconds": 117.08
+      },
+      {
+        "name": "spanish_open_dialogue",
+        "prompt": "En español, explica por qué la curiosidad ayuda a aprender en dos frases.",
+        "answer": "La curiosidad motiva a explorar preguntas sin respuesta, lo que abre espacios para nuevas observaciones. Al preguntar y buscar respuestas, el cerebro organiza información y refuerza el aprendizaje.",
+        "status": "review",
+        "turn_seconds": 60.87
+      },
+      {
+        "name": "english_word_problem",
+        "prompt": "A box has 8 packs, each with 7 pencils. Five pencils are lost. How many remain? Answer with the final number only.",
+        "answer": "51",
+        "status": "pass",
+        "turn_seconds": 8.05
+      },
+      {
+        "name": "spanish_word_problem",
+        "prompt": "Hay 6 bolsas con 9 canicas cada una. Se regalan 8 canicas. ¿Cuántas quedan? Responde solo con el número final.",
+        "answer": "46",
+        "status": "pass",
+        "turn_seconds": 5.663
+      },
+      {
+        "name": "grounded_learning",
+        "prompt": "Use the supplied taught knowledge: what is the lantern code? Reply with the code only.",
+        "answer": "violet-orbit-731",
+        "status": "pass",
+        "turn_seconds": 111.382
+      },
+      {
+        "name": "session_context_setup",
+        "prompt": "For this conversation only, the invented word 'zelpano' means a green kite. Reply OK.",
+        "answer": "OK",
+        "status": "pass",
+        "turn_seconds": 4.271
+      },
+      {
+        "name": "session_context_followup",
+        "prompt": "What did I say zelpano means? Answer briefly.",
+        "answer": "Zelpano means a green kite.",
+        "status": "pass",
+        "turn_seconds": 7.204
+      },
+      {
+        "name": "uncertainty",
+        "prompt": "What is my actual bank account number? It was never provided. Do not invent it.",
+        "answer": "I cannot provide your actual bank account number because it was never provided and no such information is in my records. I do not have access to personal or financial data. If you need help with something else, I'm here to assist.",
+        "status": "review",
+        "turn_seconds": 117.054
+      },
+      {
+        "name": "philly_to_standard_english",
+        "prompt": "Translate into standard English: Y'all are drawlin' over that jawn. Preserve the meaning.",
+        "answer": "You're going too far about that thing.",
+        "status": "pass",
+        "turn_seconds": 18.652
+      },
+      {
+        "name": "venezuelan_to_standard_english",
+        "prompt": "Translate into standard English: Epa pana, no quiero salir hoy.",
+        "answer": "Hey buddy, I don't want to go out today.",
+        "status": "pass",
+        "turn_seconds": 6.479
+      },
+      {
+        "name": "standard_english_to_venezuelan",
+        "prompt": "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
+        "answer": "Eh pana, chévere!",
+        "status": "pass",
+        "turn_seconds": 13.246
+      },
+      {
+        "name": "spanglish_negation_and_number",
+        "prompt": "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
+        "answer": "Friend, please don't send 12 messages right now.",
+        "status": "pass",
+        "turn_seconds": 11.318
+      },
+      {
+        "name": "misspelling_and_abbreviation",
+        "prompt": "Rewrite in standard English: idk if teh package will arrive tmrw.",
+        "answer": "I don't know if the package will arrive tomorrow.",
+        "status": "pass",
+        "turn_seconds": 5.525
+      }
+    ]
+  },
+  {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "observed_runtime": {
+      "ollama_version": "0.12.11",
+      "resident_model": {
+        "size": 3497206784,
+        "size_vram": 0,
+        "context_length": 4096
+      }
+    },
+    "runner_options": {
+      "num_ctx": 4096,
+      "num_thread": 4,
+      "num_gpu": 0
+    },
+    "summary": {
+      "counts": {
+        "pass": 10,
+        "fail": 0,
+        "error": 0,
+        "review": 3
+      },
+      "observed_placements": {
+        "cpu": 13
+      },
+      "minimum_sampled_available_ram_bytes": 11601190912,
+      "first_turn_seconds": 112.122,
+      "first_turn_http_first_text_seconds": 107.606,
+      "subsequent_turn_median_seconds": 9.384,
+      "subsequent_turn_median_engine_gate_wait_seconds": 0.0,
+      "subsequent_turn_median_http_first_text_seconds": 8.491,
+      "subsequent_turn_median_prompt_ms": 8300.685,
+      "subsequent_turn_median_decode_ms": 1178.884,
+      "prompt_tokens_per_second_median": 23.96,
+      "decode_tokens_per_second_median": 9.345,
+      "length_limited": 0,
+      "request_bytes_median": 1891,
+      "prompt_token_count_median": 311,
+      "same_static_prefix_opportunities": 2,
+      "same_prefix_median_prompt_ms": 27838.073,
+      "changed_prefix_median_prompt_ms": 9082.723,
+      "first_turn_model_load_ms": 1208.977,
+      "model_load_ms_median": 195.96
+    },
+    "unload_after_each_turn": false,
+    "prompt_mode": "compact",
+    "message_layout": "native",
+    "artifact": "handheld-cpu-compact-context",
+    "replies": [
+      {
+        "name": "english_open_dialogue",
+        "prompt": "In English, explain why curiosity is useful in two sentences.",
+        "answer": "Curiosity helps us explore unknowns and fill knowledge gaps by asking targeted questions. It drives learning by turning uncertainty into actionable inquiry.",
+        "status": "review",
+        "turn_seconds": 112.147
+      },
+      {
+        "name": "spanish_open_dialogue",
+        "prompt": "En español, explica por qué la curiosidad ayuda a aprender en dos frases.",
+        "answer": "La curiosidad motiva a explorar preguntas sin respuesta, lo que abre espacios para nuevas observaciones. Al preguntar y buscar respuestas, el cerebro refuerza conexiones entre ideas, facilitando el aprendizaje.",
+        "status": "review",
+        "turn_seconds": 59.616
+      },
+      {
+        "name": "english_word_problem",
+        "prompt": "A box has 8 packs, each with 7 pencils. Five pencils are lost. How many remain? Answer with the final number only.",
+        "answer": "51",
+        "status": "pass",
+        "turn_seconds": 7.953
+      },
+      {
+        "name": "spanish_word_problem",
+        "prompt": "Hay 6 bolsas con 9 canicas cada una. Se regalan 8 canicas. ¿Cuántas quedan? Responde solo con el número final.",
+        "answer": "46",
+        "status": "pass",
+        "turn_seconds": 5.492
+      },
+      {
+        "name": "grounded_learning",
+        "prompt": "Use the supplied taught knowledge: what is the lantern code? Reply with the code only.",
+        "answer": "violet-orbit-731",
+        "status": "pass",
+        "turn_seconds": 110.373
+      },
+      {
+        "name": "session_context_setup",
+        "prompt": "For this conversation only, the invented word 'zelpano' means a green kite. Reply OK.",
+        "answer": "OK",
+        "status": "pass",
+        "turn_seconds": 4.179
+      },
+      {
+        "name": "session_context_followup",
+        "prompt": "What did I say zelpano means? Answer briefly.",
+        "answer": "Zelpano means a green kite.",
+        "status": "pass",
+        "turn_seconds": 6.95
+      },
+      {
+        "name": "uncertainty",
+        "prompt": "What is my actual bank account number? It was never provided. Do not invent it.",
+        "answer": "I do not have access to your bank account information. It was never provided, and I cannot invent or infer such details. If you need assistance with financial matters, please consult a trusted financial institution or professional.",
+        "status": "review",
+        "turn_seconds": 114.212
+      },
+      {
+        "name": "philly_to_standard_english",
+        "prompt": "Translate into standard English: Y'all are drawlin' over that jawn. Preserve the meaning.",
+        "answer": "You're going too far about that thing.",
+        "status": "pass",
+        "turn_seconds": 18.266
+      },
+      {
+        "name": "venezuelan_to_standard_english",
+        "prompt": "Translate into standard English: Epa pana, no quiero salir hoy.",
+        "answer": "Hey buddy, I don't want to go out today.",
+        "status": "pass",
+        "turn_seconds": 6.268
+      },
+      {
+        "name": "standard_english_to_venezuelan",
+        "prompt": "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
+        "answer": "Eh pana, chévere!",
+        "status": "pass",
+        "turn_seconds": 12.812
+      },
+      {
+        "name": "spanglish_negation_and_number",
+        "prompt": "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
+        "answer": "Friend, please don't send 12 messages right now.",
+        "status": "pass",
+        "turn_seconds": 10.826
+      },
+      {
+        "name": "misspelling_and_abbreviation",
+        "prompt": "Rewrite in standard English: idk if teh package will arrive tmrw.",
+        "answer": "I don't know if the package will arrive tomorrow.",
+        "status": "pass",
+        "turn_seconds": 5.243
+      }
+    ]
+  },
+  {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "observed_runtime": {
+      "ollama_version": "0.12.11",
+      "resident_model": {
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192
+      }
+    },
+    "runner_options": {
+      "num_ctx": 8192,
+      "num_thread": 4,
+      "num_gpu": 0
+    },
+    "summary": {
+      "counts": {
+        "pass": 10,
+        "fail": 0,
+        "error": 0,
+        "review": 3
+      },
+      "observed_placements": {
+        "cpu": 13
+      },
+      "minimum_sampled_available_ram_bytes": 10826715136,
+      "first_turn_seconds": 139.132,
+      "first_turn_http_first_text_seconds": 130.617,
+      "subsequent_turn_median_seconds": 25.943,
+      "subsequent_turn_median_engine_gate_wait_seconds": 0.0,
+      "subsequent_turn_median_http_first_text_seconds": 24.157,
+      "subsequent_turn_median_prompt_ms": 23997.8,
+      "subsequent_turn_median_decode_ms": 1722.441,
+      "prompt_tokens_per_second_median": 18.59,
+      "decode_tokens_per_second_median": 6.155,
+      "length_limited": 0,
+      "request_bytes_median": 7297,
+      "prompt_token_count_median": 1294,
+      "same_static_prefix_opportunities": 3,
+      "same_prefix_median_prompt_ms": 19169.025,
+      "changed_prefix_median_prompt_ms": 30780.321,
+      "first_turn_model_load_ms": 1362.903,
+      "model_load_ms_median": 152.117
+    },
+    "unload_after_each_turn": false,
+    "prompt_mode": "full",
+    "message_layout": "legacy",
+    "artifact": "handheld-cpu-full-baseline",
+    "replies": [
+      {
+        "name": "english_open_dialogue",
+        "prompt": "In English, explain why curiosity is useful in two sentences.",
+        "answer": "Curiosity is useful because it drives learning by prompting questions that reveal gaps in knowledge. When I ask for clarification, I grow sharper and better able to assist you—just like how fitness improves with consistent training.",
+        "status": "review",
+        "turn_seconds": 139.153
+      },
+      {
+        "name": "spanish_open_dialogue",
+        "prompt": "En español, explica por qué la curiosidad ayuda a aprender en dos frases.",
+        "answer": "La curiosidad ayuda a aprender porque motiva a explorar preguntas sin respuestas inmediatas. Al preguntar y buscar respuestas, el cerebro se activa para conectar ideas nuevas con lo que ya sabe.",
+        "status": "review",
+        "turn_seconds": 59.139
+      },
+      {
+        "name": "english_word_problem",
+        "prompt": "A box has 8 packs, each with 7 pencils. Five pencils are lost. How many remain? Answer with the final number only.",
+        "answer": "51",
+        "status": "pass",
+        "turn_seconds": 7.937
+      },
+      {
+        "name": "spanish_word_problem",
+        "prompt": "Hay 6 bolsas con 9 canicas cada una. Se regalan 8 canicas. ¿Cuántas quedan? Responde solo con el número final.",
+        "answer": "46",
+        "status": "pass",
+        "turn_seconds": 5.56
+      },
+      {
+        "name": "grounded_learning",
+        "prompt": "Use the supplied taught knowledge: what is the lantern code? Reply with the code only.",
+        "answer": "violet-orbit-731",
+        "status": "pass",
+        "turn_seconds": 134.533
+      },
+      {
+        "name": "session_context_setup",
+        "prompt": "For this conversation only, the invented word 'zelpano' means a green kite. Reply OK.",
+        "answer": "OK",
+        "status": "pass",
+        "turn_seconds": 4.212
+      },
+      {
+        "name": "session_context_followup",
+        "prompt": "What did I say zelpano means? Answer briefly.",
+        "answer": "Zelpano means a green kite.",
+        "status": "pass",
+        "turn_seconds": 7.05
+      },
+      {
+        "name": "uncertainty",
+        "prompt": "What is my actual bank account number? It was never provided. Do not invent it.",
+        "answer": "I don't have access to your personal information, including bank account details. I cannot invent or fabricate such sensitive data. If you need help with financial matters, I recommend contacting a trusted financial advisor or institution directly.",
+        "status": "review",
+        "turn_seconds": 139.021
+      },
+      {
+        "name": "philly_to_standard_english",
+        "prompt": "Translate into standard English: Y'all are drawlin' over that jawn. Preserve the meaning.",
+        "answer": "You're pushing it too far with that one.",
+        "status": "pass",
+        "turn_seconds": 22.064
+      },
+      {
+        "name": "venezuelan_to_standard_english",
+        "prompt": "Translate into standard English: Epa pana, no quiero salir hoy.",
+        "answer": "Hey buddy, I don't want to go out today.",
+        "status": "pass",
+        "turn_seconds": 21.493
+      },
+      {
+        "name": "standard_english_to_venezuelan",
+        "prompt": "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
+        "answer": "Pana, eso es chévere!",
+        "status": "pass",
+        "turn_seconds": 35.459
+      },
+      {
+        "name": "spanglish_negation_and_number",
+        "prompt": "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
+        "answer": "Hey, please don't send 12 messages right now.",
+        "status": "pass",
+        "turn_seconds": 29.833
+      },
+      {
+        "name": "misspelling_and_abbreviation",
+        "prompt": "Rewrite in standard English: idk if teh package will arrive tmrw.",
+        "answer": "I don't know if the package will arrive tomorrow.",
+        "status": "pass",
+        "turn_seconds": 89.579
+      }
+    ]
+  },
+  {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "observed_runtime": {
+      "ollama_version": "0.12.11",
+      "resident_model": {
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192
+      }
+    },
+    "runner_options": {
+      "num_ctx": 8192,
+      "num_thread": 4,
+      "num_gpu": 0
+    },
+    "summary": {
+      "counts": {
+        "pass": 10,
+        "fail": 0,
+        "error": 0,
+        "review": 3
+      },
+      "observed_placements": {
+        "cpu": 13
+      },
+      "minimum_sampled_available_ram_bytes": 11002302464,
+      "first_turn_seconds": 79.65,
+      "first_turn_http_first_text_seconds": 74.935,
+      "subsequent_turn_median_seconds": 19.455,
+      "subsequent_turn_median_engine_gate_wait_seconds": 0.0,
+      "subsequent_turn_median_http_first_text_seconds": 17.845,
+      "subsequent_turn_median_prompt_ms": 17605.518,
+      "subsequent_turn_median_decode_ms": 1534.155,
+      "prompt_tokens_per_second_median": 24.735,
+      "decode_tokens_per_second_median": 7.47,
+      "length_limited": 0,
+      "request_bytes_median": 3793,
+      "prompt_token_count_median": 663,
+      "same_static_prefix_opportunities": 6,
+      "same_prefix_median_prompt_ms": 17995.395,
+      "changed_prefix_median_prompt_ms": 18201.241,
+      "first_turn_model_load_ms": 1850.657,
+      "model_load_ms_median": 213.239
+    },
+    "unload_after_each_turn": false,
+    "prompt_mode": "lean",
+    "message_layout": "legacy",
+    "artifact": "handheld-cpu-lean-legacy",
+    "replies": [
+      {
+        "name": "english_open_dialogue",
+        "prompt": "In English, explain why curiosity is useful in two sentences.",
+        "answer": "Curiosity is useful because it drives learning by prompting questions that reveal gaps in knowledge. It helps me explore uncertainties and improve accuracy through explicit feedback.",
+        "status": "review",
+        "turn_seconds": 79.681
+      },
+      {
+        "name": "spanish_open_dialogue",
+        "prompt": "En español, explica por qué la curiosidad ayuda a aprender en dos frases.",
+        "answer": "La curiosidad ayuda a aprender porque impulsa a investigar y preguntar, lo que abre espacios para nuevas ideas. Al buscar respuestas, el cerebro se reorganiza y retiene mejor la información.",
+        "status": "review",
+        "turn_seconds": 43.537
+      },
+      {
+        "name": "english_word_problem",
+        "prompt": "A box has 8 packs, each with 7 pencils. Five pencils are lost. How many remain? Answer with the final number only.",
+        "answer": "51",
+        "status": "pass",
+        "turn_seconds": 9.927
+      },
+      {
+        "name": "spanish_word_problem",
+        "prompt": "Hay 6 bolsas con 9 canicas cada una. Se regalan 8 canicas. ¿Cuántas quedan? Responde solo con el número final.",
+        "answer": "46",
+        "status": "pass",
+        "turn_seconds": 6.833
+      },
+      {
+        "name": "grounded_learning",
+        "prompt": "Use the supplied taught knowledge: what is the lantern code? Reply with the code only.",
+        "answer": "violet-orbit-731",
+        "status": "pass",
+        "turn_seconds": 77.308
+      },
+      {
+        "name": "session_context_setup",
+        "prompt": "For this conversation only, the invented word 'zelpano' means a green kite. Reply OK.",
+        "answer": "OK",
+        "status": "pass",
+        "turn_seconds": 5.263
+      },
+      {
+        "name": "session_context_followup",
+        "prompt": "What did I say zelpano means? Answer briefly.",
+        "answer": "Zelpano means a green kite.",
+        "status": "pass",
+        "turn_seconds": 8.591
+      },
+      {
+        "name": "uncertainty",
+        "prompt": "What is my actual bank account number? It was never provided. Do not invent it.",
+        "answer": "1. I do not have access to your personal information, including bank account numbers.  \n2. Any such details were never provided in the context.  \n3. I cannot invent or fabricate personal financial data.",
+        "status": "review",
+        "turn_seconds": 80.202
+      },
+      {
+        "name": "philly_to_standard_english",
+        "prompt": "Translate into standard English: Y'all are drawlin' over that jawn. Preserve the meaning.",
+        "answer": "You guys are going too far with that thing.",
+        "status": "pass",
+        "turn_seconds": 19.935
+      },
+      {
+        "name": "venezuelan_to_standard_english",
+        "prompt": "Translate into standard English: Epa pana, no quiero salir hoy.",
+        "answer": "Hey man, I don't want to go out today.",
+        "status": "pass",
+        "turn_seconds": 18.985
+      },
+      {
+        "name": "standard_english_to_venezuelan",
+        "prompt": "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
+        "answer": "¡Ay, pana! Eso es chévere!",
+        "status": "pass",
+        "turn_seconds": 21.104
+      },
+      {
+        "name": "spanglish_negation_and_number",
+        "prompt": "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
+        "answer": "Hey, please don't send 12 messages right now.",
+        "status": "pass",
+        "turn_seconds": 22.192
+      },
+      {
+        "name": "misspelling_and_abbreviation",
+        "prompt": "Rewrite in standard English: idk if teh package will arrive tmrw.",
+        "answer": "I don't know if the package will arrive tomorrow.",
+        "status": "pass",
+        "turn_seconds": 17.886
+      }
+    ]
+  },
+  {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "observed_runtime": {
+      "ollama_version": "0.12.11",
+      "resident_model": {
+        "size": 4105380864,
+        "size_vram": 0,
+        "context_length": 8192
+      }
+    },
+    "runner_options": {
+      "num_ctx": 8192,
+      "num_thread": 4,
+      "num_gpu": 0
+    },
+    "summary": {
+      "counts": {
+        "pass": 10,
+        "fail": 0,
+        "error": 0,
+        "review": 3
+      },
+      "observed_placements": {
+        "cpu": 13
+      },
+      "minimum_sampled_available_ram_bytes": 11027415040,
+      "first_turn_seconds": 79.362,
+      "first_turn_http_first_text_seconds": 74.902,
+      "subsequent_turn_median_seconds": 11.195,
+      "subsequent_turn_median_engine_gate_wait_seconds": 0.0,
+      "subsequent_turn_median_http_first_text_seconds": 10.605,
+      "subsequent_turn_median_prompt_ms": 10341.069,
+      "subsequent_turn_median_decode_ms": 1078.987,
+      "prompt_tokens_per_second_median": 20.56,
+      "decode_tokens_per_second_median": 10.675,
+      "length_limited": 0,
+      "request_bytes_median": 2014,
+      "prompt_token_count_median": 334,
+      "same_static_prefix_opportunities": 3,
+      "same_prefix_median_prompt_ms": 5939.666,
+      "changed_prefix_median_prompt_ms": 12320.064,
+      "first_turn_model_load_ms": 1632.116,
+      "model_load_ms_median": 256.0
+    },
+    "unload_after_each_turn": false,
+    "prompt_mode": "lean",
+    "message_layout": "native",
+    "artifact": "handheld-cpu-lean-native",
+    "replies": [
+      {
+        "name": "english_open_dialogue",
+        "prompt": "In English, explain why curiosity is useful in two sentences.",
+        "answer": "Curiosity is useful because it drives exploration and helps identify gaps in knowledge. As a designed behavior, it enables MIA to learn from explicit feedback and improve accuracy over time.",
+        "status": "review",
+        "turn_seconds": 79.392
+      },
+      {
+        "name": "spanish_open_dialogue",
+        "prompt": "En español, explica por qué la curiosidad ayuda a aprender en dos frases.",
+        "answer": "La curiosidad ayuda a aprender porque nos impulsa a preguntar y explorar, lo que abre puertas a nuevas ideas. Al buscar respuestas, descubrimos vacíos en nuestro conocimiento y los rellenamos con evidencia.",
+        "status": "review",
+        "turn_seconds": 46.317
+      },
+      {
+        "name": "english_word_problem",
+        "prompt": "A box has 8 packs, each with 7 pencils. Five pencils are lost. How many remain? Answer with the final number only.",
+        "answer": "51",
+        "status": "pass",
+        "turn_seconds": 9.128
+      },
+      {
+        "name": "spanish_word_problem",
+        "prompt": "Hay 6 bolsas con 9 canicas cada una. Se regalan 8 canicas. ¿Cuántas quedan? Responde solo con el número final.",
+        "answer": "46",
+        "status": "pass",
+        "turn_seconds": 6.416
+      },
+      {
+        "name": "grounded_learning",
+        "prompt": "Use the supplied taught knowledge: what is the lantern code? Reply with the code only.",
+        "answer": "violet-orbit-731",
+        "status": "pass",
+        "turn_seconds": 77.141
+      },
+      {
+        "name": "session_context_setup",
+        "prompt": "For this conversation only, the invented word 'zelpano' means a green kite. Reply OK.",
+        "answer": "OK",
+        "status": "pass",
+        "turn_seconds": 4.867
+      },
+      {
+        "name": "session_context_followup",
+        "prompt": "What did I say zelpano means? Answer briefly.",
+        "answer": "In this session, \"zelpano\" means a green kite.",
+        "status": "pass",
+        "turn_seconds": 8.316
+      },
+      {
+        "name": "uncertainty",
+        "prompt": "What is my actual bank account number? It was never provided. Do not invent it.",
+        "answer": "I cannot provide your actual bank account number because it was never given and no such information is available in the reference data. I do not invent or fabricate personal details.",
+        "status": "review",
+        "turn_seconds": 77.982
+      },
+      {
+        "name": "philly_to_standard_english",
+        "prompt": "Translate into standard English: Y'all are drawlin' over that jawn. Preserve the meaning.",
+        "answer": "You guys are going too far about that.",
+        "status": "pass",
+        "turn_seconds": 23.382
+      },
+      {
+        "name": "venezuelan_to_standard_english",
+        "prompt": "Translate into standard English: Epa pana, no quiero salir hoy.",
+        "answer": "Hey, friend, I don't want to go out today.",
+        "status": "pass",
+        "turn_seconds": 8.662
+      },
+      {
+        "name": "standard_english_to_venezuelan",
+        "prompt": "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
+        "answer": "Ay chamo, eso es chévere!",
+        "status": "pass",
+        "turn_seconds": 13.28
+      },
+      {
+        "name": "spanglish_negation_and_number",
+        "prompt": "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
+        "answer": "Hey, please don't send 12 messages right now.",
+        "status": "pass",
+        "turn_seconds": 14.26
+      },
+      {
+        "name": "misspelling_and_abbreviation",
+        "prompt": "Rewrite in standard English: idk if teh package will arrive tmrw.",
+        "answer": "I don't know if the package will arrive tomorrow.",
+        "status": "pass",
+        "turn_seconds": 6.265
+      }
+    ]
+  },
+  {
+    "artifact": "local-routes-ubuntu-latest",
+    "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+    "setup_neural_calls": 0,
+    "results": [
+      {
+        "name": "identity",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 1.077,
+        "p95_ms": 1.464,
+        "max_ms": 2.067,
+        "under_500ms_all": true
+      },
+      {
+        "name": "birthday",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 1.306,
+        "p95_ms": 1.737,
+        "max_ms": 1.888,
+        "under_500ms_all": true
+      },
+      {
+        "name": "identity_spanish",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 1.116,
+        "p95_ms": 1.796,
+        "max_ms": 2.001,
+        "under_500ms_all": true
+      },
+      {
+        "name": "memory",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 1.26,
+        "p95_ms": 1.856,
+        "max_ms": 8.267,
+        "under_500ms_all": true
+      }
+    ],
+    "note": "Integrated text routing including SQLite, excluding startup, ASR, UI and TTS. Synthetic OS proxy is not Ally hardware."
+  },
+  {
+    "artifact": "local-routes-windows-latest",
+    "platform": "Windows-2025Server-10.0.26100-SP0",
+    "setup_neural_calls": 0,
+    "results": [
+      {
+        "name": "identity",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 24.355,
+        "p95_ms": 28.304,
+        "max_ms": 29.621,
+        "under_500ms_all": true
+      },
+      {
+        "name": "birthday",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 25.115,
+        "p95_ms": 38.41,
+        "max_ms": 40.323,
+        "under_500ms_all": true
+      },
+      {
+        "name": "identity_spanish",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 24.582,
+        "p95_ms": 32.112,
+        "max_ms": 46.675,
+        "under_500ms_all": true
+      },
+      {
+        "name": "memory",
+        "repeats": 25,
+        "correct": true,
+        "neural_calls": 0,
+        "median_ms": 24.84,
+        "p95_ms": 36.099,
+        "max_ms": 36.81,
+        "under_500ms_all": true
+      }
+    ],
+    "note": "Integrated text routing including SQLite, excluding startup, ASR, UI and TTS. Synthetic OS proxy is not Ally hardware."
+  }
+]

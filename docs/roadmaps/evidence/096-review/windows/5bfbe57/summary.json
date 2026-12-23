@@ -1,0 +1,77 @@
+{
+  "runtime_zip_digest": "7a306a8aa84ed60cf9d24116fdcd9ab8011ec7390d52aa10dc0728273cf0e70a",
+  "matched_control": {
+    "chat": [
+      16.819,
+      19.36
+    ],
+    "095": [
+      9.724,
+      11.214
+    ],
+    "096": [
+      9.826,
+      11.405
+    ]
+  },
+  "unmatched_prior_text": [],
+  "marks": {
+    "pass": 7,
+    "fail": 6,
+    "partial": 6
+  },
+  "latency": {
+    "n": 19,
+    "median": 6.939,
+    "p95": 15.161,
+    "maximum": 15.161
+  },
+  "cold": 5.106,
+  "resident": {
+    "n": 18,
+    "median": 7.094,
+    "p95": 15.161,
+    "maximum": 15.161
+  },
+  "runner_generation": [
+    5
+  ],
+  "cpu_control_allocations": [
+    [
+      "cpu4-8192",
+      "completed",
+      1.277,
+      4105380864
+    ],
+    [
+      "cpu-auto-8192",
+      "completed",
+      1.084,
+      4105380864
+    ],
+    [
+      "cpu4-4096",
+      "completed",
+      1.132,
+      3497206784
+    ],
+    [
+      "cpu4-2048",
+      "completed",
+      1.004,
+      3193119744
+    ],
+    [
+      "cpu4-batch256",
+      "completed",
+      1.063,
+      4061864960
+    ],
+    [
+      "cpu8-8192",
+      "completed",
+      79.12,
+      4105380864
+    ]
+  ]
+}
