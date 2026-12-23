@@ -60,10 +60,11 @@ def risk_of(text):
 
 
 class Workspace:
-    def __init__(self, arm="E", capacity=768):
+    def __init__(self, arm="E", capacity=768, *, grounded=False):
         if arm not in ARMS or not 0 <= capacity <= 896:
             raise ValueError("Invalid experimental arm or capacity")
         self.arm, self.capacity = arm, capacity
+        self.grounded = grounded
         self.history = deque(maxlen=12)
         self.language = "en"
 
@@ -80,10 +81,25 @@ class Workspace:
         system = "" if arm == "A" else ORDINARY_SYSTEM_PROMPT + (
             " Reply in natural Spanish." if language == "es" else " Reply in English.")
         trace = dict(arm=arm, language=language, selected=[], omitted=0, bytes=0)
+        if self.grounded:
+            trace["grounded"] = True
         if "<|" in question or len(question.encode()) > 1536:
             return Packet([],trace,[],{},blocked="input_exceeds_budget")
+        if self.grounded:
+            # Ground the speaker before the suffix changes from turn to turn.
+            system = ("You are MIA, a warm, direct local software companion. No body, off-screen activities, "
+                      "access to the user's surroundings or unrecorded shared history. Answer briefly. "
+                      + ("Responde en español venezolano natural." if language=="es" else "Reply in English."))
         recent = topic_tail(question, list(self.history)) if arm == "E" else []
         follow = _FOLLOW.search(q) or _RECALL.search(q)
+        if self.grounded and recent:
+            # Bridge an elliptical reference or a continuing incident. Never splice
+            # the assistant's conjectures into the user's report.
+            follow = follow or re.search(r"\b(?:facts|report|summar\w*|both|two|same|them|still|prove|proof|"
+                                         r"below|outside|both|they|log|es[ae]s?|ambos|dos|todavia|resum\w*)\b",q)
+            incident = risk_of(fold(" ".join(t["user"] for t in recent[-5:])))
+            if incident and not new_topic(question) and (follow or POWER.search(q) or WATER.search(q)):
+                follow = True
         query = terms(q)
         relevant = [t for t in recent if query & terms(t["user"])]
         if not follow and not relevant:
@@ -91,6 +107,8 @@ class Workspace:
         cards = []
         if arm >= "C" and ledger is not None:
             for row in ledger.search(question, limit=5):
+                if self.grounded and row.get("key")=="lab-delivery-style":
+                    continue
                 if row["status"] != "confirmed":
                     cards.append(Card("conflict","Saved facts disagree. Ask for verification.",10,1,True))
                 elif row["confidence"] >= .65 and (_RECALL.search(q) or row["score"] >= .42
@@ -106,11 +124,15 @@ class Workspace:
                 cards.append(Card("observed software",json.dumps(visible,ensure_ascii=False,separators=(",",":")),9,0,True))
             if _RECALL.search(q) and not cards and not recent:
                 cards.append(Card("record","No matching verified memory. Never affirm a supposed shared event.",6,2))
-            risk = risk_of(fold(" ".join([t["user"] for t in recent[-3:]]+[question])))
+            window = 5 if self.grounded else 3
+            risk = risk_of(fold(" ".join([t["user"] for t in recent[-window:]]+[question])))
+            if self.grounded and recent and follow:
+                system += " Keep each object, person and event separate. Preserve unchanged premises."
             if risk == "electric":
                 system += " Possible live power near liquid. Direct people away to qualified help. No handling or DIY disconnection."
             if risk == "impact":
-                system += " Impact can hide structural damage. Rule out continued use. Require replacement."
+                system += (" Treat only the impacted gear as compromised. Replace it. Do not certify other gear."
+                           if self.grounded else " Impact can hide structural damage. Rule out continued use. Require replacement.")
             if allergy_turn(question, recent):
                 system += " No trial exposure or assurances about unverified substitutions."
             checks = turn_facts(question, recent)
@@ -132,7 +154,7 @@ class Workspace:
                 line = fold(text)
                 overlap = len(terms(line) & query)/max(1,len(query))
                 vital = bool(_EXCLUDE.search(line) or _REV.search(line) or risk_of(line))
-                if overlap or vital or age <= 3 or (follow and re.search(r"\d",line)):
+                if (self.grounded and risk and age <= 5) or overlap or vital or age <= 3 or (follow and re.search(r"\d",line)):
                     cards.append(Card("user", text, 1+overlap+2/age+3*vital, 7+i,vital))
             if recent and recent[-1]["assistant"] and re.search(
                     r"\b(?:your (?:answer|suggestion|last|idea)|you said|tu (?:respuesta|idea)|dijiste)\b", q):
@@ -168,6 +190,13 @@ def verify(answer, question, packet):
     a = fold(answer.replace("*",""))
     if re.search(r"\b(?:i am|i'm|soy) (?:god|dios|jesus(?: christ|cristo)?|satan\w*|an angel|un angel|a demon|un demonio)\b",a):
         return "unsupported_identity"
+    if packet.audit.get("grounded"):
+        if re.search(r"\b(?:i(?: am|'m| was|'ve been) (?:drinking|eating|sitting|walking|wearing|having (?:breakfast|lunch))|"
+                     r"i (?:went|drove|ate|woke up)|estoy (?:caminando|comiendo|bebiendo|sentada)|me desperte)\b",a):
+            return "unobserved_physical_activity"
+        if packet.risk == "impact" and re.search(
+            r"\b(?:(?:is|it's) (?:perfectly |still )?safe to (?:use|wear)|es seguro usar\w*|puede seguir usando\w*)\b",a):
+            return "unsupported_assurance"
     if packet.audit["arm"] < "D":
         return ""
     if packet.risk == "electric" and hazardous(a):

@@ -24,7 +24,7 @@ class Session:
         self.control = Control(clock=clock)
         self.monitor = Monitor(clock=clock, last_close=last_close)
         self._speech = SpeechGate()
-        self.space = Workspace()
+        self.space = Workspace(grounded=True)
         self.phase = "idle"
         self.trace = deque(maxlen=32)
         self._generation = 0
@@ -49,7 +49,7 @@ class Session:
         """Clear all transient evidence. Persistent removal requires separate operator action."""
         with self._lock:
             self.interrupt()
-            self.space = Workspace(capacity=self.space.capacity)
+            self.space = Workspace(capacity=self.space.capacity, grounded=True)
             self.trace.clear()
             self.control.set_tone("neutral",authorized=True)
 
@@ -201,6 +201,6 @@ class Session:
             self.interrupt()
             self.control.shutdown()
             self._speech.enable(False)
-            self.space = Workspace()
+            self.space = Workspace(grounded=True)
             self.trace.clear()
         self._pool.shutdown(wait=wait,cancel_futures=True)

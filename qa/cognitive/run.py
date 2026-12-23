@@ -31,6 +31,20 @@ def ticks(pid):
     return n/os.sysconf("SC_CLK_TCK")
 
 
+class Wording(Workspace):
+    """K. Self-description framing only. No target behavior stated."""
+    def __init__(self, arm):
+        self.label = arm
+        super().__init__("E",grounded=True)
+
+    def prepare(self,*args,**kwargs):
+        packet = super().prepare(*args,**kwargs)
+        if packet.messages and self.label in ("first","third"):
+            name = "the first person" if self.label=="first" else "the third person"
+            packet.messages[0]["content"] += f" If referring to yourself, use {name}."
+        return packet
+
+
 def group(engine, arm, batch, dest, runtime, host, bank_hash, index, threads):
     pid = engine.adapter.proc.pid
     meta = dict(arm=arm,index=index,host=host,kind=runtime,threads=threads,model=MODEL,gguf=GGUF,
@@ -41,7 +55,7 @@ def group(engine, arm, batch, dest, runtime, host, bank_hash, index, threads):
     with TemporaryDirectory() as directory, dest.open("x",encoding="utf8") as out:
         for j,item in enumerate(batch):
             if last != item["session"]:
-                space = Workspace(arm)
+                space = Workspace(arm) if arm in ARMS else Wording(arm)
                 last = item["session"]
             with Ledger(directory, last) as db:
                 if item.get("save") and arm>="C":
@@ -62,14 +76,17 @@ def main():
     parser.add_argument("index",type=int)
     parser.add_argument("root",type=Path)
     parser.add_argument("output",type=Path)
+    parser.add_argument("--intervene", action="store_true")
     args = parser.parse_args()
-    data = Path(__file__).with_name("bank.json").read_bytes()
+    data = Path(__file__).with_name("interventions.json" if args.intervene else "bank.json").read_bytes()
     bank = json.loads(data)
     index = args.index
     batch = bank[index]
     order = [(arm,NATIVE) for arm in ARMS]
     if index in (0,4):
         order.append(("E","ollama"))
+    if args.intervene:
+        order = [(a,NATIVE) for a in (("first","third") if index==4 else ("E","grounded"))]
     random.Random(9623+index).shuffle(order)
     host = next(line.split(":",1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
                 if line.startswith("model name"))
