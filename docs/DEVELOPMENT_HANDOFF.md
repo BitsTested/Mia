@@ -1,3 +1,11 @@
+# MIA 0.9.6 · Base Ally recovery · 23 December 2026
+
+**Management hold. Feature freeze remains in force.** Use branch `mia/095-performance-recovery`. [Application c70d1451fb8079f16a392be9735d75e812278f58](https://github.com/BitsTested/Mia/commit/c70d1451fb8079f16a392be9735d75e812278f58) is the review build. The public update remains 0.9.5. Follow the [recovery roadmap](roadmaps/096_RECOVERY_ROADMAP.md), [worker handoff](roadmaps/096_WORKER_TO_MANAGER_HANDOFF.md), [validation](roadmaps/096_VALIDATION.md) and [controlled test procedure](roadmaps/096_PHYSICAL_PROTOCOL.md). Keep prior failures and approved work intact.
+
+Hosted reconstruction of the 1,974-token failure took 180.173 seconds on stock and 13.153 seconds on the corrective route. The paired composite had 105 full passes in 168 neural prompts. The released 0.9.5 app upgraded and restored using controlled delivery. Open issues include unsafe advice after a correction, missing premises in longer sessions, critical transcription errors, display stalls and physical Radeon placement. Start with the [failed safety experiment](roadmaps/evidence/096/conversations/safety/README.md). No owner hardware result exists for 0.9.6. Publication requires separate authorization.
+
+---
+
 # MIA 0.9.5 · Post-release Ally timeout correction · 18 December 2026
 
 **Feature freeze. Management review only.** Recover `mia/095-performance-recovery` at [application b630d3249595339dc8cf01d2c338c3c4039338bb](https://github.com/BitsTested/Mia/commit/b630d3249595339dc8cf01d2c338c3c4039338bb) and [local QA 28d9e7b30c9b33f520829a3dcec7bf94385373fd](https://github.com/BitsTested/Mia/commit/28d9e7b30c9b33f520829a3dcec7bf94385373fd). Final [Windows and CI evidence](https://github.com/BitsTested/Mia/commit/81fb3535360f30ebcd137f863c16facd0a9e696d) is separate from the executable source. See the [worker handoff](roadmaps/095_ALLY_CORRECTION_WORKER_TO_MANAGER_HANDOFF.md), [validation](roadmaps/095_ALLY_CORRECTION_VALIDATION.md) and [raw measurements](roadmaps/evidence/095-ally-correction/README.md).
