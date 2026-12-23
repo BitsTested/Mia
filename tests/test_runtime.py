@@ -633,17 +633,18 @@ class IntegratedPriorityTests(unittest.TestCase):
         payload=json.dumps({"message":{"content":"fixture reply"},"done":True}).encode()
         # Signal the actual acquire attempt. Prompt construction under CPU
         # contention used to consume most of the artificial hold interval.
-        from contextlib import contextmanager
         real_gate=model.engine_gate
-        @contextmanager
-        def observed_gate():
-            started.set()
-            with real_gate:
-                yield
+        class ObservedGate:
+            def acquire(self, *args, **kwargs):
+                started.set()
+                return real_gate.acquire(*args, **kwargs)
+
+            def release(self):
+                real_gate.release()
         def run():
             result.append(model.answer("Explain a fictional hiking route.",{"language":"en"}))
         with patch.object(model,"_connect",side_effect=lambda *_:io.BytesIO(payload)), \
-                patch.object(model,"engine_gate",observed_gate()):
+                patch.object(model,"engine_gate",ObservedGate()):
             with real_gate:
                 thread=Thread(target=run)
                 thread.start()

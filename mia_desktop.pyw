@@ -161,7 +161,12 @@ class Worker:
                 state, observed = self.runtime.health_after_failure(kind)
                 if state is not None:
                     runtime_state = state
-                    self.events.put(("runtime", state))
+                    if observed == "timeout" and state == "unavailable":
+                        # Internal invalidation triggers the next health check.
+                        # It is not evidence that the service was unreachable.
+                        self.events.put(("status", "The local reply timed out. MIA will check the engine on your next request."))
+                    else:
+                        self.events.put(("runtime", state))
                 return observed
             if self.runtime is not None:
                 if hasattr(session.model,"recover_runtime"):

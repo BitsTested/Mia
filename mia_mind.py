@@ -8,6 +8,7 @@ import json
 import re
 import sqlite3
 from time import perf_counter
+from mia_inference_http import StreamBudget
 from pathlib import Path
 from threading import Lock
 from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
@@ -692,6 +693,8 @@ def inference_failure_kind(exc):
 
 
 INFERENCE_FAILURE_REPLIES = {
+    "busy": ("The local model is still busy. This message was not submitted.",
+             "El modelo local sigue ocupado. Este mensaje no se envió."),
     "timeout": ("The local AI didn’t finish this reply in time. You can try again.",
                 "La IA local no terminó esta respuesta a tiempo. Puedes intentarlo de nuevo."),
     "missing_model": ("Ollama is running, but the required Qwen model is missing or could not be verified. Check Local AI settings.",
@@ -817,9 +820,29 @@ class LocalModel:
         self.request_policy=None  # desktop opt-in only; deterministic paths never call it
 
     @contextmanager
+    def _acquire_engine(self):
+        # A background warmup cannot hold an invalidated turn hostage. No
+        # dispatch or owned-runtime reset if this request never acquired it.
+        start = perf_counter()
+        while True:
+            if self.cancel_event is not None and self.cancel_event.is_set():
+                raise AnswerCancelled()
+            if self.engine_gate.acquire(timeout=.05):
+                break
+            if perf_counter() - start >= 15:
+                self._engine_gate_wait_seconds = perf_counter() - start
+                raise InferenceFailure("busy")
+        try:
+            if self.cancel_event is not None and self.cancel_event.is_set():
+                raise AnswerCancelled()
+            yield
+        finally:
+            self.engine_gate.release()
+
+    @contextmanager
     def _open_chat(self, request, timeout):
         started=perf_counter()
-        with self.engine_gate:
+        with self._acquire_engine():
             self._engine_gate_wait_seconds=perf_counter()-started
             # Check only for real neural work. An owned timeout recovery must
             # happen before an experimental policy samples the next runner.
@@ -851,8 +874,8 @@ class LocalModel:
                 payload["options"]={**{k:v for k,v in payload["options"].items()
                                        if k not in ("num_ctx","num_thread","num_gpu","num_batch")},
                                     **effective}
-                request=Request(request.full_url,data=json.dumps(payload).encode(),
-                                headers=dict(request.header_items()),method=request.get_method())
+                # Retain this request's idle watchdog across policy selection.
+                request.data = json.dumps(payload).encode()
                 if self.dispatch and "format" not in payload:
                     self.dispatch["request_bytes"] = len(request.data)
                 with self._connect(request, timeout) as stream:
@@ -877,7 +900,7 @@ class LocalModel:
     def _connect(self, request, timeout):
         def open_request():
             if self.cancel_event is not None:
-                return interruptible_chat(self.api_port, request, timeout, self.cancel_event)
+                return interruptible_chat(self.api_port, request, getattr(request, "stream_budget", timeout), self.cancel_event)
             return build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=timeout)
 
         with ExitStack() as stack:
@@ -938,6 +961,10 @@ class LocalModel:
             raise
         except Exception as exc:
             self.last_transport_failure = inference_failure_kind(exc)
+            if self.last_transport_failure == "busy":
+                self.last_metrics = {**self.dispatch, "transport_stage":"queued",
+                                     "engine_gate_wait_seconds":round(self._engine_gate_wait_seconds,6)}
+                raise
             if self.last_transport_failure == "timeout" and self.dispatch:
                 self.last_metrics = {**self.dispatch,
                                      "wall_seconds":round(perf_counter()-started, 3),
@@ -1668,8 +1695,18 @@ class LocalModel:
         last_text = None
         boundary = None
         if self.stream:
+            if self.ordinary_prompt and ordinary_contract and self.cancel_event is not None:
+                # Protect cold starts and larger requests. This is silence
+                # before a first token, never a cap on the number of words.
+                first = 35 if check_in else 55 if content_bytes <= 1050 else 110
+                request.stream_budget = StreamBudget(180, first, 30)
+            meaningful_length = 0
             def accept_text(text):
-                nonlocal first_text, last_text
+                nonlocal first_text, last_text, meaningful_length
+                watchdog = getattr(request, "stream_budget", None)
+                if watchdog and hasattr(watchdog, "deadline") and len(text.rstrip()) > meaningful_length:
+                    meaningful_length = len(text.rstrip())
+                    watchdog.progress()
                 last_text = perf_counter() - started
                 if first_text is None:
                     first_text = last_text

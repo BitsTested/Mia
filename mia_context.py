@@ -334,8 +334,19 @@ def everyday_check_in(message):
     if not re.fullmatch(r"[a-z\s¿?¡!.,'’]+", text):
         return None
     text = " ".join(re.findall(r"[a-z]+", text)).removeprefix("mia ").removesuffix(" mia")
+    # Interpret the entire short utterance, never edit the transcript.
+    # Only collapse adjacent function words of the closed greeting grammar.
+    text = re.sub(r"\b(hi|hey|hola|how|como|are|you|estas|que|tal)(?: \1)+\b", r"\1", text)
+    text = re.sub(r"^(?:(?:um+|uh+|eh+|ah+|erm+) ){1,3}", "", text)
+    if text.startswith(("i how ", "aye how ", "helo how ", "hii how ")):
+        text = text.split(" ", 1)[1]
     if _MESSAGE_CHECK_IN.fullmatch(text):
         return "message_check_in"
+    if re.fullmatch(rf"(?:{_GREETING} )?(?:are you ready to (?:talk|chat)|"
+                    r"estas lista para (?:hablar|charlar))", text):
+        return "social_check_in"
+    if re.fullmatch(rf"{_GREETING} are you ready", text):
+        return "social_check_in"
     if re.fullmatch(_GREETING, text) or _SOCIAL_CHECK_IN.fullmatch(text):
         return "social_check_in"
     return None
@@ -853,7 +864,7 @@ _DEVICE_QUERY = re.compile(
     rf"\b(?:{_DEVICE_TOPIC}|memory|memoria)\b.{{0,24}}\b(?:left|remaining|available|free|"
     r"in use|installed|running|using|do (?:we|i|you) have|disponible|libre|queda|tengo|usando)\b|"
     rf"\b(?:which|what|how much|cuant[oa]|que) (?:free |available )?(?:{_DEVICE_TOPIC}|memory|memoria)\b|"
-    r"\b(?:hear me|me oyes|me escuchas|can you speak|puedes hablar|"
+    r"\b(?:you (?:can |cannot |can.t )?hear me|me oyes|me escuchas|can you speak|puedes hablar|"
     r"(?:can|could|will) you read.{0,28}(?:aloud|out loud)|(?:puedes|podrias) leer.{0,28}en voz alta|"
     r"online|offline|on battery|charging|cargando|"
     r"battery (?:level|percentage|status)|nivel de bateria|free (?:memory|ram)|memoria libre)\b")

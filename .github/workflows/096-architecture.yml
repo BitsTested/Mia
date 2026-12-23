@@ -1,0 +1,61 @@
+name: MIA 0.9.6 architecture independent conversation evaluation
+on:
+  push:
+    branches: [research/mia-096-offline-architecture]
+    paths: ['.github/workflows/096-architecture.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        group: [54,26,25,27,24,23,11,10,5,9,12,13,20,21,22,0,1,2,3,4,6,7,8,14,15,16,17,18,19,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 8
+      - name: Start pinned isolated CPU runtime
+        run: |
+          docker run -d --name eval096 --cpus=4 --memory=9g -p 127.0.0.1:19365:11434 -e OLLAMA_DEBUG=1 -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_NO_CLOUD=1 ollama/ollama:0.15.6@sha256:5f7a20da9b4d42d1909b4693f90942135bcabc335ee42d529c0d143c44a92311
+          bash qa/096/wait_cpu.sh
+          docker exec eval096 ollama pull qwen3:4b-instruct-2507-q4_K_M >pull.log 2>&1 || (tail -c 300 pull.log && exit 1)
+      - name: Record each selected arm once with an unloaded first turn
+        env:
+          GROUP_ID: ${{ matrix.group }}
+        run: |
+          src=5bfbe576af66272f5c50bdd6792bdc214a042bf0
+          arms=candidate
+          if [[ "$GROUP_ID" =~ ^(54|25|26|27|5|11)$ ]]; then
+            mkdir baseline
+            git cat-file -e "$src^{commit}" || git fetch --no-tags origin "$src"
+            git archive "$src" | tar x -C baseline
+            arms="candidate baseline"
+            if [[ "$GROUP_ID" =~ ^(11|25|27)$ ]]; then arms="baseline candidate"; fi
+          fi
+          mkdir -p results
+          for arm in $arms; do
+            root=.
+            revision=$GITHUB_SHA
+            if [[ $arm == baseline ]]; then root=baseline; revision=$src; fi
+            echo "Running $arm"
+            start=$(date -u +%Y-%m-%dT%H:%M:%S.%NZ)
+            python3 qa/096/paired.py "$root" "$GROUP_ID" "$revision" "results/$arm.json"
+            docker logs --since "$start" eval096 2>&1 | grep -E 'loading cache slot|offloaded .+ layers|starting runner|llama runner started' | cut -c1-180 > "results/$arm-runner.txt"
+            if [[ $arm != "${arms##* }" ]]; then
+              docker restart eval096
+              bash qa/096/wait_cpu.sh
+            fi
+          done
+      - name: Stop isolated runtime
+        if: always()
+        run: docker rm -f eval096
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study-${{ matrix.group }}
+          path: results/

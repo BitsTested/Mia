@@ -84,7 +84,7 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
         "route_reason": choice(model.get("route_reason"), ("social_check_in", "message_check_in", "fresh_standalone",
                                                            "standalone_followup", "dialogue", "specialized", "language_hints",
                                                            "file_or_format", "prompt_mode", "matched_evidence", "context_required")),
-        "transport_stage": choice(model.get("transport_stage"), ("awaiting_response", "headers_received", "streaming", "completed")),
+        "transport_stage": choice(model.get("transport_stage"), ("queued", "awaiting_response", "headers_received", "streaming", "completed")),
         "context_scope": choice(model.get("context_scope"), ("social_check_in", "message_check_in", "fresh_standalone",
                                                              "standalone_followup", "fresh_explanation",
                                                              "evidence_retained", "focused_evidence", "unchanged")),
@@ -92,7 +92,7 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
         "effective_options": (metrics(policy.get("effective_options") or {}, OPTIONS) if policy
                               else metrics(options, OPTIONS) if model else {}),
         "done_reason": choice(model.get("done_reason"), ("stop", "length")),
-        "transport_failure": choice(model.get("transport_failure"), ("timeout", "unavailable", "invalid_response",
+        "transport_failure": choice(model.get("transport_failure"), ("busy", "timeout", "unavailable", "invalid_response",
                                                                    "cancelled", "missing_model", "startup_failed",
                                                                    "memory_exhausted", "engine_crashed")),
         "output_rejection": choice(model.get("output_rejection"), REJECTION),

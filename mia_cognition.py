@@ -2058,7 +2058,8 @@ class CognitiveMind(Mind):
             self._language("es")
         elif re.match(r"^(hello|hi|hey|good morning|who are you|how are you|what do you want to learn|what is|calculate|what do you know about|learn that|remember that|help me plan)\b", t):
             self._language("en")
-        if t in ("hello", "hi", "hey", "good morning", "hola", "buenos dias", "buenas tardes"):
+        if (t in ("hello", "hi", "hey", "good morning", "hola", "buenos dias", "buenas tardes")
+                and not getattr(self.model, "ordinary_prompt", False)):
             return self._record("greeting", "ok", "Recognized bilingual greeting.",
                 self.say("Hello! I'm Mia. What could we explore or learn together?",
                          "¡Hola! Soy Mia. ¿Qué podemos explorar o aprender juntos?"))

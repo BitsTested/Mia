@@ -530,3 +530,171 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
                 self.last["compact_hybrid"] = True
                 return "hybrid", None
         return tier, reason
+
+
+class BoundedLayerTrial(AllyRequestPolicy):
+    """Research-only policy for one controlled, unloaded base Ally trial.
+
+    Never attached at startup. The observer supplies normal runtime evidence,
+    a process-lifetime engine_epoch, and a current, runner-applicable budget
+    for the one integrated adapter. Driver headroom is a second constraint,
+    never additional RAM. Do not substitute installed RAM or generic VRAM.
+    A new trial requires a new policy. A stale or failed arm stays on CPU.
+    """
+
+    COUNTS = (37, 16, 12, 8, 4, 2)
+
+    def __init__(self, host, observe, notify, *, ceiling=16, cpu_control=False, clock=monotonic):
+        super().__init__(host, observe, notify, clock=clock)
+        if type(cpu_control) is not bool or type(ceiling) is not int or ceiling not in (0, *self.COUNTS):
+            raise ValueError("Unsupported layer trial")
+        self.ceiling = ceiling
+        self.cpu_control = cpu_control
+        self._resident = None
+        self._pending = None
+
+    @staticmethod
+    def _cap(layers):
+        # Whole-runner budgets. Retain the measured four- and sixteen-layer
+        # envelopes for smaller counts. No linear discounts for shared RAM.
+        return (4 * GIB if layers == 37 else
+                13 * GIB // 4 if layers > 4 else 25 * GIB // 8)
+
+    @staticmethod
+    def _adapter_cap(layers):
+        # Separate *experimental* adapter budget, rounded above observed
+        # llvmpipe sizes. Additional dispatch margin checked independently.
+        return 4 * GIB if layers == 37 else (256 + 96 * layers) * 1024**2
+
+    def _guard(self, report, *, reuse):
+        if not ally_managed_host(self.host):
+            return "wrong_hardware"
+        if (type(report.get("engine_cpu_slots")) is not int or report["engine_cpu_slots"] < 4
+                or type(report.get("devices_before_filtering")) is not int
+                or report["devices_before_filtering"] != 1
+                or type(report.get("engine_epoch")) is not int or report["engine_epoch"] <= 0
+                or report.get("requested_vulkan") is not True
+                or report.get("owned_launch_vulkan_setting") not in ("1", "true", "True")
+                or report.get("radeon_vulkan_discovered") is not True
+                or report.get("integrated_radeon_vulkan") is not True
+                or report.get("ambiguous_vulkan_devices") or report.get("software_vulkan")):
+            return "unverified_device"
+        power, level = report.get("external_power"), report.get("battery_percent")
+        if power is not True and (power is not False or type(level) is not int or not 35 <= level <= 100):
+            return "power_reserve"
+        physical, ram = report.get("os_visible_ram_bytes"), report.get("available_ram_bytes")
+        if (type(physical) is not int or type(ram) is not int or not 0 < ram <= physical
+                or type(report.get("available_commit_bytes")) is not int):
+            return "unknown_headroom"
+        free, stamp = report.get("adapter_free_bytes"), report.get("adapter_sample_monotonic")
+        if (type(free) is not int or free < GIB // 4 or type(stamp) not in (float, int)
+                or not 0 <= self.clock() - stamp <= 1
+                or report.get("adapter_budget_verified") is not True):
+            return "adapter_budget_unverified"
+        a = report.get("allocation")
+        if not isinstance(a, dict) or type(report.get("resident_models_count")) is not int:
+            return "unknown_residency"
+        if not reuse and (report["resident_models_count"] != 0 or a.get("placement") != "not_loaded"
+                          or report.get("runner_generation") is not None):
+            return "trial_requires_unloaded_model"
+        return None
+
+    def _fresh_count(self, report):
+        power = report["external_power"]
+        ram, commit = report["available_ram_bytes"], report["available_commit_bytes"]
+        for n in self.COUNTS:
+            if n > self.ceiling or report["adapter_free_bytes"] < self._adapter_cap(n) + GIB // 4:
+                continue
+            if n == 37:
+                if power and min(ram, commit) >= 8 * GIB:
+                    return n
+            elif (ram >= self._cap(n) + (10 if power else 14) * GIB // 4
+                  and commit >= (6 if power else 7) * GIB):
+                return n
+        return 0
+
+    def _matched(self, report, pending):
+        epoch, power, n = pending
+        generation = verified_vulkan_generation(report)
+        a = report["allocation"]
+        return (generation is not None and report["engine_epoch"] == epoch
+                and power is report["external_power"]
+                and a.get("placement") in ("hybrid", "gpu")
+                and report.get("total_layers") == 37 and report.get("offloaded_layers") == n
+                and report.get("runner_threads") == 4 and report.get("runner_batch") == (128 if n <= 4 else 512)
+                and a.get("context_length") == 2048 and a["model_bytes"] <= self._cap(n)
+                and a["gpu_bytes"] <= self._adapter_cap(n)
+                and "expires_at" in a and _lease_allows_reuse(a)
+                and memory_headroom(report) >= (4 * GIB if n == 37 else 3 * GIB if power else 7 * GIB // 2)
+                and (self._resident is None or self._resident == (*pending, generation)))
+
+    def invalidate_residency(self):
+        super().invalidate_residency()
+        self._pending = self._resident = None
+        self._quarantined = True
+
+    def before_payload(self, options, payload):
+        self.last = dict(trial="bounded-layer-comparison", requested_options=dict(options),
+                         placement_verified=False, activity_verified=None, speed_benefit=None)
+        try:
+            report, inventory = self.observe()
+        except (OSError, HTTPException, ValueError, TypeError) as exc:
+            self.invalidate_residency()
+            raise ConnectionError("No verified runtime evidence. Trial not sent.") from exc
+        if not isinstance(report, dict) or not managed_radeon_host(self.host, report, inventory):
+            self.invalidate_residency()
+            raise ConnectionError("Unverified listener or model. Trial not sent.")
+        needed = context_requirement(payload)
+        n = 0
+        reason = self._guard(report, reuse=self._resident is not None)
+        if self._quarantined or self._pending is not None:
+            reason = "trial_closed"
+        elif needed > 2048:
+            reason = "outside_compact_context"
+        elif not reason and self._resident:
+            if self._matched(report, self._resident[:3]):
+                n = self._resident[2]
+            else:
+                reason = "resident_mismatch"
+        elif not reason:
+            n = self._fresh_count(report)
+            if not n:
+                reason = "insufficient_headroom"
+        slots = report.get("engine_cpu_slots")
+        threads = min(2, slots) if type(slots) is int and 0 < slots < 4 else 4
+        if self.cpu_control or self.ceiling == 0:
+            # The physical control is explicitly paired with an admitted count.
+            # Keep that count's batch even after the first CPU load.
+            reason, n = "cpu_control", 0
+        if not n:
+            self.invalidate_residency()
+        else:
+            self._pending = (report["engine_epoch"], report["external_power"], n)
+        effective = dict(num_ctx=2048 if needed <= 2048 else 4096 if needed <= 4096 else 8192,
+                         num_gpu=n, num_batch=128 if (n or self.ceiling) <= 4 else 512, num_thread=threads)
+        self.last.update(effective_options=dict(effective), fallback_reason=reason)
+        return effective
+
+    def after(self, completed):
+        if self._pending is not None:
+            valid = False
+            if completed:
+                try:
+                    report, inventory = self.observe()
+                    valid = (isinstance(report, dict) and managed_radeon_host(self.host, report, inventory)
+                             and not self._guard(report, reuse=True)
+                             and self._matched(report, self._pending))
+                except (OSError, HTTPException, ValueError, TypeError):
+                    pass
+            if valid:
+                self._resident = (*self._pending, report["runner_generation"])
+                self.last.update(placement_verified=True, runner_generation_after=self._resident[-1])
+            else:
+                self.invalidate_residency()
+                self.last["fallback_reason"] = "trial_unverified"
+            self._pending = None
+        self.last["request_transport_completed"] = bool(completed)
+        self.notify(dict(self.last))
+
+    def speech_overlap_allowed(self, *, battery=False):
+        return False

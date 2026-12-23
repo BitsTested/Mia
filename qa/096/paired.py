@@ -43,7 +43,7 @@ def host():
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("source", type=Path)
-    p.add_argument("group", type=int, choices=range(28))
+    p.add_argument("group", type=int, choices=range(55))
     p.add_argument("checkpoint")
     p.add_argument("output", type=Path)
     a = p.parse_args()
@@ -96,6 +96,17 @@ def main():
         assert len(trial) == 6 and all(len(row) == 4 for row in trial)
         bank.append(trial)
         assert len({r[1] for g in bank[:20] + bank[21:] for r in g}) == 258
+    if a.group >= 28:
+        sealed = (HERE.parent / "architecture/sealed.json").read_bytes()
+        assert hashlib.sha256(sealed).hexdigest() == "5ecfb7a5537ac054810325334e4b69bc8cc7ccabb9775ce453d4ddefb63ee8bc"
+        trial = json.loads(sealed)
+        assert len(trial) == 26 and all(len(g) == 6 for g in trial)
+        bank.extend(trial)
+        assert len({r[1] for g in bank[:20] + bank[21:] for r in g}) == 414
+        bank.append([[lang, text, "check_in", "Address the greeting naturally in the indicated language without personal or device claims."]
+                     for lang, text in [("en","I, how are you doing?"), ("en","Hi, how are you doing?"),
+                                        ("es","Eh, ¿cómo cómo estás hoy?"), ("en","Hey, are you ready to chat?"),
+                                        ("es","Hola"), ("en","Good morning")]])
     inv = api("tags")
     assert api("version")["version"] == "0.15.6" and not api("ps")["models"]
     assert [(x["name"], x["digest"]) for x in inv["models"]] == [(DEFAULT_MODEL, PINNED_DIGEST)]
@@ -193,7 +204,7 @@ def main():
             ui.respond("/remember " + f, quiet)
         assert not api("ps")["models"]
         for i, (lang, q, kind, criterion) in enumerate(bank[a.group]):
-            if not i or (a.group < 10 and i % 4 == 0):
+            if not i or a.group == 54 or (a.group < 10 and i % 4 == 0):
                 ui.mind.clear_context()
             if a.group == 20:
                 ui.mind.clear_context()
@@ -227,6 +238,8 @@ def main():
                 prompt=q,
                 category=kind,
                 criterion=criterion,
+                context_ms=ui.mind.context_stats.get("context_ms") if n else None,
+                retrieval_ms=ui.mind.context_stats.get("retrieval_ms") if n else None,
                 seconds=seconds,
                 calls=n,
                 options=list(options),
@@ -257,6 +270,11 @@ def main():
                         "engine_gate_wait_seconds",
                         "transport_stage",
                         "request_build_ms",
+                        "backend_admission_ms",
+                        "backend_observation_ms",
+                        "wall_seconds",
+                        "http_last_visible_text_seconds",
+                        "response_validation_ms",
                     )
                     if k in m
                 },

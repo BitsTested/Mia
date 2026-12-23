@@ -455,6 +455,10 @@ def _clause_break(audio):
     return int(active[i] + 1 + active[i + 1]) * 160
 
 
+class _NoSpeechFrames(ValueError):
+    """The pinned recognizer found only its synthetic padding hop after VAD."""
+
+
 def _capture_decoder(model):
     """Share the first encoder result within one automatic microphone review.
 
@@ -489,6 +493,11 @@ def _capture_decoder(model):
         return output
 
     def detect(*, features, **options):
+        # In 1.2.1 generate_segments computes content_frames = width - 1.
+        # No segment can ever be decoded in this case. Avoid encoding 30 s
+        # of zeros and then repeating the empty VAD in a forced language.
+        if features.shape[-1] == 1:
+            raise _NoSpeechFrames()
         if 1 < features.shape[-1] <= detector.feature_extractor.nb_max_frames:
             features = features[..., :-1]
         return detector.detect_language(features=features, **options)
@@ -565,12 +574,17 @@ class LocalSpeech:
         # up to five extra stochastic decodes on poor audio. Keep the
         # five-beam result for explicit review instead of sampling guesses.
         retry = decoder is not None and language != "auto"
-        segments, info = self._segments(backend, audio, language, deterministic=retry)
+        try:
+            segments, info = self._segments(backend, audio, language, deterministic=retry)
+        except _NoSpeechFrames:
+            # Independent clauses can still contain speech. Keep the same
+            # bounded bilingual check before rejecting the capture.
+            info = None
         # Segment generation is lazy. Reuse its whole-clip language score
         # to avoid two extra encodes for an ordinary monolingual pause.
         split = None
         if (decoder is not None and supported_only and language == "auto"
-                and info.language_probability < .5):
+                and (info is None or info.language_probability < .5)):
             split = _clause_break(audio)
         if split is not None:
             # Whisper detects one language per window. Keep both clauses
@@ -581,7 +595,10 @@ class LocalSpeech:
                 part_decoder = _capture_decoder(self.model)
                 if part_decoder is None:
                     break
-                stream, metadata = self._segments(part_decoder, clause, "auto", deterministic=True)
+                try:
+                    stream, metadata = self._segments(part_decoder, clause, "auto", deterministic=True)
+                except _NoSpeechFrames:
+                    break
                 if metadata.language not in ("en", "es") or metadata.language_probability < .4:
                     break
                 parts.append((stream, metadata))
@@ -594,6 +611,8 @@ class LocalSpeech:
                     return Transcript(left.text + " " + right.text, right.language,
                                       min(left.language_probability, right.language_probability),
                                       (left.uncertain + right.uncertain)[:20], mixed=True)
+        if info is None:
+            raise ValueError("No supported speech recognized. Try again or select English/Spanish in Settings.")
         features_ready = perf_counter()
         # Whisper's segments are lazy. Keep only a supported language
         # hint from the detector and discard the unsupported decode.

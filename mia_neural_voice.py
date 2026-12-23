@@ -361,15 +361,32 @@ def wave_visemes(audio, *, cancelled=None):
             raise ValueError("Unsupported speech PCM.")
         rate = wav.getframerate()
         window = max(1, round(rate * 0.06))
+        frames = wav.getnframes()
+        frame_bytes = wav.getnchannels() * 2
         positions = []
-        for position in range(0, wav.getnframes(), window):
+        # A microphone turn already has NumPy in the desktop process.
+        # Never import it on the critical path for a typed reply. A second
+        # thread may still be importing it, so require all three operations.
+        np = sys.modules.get("numpy")
+        vector = np is not None and all(hasattr(np, name) for name in ("frombuffer", "einsum", "int64"))
+        for position in range(0, frames, window):
             if cancelled is not None and cancelled():
                 return None
-            samples = array("h")
-            samples.frombytes(wav.readframes(window))
-            if sys.byteorder != "little":
-                samples.byteswap()
-            rms = sqrt(sum(sample * sample for sample in samples) / len(samples))
+            count = min(window, frames - position)
+            frame = wav.readframes(count)
+            if len(frame) != count * frame_bytes:
+                raise ValueError("Truncated speech PCM.")
+            if vector:
+                # Widen before squaring, including the -32768 endpoint.
+                samples = np.frombuffer(frame, dtype="<i2")
+                energy = int(np.einsum("i,i->", samples, samples, dtype=np.int64))
+            else:
+                samples = array("h")
+                samples.frombytes(frame)
+                if sys.byteorder != "little":
+                    samples.byteswap()
+                energy = sum(sample * sample for sample in samples)
+            rms = sqrt(energy / len(samples))
             viseme = 0 if rms < 280 else 5 if rms < 1600 else 1
             start = round(position * 1000 / rate)
             if not positions or positions[-1][1] != viseme:
@@ -562,6 +579,9 @@ def serve_voice(voice):
         output.flush()
         if not audio:
             return 3
+        # The parent owns the replay cache. Drop the worker's request and
+        # waveform before blocking on stdin or allocating the next WAV.
+        del line, payload, text, audio
     return 0
 
 
