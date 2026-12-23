@@ -5,11 +5,23 @@ from unittest import TestCase
 from unittest.mock import patch
 from zipfile import ZipFile
 import json
+import mia_installation
 
 from qa.release_acceptance import controlled_update as kit
 
 
 class RecoveryKitTests(TestCase):
+    def test_shipped_windows_manifest_matches_installer_and_candidate(self):
+        # Run the Windows dependency gate on every host, without acquiring files.
+        root = Path(__file__).resolve().parents[1]
+        self.assertIsNotNone(mia_installation.read_requirements(root))
+        with TemporaryDirectory() as d:
+            old = Path(d)
+            (old / "MIA-VERSION.txt").write_text("0.9.5")
+            (old / mia_installation.MANIFEST).write_bytes((root / mia_installation.MANIFEST).read_bytes())
+            with self.assertRaisesRegex(ValueError, "dependency manifest"):
+                mia_installation.read_requirements(old)
+
     def test_public_projection_and_release_asset_are_both_pinned(self):
         self.assertEqual(kit.baseline_details(False, upgrade_095=True), (
             "63d6689026f9d22a801f4577c9eb5434d526970f",
