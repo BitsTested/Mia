@@ -71,6 +71,22 @@ def cpu(kind, binary, store, *, threads=4, batch=512, microbatch=512, repack=Fal
                 adapter = DesktopLabModel(process,port,key)
                 engine = LocalEngine(adapter, lambda: owns_listener(process,port),
                                      {"num_thread":threads,"keep_alive":"5m"})
+                def resident(*,probe=False):
+                    from qa.architecture.backend_pair import MODEL
+                    if key:
+                        # One slot, immutable model path, no dynamic model switching.
+                        return MODEL if process.poll() is None else None
+                    if probe and engine.owned():
+                        try:
+                            inventory = status(port, "/api/ps", None)
+                            models = inventory.get("models") if isinstance(inventory,dict) else None
+                            if (isinstance(models,list) and len(models)==1 and isinstance(models[0],dict)
+                                    and models[0].get("digest")==MANIFEST and engine.owned()):
+                                return MODEL
+                        except (OSError,ValueError):
+                            pass
+                    return None
+                engine.resident = resident
                 engine.startup = round(time.monotonic()-started,4)
                 yield engine, log
             finally:

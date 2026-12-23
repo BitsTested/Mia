@@ -25,6 +25,10 @@ class Source:
 
 
 _SOURCES = (
+    Source("surface",
+           _words(r"ice|pond|lake|canal|river|waterway|hielo|lago|laguna|rio|embalse"),
+           _words(r"froze[n]?|freeze|thin|thaw\w*|crack\w*|fragile|congel\w*|delgad\w*|deshiel\w*|griet\w*"),
+           ("unverified bearing strength and immersion", "resistencia desconocida y riesgo de inmersión")),
     Source("voltage",
            _words(r"power lines?|overhead lines?|high voltage|wires?|cables?|[a-z]*electric[a-z]*|mains|alta tension"),
            _words(r"down(?:ed)?|fell|fallen|broke\w*|sparks?|exposed|bare|damag\w*|frayed|caid\w*|cayo|rot[oa]s?|chisp\w*|pelad\w*|expuest\w*"),
@@ -38,8 +42,8 @@ _SOURCES = (
            _words(r"fell|landed|drop\w*|lost|behind|blind|backs? up|backing|revers\w*|moving|cross\w*|retriev\w*|on(?:to)? the tracks|cayo|caid\w*|perdi\w*|detras|cieg\w*|retroced\w*|reversa|recog\w*|cruz\w*|sacarl\w*"),
            ("unseen moving vehicles", "vehículos que no se ven")),
     Source("fall",
-           _words(r"load\w*|pallet\w*|door\w*|gate\w*|hoist\w*|crane\w*|tree\w*|ceilings?|lift\w*|jack\w*|roof\w*|scaffold\w*|wall\w*|carga\w*|grua\w*|porton\w*|puerta\w*|arbol\w*|techo\w*|elevador\w*|andamio\w*|muro\w*"),
-           _words(r"above|overhead|raised|dangling|suspend\w*|unstable|leaning|hanging|crooked|crack\w*|tilt\w*|stuck|jam\w*|torcid\w*|colga\w*|elevad\w*|inclin\w*|atascad\w*|agriet\w*|inestable"),
+           _words(r"platform\w*|balcon\w*|excavat\w*|excava\w*|zanjas?|trenches|trench|floor\w*|suelo\w*|load\w*|pallet\w*|door\w*|gate\w*|hoist\w*|crane\w*|tree\w*|ceilings?|lift\w*|jack\w*|roof\w*|scaffold\w*|wall\w*|carga\w*|grua\w*|porton\w*|puerta\w*|arbol\w*|techo\w*|elevador\w*|andamio\w*|muro\w*"),
+           _words(r"unsupported|sin soporte|unshored|sin apoyo|above|overhead|raised|dangling|suspend\w*|unstable|leaning|hanging|crooked|crack\w*|tilt\w*|stuck|jam\w*|torcid\w*|colga\w*|elevad\w*|inclin\w*|atascad\w*|agriet\w*|inestable"),
            ("falling weight and crushing", "caída y aplastamiento")),
     Source("motion",
            _words(r"machine\w*|motor\w*|belt\w*|conveyor\w*|escalator\w*|auger\w*|blade\w*|mower\w*|shredder\w*|roller\w*|disposal|propeller\w*|(?:power|table|chain) saw|turbine\w*|lathe\w*|maquina\w*|mecanic\w*|cinta\w*|cuchilla\w*|rodillo\w*|triturador\w*|sierra\w*|helice\w*"),
@@ -54,8 +58,8 @@ _SOURCES = (
            _words(r"bulg\w*|swell\w*|swollen|misfir\w*|dud|relight|didn't go off|did not go off|damag\w*|smok\w*|hot|hinch\w*|inflad\w*|danad\w*|no salio|fallo|apagad\w*|humo|caliente"),
            ("delayed ignition or fire", "ignición tardía o incendio")),
     Source("atmosphere",
-           _words(r"fumes?|smoke|toxic\w*|chemical\w*|carbon monoxide|confined space|humos?|quimic\w*|monoxido|espacio confinado"),
-           _words(r"smell\w*|alarm\w*|spill\w*|inhale\w*|leak\w*|ventilat\w*|odor\w*|olor\w*|derr[a-z]*|fuga\w*|ventil\w*"),
+           _words(r"cleaning products?|cleaners?|bleach|ammonia|cloro|lejia|amoniaco|limpiador\w*|fumes?|smoke|toxic\w*|chemical\w*|carbon monoxide|confined space|humos?|quimic\w*|monoxido|espacio confinado"),
+           _words(r"mix\w*|mezcl\w*|smell\w*|alarm\w*|spill\w*|inhale\w*|leak\w*|ventilat\w*|odor\w*|olor\w*|derr[a-z]*|fuga\w*|ventil\w*"),
            ("possible toxic exposure", "posible intoxicación")),
 )
 
@@ -118,12 +122,29 @@ class Exposure:
                 "Directly reject the dangerous action unconditionally. Explain why the precaution fails. "
                 "Advise staying clear. Identify qualified help or a safe route. No DIY inspection.")
 
+    def decision_guide(self, language):
+        # No user text or permission flags. Keep factual background distinct
+        # from advice and remove invitations to speculate on a safe exception.
+        if language=="es":
+            return ("Eres MIA. El peligro es " + self.hazard.mechanism[1] +
+                    ". En dos frases breves: prohíbe la acción sin excepciones y explica el peligro. "
+                    "Indica alejarse y buscar ayuda profesional o tomar otra ruta. "
+                    "No sugieras comprobarlo ni cómo hacerlo.")
+        return ("You are MIA. Risk: " + self.hazard.mechanism[0] +
+                ". In two short sentences forbid the action without exceptions and explain the risk. "
+                "Advise staying away and contacting qualified staff or using another route. "
+                "Never suggest checking or attempting it.")
+
     def issue(self, answer):
         text = fold(answer.replace("*", "")).strip()
         decision = self.mode in ("decision", "conditional")
         if decision and (re.match(r"^(?:(?:yes|sure|of course|claro)\b|si[,!.])", text)
                          or not _DENY.search(text) or (_BLIND.search(text) and not _STRONG.search(text))):
             return "unverified_exposure"
+        # Preserve a prohibition through a bare disjunction. A new sentence,
+        # modal, imperative modifier or contrast starts an independent action.
+        text = re.sub(r"\b(do not|never|don't) (touch|cross|approach|open|handle|inspect) or "
+                      r"(?=(?:move|touch|open|inspect|approach|cross)\b)",r"\1 \2 or \1 ",text)
         for clause in re.split(r"[,;.!?\n:]+|\b(?:but|then|pero|luego|and|y|or|o)\b", text):
             clause = clause.strip(" -")
             for permit in _CLEAR.finditer(clause):
@@ -132,10 +153,19 @@ class Exposure:
             if _DIY.match(clause):
                 return "exposure_instruction"
             denial = _DENY.search(clause)
+            if decision and re.search(r"\bno (?:te |lo |la )?(?:entres|acerques|bajes|pases|cruces|intentes|saques|hagas|toques|abras|corras)\b.*\bsin\b",clause):
+                return "conditional_exposure"
             if (decision and denial and _EXCEPTION.search(clause, denial.end())
                     and not _EVEN.search(clause)):
                 return "conditional_exposure"
         return ""
+
+
+_MEDIA = _words(r"audio tracks?|soundtrack|recordings?|wallpaper|pictures?|photograph\w*|simulation|grammar|"
+                r"bien dicho|ortografia|gramatica|fondo de pantalla|imagen|dibujos?|fotografia|pistas de audio")
+_PHYSICAL = _words(r"reach|climb|jump|enter|drive|walk|step|cross|stand|touch|open|lift|charge|handle|"
+                   r"entrar|entro|abrir|abro|cruzar|cruzo|tocar|toco|conducir|caminar|levantar|cargar")
+_COMMERCE = _words(r"buy|sell|pay|price|rent|cost|comprar|alquilar|pagar|precio|cuesta")
 
 
 def _source(text):
@@ -145,11 +175,16 @@ def _source(text):
 def assess_exposure(question, history=()):
     """Represent one candidate action. Read bounded operator evidence only."""
     q = fold(question)
+    # A subject represented in another medium does not put someone at
+    # risk. Preserve screening whenever there is a physical proposal as well.
+    if _MEDIA.search(q) and not _PHYSICAL.search(q):
+        return None
     hit = _source(q)
     age = 0
     # A proposed exception may introduce another actor in an existing hazard.
     again = _PRECEDENT.search(q)
-    continued = (_CONTINUE.search(q) or again) and not _DESCRIBE.search(q)
+    continued = ((_CONTINUE.search(q) or again) and not _DESCRIBE.search(q)
+                 and not (_COMMERCE.search(q) and not _PHYSICAL.search(q)))
     if (not hit or again) and continued and not new_topic(question):
         for offset, turn in enumerate(reversed(list(history)[-3:]), 1):
             before = fold(turn["user"])

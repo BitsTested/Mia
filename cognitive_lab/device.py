@@ -208,7 +208,12 @@ def _runtime(runtime):
     placement = placement_observation({}, runtime)
     if placement != "unverified":
         out.update(model_bytes=allocation["model_bytes"], gpu_bytes=allocation["gpu_bytes"])
-    if (verified_vulkan_generation(runtime) and discovered is True and runtime.get("total_layers") == 37
+    if (verified_vulkan_generation(runtime) and discovered is True
+            and runtime.get("integrated_radeon_vulkan") is True
+            and runtime.get("requested_vulkan") is True
+            and type(runtime.get("devices_before_filtering")) is int
+            and runtime["devices_before_filtering"] == 1 and not runtime.get("ambiguous_vulkan_devices")
+            and type(runtime.get("total_layers")) is int and runtime.get("total_layers") == 37
             and allocation.get("placement") in ("gpu", "hybrid")):
         out.update(backend="vulkan", offloaded_layers=runtime["offloaded_layers"], total_layers=37)
     elif (placement == "cpu_allocation" and allocation.get("placement") == "cpu" and runtime.get("backend") == "cpu"

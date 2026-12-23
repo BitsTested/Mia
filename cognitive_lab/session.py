@@ -179,6 +179,13 @@ class Session:
             owned = self._engine.owned()
             if not owned:
                 self.monitor.observe(loaded_model=None,layers=None,gpu_active=None)
+            elif hasattr(self._engine, "resident"):
+                # The native slot lives with the verified process. A managed
+                # runner can expire during idle time, so recheck on self-query.
+                from .grounding import instruments
+                from qa.architecture.wet_power import fold
+                need = "loaded_model" in instruments(fold(question),{})
+                self.monitor.observe(loaded_model=self._engine.resident(probe=need))
             self.monitor.observe(memory=memory,available=owned)
             try:
                 result = respond(self._engine,self.space,self._ledger if memory else None,
@@ -197,9 +204,6 @@ class Session:
                 if result.failure in ("runtime_unverified","unavailable","engine_crashed","missing_model"):
                     self.monitor.observe(available=False,loaded_model=None,layers=None,gpu_active=None)
                 if "total_s" in result.metrics:
-                    if result.metrics.get("eval_count",0) and not result.failure:
-                        from mia_mind import DEFAULT_MODEL
-                        self.monitor.observe(loaded_model=DEFAULT_MODEL)
                     if result.metrics.get("calls"):
                         self.control.record("inference",result.metrics["total_s"],not result.failure)
                         mode = result.metrics["audit"].get("mode")
@@ -237,6 +241,7 @@ class Session:
             self.interrupt()
             self.control.shutdown()
             self._speech.enable(False)
+            self.monitor.observe(mic_enabled=False,capture_verified=None,available=False,loaded_model=None)
             self.space = Workspace(phase2=True)
             self.trace.clear()
         self._pool.shutdown(wait=wait,cancel_futures=True)

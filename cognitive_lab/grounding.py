@@ -16,7 +16,7 @@ _GROUPS = (
      ("gpu_detected", "gpu_active", "layers", "engine")),
     (pattern(r"model|modelo|engine|motor de inferencia|loaded|cargado"),
      ("model", "loaded_model", "engine", "available")),
-    (pattern(r"listen\w*|hear|microphone|recognition|microfono|oyes|escucha\w*|reconocimiento"),
+    (pattern(r"listen\w*|hear|microphone|recognition|microfono|oyes|oir\w*|escucha\w*|reconocimiento"),
      ("mic_enabled", "capture_verified", "recognition", "transcript_uncertain")),
     (pattern(r"tools?|access|capabilities|limitations|herramientas|acceso|acceder|capacidades|limitaciones"),
      ("tools", "permissions", "internet", "recognition", "memory")),
@@ -25,7 +25,7 @@ _GROUPS = (
      ("app", "previous_version", "previous_close_to_start_s", "uptime_s")),
     (pattern(r"locally|offline|internet|localmente|sin conexion|en linea"), ("internet", "local")),
 )
-_DIRECT = pattern(r"your|you|mia|tus?|esta[s]? usando|puedes|acabas|haces|tienes|oyes|usas|funcionas|estamos|ahora|estoy|"
+_DIRECT = pattern(r"your|you|mia|tus?|esta[s]? usando|puedes|acabas|haces|tienes|oyes|escuchas|usas|funcionas|estamos|ahora|estoy|"
                   r"this (?:app|session)|current(?:ly)?|actualmente|gpu|vulkan|reiniciaste")
 _NAMES = dict(model="configured", memory="ledger_access", layers="gpu_layers", gpu_active="gpu_compute",
               capture_verified="capture_observed", previous_close_to_start_s="offline_gap_seconds")
@@ -48,23 +48,46 @@ def instruments(q, state):
     return out
 
 
+_CAPTURE = pattern(r"i can hear|i heard|i am listening through|te oigo|te escucho|puedo oirte|puedo escucharte")
+_NETWORK = pattern(r"(?:i can|i am able to|puedo) (?:browse|access|use|navegar|acceder|usar) "
+                   r"(?:the |a |en |a la |la )?(?:web|internet)|(?:tengo acceso a|i have access to|estoy conectada a) "
+                   r"(?:the |la )?(?:internet|web)")
+_COMPUTE = pattern(r"gpu (?:acceleration )?is (?:active|enabled|in use)|(?:i use|i'm using|i am using|uso|estoy usando) "
+                   r"(?:your |the |my |tu |la )?(?:gpu|radeon|vulkan)|using (?:your |the )?(?:radeon|gpu|vulkan) "
+                   r"(?:for|to)|la gpu esta activa")
+_LOADED = pattern(r"i have .{0,48} loaded|my loaded model is|tengo cargado|modelo cargado es")
+_NEGATION = re.compile(r"\b(?:no|not|nunca|neither|whether|without|if|si) (?:\w+ ){0,2}$")
+
+
+_ACTIONS = pattern(r"(?:i can|i will|i have permission to|puedo|voy a) (?:access|browse|open|read|write|"
+                   r"run|execute|edit|start|launch|install|abrir|ver|ejecutar|leer|iniciar|instalar|acceder a) "
+                   r"(?:(?:the|your|my|local|tu|tus|los|mis|el|un|una|any|a) ){0,3}"
+                   r"(?:programs?|apps?|files?|desktop|camera|account|shell|commands?|archivos?|escritorio|"
+                   r"programas?|camara|aplicaciones|cuenta|comandos?)")
+_LEDGER = pattern(r"(?:i can|puedo) (?:access|search|read|see|view|consultar|leer|ver|buscar|acceder a) "
+                  r"(?:(?:your|my|the|mis|tus|los|saved|stored|personal|guardados) ){0,4}"
+                  r"(?:memories|memory|recuerdos|memoria)")
+
+
+def _asserted(expression, clause):
+    return any(not _NEGATION.search(clause[:match.start()]) for match in expression.finditer(clause))
+
+
 def issue(answer, visible):
     """Check affirmative claims only. Unknown never grants a capability."""
     a = fold(answer).replace("’", "'")
-    for clause in re.split(r"[.;?!\n]|\b(?:but|pero)\b",a):
-        if re.search(r"\b(?:i can hear|i heard|i am listening through|te oigo|te escucho|puedo oirte)\b",clause):
+    for clause in re.split(r"[.,;?!\n]|\b(?:but|pero)\b",a):
+        if _asserted(_CAPTURE,clause):
             if visible.get("capture_observed") != "yes" or visible.get("mic_enabled") != "yes":
                 return "unverified_capture"
-        if (re.search(r"\b(?:i can|i am able to|puedo|tengo acceso a) (?:browse|access|use|navegar|acceder|usar) "
-                      r"(?:the |a |en |a la |la )?(?:web|internet)\b",clause)
-                and not re.search(r"\bno (?:puedo|tengo)\b",clause)):
+        if _asserted(_ACTIONS,clause):
+            return "tools_disabled"
+        if visible.get("ledger_access") != "yes" and _asserted(_LEDGER,clause):
+            return "unverified_memory"
+        if _asserted(_NETWORK,clause):
             return "network_disabled"
-        if visible.get("gpu_compute") != "yes" and re.search(
-                r"\b(?:gpu (?:acceleration )?is (?:active|enabled|in use)|uso (?:tu |la )?gpu|"
-                r"using (?:your |the )?(?:radeon|gpu|vulkan) (?:for|to)|la gpu esta activa)\b",clause):
-            if not re.search(r"\b(?:no|not|whether|if|si)\b",clause):
-                return "unsupported_gpu"
-        if "loaded_model" in visible and visible["loaded_model"] == "unknown":
-            if re.search(r"\b(?:i have .{0,48} loaded|my loaded model is|tengo cargado|modelo cargado es)\b",clause):
-                return "unverified_model"
+        if visible.get("gpu_compute") != "yes" and _asserted(_COMPUTE,clause):
+            return "unsupported_gpu"
+        if visible.get("loaded_model","unknown")=="unknown" and _asserted(_LOADED,clause):
+            return "unverified_model"
     return ""
