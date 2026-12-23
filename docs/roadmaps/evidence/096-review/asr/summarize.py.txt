@@ -1,0 +1,40 @@
+"""Summarize the matched data, charging rejected speech as missing words."""
+from pathlib import Path
+import hashlib,json,math,statistics
+import subprocess
+root=Path(__file__).resolve().parent
+data=json.loads((root/'asr-results.json').read_text())
+source={'prior':'97591fb9c0b33de15be931a58b793ac51ef97ff1','candidate':'6aaf4e8b6c216154de456515f7750bfd39435842'}
+for arm,commit in source.items():
+    for suffix,module in [('voice','mia_voice.py'),('ui','mia_desktop_session.py')]:
+        blob=subprocess.check_output(['git','show',f'{commit}:{module}'])
+        assert hashlib.sha256(blob).hexdigest()==data['sha256'][f'{arm}_{suffix}']
+arms={name:{row['id']:row for row in data['records'] if row['arm']==name} for name in source}
+assert len(data['records'])==144
+for i in range(72):
+    a,b=(arm[i] for arm in arms.values())
+    assert a['audio_sha256']==b['audio_sha256'] and a['reference']==b['reference']
+    assert a['prior']==b['prior']
+    if i<54:
+        ref='asr-results' if i<36 else 'asr-additional'
+        frozen=json.loads(Path(f'docs/roadmaps/evidence/096/speech/{ref}.json').read_text())
+        expected=[row for row in frozen['records'] if row['id']==(i if i<36 else i-36)]
+        assert len(expected)==2 and all(t['audio_sha256']==a['audio_sha256'] for t in expected)
+def stats(rows):
+    x=sorted(t['ms'] for t in rows)
+    return dict(n=len(rows),literal_exact=sum(t['errors']==0 for t in rows),
+                blocked=[t['id'] for t in rows if t['blocked']],
+                errors=sum(t['errors'] for t in rows),words=sum(t['words'] for t in rows),
+                recording_to_review_or_rejection_ms=dict(median=round(statistics.median(x),2),
+                  p95=x[math.ceil(.95*len(x))-1],maximum=x[-1],above_5000=sum(k>5000 for k in x)))
+suites={'previous_speech':range(54),'previous_mixed':[26,27,28,50,51,52,53],
+        'native_read':range(29,36),'held_out_speech':range(54,68),
+        'held_out_mixed':[62,63],'held_out_noisy_speech':range(64,68),
+        'all_speech':range(68),'non_speech':range(68,72)}
+out={'source':source,'summary':{suite:{arm:stats([rows[i] for i in ids]) for arm,rows in arms.items()}
+                               for suite,ids in suites.items()}}
+out['changed']=[dict(id=i,reference=a['reference'],prior=a['heard'],candidate=b['heard'],blocked=b['blocked'],
+                     edits_delta=b['errors']-a['errors']) for i in range(72)
+                for a,b in [(arms['prior'][i],arms['candidate'][i])] if a['heard']!=b['heard']]
+out['peak_rss_kib']=max(t['peak_kib'] for t in data['records'])
+(root/'summary.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')

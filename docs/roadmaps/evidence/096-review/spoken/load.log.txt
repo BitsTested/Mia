@@ -1,0 +1,8 @@
+time=2026-12-23T05:33:11.234Z level=INFO source=sched.go:463 msg="system memory" total="8.0 GiB" free="5.3 GiB" free_swap="0 B"
+time=2026-12-23T05:33:12.139Z level=INFO source=runner.go:1284 msg=load request="{Operation:commit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:Enabled KvSize:2048 KvCacheType: NumThreads:2 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2026-12-23T05:33:12.142Z level=INFO source=ggml.go:494 msg="offloaded 0/37 layers to GPU"
+time=2026-12-23T05:33:24.286Z level=INFO source=server.go:1388 msg="llama runner started in 13.05 seconds"
+time=2026-12-23T05:33:24.400Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=0 prompt=259 used=0 remaining=259
+[GIN] 2026/12/23 - 05:34:00 | 200 | 49.742588809s |       127.0.0.1 | POST     "/api/chat"
+time=2026-12-23T05:34:11.001Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=308 prompt=140 used=11 remaining=129
+[GIN] 2026/12/23 - 05:34:30 | 200 | 19.495659514s |       127.0.0.1 | POST     "/api/chat"

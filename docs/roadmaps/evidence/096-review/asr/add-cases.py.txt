@@ -1,0 +1,46 @@
+import ctypes as c, espeakng_loader as el
+import json,numpy as np
+from pathlib import Path
+import subprocess,os,wave
+from scipy.signal import resample_poly
+D=Path(os.environ['TMPDIR'])
+lib=el.load_library()
+rate=lib.espeak_Initialize(2,0,str(Path(el.get_data_path()).parent).encode(),0)
+assert rate>=16000, rate
+chunks=[]
+@c.CFUNCTYPE(c.c_int,c.c_void_p,c.c_int,c.c_void_p)
+def cb(ptr,n,events):
+ if ptr and n: chunks.append(c.string_at(ptr,n*2))
+ return 0
+lib.espeak_SetSynthCallback(cb)
+def synth(text,voice,speed):
+ assert lib.espeak_SetVoiceByName(voice.replace("en-gb","en").encode())==0,voice
+ assert lib.espeak_SetParameter(1,speed,0)==0
+ chunks.clear()
+ b=text.encode('utf8')
+ assert lib.espeak_Synth(b,len(b)+1,0,1,0,1|4096,None,None)==0
+ data=np.frombuffer(b''.join(chunks),dtype='<i2').astype('f')/32768
+ return resample_poly(data,16000,rate).astype('f')
+cases=json.loads((D/'cases.json').read_text())[:54]
+assert len(cases)==54
+def store(text,lang,prior,group,a,source):
+ n=len(cases);np.save(D/f'{n}.npy',a)
+ cases.append(dict(id=n,reference=text,lang=lang,prior=prior,group=group,source=source))
+
+bank=[('en-us','Never call anyone after ten.'),('es','Todavía no quiero salir.'),('en-gb','Her name is Lucy.'),('es','Mi nombre es Clara.'),('en-us','The train leaves at twenty past eight.'),('es','Necesito treinta y tres cajas.'),('en-us','Cancel the last request.'),('es','Por favor no cambies mi nombre.')]
+for n,(voice,t) in enumerate(bank):
+ speed=150
+ store(t,voice[:2],'es' if voice.startswith('en') else 'en','holdout',synth(t,voice,speed),[voice,speed])
+for a,b,v,w in [('Good morning.','No quiero café.','en-us','es'),('Ahora sí.','See you tomorrow.','es','en-us')]:
+ store(a+' '+b,None,w[:2],'holdout',np.concatenate((synth(a,v,155),np.zeros(5000,dtype='f'),synth(b,w,160))),[v,w])
+for n in range(4):
+ voice,t=bank[n]
+ sig=synth(t,voice,150)
+ noise=np.random.default_rng(700+n).normal(0,.006,len(sig)).astype('f')
+ store(t,voice[:2],'es' if voice.startswith('en') else 'en','speech_noise',sig+noise,[voice,150,700+n])
+for n in range(4):
+ sig=np.random.default_rng(701+n).normal(0,.005,24000).astype('f')
+ if n>1:
+   sig+=np.sin(2*np.pi*60*np.arange(len(sig))/16000).astype('f')*.01
+ store('',None,'es' if n%2 else 'en','silence',sig,['white_noise',701+n,n>1])
+(D/'cases.json').write_text(json.dumps(cases,ensure_ascii=False,indent=2))

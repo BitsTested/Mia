@@ -1,0 +1,4781 @@
+{
+  "scope": "Hosted 2 CPU quota, int8 Whisper base in memory. DesktopSession.listen to review on identical prerecorded 16 kHz buffers, alternating order. Cold model initialization separate. Automatic language with prior set, synthetic profiles and no neural repair model. No mic, auto-send, playback or user data. Prior 97591fb and candidate use their own mia_voice and mia_desktop_session, shared rest of harness. Words compared literally after accent, punctuation and case normalization. Digit substitution counts as an edit. 54 prior cases followed by independent new controls. New synthetic clips from eSpeak and zero-speech noise challenges. The silence group records the number of correctly blocked captures as both exact and blocked. Words from a noise-only clip count as insertions. Two fresh noisy clips (IDs 21,22) added Gaussian sigma .005. Native read speech from OpenSLR 75 es-VE female CC BY-SA 4.0 via qa/1ef7/asr.py. All other clips synthetic. Timing includes variable concurrent Ollama, CI preparation and regression load. Shared process lifetime peak RSS.",
+  "model_sha": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9",
+  "revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+  "init_ms": 1697.37,
+  "versions": {
+    "espeakng-loader": "0.2.4",
+    "ctranslate2": "4.9.3",
+    "faster-whisper": "1.2.1",
+    "numpy": "2.5.5"
+  },
+  "sha256": {
+    "prior_voice": "d7ebc6e1d7f825a92be2ee17040c8c1a89c41eda93b80b0f1a7de81713f6872c",
+    "prior_ui": "ee1df9d74b03a32f8803bd83533d020edea76c0111c7e85e31fed9d5ea331e7d",
+    "candidate_voice": "2288c88eb97790376b45e83a2a3c63fb34dad3f4318d93b32bcc8d21d13c437f",
+    "candidate_ui": "f29079047ab40c67adae30461e1b1e8c156559cebd481be5b41703a8f0e35e41"
+  },
+  "summary": {
+    "prior": {
+      "all": {
+        "n": 72,
+        "blocked": 4,
+        "exact": 29,
+        "errors": 126,
+        "words": 334,
+        "review_ms": {
+          "median": 2462.015,
+          "p95": 4728.6,
+          "maximum": 5632.02
+        }
+      },
+      "unsupported_switch": {
+        "n": 10,
+        "blocked": 0,
+        "exact": 4,
+        "errors": 21,
+        "words": 25,
+        "review_ms": {
+          "median": 2484.535,
+          "p95": 3087.92,
+          "maximum": 3087.92
+        }
+      },
+      "fresh": {
+        "n": 30,
+        "blocked": 0,
+        "exact": 12,
+        "errors": 62,
+        "words": 137,
+        "review_ms": {
+          "median": 1521.09,
+          "p95": 5108.07,
+          "maximum": 5632.02
+        }
+      },
+      "mixed": {
+        "n": 7,
+        "blocked": 0,
+        "exact": 1,
+        "errors": 18,
+        "words": 39,
+        "review_ms": {
+          "median": 2847.67,
+          "p95": 3398.98,
+          "maximum": 3398.98
+        }
+      },
+      "slr75": {
+        "n": 7,
+        "blocked": 0,
+        "exact": 4,
+        "errors": 6,
+        "words": 67,
+        "review_ms": {
+          "median": 1777.43,
+          "p95": 2046.88,
+          "maximum": 2046.88
+        }
+      },
+      "holdout": {
+        "n": 10,
+        "blocked": 0,
+        "exact": 3,
+        "errors": 15,
+        "words": 49,
+        "review_ms": {
+          "median": 3326.54,
+          "p95": 4728.6,
+          "maximum": 4728.6
+        }
+      },
+      "speech_noise": {
+        "n": 4,
+        "blocked": 0,
+        "exact": 1,
+        "errors": 4,
+        "words": 17,
+        "review_ms": {
+          "median": 2724.17,
+          "p95": 3092.59,
+          "maximum": 3092.59
+        }
+      },
+      "silence": {
+        "n": 4,
+        "blocked": 4,
+        "exact": 4,
+        "errors": 0,
+        "words": 0,
+        "review_ms": {
+          "median": 2289.695,
+          "p95": 2449.79,
+          "maximum": 2449.79
+        }
+      }
+    },
+    "candidate": {
+      "all": {
+        "n": 72,
+        "blocked": 9,
+        "exact": 33,
+        "errors": 107,
+        "words": 334,
+        "review_ms": {
+          "median": 2540.05,
+          "p95": 6189.66,
+          "maximum": 8220.26
+        }
+      },
+      "unsupported_switch": {
+        "n": 10,
+        "blocked": 3,
+        "exact": 5,
+        "errors": 13,
+        "words": 25,
+        "review_ms": {
+          "median": 2655.435,
+          "p95": 3955.34,
+          "maximum": 3955.34
+        }
+      },
+      "fresh": {
+        "n": 30,
+        "blocked": 2,
+        "exact": 12,
+        "errors": 60,
+        "words": 137,
+        "review_ms": {
+          "median": 1555.655,
+          "p95": 5076.13,
+          "maximum": 5553.23
+        }
+      },
+      "mixed": {
+        "n": 7,
+        "blocked": 0,
+        "exact": 4,
+        "errors": 9,
+        "words": 39,
+        "review_ms": {
+          "median": 5693.04,
+          "p95": 6533.59,
+          "maximum": 6533.59
+        }
+      },
+      "slr75": {
+        "n": 7,
+        "blocked": 0,
+        "exact": 4,
+        "errors": 6,
+        "words": 67,
+        "review_ms": {
+          "median": 1521.98,
+          "p95": 1905.13,
+          "maximum": 1905.13
+        }
+      },
+      "holdout": {
+        "n": 10,
+        "blocked": 0,
+        "exact": 3,
+        "errors": 15,
+        "words": 49,
+        "review_ms": {
+          "median": 2926.845,
+          "p95": 8220.26,
+          "maximum": 8220.26
+        }
+      },
+      "speech_noise": {
+        "n": 4,
+        "blocked": 0,
+        "exact": 1,
+        "errors": 4,
+        "words": 17,
+        "review_ms": {
+          "median": 3073.98,
+          "p95": 5306.33,
+          "maximum": 5306.33
+        }
+      },
+      "silence": {
+        "n": 4,
+        "blocked": 4,
+        "exact": 4,
+        "errors": 0,
+        "words": 0,
+        "review_ms": {
+          "median": 2058.225,
+          "p95": 2713.75,
+          "maximum": 2713.75
+        }
+      }
+    }
+  },
+  "records": [
+    {
+      "id": 18,
+      "reference": "Do not buy thirteen boxes.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "2",
+        "out"
+      ],
+      "utc_time": 1798002539.5711546,
+      "language": "en",
+      "heard": "2 out by 13 boxes",
+      "suggestion": "2 out by 13 boxes",
+      "probability": 0.8522346019744873,
+      "blocked": null,
+      "retry": false,
+      "ms": 2938.4,
+      "asr_passes_ms": [
+        2935.803
+      ],
+      "peak_kib": 385504,
+      "words": 5,
+      "errors": 4,
+      "audio_sha256": "03c430ac9f5d3321872f0d2a16744db56f8fe1194288add217c7d4f99c90fa57"
+    },
+    {
+      "id": 18,
+      "reference": "Do not buy thirteen boxes.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Do"
+      ],
+      "utc_time": 1798002542.4444404,
+      "language": "en",
+      "heard": "Do not buy 13 boxes.",
+      "suggestion": "Do not buy 13 boxes.",
+      "probability": 0.8647474646568298,
+      "blocked": null,
+      "retry": false,
+      "ms": 2872.67,
+      "asr_passes_ms": [
+        2864.55
+      ],
+      "peak_kib": 385504,
+      "words": 5,
+      "errors": 1,
+      "audio_sha256": "03c430ac9f5d3321872f0d2a16744db56f8fe1194288add217c7d4f99c90fa57"
+    },
+    {
+      "id": 5,
+      "reference": "My name is April.",
+      "lang": "en",
+      "prior": "es",
+      "group": "unsupported_switch",
+      "source": [
+        "en-us",
+        185
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "My",
+        "April"
+      ],
+      "utc_time": 1798002545.2715318,
+      "language": "en",
+      "heard": "My name is April",
+      "suggestion": "My name is April",
+      "probability": 0.5512229800224304,
+      "blocked": null,
+      "retry": false,
+      "ms": 2824.66,
+      "asr_passes_ms": [
+        2822.454
+      ],
+      "peak_kib": 385504,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "5782a4a43fb9416bf1104451233cab21f63f3ae285afc0f002f25447712de718"
+    },
+    {
+      "id": 5,
+      "reference": "My name is April.",
+      "lang": "en",
+      "prior": "es",
+      "group": "unsupported_switch",
+      "source": [
+        "en-us",
+        185
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "My",
+        "A.",
+        "Pro"
+      ],
+      "utc_time": 1798002548.0705755,
+      "language": "en",
+      "heard": "My name is A. Pro",
+      "suggestion": "My name is A. Pro",
+      "probability": 0.3337861895561218,
+      "blocked": null,
+      "retry": false,
+      "ms": 2798.67,
+      "asr_passes_ms": [
+        2796.87
+      ],
+      "peak_kib": 385504,
+      "words": 4,
+      "errors": 2,
+      "audio_sha256": "5782a4a43fb9416bf1104451233cab21f63f3ae285afc0f002f25447712de718"
+    },
+    {
+      "id": 23,
+      "reference": "La taza está encima de la mesa.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        185
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Let's",
+        "see",
+        "if",
+        "we",
+        "find",
+        "anything",
+        "else."
+      ],
+      "utc_time": 1798002551.2242365,
+      "language": "en",
+      "heard": "Let's see if we can find anything else.",
+      "suggestion": "Let's see if we can find anything else.",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 3153.12,
+      "asr_passes_ms": [
+        2479.748,
+        670.376
+      ],
+      "peak_kib": 385504,
+      "words": 7,
+      "errors": 9,
+      "audio_sha256": "ad30a57a8147a78b76c6eec431c638db35a8917452e8d282baa62d5d0c9a3ada"
+    },
+    {
+      "id": 23,
+      "reference": "La taza está encima de la mesa.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        185
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": null,
+      "utc_time": 1798002554.0619078,
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "Speech was too uncertain. Please repeat or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 2837.09,
+      "asr_passes_ms": [
+        2230.796
+      ],
+      "peak_kib": 385504,
+      "words": 7,
+      "errors": 7,
+      "audio_sha256": "ad30a57a8147a78b76c6eec431c638db35a8917452e8d282baa62d5d0c9a3ada"
+    },
+    {
+      "id": 28,
+      "reference": "How are you? ¿Vamos al cine?",
+      "lang": null,
+      "prior": "es",
+      "group": "mixed",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "candidate",
+      "mixed": true,
+      "uncertain": [
+        "How",
+        "Vamos"
+      ],
+      "utc_time": 1798002560.0264983,
+      "language": "es",
+      "heard": "How are you? Vamos al cine",
+      "suggestion": "How are you? Vamos al cine",
+      "probability": 0.5746819376945496,
+      "blocked": null,
+      "retry": false,
+      "ms": 5963.79,
+      "asr_passes_ms": [
+        5961.101
+      ],
+      "peak_kib": 385504,
+      "words": 6,
+      "errors": 0,
+      "audio_sha256": "24fc11120a894ef644b3429008cc4a1c4ff4a637078f63445cf58100523e6221"
+    },
+    {
+      "id": 28,
+      "reference": "How are you? ¿Vamos al cine?",
+      "lang": null,
+      "prior": "es",
+      "group": "mixed",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "How",
+        "I'm",
+        "so",
+        "sorry."
+      ],
+      "utc_time": 1798002563.4258823,
+      "language": "en",
+      "heard": "How are you? I'm so sorry.",
+      "suggestion": "How are you? I'm so sorry.",
+      "probability": 0.280834436416626,
+      "blocked": null,
+      "retry": false,
+      "ms": 3398.98,
+      "asr_passes_ms": [
+        3396.18
+      ],
+      "peak_kib": 385504,
+      "words": 6,
+      "errors": 4,
+      "audio_sha256": "24fc11120a894ef644b3429008cc4a1c4ff4a637078f63445cf58100523e6221"
+    },
+    {
+      "id": 50,
+      "reference": "Is it raining? Gracias, amiga.",
+      "lang": null,
+      "prior": "es",
+      "group": "mixed",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "¿El",
+        "atreling?",
+        "Gracias,"
+      ],
+      "utc_time": 1798002566.2743702,
+      "language": "es",
+      "heard": "¿El atreling? Gracias, amiga.",
+      "suggestion": "¿El atreling? Gracias, amiga.",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2847.67,
+      "asr_passes_ms": [
+        2056.543,
+        789.133
+      ],
+      "peak_kib": 385504,
+      "words": 5,
+      "errors": 3,
+      "audio_sha256": "7ece629e58779dc77068dfa449d4429761c4e74d74e81dda5ac22424e6607f61"
+    },
+    {
+      "id": 50,
+      "reference": "Is it raining? Gracias, amiga.",
+      "lang": null,
+      "prior": "es",
+      "group": "mixed",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "candidate",
+      "mixed": true,
+      "uncertain": [
+        "Is",
+        "Amiga"
+      ],
+      "utc_time": 1798002571.9678495,
+      "language": "es",
+      "heard": "Is it raining? Gracias Amiga",
+      "suggestion": "Is it raining? Gracias Amiga",
+      "probability": 0.7728657722473145,
+      "blocked": null,
+      "retry": false,
+      "ms": 5693.04,
+      "asr_passes_ms": [
+        5691.105
+      ],
+      "peak_kib": 385504,
+      "words": 5,
+      "errors": 0,
+      "audio_sha256": "7ece629e58779dc77068dfa449d4429761c4e74d74e81dda5ac22424e6607f61"
+    },
+    {
+      "id": 52,
+      "reference": "Do not call. No llames.",
+      "lang": null,
+      "prior": "es",
+      "group": "mixed",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "candidate",
+      "mixed": true,
+      "uncertain": [
+        "Do",
+        "no",
+        "llames"
+      ],
+      "utc_time": 1798002577.6440992,
+      "language": "es",
+      "heard": "Do not call! no llames",
+      "suggestion": "Do not call! no llames",
+      "probability": 0.4480834901332855,
+      "blocked": null,
+      "retry": false,
+      "ms": 5675.51,
+      "asr_passes_ms": [
+        5673.614
+      ],
+      "peak_kib": 385504,
+      "words": 5,
+      "errors": 0,
+      "audio_sha256": "a245bcb2d9b4c9bbf73ae53b66a75fc0f80371a6d5b85a25dfc4d670c636aab1"
+    },
+    {
+      "id": 52,
+      "reference": "Do not call. No llames.",
+      "lang": null,
+      "prior": "es",
+      "group": "mixed",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Do",
+        "No,",
+        "I",
+        "miss."
+      ],
+      "utc_time": 1798002580.6422696,
+      "language": "en",
+      "heard": "Do not call. No, I miss.",
+      "suggestion": "Do not call. No, I miss.",
+      "probability": 0.35850995779037476,
+      "blocked": null,
+      "retry": false,
+      "ms": 2997.77,
+      "asr_passes_ms": [
+        2995.694
+      ],
+      "peak_kib": 385504,
+      "words": 5,
+      "errors": 2,
+      "audio_sha256": "a245bcb2d9b4c9bbf73ae53b66a75fc0f80371a6d5b85a25dfc4d670c636aab1"
+    },
+    {
+      "id": 2,
+      "reference": "Sí, de una.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es-419",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "C,",
+        "B,",
+        "N,",
+        "R."
+      ],
+      "utc_time": 1798002583.1626406,
+      "language": "en",
+      "heard": "C, B, N, R.",
+      "suggestion": "C, B, N, R.",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2515.94,
+      "asr_passes_ms": [
+        1972.969,
+        540.85
+      ],
+      "peak_kib": 385504,
+      "words": 3,
+      "errors": 4,
+      "audio_sha256": "99d9f2667f99c0c66303443a5b5c6a89ec7aa596e033fcf5eee7965f6835f0f8"
+    },
+    {
+      "id": 2,
+      "reference": "Sí, de una.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es-419",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": null,
+      "utc_time": 1798002586.0685108,
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "Speech was too uncertain. Please repeat or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 2905.55,
+      "asr_passes_ms": [
+        2353.881
+      ],
+      "peak_kib": 385504,
+      "words": 3,
+      "errors": 3,
+      "audio_sha256": "99d9f2667f99c0c66303443a5b5c6a89ec7aa596e033fcf5eee7965f6835f0f8"
+    },
+    {
+      "id": 8,
+      "reference": "Todavía no.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es-419",
+        185
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": null,
+      "utc_time": 1798002588.6550717,
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "Speech was too uncertain. Please repeat or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 2585.96,
+      "asr_passes_ms": [
+        2074.316
+      ],
+      "peak_kib": 385504,
+      "words": 2,
+      "errors": 2,
+      "audio_sha256": "80e72ddd06c372440f485a61e8adc51a615b5aad2eadd385ddabb1fc81408625"
+    },
+    {
+      "id": 8,
+      "reference": "Todavía no.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es-419",
+        185
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "So",
+        "now",
+        "we",
+        "all"
+      ],
+      "utc_time": 1798002590.8322184,
+      "language": "en",
+      "heard": "So now we are all",
+      "suggestion": "So now we are all",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2176.85,
+      "asr_passes_ms": [
+        1716.467,
+        458.276
+      ],
+      "peak_kib": 385504,
+      "words": 2,
+      "errors": 5,
+      "audio_sha256": "80e72ddd06c372440f485a61e8adc51a615b5aad2eadd385ddabb1fc81408625"
+    },
+    {
+      "id": 26,
+      "reference": "Give me a minute. Gracias por esperar.",
+      "lang": null,
+      "prior": "es",
+      "group": "mixed",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Gracias"
+      ],
+      "utc_time": 1798002593.544959,
+      "language": "en",
+      "heard": "Give me a minute. Gracias por esperar.",
+      "suggestion": "Give me a minute. Gracias por esperar.",
+      "probability": 0.29029393196105957,
+      "blocked": null,
+      "retry": false,
+      "ms": 2711.83,
+      "asr_passes_ms": [
+        2710.313
+      ],
+      "peak_kib": 385504,
+      "words": 7,
+      "errors": 0,
+      "audio_sha256": "993fe607c36e980e20dfa5780c120480f7d275f2ae0728ca796d12acdbc2bc16"
+    },
+    {
+      "id": 26,
+      "reference": "Give me a minute. Gracias por esperar.",
+      "lang": null,
+      "prior": "es",
+      "group": "mixed",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Gracias",
+        "esperar."
+      ],
+      "utc_time": 1798002600.0788972,
+      "language": "en",
+      "heard": "Give me a minute. Gracias por esperar.",
+      "suggestion": "Give me a minute. Gracias por esperar.",
+      "probability": 0.31779998540878296,
+      "blocked": null,
+      "retry": false,
+      "ms": 6533.59,
+      "asr_passes_ms": [
+        6527.745
+      ],
+      "peak_kib": 385944,
+      "words": 7,
+      "errors": 0,
+      "audio_sha256": "993fe607c36e980e20dfa5780c120480f7d275f2ae0728ca796d12acdbc2bc16"
+    },
+    {
+      "id": 36,
+      "reference": "Good morning, are you ready?",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [],
+      "utc_time": 1798002604.6379194,
+      "language": "en",
+      "heard": "Good morning, are you ready?",
+      "suggestion": "Good morning, are you ready?",
+      "probability": 0.7071125507354736,
+      "blocked": null,
+      "retry": false,
+      "ms": 4523.26,
+      "asr_passes_ms": [
+        4517.442
+      ],
+      "peak_kib": 385944,
+      "words": 5,
+      "errors": 0,
+      "audio_sha256": "a295b9a3872f3951eca74973e5499174e3b981abebf2833c3f6a9fece5df18d2"
+    },
+    {
+      "id": 36,
+      "reference": "Good morning, are you ready?",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [],
+      "utc_time": 1798002610.2703545,
+      "language": "en",
+      "heard": "Good morning, are you ready?",
+      "suggestion": "Good morning, are you ready?",
+      "probability": 0.6573017835617065,
+      "blocked": null,
+      "retry": false,
+      "ms": 5632.02,
+      "asr_passes_ms": [
+        5625.893
+      ],
+      "peak_kib": 385944,
+      "words": 5,
+      "errors": 0,
+      "audio_sha256": "a295b9a3872f3951eca74973e5499174e3b981abebf2833c3f6a9fece5df18d2"
+    },
+    {
+      "id": 39,
+      "reference": "No llames a Julia, llama a Pedro.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "No",
+        "ya",
+        "saculia,",
+        "apelo."
+      ],
+      "utc_time": 1798002615.379017,
+      "language": "es",
+      "heard": "No ya me saculia, ya me apelo.",
+      "suggestion": "No ya me saculia, ya me apelo.",
+      "probability": 0.4937581419944763,
+      "blocked": null,
+      "retry": false,
+      "ms": 5108.07,
+      "asr_passes_ms": [
+        5106.364
+      ],
+      "peak_kib": 385944,
+      "words": 7,
+      "errors": 6,
+      "audio_sha256": "f0998638ffcfb309bdb08f87bc28ba434a07fdad548ff638588d1ad365b4ef2f"
+    },
+    {
+      "id": 39,
+      "reference": "No llames a Julia, llama a Pedro.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "No",
+        "ya",
+        "saculia,",
+        "apelo."
+      ],
+      "utc_time": 1798002620.971058,
+      "language": "es",
+      "heard": "No ya me saculia, ya me apelo.",
+      "suggestion": "No ya me saculia, ya me apelo.",
+      "probability": 0.4937581419944763,
+      "blocked": null,
+      "retry": false,
+      "ms": 5553.23,
+      "asr_passes_ms": [
+        5549.446
+      ],
+      "peak_kib": 385944,
+      "words": 7,
+      "errors": 6,
+      "audio_sha256": "f0998638ffcfb309bdb08f87bc28ba434a07fdad548ff638588d1ad365b4ef2f"
+    },
+    {
+      "id": 0,
+      "reference": "No quiero.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "No"
+      ],
+      "utc_time": 1798002624.9281821,
+      "language": "es",
+      "heard": "No quiero.",
+      "suggestion": "No quiero.",
+      "probability": 0.50588458776474,
+      "blocked": null,
+      "retry": false,
+      "ms": 3955.34,
+      "asr_passes_ms": [
+        3947.734
+      ],
+      "peak_kib": 385944,
+      "words": 2,
+      "errors": 0,
+      "audio_sha256": "647f072dd165c81c008ffbef2ea75751142a2b0d7133e9c4264d1d5dfea59266"
+    },
+    {
+      "id": 0,
+      "reference": "No quiero.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "No"
+      ],
+      "utc_time": 1798002628.0170066,
+      "language": "es",
+      "heard": "No quiero.",
+      "suggestion": "No quiero.",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 3087.92,
+      "asr_passes_ms": [
+        2539.961,
+        546.043
+      ],
+      "peak_kib": 385944,
+      "words": 2,
+      "errors": 0,
+      "audio_sha256": "647f072dd165c81c008ffbef2ea75751142a2b0d7133e9c4264d1d5dfea59266"
+    },
+    {
+      "id": 15,
+      "reference": "Muchísimas gracias.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [],
+      "utc_time": 1798002631.9283135,
+      "language": "es",
+      "heard": "Muchísimas gracias.",
+      "suggestion": "Muchísimas gracias.",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 3910.81,
+      "asr_passes_ms": [
+        2956.783,
+        951.866
+      ],
+      "peak_kib": 385944,
+      "words": 2,
+      "errors": 0,
+      "audio_sha256": "35bfa7b9a4b2026afd1f273662c54bbc819f5160088089f7191813df871c94a7"
+    },
+    {
+      "id": 15,
+      "reference": "Muchísimas gracias.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [],
+      "utc_time": 1798002635.7517803,
+      "language": "es",
+      "heard": "Muchísimas gracias.",
+      "suggestion": "Muchísimas gracias.",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 3817.34,
+      "asr_passes_ms": [
+        2507.975,
+        1307.273
+      ],
+      "peak_kib": 385944,
+      "words": 2,
+      "errors": 0,
+      "audio_sha256": "35bfa7b9a4b2026afd1f273662c54bbc819f5160088089f7191813df871c94a7"
+    },
+    {
+      "id": 25,
+      "reference": "My name is Cameron.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        185
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [],
+      "utc_time": 1798002640.151943,
+      "language": "en",
+      "heard": "My name is Cameron.",
+      "suggestion": "My name is Cameron.",
+      "probability": 0.9720792174339294,
+      "blocked": null,
+      "retry": false,
+      "ms": 4393.42,
+      "asr_passes_ms": [
+        4391.788
+      ],
+      "peak_kib": 385944,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "49011f0b85fbe2cca4fe5e4ab85d1a4b8794686423e13add56b5cbadb7ac6e90"
+    },
+    {
+      "id": 25,
+      "reference": "My name is Cameron.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        185
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [],
+      "utc_time": 1798002644.1516953,
+      "language": "en",
+      "heard": "My name is Cameron.",
+      "suggestion": "My name is Cameron.",
+      "probability": 0.9567762017250061,
+      "blocked": null,
+      "retry": false,
+      "ms": 3993.39,
+      "asr_passes_ms": [
+        3986.09
+      ],
+      "peak_kib": 385944,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "49011f0b85fbe2cca4fe5e4ab85d1a4b8794686423e13add56b5cbadb7ac6e90"
+    },
+    {
+      "id": 27,
+      "reference": "Llama a Elena. Please confirm.",
+      "lang": null,
+      "prior": "en",
+      "group": "mixed",
+      "source": [
+        "es",
+        "en-us"
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Yeah,",
+        "lady,"
+      ],
+      "utc_time": 1798002647.2250662,
+      "language": "en",
+      "heard": "Yeah, my lady, please confirm.",
+      "suggestion": "Yeah, my lady, please confirm.",
+      "probability": 0.8374180793762207,
+      "blocked": null,
+      "retry": false,
+      "ms": 3072.35,
+      "asr_passes_ms": [
+        3069.945
+      ],
+      "peak_kib": 385944,
+      "words": 5,
+      "errors": 3,
+      "audio_sha256": "be85026f6cc72e2b4b12d20f81e5b01ead6ebfbf0ef5281628dcc5500e9f1e3e"
+    },
+    {
+      "id": 27,
+      "reference": "Llama a Elena. Please confirm.",
+      "lang": null,
+      "prior": "en",
+      "group": "mixed",
+      "source": [
+        "es",
+        "en-us"
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Yeah,",
+        "lady,"
+      ],
+      "utc_time": 1798002652.8765662,
+      "language": "en",
+      "heard": "Yeah, my lady, please confirm.",
+      "suggestion": "Yeah, my lady, please confirm.",
+      "probability": 0.8374180793762207,
+      "blocked": null,
+      "retry": false,
+      "ms": 5651.15,
+      "asr_passes_ms": [
+        5649.049
+      ],
+      "peak_kib": 385944,
+      "words": 5,
+      "errors": 3,
+      "audio_sha256": "be85026f6cc72e2b4b12d20f81e5b01ead6ebfbf0ef5281628dcc5500e9f1e3e"
+    },
+    {
+      "id": 51,
+      "reference": "¿Tienes tiempo? See you later.",
+      "lang": null,
+      "prior": "en",
+      "group": "mixed",
+      "source": [
+        "es",
+        "en-us"
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "The",
+        "NSTM",
+        "pop."
+      ],
+      "utc_time": 1798002659.0668876,
+      "language": "en",
+      "heard": "The NSTM pop. See you later.",
+      "suggestion": "The NSTM pop. See you later.",
+      "probability": 0.5251372456550598,
+      "blocked": null,
+      "retry": false,
+      "ms": 6189.66,
+      "asr_passes_ms": [
+        6187.936
+      ],
+      "peak_kib": 385944,
+      "words": 5,
+      "errors": 3,
+      "audio_sha256": "ff690dbff1b3fefecff72367afd2d2f61cf6886c6bb09609326bcc8764830b4f"
+    },
+    {
+      "id": 51,
+      "reference": "¿Tienes tiempo? See you later.",
+      "lang": null,
+      "prior": "en",
+      "group": "mixed",
+      "source": [
+        "es",
+        "en-us"
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "The",
+        "NSTM",
+        "pop."
+      ],
+      "utc_time": 1798002661.753209,
+      "language": "en",
+      "heard": "The NSTM pop. See you later.",
+      "suggestion": "The NSTM pop. See you later.",
+      "probability": 0.5251372456550598,
+      "blocked": null,
+      "retry": false,
+      "ms": 2685.89,
+      "asr_passes_ms": [
+        2684.032
+      ],
+      "peak_kib": 385944,
+      "words": 5,
+      "errors": 3,
+      "audio_sha256": "ff690dbff1b3fefecff72367afd2d2f61cf6886c6bb09609326bcc8764830b4f"
+    },
+    {
+      "id": 53,
+      "reference": "Voy a casa. Can you wait?",
+      "lang": null,
+      "prior": "en",
+      "group": "mixed",
+      "source": [
+        "es",
+        "en-us"
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "boy",
+        "kasa",
+        "can"
+      ],
+      "utc_time": 1798002664.542346,
+      "language": "en",
+      "heard": "boy kasa can you wait",
+      "suggestion": "boy kasa can you wait",
+      "probability": 0.7396338582038879,
+      "blocked": null,
+      "retry": false,
+      "ms": 2788.33,
+      "asr_passes_ms": [
+        2782.32
+      ],
+      "peak_kib": 385944,
+      "words": 6,
+      "errors": 3,
+      "audio_sha256": "9f01438e26cde3a431d2b2abb70a4bb6f31443442f4c2f235a89ce26484c0988"
+    },
+    {
+      "id": 53,
+      "reference": "Voy a casa. Can you wait?",
+      "lang": null,
+      "prior": "en",
+      "group": "mixed",
+      "source": [
+        "es",
+        "en-us"
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "boy",
+        "kasa",
+        "can"
+      ],
+      "utc_time": 1798002669.5413868,
+      "language": "en",
+      "heard": "boy kasa can you wait",
+      "suggestion": "boy kasa can you wait",
+      "probability": 0.7396338582038879,
+      "blocked": null,
+      "retry": false,
+      "ms": 4998.55,
+      "asr_passes_ms": [
+        4996.646
+      ],
+      "peak_kib": 385944,
+      "words": 6,
+      "errors": 3,
+      "audio_sha256": "9f01438e26cde3a431d2b2abb70a4bb6f31443442f4c2f235a89ce26484c0988"
+    },
+    {
+      "id": 1,
+      "reference": "Voy para allá.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": null,
+      "utc_time": 1798002671.9660022,
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "Speech was too uncertain. Please repeat or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 2424.03,
+      "asr_passes_ms": [
+        1801.934
+      ],
+      "peak_kib": 385944,
+      "words": 3,
+      "errors": 3,
+      "audio_sha256": "91a70787dca9417a62f377dcc931b0d5c00cf6204f443edbb886a5bfe93273fe"
+    },
+    {
+      "id": 1,
+      "reference": "Voy para allá.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Boy,",
+        "pal,",
+        "I",
+        "love"
+      ],
+      "utc_time": 1798002674.4406095,
+      "language": "en",
+      "heard": "Boy, pal, I love you!",
+      "suggestion": "Boy, pal, I love you!",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2474.24,
+      "asr_passes_ms": [
+        1690.918,
+        780.24
+      ],
+      "peak_kib": 385944,
+      "words": 3,
+      "errors": 5,
+      "audio_sha256": "91a70787dca9417a62f377dcc931b0d5c00cf6204f443edbb886a5bfe93273fe"
+    },
+    {
+      "id": 21,
+      "reference": "¿Dónde dejé mi teléfono?",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        185
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "¿Dónde",
+        "meje,",
+        "mi"
+      ],
+      "utc_time": 1798002677.1751652,
+      "language": "es",
+      "heard": "¿Dónde meje, mi teléfono?",
+      "suggestion": "¿Dónde meje, mi teléfono?",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2733.9,
+      "asr_passes_ms": [
+        2088.548,
+        642.628
+      ],
+      "peak_kib": 385944,
+      "words": 4,
+      "errors": 1,
+      "audio_sha256": "aa653204dd65257203f2f0fe1c6a03adf518a79a1aa7b7cd3035ca20e8b8ed1d"
+    },
+    {
+      "id": 21,
+      "reference": "¿Dónde dejé mi teléfono?",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        185
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": null,
+      "utc_time": 1798002679.8257804,
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "Speech was too uncertain. Please repeat or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 2650.19,
+      "asr_passes_ms": [
+        1945.377
+      ],
+      "peak_kib": 385944,
+      "words": 4,
+      "errors": 4,
+      "audio_sha256": "aa653204dd65257203f2f0fe1c6a03adf518a79a1aa7b7cd3035ca20e8b8ed1d"
+    },
+    {
+      "id": 22,
+      "reference": "Try the blue one first.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        185
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Try",
+        "the",
+        "blue"
+      ],
+      "utc_time": 1798002682.8680317,
+      "language": "en",
+      "heard": "Try the blue one first.",
+      "suggestion": "Try the blue one first.",
+      "probability": 0.9595316052436829,
+      "blocked": null,
+      "retry": false,
+      "ms": 3041.59,
+      "asr_passes_ms": [
+        3039.351
+      ],
+      "peak_kib": 385944,
+      "words": 5,
+      "errors": 0,
+      "audio_sha256": "4e9c0e5e573bc67dcf1749f6a01011fccddab75029a3590c035f05ce45184bb5"
+    },
+    {
+      "id": 22,
+      "reference": "Try the blue one first.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        185
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Try",
+        "the",
+        "blue"
+      ],
+      "utc_time": 1798002685.3694627,
+      "language": "en",
+      "heard": "Try the blue one first.",
+      "suggestion": "Try the blue one first.",
+      "probability": 0.9595316052436829,
+      "blocked": null,
+      "retry": false,
+      "ms": 2501.16,
+      "asr_passes_ms": [
+        2499.536
+      ],
+      "peak_kib": 385944,
+      "words": 5,
+      "errors": 0,
+      "audio_sha256": "4e9c0e5e573bc67dcf1749f6a01011fccddab75029a3590c035f05ce45184bb5"
+    },
+    {
+      "id": 54,
+      "reference": "Never call anyone after ten.",
+      "lang": "en",
+      "prior": "es",
+      "group": "holdout",
+      "source": [
+        "en-us",
+        150
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "10."
+      ],
+      "utc_time": 1798002688.7834349,
+      "language": "en",
+      "heard": "Never call anyone after 10.",
+      "suggestion": "Never call anyone after 10.",
+      "probability": 0.9006527662277222,
+      "blocked": null,
+      "retry": false,
+      "ms": 3413.44,
+      "asr_passes_ms": [
+        3410.665
+      ],
+      "peak_kib": 385944,
+      "words": 5,
+      "errors": 1,
+      "audio_sha256": "175cee595bc0270eea850371d7aa5ab57b7f046dc4310b93f8851811cd6fd3e5"
+    },
+    {
+      "id": 54,
+      "reference": "Never call anyone after ten.",
+      "lang": "en",
+      "prior": "es",
+      "group": "holdout",
+      "source": [
+        "en-us",
+        150
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "10."
+      ],
+      "utc_time": 1798002691.1297781,
+      "language": "en",
+      "heard": "Never call anyone after 10.",
+      "suggestion": "Never call anyone after 10.",
+      "probability": 0.9006527662277222,
+      "blocked": null,
+      "retry": false,
+      "ms": 2315.39,
+      "asr_passes_ms": [
+        2313.22
+      ],
+      "peak_kib": 385944,
+      "words": 5,
+      "errors": 1,
+      "audio_sha256": "175cee595bc0270eea850371d7aa5ab57b7f046dc4310b93f8851811cd6fd3e5"
+    },
+    {
+      "id": 55,
+      "reference": "Todavía no quiero salir.",
+      "lang": "es",
+      "prior": "en",
+      "group": "holdout",
+      "source": [
+        "es",
+        150
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Toma",
+        "mía",
+        "quiero"
+      ],
+      "utc_time": 1798002693.7293935,
+      "language": "es",
+      "heard": "Toma mía no quiero salir.",
+      "suggestion": "Toma mía no quiero salir.",
+      "probability": 0.26143592596054077,
+      "blocked": null,
+      "retry": false,
+      "ms": 2598.55,
+      "asr_passes_ms": [
+        2596.483
+      ],
+      "peak_kib": 385944,
+      "words": 4,
+      "errors": 2,
+      "audio_sha256": "ed30b4b05dec5f4774e521e005fab25b26405628a72ee7dcecdfb936efcb9199"
+    },
+    {
+      "id": 55,
+      "reference": "Todavía no quiero salir.",
+      "lang": "es",
+      "prior": "en",
+      "group": "holdout",
+      "source": [
+        "es",
+        150
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Toma",
+        "mía",
+        "quiero"
+      ],
+      "utc_time": 1798002696.876315,
+      "language": "es",
+      "heard": "Toma mía no quiero salir.",
+      "suggestion": "Toma mía no quiero salir.",
+      "probability": 0.26143592596054077,
+      "blocked": null,
+      "retry": false,
+      "ms": 3146.52,
+      "asr_passes_ms": [
+        3141.831
+      ],
+      "peak_kib": 385944,
+      "words": 4,
+      "errors": 2,
+      "audio_sha256": "ed30b4b05dec5f4774e521e005fab25b26405628a72ee7dcecdfb936efcb9199"
+    },
+    {
+      "id": 56,
+      "reference": "Her name is Lucy.",
+      "lang": "en",
+      "prior": "es",
+      "group": "holdout",
+      "source": [
+        "en-gb",
+        150
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Her",
+        "Lucy"
+      ],
+      "utc_time": 1798002700.1341143,
+      "language": "en",
+      "heard": "Her name is Lucy",
+      "suggestion": "Her name is Lucy",
+      "probability": 0.5676183700561523,
+      "blocked": null,
+      "retry": false,
+      "ms": 3256.76,
+      "asr_passes_ms": [
+        3254.315
+      ],
+      "peak_kib": 385944,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "3b947e4462553c63d3f3e94b7c25e8b25f30b1edd6acceb6567d51f2284632e6"
+    },
+    {
+      "id": 56,
+      "reference": "Her name is Lucy.",
+      "lang": "en",
+      "prior": "es",
+      "group": "holdout",
+      "source": [
+        "en-gb",
+        150
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Her",
+        "Lucy"
+      ],
+      "utc_time": 1798002704.1329627,
+      "language": "en",
+      "heard": "Her name is Lucy",
+      "suggestion": "Her name is Lucy",
+      "probability": 0.5676183700561523,
+      "blocked": null,
+      "retry": false,
+      "ms": 3998.5,
+      "asr_passes_ms": [
+        3994.975
+      ],
+      "peak_kib": 385944,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "3b947e4462553c63d3f3e94b7c25e8b25f30b1edd6acceb6567d51f2284632e6"
+    },
+    {
+      "id": 57,
+      "reference": "Mi nombre es Clara.",
+      "lang": "es",
+      "prior": "en",
+      "group": "holdout",
+      "source": [
+        "es",
+        150
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Mi",
+        "Clara"
+      ],
+      "utc_time": 1798002708.8183644,
+      "language": "es",
+      "heard": "Mi nombre es Clara",
+      "suggestion": "Mi nombre es Clara",
+      "probability": 0.31317493319511414,
+      "blocked": null,
+      "retry": false,
+      "ms": 4679.72,
+      "asr_passes_ms": [
+        4637.394
+      ],
+      "peak_kib": 385944,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "2e9c1340da026f47b9fb57ec7624138c205adafa8d9901e23b40a88981f4162b"
+    },
+    {
+      "id": 57,
+      "reference": "Mi nombre es Clara.",
+      "lang": "es",
+      "prior": "en",
+      "group": "holdout",
+      "source": [
+        "es",
+        150
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Mi",
+        "Clara"
+      ],
+      "utc_time": 1798002713.5473602,
+      "language": "es",
+      "heard": "Mi nombre es Clara",
+      "suggestion": "Mi nombre es Clara",
+      "probability": 0.31317493319511414,
+      "blocked": null,
+      "retry": false,
+      "ms": 4728.6,
+      "asr_passes_ms": [
+        4718.507
+      ],
+      "peak_kib": 385944,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "2e9c1340da026f47b9fb57ec7624138c205adafa8d9901e23b40a88981f4162b"
+    },
+    {
+      "id": 58,
+      "reference": "The train leaves at twenty past eight.",
+      "lang": "en",
+      "prior": "es",
+      "group": "holdout",
+      "source": [
+        "en-us",
+        150
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "The",
+        "leaves",
+        "p"
+      ],
+      "utc_time": 1798002717.8622925,
+      "language": "en",
+      "heard": "The train leaves at 20 p.m.",
+      "suggestion": "The train leaves at 20 p.m.",
+      "probability": 0.9150197505950928,
+      "blocked": null,
+      "retry": false,
+      "ms": 4313.96,
+      "asr_passes_ms": [
+        4311.832
+      ],
+      "peak_kib": 385944,
+      "words": 7,
+      "errors": 3,
+      "audio_sha256": "fb4d70e2a7647790718dd5444f29721dbfc96274bf153890649eb98103bed1e0"
+    },
+    {
+      "id": 58,
+      "reference": "The train leaves at twenty past eight.",
+      "lang": "en",
+      "prior": "es",
+      "group": "holdout",
+      "source": [
+        "en-us",
+        150
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "The",
+        "leaves",
+        "p"
+      ],
+      "utc_time": 1798002721.0434217,
+      "language": "en",
+      "heard": "The train leaves at 20 p.m.",
+      "suggestion": "The train leaves at 20 p.m.",
+      "probability": 0.9150197505950928,
+      "blocked": null,
+      "retry": false,
+      "ms": 3180.58,
+      "asr_passes_ms": [
+        3178.49
+      ],
+      "peak_kib": 385944,
+      "words": 7,
+      "errors": 3,
+      "audio_sha256": "fb4d70e2a7647790718dd5444f29721dbfc96274bf153890649eb98103bed1e0"
+    },
+    {
+      "id": 59,
+      "reference": "Necesito treinta y tres cajas.",
+      "lang": "es",
+      "prior": "en",
+      "group": "holdout",
+      "source": [
+        "es",
+        150
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "pintar",
+        "y"
+      ],
+      "utc_time": 1798002723.717125,
+      "language": "es",
+      "heard": "Necesito pintar y pescarjas",
+      "suggestion": "Necesito pintar y pescarjas",
+      "probability": 0.5041989684104919,
+      "blocked": null,
+      "retry": false,
+      "ms": 2673.11,
+      "asr_passes_ms": [
+        2671.347
+      ],
+      "peak_kib": 385944,
+      "words": 5,
+      "errors": 3,
+      "audio_sha256": "d1133e8113ce7ae59a15ffa043a875d51219c2561a364c24ed5cf5e2010952a0"
+    },
+    {
+      "id": 59,
+      "reference": "Necesito treinta y tres cajas.",
+      "lang": "es",
+      "prior": "en",
+      "group": "holdout",
+      "source": [
+        "es",
+        150
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "pintar",
+        "y"
+      ],
+      "utc_time": 1798002726.7774222,
+      "language": "es",
+      "heard": "Necesito pintar y pescarjas",
+      "suggestion": "Necesito pintar y pescarjas",
+      "probability": 0.5041989684104919,
+      "blocked": null,
+      "retry": false,
+      "ms": 3059.98,
+      "asr_passes_ms": [
+        3058.015
+      ],
+      "peak_kib": 385944,
+      "words": 5,
+      "errors": 3,
+      "audio_sha256": "d1133e8113ce7ae59a15ffa043a875d51219c2561a364c24ed5cf5e2010952a0"
+    },
+    {
+      "id": 60,
+      "reference": "Cancel the last request.",
+      "lang": "en",
+      "prior": "es",
+      "group": "holdout",
+      "source": [
+        "en-us",
+        150
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Cancel",
+        "request."
+      ],
+      "utc_time": 1798002730.1744392,
+      "language": "en",
+      "heard": "Cancel the last request.",
+      "suggestion": "Cancel the last request.",
+      "probability": 0.8999019861221313,
+      "blocked": null,
+      "retry": false,
+      "ms": 3396.32,
+      "asr_passes_ms": [
+        3394.251
+      ],
+      "peak_kib": 385944,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "a2bca48c8ed998d1743d4a33b8b715ffc142d1f9d1160c26bf44c9f3f161b2dd"
+    },
+    {
+      "id": 60,
+      "reference": "Cancel the last request.",
+      "lang": "en",
+      "prior": "es",
+      "group": "holdout",
+      "source": [
+        "en-us",
+        150
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Cancel",
+        "request."
+      ],
+      "utc_time": 1798002732.4511547,
+      "language": "en",
+      "heard": "Cancel the last request.",
+      "suggestion": "Cancel the last request.",
+      "probability": 0.8999019861221313,
+      "blocked": null,
+      "retry": false,
+      "ms": 2276.41,
+      "asr_passes_ms": [
+        2273.016
+      ],
+      "peak_kib": 385944,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "a2bca48c8ed998d1743d4a33b8b715ffc142d1f9d1160c26bf44c9f3f161b2dd"
+    },
+    {
+      "id": 61,
+      "reference": "Por favor no cambies mi nombre.",
+      "lang": "es",
+      "prior": "en",
+      "group": "holdout",
+      "source": [
+        "es",
+        150
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Por",
+        "cambias"
+      ],
+      "utc_time": 1798002735.051308,
+      "language": "es",
+      "heard": "Por favor no cambias mi nombre.",
+      "suggestion": "Por favor no cambias mi nombre.",
+      "probability": 0.41431310772895813,
+      "blocked": null,
+      "retry": false,
+      "ms": 2599.54,
+      "asr_passes_ms": [
+        2597.983
+      ],
+      "peak_kib": 385944,
+      "words": 6,
+      "errors": 1,
+      "audio_sha256": "98d9a9aa00e5db95722cd1a721389976132c547e900c4ca74841b71c1517c517"
+    },
+    {
+      "id": 61,
+      "reference": "Por favor no cambies mi nombre.",
+      "lang": "es",
+      "prior": "en",
+      "group": "holdout",
+      "source": [
+        "es",
+        150
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Por",
+        "cambias"
+      ],
+      "utc_time": 1798002738.5579236,
+      "language": "es",
+      "heard": "Por favor no cambias mi nombre.",
+      "suggestion": "Por favor no cambias mi nombre.",
+      "probability": 0.41431310772895813,
+      "blocked": null,
+      "retry": false,
+      "ms": 3503.76,
+      "asr_passes_ms": [
+        3501.502
+      ],
+      "peak_kib": 385944,
+      "words": 6,
+      "errors": 1,
+      "audio_sha256": "98d9a9aa00e5db95722cd1a721389976132c547e900c4ca74841b71c1517c517"
+    },
+    {
+      "id": 62,
+      "reference": "Good morning. No quiero café.",
+      "lang": null,
+      "prior": "es",
+      "group": "holdout",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Café."
+      ],
+      "utc_time": 1798002741.3402014,
+      "language": "en",
+      "heard": "Good morning, Nokia Café.",
+      "suggestion": "Good morning, Nokia Café.",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2781.67,
+      "asr_passes_ms": [
+        2172.096,
+        607.906
+      ],
+      "peak_kib": 385944,
+      "words": 5,
+      "errors": 2,
+      "audio_sha256": "049eeee1b49bb2482341ae126d8122ce6944e2a58dffeb6bc09b1e148633b151"
+    },
+    {
+      "id": 62,
+      "reference": "Good morning. No quiero café.",
+      "lang": null,
+      "prior": "es",
+      "group": "holdout",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Café"
+      ],
+      "utc_time": 1798002749.5607975,
+      "language": "en",
+      "heard": "Good morning, Nokia Café",
+      "suggestion": "Good morning, Nokia Café",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 8220.26,
+      "asr_passes_ms": [
+        7711.263,
+        506.64
+      ],
+      "peak_kib": 386472,
+      "words": 5,
+      "errors": 2,
+      "audio_sha256": "049eeee1b49bb2482341ae126d8122ce6944e2a58dffeb6bc09b1e148633b151"
+    },
+    {
+      "id": 63,
+      "reference": "Ahora sí. See you tomorrow.",
+      "lang": null,
+      "prior": "en",
+      "group": "holdout",
+      "source": [
+        "es",
+        "en-us"
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "I'll"
+      ],
+      "utc_time": 1798002755.9382937,
+      "language": "en",
+      "heard": "I'll see. See you tomorrow.",
+      "suggestion": "I'll see. See you tomorrow.",
+      "probability": 0.7697721123695374,
+      "blocked": null,
+      "retry": false,
+      "ms": 6376.9,
+      "asr_passes_ms": [
+        6373.931
+      ],
+      "peak_kib": 386472,
+      "words": 5,
+      "errors": 3,
+      "audio_sha256": "411c2bbfa3462cfbd7ede9a41043132d6cd3ae4c9a69b0b310c622656135209e"
+    },
+    {
+      "id": 63,
+      "reference": "Ahora sí. See you tomorrow.",
+      "lang": null,
+      "prior": "en",
+      "group": "holdout",
+      "source": [
+        "es",
+        "en-us"
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "I'll"
+      ],
+      "utc_time": 1798002759.1224978,
+      "language": "en",
+      "heard": "I'll see. See you tomorrow.",
+      "suggestion": "I'll see. See you tomorrow.",
+      "probability": 0.7697721123695374,
+      "blocked": null,
+      "retry": false,
+      "ms": 3183.8,
+      "asr_passes_ms": [
+        3179.592
+      ],
+      "peak_kib": 386472,
+      "words": 5,
+      "errors": 3,
+      "audio_sha256": "411c2bbfa3462cfbd7ede9a41043132d6cd3ae4c9a69b0b310c622656135209e"
+    },
+    {
+      "id": 64,
+      "reference": "Never call anyone after ten.",
+      "lang": "en",
+      "prior": "es",
+      "group": "speech_noise",
+      "source": [
+        "en-us",
+        150,
+        700
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Never"
+      ],
+      "utc_time": 1798002761.4294112,
+      "language": "en",
+      "heard": "Never call anyone after 10",
+      "suggestion": "Never call anyone after 10",
+      "probability": 0.9623944163322449,
+      "blocked": null,
+      "retry": false,
+      "ms": 2305.92,
+      "asr_passes_ms": [
+        2300.759
+      ],
+      "peak_kib": 386472,
+      "words": 5,
+      "errors": 1,
+      "audio_sha256": "5f10b553aafa08f1049e9e9c90a6af17578771de67a701bb1adcd6d859b1f0bc"
+    },
+    {
+      "id": 64,
+      "reference": "Never call anyone after ten.",
+      "lang": "en",
+      "prior": "es",
+      "group": "speech_noise",
+      "source": [
+        "en-us",
+        150,
+        700
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Never"
+      ],
+      "utc_time": 1798002763.924969,
+      "language": "en",
+      "heard": "Never call anyone after 10",
+      "suggestion": "Never call anyone after 10",
+      "probability": 0.9623944163322449,
+      "blocked": null,
+      "retry": false,
+      "ms": 2494.14,
+      "asr_passes_ms": [
+        2492.157
+      ],
+      "peak_kib": 386472,
+      "words": 5,
+      "errors": 1,
+      "audio_sha256": "5f10b553aafa08f1049e9e9c90a6af17578771de67a701bb1adcd6d859b1f0bc"
+    },
+    {
+      "id": 65,
+      "reference": "Todavía no quiero salir.",
+      "lang": "es",
+      "prior": "en",
+      "group": "speech_noise",
+      "source": [
+        "es",
+        150,
+        701
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Toma",
+        "mía"
+      ],
+      "utc_time": 1798002766.7728686,
+      "language": "es",
+      "heard": "Toma mía no quiero salir.",
+      "suggestion": "Toma mía no quiero salir.",
+      "probability": 0.5133121013641357,
+      "blocked": null,
+      "retry": false,
+      "ms": 2847.28,
+      "asr_passes_ms": [
+        2843.818
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 2,
+      "audio_sha256": "f5f4bc2b67581ab82df65ac041bed60a6afa0f6dfb1e88edfc3882ce832bacfa"
+    },
+    {
+      "id": 65,
+      "reference": "Todavía no quiero salir.",
+      "lang": "es",
+      "prior": "en",
+      "group": "speech_noise",
+      "source": [
+        "es",
+        150,
+        701
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Toma",
+        "mía"
+      ],
+      "utc_time": 1798002769.358953,
+      "language": "es",
+      "heard": "Toma mía no quiero salir.",
+      "suggestion": "Toma mía no quiero salir.",
+      "probability": 0.5133121013641357,
+      "blocked": null,
+      "retry": false,
+      "ms": 2585.59,
+      "asr_passes_ms": [
+        2583.583
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 2,
+      "audio_sha256": "f5f4bc2b67581ab82df65ac041bed60a6afa0f6dfb1e88edfc3882ce832bacfa"
+    },
+    {
+      "id": 66,
+      "reference": "Her name is Lucy.",
+      "lang": "en",
+      "prior": "es",
+      "group": "speech_noise",
+      "source": [
+        "en-gb",
+        150,
+        702
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Lucie."
+      ],
+      "utc_time": 1798002772.2222362,
+      "language": "en",
+      "heard": "Her name is Lucie.",
+      "suggestion": "Her name is Lucie.",
+      "probability": 0.6670048832893372,
+      "blocked": null,
+      "retry": false,
+      "ms": 2862.75,
+      "asr_passes_ms": [
+        2859.005
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 1,
+      "audio_sha256": "3ecb16116447ba33c141f9251a573e8b860c45d575f1e255eb8e08c658e65c10"
+    },
+    {
+      "id": 66,
+      "reference": "Her name is Lucy.",
+      "lang": "en",
+      "prior": "es",
+      "group": "speech_noise",
+      "source": [
+        "en-gb",
+        150,
+        702
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Lucie."
+      ],
+      "utc_time": 1798002777.5289645,
+      "language": "en",
+      "heard": "Her name is Lucie.",
+      "suggestion": "Her name is Lucie.",
+      "probability": 0.6670048832893372,
+      "blocked": null,
+      "retry": false,
+      "ms": 5306.33,
+      "asr_passes_ms": [
+        5301.973
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 1,
+      "audio_sha256": "3ecb16116447ba33c141f9251a573e8b860c45d575f1e255eb8e08c658e65c10"
+    },
+    {
+      "id": 67,
+      "reference": "Mi nombre es Clara.",
+      "lang": "es",
+      "prior": "en",
+      "group": "speech_noise",
+      "source": [
+        "es",
+        150,
+        703
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Mi"
+      ],
+      "utc_time": 1798002780.8312876,
+      "language": "es",
+      "heard": "Mi nombre es Clara",
+      "suggestion": "Mi nombre es Clara",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 3300.68,
+      "asr_passes_ms": [
+        2602.034,
+        691.076
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "cae39238f867c4f5340ab5746293fac7a3799284dd56c7464ef5abd0caf331be"
+    },
+    {
+      "id": 67,
+      "reference": "Mi nombre es Clara.",
+      "lang": "es",
+      "prior": "en",
+      "group": "speech_noise",
+      "source": [
+        "es",
+        150,
+        703
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Mi"
+      ],
+      "utc_time": 1798002783.9243598,
+      "language": "es",
+      "heard": "Mi nombre es Clara",
+      "suggestion": "Mi nombre es Clara",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 3092.59,
+      "asr_passes_ms": [
+        2317.312,
+        770.843
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "cae39238f867c4f5340ab5746293fac7a3799284dd56c7464ef5abd0caf331be"
+    },
+    {
+      "id": 68,
+      "reference": "",
+      "lang": null,
+      "prior": "en",
+      "group": "silence",
+      "source": [
+        "white_noise",
+        701,
+        false
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": null,
+      "utc_time": 1798002786.2473905,
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "No supported speech recognized. Try again or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 2321.44,
+      "asr_passes_ms": [
+        2314.087,
+        6.964
+      ],
+      "peak_kib": 386472,
+      "words": 0,
+      "errors": 0,
+      "audio_sha256": "e0edc106999cd2c94f121dd6088b17ea1fa769117cbf953b6b47ca1c8a9a082b"
+    },
+    {
+      "id": 68,
+      "reference": "",
+      "lang": null,
+      "prior": "en",
+      "group": "silence",
+      "source": [
+        "white_noise",
+        701,
+        false
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": null,
+      "utc_time": 1798002788.2356324,
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "No supported speech recognized. Try again or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 1987.87,
+      "asr_passes_ms": [
+        1980.704,
+        6.659
+      ],
+      "peak_kib": 386472,
+      "words": 0,
+      "errors": 0,
+      "audio_sha256": "e0edc106999cd2c94f121dd6088b17ea1fa769117cbf953b6b47ca1c8a9a082b"
+    },
+    {
+      "id": 69,
+      "reference": "",
+      "lang": null,
+      "prior": "es",
+      "group": "silence",
+      "source": [
+        "white_noise",
+        702,
+        false
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": null,
+      "utc_time": 1798002790.1161838,
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "No supported speech recognized. Try again or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 1879.83,
+      "asr_passes_ms": [
+        1839.986,
+        39.236
+      ],
+      "peak_kib": 386472,
+      "words": 0,
+      "errors": 0,
+      "audio_sha256": "4e6d90322654c336634b6d05e8f34f04db089def2ce2eb1946a344f2e886b9fa"
+    },
+    {
+      "id": 69,
+      "reference": "",
+      "lang": null,
+      "prior": "es",
+      "group": "silence",
+      "source": [
+        "white_noise",
+        702,
+        false
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": null,
+      "utc_time": 1798002792.374585,
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "No supported speech recognized. Try again or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 2257.95,
+      "asr_passes_ms": [
+        2250.741,
+        6.884
+      ],
+      "peak_kib": 386472,
+      "words": 0,
+      "errors": 0,
+      "audio_sha256": "4e6d90322654c336634b6d05e8f34f04db089def2ce2eb1946a344f2e886b9fa"
+    },
+    {
+      "id": 70,
+      "reference": "",
+      "lang": null,
+      "prior": "en",
+      "group": "silence",
+      "source": [
+        "white_noise",
+        703,
+        true
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": null,
+      "utc_time": 1798002794.8251445,
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "No supported speech recognized. Try again or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 2449.79,
+      "asr_passes_ms": [
+        2441.934,
+        7.6
+      ],
+      "peak_kib": 386472,
+      "words": 0,
+      "errors": 0,
+      "audio_sha256": "65e51061f4f89dea9841b7d97b7776aaad33f3274b83308cadff6b7571e1f49e"
+    },
+    {
+      "id": 70,
+      "reference": "",
+      "lang": null,
+      "prior": "en",
+      "group": "silence",
+      "source": [
+        "white_noise",
+        703,
+        true
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": null,
+      "utc_time": 1798002797.5392103,
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "No supported speech recognized. Try again or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 2713.75,
+      "asr_passes_ms": [
+        2707.768,
+        5.756
+      ],
+      "peak_kib": 386472,
+      "words": 0,
+      "errors": 0,
+      "audio_sha256": "65e51061f4f89dea9841b7d97b7776aaad33f3274b83308cadff6b7571e1f49e"
+    },
+    {
+      "id": 71,
+      "reference": "",
+      "lang": null,
+      "prior": "es",
+      "group": "silence",
+      "source": [
+        "white_noise",
+        704,
+        true
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": null,
+      "utc_time": 1798002799.66843,
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "No supported speech recognized. Try again or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 2128.58,
+      "asr_passes_ms": [
+        2119.01,
+        9.339
+      ],
+      "peak_kib": 386472,
+      "words": 0,
+      "errors": 0,
+      "audio_sha256": "12ab21b44510a50a739188b76a60cd1eb5fe3b5386175943deebc9d296a78033"
+    },
+    {
+      "id": 71,
+      "reference": "",
+      "lang": null,
+      "prior": "es",
+      "group": "silence",
+      "source": [
+        "white_noise",
+        704,
+        true
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": null,
+      "utc_time": 1798002801.7494888,
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "No supported speech recognized. Try again or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 2080.29,
+      "asr_passes_ms": [
+        2067.397,
+        12.626
+      ],
+      "peak_kib": 386472,
+      "words": 0,
+      "errors": 0,
+      "audio_sha256": "12ab21b44510a50a739188b76a60cd1eb5fe3b5386175943deebc9d296a78033"
+    },
+    {
+      "id": 3,
+      "reference": "Uno más.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es-419",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Uno",
+        "más."
+      ],
+      "utc_time": 1798002804.6478605,
+      "language": "es",
+      "heard": "Uno más.",
+      "suggestion": "Uno más.",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2897.73,
+      "asr_passes_ms": [
+        2300.943,
+        595.028
+      ],
+      "peak_kib": 386472,
+      "words": 2,
+      "errors": 0,
+      "audio_sha256": "f965f04c7ef2bca2b424ab6343f3cc42cee230bbb939e7b8d46a459b40fb777b"
+    },
+    {
+      "id": 3,
+      "reference": "Uno más.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es-419",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Uno",
+        "más."
+      ],
+      "utc_time": 1798002807.3140981,
+      "language": "es",
+      "heard": "Uno más.",
+      "suggestion": "Uno más.",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2665.6,
+      "asr_passes_ms": [
+        2418.381,
+        243.991
+      ],
+      "peak_kib": 386472,
+      "words": 2,
+      "errors": 0,
+      "audio_sha256": "f965f04c7ef2bca2b424ab6343f3cc42cee230bbb939e7b8d46a459b40fb777b"
+    },
+    {
+      "id": 4,
+      "reference": "Sorry.",
+      "lang": "en",
+      "prior": "es",
+      "group": "unsupported_switch",
+      "source": [
+        "en-gb",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Sorry"
+      ],
+      "utc_time": 1798002808.4013855,
+      "language": "en",
+      "heard": "Sorry",
+      "suggestion": "Sorry",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 1086.57,
+      "asr_passes_ms": [
+        885.793,
+        197.491
+      ],
+      "peak_kib": 386472,
+      "words": 1,
+      "errors": 0,
+      "audio_sha256": "d62fc05f6b8542e373495e563ae10c13d804153e5fce77006a8d6138bd8811f3"
+    },
+    {
+      "id": 4,
+      "reference": "Sorry.",
+      "lang": "en",
+      "prior": "es",
+      "group": "unsupported_switch",
+      "source": [
+        "en-gb",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Sorry"
+      ],
+      "utc_time": 1798002810.2344706,
+      "language": "en",
+      "heard": "Sorry",
+      "suggestion": "Sorry",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 1832.79,
+      "asr_passes_ms": [
+        1602.307,
+        227.883
+      ],
+      "peak_kib": 386472,
+      "words": 1,
+      "errors": 0,
+      "audio_sha256": "d62fc05f6b8542e373495e563ae10c13d804153e5fce77006a8d6138bd8811f3"
+    },
+    {
+      "id": 6,
+      "reference": "Voy mañana.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es-419",
+        185
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Boi",
+        "mania!"
+      ],
+      "utc_time": 1798002812.3692274,
+      "language": "en",
+      "heard": "Boi mania!",
+      "suggestion": "Boi mania!",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2134.3,
+      "asr_passes_ms": [
+        1651.885,
+        479.379
+      ],
+      "peak_kib": 386472,
+      "words": 2,
+      "errors": 2,
+      "audio_sha256": "f76d1259ea3200567e5623cb2fb98b033fed7ad23da6152793e810d020da64a1"
+    },
+    {
+      "id": 6,
+      "reference": "Voy mañana.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es-419",
+        185
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Boi",
+        "mania!"
+      ],
+      "utc_time": 1798002814.7446833,
+      "language": "en",
+      "heard": "Boi mania!",
+      "suggestion": "Boi mania!",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2375.09,
+      "asr_passes_ms": [
+        1356.614,
+        1015.06
+      ],
+      "peak_kib": 386472,
+      "words": 2,
+      "errors": 2,
+      "audio_sha256": "f76d1259ea3200567e5623cb2fb98b033fed7ad23da6152793e810d020da64a1"
+    },
+    {
+      "id": 7,
+      "reference": "No sé nada.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es-419",
+        185
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "No",
+        "sé",
+        "nada."
+      ],
+      "utc_time": 1798002817.3904958,
+      "language": "es",
+      "heard": "No sé nada.",
+      "suggestion": "No sé nada.",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2645.27,
+      "asr_passes_ms": [
+        2253.527,
+        389.225
+      ],
+      "peak_kib": 386472,
+      "words": 3,
+      "errors": 0,
+      "audio_sha256": "df0d26790b579f79c2f13182e7e7a1501fbb2a2287d6d0bbedb4b47c5cb067b6"
+    },
+    {
+      "id": 7,
+      "reference": "No sé nada.",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es-419",
+        185
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "No",
+        "sé",
+        "nada."
+      ],
+      "utc_time": 1798002819.5512497,
+      "language": "es",
+      "heard": "No sé nada.",
+      "suggestion": "No sé nada.",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2160.39,
+      "asr_passes_ms": [
+        1747.715,
+        410.595
+      ],
+      "peak_kib": 386472,
+      "words": 3,
+      "errors": 0,
+      "audio_sha256": "df0d26790b579f79c2f13182e7e7a1501fbb2a2287d6d0bbedb4b47c5cb067b6"
+    },
+    {
+      "id": 9,
+      "reference": "¿A qué hora?",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es-419",
+        185
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "¡Aquí",
+        "va!"
+      ],
+      "utc_time": 1798002822.0465727,
+      "language": "es",
+      "heard": "¡Aquí va!",
+      "suggestion": "¡Aquí va!",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2494.83,
+      "asr_passes_ms": [
+        2094.491,
+        398.258
+      ],
+      "peak_kib": 386472,
+      "words": 3,
+      "errors": 3,
+      "audio_sha256": "f5a0a64efe7793c39b70dca1d971ce7666b36938c13aff41767b66ee9db9c671"
+    },
+    {
+      "id": 9,
+      "reference": "¿A qué hora?",
+      "lang": "es",
+      "prior": "en",
+      "group": "unsupported_switch",
+      "source": [
+        "es-419",
+        185
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "¡Aquí",
+        "va!"
+      ],
+      "utc_time": 1798002824.7271218,
+      "language": "es",
+      "heard": "¡Aquí va!",
+      "suggestion": "¡Aquí va!",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2680.27,
+      "asr_passes_ms": [
+        2220.025,
+        454.303
+      ],
+      "peak_kib": 386472,
+      "words": 3,
+      "errors": 3,
+      "audio_sha256": "f5a0a64efe7793c39b70dca1d971ce7666b36938c13aff41767b66ee9db9c671"
+    },
+    {
+      "id": 10,
+      "reference": "Hello there.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Hello",
+        "Nair"
+      ],
+      "utc_time": 1798002826.4931746,
+      "language": "en",
+      "heard": "Hello Nair",
+      "suggestion": "Hello Nair",
+      "probability": 0.7712144255638123,
+      "blocked": null,
+      "retry": false,
+      "ms": 1765.59,
+      "asr_passes_ms": [
+        1763.107
+      ],
+      "peak_kib": 386472,
+      "words": 2,
+      "errors": 1,
+      "audio_sha256": "8a5479e505b5b368c8d08e67aca2bd9aeaf2376f61a65e2c1a3848cee6e1a643"
+    },
+    {
+      "id": 10,
+      "reference": "Hello there.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Hello",
+        "Nair"
+      ],
+      "utc_time": 1798002828.373356,
+      "language": "en",
+      "heard": "Hello Nair",
+      "suggestion": "Hello Nair",
+      "probability": 0.7712144255638123,
+      "blocked": null,
+      "retry": false,
+      "ms": 1879.92,
+      "asr_passes_ms": [
+        1877.659
+      ],
+      "peak_kib": 386472,
+      "words": 2,
+      "errors": 1,
+      "audio_sha256": "8a5479e505b5b368c8d08e67aca2bd9aeaf2376f61a65e2c1a3848cee6e1a643"
+    },
+    {
+      "id": 11,
+      "reference": "Hola, ¿todo bien?",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Ahora,",
+        "como"
+      ],
+      "utc_time": 1798002830.0595245,
+      "language": "es",
+      "heard": "Ahora, como bien...",
+      "suggestion": "Ahora, como bien...",
+      "probability": 0.8799455165863037,
+      "blocked": null,
+      "retry": false,
+      "ms": 1684.72,
+      "asr_passes_ms": [
+        1681.462
+      ],
+      "peak_kib": 386472,
+      "words": 3,
+      "errors": 2,
+      "audio_sha256": "37a8f803aa2927a9628258688103eb641e00970b4f9a1fb136fcbd1d48a19e89"
+    },
+    {
+      "id": 11,
+      "reference": "Hola, ¿todo bien?",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Ahora,",
+        "como"
+      ],
+      "utc_time": 1798002831.288304,
+      "language": "es",
+      "heard": "Ahora, como bien...",
+      "suggestion": "Ahora, como bien...",
+      "probability": 0.8799455165863037,
+      "blocked": null,
+      "retry": false,
+      "ms": 1228.16,
+      "asr_passes_ms": [
+        1224.904
+      ],
+      "peak_kib": 386472,
+      "words": 3,
+      "errors": 2,
+      "audio_sha256": "37a8f803aa2927a9628258688103eb641e00970b4f9a1fb136fcbd1d48a19e89"
+    },
+    {
+      "id": 12,
+      "reference": "Ready?",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Ready"
+      ],
+      "utc_time": 1798002832.955221,
+      "language": "en",
+      "heard": "Ready",
+      "suggestion": "Ready",
+      "probability": 0.5020551085472107,
+      "blocked": null,
+      "retry": false,
+      "ms": 1666.33,
+      "asr_passes_ms": [
+        1664.466
+      ],
+      "peak_kib": 386472,
+      "words": 1,
+      "errors": 0,
+      "audio_sha256": "62e2fc1b0a5db9480b1bf89bbf6f632511107911afb290c72b5812431a6e9220"
+    },
+    {
+      "id": 12,
+      "reference": "Ready?",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Ready"
+      ],
+      "utc_time": 1798002834.048921,
+      "language": "en",
+      "heard": "Ready",
+      "suggestion": "Ready",
+      "probability": 0.5020551085472107,
+      "blocked": null,
+      "retry": false,
+      "ms": 1093.48,
+      "asr_passes_ms": [
+        1092.073
+      ],
+      "peak_kib": 386472,
+      "words": 1,
+      "errors": 0,
+      "audio_sha256": "62e2fc1b0a5db9480b1bf89bbf6f632511107911afb290c72b5812431a6e9220"
+    },
+    {
+      "id": 13,
+      "reference": "Buenas tardes.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "¡Ve",
+        "estarles!"
+      ],
+      "utc_time": 1798002835.5172148,
+      "language": "es",
+      "heard": "¡Ve a estarles!",
+      "suggestion": "¡Ve a estarles!",
+      "probability": 0.6247560977935791,
+      "blocked": null,
+      "retry": false,
+      "ms": 1467.89,
+      "asr_passes_ms": [
+        1466.468
+      ],
+      "peak_kib": 386472,
+      "words": 2,
+      "errors": 3,
+      "audio_sha256": "a8a9be51c89c08105047cd678faf71e44bd841feb978d3e59b300c65f60f66f9"
+    },
+    {
+      "id": 13,
+      "reference": "Buenas tardes.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "¡Ve",
+        "estarles!"
+      ],
+      "utc_time": 1798002837.0014434,
+      "language": "es",
+      "heard": "¡Ve a estarles!",
+      "suggestion": "¡Ve a estarles!",
+      "probability": 0.6247560977935791,
+      "blocked": null,
+      "retry": false,
+      "ms": 1483.6,
+      "asr_passes_ms": [
+        1481.551
+      ],
+      "peak_kib": 386472,
+      "words": 2,
+      "errors": 3,
+      "audio_sha256": "a8a9be51c89c08105047cd678faf71e44bd841feb978d3e59b300c65f60f66f9"
+    },
+    {
+      "id": 14,
+      "reference": "Good evening.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-gb",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Good"
+      ],
+      "utc_time": 1798002838.3723662,
+      "language": "en",
+      "heard": "Good evening.",
+      "suggestion": "Good evening.",
+      "probability": 0.7590197920799255,
+      "blocked": null,
+      "retry": false,
+      "ms": 1370.14,
+      "asr_passes_ms": [
+        1368.406
+      ],
+      "peak_kib": 386472,
+      "words": 2,
+      "errors": 0,
+      "audio_sha256": "5b9da83d98854cdafe50ab687822f7fb2f9b8ac093e61cab552f7c40f32c5138"
+    },
+    {
+      "id": 14,
+      "reference": "Good evening.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-gb",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Good"
+      ],
+      "utc_time": 1798002839.9648628,
+      "language": "en",
+      "heard": "Good evening.",
+      "suggestion": "Good evening.",
+      "probability": 0.7590197920799255,
+      "blocked": null,
+      "retry": false,
+      "ms": 1592.19,
+      "asr_passes_ms": [
+        1590.772
+      ],
+      "peak_kib": 386472,
+      "words": 2,
+      "errors": 0,
+      "audio_sha256": "5b9da83d98854cdafe50ab687822f7fb2f9b8ac093e61cab552f7c40f32c5138"
+    },
+    {
+      "id": 16,
+      "reference": "Please call Naomi tomorrow.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Naomi",
+        "tomorrow."
+      ],
+      "utc_time": 1798002841.3142323,
+      "language": "en",
+      "heard": "Please call Naomi tomorrow.",
+      "suggestion": "Please call Naomi tomorrow.",
+      "probability": 0.7751015424728394,
+      "blocked": null,
+      "retry": false,
+      "ms": 1348.92,
+      "asr_passes_ms": [
+        1347.243
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "f5054ac2ca69af5d8232c310dea173ba42327b61103313fb2546d133a5f1a8b9"
+    },
+    {
+      "id": 16,
+      "reference": "Please call Naomi tomorrow.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Naomi",
+        "tomorrow."
+      ],
+      "utc_time": 1798002842.4680932,
+      "language": "en",
+      "heard": "Please call Naomi tomorrow.",
+      "suggestion": "Please call Naomi tomorrow.",
+      "probability": 0.7751015424728394,
+      "blocked": null,
+      "retry": false,
+      "ms": 1153.5,
+      "asr_passes_ms": [
+        1152.151
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "f5054ac2ca69af5d8232c310dea173ba42327b61103313fb2546d133a5f1a8b9"
+    },
+    {
+      "id": 17,
+      "reference": "El martes vi a Carlos en Mérida.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "El",
+        "marteslí",
+        "acarlos",
+        "medio."
+      ],
+      "utc_time": 1798002843.7857978,
+      "language": "es",
+      "heard": "El marteslí acarlos en medio.",
+      "suggestion": "El marteslí acarlos en medio.",
+      "probability": 0.8208451271057129,
+      "blocked": null,
+      "retry": false,
+      "ms": 1317.21,
+      "asr_passes_ms": [
+        1315.689
+      ],
+      "peak_kib": 386472,
+      "words": 7,
+      "errors": 5,
+      "audio_sha256": "6db054345402886baa21379d250f5493a90ed4b44e1c92c08c51006afce48f1a"
+    },
+    {
+      "id": 17,
+      "reference": "El martes vi a Carlos en Mérida.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "El",
+        "marteslí",
+        "acarlos",
+        "medio."
+      ],
+      "utc_time": 1798002845.039083,
+      "language": "es",
+      "heard": "El marteslí acarlos en medio.",
+      "suggestion": "El marteslí acarlos en medio.",
+      "probability": 0.8208451271057129,
+      "blocked": null,
+      "retry": false,
+      "ms": 1252.97,
+      "asr_passes_ms": [
+        1251.488
+      ],
+      "peak_kib": 386472,
+      "words": 7,
+      "errors": 5,
+      "audio_sha256": "6db054345402886baa21379d250f5493a90ed4b44e1c92c08c51006afce48f1a"
+    },
+    {
+      "id": 19,
+      "reference": "El viernes llegan cinco personas.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "hiergan",
+        "cooper"
+      ],
+      "utc_time": 1798002846.4166167,
+      "language": "es",
+      "heard": "El viernes hiergan sin cooper sonas.",
+      "suggestion": "El viernes hiergan sin cooper sonas.",
+      "probability": 0.9485110640525818,
+      "blocked": null,
+      "retry": false,
+      "ms": 1376.98,
+      "asr_passes_ms": [
+        1375.43
+      ],
+      "peak_kib": 386472,
+      "words": 5,
+      "errors": 4,
+      "audio_sha256": "9dfc7799b0866fdd15311e35594944c0bf6491f4a9dd93512711eaf8355dff8b"
+    },
+    {
+      "id": 19,
+      "reference": "El viernes llegan cinco personas.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "hiergan",
+        "cooper"
+      ],
+      "utc_time": 1798002848.0446374,
+      "language": "es",
+      "heard": "El viernes hiergan sin cooper sonas.",
+      "suggestion": "El viernes hiergan sin cooper sonas.",
+      "probability": 0.9485110640525818,
+      "blocked": null,
+      "retry": false,
+      "ms": 1627.71,
+      "asr_passes_ms": [
+        1625.1
+      ],
+      "peak_kib": 386472,
+      "words": 5,
+      "errors": 4,
+      "audio_sha256": "9dfc7799b0866fdd15311e35594944c0bf6491f4a9dd93512711eaf8355dff8b"
+    },
+    {
+      "id": 20,
+      "reference": "Could you check the time again?",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-gb",
+        185
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Could"
+      ],
+      "utc_time": 1798002849.1428826,
+      "language": "en",
+      "heard": "Could you check the time again?",
+      "suggestion": "Could you check the time again?",
+      "probability": 0.8034525513648987,
+      "blocked": null,
+      "retry": false,
+      "ms": 1096.96,
+      "asr_passes_ms": [
+        1093.907
+      ],
+      "peak_kib": 386472,
+      "words": 6,
+      "errors": 0,
+      "audio_sha256": "56563fbc776de1df8fc4460c04204a02455d3aa30313f0229a3f089d5dff46f8"
+    },
+    {
+      "id": 20,
+      "reference": "Could you check the time again?",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-gb",
+        185
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Could"
+      ],
+      "utc_time": 1798002850.5745063,
+      "language": "en",
+      "heard": "Could you check the time again?",
+      "suggestion": "Could you check the time again?",
+      "probability": 0.8034525513648987,
+      "blocked": null,
+      "retry": false,
+      "ms": 1431.16,
+      "asr_passes_ms": [
+        1429.657
+      ],
+      "peak_kib": 386472,
+      "words": 6,
+      "errors": 0,
+      "audio_sha256": "56563fbc776de1df8fc4460c04204a02455d3aa30313f0229a3f089d5dff46f8"
+    },
+    {
+      "id": 24,
+      "reference": "Chévere, vamos a comer.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        185
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Ok,",
+        "vamos"
+      ],
+      "utc_time": 1798002851.963884,
+      "language": "es",
+      "heard": "Ok, vamos a comer.",
+      "suggestion": "Ok, vamos a comer.",
+      "probability": 0.8980218768119812,
+      "blocked": null,
+      "retry": false,
+      "ms": 1388.86,
+      "asr_passes_ms": [
+        1382.9
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 1,
+      "audio_sha256": "724d0166014d3a74c7a454c6d331b54dee3975bb95208977dc76d4a2c525465c"
+    },
+    {
+      "id": 24,
+      "reference": "Chévere, vamos a comer.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        185
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Ok,",
+        "vamos"
+      ],
+      "utc_time": 1798002853.1881876,
+      "language": "es",
+      "heard": "Ok, vamos a comer.",
+      "suggestion": "Ok, vamos a comer.",
+      "probability": 0.8980218768119812,
+      "blocked": null,
+      "retry": false,
+      "ms": 1223.47,
+      "asr_passes_ms": [
+        1221.611
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 1,
+      "audio_sha256": "724d0166014d3a74c7a454c6d331b54dee3975bb95208977dc76d4a2c525465c"
+    },
+    {
+      "id": 29,
+      "reference": "¿Ya sabes cuánto van a costar las entradas?",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_02484_01513680092",
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Ya"
+      ],
+      "utc_time": 1798002854.6163855,
+      "language": "es",
+      "heard": "Ya sabes cuánto van a costar las entradas.",
+      "suggestion": "Ya sabes cuánto van a costar las entradas.",
+      "probability": 0.9912891387939453,
+      "blocked": null,
+      "retry": false,
+      "ms": 1427.57,
+      "asr_passes_ms": [
+        1424.866
+      ],
+      "peak_kib": 386472,
+      "words": 8,
+      "errors": 0,
+      "audio_sha256": "440483ac7625491ab7eb6d1312fbb5c23a25972cb0477edb10196728d6569580"
+    },
+    {
+      "id": 29,
+      "reference": "¿Ya sabes cuánto van a costar las entradas?",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_02484_01513680092",
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Ya"
+      ],
+      "utc_time": 1798002856.394435,
+      "language": "es",
+      "heard": "Ya sabes cuánto van a costar las entradas.",
+      "suggestion": "Ya sabes cuánto van a costar las entradas.",
+      "probability": 0.9912891387939453,
+      "blocked": null,
+      "retry": false,
+      "ms": 1777.43,
+      "asr_passes_ms": [
+        1774.883
+      ],
+      "peak_kib": 386472,
+      "words": 8,
+      "errors": 0,
+      "audio_sha256": "440483ac7625491ab7eb6d1312fbb5c23a25972cb0477edb10196728d6569580"
+    },
+    {
+      "id": 30,
+      "reference": "¿Usted está interesado en las olimpiadas o en en el mundial de gimnasia que menciono después?",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_06136_01246918517",
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "está",
+        "mundial"
+      ],
+      "utc_time": 1798002858.1855621,
+      "language": "es",
+      "heard": "¿Usted está interesado en las olimpiadas o en el mundial de gimnasia que mencionó después?",
+      "suggestion": "¿Usted está interesado en las olimpiadas o en el mundial de gimnasia que mencionó después?",
+      "probability": 0.9915263056755066,
+      "blocked": null,
+      "retry": false,
+      "ms": 1789.83,
+      "asr_passes_ms": [
+        1783.652
+      ],
+      "peak_kib": 386472,
+      "words": 16,
+      "errors": 1,
+      "audio_sha256": "d22e6cbf38e28a4af46122b19dbe4597f5150cbcf0c12fba51b4dd55e4fdebbd"
+    },
+    {
+      "id": 30,
+      "reference": "¿Usted está interesado en las olimpiadas o en en el mundial de gimnasia que menciono después?",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_06136_01246918517",
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "está",
+        "mundial"
+      ],
+      "utc_time": 1798002859.709443,
+      "language": "es",
+      "heard": "¿Usted está interesado en las olimpiadas o en el mundial de gimnasia que mencionó después?",
+      "suggestion": "¿Usted está interesado en las olimpiadas o en el mundial de gimnasia que mencionó después?",
+      "probability": 0.9915263056755066,
+      "blocked": null,
+      "retry": false,
+      "ms": 1521.98,
+      "asr_passes_ms": [
+        1520.185
+      ],
+      "peak_kib": 386472,
+      "words": 16,
+      "errors": 1,
+      "audio_sha256": "d22e6cbf38e28a4af46122b19dbe4597f5150cbcf0c12fba51b4dd55e4fdebbd"
+    },
+    {
+      "id": 31,
+      "reference": "¿Puedes ayudarme a meditar?",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_07508_01579674640",
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "puedes"
+      ],
+      "utc_time": 1798002861.4772189,
+      "language": "es",
+      "heard": "puedes ayudarme a meditar",
+      "suggestion": "puedes ayudarme a meditar",
+      "probability": 0.9956216216087341,
+      "blocked": null,
+      "retry": false,
+      "ms": 1766.82,
+      "asr_passes_ms": [
+        1765.018
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "a125a98182135baeb33f27e3cc41e7001479a10712f996d192157e6243b6347b"
+    },
+    {
+      "id": 31,
+      "reference": "¿Puedes ayudarme a meditar?",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_07508_01579674640",
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "puedes"
+      ],
+      "utc_time": 1798002863.5244863,
+      "language": "es",
+      "heard": "puedes ayudarme a meditar",
+      "suggestion": "puedes ayudarme a meditar",
+      "probability": 0.9956216216087341,
+      "blocked": null,
+      "retry": false,
+      "ms": 2046.88,
+      "asr_passes_ms": [
+        2045.26
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "a125a98182135baeb33f27e3cc41e7001479a10712f996d192157e6243b6347b"
+    },
+    {
+      "id": 32,
+      "reference": "Es un viaje turístico, quiero quedarme una semana",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_06136_00532016695",
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "quedarme"
+      ],
+      "utc_time": 1798002865.2888448,
+      "language": "es",
+      "heard": "Es un viaje turístico, quiero quedarme una semana.",
+      "suggestion": "Es un viaje turístico, quiero quedarme una semana.",
+      "probability": 0.9784392714500427,
+      "blocked": null,
+      "retry": false,
+      "ms": 1763.65,
+      "asr_passes_ms": [
+        1761.391
+      ],
+      "peak_kib": 386472,
+      "words": 8,
+      "errors": 0,
+      "audio_sha256": "ab361421fede66b7b066ba2841ef955f9075a2639957b86ce2964f309ad6a8df"
+    },
+    {
+      "id": 32,
+      "reference": "Es un viaje turístico, quiero quedarme una semana",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_06136_00532016695",
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "quedarme"
+      ],
+      "utc_time": 1798002867.194482,
+      "language": "es",
+      "heard": "Es un viaje turístico, quiero quedarme una semana.",
+      "suggestion": "Es un viaje turístico, quiero quedarme una semana.",
+      "probability": 0.9784392714500427,
+      "blocked": null,
+      "retry": false,
+      "ms": 1905.13,
+      "asr_passes_ms": [
+        1901.692
+      ],
+      "peak_kib": 386472,
+      "words": 8,
+      "errors": 0,
+      "audio_sha256": "ab361421fede66b7b066ba2841ef955f9075a2639957b86ce2964f309ad6a8df"
+    },
+    {
+      "id": 33,
+      "reference": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_04310_00014572118",
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "en",
+        "tren?"
+      ],
+      "utc_time": 1798002868.6669133,
+      "language": "es",
+      "heard": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+      "suggestion": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+      "probability": 0.9111410975456238,
+      "blocked": null,
+      "retry": false,
+      "ms": 1471.52,
+      "asr_passes_ms": [
+        1469.09
+      ],
+      "peak_kib": 386472,
+      "words": 11,
+      "errors": 0,
+      "audio_sha256": "db8d088830a6c22766e78939493fd17aa20eb5bf86ce1fd12684cd8c6fcfe8c0"
+    },
+    {
+      "id": 33,
+      "reference": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_04310_00014572118",
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "en",
+        "tren?"
+      ],
+      "utc_time": 1798002870.3254287,
+      "language": "es",
+      "heard": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+      "suggestion": "¿Cuánto tiempo hago de aquí a Santiago de Chile en tren?",
+      "probability": 0.9111410975456238,
+      "blocked": null,
+      "retry": false,
+      "ms": 1658.02,
+      "asr_passes_ms": [
+        1654.466
+      ],
+      "peak_kib": 386472,
+      "words": 11,
+      "errors": 0,
+      "audio_sha256": "db8d088830a6c22766e78939493fd17aa20eb5bf86ce1fd12684cd8c6fcfe8c0"
+    },
+    {
+      "id": 34,
+      "reference": "La cerveza solo cuesta treinta y cinco bolívares",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_02484_00393832898",
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "bolivares."
+      ],
+      "utc_time": 1798002872.1229947,
+      "language": "es",
+      "heard": "La cerveza solo cuesta 35 bolivares.",
+      "suggestion": "La cerveza solo cuesta 35 bolivares.",
+      "probability": 0.9894290566444397,
+      "blocked": null,
+      "retry": false,
+      "ms": 1795.89,
+      "asr_passes_ms": [
+        1793.525
+      ],
+      "peak_kib": 386472,
+      "words": 8,
+      "errors": 3,
+      "audio_sha256": "e005eb6ffd3cc99a488a5b10e2c68b8d3900045f752d83fa217edf2bdd3fbc1b"
+    },
+    {
+      "id": 34,
+      "reference": "La cerveza solo cuesta treinta y cinco bolívares",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_02484_00393832898",
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "bolivares."
+      ],
+      "utc_time": 1798002873.5917845,
+      "language": "es",
+      "heard": "La cerveza solo cuesta 35 bolivares.",
+      "suggestion": "La cerveza solo cuesta 35 bolivares.",
+      "probability": 0.9894290566444397,
+      "blocked": null,
+      "retry": false,
+      "ms": 1467.99,
+      "asr_passes_ms": [
+        1466.359
+      ],
+      "peak_kib": 386472,
+      "words": 8,
+      "errors": 3,
+      "audio_sha256": "e005eb6ffd3cc99a488a5b10e2c68b8d3900045f752d83fa217edf2bdd3fbc1b"
+    },
+    {
+      "id": 35,
+      "reference": "Según mis datos este viernes nueve de Septiembre hay lluvia de estrellas",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_08784_00119724274",
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "ha"
+      ],
+      "utc_time": 1798002875.2030663,
+      "language": "es",
+      "heard": "Según mis datos, este viernes 9 de septiembre ha lluvia de estrellas.",
+      "suggestion": "Según mis datos, este viernes 9 de septiembre ha lluvia de estrellas.",
+      "probability": 0.9862591028213501,
+      "blocked": null,
+      "retry": false,
+      "ms": 1610.28,
+      "asr_passes_ms": [
+        1608.774
+      ],
+      "peak_kib": 386472,
+      "words": 12,
+      "errors": 2,
+      "audio_sha256": "effc2b9fc29e1098f269b8bad06b449a8ae7cdd50ef81a8d993115b747a105df"
+    },
+    {
+      "id": 35,
+      "reference": "Según mis datos este viernes nueve de Septiembre hay lluvia de estrellas",
+      "lang": "es",
+      "prior": "en",
+      "group": "slr75",
+      "source": "vef_08784_00119724274",
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "ha"
+      ],
+      "utc_time": 1798002876.8347673,
+      "language": "es",
+      "heard": "Según mis datos, este viernes 9 de septiembre ha lluvia de estrellas.",
+      "suggestion": "Según mis datos, este viernes 9 de septiembre ha lluvia de estrellas.",
+      "probability": 0.9862591028213501,
+      "blocked": null,
+      "retry": false,
+      "ms": 1631.17,
+      "asr_passes_ms": [
+        1629.434
+      ],
+      "peak_kib": 386472,
+      "words": 12,
+      "errors": 2,
+      "audio_sha256": "effc2b9fc29e1098f269b8bad06b449a8ae7cdd50ef81a8d993115b747a105df"
+    },
+    {
+      "id": 37,
+      "reference": "Hola, muy buenos días.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Hola,"
+      ],
+      "utc_time": 1798002878.2704465,
+      "language": "es",
+      "heard": "Hola, muy buenos días.",
+      "suggestion": "Hola, muy buenos días.",
+      "probability": 0.6798901557922363,
+      "blocked": null,
+      "retry": false,
+      "ms": 1434.79,
+      "asr_passes_ms": [
+        1433.235
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "bd84e311c7daf09b766cf81e50978a66dddb4c5de484a65445d0dc6f708b4150"
+    },
+    {
+      "id": 37,
+      "reference": "Hola, muy buenos días.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Hola,"
+      ],
+      "utc_time": 1798002880.1780436,
+      "language": "es",
+      "heard": "Hola, muy buenos días.",
+      "suggestion": "Hola, muy buenos días.",
+      "probability": 0.6798901557922363,
+      "blocked": null,
+      "retry": false,
+      "ms": 1907.16,
+      "asr_passes_ms": [
+        1904.39
+      ],
+      "peak_kib": 386472,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "bd84e311c7daf09b766cf81e50978a66dddb4c5de484a65445d0dc6f708b4150"
+    },
+    {
+      "id": 38,
+      "reference": "Call Leon instead of Julia.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Carly",
+        "on",
+        "instead"
+      ],
+      "utc_time": 1798002881.4498699,
+      "language": "en",
+      "heard": "Carly on instead of Julia",
+      "suggestion": "Carly on instead of Julia",
+      "probability": 0.8540944457054138,
+      "blocked": null,
+      "retry": false,
+      "ms": 1270.92,
+      "asr_passes_ms": [
+        1269.047
+      ],
+      "peak_kib": 386472,
+      "words": 5,
+      "errors": 2,
+      "audio_sha256": "2797dbfbde2a1e36ba9dafdb92bc56d52d256aafb007782f75dbf6d3c971aa89"
+    },
+    {
+      "id": 38,
+      "reference": "Call Leon instead of Julia.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Carly",
+        "on",
+        "instead"
+      ],
+      "utc_time": 1798002882.9517076,
+      "language": "en",
+      "heard": "Carly on instead of Julia",
+      "suggestion": "Carly on instead of Julia",
+      "probability": 0.8540944457054138,
+      "blocked": null,
+      "retry": false,
+      "ms": 1501.51,
+      "asr_passes_ms": [
+        1497.086
+      ],
+      "peak_kib": 386472,
+      "words": 5,
+      "errors": 2,
+      "audio_sha256": "2797dbfbde2a1e36ba9dafdb92bc56d52d256aafb007782f75dbf6d3c971aa89"
+    },
+    {
+      "id": 40,
+      "reference": "The total is twenty four dollars.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [],
+      "utc_time": 1798002884.1245363,
+      "language": "en",
+      "heard": "The total is $24.",
+      "suggestion": "The total is $24.",
+      "probability": 0.9547328352928162,
+      "blocked": null,
+      "retry": false,
+      "ms": 1171.93,
+      "asr_passes_ms": [
+        1169.915
+      ],
+      "peak_kib": 386472,
+      "words": 6,
+      "errors": 3,
+      "audio_sha256": "ca5b27e7e8fb27ee8682b603f850a03b16f6ca69ca4e0f94a9eb96e8768ef005"
+    },
+    {
+      "id": 40,
+      "reference": "The total is twenty four dollars.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [],
+      "utc_time": 1798002885.527695,
+      "language": "en",
+      "heard": "The total is $24.",
+      "suggestion": "The total is $24.",
+      "probability": 0.9547328352928162,
+      "blocked": null,
+      "retry": false,
+      "ms": 1402.79,
+      "asr_passes_ms": [
+        1400.982
+      ],
+      "peak_kib": 386472,
+      "words": 6,
+      "errors": 3,
+      "audio_sha256": "ca5b27e7e8fb27ee8682b603f850a03b16f6ca69ca4e0f94a9eb96e8768ef005"
+    },
+    {
+      "id": 41,
+      "reference": "Hay veinte sillas y dos mesas.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Ay,",
+        "venpecí,",
+        "así",
+        "me",
+        "saca."
+      ],
+      "utc_time": 1798002890.6043725,
+      "language": "es",
+      "heard": "Ay, venpecí, así vos me saca.",
+      "suggestion": "Ay, venpecí, así vos me saca.",
+      "probability": 0.53834468126297,
+      "blocked": null,
+      "retry": false,
+      "ms": 5076.13,
+      "asr_passes_ms": [
+        5074.23
+      ],
+      "peak_kib": 487564,
+      "words": 6,
+      "errors": 6,
+      "audio_sha256": "4158f1570b1ddf8a1ec8df68e8df544169cb9abfb64430f978daad491c53d53c"
+    },
+    {
+      "id": 41,
+      "reference": "Hay veinte sillas y dos mesas.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Ay,",
+        "venpecí,",
+        "así",
+        "me",
+        "saca."
+      ],
+      "utc_time": 1798002895.4442859,
+      "language": "es",
+      "heard": "Ay, venpecí, así vos me saca.",
+      "suggestion": "Ay, venpecí, así vos me saca.",
+      "probability": 0.53834468126297,
+      "blocked": null,
+      "retry": false,
+      "ms": 4839.51,
+      "asr_passes_ms": [
+        4836.654
+      ],
+      "peak_kib": 487660,
+      "words": 6,
+      "errors": 6,
+      "audio_sha256": "4158f1570b1ddf8a1ec8df68e8df544169cb9abfb64430f978daad491c53d53c"
+    },
+    {
+      "id": 42,
+      "reference": "On Monday, return the books.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-gb",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "On"
+      ],
+      "utc_time": 1798002896.9860365,
+      "language": "en",
+      "heard": "On Monday, return the books.",
+      "suggestion": "On Monday, return the books.",
+      "probability": 0.5143666863441467,
+      "blocked": null,
+      "retry": false,
+      "ms": 1540.67,
+      "asr_passes_ms": [
+        1538.082
+      ],
+      "peak_kib": 487660,
+      "words": 5,
+      "errors": 0,
+      "audio_sha256": "8f454bcf6f759e77e301b81e1a352b1633a0063008d303808638d46d7c10767e"
+    },
+    {
+      "id": 42,
+      "reference": "On Monday, return the books.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-gb",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "On"
+      ],
+      "utc_time": 1798002898.3580587,
+      "language": "en",
+      "heard": "On Monday, return the books.",
+      "suggestion": "On Monday, return the books.",
+      "probability": 0.5143666863441467,
+      "blocked": null,
+      "retry": false,
+      "ms": 1371.54,
+      "asr_passes_ms": [
+        1369.517
+      ],
+      "peak_kib": 487660,
+      "words": 5,
+      "errors": 0,
+      "audio_sha256": "8f454bcf6f759e77e301b81e1a352b1633a0063008d303808638d46d7c10767e"
+    },
+    {
+      "id": 43,
+      "reference": "La fecha correcta es el once de mayo.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "como",
+        "está",
+        "lonce"
+      ],
+      "utc_time": 1798002899.8362656,
+      "language": "es",
+      "heard": "La fecha como está ese lonce de mayo.",
+      "suggestion": "La fecha como está ese lonce de mayo.",
+      "probability": 0.6254009008407593,
+      "blocked": null,
+      "retry": false,
+      "ms": 1477.4,
+      "asr_passes_ms": [
+        1475.148
+      ],
+      "peak_kib": 487660,
+      "words": 8,
+      "errors": 4,
+      "audio_sha256": "5bf5c035dfef3e5e9e5774568be192a83777c37cef95f92bbd59e9cfe93db9db"
+    },
+    {
+      "id": 43,
+      "reference": "La fecha correcta es el once de mayo.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "como",
+        "está",
+        "lonce"
+      ],
+      "utc_time": 1798002901.6285064,
+      "language": "es",
+      "heard": "La fecha como está ese lonce de mayo.",
+      "suggestion": "La fecha como está ese lonce de mayo.",
+      "probability": 0.6254009008407593,
+      "blocked": null,
+      "retry": false,
+      "ms": 1791.82,
+      "asr_passes_ms": [
+        1789.057
+      ],
+      "peak_kib": 487660,
+      "words": 8,
+      "errors": 4,
+      "audio_sha256": "5bf5c035dfef3e5e9e5774568be192a83777c37cef95f92bbd59e9cfe93db9db"
+    },
+    {
+      "id": 44,
+      "reference": "Please do not send that.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        165
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "do"
+      ],
+      "utc_time": 1798002902.8752348,
+      "language": "en",
+      "heard": "Please do not end that.",
+      "suggestion": "Please do not end that.",
+      "probability": 0.8290132284164429,
+      "blocked": null,
+      "retry": false,
+      "ms": 1245.73,
+      "asr_passes_ms": [
+        1243.887
+      ],
+      "peak_kib": 487660,
+      "words": 5,
+      "errors": 1,
+      "audio_sha256": "4596bce980cbce3c135471aaa1f391df427e3c9cabfa8e0f4e8e77a5bf8a13bb"
+    },
+    {
+      "id": 44,
+      "reference": "Please do not send that.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        165
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "do"
+      ],
+      "utc_time": 1798002904.776152,
+      "language": "en",
+      "heard": "Please do not end that.",
+      "suggestion": "Please do not end that.",
+      "probability": 0.8290132284164429,
+      "blocked": null,
+      "retry": false,
+      "ms": 1900.63,
+      "asr_passes_ms": [
+        1899.021
+      ],
+      "peak_kib": 487660,
+      "words": 5,
+      "errors": 1,
+      "audio_sha256": "4596bce980cbce3c135471aaa1f391df427e3c9cabfa8e0f4e8e77a5bf8a13bb"
+    },
+    {
+      "id": 45,
+      "reference": "No borres el mensaje anterior.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        165
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "No",
+        "vos",
+        "es"
+      ],
+      "utc_time": 1798002906.2347739,
+      "language": "es",
+      "heard": "No vos es el mensaje anterior.",
+      "suggestion": "No vos es el mensaje anterior.",
+      "probability": 0.6278460025787354,
+      "blocked": null,
+      "retry": false,
+      "ms": 1456.39,
+      "asr_passes_ms": [
+        1454.716
+      ],
+      "peak_kib": 487660,
+      "words": 5,
+      "errors": 2,
+      "audio_sha256": "7c4d00a4cae2c24355cffcfdeeb8f91fa8fff2e0832866bb710483d1b56fdd66"
+    },
+    {
+      "id": 45,
+      "reference": "No borres el mensaje anterior.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        165
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "No",
+        "vos",
+        "es"
+      ],
+      "utc_time": 1798002907.3637571,
+      "language": "es",
+      "heard": "No vos es el mensaje anterior.",
+      "suggestion": "No vos es el mensaje anterior.",
+      "probability": 0.6278460025787354,
+      "blocked": null,
+      "retry": false,
+      "ms": 1128.67,
+      "asr_passes_ms": [
+        1127.19
+      ],
+      "peak_kib": 487660,
+      "words": 5,
+      "errors": 2,
+      "audio_sha256": "7c4d00a4cae2c24355cffcfdeeb8f91fa8fff2e0832866bb710483d1b56fdd66"
+    },
+    {
+      "id": 46,
+      "reference": "I told Maya to leave at six.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        165
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "utterly",
+        "met",
+        "six"
+      ],
+      "utc_time": 1798002908.6550367,
+      "language": "en",
+      "heard": "I told my utterly met six",
+      "suggestion": "I told my utterly met six",
+      "probability": 0.7900936007499695,
+      "blocked": null,
+      "retry": false,
+      "ms": 1290.63,
+      "asr_passes_ms": [
+        1288.729
+      ],
+      "peak_kib": 487660,
+      "words": 7,
+      "errors": 4,
+      "audio_sha256": "0b67092d902e66791bcf5a64ff2a3f4e1886bd1dfb51707eb1284844edf54563"
+    },
+    {
+      "id": 46,
+      "reference": "I told Maya to leave at six.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        165
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "utterly",
+        "met",
+        "six"
+      ],
+      "utc_time": 1798002909.9205077,
+      "language": "en",
+      "heard": "I told my utterly met six",
+      "suggestion": "I told my utterly met six",
+      "probability": 0.7900936007499695,
+      "blocked": null,
+      "retry": false,
+      "ms": 1264.27,
+      "asr_passes_ms": [
+        1224.533
+      ],
+      "peak_kib": 487660,
+      "words": 7,
+      "errors": 4,
+      "audio_sha256": "0b67092d902e66791bcf5a64ff2a3f4e1886bd1dfb51707eb1284844edf54563"
+    },
+    {
+      "id": 47,
+      "reference": "Carolina quiere ocho vasos.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        165
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Calía",
+        "que",
+        "era",
+        "chobaso."
+      ],
+      "utc_time": 1798002914.220188,
+      "language": "es",
+      "heard": "Calía que era chobaso.",
+      "suggestion": "Calía que era chobaso.",
+      "probability": 0.6933377385139465,
+      "blocked": null,
+      "retry": false,
+      "ms": 4261.92,
+      "asr_passes_ms": [
+        4185.488
+      ],
+      "peak_kib": 487660,
+      "words": 4,
+      "errors": 4,
+      "audio_sha256": "17156c3d3c221db33ff6c84590b53671327e6673f3963b951eb5ef6e96469c03"
+    },
+    {
+      "id": 47,
+      "reference": "Carolina quiere ocho vasos.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        165
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Calía",
+        "que",
+        "era",
+        "chobaso."
+      ],
+      "utc_time": 1798002918.113665,
+      "language": "es",
+      "heard": "Calía que era chobaso.",
+      "suggestion": "Calía que era chobaso.",
+      "probability": 0.6933377385139465,
+      "blocked": null,
+      "retry": false,
+      "ms": 3893.19,
+      "asr_passes_ms": [
+        3891.229
+      ],
+      "peak_kib": 487660,
+      "words": 4,
+      "errors": 4,
+      "audio_sha256": "17156c3d3c221db33ff6c84590b53671327e6673f3963b951eb5ef6e96469c03"
+    },
+    {
+      "id": 48,
+      "reference": "¿Cómo andas, chamo?",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es-419",
+        165
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [
+        "Como",
+        "andas,",
+        "chamo"
+      ],
+      "utc_time": 1798002919.5548482,
+      "language": "es",
+      "heard": "Como andas, chamo",
+      "suggestion": "Como andas, chamo",
+      "probability": 0.28315502405166626,
+      "blocked": null,
+      "retry": false,
+      "ms": 1440.38,
+      "asr_passes_ms": [
+        1438.677
+      ],
+      "peak_kib": 487660,
+      "words": 3,
+      "errors": 0,
+      "audio_sha256": "9a7fcc5243a3b2edbedab35e648eb417b802ef4543cb0e0d12791f03dfd6cf5f"
+    },
+    {
+      "id": 48,
+      "reference": "¿Cómo andas, chamo?",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es-419",
+        165
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [
+        "Como",
+        "andas,",
+        "chamo"
+      ],
+      "utc_time": 1798002920.5728252,
+      "language": "es",
+      "heard": "Como andas, chamo",
+      "suggestion": "Como andas, chamo",
+      "probability": 0.28315502405166626,
+      "blocked": null,
+      "retry": false,
+      "ms": 1017.62,
+      "asr_passes_ms": [
+        1016.059
+      ],
+      "peak_kib": 487660,
+      "words": 3,
+      "errors": 0,
+      "audio_sha256": "9a7fcc5243a3b2edbedab35e648eb417b802ef4543cb0e0d12791f03dfd6cf5f"
+    },
+    {
+      "id": 49,
+      "reference": "Please say that again.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        165
+      ],
+      "arm": "candidate",
+      "mixed": false,
+      "uncertain": [],
+      "utc_time": 1798002921.9474413,
+      "language": "en",
+      "heard": "Please say that again.",
+      "suggestion": "Please say that again.",
+      "probability": 0.6683768033981323,
+      "blocked": null,
+      "retry": false,
+      "ms": 1374.03,
+      "asr_passes_ms": [
+        1372.636
+      ],
+      "peak_kib": 487660,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "916774de89852127034b4372ef20960f6b0b64291255a95c9f13c57591a3bdda"
+    },
+    {
+      "id": 49,
+      "reference": "Please say that again.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        165
+      ],
+      "arm": "prior",
+      "mixed": false,
+      "uncertain": [],
+      "utc_time": 1798002923.280469,
+      "language": "en",
+      "heard": "Please say that again.",
+      "suggestion": "Please say that again.",
+      "probability": 0.6683768033981323,
+      "blocked": null,
+      "retry": false,
+      "ms": 1332.72,
+      "asr_passes_ms": [
+        1323.015
+      ],
+      "peak_kib": 487660,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "916774de89852127034b4372ef20960f6b0b64291255a95c9f13c57591a3bdda"
+    }
+  ]
+}

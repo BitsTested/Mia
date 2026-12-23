@@ -1,0 +1,89 @@
+{
+  "same_language": {
+    "prior": {
+      "n": 6,
+      "exact": 4,
+      "edits": 4,
+      "median_ms": 1504.77,
+      "p95_ms": 2381.22,
+      "maximum_ms": 2381.22,
+      "wall_ms": 10026.0
+    },
+    "split": {
+      "n": 6,
+      "exact": 4,
+      "edits": 4,
+      "median_ms": 3389.93,
+      "p95_ms": 7845.24,
+      "maximum_ms": 7845.24,
+      "wall_ms": 25496.28
+    },
+    "gate": {
+      "n": 6,
+      "exact": 4,
+      "edits": 4,
+      "median_ms": 1967.96,
+      "p95_ms": 3337.34,
+      "maximum_ms": 3337.34,
+      "wall_ms": 12651.33
+    }
+  },
+  "switches": {
+    "prior": {
+      "n": 9,
+      "exact": 1,
+      "edits": 23,
+      "median_ms": 1457.14,
+      "p95_ms": 3051.94,
+      "maximum_ms": 3051.94,
+      "wall_ms": 14590.87
+    },
+    "split": {
+      "n": 9,
+      "exact": 4,
+      "edits": 14,
+      "median_ms": 2717.24,
+      "p95_ms": 3825.36,
+      "maximum_ms": 3825.36,
+      "wall_ms": 25504.71
+    },
+    "gate": {
+      "n": 9,
+      "exact": 4,
+      "edits": 14,
+      "median_ms": 2915.13,
+      "p95_ms": 4186.6,
+      "maximum_ms": 4186.6,
+      "wall_ms": 22392.91
+    }
+  },
+  "all": {
+    "prior": {
+      "n": 15,
+      "exact": 5,
+      "edits": 27,
+      "median_ms": 1457.14,
+      "p95_ms": 3051.94,
+      "maximum_ms": 3051.94,
+      "wall_ms": 24616.87
+    },
+    "split": {
+      "n": 15,
+      "exact": 8,
+      "edits": 18,
+      "median_ms": 3184.25,
+      "p95_ms": 7845.24,
+      "maximum_ms": 7845.24,
+      "wall_ms": 51000.99
+    },
+    "gate": {
+      "n": 15,
+      "exact": 8,
+      "edits": 18,
+      "median_ms": 1969.81,
+      "p95_ms": 4186.6,
+      "maximum_ms": 4186.6,
+      "wall_ms": 35044.24
+    }
+  }
+}

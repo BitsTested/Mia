@@ -1,0 +1,28 @@
+set -euo pipefail
+cd "$ROOT"
+port=19377
+export OLLAMA_HOST=127.0.0.1:$port OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=1 OLLAMA_DEBUG=1 OLLAMA_VULKAN=0 NO_PROXY=localhost,127.0.0.1
+python -c 'import socket; socket.socket().bind(("127.0.0.1",19377))'
+"$OLLAMA_BINARY" serve >"$ROOT/server.log" 2>&1 &
+pid=$!
+own() {
+    python - "$pid" $port <<'PY'
+import os, pathlib, sys
+fds = {os.readlink(x) for x in pathlib.Path('/proc/'+sys.argv[1]+'/fd').glob('*')}
+assert any(a[1]==f'0100007F:{int(sys.argv[2]):04X}' and a[3]=='0A' and f'socket:[{a[9]}]' in fds for a in (s.split() for s in open('/proc/net/tcp').readlines()[1:]))
+PY
+}
+stop() {
+    if kill -0 "$pid" && own; then
+        curl --max-time 10 -sfS "http://$OLLAMA_HOST/api/generate" -d '{"model":"qwen3:4b-instruct-2507-q4_K_M","keep_alive":0}' || true
+    fi
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" || true
+}
+trap stop EXIT
+for i in {1..100}; do
+    if curl --max-time 1 -sf "http://$OLLAMA_HOST/api/version"; then break; fi
+    sleep .1
+done
+own
+python integrated.py $port 36 37 > "$ROOT/run.log" 2>&1
