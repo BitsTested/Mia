@@ -1,0 +1,240 @@
+{
+  "method": "Independent fresh Tk 1280x720 MIA App runs under Xvfb, same synthetic profile and delayed local backend as the earlier display probe. Muted synthetic speech. One down-left-right-up sequence each, at least two loops per direction. First keyboard invoke during initial animation. Native UI button invoke and gesture geometry timed separately. Key latency excludes opening time and represents programmatic keyboard operations only. Milliseconds, nearest-rank p95. No physical touch, controller or display validation.",
+  "limitation": "The separate 20-turn endurance job started at 02:14:22 UTC. Trial 5 began before this and overlapped from 02:14:22. Trial 6 began afterwards. Report these separately from trials 1 to 4. A small sample with scheduler variation, including a slower candidate launch in the second paired comparison.",
+  "order": [
+    {
+      "source": "d3fe0f8",
+      "scope": "matched",
+      "start": "2026-12-23T02:13:14.674+00:00",
+      "first_frame": "2026-12-23T02:13:16.483+00:00",
+      "end": "2026-12-23T02:13:28.531+00:00"
+    },
+    {
+      "source": "3c33228",
+      "scope": "matched",
+      "start": "2026-12-23T02:13:29.110+00:00",
+      "first_frame": "2026-12-23T02:13:30.567+00:00",
+      "end": "2026-12-23T02:13:42.417+00:00"
+    },
+    {
+      "source": "3c33228",
+      "scope": "matched",
+      "start": "2026-12-23T02:13:43.477+00:00",
+      "first_frame": "2026-12-23T02:13:45.429+00:00",
+      "end": "2026-12-23T02:13:57.626+00:00"
+    },
+    {
+      "source": "d3fe0f8",
+      "scope": "matched",
+      "start": "2026-12-23T02:13:58.274+00:00",
+      "first_frame": "2026-12-23T02:13:59.869+00:00",
+      "end": "2026-12-23T02:14:11.784+00:00"
+    },
+    {
+      "source": "d3fe0f8",
+      "scope": "overlap",
+      "start": "2026-12-23T02:14:12.342+00:00",
+      "first_frame": "2026-12-23T02:14:14.038+00:00",
+      "end": "2026-12-23T02:14:26.459+00:00"
+    },
+    {
+      "source": "3c33228",
+      "scope": "overlap",
+      "start": "2026-12-23T02:14:28.061+00:00",
+      "first_frame": "2026-12-23T02:14:31.535+00:00",
+      "end": "2026-12-23T02:14:43.581+00:00"
+    }
+  ],
+  "matched": {
+    "d3fe0f82cc86d09e8c2b486151cdd72333c2d1ec": {
+      "keyboard_invoke_ms": [
+        231.145,
+        157.222
+      ],
+      "geometry_init_ms": [
+        205.809,
+        140.964
+      ],
+      "first_frame_gap_ms": [
+        233.669,
+        159.685
+      ],
+      "dictionary_entries": [
+        18301,
+        18301
+      ],
+      "frame_gap_ms": {
+        "n": 328,
+        "median": 65.087,
+        "p95": 85.423,
+        "max": 233.669
+      },
+      "key_edit_ms": {
+        "n": 962,
+        "median": 0.266,
+        "p95": 0.604,
+        "max": 20.223
+      },
+      "poll_gap_ms": {
+        "n": 962,
+        "median": 21.399,
+        "p95": 23.714,
+        "max": 59.181
+      },
+      "totals": {
+        "callbacks": 336,
+        "loops": 16,
+        "all_in_order": 8,
+        "view_errors": 0,
+        "stopped": 8,
+        "poll_count": 320,
+        "missed_by_poll": 0,
+        "polls_match": 8,
+        "key_errors": 0,
+        "drafts_preserved": 8,
+        "trials": 8
+      }
+    },
+    "3c33228d60b6b4c746270b54bfa3661d1ec73a64": {
+      "keyboard_invoke_ms": [
+        100.829,
+        205.656
+      ],
+      "geometry_init_ms": [
+        85.674,
+        164.991
+      ],
+      "first_frame_gap_ms": [
+        103.257,
+        211.946
+      ],
+      "dictionary_entries": [
+        18301,
+        18301
+      ],
+      "frame_gap_ms": {
+        "n": 328,
+        "median": 65.273,
+        "p95": 86.138,
+        "max": 211.946
+      },
+      "key_edit_ms": {
+        "n": 955,
+        "median": 0.266,
+        "p95": 0.834,
+        "max": 27.779
+      },
+      "poll_gap_ms": {
+        "n": 955,
+        "median": 21.479,
+        "p95": 24.882,
+        "max": 67.493
+      },
+      "totals": {
+        "callbacks": 336,
+        "loops": 16,
+        "all_in_order": 8,
+        "view_errors": 0,
+        "stopped": 8,
+        "poll_count": 320,
+        "missed_by_poll": 0,
+        "polls_match": 8,
+        "key_errors": 0,
+        "drafts_preserved": 8,
+        "trials": 8
+      }
+    }
+  },
+  "overlap": {
+    "d3fe0f82cc86d09e8c2b486151cdd72333c2d1ec": {
+      "keyboard_invoke_ms": [
+        322.599
+      ],
+      "geometry_init_ms": [
+        291.817
+      ],
+      "first_frame_gap_ms": [
+        326.535
+      ],
+      "dictionary_entries": [
+        18301
+      ],
+      "frame_gap_ms": {
+        "n": 164,
+        "median": 66.331,
+        "p95": 94.005,
+        "max": 326.535
+      },
+      "key_edit_ms": {
+        "n": 466,
+        "median": 0.279,
+        "p95": 0.747,
+        "max": 31.593
+      },
+      "poll_gap_ms": {
+        "n": 466,
+        "median": 21.755,
+        "p95": 27.963,
+        "max": 91.168
+      },
+      "totals": {
+        "callbacks": 168,
+        "loops": 8,
+        "all_in_order": 4,
+        "view_errors": 0,
+        "stopped": 4,
+        "poll_count": 160,
+        "missed_by_poll": 0,
+        "polls_match": 4,
+        "key_errors": 0,
+        "drafts_preserved": 4,
+        "trials": 4
+      }
+    },
+    "3c33228d60b6b4c746270b54bfa3661d1ec73a64": {
+      "keyboard_invoke_ms": [
+        128.123
+      ],
+      "geometry_init_ms": [
+        106.553
+      ],
+      "first_frame_gap_ms": [
+        131.531
+      ],
+      "dictionary_entries": [
+        18301
+      ],
+      "frame_gap_ms": {
+        "n": 164,
+        "median": 66.813,
+        "p95": 86.905,
+        "max": 131.531
+      },
+      "key_edit_ms": {
+        "n": 471,
+        "median": 0.28,
+        "p95": 0.809,
+        "max": 2.775
+      },
+      "poll_gap_ms": {
+        "n": 471,
+        "median": 21.65,
+        "p95": 27.526,
+        "max": 53.683
+      },
+      "totals": {
+        "callbacks": 168,
+        "loops": 8,
+        "all_in_order": 4,
+        "view_errors": 0,
+        "stopped": 4,
+        "poll_count": 160,
+        "missed_by_poll": 0,
+        "polls_match": 4,
+        "key_errors": 0,
+        "drafts_preserved": 4,
+        "trials": 4
+      }
+    }
+  }
+}

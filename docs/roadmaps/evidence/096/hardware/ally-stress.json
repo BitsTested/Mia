@@ -1,0 +1,110 @@
+{
+  "scope": "Synthetic policy admission workload on Linux, no model, microphone, graphics or actual sleep. Each cycle invalidates residency as on a managed restart, advances fixture clock past cooldown and changes power, reported memory or battery level. Admission times exclude inference and post observation. Allocation trace sampled separately after explicit GC. No physical results.",
+  "policy_sha256": "e84d38ed19a4d86a5d99692186024a01a0be05cc9d36b417d576c594a0174fbe",
+  "row_fields": [
+    "external_power",
+    "free_physical",
+    "free_commit",
+    "battery_percent",
+    "expected_gpu_layers",
+    "expected_context"
+  ],
+  "settings": [
+    [
+      true,
+      8589934592,
+      9663676416,
+      80,
+      37,
+      4096
+    ],
+    [
+      true,
+      8589934592,
+      2147483648,
+      80,
+      0,
+      2048
+    ],
+    [
+      false,
+      7516192768,
+      7516192768,
+      65,
+      16,
+      2048
+    ],
+    [
+      false,
+      7516192768,
+      7516192768,
+      34,
+      0,
+      4096
+    ],
+    [
+      false,
+      4047654912,
+      15128346624,
+      67,
+      0,
+      2048
+    ],
+    [
+      false,
+      1875775488,
+      11078361088,
+      66,
+      0,
+      2048
+    ],
+    [
+      null,
+      8589934592,
+      9663676416,
+      80,
+      0,
+      4096
+    ],
+    [
+      true,
+      6442450944,
+      8589934592,
+      80,
+      16,
+      2048
+    ]
+  ],
+  "cycles_timed": 2000,
+  "cycles_python_allocations": 2001,
+  "checked_admissions": 32008,
+  "policy_admission_ns": {
+    "median": 8773.0,
+    "p95": 11707,
+    "maximum": 37187736
+  },
+  "after_cycle_1_then_every_500_current_and_peak_python_bytes": [
+    [
+      1984,
+      3648
+    ],
+    [
+      2184,
+      18416
+    ],
+    [
+      2320,
+      18552
+    ],
+    [
+      2456,
+      18688
+    ],
+    [
+      2592,
+      18828
+    ]
+  ],
+  "failure_count": 0,
+  "failures": []
+}

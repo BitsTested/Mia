@@ -1,0 +1,21 @@
+"""Compare installed dictionary and ordered spatial indexes in isolated modules."""
+from pathlib import Path
+import json,time,statistics,types,subprocess
+from mia_touch_keyboard import SWIPE_WORDS
+centers={c:(i%10,i//10) for i,c in enumerate("qwertyuiopasdfghjklñzxcvbnm")}
+def load(rev):
+    m=types.ModuleType('profile_keyboard')
+    m.__file__=str(Path('mia_gesture_decoder.py').resolve())
+    exec(subprocess.check_output(['git','show',rev+':mia_gesture_decoder.py']) if rev else Path(m.__file__).read_bytes(),vars(m))
+    return m
+mods=[load('d3fe0f82cc86d09e8c2b486151cdd72333c2d1ec'),load(None)]
+times=[[],[]]
+for i in range(12):
+    builds=[None,None]
+    for n in (i%2,1-i%2):
+        start=time.perf_counter()
+        builds[n]=mods[n].GestureDecoder(centers,SWIPE_WORDS)
+        times[n].append(round((time.perf_counter()-start)*1000,3))
+    assert all(getattr(builds[0],field)==getattr(builds[1],field) for field in ('words','maxima','index','prefix_index'))
+    del builds
+print(json.dumps(dict(scope='Linux hosted isolated initialization, milliseconds, 12 alternating pairs; includes dictionary read and index construction, excludes Tk',identical_indexes=True,milliseconds=times,medians=list(map(statistics.median,times))),indent=2))

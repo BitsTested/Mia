@@ -1,0 +1,52 @@
+{
+  "source": "31f28d86669cf6519af813865fb67ac3d762e240",
+  "scope": "Real desktop animation and software keyboard. Held UI model with synthetic microphone. Separate concurrent speech worker with Whisper, Ollama and Dora WAV sink. Only callbacks during UTC overlap counted. Measurements refer to object assignment at Tk callback time, not physical presentation.",
+  "turns": [
+    {
+      "start": "2026-12-23T01:58:40.798+00:00",
+      "end": "2026-12-23T01:59:05.247+00:00",
+      "reply_ready": "2026-12-23T01:58:59.778+00:00",
+      "wav_ready": "2026-12-23T01:59:05.244+00:00",
+      "language": "en",
+      "callbacks": 294,
+      "callbacks_between_text_and_audio_ready": 80,
+      "wrong_view_frame": 0,
+      "mixed_direction_interval_ms": {
+        "n": 287,
+        "median": 66.314,
+        "p95": 91.07,
+        "max": 389.015
+      },
+      "edits_during_whole_trials": {
+        "n": 702,
+        "median": 0.275,
+        "p95": 0.498,
+        "max": 11.567
+      },
+      "missed_edits": 0
+    },
+    {
+      "start": "2026-12-23T01:59:05.247+00:00",
+      "end": "2026-12-23T01:59:31.218+00:00",
+      "reply_ready": "2026-12-23T01:59:23.972+00:00",
+      "wav_ready": "2026-12-23T01:59:31.215+00:00",
+      "language": "es",
+      "callbacks": 350,
+      "callbacks_between_text_and_audio_ready": 101,
+      "wrong_view_frame": 0,
+      "mixed_direction_interval_ms": {
+        "n": 340,
+        "median": 66.766,
+        "p95": 86.264,
+        "max": 130.481
+      },
+      "edits_during_whole_trials": {
+        "n": 955,
+        "median": 0.28,
+        "p95": 0.61,
+        "max": 7.655
+      },
+      "missed_edits": 0
+    }
+  ]
+}

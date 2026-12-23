@@ -1,0 +1,309 @@
+{
+  "scope": "Hosted CPU two threads, original pinned Dora and Claude files. Real warm renderer and generated audio. A synthetic playback sink verifies actual PCM and mouth cues. No audible playback. Replayed at 1.5 and 2 times speed with identical source bytes. Existing voice quality and accent ungraded.",
+  "rows": [
+    {
+      "voice": "Dora",
+      "language": "en",
+      "text": "Please check the top shelf.",
+      "metrics": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 282.798,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 3309.618,
+        "Dora_viseme_ms": 2.234
+      },
+      "ready_ms": 3595.009,
+      "duration_s": 1.7246666666666666,
+      "sha256": "86ba8d5c3c4d84508a64dc1a6d528e30793c197b4b46b03701dd259c3a027ab8",
+      "playback": [
+        {
+          "mode": "corrective",
+          "rate": 1.5,
+          "trial": 0,
+          "ready_ms": 53.519,
+          "sha256": "2fe7d8a68932dfcc65311a42c6f15303dbb8c56bc2bf651d549faf5c50df30e6"
+        },
+        {
+          "mode": "corrective",
+          "rate": 1.5,
+          "trial": 1,
+          "ready_ms": 27.4996,
+          "sha256": "2fe7d8a68932dfcc65311a42c6f15303dbb8c56bc2bf651d549faf5c50df30e6"
+        },
+        {
+          "mode": "corrective",
+          "rate": 1.5,
+          "trial": 2,
+          "ready_ms": 39.8292,
+          "sha256": "2fe7d8a68932dfcc65311a42c6f15303dbb8c56bc2bf651d549faf5c50df30e6"
+        },
+        {
+          "mode": "candidate",
+          "rate": 1.5,
+          "trial": 0,
+          "ready_ms": 42.6181,
+          "sha256": "2fe7d8a68932dfcc65311a42c6f15303dbb8c56bc2bf651d549faf5c50df30e6"
+        },
+        {
+          "mode": "candidate",
+          "rate": 1.5,
+          "trial": 1,
+          "ready_ms": 0.0094,
+          "sha256": "2fe7d8a68932dfcc65311a42c6f15303dbb8c56bc2bf651d549faf5c50df30e6"
+        },
+        {
+          "mode": "candidate",
+          "rate": 1.5,
+          "trial": 2,
+          "ready_ms": 0.0067,
+          "sha256": "2fe7d8a68932dfcc65311a42c6f15303dbb8c56bc2bf651d549faf5c50df30e6"
+        },
+        {
+          "mode": "corrective",
+          "rate": 2.0,
+          "trial": 0,
+          "ready_ms": 30.3016,
+          "sha256": "9984f3125d1617039f7c1b10ef2c42df6f901ba3ac830a24c580ce072111fb10"
+        },
+        {
+          "mode": "corrective",
+          "rate": 2.0,
+          "trial": 1,
+          "ready_ms": 34.5427,
+          "sha256": "9984f3125d1617039f7c1b10ef2c42df6f901ba3ac830a24c580ce072111fb10"
+        },
+        {
+          "mode": "corrective",
+          "rate": 2.0,
+          "trial": 2,
+          "ready_ms": 30.177,
+          "sha256": "9984f3125d1617039f7c1b10ef2c42df6f901ba3ac830a24c580ce072111fb10"
+        },
+        {
+          "mode": "candidate",
+          "rate": 2.0,
+          "trial": 0,
+          "ready_ms": 30.5107,
+          "sha256": "9984f3125d1617039f7c1b10ef2c42df6f901ba3ac830a24c580ce072111fb10"
+        },
+        {
+          "mode": "candidate",
+          "rate": 2.0,
+          "trial": 1,
+          "ready_ms": 0.0081,
+          "sha256": "9984f3125d1617039f7c1b10ef2c42df6f901ba3ac830a24c580ce072111fb10"
+        },
+        {
+          "mode": "candidate",
+          "rate": 2.0,
+          "trial": 2,
+          "ready_ms": 0.0046,
+          "sha256": "9984f3125d1617039f7c1b10ef2c42df6f901ba3ac830a24c580ce072111fb10"
+        }
+      ]
+    },
+    {
+      "voice": "Dora",
+      "language": "es",
+      "text": "El tren sale antes del mediodía.",
+      "metrics": {
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.022,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 2293.927,
+        "Dora_viseme_ms": 3.451
+      },
+      "ready_ms": 2297.957,
+      "duration_s": 2.258,
+      "sha256": "2df69939aba920d078f92b00ad9e9fefbde6ed8fab2ddc2c2047cbd4e4d00388",
+      "playback": [
+        {
+          "mode": "corrective",
+          "rate": 1.5,
+          "trial": 0,
+          "ready_ms": 60.3115,
+          "sha256": "f3e9271b5626b6a1312b92b52315761acff9a92eb8398d1858147d197832d3e2"
+        },
+        {
+          "mode": "corrective",
+          "rate": 1.5,
+          "trial": 1,
+          "ready_ms": 58.3946,
+          "sha256": "f3e9271b5626b6a1312b92b52315761acff9a92eb8398d1858147d197832d3e2"
+        },
+        {
+          "mode": "corrective",
+          "rate": 1.5,
+          "trial": 2,
+          "ready_ms": 51.0826,
+          "sha256": "f3e9271b5626b6a1312b92b52315761acff9a92eb8398d1858147d197832d3e2"
+        },
+        {
+          "mode": "candidate",
+          "rate": 1.5,
+          "trial": 0,
+          "ready_ms": 55.781,
+          "sha256": "f3e9271b5626b6a1312b92b52315761acff9a92eb8398d1858147d197832d3e2"
+        },
+        {
+          "mode": "candidate",
+          "rate": 1.5,
+          "trial": 1,
+          "ready_ms": 0.0094,
+          "sha256": "f3e9271b5626b6a1312b92b52315761acff9a92eb8398d1858147d197832d3e2"
+        },
+        {
+          "mode": "candidate",
+          "rate": 1.5,
+          "trial": 2,
+          "ready_ms": 0.0094,
+          "sha256": "f3e9271b5626b6a1312b92b52315761acff9a92eb8398d1858147d197832d3e2"
+        },
+        {
+          "mode": "corrective",
+          "rate": 2.0,
+          "trial": 0,
+          "ready_ms": 40.1372,
+          "sha256": "efce4c32e7f8788cf16a1ff188a439e1ce786fb4e23b8add41bead8c82481339"
+        },
+        {
+          "mode": "corrective",
+          "rate": 2.0,
+          "trial": 1,
+          "ready_ms": 49.9664,
+          "sha256": "efce4c32e7f8788cf16a1ff188a439e1ce786fb4e23b8add41bead8c82481339"
+        },
+        {
+          "mode": "corrective",
+          "rate": 2.0,
+          "trial": 2,
+          "ready_ms": 40.8336,
+          "sha256": "efce4c32e7f8788cf16a1ff188a439e1ce786fb4e23b8add41bead8c82481339"
+        },
+        {
+          "mode": "candidate",
+          "rate": 2.0,
+          "trial": 0,
+          "ready_ms": 43.9598,
+          "sha256": "efce4c32e7f8788cf16a1ff188a439e1ce786fb4e23b8add41bead8c82481339"
+        },
+        {
+          "mode": "candidate",
+          "rate": 2.0,
+          "trial": 1,
+          "ready_ms": 0.0109,
+          "sha256": "efce4c32e7f8788cf16a1ff188a439e1ce786fb4e23b8add41bead8c82481339"
+        },
+        {
+          "mode": "candidate",
+          "rate": 2.0,
+          "trial": 2,
+          "ready_ms": 0.0081,
+          "sha256": "efce4c32e7f8788cf16a1ff188a439e1ce786fb4e23b8add41bead8c82481339"
+        }
+      ]
+    },
+    {
+      "voice": "Claude",
+      "language": "es",
+      "text": "La ventana está junto a la mesa.",
+      "metrics": {
+        "neural_audio_cache_hit": false,
+        "Claude_readiness_check_ms": 89.803,
+        "voice_engine_reused": false,
+        "Claude_synthesis_ms": 1564.158,
+        "Claude_viseme_ms": 2.453
+      },
+      "ready_ms": 1656.844,
+      "duration_s": 2.380045351473923,
+      "sha256": "ced974f1e95a5edb72d706a5d281e9955fa1818ac72ba9b0f5c9140846499c6d",
+      "playback": [
+        {
+          "mode": "corrective",
+          "rate": 1.5,
+          "trial": 0,
+          "ready_ms": 50.2203,
+          "sha256": "2460c10a2c8e51b630af4fd07767100b6f9b6519529b70606994be445d77788e"
+        },
+        {
+          "mode": "corrective",
+          "rate": 1.5,
+          "trial": 1,
+          "ready_ms": 60.9249,
+          "sha256": "2460c10a2c8e51b630af4fd07767100b6f9b6519529b70606994be445d77788e"
+        },
+        {
+          "mode": "corrective",
+          "rate": 1.5,
+          "trial": 2,
+          "ready_ms": 54.1067,
+          "sha256": "2460c10a2c8e51b630af4fd07767100b6f9b6519529b70606994be445d77788e"
+        },
+        {
+          "mode": "candidate",
+          "rate": 1.5,
+          "trial": 0,
+          "ready_ms": 55.7419,
+          "sha256": "2460c10a2c8e51b630af4fd07767100b6f9b6519529b70606994be445d77788e"
+        },
+        {
+          "mode": "candidate",
+          "rate": 1.5,
+          "trial": 1,
+          "ready_ms": 0.0067,
+          "sha256": "2460c10a2c8e51b630af4fd07767100b6f9b6519529b70606994be445d77788e"
+        },
+        {
+          "mode": "candidate",
+          "rate": 1.5,
+          "trial": 2,
+          "ready_ms": 0.005,
+          "sha256": "2460c10a2c8e51b630af4fd07767100b6f9b6519529b70606994be445d77788e"
+        },
+        {
+          "mode": "corrective",
+          "rate": 2.0,
+          "trial": 0,
+          "ready_ms": 42.2379,
+          "sha256": "ac61f3e7b64452290945733c70a97d40f5927a4ed5f5e817d5a6291791bcceea"
+        },
+        {
+          "mode": "corrective",
+          "rate": 2.0,
+          "trial": 1,
+          "ready_ms": 43.8639,
+          "sha256": "ac61f3e7b64452290945733c70a97d40f5927a4ed5f5e817d5a6291791bcceea"
+        },
+        {
+          "mode": "corrective",
+          "rate": 2.0,
+          "trial": 2,
+          "ready_ms": 92.6997,
+          "sha256": "ac61f3e7b64452290945733c70a97d40f5927a4ed5f5e817d5a6291791bcceea"
+        },
+        {
+          "mode": "candidate",
+          "rate": 2.0,
+          "trial": 0,
+          "ready_ms": 40.7802,
+          "sha256": "ac61f3e7b64452290945733c70a97d40f5927a4ed5f5e817d5a6291791bcceea"
+        },
+        {
+          "mode": "candidate",
+          "rate": 2.0,
+          "trial": 1,
+          "ready_ms": 0.0053,
+          "sha256": "ac61f3e7b64452290945733c70a97d40f5927a4ed5f5e817d5a6291791bcceea"
+        },
+        {
+          "mode": "candidate",
+          "rate": 2.0,
+          "trial": 2,
+          "ready_ms": 0.0022,
+          "sha256": "ac61f3e7b64452290945733c70a97d40f5927a4ed5f5e817d5a6291791bcceea"
+        }
+      ]
+    }
+  ],
+  "peak_child_kib": 503584
+}

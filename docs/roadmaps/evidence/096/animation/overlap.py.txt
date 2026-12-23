@@ -1,0 +1,28 @@
+"""Compute callback observations restricted to recorded live session periods."""
+import json,sys
+from pathlib import Path
+from summarize import stats,utc
+frames=json.loads(Path('busy/frames.json').read_text())
+audio=json.loads(Path(sys.argv[1]).read_text())
+report=dict(source=frames['source'],scope='Real desktop animation and software keyboard. Held UI model with synthetic microphone. Separate concurrent speech worker with Whisper, Ollama and Dora WAV sink. Only callbacks during UTC overlap counted. Measurements refer to object assignment at Tk callback time, not physical presentation.',turns=[])
+for turn in audio['turns']:
+ start=turn['utc_start']
+ end=turn['utc_stop']
+ reply=start+turn['text_ms']/1000
+ ready=start+turn['ready_ms']/1000
+ steps=[]
+ edits=[]
+ intervals=[]
+ for n,row in enumerate(frames['runs']):
+  for i,k in enumerate(row['frames']):
+   if not start<=k[0]<=end:continue
+   steps.append(k)
+   if i and row['frames'][i-1][0]>=start:
+    intervals.append((k[0]-row['frames'][i-1][0])*1000)
+  # Trial key timestamps derive from last poll and recorded wake intervals. Use only complete trials.
+  if start<=row['frames'][0][0] and end>=row['frames'][-1][0]:
+   edits+=row['keys']
+ report['turns'].append(dict(start=utc(start),end=utc(end),reply_ready=utc(reply),wav_ready=utc(ready),
+  language=turn['lang'],callbacks=len(steps),callbacks_between_text_and_audio_ready=sum(reply<=s[0]<=ready for s in steps),
+  wrong_view_frame=sum(not a[3] or not a[4] for a in steps),mixed_direction_interval_ms=stats(intervals),edits_during_whole_trials=stats([k[0] for k in edits]),missed_edits=sum(not k[1] for k in edits)))
+print(json.dumps(report,indent=2))

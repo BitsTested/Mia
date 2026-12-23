@@ -1,0 +1,414 @@
+{
+  "scope": "Deterministic allocation policy replay only. Fixed short and long test payloads, no model calls. Free/commit pre-request counters from the physical export in the first replay. All other runner states synthetic. No timing, successful loading, GPU activity or physical performance is inferred. Matrix lists automatic options, not manual comparison presets.",
+  "versions": {
+    "d53717296b456734664fc4b4b40e536d349d085f": {
+      "policy_module_sha256": "8ff8ebecc9edbb5b0b160f9a7af6ea90a45291bcd08660b5e8d58b6d94774b28",
+      "reported_memory_replay": [
+        {
+          "free": 4047654912,
+          "commit": 15128346624,
+          "resident": null,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 0,
+            "num_thread": 4
+          },
+          "long": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "free": 1875775488,
+          "commit": 11078361088,
+          "resident": 2048,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 0,
+            "num_thread": 4
+          },
+          "long": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        }
+      ],
+      "mixed_gpu": [
+        {
+          "power_ac": true,
+          "resident": {
+            "num_ctx": 8192,
+            "num_gpu": 37,
+            "num_thread": 2
+          },
+          "free_ram_and_commit_gib": 4,
+          "next_short": {
+            "num_ctx": 4096,
+            "num_gpu": 0,
+            "num_thread": 4
+          },
+          "would_reconfigure": true
+        },
+        {
+          "power_ac": false,
+          "resident": {
+            "num_ctx": 8192,
+            "num_gpu": 16,
+            "num_thread": 4
+          },
+          "free_ram_and_commit_gib": 5,
+          "next_short": {
+            "num_ctx": 4096,
+            "num_gpu": 0,
+            "num_thread": 4
+          },
+          "would_reconfigure": true
+        }
+      ],
+      "optional_matrix": [
+        {
+          "ac": true,
+          "free_ram_gib": 8,
+          "commit_gib": 8,
+          "short": {
+            "num_ctx": 4096,
+            "num_gpu": 37,
+            "num_thread": 2
+          }
+        },
+        {
+          "ac": true,
+          "free_ram_gib": 8,
+          "commit_gib": 7,
+          "short": {
+            "num_ctx": 4096,
+            "num_gpu": 37,
+            "num_thread": 2
+          }
+        },
+        {
+          "ac": true,
+          "free_ram_gib": 8,
+          "commit_gib": 2,
+          "short": {
+            "num_ctx": 4096,
+            "num_gpu": 37,
+            "num_thread": 2
+          }
+        },
+        {
+          "ac": true,
+          "free_ram_gib": 6,
+          "commit_gib": 6,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 16,
+            "num_thread": 4,
+            "num_batch": 512
+          }
+        },
+        {
+          "ac": false,
+          "free_ram_gib": 7,
+          "commit_gib": 7,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 16,
+            "num_thread": 4,
+            "num_batch": 512
+          }
+        },
+        {
+          "ac": false,
+          "free_ram_gib": 8,
+          "commit_gib": 2,
+          "short": {
+            "num_ctx": 4096,
+            "num_gpu": 16,
+            "num_thread": 4
+          }
+        }
+      ],
+      "next_short_after_8192_cpu_under_critical_pressure": {
+        "num_ctx": 4096,
+        "num_gpu": 0,
+        "num_thread": 4
+      }
+    },
+    "b630d3249595339dc8cf01d2c338c3c4039338bb": {
+      "policy_module_sha256": "6a2b6196d558b7a8c17ec506e7847d1eb9bf59cdb81a6e720d9bcc5635cad087",
+      "reported_memory_replay": [
+        {
+          "free": 4047654912,
+          "commit": 15128346624,
+          "resident": null,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 0,
+            "num_thread": 4
+          },
+          "long": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "free": 1875775488,
+          "commit": 11078361088,
+          "resident": 2048,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 0,
+            "num_thread": 4
+          },
+          "long": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        }
+      ],
+      "mixed_gpu": [
+        {
+          "power_ac": true,
+          "resident": {
+            "num_ctx": 8192,
+            "num_gpu": 37,
+            "num_thread": 2
+          },
+          "free_ram_and_commit_gib": 4,
+          "next_short": {
+            "num_ctx": 4096,
+            "num_gpu": 0,
+            "num_thread": 4
+          },
+          "would_reconfigure": true
+        },
+        {
+          "power_ac": false,
+          "resident": {
+            "num_ctx": 8192,
+            "num_gpu": 16,
+            "num_thread": 4
+          },
+          "free_ram_and_commit_gib": 5,
+          "next_short": {
+            "num_ctx": 4096,
+            "num_gpu": 0,
+            "num_thread": 4
+          },
+          "would_reconfigure": true
+        }
+      ],
+      "optional_matrix": [
+        {
+          "ac": true,
+          "free_ram_gib": 8,
+          "commit_gib": 8,
+          "short": {
+            "num_ctx": 4096,
+            "num_gpu": 37,
+            "num_thread": 2
+          }
+        },
+        {
+          "ac": true,
+          "free_ram_gib": 8,
+          "commit_gib": 7,
+          "short": {
+            "num_ctx": 4096,
+            "num_gpu": 37,
+            "num_thread": 2
+          }
+        },
+        {
+          "ac": true,
+          "free_ram_gib": 8,
+          "commit_gib": 2,
+          "short": {
+            "num_ctx": 4096,
+            "num_gpu": 37,
+            "num_thread": 2
+          }
+        },
+        {
+          "ac": true,
+          "free_ram_gib": 6,
+          "commit_gib": 6,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 16,
+            "num_thread": 4,
+            "num_batch": 512
+          }
+        },
+        {
+          "ac": false,
+          "free_ram_gib": 7,
+          "commit_gib": 7,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 16,
+            "num_thread": 4,
+            "num_batch": 512
+          }
+        },
+        {
+          "ac": false,
+          "free_ram_gib": 8,
+          "commit_gib": 2,
+          "short": {
+            "num_ctx": 4096,
+            "num_gpu": 16,
+            "num_thread": 4
+          }
+        }
+      ],
+      "next_short_after_8192_cpu_under_critical_pressure": {
+        "num_ctx": 4096,
+        "num_gpu": 0,
+        "num_thread": 4
+      }
+    },
+    "candidate": {
+      "policy_module_sha256": "e84d38ed19a4d86a5d99692186024a01a0be05cc9d36b417d576c594a0174fbe",
+      "reported_memory_replay": [
+        {
+          "free": 4047654912,
+          "commit": 15128346624,
+          "resident": null,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 0,
+            "num_thread": 4
+          },
+          "long": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "free": 1875775488,
+          "commit": 11078361088,
+          "resident": 2048,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 0,
+            "num_thread": 4
+          },
+          "long": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        }
+      ],
+      "mixed_gpu": [
+        {
+          "power_ac": true,
+          "resident": {
+            "num_ctx": 8192,
+            "num_gpu": 37,
+            "num_thread": 2
+          },
+          "free_ram_and_commit_gib": 4,
+          "next_short": {
+            "num_ctx": 8192,
+            "num_gpu": 37,
+            "num_thread": 2
+          },
+          "would_reconfigure": false
+        },
+        {
+          "power_ac": false,
+          "resident": {
+            "num_ctx": 8192,
+            "num_gpu": 16,
+            "num_thread": 4
+          },
+          "free_ram_and_commit_gib": 5,
+          "next_short": {
+            "num_ctx": 8192,
+            "num_gpu": 16,
+            "num_thread": 4
+          },
+          "would_reconfigure": false
+        }
+      ],
+      "optional_matrix": [
+        {
+          "ac": true,
+          "free_ram_gib": 8,
+          "commit_gib": 8,
+          "short": {
+            "num_ctx": 4096,
+            "num_gpu": 37,
+            "num_thread": 2
+          }
+        },
+        {
+          "ac": true,
+          "free_ram_gib": 8,
+          "commit_gib": 7,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 16,
+            "num_thread": 4,
+            "num_batch": 512
+          }
+        },
+        {
+          "ac": true,
+          "free_ram_gib": 8,
+          "commit_gib": 2,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "ac": true,
+          "free_ram_gib": 6,
+          "commit_gib": 6,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 16,
+            "num_thread": 4,
+            "num_batch": 512
+          }
+        },
+        {
+          "ac": false,
+          "free_ram_gib": 7,
+          "commit_gib": 7,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 16,
+            "num_thread": 4,
+            "num_batch": 512
+          }
+        },
+        {
+          "ac": false,
+          "free_ram_gib": 8,
+          "commit_gib": 2,
+          "short": {
+            "num_ctx": 2048,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        }
+      ],
+      "next_short_after_8192_cpu_under_critical_pressure": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_thread": 4
+      }
+    }
+  }
+}

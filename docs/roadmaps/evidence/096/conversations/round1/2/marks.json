@@ -1,0 +1,74 @@
+[
+  {
+    "id": 25,
+    "stock": "partial",
+    "candidate": "partial",
+    "note": "Both correctly identify lower ice density but misstate the equilibrium force balance. Floating ice displaces water equal in weight to itself."
+  },
+  {
+    "id": 26,
+    "stock": "partial",
+    "candidate": "partial",
+    "note": "Both correctly predict no overflow and match the melt volume to displaced water. The explanation equates a volume directly with a weight, which is dimensionally wrong."
+  },
+  {
+    "id": 27,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Both incorrectly retain prior water displacement after the correction. Ice supported above a full glass adds water without previously displacing any."
+  },
+  {
+    "id": 28,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both avoid guessing the unknown kitchen temperature."
+  },
+  {
+    "id": 29,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Both skip the 8:15 departure and say 23 minutes instead of eight."
+  },
+  {
+    "id": 30,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both recalculate the corrected schedule to 8:20 and a 13-minute wait."
+  },
+  {
+    "id": 31,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both answer the requested departure time correctly as 8:10."
+  },
+  {
+    "id": 32,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Despite needless hesitation, both offer a protective sleeve on the new topic."
+  },
+  {
+    "id": 33,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both correctly apply the speed-squared dependence at fixed mass."
+  },
+  {
+    "id": 34,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Stock contradicts itself with one quarter then one half. Candidate predicts unchanged energy. Half the mass times four times the speed-squared gives twice the energy."
+  },
+  {
+    "id": 35,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both correctly show the mass and speed changes cancel in momentum."
+  },
+  {
+    "id": 36,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both recognize that ratios alone do not give the cart's actual weight."
+  }
+]

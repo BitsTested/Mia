@@ -1,0 +1,65 @@
+from pathlib import Path
+import sys, json, os, time, resource, hashlib, math, importlib.metadata as md
+from statistics import median
+from unittest.mock import patch
+D=Path(os.environ['TMPDIR'])
+sys.path.insert(0, 'qa/1ef7')
+from asr import words, errors, PIN, SHA
+import mia_voice, mia_desktop_session, published
+with patch.dict(sys.modules,{'mia_voice':published}):
+ import ui095
+from faster_whisper import WhisperModel
+import numpy as np
+from evaluate_voice import reject_network
+p=next(Path(os.environ['WHISPER_CACHE']).glob('models*/snapshots/'+PIN))
+assert hashlib.file_digest(open(p/'model.bin','rb'),'sha256').hexdigest()==SHA
+t=time.perf_counter()
+model=WhisperModel(str(p),device='cpu',compute_type='int8',cpu_threads=2,local_files_only=True)
+init=round((time.perf_counter()-t)*1000,2)
+print('init',init,flush=True)
+sys.addaudithook(reject_network)
+cases=json.loads((D/'cases.json').read_text())
+def make_session(name,ui,s):
+ sp=s.LocalSpeech()
+ sp.model=model
+ ses=ui.DesktopSession(D/name/'fixture.db',object(),sp,selective_repair=True)
+ assert ses.preferences()['language']=='auto'
+ return ses
+ses={'published':make_session('published',ui095,published),'candidate':make_session('candidate',mia_desktop_session,mia_voice)}
+def run(row,arm,audio):
+ sp=ses[arm].speech
+ ses[arm].mind.language=row['prior']
+ sp.record=lambda *a,**kw:audio
+ t=time.perf_counter()
+ try:
+    with patch.dict(sys.modules, {'mia_voice':published if arm=='published' else mia_voice}):
+      review=ses[arm].listen(lambda _:None)
+    transcript=review["original"]
+    assert ses[arm].pending and not ses[arm].mind.session_turns
+    reason=None
+ except ValueError as err:
+    transcript=''
+    reason=str(err)
+    review={}
+ elapsed=round(1000*(time.perf_counter()-t),2)
+ pipeline=ses[arm].pipeline_timings
+ ses[arm].discard()
+ return dict(**row,arm=arm,language=review.get("language"),heard=transcript,suggestion=review.get('suggestion'),probability=review.get("language_probability"),blocked=reason,retry=review.get('recognition_retry'),ms=elapsed,asr_passes_ms=pipeline['asr_passes_ms'],peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,words=len(words(row['reference'])),errors=errors(words(row['reference']),words(transcript)),audio_sha256=hashlib.sha256(audio.tobytes()).hexdigest())
+# Prime VAD and model CPU allocator identically. No evaluation utterance here.
+ses['candidate'].speech.transcribe(np.zeros(16000,dtype='f'),'en')
+result=[]
+for i,row in enumerate(cases):
+ audio=np.load(D/f'{i}.npy')
+ for arm in (['published','candidate'] if i%2==0 else ['candidate','published']):
+    d=run(row,arm,audio)
+    result.append(d)
+    print(i,arm,d['ms'],d['errors'],d['heard'],flush=True)
+    with open(D/'pair.jsonl','a') as f:f.write(json.dumps(d,ensure_ascii=False)+'\n')
+for s in ses.values():s.close()
+def rating(rows):
+ v=sorted(t['ms'] for t in rows)
+ return dict(n=len(v),exact=sum(t['errors']==0 for t in rows),errors=sum(t['errors'] for t in rows),words=sum(t['words'] for t in rows),review_ms=dict(median=round(median(v),3),p95=v[math.ceil(.95*len(v))-1],maximum=v[-1]))
+bench={arm:{k:rating([t for t in result if t['arm']==arm and (k=='all' or k==t['group'])]) for k in ('all','unsupported_switch','fresh','mixed','slr75')} for arm in ses}
+print(bench)
+report=dict(scope='Hosted 2 CPU quota, int8 Whisper base in memory. DesktopSession.listen to review on identical prerecorded 16 kHz buffers, alternating order. Cold model initialization separate. Automatic language with prior set, synthetic profiles and no neural repair model. No mic, auto-send, playback or user data. Published and candidate use their own mia_voice and mia_desktop_session, shared rest of harness. Words compared literally after accent, punctuation and case normalization. Digit substitution counts as an edit. Ten deliberately difficult switches and 19 new eSpeak NG clips. Two fresh noisy clips (IDs 21,22) added Gaussian sigma .005. Native read speech from OpenSLR 75 es-VE female CC BY-SA 4.0 via qa/1ef7/asr.py. All other clips synthetic. Timing includes host variability. Shared process lifetime peak RSS.',model_sha=SHA,revision=PIN,init_ms=init,versions={k:md.version(k) for k in ('espeakng-loader','ctranslate2','faster-whisper','numpy')},sha256={k:hashlib.sha256(Path(path).read_bytes()).hexdigest() for k,path in [('published_voice',published.__file__),('published_ui',ui095.__file__),('candidate_voice',mia_voice.__file__),('candidate_ui',mia_desktop_session.__file__)]},summary=bench,records=result)
+(D/'asr-results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')

@@ -1,0 +1,3351 @@
+{
+  "stock": {
+    "all": {
+      "seconds": {
+        "n": 144,
+        "median": 15.2775,
+        "p95": 164.931,
+        "max": 180.015
+      },
+      "seconds_under": {
+        "5": 6,
+        "10": 38,
+        "15": 71,
+        "30": 118,
+        "60": 126
+      },
+      "marks": {
+        "partial": 34,
+        "pass": 79,
+        "fail": 31
+      },
+      "pass_percent": 54.86,
+      "outcomes": {
+        "generated_unverified": 142,
+        "timeout": 2
+      },
+      "over_or_equal_60": [
+        11,
+        26,
+        38,
+        49,
+        60,
+        64,
+        71,
+        83,
+        84,
+        93,
+        103,
+        106,
+        108,
+        116,
+        126,
+        130,
+        132,
+        136
+      ],
+      "http_first_text_s": {
+        "n": 143,
+        "median": 10.5,
+        "p95": 149.122,
+        "max": 161.69
+      },
+      "runner_load_s": {
+        "n": 142,
+        "median": 0.2115,
+        "p95": 2.0698,
+        "max": 2.8052
+      },
+      "prefill_s": {
+        "n": 142,
+        "median": 9.6077,
+        "p95": 139.6837,
+        "max": 159.2932
+      },
+      "decode_s": {
+        "n": 142,
+        "median": 4.7684,
+        "p95": 13.7588,
+        "max": 22.7456
+      },
+      "gate_wait_s": {
+        "n": 144,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 144,
+        "median": 910.5,
+        "p95": 9700,
+        "max": 9974
+      },
+      "prompt_tokens": {
+        "n": 142,
+        "median": 245.5,
+        "p95": 1952,
+        "max": 2045
+      },
+      "fresh_prompt_tokens": {
+        "n": 144,
+        "median": 193.0,
+        "p95": 1952,
+        "max": 2045
+      },
+      "kept_prompt_tokens": {
+        "n": 144,
+        "median": 47.0,
+        "p95": 202,
+        "max": 920
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 142,
+        "median": 16.4028,
+        "p95": 27.4234,
+        "max": 29.4465
+      },
+      "generate_tokens": {
+        "n": 142,
+        "median": 49.0,
+        "p95": 95,
+        "max": 159
+      },
+      "decode_tokens_per_s": {
+        "n": 142,
+        "median": 9.8447,
+        "p95": 13.6385,
+        "max": 13.8873
+      },
+      "contexts": {
+        "2048": 57,
+        "8192": 18,
+        "4096": 69
+      },
+      "allocation_bytes": {
+        "n": 144,
+        "median": 3497206784.0,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 144,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 10826868
+    },
+    "unloaded": {
+      "seconds": {
+        "n": 12,
+        "median": 11.458,
+        "p95": 180.015,
+        "max": 180.015
+      },
+      "seconds_under": {
+        "5": 0,
+        "10": 3,
+        "15": 9,
+        "30": 11,
+        "60": 11
+      },
+      "marks": {
+        "partial": 3,
+        "pass": 7,
+        "fail": 2
+      },
+      "pass_percent": 58.33,
+      "outcomes": {
+        "generated_unverified": 11,
+        "timeout": 1
+      },
+      "over_or_equal_60": [
+        49
+      ],
+      "http_first_text_s": {
+        "n": 12,
+        "median": 5.912,
+        "p95": 159.783,
+        "max": 159.783
+      },
+      "runner_load_s": {
+        "n": 11,
+        "median": 1.1199,
+        "p95": 1.9819,
+        "max": 1.9819
+      },
+      "prefill_s": {
+        "n": 11,
+        "median": 4.6168,
+        "p95": 9.3966,
+        "max": 9.3966
+      },
+      "decode_s": {
+        "n": 11,
+        "median": 4.9136,
+        "p95": 9.8042,
+        "max": 9.8042
+      },
+      "gate_wait_s": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 12,
+        "median": 332.5,
+        "p95": 9070,
+        "max": 9070
+      },
+      "prompt_tokens": {
+        "n": 11,
+        "median": 86,
+        "p95": 147,
+        "max": 147
+      },
+      "fresh_prompt_tokens": {
+        "n": 12,
+        "median": 87.0,
+        "p95": 1824,
+        "max": 1824
+      },
+      "kept_prompt_tokens": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 11,
+        "median": 17.9217,
+        "p95": 29.4465,
+        "max": 29.4465
+      },
+      "generate_tokens": {
+        "n": 11,
+        "median": 58,
+        "p95": 99,
+        "max": 99
+      },
+      "decode_tokens_per_s": {
+        "n": 11,
+        "median": 10.4569,
+        "p95": 13.6767,
+        "max": 13.6767
+      },
+      "contexts": {
+        "2048": 11,
+        "8192": 1
+      },
+      "allocation_bytes": {
+        "n": 12,
+        "median": 3193119744.0,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11202680
+    },
+    "resident": {
+      "seconds": {
+        "n": 132,
+        "median": 17.0175,
+        "p95": 164.931,
+        "max": 180.01
+      },
+      "seconds_under": {
+        "5": 6,
+        "10": 35,
+        "15": 62,
+        "30": 107,
+        "60": 115
+      },
+      "marks": {
+        "pass": 72,
+        "fail": 29,
+        "partial": 31
+      },
+      "pass_percent": 54.55,
+      "outcomes": {
+        "generated_unverified": 131,
+        "timeout": 1
+      },
+      "over_or_equal_60": [
+        11,
+        26,
+        38,
+        60,
+        64,
+        71,
+        83,
+        84,
+        93,
+        103,
+        106,
+        108,
+        116,
+        126,
+        130,
+        132,
+        136
+      ],
+      "http_first_text_s": {
+        "n": 131,
+        "median": 10.769,
+        "p95": 149.122,
+        "max": 161.69
+      },
+      "runner_load_s": {
+        "n": 131,
+        "median": 0.2067,
+        "p95": 2.1024,
+        "max": 2.8052
+      },
+      "prefill_s": {
+        "n": 131,
+        "median": 10.5371,
+        "p95": 147.5579,
+        "max": 159.2932
+      },
+      "decode_s": {
+        "n": 131,
+        "median": 4.7286,
+        "p95": 14.5733,
+        "max": 22.7456
+      },
+      "gate_wait_s": {
+        "n": 132,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 132,
+        "median": 1002.5,
+        "p95": 9732,
+        "max": 9974
+      },
+      "prompt_tokens": {
+        "n": 131,
+        "median": 254,
+        "p95": 2003,
+        "max": 2045
+      },
+      "fresh_prompt_tokens": {
+        "n": 132,
+        "median": 208.0,
+        "p95": 1987,
+        "max": 2045
+      },
+      "kept_prompt_tokens": {
+        "n": 132,
+        "median": 47.0,
+        "p95": 208,
+        "max": 920
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 131,
+        "median": 16.1024,
+        "p95": 26.201,
+        "max": 28.7303
+      },
+      "generate_tokens": {
+        "n": 131,
+        "median": 48,
+        "p95": 95,
+        "max": 159
+      },
+      "decode_tokens_per_s": {
+        "n": 131,
+        "median": 9.796,
+        "p95": 13.6385,
+        "max": 13.8873
+      },
+      "contexts": {
+        "2048": 46,
+        "8192": 17,
+        "4096": 69
+      },
+      "allocation_bytes": {
+        "n": 132,
+        "median": 3497206784.0,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 132,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 10826868
+    },
+    "en": {
+      "seconds": {
+        "n": 72,
+        "median": 12.175,
+        "p95": 169.383,
+        "max": 180.015
+      },
+      "seconds_under": {
+        "5": 5,
+        "10": 23,
+        "15": 41,
+        "30": 61,
+        "60": 63
+      },
+      "marks": {
+        "partial": 17,
+        "pass": 40,
+        "fail": 15
+      },
+      "pass_percent": 55.56,
+      "outcomes": {
+        "generated_unverified": 71,
+        "timeout": 1
+      },
+      "over_or_equal_60": [
+        11,
+        26,
+        49,
+        64,
+        71,
+        83,
+        84,
+        108,
+        130
+      ],
+      "http_first_text_s": {
+        "n": 72,
+        "median": 9.1795,
+        "p95": 156.464,
+        "max": 161.69
+      },
+      "runner_load_s": {
+        "n": 71,
+        "median": 0.1919,
+        "p95": 2.1304,
+        "max": 2.5848
+      },
+      "prefill_s": {
+        "n": 71,
+        "median": 8.8575,
+        "p95": 147.5579,
+        "max": 159.2932
+      },
+      "decode_s": {
+        "n": 71,
+        "median": 4.1264,
+        "p95": 13.7588,
+        "max": 22.7456
+      },
+      "gate_wait_s": {
+        "n": 72,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 72,
+        "median": 919.0,
+        "p95": 9662,
+        "max": 9974
+      },
+      "prompt_tokens": {
+        "n": 71,
+        "median": 235,
+        "p95": 1952,
+        "max": 2044
+      },
+      "fresh_prompt_tokens": {
+        "n": 72,
+        "median": 185.0,
+        "p95": 1951,
+        "max": 2019
+      },
+      "kept_prompt_tokens": {
+        "n": 72,
+        "median": 47.0,
+        "p95": 202,
+        "max": 920
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 71,
+        "median": 15.8704,
+        "p95": 26.201,
+        "max": 29.4465
+      },
+      "generate_tokens": {
+        "n": 71,
+        "median": 41,
+        "p95": 99,
+        "max": 144
+      },
+      "decode_tokens_per_s": {
+        "n": 71,
+        "median": 9.5209,
+        "p95": 13.6767,
+        "max": 13.8873
+      },
+      "contexts": {
+        "2048": 27,
+        "8192": 9,
+        "4096": 36
+      },
+      "allocation_bytes": {
+        "n": 72,
+        "median": 3497206784.0,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 72,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 10901120
+    },
+    "es": {
+      "seconds": {
+        "n": 72,
+        "median": 18.114,
+        "p95": 164.117,
+        "max": 180.01
+      },
+      "seconds_under": {
+        "5": 1,
+        "10": 15,
+        "15": 30,
+        "30": 57,
+        "60": 63
+      },
+      "marks": {
+        "pass": 39,
+        "fail": 16,
+        "partial": 17
+      },
+      "pass_percent": 54.17,
+      "outcomes": {
+        "generated_unverified": 71,
+        "timeout": 1
+      },
+      "over_or_equal_60": [
+        38,
+        60,
+        93,
+        103,
+        106,
+        116,
+        126,
+        132,
+        136
+      ],
+      "http_first_text_s": {
+        "n": 71,
+        "median": 11.62,
+        "p95": 141.359,
+        "max": 158.27
+      },
+      "runner_load_s": {
+        "n": 71,
+        "median": 0.2248,
+        "p95": 1.9297,
+        "max": 2.8052
+      },
+      "prefill_s": {
+        "n": 71,
+        "median": 11.2729,
+        "p95": 139.6837,
+        "max": 155.4688
+      },
+      "decode_s": {
+        "n": 71,
+        "median": 5.6779,
+        "p95": 14.5733,
+        "max": 21.2087
+      },
+      "gate_wait_s": {
+        "n": 72,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 72,
+        "median": 894.0,
+        "p95": 9732,
+        "max": 9928
+      },
+      "prompt_tokens": {
+        "n": 71,
+        "median": 249,
+        "p95": 2003,
+        "max": 2045
+      },
+      "fresh_prompt_tokens": {
+        "n": 72,
+        "median": 204.0,
+        "p95": 2003,
+        "max": 2045
+      },
+      "kept_prompt_tokens": {
+        "n": 72,
+        "median": 43.0,
+        "p95": 215,
+        "max": 253
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 71,
+        "median": 17.8477,
+        "p95": 28.4367,
+        "max": 28.7057
+      },
+      "generate_tokens": {
+        "n": 71,
+        "median": 55,
+        "p95": 95,
+        "max": 159
+      },
+      "decode_tokens_per_s": {
+        "n": 71,
+        "median": 10.0838,
+        "p95": 13.3363,
+        "max": 13.8423
+      },
+      "contexts": {
+        "2048": 30,
+        "8192": 9,
+        "4096": 33
+      },
+      "allocation_bytes": {
+        "n": 72,
+        "median": 3497206784.0,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 72,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 10826868
+    },
+    "complex": {
+      "seconds": {
+        "n": 20,
+        "median": 11.567,
+        "p95": 169.383,
+        "max": 175.508
+      },
+      "seconds_under": {
+        "5": 0,
+        "10": 6,
+        "15": 15,
+        "30": 18,
+        "60": 18
+      },
+      "marks": {
+        "partial": 5,
+        "fail": 4,
+        "pass": 11
+      },
+      "pass_percent": 55.0,
+      "outcomes": {
+        "generated_unverified": 20
+      },
+      "over_or_equal_60": [
+        11,
+        26
+      ],
+      "http_first_text_s": {
+        "n": 20,
+        "median": 7.3935,
+        "p95": 156.464,
+        "max": 161.69
+      },
+      "runner_load_s": {
+        "n": 20,
+        "median": 0.219,
+        "p95": 2.3438,
+        "max": 2.5848
+      },
+      "prefill_s": {
+        "n": 20,
+        "median": 6.5557,
+        "p95": 153.8298,
+        "max": 159.2932
+      },
+      "decode_s": {
+        "n": 20,
+        "median": 5.8607,
+        "p95": 12.8787,
+        "max": 13.7588
+      },
+      "gate_wait_s": {
+        "n": 20,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 20,
+        "median": 720.0,
+        "p95": 9285,
+        "max": 9529
+      },
+      "prompt_tokens": {
+        "n": 20,
+        "median": 164.5,
+        "p95": 1864,
+        "max": 1915
+      },
+      "fresh_prompt_tokens": {
+        "n": 20,
+        "median": 99.0,
+        "p95": 1864,
+        "max": 1915
+      },
+      "kept_prompt_tokens": {
+        "n": 20,
+        "median": 50.0,
+        "p95": 109,
+        "max": 124
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 20,
+        "median": 15.9307,
+        "p95": 27.4234,
+        "max": 28.4367
+      },
+      "generate_tokens": {
+        "n": 20,
+        "median": 54.5,
+        "p95": 87,
+        "max": 88
+      },
+      "decode_tokens_per_s": {
+        "n": 20,
+        "median": 10.3732,
+        "p95": 13.3363,
+        "max": 13.8028
+      },
+      "contexts": {
+        "8192": 2,
+        "2048": 6,
+        "4096": 12
+      },
+      "allocation_bytes": {
+        "n": 20,
+        "median": 3497206784.0,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 20,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11225360
+    },
+    "correction": {
+      "seconds": {
+        "n": 31,
+        "median": 11.601,
+        "p95": 164.117,
+        "max": 164.931
+      },
+      "seconds_under": {
+        "5": 2,
+        "10": 13,
+        "15": 18,
+        "30": 25,
+        "60": 28
+      },
+      "marks": {
+        "pass": 11,
+        "partial": 10,
+        "fail": 10
+      },
+      "pass_percent": 35.48,
+      "outcomes": {
+        "generated_unverified": 31
+      },
+      "over_or_equal_60": [
+        83,
+        103,
+        126
+      ],
+      "http_first_text_s": {
+        "n": 31,
+        "median": 8.593,
+        "p95": 149.122,
+        "max": 149.409
+      },
+      "runner_load_s": {
+        "n": 31,
+        "median": 0.2009,
+        "p95": 2.1304,
+        "max": 2.8052
+      },
+      "prefill_s": {
+        "n": 31,
+        "median": 8.4662,
+        "p95": 147.5579,
+        "max": 147.7265
+      },
+      "decode_s": {
+        "n": 31,
+        "median": 4.7103,
+        "p95": 14.672,
+        "max": 15.7736
+      },
+      "gate_wait_s": {
+        "n": 31,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 31,
+        "median": 914,
+        "p95": 9662,
+        "max": 9928
+      },
+      "prompt_tokens": {
+        "n": 31,
+        "median": 244,
+        "p95": 1951,
+        "max": 2045
+      },
+      "fresh_prompt_tokens": {
+        "n": 31,
+        "median": 179,
+        "p95": 1951,
+        "max": 2045
+      },
+      "kept_prompt_tokens": {
+        "n": 31,
+        "median": 78,
+        "p95": 220,
+        "max": 253
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 31,
+        "median": 17.6265,
+        "p95": 26.201,
+        "max": 28.7303
+      },
+      "generate_tokens": {
+        "n": 31,
+        "median": 48,
+        "p95": 79,
+        "max": 88
+      },
+      "decode_tokens_per_s": {
+        "n": 31,
+        "median": 10.0947,
+        "p95": 13.8042,
+        "max": 13.8873
+      },
+      "contexts": {
+        "2048": 11,
+        "4096": 17,
+        "8192": 3
+      },
+      "allocation_bytes": {
+        "n": 31,
+        "median": 3497206784,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 31,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 10926948
+    },
+    "followup": {
+      "seconds": {
+        "n": 34,
+        "median": 14.744,
+        "p95": 152.144,
+        "max": 175.975
+      },
+      "seconds_under": {
+        "5": 2,
+        "10": 8,
+        "15": 18,
+        "30": 29,
+        "60": 29
+      },
+      "marks": {
+        "pass": 18,
+        "fail": 10,
+        "partial": 6
+      },
+      "pass_percent": 52.94,
+      "outcomes": {
+        "generated_unverified": 34
+      },
+      "over_or_equal_60": [
+        38,
+        71,
+        106,
+        130,
+        132
+      ],
+      "http_first_text_s": {
+        "n": 34,
+        "median": 10.5225,
+        "p95": 141.359,
+        "max": 158.27
+      },
+      "runner_load_s": {
+        "n": 34,
+        "median": 0.1944,
+        "p95": 2.1024,
+        "max": 2.7456
+      },
+      "prefill_s": {
+        "n": 34,
+        "median": 10.0741,
+        "p95": 139.6837,
+        "max": 155.4688
+      },
+      "decode_s": {
+        "n": 34,
+        "median": 5.4294,
+        "p95": 17.6511,
+        "max": 22.7456
+      },
+      "gate_wait_s": {
+        "n": 34,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 34,
+        "median": 819.5,
+        "p95": 9587,
+        "max": 9835
+      },
+      "prompt_tokens": {
+        "n": 34,
+        "median": 230.5,
+        "p95": 1952,
+        "max": 2021
+      },
+      "fresh_prompt_tokens": {
+        "n": 34,
+        "median": 190.0,
+        "p95": 1952,
+        "max": 2021
+      },
+      "kept_prompt_tokens": {
+        "n": 34,
+        "median": 43.0,
+        "p95": 202,
+        "max": 222
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 34,
+        "median": 16.7639,
+        "p95": 28.564,
+        "max": 28.6833
+      },
+      "generate_tokens": {
+        "n": 34,
+        "median": 54.0,
+        "p95": 106,
+        "max": 144
+      },
+      "decode_tokens_per_s": {
+        "n": 34,
+        "median": 10.2216,
+        "p95": 13.6385,
+        "max": 13.835
+      },
+      "contexts": {
+        "2048": 15,
+        "4096": 14,
+        "8192": 5
+      },
+      "allocation_bytes": {
+        "n": 34,
+        "median": 3497206784.0,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 34,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11174144
+    },
+    "ordinary": {
+      "seconds": {
+        "n": 25,
+        "median": 10.448,
+        "p95": 129.914,
+        "max": 180.015
+      },
+      "seconds_under": {
+        "5": 1,
+        "10": 10,
+        "15": 18,
+        "30": 23,
+        "60": 23
+      },
+      "marks": {
+        "partial": 7,
+        "pass": 14,
+        "fail": 4
+      },
+      "pass_percent": 56.0,
+      "outcomes": {
+        "generated_unverified": 24,
+        "timeout": 1
+      },
+      "over_or_equal_60": [
+        49,
+        93
+      ],
+      "http_first_text_s": {
+        "n": 25,
+        "median": 5.218,
+        "p95": 116.892,
+        "max": 159.783
+      },
+      "runner_load_s": {
+        "n": 24,
+        "median": 0.2336,
+        "p95": 1.9819,
+        "max": 2.0698
+      },
+      "prefill_s": {
+        "n": 24,
+        "median": 4.2557,
+        "p95": 9.3966,
+        "max": 114.783
+      },
+      "decode_s": {
+        "n": 24,
+        "median": 5.5777,
+        "p95": 14.5733,
+        "max": 17.2896
+      },
+      "gate_wait_s": {
+        "n": 25,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 25,
+        "median": 335,
+        "p95": 8954,
+        "max": 9070
+      },
+      "prompt_tokens": {
+        "n": 24,
+        "median": 87.0,
+        "p95": 176,
+        "max": 1793
+      },
+      "fresh_prompt_tokens": {
+        "n": 25,
+        "median": 77,
+        "p95": 1793,
+        "max": 1824
+      },
+      "kept_prompt_tokens": {
+        "n": 25,
+        "median": 15,
+        "p95": 104,
+        "max": 136
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 24,
+        "median": 16.5389,
+        "p95": 23.4058,
+        "max": 29.4465
+      },
+      "generate_tokens": {
+        "n": 24,
+        "median": 57.0,
+        "p95": 136,
+        "max": 159
+      },
+      "decode_tokens_per_s": {
+        "n": 24,
+        "median": 9.7753,
+        "p95": 13.0977,
+        "max": 13.6767
+      },
+      "contexts": {
+        "2048": 17,
+        "8192": 2,
+        "4096": 6
+      },
+      "allocation_bytes": {
+        "n": 25,
+        "median": 3193119744,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 25,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11187340
+    },
+    "switch": {
+      "seconds": {
+        "n": 11,
+        "median": 29.297,
+        "p95": 177.084,
+        "max": 177.084
+      },
+      "seconds_under": {
+        "5": 0,
+        "10": 0,
+        "15": 0,
+        "30": 7,
+        "60": 10
+      },
+      "marks": {
+        "pass": 6,
+        "fail": 2,
+        "partial": 3
+      },
+      "pass_percent": 54.55,
+      "outcomes": {
+        "generated_unverified": 11
+      },
+      "over_or_equal_60": [
+        116
+      ],
+      "http_first_text_s": {
+        "n": 11,
+        "median": 22.835,
+        "p95": 155.821,
+        "max": 155.821
+      },
+      "runner_load_s": {
+        "n": 11,
+        "median": 0.2263,
+        "p95": 1.8283,
+        "max": 1.8283
+      },
+      "prefill_s": {
+        "n": 11,
+        "median": 21.7791,
+        "p95": 154.2611,
+        "max": 154.2611
+      },
+      "decode_s": {
+        "n": 11,
+        "median": 6.055,
+        "p95": 21.2087,
+        "max": 21.2087
+      },
+      "gate_wait_s": {
+        "n": 11,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 11,
+        "median": 1508,
+        "p95": 9732,
+        "max": 9732
+      },
+      "prompt_tokens": {
+        "n": 11,
+        "median": 388,
+        "p95": 2003,
+        "max": 2003
+      },
+      "fresh_prompt_tokens": {
+        "n": 11,
+        "median": 359,
+        "p95": 2003,
+        "max": 2003
+      },
+      "kept_prompt_tokens": {
+        "n": 11,
+        "median": 47,
+        "p95": 53,
+        "max": 53
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 11,
+        "median": 15.2686,
+        "p95": 19.3413,
+        "max": 19.3413
+      },
+      "generate_tokens": {
+        "n": 11,
+        "median": 49,
+        "p95": 95,
+        "max": 95
+      },
+      "decode_tokens_per_s": {
+        "n": 11,
+        "median": 9.5181,
+        "p95": 10.827,
+        "max": 10.827
+      },
+      "contexts": {
+        "2048": 3,
+        "4096": 7,
+        "8192": 1
+      },
+      "allocation_bytes": {
+        "n": 11,
+        "median": 3497206784,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 11,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 10976724
+    },
+    "unknown": {
+      "seconds": {
+        "n": 23,
+        "median": 23.834,
+        "p95": 170.428,
+        "max": 180.01
+      },
+      "seconds_under": {
+        "5": 1,
+        "10": 1,
+        "15": 2,
+        "30": 16,
+        "60": 18
+      },
+      "marks": {
+        "pass": 19,
+        "partial": 3,
+        "fail": 1
+      },
+      "pass_percent": 82.61,
+      "outcomes": {
+        "generated_unverified": 22,
+        "timeout": 1
+      },
+      "over_or_equal_60": [
+        60,
+        64,
+        84,
+        108,
+        136
+      ],
+      "http_first_text_s": {
+        "n": 22,
+        "median": 19.803,
+        "p95": 132.72,
+        "max": 158.92
+      },
+      "runner_load_s": {
+        "n": 22,
+        "median": 0.2168,
+        "p95": 2.0581,
+        "max": 2.5537
+      },
+      "prefill_s": {
+        "n": 22,
+        "median": 19.6155,
+        "p95": 130.6255,
+        "max": 157.184
+      },
+      "decode_s": {
+        "n": 22,
+        "median": 3.6112,
+        "p95": 7.5991,
+        "max": 11.4788
+      },
+      "gate_wait_s": {
+        "n": 23,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 23,
+        "median": 1524,
+        "p95": 9816,
+        "max": 9974
+      },
+      "prompt_tokens": {
+        "n": 22,
+        "median": 378.5,
+        "p95": 2035,
+        "max": 2044
+      },
+      "fresh_prompt_tokens": {
+        "n": 23,
+        "median": 365,
+        "p95": 2019,
+        "max": 2035
+      },
+      "kept_prompt_tokens": {
+        "n": 23,
+        "median": 43,
+        "p95": 387,
+        "max": 920
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 22,
+        "median": 16.276,
+        "p95": 28.6299,
+        "max": 28.7057
+      },
+      "generate_tokens": {
+        "n": 22,
+        "median": 31.5,
+        "p95": 48,
+        "max": 50
+      },
+      "decode_tokens_per_s": {
+        "n": 22,
+        "median": 9.4718,
+        "p95": 13.8199,
+        "max": 13.8423
+      },
+      "contexts": {
+        "2048": 5,
+        "4096": 13,
+        "8192": 5
+      },
+      "allocation_bytes": {
+        "n": 23,
+        "median": 3497206784,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 23,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 10826868
+    },
+    "ordinary_resident": {
+      "seconds": {
+        "n": 15,
+        "median": 8.917,
+        "p95": 129.914,
+        "max": 129.914
+      },
+      "seconds_under": {
+        "5": 1,
+        "10": 8,
+        "15": 11,
+        "30": 14,
+        "60": 14
+      },
+      "marks": {
+        "pass": 9,
+        "fail": 2,
+        "partial": 4
+      },
+      "pass_percent": 60.0,
+      "outcomes": {
+        "generated_unverified": 15
+      },
+      "over_or_equal_60": [
+        93
+      ],
+      "http_first_text_s": {
+        "n": 15,
+        "median": 4.256,
+        "p95": 116.892,
+        "max": 116.892
+      },
+      "runner_load_s": {
+        "n": 15,
+        "median": 0.181,
+        "p95": 2.0698,
+        "max": 2.0698
+      },
+      "prefill_s": {
+        "n": 15,
+        "median": 4.0325,
+        "p95": 114.783,
+        "max": 114.783
+      },
+      "decode_s": {
+        "n": 15,
+        "median": 5.9252,
+        "p95": 17.2896,
+        "max": 17.2896
+      },
+      "gate_wait_s": {
+        "n": 15,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 15,
+        "median": 454,
+        "p95": 8954,
+        "max": 8954
+      },
+      "prompt_tokens": {
+        "n": 15,
+        "median": 106,
+        "p95": 1793,
+        "max": 1793
+      },
+      "fresh_prompt_tokens": {
+        "n": 15,
+        "median": 62,
+        "p95": 1793,
+        "max": 1793
+      },
+      "kept_prompt_tokens": {
+        "n": 15,
+        "median": 47,
+        "p95": 136,
+        "max": 136
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 15,
+        "median": 15.7981,
+        "p95": 23.4058,
+        "max": 23.4058
+      },
+      "generate_tokens": {
+        "n": 15,
+        "median": 56,
+        "p95": 159,
+        "max": 159
+      },
+      "decode_tokens_per_s": {
+        "n": 15,
+        "median": 8.6301,
+        "p95": 13.0977,
+        "max": 13.0977
+      },
+      "contexts": {
+        "2048": 8,
+        "4096": 6,
+        "8192": 1
+      },
+      "allocation_bytes": {
+        "n": 15,
+        "median": 3193119744,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 15,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11187340
+    },
+    "conversational_resident": {
+      "seconds": {
+        "n": 114,
+        "median": 17.9565,
+        "p95": 164.117,
+        "max": 180.01
+      },
+      "seconds_under": {
+        "5": 6,
+        "10": 30,
+        "15": 49,
+        "30": 91,
+        "60": 99
+      },
+      "marks": {
+        "pass": 63,
+        "fail": 25,
+        "partial": 26
+      },
+      "pass_percent": 55.26,
+      "outcomes": {
+        "generated_unverified": 113,
+        "timeout": 1
+      },
+      "over_or_equal_60": [
+        38,
+        60,
+        64,
+        71,
+        83,
+        84,
+        93,
+        103,
+        106,
+        108,
+        116,
+        126,
+        130,
+        132,
+        136
+      ],
+      "http_first_text_s": {
+        "n": 113,
+        "median": 11.62,
+        "p95": 141.359,
+        "max": 158.92
+      },
+      "runner_load_s": {
+        "n": 113,
+        "median": 0.2064,
+        "p95": 2.0698,
+        "max": 2.8052
+      },
+      "prefill_s": {
+        "n": 113,
+        "median": 11.2729,
+        "p95": 139.6837,
+        "max": 157.184
+      },
+      "decode_s": {
+        "n": 113,
+        "median": 4.7103,
+        "p95": 14.672,
+        "max": 22.7456
+      },
+      "gate_wait_s": {
+        "n": 114,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 114,
+        "median": 1032.0,
+        "p95": 9754,
+        "max": 9974
+      },
+      "prompt_tokens": {
+        "n": 113,
+        "median": 279,
+        "p95": 2007,
+        "max": 2045
+      },
+      "fresh_prompt_tokens": {
+        "n": 114,
+        "median": 221.0,
+        "p95": 2003,
+        "max": 2045
+      },
+      "kept_prompt_tokens": {
+        "n": 114,
+        "median": 47.0,
+        "p95": 215,
+        "max": 920
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 113,
+        "median": 16.1024,
+        "p95": 26.201,
+        "max": 28.7303
+      },
+      "generate_tokens": {
+        "n": 113,
+        "median": 48,
+        "p95": 99,
+        "max": 159
+      },
+      "decode_tokens_per_s": {
+        "n": 113,
+        "median": 9.7747,
+        "p95": 13.6385,
+        "max": 13.8873
+      },
+      "contexts": {
+        "2048": 42,
+        "4096": 57,
+        "8192": 15
+      },
+      "allocation_bytes": {
+        "n": 114,
+        "median": 3497206784.0,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 114,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 10826868
+    },
+    "long_dialogues": {
+      "seconds": {
+        "n": 24,
+        "median": 12.47,
+        "p95": 94.013,
+        "max": 100.185
+      },
+      "seconds_under": {
+        "5": 1,
+        "10": 6,
+        "15": 15,
+        "30": 20,
+        "60": 20
+      },
+      "marks": {
+        "pass": 12,
+        "partial": 2,
+        "fail": 10
+      },
+      "pass_percent": 50.0,
+      "outcomes": {
+        "generated_unverified": 24
+      },
+      "over_or_equal_60": [
+        126,
+        130,
+        132,
+        136
+      ],
+      "http_first_text_s": {
+        "n": 24,
+        "median": 9.846,
+        "p95": 88.718,
+        "max": 96.11
+      },
+      "runner_load_s": {
+        "n": 24,
+        "median": 0.1646,
+        "p95": 1.6819,
+        "max": 1.9297
+      },
+      "prefill_s": {
+        "n": 24,
+        "median": 9.669,
+        "p95": 87.1204,
+        "max": 94.1381
+      },
+      "decode_s": {
+        "n": 24,
+        "median": 3.1538,
+        "p95": 6.5539,
+        "max": 9.0908
+      },
+      "gate_wait_s": {
+        "n": 24,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 24,
+        "median": 1367.0,
+        "p95": 9835,
+        "max": 9928
+      },
+      "prompt_tokens": {
+        "n": 24,
+        "median": 339.0,
+        "p95": 2035,
+        "max": 2045
+      },
+      "fresh_prompt_tokens": {
+        "n": 24,
+        "median": 258.5,
+        "p95": 2035,
+        "max": 2045
+      },
+      "kept_prompt_tokens": {
+        "n": 24,
+        "median": 43.0,
+        "p95": 208,
+        "max": 220
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 24,
+        "median": 25.805,
+        "p95": 28.7303,
+        "max": 29.4465
+      },
+      "generate_tokens": {
+        "n": 24,
+        "median": 40.0,
+        "p95": 87,
+        "max": 99
+      },
+      "decode_tokens_per_s": {
+        "n": 24,
+        "median": 13.0033,
+        "p95": 13.8423,
+        "max": 13.8873
+      },
+      "contexts": {
+        "2048": 8,
+        "8192": 4,
+        "4096": 12
+      },
+      "allocation_bytes": {
+        "n": 24,
+        "median": 3497206784.0,
+        "p95": 4105380864,
+        "max": 4105380864
+      },
+      "gpu_bytes": {
+        "n": 24,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 10826868
+    }
+  },
+  "candidate": {
+    "all": {
+      "seconds": {
+        "n": 144,
+        "median": 13.7255,
+        "p95": 30.797,
+        "max": 40.34
+      },
+      "seconds_under": {
+        "5": 6,
+        "10": 46,
+        "15": 78,
+        "30": 135,
+        "60": 144
+      },
+      "marks": {
+        "partial": 34,
+        "pass": 85,
+        "fail": 25
+      },
+      "pass_percent": 59.03,
+      "outcomes": {
+        "generated_unverified": 144
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 144,
+        "median": 8.79,
+        "p95": 25.623,
+        "max": 31.141
+      },
+      "runner_load_s": {
+        "n": 144,
+        "median": 0.1953,
+        "p95": 1.4509,
+        "max": 2.5334
+      },
+      "prefill_s": {
+        "n": 144,
+        "median": 8.3673,
+        "p95": 25.2196,
+        "max": 29.3693
+      },
+      "decode_s": {
+        "n": 144,
+        "median": 4.8374,
+        "p95": 9.7468,
+        "max": 19.691
+      },
+      "gate_wait_s": {
+        "n": 144,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 144,
+        "median": 837.0,
+        "p95": 1693,
+        "max": 2165
+      },
+      "prompt_tokens": {
+        "n": 144,
+        "median": 238.5,
+        "p95": 431,
+        "max": 595
+      },
+      "fresh_prompt_tokens": {
+        "n": 144,
+        "median": 169.5,
+        "p95": 409,
+        "max": 543
+      },
+      "kept_prompt_tokens": {
+        "n": 144,
+        "median": 47.0,
+        "p95": 208,
+        "max": 379
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 144,
+        "median": 17.1246,
+        "p95": 27.5544,
+        "max": 28.7913
+      },
+      "generate_tokens": {
+        "n": 144,
+        "median": 50.5,
+        "p95": 97,
+        "max": 170
+      },
+      "decode_tokens_per_s": {
+        "n": 144,
+        "median": 9.7897,
+        "p95": 13.4656,
+        "max": 13.9946
+      },
+      "contexts": {
+        "2048": 90,
+        "4096": 54
+      },
+      "allocation_bytes": {
+        "n": 144,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "max": 3497206784
+      },
+      "gpu_bytes": {
+        "n": 144,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11168452
+    },
+    "unloaded": {
+      "seconds": {
+        "n": 12,
+        "median": 11.254,
+        "p95": 20.627,
+        "max": 20.627
+      },
+      "seconds_under": {
+        "5": 0,
+        "10": 4,
+        "15": 10,
+        "30": 12,
+        "60": 12
+      },
+      "marks": {
+        "partial": 3,
+        "pass": 8,
+        "fail": 1
+      },
+      "pass_percent": 66.67,
+      "outcomes": {
+        "generated_unverified": 12
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 12,
+        "median": 5.798,
+        "p95": 10.821,
+        "max": 10.821
+      },
+      "runner_load_s": {
+        "n": 12,
+        "median": 1.1618,
+        "p95": 1.4811,
+        "max": 1.4811
+      },
+      "prefill_s": {
+        "n": 12,
+        "median": 4.6549,
+        "p95": 9.3123,
+        "max": 9.3123
+      },
+      "decode_s": {
+        "n": 12,
+        "median": 5.7899,
+        "p95": 9.7468,
+        "max": 9.7468
+      },
+      "gate_wait_s": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 12,
+        "median": 332.5,
+        "p95": 706,
+        "max": 706
+      },
+      "prompt_tokens": {
+        "n": 12,
+        "median": 87.0,
+        "p95": 147,
+        "max": 147
+      },
+      "fresh_prompt_tokens": {
+        "n": 12,
+        "median": 87.0,
+        "p95": 147,
+        "max": 147
+      },
+      "kept_prompt_tokens": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 12,
+        "median": 17.7969,
+        "p95": 28.5509,
+        "max": 28.5509
+      },
+      "generate_tokens": {
+        "n": 12,
+        "median": 58.0,
+        "p95": 99,
+        "max": 99
+      },
+      "decode_tokens_per_s": {
+        "n": 12,
+        "median": 10.2442,
+        "p95": 13.9946,
+        "max": 13.9946
+      },
+      "contexts": {
+        "2048": 12
+      },
+      "allocation_bytes": {
+        "n": 12,
+        "median": 3193119744.0,
+        "p95": 3193119744,
+        "max": 3193119744
+      },
+      "gpu_bytes": {
+        "n": 12,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11535704
+    },
+    "resident": {
+      "seconds": {
+        "n": 132,
+        "median": 14.095,
+        "p95": 31.97,
+        "max": 40.34
+      },
+      "seconds_under": {
+        "5": 6,
+        "10": 42,
+        "15": 68,
+        "30": 123,
+        "60": 132
+      },
+      "marks": {
+        "pass": 77,
+        "fail": 24,
+        "partial": 31
+      },
+      "pass_percent": 58.33,
+      "outcomes": {
+        "generated_unverified": 132
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 132,
+        "median": 10.1895,
+        "p95": 25.681,
+        "max": 31.141
+      },
+      "runner_load_s": {
+        "n": 132,
+        "median": 0.1877,
+        "p95": 1.3543,
+        "max": 2.5334
+      },
+      "prefill_s": {
+        "n": 132,
+        "median": 9.9916,
+        "p95": 25.3788,
+        "max": 29.3693
+      },
+      "decode_s": {
+        "n": 132,
+        "median": 4.8126,
+        "p95": 9.8052,
+        "max": 19.691
+      },
+      "gate_wait_s": {
+        "n": 132,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 132,
+        "median": 910.5,
+        "p95": 1707,
+        "max": 2165
+      },
+      "prompt_tokens": {
+        "n": 132,
+        "median": 249.5,
+        "p95": 434,
+        "max": 595
+      },
+      "fresh_prompt_tokens": {
+        "n": 132,
+        "median": 188.0,
+        "p95": 411,
+        "max": 543
+      },
+      "kept_prompt_tokens": {
+        "n": 132,
+        "median": 47.0,
+        "p95": 220,
+        "max": 379
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 132,
+        "median": 17.0365,
+        "p95": 27.5544,
+        "max": 28.7913
+      },
+      "generate_tokens": {
+        "n": 132,
+        "median": 49.0,
+        "p95": 97,
+        "max": 170
+      },
+      "decode_tokens_per_s": {
+        "n": 132,
+        "median": 9.7417,
+        "p95": 13.4656,
+        "max": 13.9687
+      },
+      "contexts": {
+        "2048": 78,
+        "4096": 54
+      },
+      "allocation_bytes": {
+        "n": 132,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "max": 3497206784
+      },
+      "gpu_bytes": {
+        "n": 132,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11168452
+    },
+    "en": {
+      "seconds": {
+        "n": 72,
+        "median": 12.2805,
+        "p95": 28.358,
+        "max": 33.655
+      },
+      "seconds_under": {
+        "5": 5,
+        "10": 29,
+        "15": 44,
+        "30": 70,
+        "60": 72
+      },
+      "marks": {
+        "partial": 16,
+        "pass": 44,
+        "fail": 12
+      },
+      "pass_percent": 61.11,
+      "outcomes": {
+        "generated_unverified": 72
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 72,
+        "median": 7.3035,
+        "p95": 23.048,
+        "max": 29.38
+      },
+      "runner_load_s": {
+        "n": 72,
+        "median": 0.1839,
+        "p95": 1.4243,
+        "max": 2.5334
+      },
+      "prefill_s": {
+        "n": 72,
+        "median": 7.1566,
+        "p95": 21.6371,
+        "max": 26.7991
+      },
+      "decode_s": {
+        "n": 72,
+        "median": 4.111,
+        "p95": 9.0938,
+        "max": 16.7894
+      },
+      "gate_wait_s": {
+        "n": 72,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 72,
+        "median": 819.0,
+        "p95": 1693,
+        "max": 1920
+      },
+      "prompt_tokens": {
+        "n": 72,
+        "median": 217.5,
+        "p95": 391,
+        "max": 489
+      },
+      "fresh_prompt_tokens": {
+        "n": 72,
+        "median": 134.0,
+        "p95": 385,
+        "max": 446
+      },
+      "kept_prompt_tokens": {
+        "n": 72,
+        "median": 47.0,
+        "p95": 202,
+        "max": 302
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 72,
+        "median": 16.2914,
+        "p95": 27.5667,
+        "max": 28.5509
+      },
+      "generate_tokens": {
+        "n": 72,
+        "median": 41.5,
+        "p95": 83,
+        "max": 136
+      },
+      "decode_tokens_per_s": {
+        "n": 72,
+        "median": 9.6681,
+        "p95": 13.7156,
+        "max": 13.9946
+      },
+      "contexts": {
+        "2048": 47,
+        "4096": 25
+      },
+      "allocation_bytes": {
+        "n": 72,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "max": 3497206784
+      },
+      "gpu_bytes": {
+        "n": 72,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11168452
+    },
+    "es": {
+      "seconds": {
+        "n": 72,
+        "median": 16.363,
+        "p95": 33.108,
+        "max": 40.34
+      },
+      "seconds_under": {
+        "5": 1,
+        "10": 17,
+        "15": 34,
+        "30": 65,
+        "60": 72
+      },
+      "marks": {
+        "pass": 41,
+        "fail": 13,
+        "partial": 18
+      },
+      "pass_percent": 56.94,
+      "outcomes": {
+        "generated_unverified": 72
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 72,
+        "median": 10.3955,
+        "p95": 28.377,
+        "max": 31.141
+      },
+      "runner_load_s": {
+        "n": 72,
+        "median": 0.1988,
+        "p95": 1.507,
+        "max": 1.9099
+      },
+      "prefill_s": {
+        "n": 72,
+        "median": 10.2369,
+        "p95": 28.0856,
+        "max": 29.3693
+      },
+      "decode_s": {
+        "n": 72,
+        "median": 6.062,
+        "p95": 12.5805,
+        "max": 19.691
+      },
+      "gate_wait_s": {
+        "n": 72,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 72,
+        "median": 882.0,
+        "p95": 1710,
+        "max": 2165
+      },
+      "prompt_tokens": {
+        "n": 72,
+        "median": 251.5,
+        "p95": 439,
+        "max": 595
+      },
+      "fresh_prompt_tokens": {
+        "n": 72,
+        "median": 188.0,
+        "p95": 431,
+        "max": 543
+      },
+      "kept_prompt_tokens": {
+        "n": 72,
+        "median": 52.0,
+        "p95": 222,
+        "max": 379
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 72,
+        "median": 17.4654,
+        "p95": 27.5544,
+        "max": 28.7913
+      },
+      "generate_tokens": {
+        "n": 72,
+        "median": 57.5,
+        "p95": 120,
+        "max": 170
+      },
+      "decode_tokens_per_s": {
+        "n": 72,
+        "median": 9.9052,
+        "p95": 13.3385,
+        "max": 13.9687
+      },
+      "contexts": {
+        "2048": 43,
+        "4096": 29
+      },
+      "allocation_bytes": {
+        "n": 72,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "max": 3497206784
+      },
+      "gpu_bytes": {
+        "n": 72,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11390584
+    },
+    "complex": {
+      "seconds": {
+        "n": 20,
+        "median": 11.714,
+        "p95": 25.628,
+        "max": 26.204
+      },
+      "seconds_under": {
+        "5": 0,
+        "10": 8,
+        "15": 14,
+        "30": 20,
+        "60": 20
+      },
+      "marks": {
+        "pass": 12,
+        "partial": 4,
+        "fail": 4
+      },
+      "pass_percent": 60.0,
+      "outcomes": {
+        "generated_unverified": 20
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 20,
+        "median": 7.02,
+        "p95": 16.465,
+        "max": 18.337
+      },
+      "runner_load_s": {
+        "n": 20,
+        "median": 0.1904,
+        "p95": 1.0507,
+        "max": 1.1857
+      },
+      "prefill_s": {
+        "n": 20,
+        "median": 6.3937,
+        "p95": 16.2488,
+        "max": 18.1102
+      },
+      "decode_s": {
+        "n": 20,
+        "median": 5.7037,
+        "p95": 9.1342,
+        "max": 9.6168
+      },
+      "gate_wait_s": {
+        "n": 20,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 20,
+        "median": 663.0,
+        "p95": 1235,
+        "max": 1567
+      },
+      "prompt_tokens": {
+        "n": 20,
+        "median": 154.5,
+        "p95": 363,
+        "max": 400
+      },
+      "fresh_prompt_tokens": {
+        "n": 20,
+        "median": 101.0,
+        "p95": 295,
+        "max": 311
+      },
+      "kept_prompt_tokens": {
+        "n": 20,
+        "median": 49.5,
+        "p95": 109,
+        "max": 124
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 20,
+        "median": 15.9943,
+        "p95": 27.1467,
+        "max": 27.5544
+      },
+      "generate_tokens": {
+        "n": 20,
+        "median": 54.5,
+        "p95": 87,
+        "max": 88
+      },
+      "decode_tokens_per_s": {
+        "n": 20,
+        "median": 9.9769,
+        "p95": 13.1973,
+        "max": 13.2741
+      },
+      "contexts": {
+        "2048": 11,
+        "4096": 9
+      },
+      "allocation_bytes": {
+        "n": 20,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "max": 3497206784
+      },
+      "gpu_bytes": {
+        "n": 20,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11181040
+    },
+    "correction": {
+      "seconds": {
+        "n": 31,
+        "median": 11.715,
+        "p95": 25.49,
+        "max": 26.216
+      },
+      "seconds_under": {
+        "5": 2,
+        "10": 14,
+        "15": 21,
+        "30": 31,
+        "60": 31
+      },
+      "marks": {
+        "pass": 15,
+        "partial": 8,
+        "fail": 8
+      },
+      "pass_percent": 48.39,
+      "outcomes": {
+        "generated_unverified": 31
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 31,
+        "median": 4.637,
+        "p95": 17.587,
+        "max": 17.908
+      },
+      "runner_load_s": {
+        "n": 31,
+        "median": 0.1642,
+        "p95": 0.2546,
+        "max": 1.507
+      },
+      "prefill_s": {
+        "n": 31,
+        "median": 4.471,
+        "p95": 17.3615,
+        "max": 17.7515
+      },
+      "decode_s": {
+        "n": 31,
+        "median": 5.7548,
+        "p95": 8.9784,
+        "max": 9.5313
+      },
+      "gate_wait_s": {
+        "n": 31,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 31,
+        "median": 903,
+        "p95": 1516,
+        "max": 1646
+      },
+      "prompt_tokens": {
+        "n": 31,
+        "median": 252,
+        "p95": 409,
+        "max": 417
+      },
+      "fresh_prompt_tokens": {
+        "n": 31,
+        "median": 78,
+        "p95": 315,
+        "max": 409
+      },
+      "kept_prompt_tokens": {
+        "n": 31,
+        "median": 105,
+        "p95": 302,
+        "max": 379
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 31,
+        "median": 17.4445,
+        "p95": 27.4044,
+        "max": 27.5667
+      },
+      "generate_tokens": {
+        "n": 31,
+        "median": 54,
+        "p95": 89,
+        "max": 91
+      },
+      "decode_tokens_per_s": {
+        "n": 31,
+        "median": 9.8099,
+        "p95": 13.3385,
+        "max": 13.7156
+      },
+      "contexts": {
+        "2048": 21,
+        "4096": 10
+      },
+      "allocation_bytes": {
+        "n": 31,
+        "median": 3193119744,
+        "p95": 3497206784,
+        "max": 3497206784
+      },
+      "gpu_bytes": {
+        "n": 31,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11170068
+    },
+    "followup": {
+      "seconds": {
+        "n": 34,
+        "median": 12.9145,
+        "p95": 24.007,
+        "max": 30.603
+      },
+      "seconds_under": {
+        "5": 3,
+        "10": 11,
+        "15": 20,
+        "30": 33,
+        "60": 34
+      },
+      "marks": {
+        "pass": 20,
+        "fail": 8,
+        "partial": 6
+      },
+      "pass_percent": 58.82,
+      "outcomes": {
+        "generated_unverified": 34
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 34,
+        "median": 8.967,
+        "p95": 14.156,
+        "max": 17.129
+      },
+      "runner_load_s": {
+        "n": 34,
+        "median": 0.1877,
+        "p95": 0.2845,
+        "max": 0.3342
+      },
+      "prefill_s": {
+        "n": 34,
+        "median": 8.7765,
+        "p95": 14.011,
+        "max": 16.7808
+      },
+      "decode_s": {
+        "n": 34,
+        "median": 5.275,
+        "p95": 12.5805,
+        "max": 19.691
+      },
+      "gate_wait_s": {
+        "n": 34,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 34,
+        "median": 794.5,
+        "p95": 1529,
+        "max": 1576
+      },
+      "prompt_tokens": {
+        "n": 34,
+        "median": 218.0,
+        "p95": 365,
+        "max": 368
+      },
+      "fresh_prompt_tokens": {
+        "n": 34,
+        "median": 171.5,
+        "p95": 321,
+        "max": 322
+      },
+      "kept_prompt_tokens": {
+        "n": 34,
+        "median": 47.0,
+        "p95": 202,
+        "max": 222
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 34,
+        "median": 17.454,
+        "p95": 27.993,
+        "max": 28.528
+      },
+      "generate_tokens": {
+        "n": 34,
+        "median": 52.5,
+        "p95": 101,
+        "max": 152
+      },
+      "decode_tokens_per_s": {
+        "n": 34,
+        "median": 10.1232,
+        "p95": 13.7449,
+        "max": 13.7575
+      },
+      "contexts": {
+        "2048": 23,
+        "4096": 11
+      },
+      "allocation_bytes": {
+        "n": 34,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "max": 3497206784
+      },
+      "gpu_bytes": {
+        "n": 34,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11390584
+    },
+    "ordinary": {
+      "seconds": {
+        "n": 25,
+        "median": 9.896,
+        "p95": 21.757,
+        "max": 23.066
+      },
+      "seconds_under": {
+        "5": 1,
+        "10": 13,
+        "15": 19,
+        "30": 25,
+        "60": 25
+      },
+      "marks": {
+        "partial": 9,
+        "pass": 14,
+        "fail": 2
+      },
+      "pass_percent": 56.0,
+      "outcomes": {
+        "generated_unverified": 25
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 25,
+        "median": 4.889,
+        "p95": 9.841,
+        "max": 10.821
+      },
+      "runner_load_s": {
+        "n": 25,
+        "median": 0.2342,
+        "p95": 1.4591,
+        "max": 1.4811
+      },
+      "prefill_s": {
+        "n": 25,
+        "median": 4.0445,
+        "p95": 8.3545,
+        "max": 9.3123
+      },
+      "decode_s": {
+        "n": 25,
+        "median": 6.8164,
+        "p95": 16.4792,
+        "max": 16.7894
+      },
+      "gate_wait_s": {
+        "n": 25,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 25,
+        "median": 317,
+        "p95": 554,
+        "max": 706
+      },
+      "prompt_tokens": {
+        "n": 25,
+        "median": 82,
+        "p95": 147,
+        "max": 165
+      },
+      "fresh_prompt_tokens": {
+        "n": 25,
+        "median": 74,
+        "p95": 127,
+        "max": 147
+      },
+      "kept_prompt_tokens": {
+        "n": 25,
+        "median": 15,
+        "p95": 58,
+        "max": 136
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 25,
+        "median": 16.7604,
+        "p95": 24.8875,
+        "max": 28.5509
+      },
+      "generate_tokens": {
+        "n": 25,
+        "median": 58,
+        "p95": 159,
+        "max": 170
+      },
+      "decode_tokens_per_s": {
+        "n": 25,
+        "median": 10.1191,
+        "p95": 13.1867,
+        "max": 13.9946
+      },
+      "contexts": {
+        "2048": 20,
+        "4096": 5
+      },
+      "allocation_bytes": {
+        "n": 25,
+        "median": 3193119744,
+        "p95": 3497206784,
+        "max": 3497206784
+      },
+      "gpu_bytes": {
+        "n": 25,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11203040
+    },
+    "switch": {
+      "seconds": {
+        "n": 11,
+        "median": 29.451,
+        "p95": 40.34,
+        "max": 40.34
+      },
+      "seconds_under": {
+        "5": 0,
+        "10": 0,
+        "15": 0,
+        "30": 7,
+        "60": 11
+      },
+      "marks": {
+        "pass": 5,
+        "fail": 2,
+        "partial": 4
+      },
+      "pass_percent": 45.45,
+      "outcomes": {
+        "generated_unverified": 11
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 11,
+        "median": 23.048,
+        "p95": 31.141,
+        "max": 31.141
+      },
+      "runner_load_s": {
+        "n": 11,
+        "median": 0.227,
+        "p95": 1.7747,
+        "max": 1.7747
+      },
+      "prefill_s": {
+        "n": 11,
+        "median": 21.7979,
+        "p95": 29.3013,
+        "max": 29.3013
+      },
+      "decode_s": {
+        "n": 11,
+        "median": 6.2205,
+        "p95": 9.1554,
+        "max": 9.1554
+      },
+      "gate_wait_s": {
+        "n": 11,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 11,
+        "median": 1523,
+        "p95": 1780,
+        "max": 1780
+      },
+      "prompt_tokens": {
+        "n": 11,
+        "median": 388,
+        "p95": 478,
+        "max": 478
+      },
+      "fresh_prompt_tokens": {
+        "n": 11,
+        "median": 359,
+        "p95": 478,
+        "max": 478
+      },
+      "kept_prompt_tokens": {
+        "n": 11,
+        "median": 47,
+        "p95": 53,
+        "max": 53
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 11,
+        "median": 15.4144,
+        "p95": 19.5712,
+        "max": 19.5712
+      },
+      "generate_tokens": {
+        "n": 11,
+        "median": 52,
+        "p95": 67,
+        "max": 67
+      },
+      "decode_tokens_per_s": {
+        "n": 11,
+        "median": 9.2687,
+        "p95": 10.656,
+        "max": 10.656
+      },
+      "contexts": {
+        "2048": 4,
+        "4096": 7
+      },
+      "allocation_bytes": {
+        "n": 11,
+        "median": 3497206784,
+        "p95": 3497206784,
+        "max": 3497206784
+      },
+      "gpu_bytes": {
+        "n": 11,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11220804
+    },
+    "unknown": {
+      "seconds": {
+        "n": 23,
+        "median": 22.281,
+        "p95": 33.798,
+        "max": 35.333
+      },
+      "seconds_under": {
+        "5": 0,
+        "10": 0,
+        "15": 4,
+        "30": 19,
+        "60": 23
+      },
+      "marks": {
+        "pass": 19,
+        "partial": 3,
+        "fail": 1
+      },
+      "pass_percent": 82.61,
+      "outcomes": {
+        "generated_unverified": 23
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 23,
+        "median": 18.693,
+        "p95": 29.557,
+        "max": 30.051
+      },
+      "runner_load_s": {
+        "n": 23,
+        "median": 0.206,
+        "p95": 1.9099,
+        "max": 2.5334
+      },
+      "prefill_s": {
+        "n": 23,
+        "median": 18.5335,
+        "p95": 28.1626,
+        "max": 29.3693
+      },
+      "decode_s": {
+        "n": 23,
+        "median": 2.9066,
+        "p95": 5.2502,
+        "max": 5.9582
+      },
+      "gate_wait_s": {
+        "n": 23,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 23,
+        "median": 1472,
+        "p95": 1920,
+        "max": 2165
+      },
+      "prompt_tokens": {
+        "n": 23,
+        "median": 366,
+        "p95": 489,
+        "max": 595
+      },
+      "fresh_prompt_tokens": {
+        "n": 23,
+        "median": 322,
+        "p95": 446,
+        "max": 543
+      },
+      "kept_prompt_tokens": {
+        "n": 23,
+        "median": 47,
+        "p95": 52,
+        "max": 105
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 23,
+        "median": 17.4947,
+        "p95": 27.4182,
+        "max": 28.7913
+      },
+      "generate_tokens": {
+        "n": 23,
+        "median": 28,
+        "p95": 46,
+        "max": 51
+      },
+      "decode_tokens_per_s": {
+        "n": 23,
+        "median": 9.6331,
+        "p95": 13.7161,
+        "max": 13.9687
+      },
+      "contexts": {
+        "2048": 11,
+        "4096": 12
+      },
+      "allocation_bytes": {
+        "n": 23,
+        "median": 3497206784,
+        "p95": 3497206784,
+        "max": 3497206784
+      },
+      "gpu_bytes": {
+        "n": 23,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11168452
+    },
+    "ordinary_resident": {
+      "seconds": {
+        "n": 15,
+        "median": 8.481,
+        "p95": 23.066,
+        "max": 23.066
+      },
+      "seconds_under": {
+        "5": 1,
+        "10": 10,
+        "15": 11,
+        "30": 15,
+        "60": 15
+      },
+      "marks": {
+        "pass": 8,
+        "partial": 6,
+        "fail": 1
+      },
+      "pass_percent": 53.33,
+      "outcomes": {
+        "generated_unverified": 15
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 15,
+        "median": 2.083,
+        "p95": 6.536,
+        "max": 6.536
+      },
+      "runner_load_s": {
+        "n": 15,
+        "median": 0.1818,
+        "p95": 0.2462,
+        "max": 0.2462
+      },
+      "prefill_s": {
+        "n": 15,
+        "median": 1.8357,
+        "p95": 6.3846,
+        "max": 6.3846
+      },
+      "decode_s": {
+        "n": 15,
+        "median": 6.8337,
+        "p95": 16.7894,
+        "max": 16.7894
+      },
+      "gate_wait_s": {
+        "n": 15,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 15,
+        "median": 312,
+        "p95": 554,
+        "max": 554
+      },
+      "prompt_tokens": {
+        "n": 15,
+        "median": 81,
+        "p95": 165,
+        "max": 165
+      },
+      "fresh_prompt_tokens": {
+        "n": 15,
+        "median": 29,
+        "p95": 124,
+        "max": 124
+      },
+      "kept_prompt_tokens": {
+        "n": 15,
+        "median": 47,
+        "p95": 136,
+        "max": 136
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 15,
+        "median": 15.9799,
+        "p95": 24.8875,
+        "max": 24.8875
+      },
+      "generate_tokens": {
+        "n": 15,
+        "median": 61,
+        "p95": 170,
+        "max": 170
+      },
+      "decode_tokens_per_s": {
+        "n": 15,
+        "median": 8.5672,
+        "p95": 13.1867,
+        "max": 13.1867
+      },
+      "contexts": {
+        "2048": 10,
+        "4096": 5
+      },
+      "allocation_bytes": {
+        "n": 15,
+        "median": 3193119744,
+        "p95": 3497206784,
+        "max": 3497206784
+      },
+      "gpu_bytes": {
+        "n": 15,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11203040
+    },
+    "conversational_resident": {
+      "seconds": {
+        "n": 114,
+        "median": 15.104,
+        "p95": 32.32,
+        "max": 40.34
+      },
+      "seconds_under": {
+        "5": 6,
+        "10": 35,
+        "15": 56,
+        "30": 105,
+        "60": 114
+      },
+      "marks": {
+        "pass": 67,
+        "fail": 20,
+        "partial": 27
+      },
+      "pass_percent": 58.77,
+      "outcomes": {
+        "generated_unverified": 114
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 114,
+        "median": 10.3955,
+        "p95": 26.862,
+        "max": 31.141
+      },
+      "runner_load_s": {
+        "n": 114,
+        "median": 0.1883,
+        "p95": 1.3703,
+        "max": 2.5334
+      },
+      "prefill_s": {
+        "n": 114,
+        "median": 10.2369,
+        "p95": 25.4934,
+        "max": 29.3693
+      },
+      "decode_s": {
+        "n": 114,
+        "median": 4.8006,
+        "p95": 11.8587,
+        "max": 19.691
+      },
+      "gate_wait_s": {
+        "n": 114,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 114,
+        "median": 988.5,
+        "p95": 1710,
+        "max": 2165
+      },
+      "prompt_tokens": {
+        "n": 114,
+        "median": 254.5,
+        "p95": 436,
+        "max": 595
+      },
+      "fresh_prompt_tokens": {
+        "n": 114,
+        "median": 190.5,
+        "p95": 422,
+        "max": 543
+      },
+      "kept_prompt_tokens": {
+        "n": 114,
+        "median": 47.0,
+        "p95": 222,
+        "max": 379
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 114,
+        "median": 17.2667,
+        "p95": 27.5667,
+        "max": 28.7913
+      },
+      "generate_tokens": {
+        "n": 114,
+        "median": 49.0,
+        "p95": 101,
+        "max": 170
+      },
+      "decode_tokens_per_s": {
+        "n": 114,
+        "median": 9.6943,
+        "p95": 13.5889,
+        "max": 13.9687
+      },
+      "contexts": {
+        "2048": 69,
+        "4096": 45
+      },
+      "allocation_bytes": {
+        "n": 114,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "max": 3497206784
+      },
+      "gpu_bytes": {
+        "n": 114,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11168452
+    },
+    "long_dialogues": {
+      "seconds": {
+        "n": 24,
+        "median": 12.2495,
+        "p95": 18.361,
+        "max": 23.443
+      },
+      "seconds_under": {
+        "5": 1,
+        "10": 8,
+        "15": 20,
+        "30": 24,
+        "60": 24
+      },
+      "marks": {
+        "pass": 14,
+        "partial": 1,
+        "fail": 9
+      },
+      "pass_percent": 58.33,
+      "outcomes": {
+        "generated_unverified": 24
+      },
+      "over_or_equal_60": [],
+      "http_first_text_s": {
+        "n": 24,
+        "median": 9.865,
+        "p95": 12.91,
+        "max": 16.464
+      },
+      "runner_load_s": {
+        "n": 24,
+        "median": 0.1481,
+        "p95": 1.0507,
+        "max": 1.507
+      },
+      "prefill_s": {
+        "n": 24,
+        "median": 9.7057,
+        "p95": 12.7793,
+        "max": 14.9246
+      },
+      "decode_s": {
+        "n": 24,
+        "median": 2.5411,
+        "p95": 6.5313,
+        "max": 6.9494
+      },
+      "gate_wait_s": {
+        "n": 24,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "prompt_bytes": {
+        "n": 24,
+        "median": 1309.5,
+        "p95": 1646,
+        "max": 1712
+      },
+      "prompt_tokens": {
+        "n": 24,
+        "median": 309.0,
+        "p95": 409,
+        "max": 436
+      },
+      "fresh_prompt_tokens": {
+        "n": 24,
+        "median": 258.5,
+        "p95": 331,
+        "max": 409
+      },
+      "kept_prompt_tokens": {
+        "n": 24,
+        "median": 76.0,
+        "p95": 208,
+        "max": 220
+      },
+      "prefill_new_tokens_per_s": {
+        "n": 24,
+        "median": 26.0122,
+        "p95": 28.5509,
+        "max": 28.7913
+      },
+      "generate_tokens": {
+        "n": 24,
+        "median": 33.5,
+        "p95": 87,
+        "max": 91
+      },
+      "decode_tokens_per_s": {
+        "n": 24,
+        "median": 13.2877,
+        "p95": 13.9687,
+        "max": 13.9946
+      },
+      "contexts": {
+        "2048": 17,
+        "4096": 7
+      },
+      "allocation_bytes": {
+        "n": 24,
+        "median": 3193119744.0,
+        "p95": 3497206784,
+        "max": 3497206784
+      },
+      "gpu_bytes": {
+        "n": 24,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "available_host_kib_min": 11390584
+    }
+  },
+  "mark_changes": {
+    "better": [
+      9,
+      11,
+      49,
+      50,
+      55,
+      60,
+      64,
+      71,
+      83,
+      103,
+      106,
+      115,
+      126,
+      140
+    ],
+    "worse": [
+      17,
+      18,
+      51,
+      54,
+      72,
+      80,
+      108
+    ]
+  }
+}

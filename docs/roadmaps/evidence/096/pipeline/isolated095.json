@@ -1,0 +1,98 @@
+[
+  {
+    "question": "I like quiet places.",
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 18.183,
+    "answer": "That's a great preference\u2014quiet places often feel more peaceful and help the mind relax. Places like forests, libraries, or empty parks can be especially soothing.",
+    "outcome": "generated_unverified",
+    "cache": [
+      [
+        "63",
+        "0",
+        "63"
+      ]
+    ],
+    "allocation": [
+      [
+        3193119744,
+        0,
+        2048
+      ]
+    ],
+    "metrics": {
+      "context_scope": "unchanged",
+      "route_reason": "dialogue",
+      "prompt_input_bytes": {
+        "identity": 0,
+        "personality": 0,
+        "retrieval": 0,
+        "history": 0,
+        "environment": 0,
+        "user_input": 20,
+        "other": 0
+      },
+      "prompt_content_bytes": 243,
+      "prompt_eval_count": 63,
+      "eval_count": 33,
+      "wall_seconds": 18.176,
+      "http_first_text_seconds": 12.739,
+      "effective_options": null,
+      "transport_stage": "completed"
+    }
+  },
+  {
+    "question": "Could you help me choose a color for a poster about a music festival?",
+    "options": {
+      "num_predict": 256,
+      "temperature": 0.2,
+      "seed": 42,
+      "num_ctx": 8192,
+      "num_gpu": 0,
+      "num_thread": 2
+    },
+    "seconds": 180.173,
+    "answer": "The local AI didn\u2019t finish this reply in time. You can try again.",
+    "outcome": "timeout",
+    "cache": [
+      [
+        "1974",
+        "0",
+        "1974"
+      ]
+    ],
+    "allocation": [
+      [
+        4105380864,
+        0,
+        8192
+      ]
+    ],
+    "metrics": {
+      "context_scope": "unchanged",
+      "route_reason": "matched_evidence",
+      "prompt_input_bytes": {
+        "identity": 312,
+        "personality": 247,
+        "retrieval": 777,
+        "history": 231,
+        "environment": 2837,
+        "user_input": 69,
+        "other": 304
+      },
+      "prompt_content_bytes": 9871,
+      "prompt_eval_count": null,
+      "eval_count": null,
+      "wall_seconds": 180.15,
+      "http_first_text_seconds": null,
+      "effective_options": null,
+      "transport_stage": "awaiting_response"
+    }
+  }
+]

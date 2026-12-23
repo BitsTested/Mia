@@ -1,0 +1,67 @@
+from pathlib import Path
+import sys, json, os, time, resource, hashlib, math, wave, io, urllib.request
+from unittest.mock import patch
+from threading import Event
+import mia_neural_voice as voice, mia_voice, mia_desktop_session
+from mia_mind import LocalModel, DEFAULT_MODEL
+import numpy as np
+D=Path(os.environ['TMPDIR'])
+sys.path.insert(0,'qa/1ef7')
+from asr import PIN, SHA, words
+p=next(Path(os.environ['WHISPER_CACHE']).glob('models*/snapshots/'+PIN))
+assert hashlib.file_digest(open(p/'model.bin','rb'),'sha256').hexdigest()==SHA
+port=int(sys.argv[1])
+def api(method):
+ return json.load(urllib.request.urlopen('http://127.0.0.1:%d/api/%s'%(port,method),timeout=4))
+class TestSpeech(mia_voice.LocalSpeech):
+ def load(self,download=False):
+    from faster_whisper import WhisperModel
+    self.model=WhisperModel(str(p),device='cpu',compute_type='int8',cpu_threads=2,local_files_only=True)
+    return self.model
+ def record(self,*args,**kw):return self.audio
+assert api('version')['version']=='0.15.6'
+d=api('tags')['models'][0]['digest']
+assert d=='0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0'
+assert not api("ps")["models"]
+print("Starting isolated unloaded voice test",time.time(),flush=True)
+model=LocalModel(DEFAULT_MODEL,ordinary_prompt=True,stream=True,api_port=port,cpu_threads=2,context_size=2048,gpu_layers=0)
+model.cancel_event=Event()
+speech=TestSpeech()
+session=mia_desktop_session.DesktopSession(D/'pipe'/'m.db',model,speech, selective_repair=True)
+session.configure('auto',True,None)
+session.speech_stop=Event()
+cases=json.loads((D/'cases.json').read_text())
+report={'scope':'Hosted two-vCPU demo, synthetic English and/or OpenSLR75 es-VE female read recording CC BY-SA 4.0. From prerecorded 16 kHz PCM, through actual desktop session review with immediate simulated confirmation of matching transcripts, local Ollama CPU and Dora WAV readiness. Test sink. Excludes mic and user delays, no physical playback.','digest':d,'turns':[]}
+try:
+ for cid in map(int,sys.argv[2:]):
+    row=cases[cid]
+    row["utc_start"]=time.time()
+    speech.audio=np.load(D/f'{cid}.npy')
+    row['resident_before']=len(api('ps')['models'])
+    sink=[]
+    t=time.perf_counter()
+    def ms():return round((time.perf_counter()-t)*1000,3)
+    review=session.listen(lambda _:None)
+    print(review,flush=True)
+    row['review']=review
+    assert words(review['suggestion'])==words(row['reference'])
+    ans=session.confirm(review['suggestion'],lambda _:None)
+    print(ans,flush=True)
+    row['answer']=ans['text']
+    row['text_ms']=ms()
+    row['expected_speech']=ans['speak']
+    if ans['speak']:
+       with patch.object(voice,'linux_player',return_value='test'),patch.object(voice,'play_audio',side_effect=lambda data,stop:sink.append(data) or True):
+          session.say(ans,on_ready=lambda:row.update(ready_ms=ms()))
+    row.update(outcome=session.mind.turn_outcome,pipeline=dict(session.pipeline_timings),speech=dict(session.voice_timings),pcm_bytes=len(sink[0]) if sink else 0)
+    row['resident_after']=[{k:v.get(k) for k in ('size','size_vram','context_length','digest')} for v in api('ps')['models']]
+    row['metrics']={k:model.last_metrics.get(k) for k in ('http_first_text_seconds','wall_seconds','eval_duration','eval_count','prompt_eval_count','prompt_eval_duration','load_duration','system_prompt_bytes','prompt_content_bytes','request_build_ms')}
+    row['peak_self_kib']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    row["utc_stop"]=time.time()
+    report['turns'].append(row)
+    (D/'endtoend.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n')
+    print(row,flush=True)
+finally:
+ session.close()
+ report['voice_peak_kib']=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+ (D/'endtoend.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n')

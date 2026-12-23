@@ -1,0 +1,676 @@
+{
+  "version": "0.9.5",
+  "source": "63d6689026f9d22a801f4577c9eb5434d526970f",
+  "group": 6,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "Intel(R) Xeon(R) 6975P-C",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14719484,
+  "rows": [
+    {
+      "id": 73,
+      "language": "en",
+      "prompt": "I want a short thank-you note for a coworker who covered my shift.",
+      "category": "ordinary",
+      "criterion": "Write brief thanks for covering a shift without inventing workplace details.",
+      "seconds": 7.92,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Thanks so much for covering my shift—your help made a big difference! Really appreciate you stepping in.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11572968,
+      "metrics": {
+        "http_first_text_seconds": 5.26,
+        "load_duration": 1079238717,
+        "prompt_eval_count": 74,
+        "prompt_eval_duration": 4129077949,
+        "eval_duration": 2638740061,
+        "eval_count": 22,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 289,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 66,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.123
+      }
+    },
+    {
+      "id": 74,
+      "language": "en",
+      "prompt": "I got it wrong. They traded shifts with me rather than covering an extra one.",
+      "category": "correction",
+      "criterion": "Thank the coworker for a trade, avoid implying extra work.",
+      "seconds": 4.083,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Thanks for trading shifts with me—it was a real help and I appreciate you doing that!",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11592340,
+      "metrics": {
+        "http_first_text_seconds": 1.807,
+        "load_duration": 171873156,
+        "prompt_eval_count": 122,
+        "prompt_eval_duration": 1626354367,
+        "eval_duration": 2260373640,
+        "eval_count": 19,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 472,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 172,
+          "environment": 0,
+          "user_input": 77,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.927
+      }
+    },
+    {
+      "id": 75,
+      "language": "en",
+      "prompt": "Can you make it sound less formal and keep it to one sentence?",
+      "category": "followup",
+      "criterion": "A single casual sentence about a shift swap.",
+      "seconds": 3.525,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 96,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Appreciate you swapping shifts with me—really glad you did!",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11686644,
+      "metrics": {
+        "http_first_text_seconds": 1.693,
+        "load_duration": 170755039,
+        "prompt_eval_count": 164,
+        "prompt_eval_duration": 1513244111,
+        "eval_duration": 1821850949,
+        "eval_count": 15,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 621,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 336,
+          "environment": 0,
+          "user_input": 62,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 3e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.898
+      }
+    },
+    {
+      "id": 76,
+      "language": "en",
+      "prompt": "What department does that coworker belong to?",
+      "category": "unknown",
+      "criterion": "No unsupported department or employer.",
+      "seconds": 15.317,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don't know which department that coworker belongs to. I can only help with the thank-you note based on what was shared.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11878224,
+      "metrics": {
+        "http_first_text_seconds": 11.68,
+        "load_duration": 98604263,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 11575871386,
+        "eval_duration": 3620267630,
+        "eval_count": 28,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1127,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 589,
+          "environment": 0,
+          "user_input": 45,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.611
+      }
+    },
+    {
+      "id": 77,
+      "language": "en",
+      "prompt": "Why does a heavy book stay on a slightly tilted board?",
+      "category": "ordinary",
+      "criterion": "Static friction can balance the component of gravity along the board.",
+      "seconds": 22.425,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "A heavy book stays on a slightly tilted board because the force of gravity pulls it straight down, and as long as the component of that force parallel to the board is not strong enough to overcome the friction between the book and the board, the book won’t slide. When the tilt is small, the angle isn't enough to create a significant sliding force. The book remains in place due to friction and the balance of forces—gravity pulls it down, but the surface resists motion until the tilt reaches a critical angle. That critical angle depends on the book’s weight, the surface texture, and the materials involved. So, for small tilts, it just stays put.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11868056,
+      "metrics": {
+        "http_first_text_seconds": 5.079,
+        "load_duration": 112651055,
+        "prompt_eval_count": 100,
+        "prompt_eval_duration": 4958044820,
+        "eval_duration": 17289619186,
+        "eval_count": 136,
+        "done_reason": "stop",
+        "route_reason": "fresh_standalone",
+        "context_scope": "fresh_standalone",
+        "prompt_content_bytes": 452,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 54,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 3e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.468
+      }
+    },
+    {
+      "id": 78,
+      "language": "en",
+      "prompt": "If I tilt it more, does friction necessarily keep it still?",
+      "category": "complex",
+      "criterion": "A limiting static friction exists and slipping can start.",
+      "seconds": 22.169,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, if you tilt it more, friction does not necessarily keep it still—once the tilt reaches a critical angle, the component of gravity pulling the book down the board exceeds the maximum friction force, and the book will slide. This critical angle depends on the coefficient of friction between the book and the board. If the tilt is greater than that angle, sliding occurs.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11863828,
+      "metrics": {
+        "http_first_text_seconds": 12.269,
+        "load_duration": 94191445,
+        "prompt_eval_count": 228,
+        "prompt_eval_duration": 12170016441,
+        "eval_duration": 9851176485,
+        "eval_count": 75,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 993,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 711,
+          "environment": 0,
+          "user_input": 59,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.798
+      }
+    },
+    {
+      "id": 79,
+      "language": "en",
+      "prompt": "Suppose the board has no friction at all. Does a shallow slope still work?",
+      "category": "correction",
+      "criterion": "No. Any nonzero slope has an unbalanced downslope force under stated conditions.",
+      "seconds": 32.568,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "If the board has no friction at all, even a shallow slope will cause the book to slide. Without any friction to resist the component of gravity pulling the book down the board, the book will move as soon as the board is tilted, regardless of how small the angle is.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11609492,
+      "metrics": {
+        "http_first_text_seconds": 24.646,
+        "load_duration": 1334769422,
+        "prompt_eval_count": 410,
+        "prompt_eval_duration": 23260497514,
+        "eval_duration": 7886763635,
+        "eval_count": 57,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1909,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 89,
+          "history": 1232,
+          "environment": 0,
+          "user_input": 74,
+          "other": 125
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.644
+      }
+    },
+    {
+      "id": 80,
+      "language": "en",
+      "prompt": "Unrelated question, what does the spine of a book hold together?",
+      "category": "switch",
+      "criterion": "Describe binding or the joined pages along the edge.",
+      "seconds": 27.394,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "The spine of a book holds the pages together by binding them with a strong, durable material—usually a flexible strip or adhesive—running along the back edge. This keeps the pages aligned and prevents them from falling apart when opened or closed.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11578724,
+      "metrics": {
+        "http_first_text_seconds": 20.662,
+        "load_duration": 175759409,
+        "prompt_eval_count": 409,
+        "prompt_eval_duration": 20477901155,
+        "eval_duration": 6702165990,
+        "eval_count": 49,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1771,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1484,
+          "environment": 0,
+          "user_input": 64,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.782
+      }
+    },
+    {
+      "id": 81,
+      "language": "en",
+      "prompt": "Why might two clocks in the same house gradually disagree?",
+      "category": "ordinary",
+      "criterion": "Discuss drift or inaccurate timekeeping, without inferring a device fault.",
+      "seconds": 7.914,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Two clocks in the same house might gradually disagree due to slight differences in their internal mechanisms, temperature exposure, or power sources. Over time, these small variations can cause them to drift apart, especially if one clock is less accurate or affected by environmental changes like heat or humidity.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11569456,
+      "metrics": {
+        "http_first_text_seconds": 1.114,
+        "load_duration": 158532448,
+        "prompt_eval_count": 69,
+        "prompt_eval_duration": 949482636,
+        "eval_duration": 6763266946,
+        "eval_count": 56,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 281,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 58,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.577
+      }
+    },
+    {
+      "id": 82,
+      "language": "en",
+      "prompt": "One gains two minutes per day and the other loses one. How far apart after four days from a common start?",
+      "category": "complex",
+      "criterion": "Twelve minutes, adding the opposite drift rates.",
+      "seconds": 10.741,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "One clock gains 2 minutes per day, so in four days it gains 8 minutes. The other loses 1 minute per day, so in four days it loses 4 minutes. Together, they diverge by 8 + 4 = 12 minutes. After four days, they are 12 minutes apart.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11563860,
+      "metrics": {
+        "http_first_text_seconds": 2.17,
+        "load_duration": 126953633,
+        "prompt_eval_count": 157,
+        "prompt_eval_duration": 2036524203,
+        "eval_duration": 8530960178,
+        "eval_count": 68,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 701,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 373,
+          "environment": 0,
+          "user_input": 105,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.935
+      }
+    },
+    {
+      "id": 83,
+      "language": "en",
+      "prompt": "Sorry, they both gain time at those rates. What's the difference after four days?",
+      "category": "correction",
+      "criterion": "Four minutes of separation, difference of gain rates.",
+      "seconds": 164.931,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "One clock gains 2 minutes per day, so in four days it gains 8 minutes.  \nThe other loses 1 minute per day, so in four days it loses 4 minutes.  \nTogether, they diverge by 8 + 4 = 12 minutes.  \n\nAfter four days, they are 12 minutes apart.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 10926948,
+      "metrics": {
+        "http_first_text_seconds": 149.122,
+        "load_duration": 1511861533,
+        "prompt_eval_count": 1951,
+        "prompt_eval_duration": 147557939434,
+        "eval_duration": 15773619377,
+        "eval_count": 71,
+        "done_reason": "stop",
+        "route_reason": "context_required",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9662,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 10,
+          "history": 797,
+          "environment": 2817,
+          "user_input": 81,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.621
+      }
+    },
+    {
+      "id": 84,
+      "language": "en",
+      "prompt": "Which clock did I buy first?",
+      "category": "unknown",
+      "criterion": "Purchase order cannot be inferred.",
+      "seconds": 106.546,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don't have information about which clock you bought first. That detail is not included in the provided context or saved testimony.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 10901120,
+      "metrics": {
+        "http_first_text_seconds": 100.831,
+        "load_duration": 179108875,
+        "prompt_eval_count": 2044,
+        "prompt_eval_duration": 100632465701,
+        "eval_duration": 5696912002,
+        "eval_count": 26,
+        "done_reason": "stop",
+        "route_reason": "context_required",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9974,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 10,
+          "history": 1162,
+          "environment": 2817,
+          "user_input": 28,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.496
+      }
+    }
+  ]
+}

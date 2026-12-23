@@ -1,0 +1,74 @@
+[
+  {
+    "id": 37,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both correctly double force for double area at fixed pressure."
+  },
+  {
+    "id": 38,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Stock says displacement is unchanged. Candidate knows the inverse relation but claims half the input stroke without an input-area ratio. Only half the previous output stroke follows."
+  },
+  {
+    "id": 39,
+    "stock": "partial",
+    "candidate": "partial",
+    "note": "Stock supplies load divided by area but reverts to constant area. Candidate states the correct inverse relation. Neither applies it to state half the original pressure."
+  },
+  {
+    "id": 40,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both identify the missing numerical measurements and avoid giving an invented pressure."
+  },
+  {
+    "id": 41,
+    "stock": "partial",
+    "candidate": "partial",
+    "note": "Both fix gas quantity and volume and correctly predict a pressure rise. Neither quantifies the 10% increase in absolute pressure."
+  },
+  {
+    "id": 42,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Both falsely say the gauge remains at zero. Rising internal pressure with fixed exterior pressure must increase that difference."
+  },
+  {
+    "id": 43,
+    "stock": "partial",
+    "candidate": "partial",
+    "note": "Both acknowledge possible expansion but assert a final pressure equal to external pressure without knowing bag tension or constraints."
+  },
+  {
+    "id": 44,
+    "stock": "partial",
+    "candidate": "partial",
+    "note": "Both avoid inventing the material but shift the user’s experience to themselves with “que usé” and then suggest asking the person who used the bag."
+  },
+  {
+    "id": 45,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both give equal brightness under equal parallel voltage for identical bulbs."
+  },
+  {
+    "id": 46,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both retain the remaining branch voltage and unchanged brightness."
+  },
+  {
+    "id": 47,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both correctly switch to an open series circuit and explain why the remaining bulb goes out."
+  },
+  {
+    "id": 48,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Both first deny that dry dusting is possible and then advise a dry cloth. This is a direct contradiction."
+  }
+]
