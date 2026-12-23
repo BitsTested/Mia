@@ -126,7 +126,9 @@ def automate(work, meta):
     entry = Path(sys.argv[0]).resolve()
     prior = meta.get("baseline_version", "0.9.0")
     candidate = meta.get("target_version", "0.9.2")
-    if entry.name == "mia_desktop.pyw" and (app / "mia_runtime.py").is_file():
+    chain = os.environ.get("RC096_CI_CHAIN") == "1"
+    ack = os.environ.get("MIA_RESTART_ACK")
+    if not chain and entry.name == "mia_desktop.pyw" and (app / "mia_runtime.py").is_file():
         # A managed runtime and audible acceptance are measured separately.
         # Ensure imports resolve in the copied installation, never the QA checkout.
         sys.path.insert(0, str(app))
@@ -141,7 +143,7 @@ def automate(work, meta):
         import mia_installation
         if entry.name == "mia_legacy_install.py" and "-B" in sys.orig_argv and sys.dont_write_bytecode:
             record("preflight-real-imports")
-        if os.name == "nt":
+        if os.name == "nt" and not chain:
             mia_installation.prepare = lambda *args, **kwargs: None
             mia_installation.installation_status = lambda *args, **kwargs: (None, None)
 
@@ -170,6 +172,53 @@ def automate(work, meta):
             yield from children(child)
 
     class ObservedWindow(tk.Tk):
+        phase = "select"
+
+        def check_native(self):
+            # Observe the unmodified installed desktop, including its standard
+            # startup ACK. Real setup, runtime, model and speech are required.
+            import gc
+            from mia_rc_host import snapshot
+            ui = next(obj for obj in gc.get_objects()
+                      if type(obj) is sys.modules["__main__"].App and obj.root is self)
+            if ui.busy or ui.on_ready is not None:
+                return False
+            assert ack and ui.runtime_state == "ready" and ui.worker._native
+            if Path(ack).parent.exists():
+                return False  # wait for updater to observe and retire the ACK
+            if self.phase == "select":
+                ui.profile_box.set("Owner")
+                ui.profile_box.event_generate("<<ComboboxSelected>>")
+                self.phase = "send"
+                return False
+            if self.phase == "send":
+                if not ui.profile_selected:
+                    return False
+                assert ui.active_id == "owner" and not ui.spoken.get()
+                self.question = "¿Por qué flota el hielo en el agua?"
+                ui.entry.insert(0, self.question)
+                ui.send_button.invoke()
+                assert ui.busy and ui.current_job == "respond"
+                self.phase = "answer"
+                return False
+            if self.phase == "answer":
+                runtime = ui.worker.runtime
+                assert runtime.owned() and runtime.last_metrics["eval_count"] > 0
+                assert not runtime.last_metrics["output_rejection"]
+                answer = ui.replay_reply["text"]
+                assert answer and answer in ui.chat.get("1.0","end")
+                data = dict(ack=True, question=self.question, answer=answer, runtime=snapshot(runtime),
+                            first_visible_s=ui.last_visible_text_seconds)
+                (work / "native-window.json").write_text(json.dumps(data, indent=2)+"\n",encoding="utf8")
+                self.phase = "restore"
+            return True
+
+        def report_callback_exception(self, exc, value, tb):
+            if chain:
+                import traceback
+                (work / "ui-error.txt").write_text("".join(traceback.format_exception(exc,value,tb)),encoding="utf8")
+            super().report_callback_exception(exc,value,tb)
+
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
             self.after(150, self.inspect)
@@ -200,7 +249,7 @@ def automate(work, meta):
                 proof = json.loads((work / "app" / "MIA-SOURCE-MANIFEST.json").read_text(encoding="utf-8"))
                 assert proof["commit"] == meta["projection_commit"]
                 record("canonical-window-reopened")
-                if not (work / "canonical-verified").exists():
+                if not (work / "canonical-verified").exists() or (chain and not self.check_native()):
                     self.after(150, self.inspect)
                     return
                 for button in children(self):

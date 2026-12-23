@@ -310,6 +310,15 @@ def launch(kit, work, *, automatic=False, model_cache=None):
             copy_review_model(model_cache, home)
     elif model_cache:
         env["OLLAMA_MODELS"] = str(model_cache.resolve(strict=new_session))
+    chain = automatic and os.environ.get("RC096_CI_CHAIN") == "1"
+    if chain:
+        if not (version == "0.9.5" and sys.platform == "win32" and __debug__
+                and os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted"
+                and os.getenv("GITHUB_REPOSITORY") == "BitsTested/Mia"
+                and os.getenv("GITHUB_REF") == "refs/heads/mia/096-rc-recovery"
+                and work.parent.resolve() == Path(os.environ["RUNNER_TEMP"]).resolve()):
+            raise RuntimeError("Provisioned rehearsal requires disposable Windows CI.")
+        env["MIA_096_RC_STAGE"] = "1"
     if automatic:
         env["MIA_CONTROLLED_AUTOMATE"] = "1"
     if new_session:
@@ -332,7 +341,9 @@ def launch(kit, work, *, automatic=False, model_cache=None):
         return
 
     art_count = None
-    deadline = time.monotonic() + 180
+    # Installation includes verified runtime, weights and speech downloads.
+    # Do not change any application deadlines, including the desktop ACK.
+    deadline = time.monotonic() + (1200 if chain else 180)
     while not (work / "previous-window-reopened").exists():
         error = work / "ui-error.txt"
         if error.is_file():
@@ -368,6 +379,10 @@ def launch(kit, work, *, automatic=False, model_cache=None):
     real_preflight = (work / "preflight-real-imports").exists()
     if version in ("0.9.3", "0.9.4", "0.9.5"):
         assert real_preflight, "The bridge did not execute real preflight imports with bytecode suppression."
+    if chain:
+        record = json.loads((work / "native-window.json").read_bytes())
+        assert record["runtime"]["runtime_verified_owned"] and record["runtime"]["native_requests"] == 1
+        assert record["runtime"]["engine"] == "llama.cpp-b13171" and record["ack"] and record["answer"]
     (work / "controlled-ui.json").write_text(json.dumps({
         "source":meta["source"], "baseline":meta["baseline"], "baseline_version":version, "bridge":meta["bridge"],
         "target_version":meta["target_version"], "published_baseline_sha256":meta["baseline_sha256"],
@@ -380,7 +395,8 @@ def launch(kit, work, *, automatic=False, model_cache=None):
         "real_preflight_imports_verified":real_preflight,
         "candidate_diagnostic_checkpoint_verified":auto_export,
         "delivery":"controlled release and archives",
-        "runtime_and_audio":"outside this automated GUI fixture",
+        "runtime_and_audio":("provisioned native engine, simulated consent, no physical audio" if chain
+                             else "outside this automated GUI fixture"),
     },indent=2)+"\n",encoding="utf-8")
 
 
