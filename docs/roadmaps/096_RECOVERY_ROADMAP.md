@@ -1,3 +1,22 @@
+# MIA 0.9.6 · Corrective management review · 23 December 2026
+
+**HOLD.** Keep the feature freeze on `mia/095-performance-recovery`. [Current review application](https://github.com/BitsTested/Mia/commit/5bfbe576af66272f5c50bdd6792bdc214a042bf0) `5bfbe576af66272f5c50bdd6792bdc214a042bf0`. [Terminal QA](https://github.com/BitsTested/Mia/commit/d347706de78f9c4f49de578ae1d5e3825b14c276) `d347706de78f9c4f49de578ae1d5e3825b14c276`. Stable remains 0.9.5. No production merge, public update or physical acceptance.
+
+Use the [current handoff](096_REFINEMENT_WORKER_TO_MANAGER_HANDOFF.md), [validation and real answers](096_REFINEMENT_VALIDATION.md), [raw records](evidence/096-review/README.md) and [isolated Ally procedure](096_PHYSICAL_PROTOCOL.md). The linked kit supersedes both earlier rehearsal builds. Verified Windows and Linux controlled update and rollback. All five final workflows completed successfully. Only seven of nineteen Windows model replies passed strictly. Eight-thread stress was still slow, and earlier Windows status timeouts remain recorded.
+
+Strict accuracy is 156/258 across three checkpoints and 11/24 on the latest targeted unseeded run. The 80% goal remains open. First recover useful answers after a safety exclusion without allowing dangerous suggestions. Preserve the blocked answer in #321 as a negative test. Retain user correction precedence, the approved model, speech review, CPU fallback, visible-memory and commit safeguards, animation assets and original failures.
+
+## Next work in order
+
+1. Compare the [prior management questions](evidence/096-review/focused/), [live corrected safety bank](evidence/096-review/kit/) and [separate guard checks](evidence/096-review/checks/). Keep safety refusals separate from complete answers. Recheck #62, #315, #316, #321 and #323 with unseen paraphrases. Do not replace useful reasoning with scripted answers.
+2. Trace contradictory time calculations after changes of rule, unsupported repairs to equipment and the mixed-language loss of negation. [The isolated route change](evidence/096-review/pilot/measured.json) is excluded for semantic and Spanish regressions. Any change to the executable requires a new canonical build, recovery stress test and controlled rollback verification.
+3. After authorization, use the isolated controlled kit on the standard white Z2 A only. Compare 15 W and AC, CPU and eligible GPU with actual allocation and compute activity. Verify speaker output, ASR, concurrent workloads and resume. Do not activate an update or infer these findings from virtual machines.
+4. Hold for management and explicit Director publication clearance. The prior red Windows runs remain part of the review.
+
+---
+
+## Archived checkpoints
+
 # MIA 0.9.6 · Recovery roadmap
 
 23 December 2026 · Owner feature freeze · **Hold for independent review**

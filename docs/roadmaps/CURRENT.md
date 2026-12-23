@@ -1,3 +1,15 @@
+# MIA 0.9.6 · Corrective management review · 23 December 2026
+
+**HOLD.** Keep the feature freeze on `mia/095-performance-recovery`. [Current review application](https://github.com/BitsTested/Mia/commit/5bfbe576af66272f5c50bdd6792bdc214a042bf0) `5bfbe576af66272f5c50bdd6792bdc214a042bf0`. [Terminal QA](https://github.com/BitsTested/Mia/commit/d347706de78f9c4f49de578ae1d5e3825b14c276) `d347706de78f9c4f49de578ae1d5e3825b14c276`. Stable remains 0.9.5. No production merge, public update or physical acceptance.
+
+Use the [current handoff](096_REFINEMENT_WORKER_TO_MANAGER_HANDOFF.md), [validation and real answers](096_REFINEMENT_VALIDATION.md), [raw records](evidence/096-review/README.md) and [isolated Ally procedure](096_PHYSICAL_PROTOCOL.md). The linked kit supersedes both earlier rehearsal builds. Verified Windows and Linux controlled update and rollback. All five final workflows completed successfully. Only seven of nineteen Windows model replies passed strictly. Eight-thread stress was still slow, and earlier Windows status timeouts remain recorded.
+
+Strict accuracy is 156/258 across three checkpoints and 11/24 on the latest targeted unseeded run. The 80% goal remains open. First recover useful answers after a safety exclusion without allowing dangerous suggestions. Preserve the blocked answer in #321 as a negative test. Retain user correction precedence, the approved model, speech review, CPU fallback, visible-memory and commit safeguards, animation assets and original failures.
+
+---
+
+## Archived checkpoints
+
 # MIA 0.9.6 · Base Ally recovery · 23 December 2026
 
 **Management hold. Feature freeze remains in force.** Use branch `mia/095-performance-recovery`. [Application c70d1451fb8079f16a392be9735d75e812278f58](https://github.com/BitsTested/Mia/commit/c70d1451fb8079f16a392be9735d75e812278f58) is the review build. The public update remains 0.9.5. Follow the [recovery roadmap](096_RECOVERY_ROADMAP.md), [worker handoff](096_WORKER_TO_MANAGER_HANDOFF.md), [validation](096_VALIDATION.md) and [controlled test procedure](096_PHYSICAL_PROTOCOL.md). Keep prior failures and approved work intact.
