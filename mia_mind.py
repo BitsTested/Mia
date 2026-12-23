@@ -12,7 +12,8 @@ from pathlib import Path
 from threading import Lock
 from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
 
-from mia_turn_facts import turn_facts, constraint_prompt, allergy_turn, unsafe_exposure
+from mia_turn_facts import (turn_facts, constraint_prompt, allergy_turn, unsafe_exposure,
+                            new_topic, topic_tail, disclosed_exclusion)
 from mia_context import (rank_records, fit_context, session_context, SESSION_LIMIT,
                          RECENT_TURNS, question_subject, memory_subject, model_memories, terms,
                          dialogue_context, everyday_check_in, focused_reference, additional_limit, further_exclusion, revised_inventory,
@@ -1829,6 +1830,7 @@ class Mind:
         self.model = model
         self.profile_id = profile_id
         self.shared = shared
+        self._unanswered_limit = None
         self.session_turns = []  # RAM only: never persisted as chat history.
         self.context_stats = {}
         self.db.executescript("""
@@ -1915,11 +1917,16 @@ class Mind:
         return rank_records(query, rows, "text", limit=limit)
 
     def clear_context(self):
+        self._unanswered_limit = None
         self.session_turns.clear()
         self.context_stats.clear()
         self.awareness.last_answer = None
 
     def remember_turn(self, message, answer, status="unverified"):
+        if self._unanswered_limit:
+            limit, remaining = self._unanswered_limit
+            self._unanswered_limit = ((limit, remaining - 1)
+                                      if remaining > 1 and not new_topic(message) else None)
         self.session_turns.append({"user": message[:1000], "mia": answer[:1500], "status": status})
         self.session_turns = self.session_turns[-SESSION_LIMIT:]
 
@@ -2027,13 +2034,16 @@ class Mind:
         else:
             recalled = self.retrieve(message)
             retrieval_ms = (perf_counter() - context_started) * 1000
+            active_turns = self.session_turns
+            if isinstance(self.model, LocalModel) and self.model.ordinary_prompt:
+                active_turns = topic_tail(message, active_turns)
             context = {
                 "identity": IDENTITY,
                 "self_model": self.awareness.context(),
                 "relevant_memories": recalled,
                 "active_goals": self._rows("SELECT id,text FROM goals WHERE status='active' ORDER BY id DESC LIMIT 5"),
                 "recent_feedback": self._rows("SELECT text FROM feedback ORDER BY id DESC LIMIT 5"),
-                **session_context(message, self.session_turns),
+                **session_context(message, active_turns),
             }
             if self.shared is not None:
                 shared_records = self.shared.search(message)
@@ -2075,7 +2085,8 @@ class Mind:
         context = fit_context(context)
         if (isinstance(self.model, LocalModel) and self.model.ordinary_prompt
                 and "recent_session_turns" in context and not context.get("reasoning_evidence")):
-            facts = turn_facts(message, self.session_turns)
+            facts = turn_facts(message, self.session_turns,
+                               self._unanswered_limit[0] if self._unanswered_limit else None)
             if facts:
                 context["_turn_facts"] = facts
         if (isinstance(self.model, LocalModel) and (self.model.standalone_prompt or self.model.ordinary_prompt)
@@ -2097,6 +2108,10 @@ class Mind:
             if not isinstance(answer, str) or not answer.strip():
                 raise ValueError("Invalid model output")
         except OutputContractError as exc:
+            # Keep only an explicitly supplied exclusion, briefly and in RAM.
+            # No generated text or rejected question/answer pair enters history.
+            if exclusion := disclosed_exclusion(message):
+                self._unanswered_limit = (exclusion, 4)
             self.awareness.observe_answer("neural", "output_rejected", source_summary(context))
             self.awareness.model_status="responded"
             reply=("Mi respuesta local salió incompleta o con un formato incorrecto. No la guardé como respuesta."

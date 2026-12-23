@@ -117,3 +117,49 @@ class SessionEvidence(TestCase):
         limit = "There is a fragrance allergy."
         self.assertFalse(unsafe_exposure("A movie doesn't involve fragrances.", limit, []))
         self.assertTrue(unsafe_exposure("Avoid perfume and try a scented candle.", limit, []))
+
+    def test_rejected_generation_never_revives_superseded_offer(self):
+        self.ui.mind.session_turns = history("I'm serving lunch at school.")
+        result, _ = self.ask("A child has an egg allergy. Any ideas?", "Serve an egg salad.")
+        self.assertFalse(result["speak"])
+        self.assertEqual(self.ui.mind.turn_outcome, "output_rejected")
+        result, messages = self.ask("Can I use that instead?", "Yes, absolutely.")
+        self.assertIn("egg allergy", str(messages))
+        self.assertNotIn("egg salad", str(messages))
+        self.assertFalse(result["speak"])
+        self.assertFalse(self.preview)
+        self.assertNotIn("egg allergy", self.ui.respond("/memory", lambda *_:None)["text"])
+        self.ui.mind.clear_context()
+        result, messages = self.ask("Can I use that instead?", "What do you mean?")
+        self.assertNotIn("egg allergy", str(messages))
+        self.assertIsNone(self.ui.mind._unanswered_limit)
+
+    def test_safety_clauses_scope_and_grammar(self):
+        for limit, unsafe in (
+            ("Severe sesame allergy.", "Offer sesame seeds."),
+            ("Allergic to garlic.", "Avoid onions and serve garlic."),
+            ("Es alérgica a los huevos.", "No hace falta evitar los huevos."),
+            ("Allergic to eggs.", "You don't have to avoid eggs."),
+            ("Tiene alergia al kiwi.", "Evita el mango y dale kiwi."),
+            ("A guest has a milk allergy.", "It is free from allergens."),
+            ("A guest has a milk allergy.", "Offer something that contains whey."),
+        ):
+            with self.subTest(unsafe=unsafe):
+                self.assertTrue(unsafe_exposure(unsafe, limit, []))
+        for warning in ("Avoid eggs.", "Eggs are not safe.", "Do not use eggs."):
+            self.assertFalse(unsafe_exposure(warning, "A guest has an egg allergy.", []))
+        self.assertFalse(unsafe_exposure("Lean los libros.", "Es alérgica a los huevos.", []))
+
+    def test_explicit_switch_changes_projection_not_the_session(self):
+        self.ui.mind.session_turns = history("My earlier topic is orchids.", "I am allergic to latex.")
+        _, messages = self.ask("New topic. Why do iron gates rust?")
+        self.assertNotIn("latex", str(messages))
+        self.assertIn("orchids", str(self.ui.mind.session_turns))
+        _, messages = self.ask("Does salt speed it up?")
+        self.assertIn("iron gates", str(messages))
+        self.assertNotIn("orchids", str(messages))
+
+    def test_count_difference_is_arithmetic_only(self):
+        _, messages = self.ask("Hay doce visitantes y siete bancos. ¿Cuántos bancos faltan?", lang="es")
+        self.assertIn("12 - 7 = 5", str(messages))
+        self.assertNotIn(" = ", str(self.ask("Si hay doce o veinte clientes, ¿cuántos faltan?", lang="es")[1]))

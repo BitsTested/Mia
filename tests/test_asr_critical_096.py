@@ -78,6 +78,10 @@ class ProtectedReview(TestCase):
     def test_distinct_language_clauses_reviewed_together_in_capture_order(self):
         session = self.session()
         first, second, full = Mock(), Mock(), Mock()
+        def unused():
+            raise AssertionError("Whole-clip generation must stay lazy")
+            yield
+        full.transcribe.return_value = unused(), NS(language="en", language_probability=.35)
         first.transcribe.return_value = decoded("es", "¿Vienes?", .7)
         second.transcribe.return_value = decoded("en", "Let me know.", .9, (.82,.96,.5))
         with patch("mia_desktop_session._capture_decoder", return_value=full), \
@@ -86,7 +90,7 @@ class ProtectedReview(TestCase):
             result = session.listen(Mock())
         self.assertEqual(first.transcribe.call_args.args[0], b"a")
         self.assertEqual(second.transcribe.call_args.args[0], b"b")
-        full.transcribe.assert_not_called()
+        full.transcribe.assert_called_once()
         self.assertEqual(result["original"], "¿Vienes? Let me know.")
         self.assertEqual(result["suggestion"], result["original"])
         self.assertEqual(result["language_probability"], .7)
@@ -103,7 +107,7 @@ class ProtectedReview(TestCase):
                 speech.model = Mock()
                 first.transcribe.return_value = decoded("en", "This alone is incomplete.")
                 second.transcribe.return_value = decoded(language, text)
-                full.transcribe.return_value = decoded("en", "Complete recording.")
+                full.transcribe.return_value = decoded("en", "Complete recording.", .35)
                 with patch("mia_voice._capture_decoder", side_effect=[first, second]), \
                         patch("mia_voice._clause_break", return_value=1):
                     transcript = speech.transcribe(b"ab", supported_only=True, decoder=full)
@@ -130,3 +134,15 @@ class ProtectedReview(TestCase):
         for blocks in ((phrase, gap, phrase, gap, phrase), (phrase, gap[:6000], phrase),
                        (gap, phrase, phrase), (phrase, phrase, gap), (phrase, gap, phrase * .001)):
             self.assertIsNone(voice._clause_break(np.concatenate(blocks)))
+
+    def test_plausible_single_language_does_not_probe_a_pause(self):
+        speech = voice.LocalSpeech()
+        speech.model = Mock()
+        full = Mock()
+        full.transcribe.return_value = decoded("es", "Buenas tardes. Gracias.", .85)
+        with patch("mia_voice._clause_break") as pause, patch("mia_voice._capture_decoder") as extra:
+            transcript = speech.transcribe(b"ab", supported_only=True, decoder=full)
+        pause.assert_not_called()
+        extra.assert_not_called()
+        full.transcribe.assert_called_once()
+        self.assertEqual(transcript.text, "Buenas tardes. Gracias.")

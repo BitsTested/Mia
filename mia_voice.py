@@ -561,7 +561,17 @@ class LocalSpeech:
             self.load(download=False)
         started = perf_counter()
         backend = self.model if decoder is None else decoder
-        split = _clause_break(audio) if decoder is not None and supported_only and language == "auto" else None
+        # After a failed automatic detection, a forced-language retry used
+        # up to five extra stochastic decodes on poor audio. Keep the
+        # five-beam result for explicit review instead of sampling guesses.
+        retry = decoder is not None and language != "auto"
+        segments, info = self._segments(backend, audio, language, deterministic=retry)
+        # Segment generation is lazy. Reuse its whole-clip language score
+        # to avoid two extra encodes for an ordinary monolingual pause.
+        split = None
+        if (decoder is not None and supported_only and language == "auto"
+                and info.language_probability < .5):
+            split = _clause_break(audio)
         if split is not None:
             # Whisper detects one language per window. Keep both clauses
             # only for a supported language change. Never splice guesses
@@ -584,11 +594,6 @@ class LocalSpeech:
                     return Transcript(left.text + " " + right.text, right.language,
                                       min(left.language_probability, right.language_probability),
                                       (left.uncertain + right.uncertain)[:20], mixed=True)
-        # After a failed automatic detection, a forced-language retry used
-        # up to five extra stochastic decodes on poor audio. Keep the
-        # five-beam result for explicit review instead of sampling guesses.
-        retry = decoder is not None and language != "auto"
-        segments, info = self._segments(backend, audio, language, deterministic=retry)
         features_ready = perf_counter()
         # Whisper's segments are lazy. Keep only a supported language
         # hint from the detector and discard the unsupported decode.
