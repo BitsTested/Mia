@@ -1005,6 +1005,10 @@ class LocalModel:
     def _answer(self, message, context):
         self.last_metrics = {}
         # This marker is consumed locally and never sent as model evidence.
+        rc = getattr(self,"native_rc",False) or getattr(self,"rc_dialogue",False)
+        previous = context.get("_rc_recent",[])
+        if "_rc_recent" in context:
+            context = {k:v for k,v in context.items() if k!="_rc_recent"}
         facts = context.get("_turn_facts")
         if facts:
             context = {k: v for k, v in context.items() if k != "_turn_facts"}
@@ -1077,6 +1081,9 @@ class LocalModel:
         if check_in:
             language = "Spanish" if context["language"] == "es" else "English"
             style = SOCIAL_PROMPT if check_in == "social_check_in" else CHECK_IN_PROMPT
+            if rc and check_in=="social_check_in":
+                style = ("You are MIA, a warm offline companion. Respond naturally to this spoken greeting "
+                         "in one brief sentence, without inventing activities or experiences.")
             system = f"Answer only in {language}. {style}"
             if check_in == "message_check_in":
                 channel = context.get("self_model", {}).get("input_mode")
@@ -1660,6 +1667,23 @@ class LocalModel:
             protect = protect or allergy_turn(message, constraints)
             system, user = constraint_prompt(facts, message, context["language"])
             context_scope = "session_" + facts["mode"]
+        incident = None
+        if rc and ordinary_contract and not (check_in or inline_task or context.get("selected_file")):
+            from mia_rc_risk import assess
+            from mia_rc_dialogue import select
+            incident = assess(message,previous)
+            specialized = (facts or protect or policy or acknowledgment or reasoning or grounded or
+                           context.get("knowledge") or context.get("shared_memories") or wants_json(message))
+            if incident and specialized:
+                system += incident.instruction(context.get("language","en"))
+            elif not specialized:
+                compact = select(message,context,previous,incident,native=getattr(self,"native_rc",False))
+                if compact:
+                    system,user = compact
+                    history = []
+                    context_scope = "focused_evidence"
+        if rc:
+            budget = min(budget,512)
         payload = {
             "model": self.model, "stream": self.stream, "keep_alive": self.effective_keep_alive(),
             "options": {**self.runner_options, "num_predict": budget, "temperature": 0.2, "seed": 42},
@@ -1716,6 +1740,8 @@ class LocalModel:
                 # before a first token, never a cap on the number of words.
                 first = 35 if check_in else 55 if content_bytes <= 1050 else 110
                 request.stream_budget = StreamBudget(180, first, 30)
+            if rc:
+                request.stream_budget = StreamBudget(75, 42, 16)
             meaningful_length = 0
             def accept_text(text):
                 nonlocal first_text, last_text, meaningful_length
@@ -1727,10 +1753,10 @@ class LocalModel:
                 if first_text is None:
                     first_text = last_text
                     self.dispatch.update(transport_stage="streaming", http_first_text_seconds=round(first_text,3))
-                if not protect and self.on_text is not None and boundary is None and check_in != "message_check_in":
+                if not rc and not protect and self.on_text is not None and boundary is None and check_in != "message_check_in":
                     if not ordinary_contract or not structured_prefix(text):
                         self.on_text(text)
-            with self._open_chat(request, 180) as response:
+            with self._open_chat(request, 75 if rc else 180) as response:
                 # A capped Ollama sequence may still have a token in flight
                 # when the next request takes its slot. Wait for the terminal
                 # timing before publishing any of that request's partial text.
@@ -1754,6 +1780,13 @@ class LocalModel:
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError("Empty or invalid model reply")
         output_rejection=rejection_reason(answer,message,data.get("done_reason")) if ordinary_contract else None
+        if rc and ordinary_contract and context.get("relevant_memories") and not (
+                output_rejection or task or inline_task or context.get("selected_file")):
+            from mia_rc_roles import ownership_issue, report as user_claim
+            output_rejection = ownership_issue(answer,[user_claim(r["text"])
+                                              for r in context["relevant_memories"]]) or None
+        if incident and not output_rejection and incident.reject(answer):
+            output_rejection = "unverified_action"
         if protect and not output_rejection and unsafe_exposure(answer, message, constraints):
             output_rejection = "unsafe_exposure"
         if check_in == "message_check_in":
@@ -1971,6 +2004,7 @@ class Mind:
 
     def clear_context(self):
         self._unanswered_limit = None
+        self._rc_reference = self._rc_rejected = None
         self.session_turns.clear()
         self.context_stats.clear()
         self.awareness.last_answer = None
@@ -2136,6 +2170,15 @@ class Mind:
                     if len(json.dumps(reasoning,ensure_ascii=False).encode("utf-8")) <= 2000:
                         context["reasoning_evidence"] = reasoning
         context = fit_context(context)
+        rc = getattr(self.model,"native_rc",False) or getattr(self.model,"rc_dialogue",False)
+        if rc:
+            from mia_rc_dialogue import attach, language_request
+            explicit_language = language_request(message)
+            if explicit_language:
+                context["language"] = explicit_language
+                if hasattr(self,"_language"):
+                    self._language(explicit_language)
+            reference = attach(self,message,context)
         if (isinstance(self.model, LocalModel) and self.model.ordinary_prompt
                 and "recent_session_turns" in context and not context.get("reasoning_evidence")):
             facts = turn_facts(message, self.session_turns,
@@ -2170,6 +2213,16 @@ class Mind:
             reply=("Mi respuesta local salió incompleta o con un formato incorrecto. No la guardé como respuesta."
                    if context.get("language")=="es" else
                    "My local reply was incomplete or incorrectly formatted. I did not save it as an answer.")
+            if rc and str(exc) == "unverified_action":
+                self._rc_rejected = message[:1000]
+                self._rc_reference = None
+                reply = ("Descarté una recomendación sin verificar. No actúes basándote en ella."
+                         if context.get("language")=="es" else
+                         "I withheld a recommendation I couldn't verify. Don't rely on it to proceed.")
+            if str(exc) == "ownership_mismatch":
+                reply = ("Descarté la respuesta porque confundí de quién era el recuerdo."
+                         if context.get("language")=="es" else
+                         "I withheld that answer because I mixed up whose memory it was.")
             if str(exc) == "unsafe_exposure":
                 reply = ("Descarté una sugerencia que no pude verificar frente a la alergia. ¿Qué opciones ya sabes que tolera?"
                          if context.get("language") == "es" else
@@ -2192,6 +2245,9 @@ class Mind:
             return self._record("conversation", "model_unavailable",
                                 "Model call failed; no response fabricated.", unavailable)
         self.awareness.observe_answer("neural", "unverified", source_summary(context))
+        if rc:
+            self._rc_reference = reference
+            self._rc_rejected = None
         self.remember_turn(message, answer)
         return self._record("conversation", "generated_unverified",
                             "Local model generated text from supplied context; accuracy not verified.",

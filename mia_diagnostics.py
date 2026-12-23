@@ -28,7 +28,7 @@ VOICE = ("first_text_queued_ms", "first_audio_ready_ms", "first_playback_ready_m
          "voice_engine_reused", "Dora_readiness_check_ms", "Dora_synthesis_ms", "Dora_viseme_ms",
          "Claude_readiness_check_ms", "Claude_synthesis_ms", "Claude_viseme_ms")
 MODEL = (
-    "context_bytes", "prompt_content_bytes", "prompt_token_estimate",
+    "cache_n", "context_bytes", "prompt_content_bytes", "prompt_token_estimate",
     "wall_seconds", "http_first_text_seconds", "request_build_ms", "engine_gate_wait_seconds",
     "load_duration", "total_duration", "eval_count", "eval_duration", "eval_tokens_per_second",
     "prompt_eval_count", "prompt_eval_duration", "prompt_eval_tokens_per_second",
@@ -58,7 +58,7 @@ FALLBACK = (
     "software_vulkan",
 )
 REJECTION = ("truncated_output", "internal_reference_output", "malformed_structured_output",
-             "stream_text_before_prefill", "unobserved_hearing")
+             "stream_text_before_prefill", "unobserved_hearing", "unverified_action", "ownership_mismatch", "unsafe_exposure")
 
 
 def metrics(source, names):
@@ -177,6 +177,8 @@ def runtime_measurements(snapshot):
     comparable = installed is not None and type(visible) is int and 0 < visible <= installed
     return {
         **metrics(snapshot, RUNTIME),
+        **({"engine": "llama.cpp-b13171", **metrics(snapshot, ("native_requests","native_startup_s"))}
+           if snapshot.get("engine")=="llama.cpp-b13171" else {}),
         "installed_ram_bytes": installed,
         "installed_minus_visible_bytes": installed - visible if comparable else None,
         "gpu_utilization_percent": None,

@@ -118,9 +118,13 @@ class Worker:
     def loop(self,factory):
         session=None
         try:
-            session=factory()
+            native = bool(getattr(self.runtime,"native_rc",False))
+            session = (factory(model=self.runtime,review_first=True)
+                       if native and factory is DesktopSession else factory())
+            if isinstance(self.runtime,LocalRuntime) and getattr(self.runtime,"managed_cache",None) is not None:
+                session.model.rc_dialogue = True
             runtime_state="unchecked"
-            early_voice=os.environ.get("MIA_STREAM_SPEECH")=="1"
+            early_voice=not native and os.environ.get("MIA_STREAM_SPEECH")=="1"
             battery_voice=False  # separate explicit, per-session experiment
             single_wait=self.coordinated_default  # Integrated spoken replies use one coordinated wait.
             gpu_trial=None
@@ -149,7 +153,12 @@ class Worker:
                 if self.runtime is None:
                     return "unavailable"
                 progress = lambda value: self.events.put(("status", value))
-                if isinstance(self.runtime, LocalRuntime) and isinstance(session.model, LocalModel):
+                if native:
+                    progress("Loading the local Qwen model")
+                    runtime_state = session.model.ensure_ready()
+                    if runtime_state not in ("ready","missing_model"):
+                        runtime_state = "unavailable"
+                elif isinstance(self.runtime, LocalRuntime) and isinstance(session.model, LocalModel):
                     runtime_state = self.runtime.start_configured(session.model, progress)
                 else:
                     runtime_state = self.runtime.prepare(progress)
@@ -168,7 +177,9 @@ class Worker:
                     else:
                         self.events.put(("runtime", state))
                 return observed
-            if self.runtime is not None:
+            if native:
+                recover()
+            elif self.runtime is not None:
                 if hasattr(session.model,"recover_runtime"):
                     session.model.recover_runtime=recover
                     session.model.ensure_runtime=lambda: "ready" if (runtime_state=="ready" and
@@ -199,7 +210,17 @@ class Worker:
                         text,render_state=args
                         session.mind.awareness.observe_render_state(render_state)
                         args=(text,)
-                    if job=="retry_runtime":
+                    if native and job in ("performance_report","performance_baseline"):
+                        from mia_rc_host import snapshot
+                        self.events.put(("runtime_detail",json.dumps(snapshot(session.model),indent=2)))
+                        self.events.put(("idle",None))
+                    elif native and (job.startswith("performance_") or job in ("select_runtime_trial","import_runtime")):
+                        self.events.put(("runtime_detail","The controlled native CPU session uses fixed settings and confirmed transcripts."))
+                        self.events.put(("idle",None))
+                    elif native and job=="retry_runtime":
+                        recover()
+                        self.events.put(("idle",None))
+                    elif job=="retry_runtime":
                         recover()
                         detail=self.runtime.detail if self.runtime is not None else "No local runtime configured."
                         self.events.put(("runtime_detail",detail))
@@ -424,13 +445,17 @@ class Worker:
                     elif job in ("mark_diagnostics","export_diagnostics"):
                         if self.runtime is None or initial_runner_options is None:
                             raise RuntimeError("Local runtime diagnostics are unavailable.")
-                        snapshot=self.runtime.performance_snapshot(session.model.model,
-                            requested_layers=session.model.runner_options.get("num_gpu"))
-                        from mia_acceleration import installed_digest
-                        try:
-                            snapshot["model_digest"]=installed_digest(self.runtime.runtime_json("tags",timeout=.5))
-                        except (OSError,ValueError):
-                            pass
+                        if native:
+                            from mia_rc_host import snapshot as sample_native
+                            snapshot=sample_native(session.model)
+                        else:
+                            snapshot=self.runtime.performance_snapshot(session.model.model,
+                                requested_layers=session.model.runner_options.get("num_gpu"))
+                            from mia_acceleration import installed_digest
+                            try:
+                                snapshot["model_digest"]=installed_digest(self.runtime.runtime_json("tags",timeout=.5))
+                            except (OSError,ValueError):
+                                pass
                         if job=="mark_diagnostics":
                             diagnostic_window+=1
                             diagnostic_turns.append(measurement_window(snapshot,session.model.runner_options,diagnostic_window))
@@ -690,7 +715,7 @@ class Worker:
     def submit(self,job,*args):
         # Notify before enqueue: a queued foreground action must beat optional
         # startup preload even before its model answer begins.
-        if self.runtime is not None and job in ("respond","confirm","listen","read_selected_file",
+        if self.runtime is not None and not getattr(self.runtime,"native_rc",False) and job in ("respond","confirm","listen","read_selected_file",
                                                  "replay","audition","close","switch_profile",
                                                  "create_profile","rename_profile","performance_benchmark",
                                                  "performance_vulkan","performance_cpu_recovery"):
@@ -2069,6 +2094,10 @@ def main():
                         raise ValueError("The verified speech environment is unavailable.")
                     restart=True
                 runtime=LocalRuntime(port=PORT,managed_cache=model_path(Path.home(),requirements["model_mode"]))
+            if not restart and runtime is not None:
+                from mia_rc_host import select
+                # Only the isolated review launcher requests a new migration.
+                runtime=select(directory,runtime,stage_requested=os.environ.pop("MIA_096_RC_STAGE","")=="1")
             if not restart:
                 root=tk.Tk()
                 ready_path=os.environ.pop("MIA_RESTART_ACK",None)

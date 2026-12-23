@@ -1,0 +1,255 @@
+"""GitHub-hosted Windows only. No shortcuts, microphone, playback or live installation."""
+from contextlib import closing
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+import json
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from threading import Event
+from time import monotonic, sleep
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def report(phase, **values):
+    folder = Path(os.environ["RUNNER_TEMP"]) / "rc-windows"
+    folder.mkdir(exist_ok=True)
+    path = folder / (phase + ".json")
+    record = dict(checkpoint=os.environ["GITHUB_SHA"], phase=phase, **values)
+    path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
+
+
+def progress(label, *counts):
+    if not counts or counts[0] == counts[1]:
+        print(label, flush=True)
+
+
+def prepare(work):
+    """Use canonical Git bytes. All new Git objects and indexes stay in scratch."""
+    sys.path.insert(0, str(ROOT))
+    from tools.build_application_archive import build
+    from mia_maintenance import safe_extract, verify_git_tree
+    from mia_dependency_download import verify_download
+    import mia_update as update
+    from mia_installation import prepare as provision, installation_status
+    from mia_start import environment_python, installation_voice_dir
+
+    objects = work / "objects"
+    objects.mkdir()
+    os.environ.update(GIT_OBJECT_DIRECTORY=str(objects), GIT_OPTIONAL_LOCKS="0",
+                      GIT_ALTERNATE_OBJECT_DIRECTORIES=str(ROOT / ".git" / "objects"))
+    package = build(os.environ["GITHUB_SHA"], work / "package")
+    for key in ("GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"):
+        del os.environ[key]
+    revision = package["projection_commit"]
+    archive = work / "package" / "application.zip"
+    verify_download(archive, package["archive_bytes"], package["archive_sha256"], Event())
+    stage = work / "stage"
+    stage.mkdir()
+    modes = safe_extract(archive, stage, revision)
+    verify_git_tree(stage, modes, package["projection_tree"])
+    manifest = update.source_manifest(stage, revision)
+    assert set(modes) == set(manifest["files"])
+    assert {"mia_rc_migrate.py", "mia_rc_native.py", "mia_rc_host.py"} <= set(modes)
+    provision(stage, revision, progress, Event())
+    update.write_json(stage / update.MANIFEST, manifest, stage)
+    (stage / update.COMMIT_MARKER).write_text(revision + "\n", encoding="ascii")
+    app = work / "app"
+    stage.rename(app)
+    checkpoint, receipt = installation_status(app)
+    assert checkpoint == revision and receipt and receipt["model_mode"] == "isolated"
+    python = environment_python(installation_voice_dir(Path.home(), receipt["speech"]))
+    assert python.is_file()
+    report("prepared", commit=revision, tree=package["projection_tree"],
+           archive_sha256=package["archive_sha256"], files=len(modes), receipt=receipt)
+    return python
+
+
+def migrate(app):
+    from mia_desktop_session import DesktopSession
+    from mia_rc_host import stage
+    from mia_rc_migrate import active, ARCHIVE_SHA256, BUNDLE_SHA256
+    assert active(app) is None
+    with closing(DesktopSession()) as session:
+        session.configure("en", False, None)
+        session.respond("/remember The sample binder is turquoise.", progress)
+        assert "turquoise" in session.respond("/memory", progress)["text"]
+    started = monotonic()
+    paths = stage(app, progress, Event())
+    assert active(app) == paths
+    with closing(sqlite3.connect((paths.backup / "mind.sqlite3").as_uri() + "?mode=ro", uri=True)) as db:
+        assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+        assert db.execute("SELECT COUNT(*) FROM memories WHERE text LIKE '%turquoise%'").fetchone() == (1,)
+    report("activated", seconds=monotonic() - started, archive_sha256=ARCHIVE_SHA256,
+           runtime_inventory_sha256=BUNDLE_SHA256, verified_backup=True, speech_loaded=True)
+
+
+def until(worker, event, timeout=120):
+    deadline = monotonic() + timeout
+    seen = {}
+    while True:
+        key, value = worker.events.get(timeout=max(.01, deadline - monotonic()))
+        if key in ("error", "fatal", "closed", "speech_failed", "playback_ready", "reply_partial"):
+            raise RuntimeError(f"Unexpected worker event {key}: {value}")
+        if key == "reply" and "reply" in seen:
+            raise AssertionError("Duplicate worker reply")
+        seen[key] = value
+        if key == event:
+            return seen
+        if monotonic() > deadline:
+            raise TimeoutError(event)
+
+
+def interrupt(worker, model):
+    before = model.diagnostics()["requests"]
+    worker.submit("respond", "Write a detailed story about a lighthouse keeper and a rainy morning.")
+    until(worker, "inference_started")
+    # RC previews are intentionally withheld. Wait for actual transport text.
+    deadline = monotonic() + 65
+    while model.dispatch.get("transport_stage") != "streaming":
+        if monotonic() > deadline or model.last_transport_failure:
+            raise TimeoutError("No stream content to interrupt")
+        sleep(.01)
+    started = monotonic()
+    worker.cancel_response()
+    assert "reply" not in until(worker, "idle", 15)
+    assert model.last_transport_failure == "cancelled" and model.owned()
+    assert model.diagnostics()["requests"] == before + 1
+    return monotonic() - started
+
+
+def exercise(app, phase):
+    from mia_rc_host import model_for, snapshot
+    from mia_rc_migrate import active
+    loader = SourceFileLoader("installed_desktop", str(app / "mia_desktop.pyw"))
+    desktop = module_from_spec(spec_from_loader(loader.name, loader))
+    loader.exec_module(desktop)
+    paths = active(app)
+    assert paths is not None
+    model = model_for(paths)
+    worker = desktop.Worker(runtime=model)
+    evidence = dict(turns=[])
+
+    def ask(prompt, *, neural=False):
+        count = model.diagnostics()["requests"]
+        started = monotonic()
+        worker.submit("respond", prompt)
+        result = until(worker, "idle")["reply"]
+        assert result["text"] and not result["speak"] and not result["inference_failure"]
+        assert model.diagnostics()["requests"] == count + int(neural)
+        if neural:
+            metrics = model.last_metrics
+            assert (result["model_status"] == "responded" and model.owned()
+                    and metrics["eval_count"] > 0 and not metrics["output_rejection"])
+            evidence["turns"].append(dict(prompt=prompt, answer=result["text"],
+                seconds=monotonic()-started, first_text_s=metrics["http_first_text_seconds"],
+                tokens=metrics["eval_count"], runtime=snapshot(model)))
+        return result["text"]
+
+    try:
+        startup = until(worker, "ready")
+        assert startup["runtime"] == "ready" and not startup["ready"]["preferences"]["spoken"]
+        worker.submit("configure", "en", False, None)
+        until(worker, "idle")
+        assert "turquoise" in ask("/memory")
+        if phase == "worker":
+            ask("/remember The sample notebook is maroon.")
+            worker.submit("create_profile", "Fixture")
+            assert not until(worker, "profile")["profile"]["preferences"]["spoken"]
+            other = ask("/memory")
+            assert "turquoise" not in other and "maroon" not in other
+            worker.submit("switch_profile", "owner")
+            until(worker, "profile")
+            assert "maroon" in ask("/memory")
+            ask("What causes leaves to change color in autumn?", neural=True)
+            evidence["cancel_seconds"] = interrupt(worker, model)
+            ask("What makes the sky look blue?", neural=True)
+            assert model.diagnostics()["starts"] == 1 and model.owned()
+            owned = model.proc
+            owned.kill()
+            owned.wait(timeout=10)
+            assert not model.owned()
+            ask("How do bees help a garden?", neural=True)
+            assert model.proc is not owned and model.diagnostics()["starts"] == 2
+            evidence.update(profile_isolation=True, recovered_owned_process=True)
+        else:
+            assert "maroon" in ask("/memory")
+            ask("What can I see through a telescope at night?", neural=True)
+            evidence["persisted_after_restart"] = True
+    finally:
+        child = model.proc
+        worker.submit("close")
+        worker.thread.join(20)
+        evidence["shutdown"] = not worker.thread.is_alive() and (child is None or child.poll() is not None)
+        report(phase, **evidence)
+        assert evidence["shutdown"]
+
+
+def restore(app):
+    from mia_desktop_session import DesktopSession
+    from mia_installation import installation_status, model_path, check_runtime
+    from mia_rc_migrate import active, rollback
+    from tools.install_managed_ollama import verify_candidate
+    paths = active(app)
+    assert paths and rollback(app) and active(app) is None
+    assert paths.binary.is_file() and paths.model.is_file() and paths.backup.is_dir()
+    _, receipt = installation_status(app)
+    check_runtime(verify_candidate(Path.home()), model_path(Path.home(), receipt["model_mode"]), Event())
+    with closing(DesktopSession()) as session:
+        memory = session.respond("/memory", progress)["text"]
+        assert "maroon" in memory and "turquoise" in memory and not session.preferences()["spoken"]
+    report("rollback", prior_owned_engine_checked=True, memory_retained=True, settings_retained=True)
+
+
+def main():
+    if (sys.platform != "win32" or sys.version_info[:2] != (3, 12) or not __debug__
+            or os.getenv("GITHUB_ACTIONS") != "true" or os.getenv("RUNNER_ENVIRONMENT") != "github-hosted"
+            or os.getenv("GITHUB_REPOSITORY") != "BitsTested/Mia"
+            or os.getenv("GITHUB_REF") != "refs/heads/mia/096-rc-recovery"):
+        raise RuntimeError("Disposable Windows CI only")
+    base = Path(os.environ["RUNNER_TEMP"]).resolve()
+    if len(sys.argv) == 1:
+        with TemporaryDirectory(dir=base, prefix="rc096-") as root:
+            work = Path(root)
+            home = work / "home"
+            local = home / "AppData" / "Local"
+            local.mkdir(parents=True)
+            os.environ.update(USERPROFILE=str(home), HOME=str(home), LOCALAPPDATA=str(local),
+                APPDATA=str(home / "AppData" / "Roaming"), HF_HOME=str(home / "hf"),
+                OLLAMA_MODELS=str(home / ".mia" / "runtime" / "pinned-models"),
+                TEMP=root, TMP=root, PYTHONPYCACHEPREFIX=str(work / "cache"))
+            report("status", running="prepare")
+            python = prepare(work)
+            for phase in ("migrate", "worker", "restart", "rollback"):
+                report("status", running=phase)
+                subprocess.run([python, "-I", "-B", Path(__file__).resolve(), phase],
+                               cwd=work / "app", check=True, timeout=540)
+            report("status", passed=True)
+        return
+    app = Path.cwd()
+    assert app.name == "app" and app.parent.parent.resolve() == base
+    assert app.parent.name.startswith("rc096-") and Path.home() == app.parent / "home"
+    sys.path.insert(0, str(app))
+    from mia_update import desktop_lock, update_lock
+    from mia_installation import installation_status
+    from mia_start import installation_voice_dir
+    _, receipt = installation_status(app)
+    assert Path(sys.prefix).resolve() == installation_voice_dir(Path.home(), receipt["speech"]).resolve()
+    phase, = sys.argv[1:]
+    with desktop_lock(), update_lock(app, "application.lock"):
+        if phase == "migrate":
+            migrate(app)
+        elif phase in ("worker", "restart"):
+            exercise(app, phase)
+        elif phase == "rollback":
+            restore(app)
+        else:
+            raise ValueError("Unexpected CI phase")
+
+
+if __name__ == "__main__":
+    main()

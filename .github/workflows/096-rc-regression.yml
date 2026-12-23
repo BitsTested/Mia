@@ -1,0 +1,63 @@
+name: MIA 0.9.6 RC stock updater and Windows regression
+
+on:
+  push:
+    branches: [mia/096-rc-recovery]
+    paths: ['.github/workflows/096-rc-regression.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  windows-update:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-rc-recovery'
+    runs-on: windows-latest
+    timeout-minutes: 45  # extended consecutive turns, unchanged per-request timeout
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch exact legacy fingerprints
+        run: git fetch --no-tags origin 14fe24cec741d90cbcc8287147a38636b91f7b3c b9e1085335d754237551a5ffa9ed3f9b9e3e7649 9129c163d2aec57cd92edac249072d43327178de
+      - name: Verify the Windows inventory and lab packaging boundary
+        run: |
+          python -m cognitive_lab.device --detailed > windows-inventory.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "from tools.build_application_archive import inventory,excluded; assert not any(p.startswith(('cognitive_lab/', 'docs/cognition/')) for p in inventory('HEAD') if not excluded(p))"
+      - name: Run complete Windows regression and native desktop exam
+        run: |
+          python -m unittest discover -s tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/core.test.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python evaluate_desktop.py
+      - name: Verify projected application, stock 0.9.5 update, real preflight imports and rollback
+        if: ${{ !cancelled() }}
+        run: |
+          python tools/build_application_archive.py HEAD review-application
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/1ef6/build_legacy_delivery.py review-application review-application
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/release_acceptance/controlled_update.py --upgrade-095 --make-kit review-application review-kit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\review-kit\Start-Controlled-Update.cmd --automate --work review-scratch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc-stock-recovery
+          path: |
+            windows-inventory.json
+            review-application/package-report.json
+            review-application/legacy-delivery.json
+            review-scratch/controlled-ui.json
+            review-scratch/diagnostics/*.json
+            review-scratch/launcher.log
+            review-scratch/ui-error.txt
+          if-no-files-found: warn

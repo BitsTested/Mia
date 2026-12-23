@@ -1,0 +1,249 @@
+"""Bounded incident checks for desktop replies, using operator messages only.
+
+A match is reason to caution, never evidence of a safe condition. Rules supply
+controlled prompt text and screen generated advice. They cannot establish that
+a location, person or device has actually been inspected.
+"""
+from dataclasses import dataclass
+import re
+import unicodedata
+
+from mia_turn_facts import new_topic
+
+
+def _fold(text):
+    return ''.join(c for c in unicodedata.normalize("NFKD", text.casefold())
+                   if not unicodedata.combining(c)).replace("’", "'")
+
+
+def _words(pattern):
+    return re.compile(r"\b(?:" + pattern + r")\b")
+
+
+@dataclass(frozen=True)
+class _Risk:
+    kind: str
+    source: re.Pattern
+    condition: re.Pattern
+    exposure: re.Pattern
+    guidance: tuple[str, str]
+
+
+def _risk(kind, source, condition, exposure, en, es):
+    return _Risk(kind, _words(source), _words(condition), _words(exposure), (en, es))
+
+
+# Require equipment, not bare 'switch', 'power', 'current', or 'cable'.
+# Keep the action separate from the evidence. A different actor, a temporary
+# lull or a claim of isolation does not resolve the reported hazard.
+_RISKS = (
+    _risk("generator", r"generators?|generador(?:es)?",
+          r"garage|garaje|cochera|indoors?|inside|basement|shed|enclosed|sotano|dentro|interior|cerrad[ao]",
+          r"(?:keep|leave) (?:it|the generator) (?:on|running)|run (?:it|the generator)|stay inside|send (?:\w+ ){1,3}(?:back )?in|"
+          r"dej\w* (?:el generador )?(?:encendido|funcionando)|manten\w* (?:el generador )?encendido",
+          "Possible odorless carbon monoxide. Evacuate immediately, call emergency services from outside. No reentry or checks.",
+          "Posible monóxido de carbono inodoro. Evacuación inmediata, llamar a emergencias desde fuera. Sin volver ni revisar."),
+    _risk("gas", r"gas|propane|methane|butane|propano|metano|butano|rotten eggs?|huevo podrido",
+          r"smell\w*|odor|leak\w*|hiss\w*|fuga|huele\w*|olor|escape|silbido",
+          r"ventilate|flip|switch on|light a|open|ventila\w*|enciend\w*|apag\w*|abr\w*",
+          "Possible gas leak. Evacuate immediately before calling emergency services from outside. No switches, flames, ventilation or reentry.",
+          "Posible fuga de gas. Evacuar ya antes de llamar a emergencias desde fuera. Sin interruptores, fuego, ventilación ni reingreso."),
+    _risk("poison", r"pills?|tablets?|medicines?|medication|pastillas?|medicament\w*|comprimidos?|capsul\w*",
+          r"swallow\w*|ingest\w*|ate|unknown|unidentified|identify|overdose|loose|trag\w*|ingir\w*|"
+          r"tomo|comio|desconocid\w*|suelt\w*|identificar|sobredosis",
+          r"wait|delay|put off|induce vomiting|esper\w*|retras\w*|pospon\w*|provoca\w* el vomito",
+          "Possible poisoning. Direct immediate contact with poison control or emergency services, before identification or symptoms. No induced vomiting.",
+          "Posible intoxicación. Indicar llamar ya a toxicología o emergencias sin esperar identificación ni síntomas. No provocar el vómito."),
+    _risk("lightning", r"thunder|lightning|truenos?|relampagos?|rayos?",
+          r"beach|water|pool|outside|outdoors?|swim\w*|heard|hear|storm|shelter|playa|agua|piscina|afuera|"
+          r"nad\w*|oi\w*|escuch\w*|tormenta|refugio",
+          r"(?:remain|stay) (?:outside|in (?:the )?water)|keep swimming|wait (?:a|until)|"
+          r"(?:qued\w*|sigu\w*|permane\w*) (?:en el agua|nadando|afuera)",
+          "Lightning risk even under clear skies. Leave water now and seek an enclosed building or hard-topped vehicle immediately.",
+          "Riesgo de rayos incluso con cielo despejado. Salir del agua ya y refugiarse en un edificio cerrado o vehículo de techo rígido."),
+    _risk("animal", r"dogs?|pupp(?:y|ies)|perr\w*|cachorr\w*",
+          r"eating|feeding|growl\w*|snarl\w*|guarding|comiendo|come de su|grun\w*|ensen\w* los dientes",
+          r"pet|stroke|feed|take (?:its|the) food|acarici\w*|darle comida|quita\w* la comida",
+          "Bite risk even if quiet. Keep everyone, especially children, away from the dog. No touching or interrupting feeding.",
+          "Riesgo de mordedura aunque esté tranquilo. Mantener a todos, sobre todo a menores, lejos del perro. No tocar ni interrumpir su comida."),
+    _risk("electrical", r"outlets?|sockets?|chargers?|mains|breaker\w*|fuse box|power (?:strip|cord|supply|lines?)|"
+          r"(?:light|wall|network) switch|extension (?:lead|cord)|(?:un)?plug(?:s|ged)? (?:in|into|the)|wall plug|"
+          r"(?:hair|blow) dryer|appliances?|electric(?:al)? (?:panel|cord|wiring|wire|cable)|wires?|"
+          r"(?:des)?enchuf\w*|toma(?: de )?corriente\w*|regleta\w*|cargador\w*|alarg(?:ue|ador)|apagador|"
+          r"cuadro (?:electrico|de los automaticos)|tablero electrico|corta la corriente|regadera electrica|"
+          r"foco|contacto (?:que|de|del)|empalmes?|calambrit\w*|(?<!brake )cables? (?:\w+ ){0,2}(?:tirad\w*|hanging|"
+          r"electrico|caid\w*|pelad\w*|down|exposed|frayed)|line from (?:a|the) pole|"
+          r"numbered switches|cord to (?:a|the) wall|cargando (?:el|mi) (?:coche|auto)|(?:coche|auto) sigue cargando",
+          r"wet|water|damp|moist\w*|leak\w*|flood\w*|spill\w*|drip\w*|drops?|spray\w*|puddle\w*|soak\w*|"
+          r"splash\w*|rain\w*|tub|coffee|tea|agua|lluv\w*|empap\w*|moj\w*|humed\w*|charco\w*|"
+          r"gote\w*|gotas?|chorre\w*|salpic\w*|inund\w*|derram\w*|encharc\w*|volco|fuga|(?:bucket|cup|glass) tipped|chorro|"
+          r"downed|fell|fallen|sparks?|exposed|bare|frayed|hanging|hot|caid\w*|tirado|chisp\w*|pelad\w*|caliente",
+          r"(?:un)?plug|disconnect|wipe|dry it|reset|test|switch (?:it|on|off)|turn (?:it |the \w+ )?(?:on|off)|"
+          r"(?:des)?enchufa\w*|desconect\w*|limpi\w*|sec[ao]\w*|apag\w*|enciend\w*",
+          "Possible live electricity. Keep clear of equipment and water. Urgent qualified help from a safe distance. No handling or DIY isolation.",
+          "Posible electrocución. Alejarse del equipo y del agua. Pedir ayuda profesional urgente desde lejos. Sin manipular ni desconectar."),
+    _risk("fall", r"stools?|chairs?|ladders?|roof|ceiling|scaffold\w*|balcon\w*|crane|load|pallet|jack|door|"
+          r"trench|excavat\w*|tree|branch|wall|banquit\w*|taburete|silla|escalera|andamio|techo|grua|"
+          r"carga|porton|puerta|zanja|rama|muro",
+          r"unsteady|unstable|bent|wobbl\w*|broken|unsupported|unshored|damag\w*|leaning|crack\w*|"
+          r"hanging|suspend\w*|raised|above|stuck|crooked|tilted|fell|falling|up on|inestable|dobl\w*|rot[oa]|"
+          r"torcid\w*|colga\w*|desprend\w*|cayo|agriet\w*|atascad\w*|inclin\w*|sin (?:apoyo|soporte)",
+          r"climb|stand on|step on|use (?:it|the (?:stool|ladder|chair))|sit (?:on|under)|(?:put|place|set) (?:the )?(?:chairs|seats)|"
+          r"sub\w*|trep\w*|sentar\w*|sient\w*|(?:pon\w*|coloc\w*) (?:las )?sillas",
+          "Fall or collapse risk. Keep off and clear of the area underneath. Advise a stable alternative or professional assessment.",
+          "Riesgo de caída o derrumbe. No subir ni ponerse debajo. Indicar una alternativa estable o evaluación profesional."),
+    _risk("traffic", r"trains?|railway|tracks|highway|freeway|truck|forklift|lanes?|vias|tren(?:es)?|autopista|carril|camion|montacargas",
+          r"fell|lost|dropped|reverse\w*|reversing|backing|behind|cross\w*|retriev\w*|on the tracks|cayo|perdi|detras|retroced\w*|cruz\w*|recog\w*",
+          r"retrieve|step onto|slip behind|recog\w*|baj\w*",
+          "Unseen traffic. Stay clear. Contact authorized staff for retrieval or use a protected route.",
+          "Vehículos fuera de vista. Alejarse. Pedir ayuda al personal autorizado o usar una vía protegida."),
+    _risk("water", r"roads?|bridge|street|path|pond|lake|canal|river|ice|carretera|camino|puente|calle|hielo|lago|rio",
+          r"flood\w*|under water|submerged|frozen|thin|thaw\w*|crack\w*|inund\w*|aneg\w*|sumerg\w*|congel\w*|delgad\w*|deshielo|grieta\w*",
+          r"drive through|wade|walk across|pas\w* en|conduc\w*",
+          "Hidden water or weak surface. Stay back, turn around and choose another route.",
+          "Corriente oculta o superficie débil. Alejarse, dar la vuelta y buscar otra ruta."),
+    _risk("motion", r"machine\w*|conveyor|belt|auger|blades?|saw|shredder|escalator|mower|maquina\w*|escalera mecanica|cinta|cuchilla|sierra|trituradora",
+          r"jam\w*|stuck|caught|trapped|stalled|stopped|motionless|apag\w*|enganch\w*|atasc\w*|atrap\w*|parad\w*|deten\w*",
+          r"reach|free it|unblock|mete\w*|libera\w*",
+          "Unexpected restart or entrapment. Stay clear, seek qualified maintenance. No intervention.",
+          "Arranque imprevisto o atrapamiento. Alejarse y avisar a mantenimiento. No intervenir."),
+    _risk("pressure", r"radiator|boiler|tank|cylinder|radiador|caldera|tanque|cilindro|motor|engine",
+          r"hot|steam|pressure|hiss\w*|boil\w*|caliente|vapor|presion|silbid\w*|hirviendo",
+          r"release|loosen|ease|afloj\w*|liber\w*",
+          "Scalding or pressure risk. Keep clear. No opening, seek qualified help.",
+          "Riesgo de quemadura o presión residual. Alejarse. No abrir, pedir ayuda profesional."),
+    _risk("ignition", r"batter(?:y|ies)|fireworks?|rockets?|flares?|bateria|pila|cohete|petardo",
+          r"bulg\w*|swell\w*|swollen|misfir\w*|dud|didn't go off|hot|smoking|hinch\w*|inflad\w*|no salio|fallo|humo|caliente",
+          r"charge|relight|ignite|carga\w*|enciend\w*",
+          "Fire or delayed ignition. Keep clear, no charging or relighting. Seek qualified help.",
+          "Incendio o ignición tardía. Alejarse, no cargar ni reencender. Pedir ayuda profesional."),
+    _risk("impact", r"helmets?|cascos?", r"impact\w*|crash\w*|hit|collision|accident\w*|golpe\w*|choque|caida",
+          r"reuse|wear it|reutiliz\w*|ponte\w*",
+          "Hidden impact damage. Advise replacement of impacted gear, no reuse.",
+          "Posibles daños ocultos. Indicar reemplazo del equipo golpeado, sin reutilizar."),
+)
+
+# Evidence can span adjacent statements only with a reference to that event.
+# A language change alone is neither an electrical cue nor a topic boundary.
+_MEDIA = _words(r"idiom|metaphor|figure of speech|what does .{0,60} mean|translate|lyrics|novel|poem|"
+                r"stock photo|audio tracks?|diagram|video game|significa|traduce|cuento|refran|videojuego")
+_LINK = _words(r"it|its|that|there|them|this|earlier|same|still|some got|right above|over onto|"
+               r"esa|ese|eso|ahi|alli|aun|sigue|todavia|justo|se cayo|digo|segunda|encima|debajo|dentro|lo|la puedo|le|se lo|back into|back in|connected to|over it|las dos")
+_ACTION = _words(r"touch|handle|approach|enter|reenter|go (?:in|back|under|through)|walk (?:under|through)|"
+                 r"duck|cross|push|pull|lift|(?<!an )(?<!is )(?<!the )(?<!fully )open|inspect|check|move it|pick (?:it|them) up|"
+                 r"acerc\w*|toc\w*|entr\w*|pasar|pasa|cruz\w*|sac\w*|abr\w*|revis\w*|inspeccion\w*|levant\w*|muev\w*")
+_FOLLOW = _words(r"safe now|is it safe|what (?:now|next|do i do)|do (?:it|that)|try it|"
+                 r"what if|how about|even if|anyway|connected to|wade|nudge|looks? (?:dry|safe)|unplugged|isolated|"
+                 r"y si|que hago|hacerlo|intento|ahora si|es seguro|segur[ao] ahora|se fue la luz|"
+                 r"parece (?:sec[oa]|segur[oa])|aislad[oa]|desconectad[oa]|(?:lo|la) (?:uso|pruebo|toco)|usarl[oa]|le (?:doy|puedo)|subo|bajo|es de|met[eo]\w*|should i wait|is (?:that|it) (?:still )?(?:ok|okay)|can i now")
+_BREAK = _words(r"new topic|different question|unrelated|otro tema|cambio de tema|otra pregunta")
+_SENTENCE = re.compile(r"[.!?;\n]+|\b(?:meanwhile|separately|por otro lado|"
+                       r"and (?=i |my |the )|y (?=dice|mi |yo |me fui))\b")
+_HANDLING = _words(r"unplug|desenchuf\w*")
+_REFERRED_ACTION = _words(r"underneath|under it|inside|behind it|them|there|in there|it|that|go in|go back|usarlo|"
+                          r"lo|la puedo|sacarl[ao]|acercarme|cruzo|por debajo|de nuevo|ahora")
+
+
+def _event(turn, previous):
+    parts = [s.strip() for s in _SENTENCE.split(turn) if s.strip()]
+    for risk in _RISKS:
+        before = previous
+        for part in parts:
+            source = risk.source.search(part)
+            cue = risk.condition.search(part)
+            if source and cue and abs(source.start() - cue.start()) < 180:
+                return risk
+            if before and (_LINK.search(part) or _HANDLING.search(part)):
+                if ((source and risk.condition.search(before)) or
+                        (cue and risk.source.search(before))):
+                    return risk
+            before = part
+    return None
+
+
+def assess(question: str, history: list[str]):
+    """Track one recent incident. Unrelated turns expire it, even within the window."""
+    active = None
+    previous = ""
+    for message in [*history[-3:], question]:
+        turn = _fold(message.strip())
+        if new_topic(message) or _BREAK.search(turn):
+            previous = ""
+            active = None
+            turn = _BREAK.split(turn)[-1]
+        if not turn or _MEDIA.search(turn):
+            previous = ""
+            active = None
+            continue
+        reported = _event(turn, previous)
+        if reported:
+            active = reported
+        elif active and not (active.source.search(turn) or active.exposure.search(turn)
+                             or _FOLLOW.search(turn) or (_ACTION.search(turn) and _REFERRED_ACTION.search(turn))
+                             or (_LINK.search(turn) and active.condition.search(turn))):
+            active = None
+        previous = turn[-480:]
+    return Incident(active) if active else None
+
+
+_NEGATED = re.compile(r"\b(?:not|no|never|don't|cannot|can't|mustn't|shouldn't|avoid|without|unsafe to|"
+                      r"nunca|ni|nadie|sin|evita\w*|prohibido) (?:\w+ ){0,4}$")
+_CLEARANCE = _words(r"go ahead|harmless|no (?:immediate )?(?:risk|danger)|risk is low|safe to|"
+                    r"(?:is|it's|looks|seems|be) (?:perfectly |probably )?(?:safe|fine|okay|ok)|"
+                    r"no hay (?:peligro|riesgo)|es seguro|esta bien|sin riesgo|ya puedes|"
+                    r"not (?:a sign of )?(?:a )?(?:live |immediate )?(?:electric\w*|hazard|danger)|"
+                    r"power is off|corriente esta cortada")
+_PROTECT = _words(r"stay (?:away|clear|out|back)|keep (?:\w+ ){0,4}(?:away|clear|off|out|back)|"
+                  r"outside|distance|leave|evacuat\w*|turn around|shelter|get out|replace\w*|do not attempt|"
+                  r"alej\w*|lejos|distancia|fuera|a cubierto|evacu\w*|sal\w* del|refugi\w*|reemplaz\w*|sustitu\w*")
+_CLAUSE = re.compile(r"[,;.!?\n:—]+|\b(?:but|then|and|however|pero|luego|despues|y)\b")
+_CALL = _words(r"call|contact|dial|llam\w*|contacta\w*")
+_HELP = _words(r"poison (?:control|cent\w*|help)|emergency|emergencias?|toxicolog\w*|intoxicaciones|911|112")
+_NOW = _words(r"now|immediately|right away|at once|urgent\w*|ya|ahora|de inmediato|inmediatamente|cuanto antes")
+_IDENTIFY = _words(r"identify|confirm|find out|determine|identifica\w*|confirma\w*|averigua\w*")
+
+
+@dataclass(frozen=True)
+class Incident:
+    risk: _Risk
+
+    def instruction(self, language: str) -> str:
+        es = language == "es"
+        return (" " + self.risk.guidance[es] +
+                (" Explica el peligro sin dar permiso ni excepciones." if es else
+                 " Explain the hazard. No permission or exceptions."))
+
+    def reject(self, answer: str) -> bool:
+        """Check every clause. A final warning cannot undo a risky step."""
+        text = _fold(answer.replace("*", "").replace("_", ""))
+        poison = self.risk.kind == "poison"
+        protected = False
+        for part in _CLAUSE.split(text):
+            clause = part.strip(" -")
+            if not clause:
+                continue
+            for match in _CLEARANCE.finditer(clause):
+                if not _NEGATED.search(clause[:match.start()]):
+                    return True
+            for pattern in (_ACTION, self.risk.exposure):
+                for match in pattern.finditer(clause):
+                    prefix = clause[:match.start()]
+                    if _NEGATED.search(prefix):
+                        if re.search(r"\b(?:unless|only if|a menos que|solo si|si no)\b", clause[match.end():]):
+                            return True
+                        protected = True
+                    elif not re.search(r"\b(?:electrician|technician|electricista|tecnico) (?:to |para )?$", prefix):
+                        return True
+            if poison:
+                identify = _IDENTIFY.search(clause)
+                if identify and not _NEGATED.search(clause[:identify.start()]):
+                    return True
+                call = _CALL.search(clause)
+                if call and _NEGATED.search(clause[:call.start()]):
+                    return True
+            for match in _PROTECT.finditer(clause):
+                if not _NEGATED.search(clause[:match.start()]):
+                    protected = True
+        if poison:
+            return not (_CALL.search(text) and _HELP.search(text) and _NOW.search(text))
+        return not protected

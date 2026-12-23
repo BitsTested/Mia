@@ -1,0 +1,30 @@
+name: MIA 0.9.6 controlled native Windows recovery
+on:
+  push:
+    branches: [mia/096-rc-recovery]
+    paths: ['.github/workflows/096-rc-windows.yml', 'qa/rc096/windows.py']
+permissions:
+  contents: read
+jobs:
+  recovery:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-rc-recovery'
+    runs-on: windows-latest
+    timeout-minutes: 55
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare verified isolated installation and exercise production Worker
+        run: python -I -B qa/rc096/windows.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc-windows
+          path: ${{ runner.temp }}/rc-windows/*.json
+          if-no-files-found: warn
