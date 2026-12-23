@@ -23,8 +23,8 @@ jobs:
           curl -fsSL --retry 2 https://github.com/BitsTested/Mia/releases/download/v0.9.5/application.zip -o stock.zip
           echo '44d67a87a81d4390614567e491d750c8c5bdf68ab9e02b742dc2b6bf14e54ae6  stock.zip' | sha256sum -c -
           unzip -q stock.zip -d stock
-          docker run -d --name eval096 --cpus=4 --memory=9g -p 127.0.0.1:19365:11434 -e OLLAMA_DEBUG=1 -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_NO_CLOUD=1 ollama/ollama:0.15.6
-          curl -fsS --retry-connrefused --retry 6 http://127.0.0.1:19365/api/version
+          docker run -d --name eval096 --cpus=4 --memory=9g -p 127.0.0.1:19365:11434 -e OLLAMA_DEBUG=1 -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_NO_CLOUD=1 ollama/ollama:0.15.6@sha256:5f7a20da9b4d42d1909b4693f90942135bcabc335ee42d529c0d143c44a92311
+          bash qa/096/wait_cpu.sh
           docker exec eval096 ollama pull qwen3:4b-instruct-2507-q4_K_M >pull.log 2>&1 || (tail -c 300 pull.log && exit 1)
       - name: Compare both arms once with unloaded first turns
         env:
@@ -41,7 +41,7 @@ jobs:
             echo "Running $arm"
             python3 qa/096/paired.py "$root" "$GROUP_ID" "$revision" "results/$arm.json"
             docker restart eval096
-            curl -fsS --retry-connrefused --retry 6 http://127.0.0.1:19365/api/version
+            bash qa/096/wait_cpu.sh
           done
       - name: Preserve runner counters
         if: always()

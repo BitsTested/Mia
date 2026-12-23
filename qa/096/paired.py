@@ -114,6 +114,14 @@ def main():
     model.request_policy = AllyRequestPolicy(
         dict(device=Z2_A, operating_system="Windows", logical_cpus=8), observe, lambda _: None
     )
+    original = model._connect
+    options = []
+
+    def capture(request, timeout):
+        options.append(json.loads(request.data)["options"])
+        return original(request, timeout)
+
+    model._connect = capture
     quiet = lambda *_: None
     with (
         TemporaryDirectory() as folder,
@@ -134,6 +142,7 @@ def main():
                 ui.mind.clear_context()
             ui.configure(lang, False, None)
             before = api("ps")["models"]
+            options.clear()
             calls = model.answer_calls
             start = time.perf_counter()
             try:
@@ -154,6 +163,7 @@ def main():
                 criterion=criterion,
                 seconds=seconds,
                 calls=n,
+                options=list(options),
                 outcome=outcome,
                 answer=answer,
                 resident_before=bool(before),
