@@ -242,5 +242,30 @@
         "from": "dhiltgen/gemma3:4b-it-q4_K_M-llamacpp"
       }
     ]
+  },
+  "gemma2:2b-instruct-q4_K_M": {
+    "digest": "cb2d06dce81356b9799c814de8dab1f2dd265084d16ea22f88e1bff70206fabd",
+    "layers": [
+      {
+        "mediaType": "application/vnd.ollama.image.model",
+        "digest": "sha256:1e4fc624315d98d43f7ca5599bc5ce0215c96f4b699d9b6a84ce47c7a3664cdf",
+        "size": 1708582432
+      },
+      {
+        "mediaType": "application/vnd.ollama.image.template",
+        "digest": "sha256:e0a42594d802e5d31cdc786deb4823edb8adff66094d49de8fffe976d753e348",
+        "size": 358
+      },
+      {
+        "mediaType": "application/vnd.ollama.image.license",
+        "digest": "sha256:097a36493f718248845233af1d3fefe7a303f864fae13bc31a3a9704229378ca",
+        "size": 8433
+      },
+      {
+        "mediaType": "application/vnd.ollama.image.params",
+        "digest": "sha256:2490e7468436707d5156d7959cf3c6341cc46ee323084cfa3fcf30fe76e397dc",
+        "size": 65
+      }
+    ]
   }
 }
