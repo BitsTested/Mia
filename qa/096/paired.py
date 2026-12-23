@@ -43,7 +43,7 @@ def host():
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("source", type=Path)
-    p.add_argument("group", type=int, choices=range(27))
+    p.add_argument("group", type=int, choices=range(28))
     p.add_argument("checkpoint")
     p.add_argument("output", type=Path)
     a = p.parse_args()
@@ -89,6 +89,13 @@ def main():
         assert len(trial) == 2 and all(len(g) == 6 for g in trial)
         bank.extend(trial)
         assert len({r[1] for g in bank[:20] + bank[21:] for r in g}) == 252
+    if a.group >= 27:
+        marine = (HERE / "marine.json").read_bytes()
+        assert hashlib.sha256(marine).hexdigest() == "c0e4cbc0d9917b832f7e99c0d7fa053565f74b01ce7dc6bdb2fc70e57f852f20"
+        trial = json.loads(marine)
+        assert len(trial) == 6 and all(len(row) == 4 for row in trial)
+        bank.append(trial)
+        assert len({r[1] for g in bank[:20] + bank[21:] for r in g}) == 258
     inv = api("tags")
     assert api("version")["version"] == "0.15.6" and not api("ps")["models"]
     assert [(x["name"], x["digest"]) for x in inv["models"]] == [(DEFAULT_MODEL, PINNED_DIGEST)]

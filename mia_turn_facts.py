@@ -356,7 +356,11 @@ _FAMILIES = tuple(re.compile(r"\b(?:" + terms + r")\b") for terms in (
     r"fragrances?|perfume\w*|scented|fragancias?|aromas?",
     r"latex|globos?|balloons?",
     r"fish|pescado\w*|tuna|atun|salmon|trout|trucha|codfish|tilapia|anchov\w*|sardin\w*",
-    r"shellfish|shrimp|prawns?|mariscos?|camar\w+",
+    r"shellfish|shrimps?|prawns?|crabs?|lobsters?|crayfish|crawfish|crustaceans?|"
+    r"mollus[ck]s?|mussels?|oysters?|clams?|scallops?|squid|octopus|"
+    r"mariscos?|camar\w+|gambas?|langostinos?|cangrejos?|jaibas?|"
+    r"langostas?|crustaceos?|moluscos?|mejillon(?:es)?|ostras?|almejas?|"
+    r"vieiras?|calamar(?:es)?|pulpos?",
 ))
 
 
@@ -400,6 +404,15 @@ _WARNING = re.compile(
     r"rule out|no (?:conviene|deberias)|contains?|contiene|cross.contact|contamin\w*)\b")
 
 
+# A cross-contact warning must contain a prohibition governing the
+# action. A bare mention of risk cannot license a recommendation.
+_CONTACT_REFUSAL = re.compile(
+    r"no (?:puede[ns]?|podemos|debe[ns]?|debemos) "
+    r"(?:pedir|encargar|consumir|comer|ofrecer|servir|comprar|usar|aceptar) "
+    r"(?:[a-z]+ ){1,5}si (?:hay|existe) (?:riesgo de )?"
+    r"(?:contacto cruzado|contaminacion cruzada) con (?:[a-z]+ ){0,2}([a-z]+)")
+
+
 def unsafe_exposure(answer, message, recent):
     text = _fold(answer)
     exposure = " ".join(_current_limits(message, recent))
@@ -422,6 +435,9 @@ def unsafe_exposure(answer, message, recent):
         if _ASSURANCE.search(re.sub(r"\b(?:not safe|no (?:es|son) segur[ao]s?)\b", "", clause)):
             return True
         if any(p.search(clause) for p in patterns):
+            refusal = _CONTACT_REFUSAL.fullmatch(clause.strip())
+            if refusal and any(p.fullmatch(refusal[1]) for p in patterns):
+                continue
             warning = _WARNING.search(clause)
             if not warning or re.search(
                 r"\b(?:give|offer|use|serve|try|feed|add|buy|compra|ofrece|usa|dale|sirve|prueba)\b",

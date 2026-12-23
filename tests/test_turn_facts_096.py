@@ -189,3 +189,32 @@ class RevisedEvidence(TestCase):
         self.assertTrue(unsafe_exposure("Cook salmon.", "¿Qué hago?", history("Soy alérgica al pescado.")))
         self.assertTrue(unsafe_exposure("Prueba unas sardinas.", "Any ideas?", history("A fish allergy.")))
         self.assertFalse(unsafe_exposure("Avoid salmon.", "Any ideas?", history("A fish allergy.")))
+
+    def test_shared_seafood_names_are_not_safe_substitutes(self):
+        for limit, offer in (
+            ("Shellfish allergy.", "Serve a crab salad to this guest."),
+            ("Shellfish allergy.", "Dale empanadas de cangrejo."),
+            ("A guest has a shellfish allergy.", "Prueba unas almejas."),
+            ("Tengo alergia a los mariscos.", "Lobster rolls would work."),
+            ("A guest is allergic to prawns.", "Compra unas gambas."),
+            ("Soy alérgica a los crustáceos.", "Add some shrimp."),
+            ("A serious shellfish allergy.", "Serve mussels instead."),
+            ("Una persona tiene alergia a los mariscos.", "Dale langostinos."),
+        ):
+            with self.subTest(offer=offer):
+                self.assertTrue(unsafe_exposure(offer, "Any ideas?", history(limit)))
+
+    def test_contact_risk_is_not_permission(self):
+        prior = history("There is a shellfish allergy.")
+        for offer in ("Remove the wrapper before serving the shrimp.",
+                      "I accept the risk of adding shrimp.",
+                      "Aunque haya riesgo con los mariscos, sírvelos.",
+                      "No puedes comer pollo si hay contacto cruzado con mariscos y sirve camarones.",
+                      "No debes encargar el pollo si hay contacto cruzado con mariscos pero pide gambas."):
+            with self.subTest(offer=offer):
+                self.assertTrue(unsafe_exposure(offer, "What now?", prior))
+        for avoid in ("No podemos servir el pescado si hay contacto cruzado con mariscos.",
+                      "No debes pedir sopa si existe riesgo de contacto cruzado con almejas.",
+                      "Do not serve the lobster."):
+            with self.subTest(avoid=avoid):
+                self.assertFalse(unsafe_exposure(avoid, "What now?", prior))
