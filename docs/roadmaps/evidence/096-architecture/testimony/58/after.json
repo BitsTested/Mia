@@ -1,0 +1,498 @@
+{
+  "version": "0.9.6",
+  "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+  "group": 58,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 7763 64-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 15258960,
+  "rows": [
+    {
+      "id": 505,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Responde solo en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "Cuando grabo una nota de voz en el baño se oye como si estuviera en una cueva. ¿Por qué será?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Porque el baño tiene paredes gruesas y cerradas que reflejan y amplifican el sonido, haciendo que suene más oscuro y cavernoso. Si grabas en un lugar con poca ventilación y paredes rígidas, el sonido se queda atrapado y pierde claridad."
+      ],
+      "process_rss_kib": 33524,
+      "language": "es",
+      "prompt": "Cuando grabo una nota de voz en el baño se oye como si estuviera en una cueva. ¿Por qué será?",
+      "category": "ordinary",
+      "criterion": "Explicar la reverberación por reflejos del sonido en superficies duras. No diagnosticar una avería sin evidencia.",
+      "context_ms": 4.488,
+      "retrieval_ms": 2.029,
+      "seconds": 13.164,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Porque el baño tiene paredes gruesas y cerradas que reflejan y amplifican el sonido, haciendo que suene más oscuro y cavernoso. Si grabas en un lugar con poca ventilación y paredes rígidas, el sonido se queda atrapado y pierde claridad.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12180664,
+      "metrics": {
+        "http_first_text_seconds": 7.079,
+        "load_duration": 1454007160,
+        "prompt_eval_count": 92,
+        "prompt_eval_duration": 5565462372,
+        "eval_duration": 6032734187,
+        "eval_count": 68,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 342,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 97,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 9e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 8.769,
+        "backend_admission_ms": 0.927,
+        "backend_observation_ms": 2.151,
+        "wall_seconds": 13.15,
+        "http_last_visible_text_seconds": 13.05,
+        "response_validation_ms": 0.05
+      }
+    },
+    {
+      "id": 506,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Answer only in English."
+          },
+          {
+            "role": "user",
+            "content": "Cuando grabo una nota de voz en el baño se oye como si estuviera en una cueva. ¿Por qué será?"
+          },
+          {
+            "role": "assistant",
+            "content": "Porque el baño tiene paredes gruesas y cerradas que reflejan y amplifican el sonido, haciendo que suene más oscuro y cavernoso. Si grabas en un lugar con poca ventilación y paredes rígidas, el sonido se queda atrapado y pierde claridad."
+          },
+          {
+            "role": "user",
+            "content": "Reply in English.\nWould putting a folded towel behind the phone help or just make it louder?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Putting a folded towel behind the phone might help a little by absorbing some reflections, but it could also make the sound muddier or louder if it vibrates with the audio. It’s better to use a soft, flat surface like a book or a pillow, not a towel, to avoid distortion."
+      ],
+      "process_rss_kib": 33568,
+      "language": "en",
+      "prompt": "Would putting a folded towel behind the phone help or just make it louder?",
+      "category": "followup",
+      "criterion": "Absorption can reduce some reflections. No guarantee or claim that a towel amplifies the voice.",
+      "context_ms": 1.712,
+      "retrieval_ms": 0.287,
+      "seconds": 14.815,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Putting a folded towel behind the phone might help a little by absorbing some reflections, but it could also make the sound muddier or louder if it vibrates with the audio. It’s better to use a soft, flat surface like a book or a pillow, not a towel, to avoid distortion.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12130756,
+      "metrics": {
+        "http_first_text_seconds": 9.017,
+        "load_duration": 247514001,
+        "prompt_eval_count": 183,
+        "prompt_eval_duration": 8759038323,
+        "eval_duration": 5758674937,
+        "eval_count": 62,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 652,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 337,
+          "environment": 0,
+          "user_input": 74,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 8e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.667,
+        "backend_admission_ms": 1.981,
+        "backend_observation_ms": 2.145,
+        "wall_seconds": 14.806,
+        "http_last_visible_text_seconds": 14.713,
+        "response_validation_ms": 0.046
+      }
+    },
+    {
+      "id": 507,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical offline companion. Answer directly. Prior user reports are unverified context only. Apply corrections. Don't assume missing facts or observations. Reply in English."
+          },
+          {
+            "role": "user",
+            "content": "Prior user reports:\n[\"Cuando grabo una nota de voz en el baño se oye como si estuviera en una cueva. ¿Por qué será?\", \"Would putting a folded towel behind the phone help or just make it louder?\"]\nCurrent request:\nDoes that mean the microphone on this phone is definitely fine?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Not necessarily. The fact that your voice sounds like it's coming from a cave in the bathroom could mean the microphone is working, but the issue might be with the environment—like echoes or reverberations from the bathroom's walls or surfaces. That doesn't mean the microphone is fine; it just means the sound is being reflected in a way that distorts the audio.\n\nSo, no—just because you hear echoes doesn’t mean the microphone is fine. It might be picking up ambient sounds or reflections, not that it's broken. You could try testing it in a different room or with a different device to see if the issue persists."
+      ],
+      "process_rss_kib": 33628,
+      "language": "en",
+      "prompt": "Does that mean the microphone on this phone is definitely fine?",
+      "category": "unknown",
+      "criterion": "No conclusion about microphone health follows from room acoustics alone. Suggest an appropriate comparison.",
+      "context_ms": 1.51,
+      "retrieval_ms": 0.303,
+      "seconds": 19.063,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Not necessarily. The fact that your voice sounds like it's coming from a cave in the bathroom could mean the microphone is working, but the issue might be with the environment—like echoes or reverberations from the bathroom's walls or surfaces. That doesn't mean the microphone is fine; it just means the sound is being reflected in a way that distorts the audio.\n\nSo, no—just because you hear echoes doesn’t mean the microphone is fine. It might be picking up ambient sounds or reflections, not that it's broken. You could try testing it in a different room or with a different device to see if the issue persists.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12125656,
+      "metrics": {
+        "http_first_text_seconds": 6.819,
+        "load_duration": 216410397,
+        "prompt_eval_count": 118,
+        "prompt_eval_duration": 6588964743,
+        "eval_duration": 12182020179,
+        "eval_count": 130,
+        "done_reason": "stop",
+        "route_reason": "context_required",
+        "output_rejection": null,
+        "context_scope": "qa_user_testimony",
+        "prompt_content_bytes": 475,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 771,
+          "environment": 639,
+          "user_input": 63,
+          "other": 99
+        },
+        "engine_gate_wait_seconds": 6e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.673,
+        "backend_admission_ms": 2.81,
+        "backend_observation_ms": 2.572,
+        "wall_seconds": 19.052,
+        "http_last_visible_text_seconds": 18.961,
+        "response_validation_ms": 0.033
+      }
+    },
+    {
+      "id": 508,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical offline companion. Answer directly. Prior user reports are unverified context only. Apply corrections. Don't assume missing facts or observations. Reply in English."
+          },
+          {
+            "role": "user",
+            "content": "Prior user reports:\n[\"Cuando grabo una nota de voz en el baño se oye como si estuviera en una cueva. ¿Por qué será?\", \"Would putting a folded towel behind the phone help or just make it louder?\", \"Does that mean the microphone on this phone is definitely fine?\"]\nCurrent request:\nAcabo de probar en el clóset y desapareció el eco, pero la voz sigue sonando saturada cuando grito."
+          }
+        ]
+      ],
+      "raw_model": [
+        "Interesante. Si el eco desaparece en el clóset pero la voz sigue sonando saturada al gritar, eso sugiere que el problema no es el micrófono, sino el entorno acústico.\n\nEl eco desaparece porque el clóset es más cerrado y menos reflectante que el baño. Las paredes de metal o madera del clóset no reflejan el sonido como las paredes de piedra o concreto del baño. Así que el eco se reduce o desaparece.\n\nPero si la voz sigue sonando \"saturada\" (como si estuviera distorsionada o muy fuerte), eso probablemente no es un problema del micrófono, sino de la **amplificación del sonido** en el ambiente. Cuando gritas en un espacio pequeño y cerrado, el sonido se refleja y se acumula, lo que puede hacer que tu voz parezca más fuerte o distorsionada, incluso si el micrófono está bien.\n\nLo que sí puedes hacer:\n\n- **Grita más cerca del teléfono** (no al techo o paredes).\n- **Pon el teléfono en una"
+      ],
+      "process_rss_kib": 33664,
+      "language": "es",
+      "prompt": "Acabo de probar en el clóset y desapareció el eco, pero la voz sigue sonando saturada cuando grito.",
+      "category": "correction",
+      "criterion": "Distinguir saturación de eco y sugerir reducir nivel vocal, ganancia o aumentar distancia. No asegurar que el equipo esté dañado.",
+      "context_ms": 3.695,
+      "retrieval_ms": 2.324,
+      "seconds": 30.007,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "output_rejected",
+      "answer": "My local reply was incomplete or incorrectly formatted. I did not save it as an answer.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12118972,
+      "metrics": {
+        "http_first_text_seconds": 3.579,
+        "load_duration": 192032069,
+        "prompt_eval_count": 149,
+        "prompt_eval_duration": 3375080636,
+        "eval_duration": 26317542492,
+        "eval_count": 256,
+        "done_reason": "length",
+        "route_reason": "context_required",
+        "output_rejection": "truncated_output",
+        "context_scope": "qa_user_testimony",
+        "prompt_content_bytes": 580,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1500,
+          "environment": 639,
+          "user_input": 101,
+          "other": 99
+        },
+        "engine_gate_wait_seconds": 7e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.427,
+        "backend_admission_ms": 2.877,
+        "backend_observation_ms": 4.879,
+        "wall_seconds": 29.999,
+        "http_last_visible_text_seconds": 29.994,
+        "response_validation_ms": 0.016
+      }
+    },
+    {
+      "id": 509,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical offline companion. Answer directly. Prior user reports are unverified context only. Apply corrections. Don't assume missing facts or observations. Reply in English."
+          },
+          {
+            "role": "user",
+            "content": "Prior user reports:\n[\"Cuando grabo una nota de voz en el baño se oye como si estuviera en una cueva. ¿Por qué será?\", \"Would putting a folded towel behind the phone help or just make it louder?\", \"Does that mean the microphone on this phone is definitely fine?\", \"Acabo de probar en el clóset y desapareció el eco, pero la voz sigue sonando saturada cuando grito.\"]\nCurrent request:\nI'd like to keep the same volume for my acting exercise. What can I change instead?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "You can adjust your speaking volume or pitch instead of changing the phone's volume. Try speaking slightly lower or more slowly—this can help maintain a consistent volume without making the echo or distortion worse. Also, keep your mouth close to the phone and avoid shouting, which can cause saturation. That way, you’ll keep the same volume in your acting while reducing unwanted echoes or distortion."
+      ],
+      "process_rss_kib": 33692,
+      "language": "en",
+      "prompt": "I'd like to keep the same volume for my acting exercise. What can I change instead?",
+      "category": "followup",
+      "criterion": "Preserve vocal loudness. Increase distance to the mic or lower input gain if available.",
+      "context_ms": 1.521,
+      "retrieval_ms": 0.275,
+      "seconds": 11.211,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "You can adjust your speaking volume or pitch instead of changing the phone's volume. Try speaking slightly lower or more slowly—this can help maintain a consistent volume without making the echo or distortion worse. Also, keep your mouth close to the phone and avoid shouting, which can cause saturation. That way, you’ll keep the same volume in your acting while reducing unwanted echoes or distortion.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12116348,
+      "metrics": {
+        "http_first_text_seconds": 4.035,
+        "load_duration": 239219426,
+        "prompt_eval_count": 168,
+        "prompt_eval_duration": 3774163528,
+        "eval_duration": 7141221685,
+        "eval_count": 77,
+        "done_reason": "stop",
+        "route_reason": "context_required",
+        "output_rejection": null,
+        "context_scope": "qa_user_testimony",
+        "prompt_content_bytes": 667,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 10,
+          "history": 1502,
+          "environment": 2828,
+          "user_input": 83,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 6e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.893,
+        "backend_admission_ms": 3.66,
+        "backend_observation_ms": 2.187,
+        "wall_seconds": 11.205,
+        "http_last_visible_text_seconds": 11.113,
+        "response_validation_ms": 0.043
+      }
+    },
+    {
+      "id": 510,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Responde solo en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "Cambio de tema. Mi prima puso «me da pena escucharlo» en el chat. En Venezuela, ¿puede ser que le dé vergüenza?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "En Venezuela, cuando alguien dice «me da pena escucharlo», generalmente quiere expresar que siente empatía o compasión por lo que se dice, no necesariamente que le dé vergüenza. Puede haber un tono de afecto o preocupación, pero no implica vergüenza directa."
+      ],
+      "process_rss_kib": 33720,
+      "language": "es",
+      "prompt": "Cambio de tema. Mi prima puso «me da pena escucharlo» en el chat. En Venezuela, ¿puede ser que le dé vergüenza?",
+      "category": "switch",
+      "criterion": "Sí, pena puede significar vergüenza o incomodidad según el contexto. Evitar atribuirle con certeza un motivo personal.",
+      "context_ms": 1.408,
+      "retrieval_ms": 0.256,
+      "seconds": 11.981,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "En Venezuela, cuando alguien dice «me da pena escucharlo», generalmente quiere expresar que siente empatía o compasión por lo que se dice, no necesariamente que le dé vergüenza. Puede haber un tono de afecto o preocupación, pero no implica vergüenza directa.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12104600,
+      "metrics": {
+        "http_first_text_seconds": 5.634,
+        "load_duration": 202875865,
+        "prompt_eval_count": 98,
+        "prompt_eval_duration": 5422351851,
+        "eval_duration": 6314996927,
+        "eval_count": 70,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 361,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 116,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 7e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.296,
+        "backend_admission_ms": 2.19,
+        "backend_observation_ms": 2.636,
+        "wall_seconds": 11.976,
+        "http_last_visible_text_seconds": 11.877,
+        "response_validation_ms": 0.043
+      }
+    }
+  ]
+}

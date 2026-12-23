@@ -1,0 +1,8 @@
+# Runtime boundaries
+
+Source review uses the pinned Ollama [0.15.6 commit](https://github.com/ollama/ollama/tree/099a0f18ef29a95d8d6c4fe1343e48e0d9f4cdd7). These are upstream behaviors. They do not establish a successful Radeon run.
+
+- [Runner options](https://github.com/ollama/ollama/blob/099a0f18ef29a95d8d6c4fe1343e48e0d9f4cdd7/api/types.go#L599-L611) include context, batch, GPU layers and thread count. [Reload detection](https://github.com/ollama/ollama/blob/099a0f18ef29a95d8d6c4fe1343e48e0d9f4cdd7/server/sched.go#L697-L730) compares the runner options. A negative GPU count also suppresses the layer-count comparison on reuse. Keep a verified resident assignment fixed until it stops qualifying.
+- [Layout planning](https://github.com/ollama/ollama/blob/099a0f18ef29a95d8d6c4fe1343e48e0d9f4cdd7/llm/server.go#L939-L998) considers layers, graph and remaining device memory. [Forced requests](https://github.com/ollama/ollama/blob/099a0f18ef29a95d8d6c4fe1343e48e0d9f4cdd7/llm/server.go#L1063-L1122) can treat an integrated adapter as discrete and increase the fitting multiplier to 1,000. A positive requested count alone cannot ensure the budget fits.
+- [Memory check](https://github.com/ollama/ollama/blob/099a0f18ef29a95d8d6c4fe1343e48e0d9f4cdd7/llm/server.go#L1001-L1060) includes swap for the Windows CPU-side test. Windows physical headroom and remaining commit must still be checked independently. Never sum CPU free memory, a shared GPU budget or already resident allocations.
+- [Allocation failure](https://github.com/ollama/ollama/blob/099a0f18ef29a95d8d6c4fe1343e48e0d9f4cdd7/llm/server.go#L857-L874) can terminate a load with an explicit layer request. A failing arm ends the experiment. Do not issue a second generation for the same turn.

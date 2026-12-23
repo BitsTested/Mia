@@ -1,0 +1,38 @@
+from pathlib import Path
+import os,sys,wave,io,statistics,json,hashlib,time,numpy as np
+import mia_neural_voice as v
+from math import sqrt
+from unittest.mock import patch
+def proposed(audio,*,cancelled=None):
+    with wave.open(io.BytesIO(audio),"rb") as wav:
+        win=round(wav.getframerate()*.06)
+        positions=[]
+        for position in range(0,wav.getnframes(),win):
+            if cancelled is not None and cancelled():return None
+            samples=np.frombuffer(wav.readframes(win),dtype='<i2')
+            rms=sqrt(int(np.einsum('i,i->',samples,samples,dtype=np.int64))/len(samples))
+            code=0 if rms<280 else 5 if rms<1600 else 1
+            if not positions or positions[-1][1]!=code:positions.append((round(position*1000/wav.getframerate()),code))
+        return positions
+D=Path(os.environ['TMPDIR'])
+for rate,channels in [(24000,1),(22050,1),(48000,2)]:
+    data=io.BytesIO()
+    audio=np.random.default_rng(813).integers(-32768,32768,(rate*20+15)*channels,dtype='<i2')
+    for n in range(20):
+        audio[n*rate*channels:n*rate*channels+rate*channels//2]//=30 if n%2 else 100
+    with wave.open(data,'wb') as f:
+        f.setparams((channels,2,rate,0,"NONE",""))
+        f.writeframes(audio.tobytes())
+    payload=data.getvalue()
+    stats={'prior':[],'proposed':[]}
+    methods={'prior':v.wave_visemes,'proposed':proposed}
+    for i in range(9):
+        res=[]
+        for key in (['prior','proposed'] if i%2 else ['proposed','prior']):
+            t=time.perf_counter()
+            res.append(methods[key](payload))
+            stats[key].append(round((time.perf_counter()-t)*1000,4))
+        assert res[0]==res[1]
+    row=dict(rate=rate,channels=channels,events=len(res[0]),milliseconds=stats,median={k:statistics.median(v) for k,v in stats.items()})
+    print(row)
+    with (D/'pulse.jsonl').open('a') as f:f.write(json.dumps(row)+'\n')

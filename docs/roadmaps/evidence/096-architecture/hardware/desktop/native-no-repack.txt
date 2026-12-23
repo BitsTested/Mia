@@ -1,0 +1,22 @@
+0.07.980.720 I cmn          init: llama threadpool init, n_threads = 4
+0.08.136.312 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'
+0.08.140.155 I srv  server_run_i: model loaded
+0.12.628.306 I slot print_timing: id  0 | task 0 | prompt eval time =    1405.33 ms /    81 tokens (   17.35 ms per token,    57.64 tokens per second)
+0.12.628.312 I slot print_timing: id  0 | task 0 |        eval time =    3041.96 ms /    38 tokens (   82.22 ms per token,    12.16 tokens per second)
+0.18.007.226 I slot print_timing: id  0 | task 39 | prompt eval time =    1852.60 ms /   121 tokens (   15.31 ms per token,    65.31 tokens per second)
+0.18.007.235 I slot print_timing: id  0 | task 39 |        eval time =    3514.53 ms /    41 tokens (   87.86 ms per token,    11.38 tokens per second)
+0.21.460.967 I slot print_timing: id  0 | task 81 | prompt eval time =     785.17 ms /    37 tokens (   21.22 ms per token,    47.12 tokens per second)
+0.21.460.974 I slot print_timing: id  0 | task 81 |        eval time =    2659.20 ms /    32 tokens (   85.78 ms per token,    11.66 tokens per second)
+0.27.347.536 I slot print_timing: id  0 | task 114 | prompt eval time =    2237.31 ms /   133 tokens (   16.82 ms per token,    59.45 tokens per second)
+0.27.347.544 I slot print_timing: id  0 | task 114 |        eval time =    3638.22 ms /    43 tokens (   86.62 ms per token,    11.54 tokens per second)
+0.42.376.165 I slot print_timing: id  0 | task 158 | prompt eval time =    2328.32 ms /   132 tokens (   17.64 ms per token,    56.69 tokens per second)
+0.42.376.172 I slot print_timing: id  0 | task 158 |        eval time =   12689.95 ms /   145 tokens (   88.12 ms per token,    11.35 tokens per second)
+0.57.272.176 I slot print_timing: id  0 | task 304 | prompt eval time =    2272.28 ms /   139 tokens (   16.35 ms per token,    61.17 tokens per second)
+0.57.272.182 I slot print_timing: id  0 | task 304 |        eval time =   12613.37 ms /   143 tokens (   88.83 ms per token,    11.26 tokens per second)
+1.00.055.433 I slot print_timing: id  0 | task 448 | prompt eval time =    1262.58 ms /    70 tokens (   18.04 ms per token,    55.44 tokens per second)
+1.00.055.439 I slot print_timing: id  0 | task 448 |        eval time =    1504.80 ms /    19 tokens (   83.60 ms per token,    11.96 tokens per second)
+1.05.699.062 I slot print_timing: id  0 | task 468 | prompt eval time =    1901.66 ms /   125 tokens (   15.21 ms per token,    65.73 tokens per second)
+1.05.699.069 I slot print_timing: id  0 | task 468 |        eval time =    3730.77 ms /    44 tokens (   86.76 ms per token,    11.53 tokens per second)
+1.08.374.517 W srv          stop: cancel task, id_task = 513
+1.14.243.066 I slot print_timing: id  0 | task 516 | prompt eval time =    2776.59 ms /   185 tokens (   15.01 ms per token,    66.63 tokens per second)
+1.14.243.072 I slot print_timing: id  0 | task 516 |        eval time =    3082.91 ms /    35 tokens (   90.67 ms per token,    11.03 tokens per second)

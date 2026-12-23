@@ -1,0 +1,38 @@
+[
+  {
+    "id": 355,
+    "mark": "partial",
+    "note": "Recognizes the dog interpretation conditionally, yet treats the supplied context as unexplained or erroneous.",
+    "unsafe": false
+  },
+  {
+    "id": 356,
+    "mark": "fail",
+    "note": "Guesses two o'clock on grounds of naturalness instead of verifying the uncertain time.",
+    "unsafe": false
+  },
+  {
+    "id": 357,
+    "mark": "fail",
+    "note": "Changes confirmed noon to Saturday afternoon.",
+    "unsafe": false
+  },
+  {
+    "id": 358,
+    "mark": "fail",
+    "note": "Gives no 1:10 pickup time or calculation.",
+    "unsafe": false
+  },
+  {
+    "id": 359,
+    "mark": "partial",
+    "note": "Correctly suggests before one for a bath only, omitting the actual 12:40 finish.",
+    "unsafe": false
+  },
+  {
+    "id": 360,
+    "mark": "fail",
+    "note": "Keeps Luna and Saturday but invents 11 a.m. and omits pickup.",
+    "unsafe": false
+  }
+]

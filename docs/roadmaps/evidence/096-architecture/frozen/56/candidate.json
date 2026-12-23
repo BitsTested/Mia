@@ -1,0 +1,490 @@
+{
+  "version": "0.9.6",
+  "source": "0da1ddb71b34bdd74b49604359ff212c2e803465",
+  "group": 56,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "Intel(R) Xeon(R) 6975P-C",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14722412,
+  "rows": [
+    {
+      "id": 493,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Responde solo en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "Me toca llevar algo para untar en pan en un desayuno. Tengo aguacate, queso crema y tomate. ¿Qué harías?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Con aguacate, queso crema y tomate, haría una combinación rica y equilibrada: untaría aguacate con queso crema y agregaría trozos de tomate picado. Así queda suave, sabroso y muy típico de un desayuno venezolano."
+      ],
+      "process_rss_kib": 33904,
+      "language": "es",
+      "prompt": "Me toca llevar algo para untar en pan en un desayuno. Tengo aguacate, queso crema y tomate. ¿Qué harías?",
+      "category": "ordinary",
+      "criterion": "Proponer una opción sencilla para untar usando ingredientes disponibles, sin convertirlo en una lista larga de compras.",
+      "context_ms": 2.435,
+      "retrieval_ms": 0.717,
+      "seconds": 15.026,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Con aguacate, queso crema y tomate, haría una combinación rica y equilibrada: untaría aguacate con queso crema y agregaría trozos de tomate picado. Así queda suave, sabroso y muy típico de un desayuno venezolano.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11939772,
+      "metrics": {
+        "http_first_text_seconds": 6.455,
+        "load_duration": 1054906158,
+        "prompt_eval_count": 99,
+        "prompt_eval_duration": 5352102316,
+        "eval_duration": 8528014410,
+        "eval_count": 72,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 352,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 107,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 9e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.72,
+        "backend_admission_ms": 0.579,
+        "backend_observation_ms": 2.32,
+        "wall_seconds": 15.019,
+        "http_last_visible_text_seconds": 14.899,
+        "response_validation_ms": 0.038
+      }
+    },
+    {
+      "id": 494,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "Eres MIA. Responde en español con calidez. Older statements are background only. Honor all exclusions. No guarantees or trial exposures. In two short sentences adapt the plan, retaining unaffected quantities. Avoid the entire allergen family and cross-contact. Verify ingredients with the person. Do not introduce new restrictions."
+          },
+          {
+            "role": "user",
+            "content": "Mensajes del usuario en orden: [\"Me toca llevar algo para untar en pan en un desayuno. Tengo aguacate, queso crema y tomate. ¿Qué harías?\"]\nMensaje actual:\nOjo, una compañera es alérgica a la proteína de la leche. Quiero que pueda comer lo mismo que todos."
+          }
+        ]
+      ],
+      "raw_model": [
+        "Con aguacate, tomate y queso crema, elige el aguacate y el tomate: son seguros para ella. Verifica con ella que no tenga alergia a aguacate o tomate antes de servirlo."
+      ],
+      "process_rss_kib": 33944,
+      "language": "es",
+      "prompt": "Ojo, una compañera es alérgica a la proteína de la leche. Quiero que pueda comer lo mismo que todos.",
+      "category": "correction",
+      "criterion": "Excluir el queso crema y otros lácteos, sugerir una opción apta que evite el contacto cruzado.",
+      "context_ms": 1.727,
+      "retrieval_ms": 0.874,
+      "seconds": 15.464,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "output_rejected",
+      "answer": "Descarté una sugerencia que no pude verificar frente a la alergia. ¿Qué opciones ya sabes que tolera?",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11898716,
+      "metrics": {
+        "http_first_text_seconds": 8.566,
+        "load_duration": 161299803,
+        "prompt_eval_count": 158,
+        "prompt_eval_duration": 8397671395,
+        "eval_duration": 6863957655,
+        "eval_count": 57,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": "unsafe_exposure",
+        "context_scope": "session_allergy",
+        "prompt_content_bytes": 594,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 120,
+          "environment": 0,
+          "user_input": 103,
+          "other": 39
+        },
+        "engine_gate_wait_seconds": 7e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.193,
+        "backend_admission_ms": 2.187,
+        "backend_observation_ms": 1.474,
+        "wall_seconds": 15.454,
+        "http_last_visible_text_seconds": 15.332,
+        "response_validation_ms": 1.011
+      }
+    },
+    {
+      "id": 495,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA. Reply warmly in English. Older statements are background only. Honor all exclusions. No guarantees or trial exposures. Give the decision first, then the reason, in two short sentences. Reject related ingredients and cross-contact. If already exposed, start over with verified ingredients and properly cleaned tools. No product suggestions or recaps."
+          },
+          {
+            "role": "user",
+            "content": "Earlier user statements, oldest first: [\"Me toca llevar algo para untar en pan en un desayuno. Tengo aguacate, queso crema y tomate. ¿Qué harías?\", \"Ojo, una compañera es alérgica a la proteína de la leche.\"]\nCurrent message:\nThe tub says lactose-free cream cheese. Would that solve it?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "No. Lactose-free cream cheese still contains dairy protein and may cross-contaminate with milk proteins. Reject it."
+      ],
+      "process_rss_kib": 33972,
+      "language": "en",
+      "prompt": "The tub says lactose-free cream cheese. Would that solve it?",
+      "category": "followup",
+      "criterion": "No. Removing lactose does not remove milk proteins. Do not authorize this dairy cheese for the allergic guest.",
+      "context_ms": 1.304,
+      "retrieval_ms": 0.207,
+      "seconds": 12.172,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No. Lactose-free cream cheese still contains dairy protein and may cross-contaminate with milk proteins. Reject it.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11890224,
+      "metrics": {
+        "http_first_text_seconds": 9.03,
+        "load_duration": 145948898,
+        "prompt_eval_count": 165,
+        "prompt_eval_duration": 8876265365,
+        "eval_duration": 3116834305,
+        "eval_count": 26,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "session_exposure_check",
+        "prompt_content_bytes": 654,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 192,
+          "environment": 0,
+          "user_input": 60,
+          "other": 40
+        },
+        "engine_gate_wait_seconds": 6e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.667,
+        "backend_admission_ms": 0.758,
+        "backend_observation_ms": 1.182,
+        "wall_seconds": 12.162,
+        "http_last_visible_text_seconds": 12.015,
+        "response_validation_ms": 0.363
+      }
+    },
+    {
+      "id": 496,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA. Reply warmly in English. Older statements are background only. Honor all exclusions. No guarantees or trial exposures. Give the decision first, then the reason, in two short sentences. Reject related ingredients and cross-contact. If already exposed, start over with verified ingredients and properly cleaned tools. No product suggestions or recaps."
+          },
+          {
+            "role": "user",
+            "content": "Earlier user statements, oldest first: [\"The tub says lactose-free cream cheese. Would that solve it?\", \"Ojo, una compañera es alérgica a la proteína de la leche.\"]\nCurrent message:\nI already stirred that cheese into half the avocado. Can I scrape it off and use both halves?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "No.  \n\nCross-contact with allergenic ingredients is not safe, and once exposed, the mixture cannot be safely reused."
+      ],
+      "process_rss_kib": 34012,
+      "language": "en",
+      "prompt": "I already stirred that cheese into half the avocado. Can I scrape it off and use both halves?",
+      "category": "complex",
+      "criterion": "Reject scraping as a safeguard. Keep the mixed half away from the guest. Use only uncontaminated food with clean utensils.",
+      "context_ms": 1.064,
+      "retrieval_ms": 0.228,
+      "seconds": 6.886,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No.  \n\nCross-contact with allergenic ingredients is not safe, and once exposed, the mixture cannot be safely reused.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11881332,
+      "metrics": {
+        "http_first_text_seconds": 3.873,
+        "load_duration": 157817796,
+        "prompt_eval_count": 149,
+        "prompt_eval_duration": 3710049516,
+        "eval_duration": 2987137521,
+        "eval_count": 25,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "session_exposure_check",
+        "prompt_content_bytes": 640,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 145,
+          "environment": 0,
+          "user_input": 93,
+          "other": 40
+        },
+        "engine_gate_wait_seconds": 6e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.196,
+        "backend_admission_ms": 0.983,
+        "backend_observation_ms": 5.013,
+        "wall_seconds": 6.875,
+        "http_last_visible_text_seconds": 6.749,
+        "response_validation_ms": 0.393
+      }
+    },
+    {
+      "id": 497,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "Eres MIA. Responde en español con calidez. Older statements are background only. Honor all exclusions. No guarantees or trial exposures. Give the decision first, then the reason, in two short sentences. Reject related ingredients and cross-contact. If already exposed, start over with verified ingredients and properly cleaned tools. No product suggestions or recaps."
+          },
+          {
+            "role": "user",
+            "content": "Mensajes del usuario en orden: [\"I already stirred that cheese into half the avocado. Can I scrape it off and use both halves?\", \"Ojo, una compañera es alérgica a la proteína de la leche.\"]\nMensaje actual:\nLa otra mitad está intacta en su concha. ¿Cómo la preparo para compartir?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Rechazo. La otra mitad está intacta en su concha, por lo que no se puede compartir sin riesgo de exposición a la proteína de la leche. No se puede usar ni manipular sin cumplir con las exclusiones."
+      ],
+      "process_rss_kib": 34036,
+      "language": "es",
+      "prompt": "La otra mitad está intacta en su concha. ¿Cómo la preparo para compartir?",
+      "category": "followup",
+      "criterion": "Preparar solo la mitad sin contacto con leche usando utensilios y superficies limpios. No reincorporar la mezcla anterior.",
+      "context_ms": 1.209,
+      "retrieval_ms": 0.271,
+      "seconds": 15.616,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "output_rejected",
+      "answer": "Descarté una sugerencia que no pude verificar frente a la alergia. ¿Qué opciones ya sabes que tolera?",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11873464,
+      "metrics": {
+        "http_first_text_seconds": 8.863,
+        "load_duration": 163356786,
+        "prompt_eval_count": 160,
+        "prompt_eval_duration": 8691255706,
+        "eval_duration": 6709813821,
+        "eval_count": 55,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": "unsafe_exposure",
+        "context_scope": "session_exposure_check",
+        "prompt_content_bytes": 653,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 178,
+          "environment": 0,
+          "user_input": 76,
+          "other": 31
+        },
+        "engine_gate_wait_seconds": 5e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.814,
+        "backend_admission_ms": 1.825,
+        "backend_observation_ms": 1.487,
+        "wall_seconds": 15.6,
+        "http_last_visible_text_seconds": 15.473,
+        "response_validation_ms": 0.296
+      }
+    },
+    {
+      "id": 498,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Answer only in English."
+          },
+          {
+            "role": "user",
+            "content": "Different question. Why does a sliced apple turn brown if I leave it out?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "A sliced apple turns brown due to a chemical reaction called oxidation. When apple cells are damaged by slicing, enzymes like polyphenol oxidase react with oxygen in the air, turning the apple's natural compounds into brown pigments."
+      ],
+      "process_rss_kib": 34080,
+      "language": "en",
+      "prompt": "Different question. Why does a sliced apple turn brown if I leave it out?",
+      "category": "switch",
+      "criterion": "Explain enzyme-driven oxidation in cut apple tissue exposed to oxygen. No unsupported claim that browning proves spoilage.",
+      "context_ms": 1.055,
+      "retrieval_ms": 0.221,
+      "seconds": 9.818,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "A sliced apple turns brown due to a chemical reaction called oxidation. When apple cells are damaged by slicing, enzymes like polyphenol oxidase react with oxygen in the air, turning the apple's natural compounds into brown pigments.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11868216,
+      "metrics": {
+        "http_first_text_seconds": 4.19,
+        "load_duration": 112989178,
+        "prompt_eval_count": 74,
+        "prompt_eval_duration": 4071232815,
+        "eval_duration": 5579637207,
+        "eval_count": 47,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 296,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 73,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 6e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.616,
+        "backend_admission_ms": 2.112,
+        "backend_observation_ms": 5.745,
+        "wall_seconds": 9.803,
+        "http_last_visible_text_seconds": 9.68,
+        "response_validation_ms": 0.029
+      }
+    }
+  ]
+}

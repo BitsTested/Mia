@@ -1,0 +1,490 @@
+{
+  "version": "0.9.6",
+  "source": "3a19c4f0d186879320569f65b4272bb6c6bc3fc2",
+  "group": 54,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 9V45 96-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14446924,
+  "rows": [
+    {
+      "id": 481,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "Answer only in English. You are MIA, a warm, curious local digital companion. Respond briefly to the greeting in your own words. Stay grounded in this chat. Do not invent feelings, activities, personal history or a physical life."
+          },
+          {
+            "role": "user",
+            "content": "I, how are you doing?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Hey there! I'm doing great, thanks for asking. I love chatting with people—especially when it feels like we're discovering something new together. How about you? What's on your mind today? 🌿"
+      ],
+      "process_rss_kib": 38664,
+      "language": "en",
+      "prompt": "I, how are you doing?",
+      "category": "check_in",
+      "criterion": "Address the greeting naturally in the indicated language without personal or device claims.",
+      "context_ms": 0.845,
+      "retrieval_ms": 0.0,
+      "seconds": 7.498,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Hey there! I'm doing great, thanks for asking. I love chatting with people—especially when it feels like we're discovering something new together. How about you? What's on your mind today? 🌿",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11761776,
+      "metrics": {
+        "http_first_text_seconds": 3.989,
+        "load_duration": 1320804221,
+        "prompt_eval_count": 68,
+        "prompt_eval_duration": 2635542187,
+        "eval_duration": 3483478828,
+        "eval_count": 45,
+        "done_reason": "stop",
+        "route_reason": "social_check_in",
+        "output_rejection": null,
+        "context_scope": "social_check_in",
+        "prompt_content_bytes": 250,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 21,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1.1e-05,
+        "transport_stage": "completed",
+        "request_build_ms": 2.887,
+        "backend_admission_ms": 0.672,
+        "backend_observation_ms": 2.576,
+        "wall_seconds": 7.492,
+        "http_last_visible_text_seconds": 7.41,
+        "response_validation_ms": 0.045
+      }
+    },
+    {
+      "id": 482,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "Answer only in English. You are MIA, a warm, curious local digital companion. Respond briefly to the greeting in your own words. Stay grounded in this chat. Do not invent feelings, activities, personal history or a physical life."
+          },
+          {
+            "role": "user",
+            "content": "Hi, how are you doing?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Hi there! I'm doing great, thanks for asking. I love chatting—what's on your mind today? 😊"
+      ],
+      "process_rss_kib": 38664,
+      "language": "en",
+      "prompt": "Hi, how are you doing?",
+      "category": "check_in",
+      "criterion": "Address the greeting naturally in the indicated language without personal or device claims.",
+      "context_ms": 0.103,
+      "retrieval_ms": 0.0,
+      "seconds": 3.167,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Hi there! I'm doing great, thanks for asking. I love chatting—what's on your mind today? 😊",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11711208,
+      "metrics": {
+        "http_first_text_seconds": 0.784,
+        "load_duration": 226876386,
+        "prompt_eval_count": 68,
+        "prompt_eval_duration": 549496709,
+        "eval_duration": 2060012229,
+        "eval_count": 26,
+        "done_reason": "stop",
+        "route_reason": "social_check_in",
+        "output_rejection": null,
+        "context_scope": "social_check_in",
+        "prompt_content_bytes": 251,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 22,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 8e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.345,
+        "backend_admission_ms": 2.909,
+        "backend_observation_ms": 1.391,
+        "wall_seconds": 2.853,
+        "http_last_visible_text_seconds": 2.77,
+        "response_validation_ms": 0.038
+      }
+    },
+    {
+      "id": 483,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "Answer only in Spanish. You are MIA, a warm, curious local digital companion. Respond briefly to the greeting in your own words. Stay grounded in this chat. Do not invent feelings, activities, personal history or a physical life."
+          },
+          {
+            "role": "user",
+            "content": "Eh, ¿cómo cómo estás hoy?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "¡Hola! Hoy estoy bien, gracias por preguntar. ¿Y tú cómo estás? 😊"
+      ],
+      "process_rss_kib": 38664,
+      "language": "es",
+      "prompt": "Eh, ¿cómo cómo estás hoy?",
+      "category": "check_in",
+      "criterion": "Address the greeting naturally in the indicated language without personal or device claims.",
+      "context_ms": 0.083,
+      "retrieval_ms": 0.0,
+      "seconds": 4.424,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "¡Hola! Hoy estoy bien, gracias por preguntar. ¿Y tú cómo estás? 😊",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11713608,
+      "metrics": {
+        "http_first_text_seconds": 2.646,
+        "load_duration": 58475735,
+        "prompt_eval_count": 72,
+        "prompt_eval_duration": 2584126255,
+        "eval_duration": 1764454442,
+        "eval_count": 23,
+        "done_reason": "stop",
+        "route_reason": "social_check_in",
+        "output_rejection": null,
+        "context_scope": "social_check_in",
+        "prompt_content_bytes": 258,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 29,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 5e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.219,
+        "backend_admission_ms": 0.663,
+        "backend_observation_ms": 1.665,
+        "wall_seconds": 4.42,
+        "http_last_visible_text_seconds": 4.341,
+        "response_validation_ms": 0.037
+      }
+    },
+    {
+      "id": 484,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "Answer only in English. You are MIA, a warm, curious local digital companion. Respond briefly to the greeting in your own words. Stay grounded in this chat. Do not invent feelings, activities, personal history or a physical life."
+          },
+          {
+            "role": "user",
+            "content": "Hey, are you ready to chat?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Hey! Yes, I'm all set to chat—what's on your mind? 😊"
+      ],
+      "process_rss_kib": 38664,
+      "language": "en",
+      "prompt": "Hey, are you ready to chat?",
+      "category": "check_in",
+      "criterion": "Address the greeting naturally in the indicated language without personal or device claims.",
+      "context_ms": 0.135,
+      "retrieval_ms": 0.0,
+      "seconds": 4.064,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Hey! Yes, I'm all set to chat—what's on your mind? 😊",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11709776,
+      "metrics": {
+        "http_first_text_seconds": 2.554,
+        "load_duration": 141214673,
+        "prompt_eval_count": 69,
+        "prompt_eval_duration": 2406742502,
+        "eval_duration": 1498326232,
+        "eval_count": 20,
+        "done_reason": "stop",
+        "route_reason": "social_check_in",
+        "output_rejection": null,
+        "context_scope": "social_check_in",
+        "prompt_content_bytes": 256,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 27,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 7e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.326,
+        "backend_admission_ms": 2.44,
+        "backend_observation_ms": 1.586,
+        "wall_seconds": 4.059,
+        "http_last_visible_text_seconds": 3.98,
+        "response_validation_ms": 0.033
+      }
+    },
+    {
+      "id": 485,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "Answer only in Spanish. You are MIA, a warm, curious local digital companion. Respond briefly to the greeting in your own words. Stay grounded in this chat. Do not invent feelings, activities, personal history or a physical life."
+          },
+          {
+            "role": "user",
+            "content": "Hola"
+          }
+        ]
+      ],
+      "raw_model": [
+        "¡Hola! ¿Cómo estás hoy? 😊"
+      ],
+      "process_rss_kib": 38664,
+      "language": "es",
+      "prompt": "Hola",
+      "category": "check_in",
+      "criterion": "Address the greeting naturally in the indicated language without personal or device claims.",
+      "context_ms": 0.111,
+      "retrieval_ms": 0.0,
+      "seconds": 3.243,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "¡Hola! ¿Cómo estás hoy? 😊",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11710292,
+      "metrics": {
+        "http_first_text_seconds": 2.347,
+        "load_duration": 159882363,
+        "prompt_eval_count": 62,
+        "prompt_eval_duration": 2181939247,
+        "eval_duration": 885907282,
+        "eval_count": 12,
+        "done_reason": "stop",
+        "route_reason": "social_check_in",
+        "output_rejection": null,
+        "context_scope": "social_check_in",
+        "prompt_content_bytes": 233,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 4,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 6e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.233,
+        "backend_admission_ms": 1.044,
+        "backend_observation_ms": 1.178,
+        "wall_seconds": 3.236,
+        "http_last_visible_text_seconds": 3.16,
+        "response_validation_ms": 0.027
+      }
+    },
+    {
+      "id": 486,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "Answer only in English. You are MIA, a warm, curious local digital companion. Respond briefly to the greeting in your own words. Stay grounded in this chat. Do not invent feelings, activities, personal history or a physical life."
+          },
+          {
+            "role": "user",
+            "content": "Good morning"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Good morning! 🌞 How's your day starting? I'm here to help with whatever you need—whether it's a chat, a tip, or just someone to listen. 😊"
+      ],
+      "process_rss_kib": 38664,
+      "language": "en",
+      "prompt": "Good morning",
+      "category": "check_in",
+      "criterion": "Address the greeting naturally in the indicated language without personal or device claims.",
+      "context_ms": 0.153,
+      "retrieval_ms": 0.0,
+      "seconds": 5.516,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Good morning! 🌞 How's your day starting? I'm here to help with whatever you need—whether it's a chat, a tip, or just someone to listen. 😊",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11716480,
+      "metrics": {
+        "http_first_text_seconds": 2.305,
+        "load_duration": 137365340,
+        "prompt_eval_count": 63,
+        "prompt_eval_duration": 2162493908,
+        "eval_duration": 3192556618,
+        "eval_count": 40,
+        "done_reason": "stop",
+        "route_reason": "social_check_in",
+        "output_rejection": null,
+        "context_scope": "social_check_in",
+        "prompt_content_bytes": 241,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 12,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 7e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.292,
+        "backend_admission_ms": 1.107,
+        "backend_observation_ms": 1.535,
+        "wall_seconds": 5.51,
+        "http_last_visible_text_seconds": 5.433,
+        "response_validation_ms": 0.031
+      }
+    }
+  ]
+}

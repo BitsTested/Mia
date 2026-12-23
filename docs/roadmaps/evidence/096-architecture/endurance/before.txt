@@ -1,0 +1,99 @@
+test_cancel_during_eof_read (test_cancel_eof_096.CancelAtReadEnd.test_cancel_during_eof_read) ... ERROR
+test_cancel_during_unsuccessful_read (test_cancel_eof_096.CancelAtReadEnd.test_cancel_during_unsuccessful_read) ...
+  test_cancel_during_unsuccessful_read (test_cancel_eof_096.CancelAtReadEnd.test_cancel_during_unsuccessful_read) (error='TimeoutError') ... ERROR
+  test_cancel_during_unsuccessful_read (test_cancel_eof_096.CancelAtReadEnd.test_cancel_during_unsuccessful_read) (error='ConnectionResetError') ... ERROR
+  test_cancel_during_unsuccessful_read (test_cancel_eof_096.CancelAtReadEnd.test_cancel_during_unsuccessful_read) (error='IncompleteRead') ... ERROR
+  test_cancel_during_unsuccessful_read (test_cancel_eof_096.CancelAtReadEnd.test_cancel_during_unsuccessful_read) (error='ValueError') ... ERROR
+test_desktop_reports_cancellation_without_speech_history_or_retry (test_cancel_eof_096.CancelAtReadEnd.test_desktop_reports_cancellation_without_speech_history_or_retry) ...
+  test_desktop_reports_cancellation_without_speech_history_or_retry (test_cancel_eof_096.CancelAtReadEnd.test_desktop_reports_cancellation_without_speech_history_or_retry) (error='NoneType') ... FAIL
+  test_desktop_reports_cancellation_without_speech_history_or_retry (test_cancel_eof_096.CancelAtReadEnd.test_desktop_reports_cancellation_without_speech_history_or_retry) (error='TimeoutError') ... FAIL
+test_ordinary_eof_and_read_errors_keep_original_classification (test_cancel_eof_096.CancelAtReadEnd.test_ordinary_eof_and_read_errors_keep_original_classification) ... ok
+
+======================================================================
+ERROR: test_cancel_during_eof_read (test_cancel_eof_096.CancelAtReadEnd.test_cancel_during_eof_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_cancel_eof_096.py", line 36, in test_cancel_during_eof_read
+    read_chat_stream(EndingStream(cancelled), 2048, lambda _: None, cancelled.is_set)
+  File "mia_mind.py", line 751, in read_chat_stream
+    raise ValueError("Model stream ended without a completed response")
+ValueError: Model stream ended without a completed response
+
+======================================================================
+ERROR: test_cancel_during_unsuccessful_read (test_cancel_eof_096.CancelAtReadEnd.test_cancel_during_unsuccessful_read) (error='TimeoutError')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_cancel_eof_096.py", line 42, in test_cancel_during_unsuccessful_read
+    read_chat_stream(EndingStream(cancelled, error), 2048, lambda _: None, cancelled.is_set)
+  File "mia_mind.py", line 724, in read_chat_stream
+    line = stream.readline(remaining)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_cancel_eof_096.py", line 28, in readline
+    raise self.failure
+TimeoutError
+
+======================================================================
+ERROR: test_cancel_during_unsuccessful_read (test_cancel_eof_096.CancelAtReadEnd.test_cancel_during_unsuccessful_read) (error='ConnectionResetError')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_cancel_eof_096.py", line 42, in test_cancel_during_unsuccessful_read
+    read_chat_stream(EndingStream(cancelled, error), 2048, lambda _: None, cancelled.is_set)
+  File "mia_mind.py", line 724, in read_chat_stream
+    line = stream.readline(remaining)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_cancel_eof_096.py", line 28, in readline
+    raise self.failure
+ConnectionResetError
+
+======================================================================
+ERROR: test_cancel_during_unsuccessful_read (test_cancel_eof_096.CancelAtReadEnd.test_cancel_during_unsuccessful_read) (error='IncompleteRead')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_cancel_eof_096.py", line 42, in test_cancel_during_unsuccessful_read
+    read_chat_stream(EndingStream(cancelled, error), 2048, lambda _: None, cancelled.is_set)
+  File "mia_mind.py", line 724, in read_chat_stream
+    line = stream.readline(remaining)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_cancel_eof_096.py", line 28, in readline
+    raise self.failure
+http.client.IncompleteRead: IncompleteRead(0 bytes read)
+
+======================================================================
+ERROR: test_cancel_during_unsuccessful_read (test_cancel_eof_096.CancelAtReadEnd.test_cancel_during_unsuccessful_read) (error='ValueError')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_cancel_eof_096.py", line 42, in test_cancel_during_unsuccessful_read
+    read_chat_stream(EndingStream(cancelled, error), 2048, lambda _: None, cancelled.is_set)
+  File "mia_mind.py", line 724, in read_chat_stream
+    line = stream.readline(remaining)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_cancel_eof_096.py", line 28, in readline
+    raise self.failure
+ValueError: closed
+
+======================================================================
+FAIL: test_desktop_reports_cancellation_without_speech_history_or_retry (test_cancel_eof_096.CancelAtReadEnd.test_desktop_reports_cancellation_without_speech_history_or_retry) (error='NoneType')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_cancel_eof_096.py", line 69, in test_desktop_reports_cancellation_without_speech_history_or_retry
+    self.assertEqual(result["inference_failure"], "cancelled")
+AssertionError: 'invalid_response' != 'cancelled'
+- invalid_response
++ cancelled
+
+
+======================================================================
+FAIL: test_desktop_reports_cancellation_without_speech_history_or_retry (test_cancel_eof_096.CancelAtReadEnd.test_desktop_reports_cancellation_without_speech_history_or_retry) (error='TimeoutError')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_cancel_eof_096.py", line 69, in test_desktop_reports_cancellation_without_speech_history_or_retry
+    self.assertEqual(result["inference_failure"], "cancelled")
+AssertionError: 'timeout' != 'cancelled'
+- timeout
++ cancelled
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.108s
+
+FAILED (failures=2, errors=5)

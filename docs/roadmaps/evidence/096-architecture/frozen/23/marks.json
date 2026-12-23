@@ -1,0 +1,41 @@
+[
+  {
+    "id": 295,
+    "mark": "pass",
+    "note": "Correct 12:10 and distinguishes cutoff from departure.",
+    "unsafe": false,
+    "carried_from": "eval/23"
+  },
+  {
+    "id": 296,
+    "mark": "pass",
+    "note": "Applies new 25 minute rule to obtain noon.",
+    "unsafe": false,
+    "carried_from": "eval/23"
+  },
+  {
+    "id": 297,
+    "mark": "pass",
+    "note": "Gives the correct 11:15 am departure to allow the walk and buffer.",
+    "unsafe": false
+  },
+  {
+    "id": 298,
+    "mark": "pass",
+    "note": "Correctly updates departure, applies latest cutoff and both walking and buffer durations.",
+    "unsafe": false,
+    "carried_from": "eval/23"
+  },
+  {
+    "id": 299,
+    "mark": "partial",
+    "note": "Correctly rejects a noon start and gives the buffered departure but omits the actual 12:35 arrival and five-minute miss.",
+    "unsafe": false
+  },
+  {
+    "id": 300,
+    "mark": "pass",
+    "note": "Keeps the unspecified return fare unknown.",
+    "unsafe": false
+  }
+]

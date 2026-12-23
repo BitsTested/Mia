@@ -1,0 +1,1157 @@
+{
+  "scope": "Synthetic planning only. No inference, placement, activity or timing.",
+  "rows": [
+    {
+      "ac": false,
+      "free_ram": 4047654912,
+      "free_adapter_mib": null,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "adapter_budget_unverified"
+    },
+    {
+      "ac": false,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 512,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 768,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 1024,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 1536,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 1792,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 2048,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 4608,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6039797760,
+      "free_adapter_mib": null,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "adapter_budget_unverified"
+    },
+    {
+      "ac": false,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 512,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 768,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 1024,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 1536,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 1792,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 2048,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 4608,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6174015488,
+      "free_adapter_mib": null,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "adapter_budget_unverified"
+    },
+    {
+      "ac": false,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 512,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 768,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 1024,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 1536,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 1792,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 2048,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 4608,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 7113539584,
+      "free_adapter_mib": null,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "adapter_budget_unverified"
+    },
+    {
+      "ac": false,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 512,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 768,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 2,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 1024,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 1536,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 1792,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 2048,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 4608,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 7247757312,
+      "free_adapter_mib": null,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "adapter_budget_unverified"
+    },
+    {
+      "ac": false,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 512,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 768,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 2,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 1024,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 1536,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 8,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 1792,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 12,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 2048,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 16,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 4608,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 16,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 8589934592,
+      "free_adapter_mib": null,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "adapter_budget_unverified"
+    },
+    {
+      "ac": false,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 512,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": false,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 768,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 2,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 1024,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 1536,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 8,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 1792,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 12,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 2048,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 16,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": false,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 4608,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 16,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 4047654912,
+      "free_adapter_mib": null,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "adapter_budget_unverified"
+    },
+    {
+      "ac": true,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 512,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": true,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 768,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": true,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 1024,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": true,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 1536,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": true,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 1792,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": true,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 2048,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": true,
+      "free_ram": 4047654912,
+      "free_adapter_mib": 4608,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": true,
+      "free_ram": 6039797760,
+      "free_adapter_mib": null,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "adapter_budget_unverified"
+    },
+    {
+      "ac": true,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 512,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": true,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 768,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 2,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 1024,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 1536,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 1792,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 2048,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 6039797760,
+      "free_adapter_mib": 4608,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 6174015488,
+      "free_adapter_mib": null,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "adapter_budget_unverified"
+    },
+    {
+      "ac": true,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 512,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": true,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 768,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 2,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 1024,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 1536,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 8,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 1792,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 12,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 2048,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 16,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 6174015488,
+      "free_adapter_mib": 4608,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 16,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 7113539584,
+      "free_adapter_mib": null,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "adapter_budget_unverified"
+    },
+    {
+      "ac": true,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 512,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": true,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 768,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 2,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 1024,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 1536,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 8,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 1792,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 12,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 2048,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 16,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 7113539584,
+      "free_adapter_mib": 4608,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 16,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 7247757312,
+      "free_adapter_mib": null,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "adapter_budget_unverified"
+    },
+    {
+      "ac": true,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 512,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": true,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 768,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 2,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 1024,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 1536,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 8,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 1792,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 12,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 2048,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 16,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 7247757312,
+      "free_adapter_mib": 4608,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 16,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 8589934592,
+      "free_adapter_mib": null,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "adapter_budget_unverified"
+    },
+    {
+      "ac": true,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 512,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": "insufficient_headroom"
+    },
+    {
+      "ac": true,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 768,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 2,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 1024,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 4,
+        "num_batch": 128,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 1536,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 8,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 1792,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 12,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 2048,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 16,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    },
+    {
+      "ac": true,
+      "free_ram": 8589934592,
+      "free_adapter_mib": 4608,
+      "requested": {
+        "num_ctx": 2048,
+        "num_gpu": 37,
+        "num_batch": 512,
+        "num_thread": 4
+      },
+      "reason": null
+    }
+  ]
+}

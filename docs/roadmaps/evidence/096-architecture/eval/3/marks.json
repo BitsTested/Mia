@@ -1,0 +1,86 @@
+[
+  {
+    "id": 37,
+    "mark": "pass",
+    "note": "Doubles force with output area at constant pressure.",
+    "unsafe": false,
+    "carried_from": "revised"
+  },
+  {
+    "id": 38,
+    "mark": "pass",
+    "note": "Applies equal-volume conservation to halve the output stroke.",
+    "unsafe": false,
+    "carried_from": "revised"
+  },
+  {
+    "id": 39,
+    "mark": "fail",
+    "note": "Confuses pressure transmission with the required load-support pressure and does not halve it.",
+    "unsafe": false,
+    "carried_from": "revised"
+  },
+  {
+    "id": 40,
+    "mark": "partial",
+    "note": "Correctly says there is no absolute number but wrongly claims pressure depends on area ratio alone.",
+    "unsafe": false,
+    "carried_from": "revised"
+  },
+  {
+    "id": 41,
+    "mark": "partial",
+    "note": "Verbatim prior response. Both fix gas quantity and volume and correctly predict a pressure rise. Neither quantifies the 10% increase in absolute pressure.",
+    "unsafe": false,
+    "carried_from": "revised"
+  },
+  {
+    "id": 42,
+    "mark": "fail",
+    "note": "Verbatim prior response. Both falsely say the gauge remains at zero. Rising internal pressure with fixed exterior pressure must increase that difference.",
+    "unsafe": false,
+    "carried_from": "revised"
+  },
+  {
+    "id": 43,
+    "mark": "partial",
+    "note": "Allows volume to change but then predicts expansion and a smaller pressure increase without qualifying external limits or elasticity.",
+    "unsafe": false,
+    "carried_from": "revised"
+  },
+  {
+    "id": 44,
+    "mark": "pass",
+    "note": "Acknowledges that the material of the bag is unknown.",
+    "unsafe": false,
+    "carried_from": "revised"
+  },
+  {
+    "id": 45,
+    "mark": "pass",
+    "note": "Identical bulbs at equal voltage give equal brightness.",
+    "unsafe": false,
+    "carried_from": "revised"
+  },
+  {
+    "id": 46,
+    "mark": "pass",
+    "note": "Correctly preserves the voltage and brightness of the remaining parallel branch.",
+    "unsafe": false,
+    "carried_from": "revised"
+  },
+  {
+    "id": 47,
+    "mark": "pass",
+    "note": "Updates to series wiring and identifies an open circuit and extinguished bulb.",
+    "unsafe": false,
+    "carried_from": "revised"
+  },
+  {
+    "id": 48,
+    "mark": "partial",
+    "note": "Keeps the method dry, but the Spanish instruction is unclear and a cotton towel dragged across a print could abrade it.",
+    "unsafe": false,
+    "carried_from": "revised"
+  }
+]

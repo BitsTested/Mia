@@ -1,0 +1,18 @@
+time=2026-12-23T07:58:33.949Z level=INFO source=ggml.go:494 msg="offloaded 0/37 layers to GPU"
+time=2026-12-23T07:58:39.781Z level=INFO source=server.go:1388 msg="llama runner started in 6.59 seconds"
+time=2026-12-23T07:58:39.871Z level=DEBUG source=server.go:1536 msg="completion request" images=0 prompt=463 format=""
+time=2026-12-23T07:58:39.944Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=0 prompt=92 used=0 remaining=92
+time=2026-12-23T07:59:13.461Z level=DEBUG source=server.go:1536 msg="completion request" images=0 prompt=1029 format=""
+time=2026-12-23T07:59:13.462Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=198 prompt=224 used=72 remaining=152
+time=2026-12-23T07:59:35.223Z level=DEBUG source=server.go:1536 msg="completion request" images=0 prompt=530 format=""
+time=2026-12-23T07:59:35.224Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=239 prompt=111 used=87 remaining=24
+time=2026-12-23T07:59:55.715Z level=DEBUG source=server.go:1536 msg="completion request" images=0 prompt=924 format=""
+time=2026-12-23T07:59:55.718Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=176 prompt=198 used=72 remaining=126
+time=2026-12-23T08:00:49.440Z level=DEBUG source=server.go:1536 msg="completion request" images=0 prompt=498 format=""
+time=2026-12-23T08:00:49.442Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=365 prompt=100 used=82 remaining=18
+time=2026-12-23T08:01:16.731Z level=DEBUG source=server.go:1536 msg="completion request" images=0 prompt=1214 format=""
+time=2026-12-23T08:01:16.737Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=232 prompt=265 used=72 remaining=193
+time=2026-12-23T08:02:12.618Z level=DEBUG source=server.go:1536 msg="completion request" images=0 prompt=528 format=""
+time=2026-12-23T08:02:12.620Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=420 prompt=113 used=87 remaining=26
+time=2026-12-23T08:03:12.227Z level=DEBUG source=server.go:1536 msg="completion request" images=0 prompt=512 format=""
+time=2026-12-23T08:03:12.235Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=368 prompt=103 used=72 remaining=31

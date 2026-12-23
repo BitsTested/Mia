@@ -1,0 +1,59 @@
+"""Use the same frozen recognition code as the Tiny/Base pair."""
+from pathlib import Path
+import os,sys,hashlib,json
+d=Path(os.environ['TMPDIR'])
+sys.path.insert(0,str(d/'frozen'))
+import mia_voice,mia_desktop_session
+for mod in [mia_voice,mia_desktop_session]:
+    assert Path(mod.__file__).parent==d/'frozen'
+assert hashlib.sha256(Path(mia_voice.__file__).read_bytes()).hexdigest()=='e68fd349112569d60d424edbdaf3b08a2a2c5f5200560768fbc82cfd3435609a'
+import time, os, resource, json, hashlib, sys
+from pathlib import Path
+import numpy as np
+from faster_whisper import WhisperModel
+import mia_voice as v, mia_desktop_session as desktop
+sys.path.insert(0,'qa/1ef7')
+from asr import words,errors,PIN,SHA
+from evaluate_voice import reject_network
+D=Path(os.environ['TMPDIR'])
+arm=sys.argv[1]
+p=Path(os.environ['WHISPER_CACHE'])
+base=next(p.glob('models*/snapshots/'+PIN))
+where=D/'small' if arm in ('small','male-small') else base
+digest=hashlib.file_digest(open(where/'model.bin','rb'),'sha256').hexdigest()
+assert digest==('3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671' if arm in ('small','male-small') else SHA)
+sys.addaudithook(reject_network)
+def rss():return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+start=time.perf_counter()
+model=WhisperModel(str(where),device='cpu',compute_type='int8',cpu_threads=1,local_files_only=True)
+init=time.perf_counter()-start
+speech=v.LocalSpeech()
+speech.model=model
+session=desktop.DesktopSession(D/arm/'temporary.db',object(),speech,selective_repair=True)
+assert session.preferences()['language']=='auto'
+rows=json.loads((D/'clips.json').read_text())
+if arm.startswith('male-'):rows=json.loads((D/'male.json').read_text())
+speech.transcribe(np.zeros(16000,dtype='f'),'en')
+output=D/(arm+'.jsonl')
+for row in rows:
+    session.mind.language='en' if row['lang']=='es' else 'es'
+    pcm=np.load(D/f"{row['id']}.npy")
+    speech.record=lambda *a,**kw:pcm
+    started=time.perf_counter()
+    review={}
+    failure=None
+    try:
+        review=session.listen(lambda _:None)
+        assert session.pending is not None
+    except ValueError as err:
+        failure=str(err)
+        assert session.pending is None
+    ms=round((time.perf_counter()-started)*1000,2)
+    heard=review.get('original','')
+    ref=words(row['reference'])
+    assert not session.mind.session_turns
+    serial=dict(**row,arm=arm,heard=heard,retry=review.get('recognition_retry'),probability=review.get('language_probability'),uncertain=review.get('uncertain'),language=review.get('language'),suggestion=review.get('suggestion'),mixed=bool(session.pending and session.pending[0].mixed),errors=errors(ref,words(heard)),words=len(ref),ms=ms,init_ms=round(init*1000,2),peak_kib=rss(),failure=failure,passes=session.pipeline_timings['asr_passes_ms'],pcm_sha256=hashlib.sha256(pcm.tobytes()).hexdigest())
+    with output.open('a') as f:f.write(json.dumps(serial,ensure_ascii=False)+'\n')
+    print(arm,row['id'],ms,row['reference'],heard,flush=True)
+    session.discard()
+session.close()

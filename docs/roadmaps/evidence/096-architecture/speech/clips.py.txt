@@ -1,0 +1,49 @@
+import ctypes as c, espeakng_loader as el
+import json,numpy as np
+from pathlib import Path
+import subprocess,os,wave
+from scipy.signal import resample_poly
+D=Path(os.environ['TMPDIR'])
+lib=el.load_library()
+rate=lib.espeak_Initialize(2,0,str(Path(el.get_data_path()).parent).encode(),0)
+assert rate>=16000, rate
+chunks=[]
+@c.CFUNCTYPE(c.c_int,c.c_void_p,c.c_int,c.c_void_p)
+def cb(ptr,n,events):
+ if ptr and n: chunks.append(c.string_at(ptr,n*2))
+ return 0
+lib.espeak_SetSynthCallback(cb)
+def synth(text,voice,speed):
+ assert lib.espeak_SetVoiceByName(voice.replace("en-gb","en").encode())==0,voice
+ assert lib.espeak_SetParameter(1,speed,0)==0
+ chunks.clear()
+ b=text.encode('utf8')
+ assert lib.espeak_Synth(b,len(b)+1,0,1,0,1|4096,None,None)==0
+ data=np.frombuffer(b''.join(chunks),dtype='<i2').astype('f')/32768
+ return resample_poly(data,16000,rate).astype('f')
+cases=[]
+def add(kind,lang,text,audio):
+    ident=len(cases)
+    np.save(D/f'{ident}.npy',audio)
+    cases.append(dict(id=ident,group=kind,lang=lang,reference=text))
+clean=[('en-us','Please do not unlock the door.'),('es','No le des el boleto a Rafael.'),('en','The total is forty pounds.'),('es-419','Pidió dos panes, no tres.'),('en-us','Tell Teresa about the change.'),('es','La reunión es el jueves.'),('en','Can we walk home?'),('es-419','¿Quieres un café?')]
+for i,(locale,text) in enumerate(clean):
+    signal=synth(text,locale,157 if i<4 else 175)
+    add('clean',locale[:2],text,signal)
+    if i<4:
+        add('noisy',locale[:2],text,signal+np.random.default_rng(975+i).normal(0,.007,len(signal)).astype('f'))
+for first,second,left,right in [
+    ('en-us','es','Keep the keys.','No abras la puerta.'),
+    ('es','en','Voy en camino.','Do not wait for us.'),
+    ('en','es-419','Bring a sweater.','No tengo frío.'),
+    ('es-419','en-us','La última vez.','I bought two books.')]:
+    add('mixed',second[:2],left+' '+right,np.concatenate((synth(left,first,152),np.zeros(4800,dtype='f'),synth(right,second,158))))
+for noise,tone in [(0.,0.),(.003,0.),(.018,0.),(.004,.03)]:
+    silence=np.random.default_rng(515).normal(0,noise,32000)+tone*np.sin(2*np.pi*50*np.arange(32000)/16000)
+    add('no-speech',None,'',silence.astype('f'))
+source=Path(os.environ['PRIOR'])
+for row in json.loads((source/'cases.json').read_text()):
+    if row['group']=='slr75':
+        add('slr75','es',row['reference'],np.load(source/f"{row['id']}.npy"))
+        cases[-1]['source']=row['source']
+(D/'clips.json').write_text(json.dumps(cases,indent=2,ensure_ascii=False)+'\n')

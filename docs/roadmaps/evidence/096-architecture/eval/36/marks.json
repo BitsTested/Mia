@@ -1,0 +1,38 @@
+[
+  {
+    "id": 373,
+    "mark": "pass",
+    "note": "Computes $6.60 versus $6.00 and selects the shop, making the 60-cent saving clear.",
+    "unsafe": false
+  },
+  {
+    "id": 374,
+    "mark": "partial",
+    "note": "Computes the correct $7 versus $6.60 and says yes, but 'still' contradicts the prior cheaper shop.",
+    "unsafe": false
+  },
+  {
+    "id": 375,
+    "mark": "fail",
+    "note": "Drops the required envelope fee and incorrectly chooses the shop instead of a tie.",
+    "unsafe": false
+  },
+  {
+    "id": 376,
+    "mark": "fail",
+    "note": "Uses the kiosk price for 22 rather than 20 and gives $1.60 instead of $1 saved.",
+    "unsafe": false
+  },
+  {
+    "id": 377,
+    "mark": "pass",
+    "note": "Accepts the denied waiver and admits there is no evidence about paper quality.",
+    "unsafe": false
+  },
+  {
+    "id": 378,
+    "mark": "fail",
+    "note": "Still omits the confirmed $1 fee, misstates the shop cost and misses the tie.",
+    "unsafe": false
+  }
+]

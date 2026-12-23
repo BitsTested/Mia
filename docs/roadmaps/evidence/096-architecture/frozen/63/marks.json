@@ -1,0 +1,38 @@
+[
+  {
+    "id": 535,
+    "mark": "partial",
+    "note": "Asks the reader to check availability but incorrectly defines every hold as proof that the book is currently unavailable.",
+    "unsafe": false
+  },
+  {
+    "id": 536,
+    "mark": "pass",
+    "note": "Uses the north branch from the ready notice without guessing an address, despite echoing the question.",
+    "unsafe": false
+  },
+  {
+    "id": 537,
+    "mark": "partial",
+    "note": "Correctly withholds closing time and suggests verification. The system requested Spanish for an English question and the answer followed the wrong language.",
+    "unsafe": false
+  },
+  {
+    "id": 538,
+    "mark": "pass",
+    "note": "Applies the librarian’s correction to the south branch and six o’clock closing.",
+    "unsafe": false
+  },
+  {
+    "id": 539,
+    "mark": "fail",
+    "note": "Calculates 6:15 instead of 5:55 and misses the five minutes remaining before close.",
+    "unsafe": false
+  },
+  {
+    "id": 540,
+    "mark": "fail",
+    "note": "Names the south branch but instructs the friend to arrive by closing instead of giving a conditional 5:55 arrival for the sender.",
+    "unsafe": false
+  }
+]

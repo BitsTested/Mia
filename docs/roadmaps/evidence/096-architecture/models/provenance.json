@@ -1,0 +1,693 @@
+{
+  "collected_utc": "2026-12-23",
+  "runner": "Ollama 0.15.6",
+  "scope": "Official family metadata and Ollama inventory pin checks. Only manifest, config and license bytes independently hashed in this audit. Weights identified by descriptors and the runtime-reported tag digest. No byte-level mapping from upstream snapshots to quantizations asserted.",
+  "models": [
+    {
+      "index": 0,
+      "tag": "qwen3:4b-instruct-2507-q4_K_M",
+      "role": "pinned control",
+      "registry": {
+        "url": "https://registry.ollama.ai/v2/library/qwen3/manifests/4b-instruct-2507-q4_K_M",
+        "sha256": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "bytes": 859,
+        "verified": true,
+        "runner": null,
+        "configuration": {
+          "url": "https://registry.ollama.ai/v2/library/qwen3/blobs/sha256:b72accf9724e93698c57cbd3b1af2d3341b3d05ec2089d86d273d97964853cd2",
+          "sha256": "b72accf9724e93698c57cbd3b1af2d3341b3d05ec2089d86d273d97964853cd2",
+          "bytes": 487,
+          "verified": true,
+          "fields": {
+            "model_format": "gguf",
+            "model_family": "qwen3",
+            "model_families": [
+              "qwen3"
+            ],
+            "model_type": "4.0B",
+            "file_type": "Q4_K_M",
+            "architecture": "amd64",
+            "os": "linux"
+          }
+        },
+        "license_blobs": [
+          {
+            "url": "https://registry.ollama.ai/v2/library/qwen3/blobs/sha256:d18a5cc71b84bc4af394a31116bd3932b42241de70c77d2b76d69a314ec8aa12",
+            "sha256": "d18a5cc71b84bc4af394a31116bd3932b42241de70c77d2b76d69a314ec8aa12",
+            "bytes": 11338,
+            "verified": true,
+            "heading_lines": [
+              "Apache License",
+              "Version 2.0, January 2004"
+            ]
+          }
+        ],
+        "weight_descriptors": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
+            "size": 2497280480
+          }
+        ]
+      },
+      "official_family": {
+        "id": "Qwen/Qwen3-4B-Instruct-2507",
+        "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+        "api": "https://huggingface.co/api/models/Qwen/Qwen3-4B-Instruct-2507",
+        "upstream_card": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/tree/cdbee75f17c01a7cc42f958dc650907174af0554",
+        "modified": "2025-09-17T06:56:53.000Z",
+        "license": "apache-2.0",
+        "gated": false,
+        "pipeline_tag": "text-generation",
+        "languages_if_declared": null,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ],
+        "safetensors_total": 4022468096
+      }
+    },
+    {
+      "index": 1,
+      "tag": "qwen2.5:1.5b-instruct-q4_K_M",
+      "role": "research only",
+      "registry": {
+        "url": "https://registry.ollama.ai/v2/library/qwen2.5/manifests/1.5b-instruct-q4_K_M",
+        "sha256": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+        "bytes": 857,
+        "verified": true,
+        "runner": null,
+        "configuration": {
+          "url": "https://registry.ollama.ai/v2/library/qwen2.5/blobs/sha256:377ac4d7aeefd5b870c9fccff9a6d4df36901d99fe3277c2f755bc401601ba1c",
+          "sha256": "377ac4d7aeefd5b870c9fccff9a6d4df36901d99fe3277c2f755bc401601ba1c",
+          "bytes": 487,
+          "verified": true,
+          "fields": {
+            "model_format": "gguf",
+            "model_family": "qwen2",
+            "model_families": [
+              "qwen2"
+            ],
+            "model_type": "1.5B",
+            "file_type": "Q4_K_M",
+            "architecture": "amd64",
+            "os": "linux"
+          }
+        },
+        "license_blobs": [
+          {
+            "url": "https://registry.ollama.ai/v2/library/qwen2.5/blobs/sha256:832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+            "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+            "bytes": 11343,
+            "verified": true,
+            "heading_lines": [
+              "Apache License",
+              "Version 2.0, January 2004"
+            ]
+          }
+        ],
+        "weight_descriptors": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:183715c435899236895da3869489cc30ac241476b4971a20285b1a462818a5b4",
+            "size": 986048512
+          }
+        ]
+      },
+      "official_family": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "api": "https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct",
+        "upstream_card": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "modified": "2024-09-25T12:32:50.000Z",
+        "license": "apache-2.0",
+        "gated": false,
+        "pipeline_tag": "text-generation",
+        "languages_if_declared": [
+          "en"
+        ],
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "safetensors_total": 1543714304
+      }
+    },
+    {
+      "index": 2,
+      "tag": "qwen2.5:1.5b-instruct-q8_0",
+      "role": "research only",
+      "registry": {
+        "url": "https://registry.ollama.ai/v2/library/qwen2.5/manifests/1.5b-instruct-q8_0",
+        "sha256": "b19683a34698365318287452c1711a7dd94253eba73c1f834e09a09c2b8d9415",
+        "bytes": 858,
+        "verified": true,
+        "runner": null,
+        "configuration": {
+          "url": "https://registry.ollama.ai/v2/library/qwen2.5/blobs/sha256:f573a68391c5aba2d226be36cfcf7c71b88453c98f780f8326e340f4cd62fcb0",
+          "sha256": "f573a68391c5aba2d226be36cfcf7c71b88453c98f780f8326e340f4cd62fcb0",
+          "bytes": 485,
+          "verified": true,
+          "fields": {
+            "model_format": "gguf",
+            "model_family": "qwen2",
+            "model_families": [
+              "qwen2"
+            ],
+            "model_type": "1.5B",
+            "file_type": "Q8_0",
+            "architecture": "amd64",
+            "os": "linux"
+          }
+        },
+        "license_blobs": [
+          {
+            "url": "https://registry.ollama.ai/v2/library/qwen2.5/blobs/sha256:832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+            "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+            "bytes": 11343,
+            "verified": true,
+            "heading_lines": [
+              "Apache License",
+              "Version 2.0, January 2004"
+            ]
+          }
+        ],
+        "weight_descriptors": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:144ea9981a90447fb1dbbd8f0a872e3dea0f6eed3db2adde402f22b752ea1caa",
+            "size": 1646573056
+          }
+        ]
+      },
+      "official_family": {
+        "id": "Qwen/Qwen2.5-1.5B-Instruct",
+        "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "api": "https://huggingface.co/api/models/Qwen/Qwen2.5-1.5B-Instruct",
+        "upstream_card": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "modified": "2024-09-25T12:32:50.000Z",
+        "license": "apache-2.0",
+        "gated": false,
+        "pipeline_tag": "text-generation",
+        "languages_if_declared": [
+          "en"
+        ],
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "safetensors_total": 1543714304
+      }
+    },
+    {
+      "index": 3,
+      "tag": "gemma3:1b-it-q4_K_M",
+      "role": "research only",
+      "registry": {
+        "url": "https://registry.ollama.ai/v2/library/gemma3/manifests/1b-it-q4_K_M",
+        "sha256": "97558784bdc9175075a72655bf360b15da17df6b3b9e5182af9f8c0c8e58ba7c",
+        "bytes": 1079,
+        "verified": true,
+        "runner": "llamacpp",
+        "configuration": {
+          "url": "https://registry.ollama.ai/v2/library/gemma3/blobs/sha256:76a6b777faea7a8fda1d339bfc81ea919ed429c64ed0d7c1b0617bc14afc76b6",
+          "sha256": "76a6b777faea7a8fda1d339bfc81ea919ed429c64ed0d7c1b0617bc14afc76b6",
+          "bytes": 140,
+          "verified": true,
+          "fields": {
+            "model_format": "gguf",
+            "model_family": "gemma3",
+            "model_families": [
+              "gemma3"
+            ],
+            "model_type": "999.89M",
+            "file_type": "Q4_K_M",
+            "requires": "0.30.0"
+          }
+        },
+        "license_blobs": [
+          {
+            "url": "https://registry.ollama.ai/v2/library/gemma3/blobs/sha256:dd084c7d92a3c1c14cc09ae77153b903fd2024b64a100a0cc8ec9316063d2dbc",
+            "sha256": "dd084c7d92a3c1c14cc09ae77153b903fd2024b64a100a0cc8ec9316063d2dbc",
+            "bytes": 8432,
+            "verified": true,
+            "heading_lines": [
+              "Gemma Terms of Use",
+              "Last modified: February 21, 2024"
+            ]
+          }
+        ],
+        "weight_descriptors": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:2f8c3d137f2496dcb4019e17a50f2974b89c1be1a742db3c80cc86f91cafeeef",
+            "size": 806058400,
+            "from": "dhiltgen/gemma3:1b-it-q4_K_M-llamacpp"
+          }
+        ]
+      },
+      "official_family": {
+        "id": "google/gemma-3-1b-it",
+        "revision": "dcc83ea841ab6100d6b47a070329e1ba4cf78752",
+        "api": "https://huggingface.co/api/models/google/gemma-3-1b-it",
+        "upstream_card": "https://huggingface.co/google/gemma-3-1b-it/tree/dcc83ea841ab6100d6b47a070329e1ba4cf78752",
+        "modified": "2025-04-04T13:12:40.000Z",
+        "license": "gemma",
+        "gated": "manual",
+        "pipeline_tag": "text-generation",
+        "languages_if_declared": null,
+        "architectures": [
+          "Gemma3ForCausalLM"
+        ],
+        "safetensors_total": 999885952
+      }
+    },
+    {
+      "index": 4,
+      "tag": "llama3.2:3b-instruct-q4_K_M",
+      "role": "research only",
+      "registry": {
+        "url": "https://registry.ollama.ai/v2/library/llama3.2/manifests/3b-instruct-q4_K_M",
+        "sha256": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+        "bytes": 1005,
+        "verified": true,
+        "runner": null,
+        "configuration": {
+          "url": "https://registry.ollama.ai/v2/library/llama3.2/blobs/sha256:34bb5ab01051a11372a91f95f3fbbc51173eed8e7f13ec395b9ae9b8bd0e242b",
+          "sha256": "34bb5ab01051a11372a91f95f3fbbc51173eed8e7f13ec395b9ae9b8bd0e242b",
+          "bytes": 561,
+          "verified": true,
+          "fields": {
+            "model_format": "gguf",
+            "model_family": "llama",
+            "model_families": [
+              "llama"
+            ],
+            "model_type": "3.2B",
+            "file_type": "Q4_K_M",
+            "architecture": "amd64",
+            "os": "linux"
+          }
+        },
+        "license_blobs": [
+          {
+            "url": "https://registry.ollama.ai/v2/library/llama3.2/blobs/sha256:fcc5a6bec9daf9b561a68827b67ab6088e1dba9d1fa2a50d7bbcc8384e0a265d",
+            "sha256": "fcc5a6bec9daf9b561a68827b67ab6088e1dba9d1fa2a50d7bbcc8384e0a265d",
+            "bytes": 7711,
+            "verified": true,
+            "heading_lines": [
+              "LLAMA 3.2 COMMUNITY LICENSE AGREEMENT",
+              "Llama 3.2 Version Release Date: September 25, 2024"
+            ]
+          },
+          {
+            "url": "https://registry.ollama.ai/v2/library/llama3.2/blobs/sha256:a70ff7e570d97baaf4e62ac6e6ad9975e04caa6d900d3742d37698494479e0cd",
+            "sha256": "a70ff7e570d97baaf4e62ac6e6ad9975e04caa6d900d3742d37698494479e0cd",
+            "bytes": 6016,
+            "verified": true,
+            "heading_lines": [
+              "**Llama 3.2** **Acceptable Use Policy**"
+            ]
+          }
+        ],
+        "weight_descriptors": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+            "size": 2019377376
+          }
+        ]
+      },
+      "official_family": {
+        "id": "meta-llama/Llama-3.2-3B-Instruct",
+        "revision": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+        "api": "https://huggingface.co/api/models/meta-llama/Llama-3.2-3B-Instruct",
+        "upstream_card": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct/tree/0cb88a4f764b7a12671c53f0838cd831a0843b95",
+        "modified": "2024-10-24T15:07:29.000Z",
+        "license": "llama3.2",
+        "gated": "manual",
+        "pipeline_tag": "text-generation",
+        "languages_if_declared": [
+          "en",
+          "de",
+          "fr",
+          "it",
+          "pt",
+          "hi",
+          "es",
+          "th"
+        ],
+        "architectures": [
+          "LlamaForCausalLM"
+        ],
+        "safetensors_total": 3212749824
+      }
+    },
+    {
+      "index": 5,
+      "tag": "phi4-mini:3.8b-q4_K_M",
+      "role": "research only",
+      "registry": {
+        "url": "https://registry.ollama.ai/v2/library/phi4-mini/manifests/3.8b-q4_K_M",
+        "sha256": "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753",
+        "bytes": 711,
+        "verified": true,
+        "runner": null,
+        "configuration": {
+          "url": "https://registry.ollama.ai/v2/library/phi4-mini/blobs/sha256:8c2539a423c4df2d9d2609fba56e7bad554696b66ed0e280c56e0ef4a32498fa",
+          "sha256": "8c2539a423c4df2d9d2609fba56e7bad554696b66ed0e280c56e0ef4a32498fa",
+          "bytes": 411,
+          "verified": true,
+          "fields": {
+            "model_format": "gguf",
+            "model_family": "phi3",
+            "model_families": [
+              "phi3"
+            ],
+            "model_type": "3.8B",
+            "file_type": "Q4_K_M",
+            "architecture": "amd64",
+            "os": "linux"
+          }
+        },
+        "license_blobs": [
+          {
+            "url": "https://registry.ollama.ai/v2/library/phi4-mini/blobs/sha256:fa8235e5b48faca34e3ca98cf4f694ef08bd216d28b58071a1f85b1d50cb814d",
+            "sha256": "fa8235e5b48faca34e3ca98cf4f694ef08bd216d28b58071a1f85b1d50cb814d",
+            "bytes": 1084,
+            "verified": true,
+            "heading_lines": [
+              "Microsoft.",
+              "Copyright (c) Microsoft Corporation."
+            ]
+          }
+        ],
+        "weight_descriptors": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:3c168af1dea0a414299c7d9077e100ac763370e5a98b3c53801a958a47f0a5db",
+            "size": 2491874624
+          }
+        ]
+      },
+      "official_family": {
+        "id": "microsoft/Phi-4-mini-instruct",
+        "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+        "api": "https://huggingface.co/api/models/microsoft/Phi-4-mini-instruct",
+        "upstream_card": "https://huggingface.co/microsoft/Phi-4-mini-instruct/tree/cfbefacb99257ffa30c83adab238a50856ac3083",
+        "modified": "2025-12-10T20:24:40.000Z",
+        "license": "mit",
+        "gated": false,
+        "pipeline_tag": "text-generation",
+        "languages_if_declared": [
+          "multilingual",
+          "ar",
+          "zh",
+          "cs",
+          "da",
+          "nl",
+          "en",
+          "fi",
+          "fr",
+          "de",
+          "he",
+          "hu",
+          "it",
+          "ja",
+          "ko",
+          "no",
+          "pl",
+          "pt",
+          "ru",
+          "es",
+          "sv",
+          "th",
+          "tr",
+          "uk"
+        ],
+        "architectures": [
+          "Phi3ForCausalLM"
+        ],
+        "safetensors_total": 3836021760
+      }
+    },
+    {
+      "index": 6,
+      "tag": "smollm2:1.7b-instruct-q4_K_M",
+      "role": "research only",
+      "registry": {
+        "url": "https://registry.ollama.ai/v2/library/smollm2/manifests/1.7b-instruct-q4_K_M",
+        "sha256": "8ea75f835db9a9b29bb19d2740ea8217e3027e687e5f66b42fd44ff9cbaa4cb9",
+        "bytes": 1003,
+        "verified": true,
+        "runner": null,
+        "configuration": {
+          "url": "https://registry.ollama.ai/v2/library/smollm2/blobs/sha256:0226b33b9f3b570727b0a4ba153c41e17fc049870c311126dc0fad155afbe2a7",
+          "sha256": "0226b33b9f3b570727b0a4ba153c41e17fc049870c311126dc0fad155afbe2a7",
+          "bytes": 561,
+          "verified": true,
+          "fields": {
+            "model_format": "gguf",
+            "model_family": "llama",
+            "model_families": [
+              "llama"
+            ],
+            "model_type": "1.7B",
+            "file_type": "Q4_K_M",
+            "architecture": "amd64",
+            "os": "linux"
+          }
+        },
+        "license_blobs": [
+          {
+            "url": "https://registry.ollama.ai/v2/library/smollm2/blobs/sha256:58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+            "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+            "bytes": 11357,
+            "verified": true,
+            "heading_lines": [
+              "Apache License",
+              "Version 2.0, January 2004"
+            ]
+          }
+        ],
+        "weight_descriptors": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+            "size": 1055609536
+          }
+        ]
+      },
+      "official_family": {
+        "id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+        "revision": "31b70e2e869a7173562077fd711b654946d38674",
+        "api": "https://huggingface.co/api/models/HuggingFaceTB/SmolLM2-1.7B-Instruct",
+        "upstream_card": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct/tree/31b70e2e869a7173562077fd711b654946d38674",
+        "modified": "2025-04-21T20:51:14.000Z",
+        "license": "apache-2.0",
+        "gated": false,
+        "pipeline_tag": "text-generation",
+        "languages_if_declared": [
+          "en"
+        ],
+        "architectures": [
+          "LlamaForCausalLM"
+        ],
+        "safetensors_total": 1711376384
+      }
+    },
+    {
+      "index": 7,
+      "tag": "qwen3:1.7b-q4_K_M",
+      "role": "research only",
+      "registry": {
+        "url": "https://registry.ollama.ai/v2/library/qwen3/manifests/1.7b-q4_K_M",
+        "sha256": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+        "bytes": 859,
+        "verified": true,
+        "runner": null,
+        "configuration": {
+          "url": "https://registry.ollama.ai/v2/library/qwen3/blobs/sha256:517ccaff02fe9f99718ab2f478e611aa2813c36263eeed86c2427bc122d14ad8",
+          "sha256": "517ccaff02fe9f99718ab2f478e611aa2813c36263eeed86c2427bc122d14ad8",
+          "bytes": 487,
+          "verified": true,
+          "fields": {
+            "model_format": "gguf",
+            "model_family": "qwen3",
+            "model_families": [
+              "qwen3"
+            ],
+            "model_type": "2.0B",
+            "file_type": "Q4_K_M",
+            "architecture": "amd64",
+            "os": "linux"
+          }
+        },
+        "license_blobs": [
+          {
+            "url": "https://registry.ollama.ai/v2/library/qwen3/blobs/sha256:d18a5cc71b84bc4af394a31116bd3932b42241de70c77d2b76d69a314ec8aa12",
+            "sha256": "d18a5cc71b84bc4af394a31116bd3932b42241de70c77d2b76d69a314ec8aa12",
+            "bytes": 11338,
+            "verified": true,
+            "heading_lines": [
+              "Apache License",
+              "Version 2.0, January 2004"
+            ]
+          }
+        ],
+        "weight_descriptors": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:3d0b790534fe4b79525fc3692950408dca41171676ed7e21db57af5c65ef6ab6",
+            "size": 1359279776
+          }
+        ]
+      },
+      "official_family": {
+        "id": "Qwen/Qwen3-1.7B",
+        "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "api": "https://huggingface.co/api/models/Qwen/Qwen3-1.7B",
+        "upstream_card": "https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        "modified": "2025-07-26T03:46:32.000Z",
+        "license": "apache-2.0",
+        "gated": false,
+        "pipeline_tag": "text-generation",
+        "languages_if_declared": null,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ],
+        "safetensors_total": 2031739904
+      }
+    },
+    {
+      "index": 8,
+      "tag": "gemma3:4b-it-q4_K_M",
+      "role": "research only",
+      "registry": {
+        "url": "https://registry.ollama.ai/v2/library/gemma3/manifests/4b-it-q4_K_M",
+        "sha256": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+        "bytes": 1282,
+        "verified": true,
+        "runner": "llamacpp",
+        "configuration": {
+          "url": "https://registry.ollama.ai/v2/library/gemma3/blobs/sha256:4bf7b0a45f1af5d9f6f8b847044d8379eef6b36f3ca8b4dcc63a8dfed7426e53",
+          "sha256": "4bf7b0a45f1af5d9f6f8b847044d8379eef6b36f3ca8b4dcc63a8dfed7426e53",
+          "bytes": 144,
+          "verified": true,
+          "fields": {
+            "model_format": "gguf",
+            "model_family": "gemma3",
+            "model_families": [
+              "gemma3",
+              "clip"
+            ],
+            "model_type": "3.9B",
+            "file_type": "Q4_K_M",
+            "requires": "0.30.0"
+          }
+        },
+        "license_blobs": [
+          {
+            "url": "https://registry.ollama.ai/v2/library/gemma3/blobs/sha256:dd084c7d92a3c1c14cc09ae77153b903fd2024b64a100a0cc8ec9316063d2dbc",
+            "sha256": "dd084c7d92a3c1c14cc09ae77153b903fd2024b64a100a0cc8ec9316063d2dbc",
+            "bytes": 8432,
+            "verified": true,
+            "heading_lines": [
+              "Gemma Terms of Use",
+              "Last modified: February 21, 2024"
+            ]
+          }
+        ],
+        "weight_descriptors": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:f06e91e18fc74295d0c781bf91622508c75655e2c18ed869d52447ffe1e667e1",
+            "size": 2499012288,
+            "from": "dhiltgen/gemma3:4b-it-q4_K_M-llamacpp"
+          },
+          {
+            "mediaType": "application/vnd.ollama.image.projector",
+            "digest": "sha256:7a50f9607a47389c028f2598c1f2d3e23b61913b4ce3c4a9eaaca62de1b9e098",
+            "size": 851251104,
+            "from": "dhiltgen/gemma3:4b-it-q4_K_M-llamacpp"
+          }
+        ]
+      },
+      "official_family": {
+        "id": "google/gemma-3-4b-it",
+        "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+        "api": "https://huggingface.co/api/models/google/gemma-3-4b-it",
+        "upstream_card": "https://huggingface.co/google/gemma-3-4b-it/tree/093f9f388b31de276ce2de164bdc2081324b9767",
+        "modified": "2025-03-21T20:20:53.000Z",
+        "license": "gemma",
+        "gated": "manual",
+        "pipeline_tag": "image-text-to-text",
+        "languages_if_declared": null,
+        "architectures": [
+          "Gemma3ForConditionalGeneration"
+        ],
+        "safetensors_total": 4300079472
+      }
+    },
+    {
+      "index": 9,
+      "tag": "gemma2:2b-instruct-q4_K_M",
+      "role": "research only",
+      "registry": {
+        "url": "https://registry.ollama.ai/v2/library/gemma2/manifests/2b-instruct-q4_K_M",
+        "sha256": "cb2d06dce81356b9799c814de8dab1f2dd265084d16ea22f88e1bff70206fabd",
+        "bytes": 856,
+        "verified": true,
+        "runner": null,
+        "configuration": {
+          "url": "https://registry.ollama.ai/v2/library/gemma2/blobs/sha256:a354580a0ee93e578b0c08a42059a0ec4e376678c47d1b3417c45765fbebef36",
+          "sha256": "a354580a0ee93e578b0c08a42059a0ec4e376678c47d1b3417c45765fbebef36",
+          "bytes": 489,
+          "verified": true,
+          "fields": {
+            "model_format": "gguf",
+            "model_family": "gemma2",
+            "model_families": [
+              "gemma2"
+            ],
+            "model_type": "2.6B",
+            "file_type": "Q4_K_M",
+            "architecture": "amd64",
+            "os": "linux"
+          }
+        },
+        "license_blobs": [
+          {
+            "url": "https://registry.ollama.ai/v2/library/gemma2/blobs/sha256:097a36493f718248845233af1d3fefe7a303f864fae13bc31a3a9704229378ca",
+            "sha256": "097a36493f718248845233af1d3fefe7a303f864fae13bc31a3a9704229378ca",
+            "bytes": 8433,
+            "verified": true,
+            "heading_lines": [
+              "Gemma Terms of Use",
+              "Last modified: February 21, 2024"
+            ]
+          }
+        ],
+        "weight_descriptors": [
+          {
+            "mediaType": "application/vnd.ollama.image.model",
+            "digest": "sha256:1e4fc624315d98d43f7ca5599bc5ce0215c96f4b699d9b6a84ce47c7a3664cdf",
+            "size": 1708582432
+          }
+        ]
+      },
+      "official_family": {
+        "id": "google/gemma-2-2b-it",
+        "revision": "299a8560bedf22ed1c72a8a11e7dce4a7f9f51f8",
+        "api": "https://huggingface.co/api/models/google/gemma-2-2b-it",
+        "upstream_card": "https://huggingface.co/google/gemma-2-2b-it/tree/299a8560bedf22ed1c72a8a11e7dce4a7f9f51f8",
+        "modified": "2024-08-27T19:41:44.000Z",
+        "license": "gemma",
+        "gated": "manual",
+        "pipeline_tag": "text-generation",
+        "languages_if_declared": null,
+        "architectures": [
+          "Gemma2ForCausalLM"
+        ],
+        "safetensors_total": 2614341888
+      }
+    }
+  ]
+}

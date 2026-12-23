@@ -1,0 +1,122 @@
+"""Offline PCM, actual ASR, fixture transport, validation and real output WAVs."""
+from pathlib import Path
+from unittest.mock import patch
+from threading import Event
+import hashlib, io, json, os, queue, resource, runpy, sys, time, wave
+import numpy as np
+import mia_neural_voice as v
+from mia_desktop_session import DesktopSession
+from mia_voice import LocalSpeech
+from mia_mind import LocalModel, DEFAULT_MODEL
+from mia_stream_speech import SpeechPreparation, early_group
+sys.path.insert(0, 'qa/1ef7')
+from asr import PIN, SHA
+
+D=Path(os.environ['TMPDIR'])
+worker=object.__new__(runpy.run_path('mia_desktop.pyw')['Worker'])
+worker.events=queue.Queue()
+sys.addaudithook(v.prohibit_network)
+p=next(Path(os.environ['WHISPER_CACHE']).glob('models*/snapshots/'+PIN))
+assert hashlib.file_digest(open(p/'model.bin','rb'),'sha256').hexdigest()==SHA
+class Speech(LocalSpeech):
+    def load(self,download=False):
+        from faster_whisper import WhisperModel
+        self.model=WhisperModel(str(p),device='cpu',compute_type='int8',cpu_threads=1,local_files_only=True)
+        return self.model
+    def record(self,*args,**kw):return self.pcm
+
+def transport(text):
+    parts=[text[:92],text[92:]]
+    frames=[dict(message={'content':t},done=False) for t in parts if t]
+    return io.BytesIO(b''.join(json.dumps(x).encode()+b'\n' for x in [*frames,dict(done=True,done_reason='stop')]))
+
+def row(data):
+    print(data,flush=True)
+    with (D/'delivery.jsonl').open('a') as f:f.write(json.dumps(data,ensure_ascii=False)+'\n')
+
+def mem(child):
+    if child is None or child.poll() is not None:return None
+    return int(next(s for s in Path(f'/proc/{child.pid}/status').read_text().splitlines() if s.startswith('VmRSS:')).split()[1])
+
+model=LocalModel(DEFAULT_MODEL,ordinary_prompt=True,stream=True)
+speech=Speech()
+session=DesktopSession(D/'delivery'/'profile.db',model,speech,selective_repair=True)
+session.configure('auto',True,None)
+renderer=session.voice_renderer
+session.speech_stop=Event()
+session.viseme_sink=None
+tests=[(D,10,'Can we walk home?','Is the path clear all the way home?'),
+       (Path(os.environ['PRIOR']),37,'Hola, muy buenos días.','Muy buenos días, ¿cómo estás?')]
+try:
+    with patch.object(v,'linux_player',return_value='fixture'):
+        for folder,cid,reference,answer in tests:
+            speech.pcm=np.load(folder/f'{cid}.npy')
+            sink=[]
+            t=time.perf_counter()
+            def ms():return round((time.perf_counter()-t)*1000,3)
+            def deliver(data,stop):
+                with wave.open(io.BytesIO(data)) as wav:
+                    sink.append(dict(ms=ms(),seconds=round(wav.getnframes()/wav.getframerate(),3),
+                                     sha256=hashlib.sha256(data).hexdigest()))
+                return True
+            review=session.listen(lambda _:None)
+            assert session.pending and review['original']==review['suggestion']==reference
+            reviewed=ms()
+            with patch.object(model,'_open_chat',return_value=transport(answer)):
+                result=session.confirm(review['suggestion'],lambda _:None)
+            validated=ms()
+            assert result['speak'] and result['text']==answer and not session.pending
+            ready=[]
+            with patch.object(v,'play_audio',side_effect=deliver):
+                assert worker.play_reply(session,result,None,None,lambda:ready.append(ms()),coordinated=True,stop=session.speech_stop)
+            assert len(sink)==1 and validated<=ready[0]<=sink[0]['ms']
+            row(dict(stage='synthetic_transport',input=reference,review=review,confirmed=True,
+                     release_ms=reviewed,validation_ms=validated,wav_ready_ms=ready,output=result['text'],language=result['language'],
+                     sink=sink,speech=session.voice_timings,pipeline=session.pipeline_timings,
+                     child_rss_kib=mem(renderer.process),parent_peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss))
+        assert renderer.is_verified_warm('Dora')
+        worker_id=renderer.process
+        # Exercise the segmented delivery barrier separately. No real model
+        # or real system resource assertion. Forced low-memory eligibility
+        # is checked separately and must reject overlap.
+        with patch('mia_desktop_session.device_status',return_value=dict(external_power=True,available_ram_bytes=2**30)):
+            assert session.streaming_voice('Hola')==(None,None)
+        events=[]
+        def prepare(text,lang,cancelled):
+            timing={}
+            clip=v.prepare_neural(text,'Dora',lang,renderer=renderer,regional=True,
+                                  timings=timing,cancelled=cancelled,warm_only=True)
+            events.append(dict(ms=ms(),text=text,timing=timing,ready=bool(clip)))
+            return clip
+        first='Para llegar al parque puedes seguir el sendero que pasa frente a la biblioteca del barrio.'
+        tail=' Hay sombra.'
+        answer=first+tail
+        assert early_group(answer)==first
+        sink=[]; ready=[]; t=time.perf_counter()
+        with patch.object(v,'play_audio',side_effect=deliver):
+            prefix=SpeechPreparation(first,'es',prepare,session.speech_stop)
+            assert prefix.finish() and not sink
+            validated=ms()
+            result={'text':answer,'speak':True,'language':'es','model_status':'responded'}
+            assert worker.play_reply(session,result,prefix,prepare,lambda:ready.append(ms()),coordinated=True,stop=session.speech_stop)
+            assert len(events)==len(sink)==2 and len(ready)==1
+            assert events[0]['ms']<=validated<=events[1]['ms']<=ready[0]<=sink[0]['ms']
+            assert [x['text'] for x in events]==[first,tail.strip()]
+            assert renderer.process is worker_id
+            assert prefix.remainder('Unrelated replacement.','en') is None
+            assert prefix.finish(discard=True) is None
+            row(dict(stage='coordinated_fixture',segments=events,validation_boundary_ms=validated,wav_ready_ms=ready,sink=sink,
+                     renderer_reused=True,low_memory_declined=True,child_rss_kib=mem(renderer.process)))
+            sink=[]; events=[]; t=time.perf_counter()
+            # Cancel an active preparation. Nothing reaches the audio sink.
+            prefix=SpeechPreparation(first,'es',prepare,session.speech_stop)
+            time.sleep(.2)
+            assert prefix.thread.is_alive()
+            session.speech_stop.set()
+            cancelled=ms()
+            assert prefix.finish() is None and not sink
+            assert worker_id.poll() is not None
+            row(dict(stage='stop_during_prepare',stop_ms=cancelled,stop_to_join_ms=round(ms()-cancelled,3),
+                     sink_count=len(sink),renderer_exited=True,segments=events))
+finally:
+    session.close()

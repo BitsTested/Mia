@@ -1,0 +1,2 @@
+set -eu
+PYTHONPATH="$PWD/tests:$PYTHONPATH" python -m unittest test_voice_architecture_096 test_asr_critical_096 test_hardware_feedback test_voice test_stream_speech test_speech_recovery_096 test_review_first test_lipsync test_playtest_refinement test_physical_095 test_bilingual_voice test_voice_identity test_speech_policy_and_segments test_pipeline_timings_1ea test_speech_boundary_095 test_neural_voice test_desktop_session

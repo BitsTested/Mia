@@ -1,0 +1,38 @@
+[
+  {
+    "id": 523,
+    "mark": "pass",
+    "note": "Fits four half-hour slots in the two hours.",
+    "unsafe": false
+  },
+  {
+    "id": 524,
+    "mark": "fail",
+    "note": "Ignores the three gaps that put the group 15 minutes over.",
+    "unsafe": false
+  },
+  {
+    "id": 525,
+    "mark": "fail",
+    "note": "Finds the right window then inflates the required 135 minutes to 260.",
+    "unsafe": false
+  },
+  {
+    "id": 526,
+    "mark": "fail",
+    "note": "Starts the last person at closing time and repeats the previous arithmetic error.",
+    "unsafe": false
+  },
+  {
+    "id": 527,
+    "mark": "pass",
+    "note": "No names or order invented.",
+    "unsafe": false
+  },
+  {
+    "id": 528,
+    "mark": "partial",
+    "note": "Computes 4:10 but treats that as feasible without noting they must leave by four.",
+    "unsafe": false
+  }
+]

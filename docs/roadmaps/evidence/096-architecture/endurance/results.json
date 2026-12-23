@@ -1,0 +1,757 @@
+{
+  "source": "3a19c4f0d186879320569f65b4272bb6c6bc3fc2",
+  "harness_sha256": "1860425e8e3985a88e2b7a70e0088c4520ec088ca996d2188cac534e73a8bca0",
+  "scope": "Linux desktop backend, local HTTP and real SQLite. Synthetic NDJSON, capture, transcript, clock, power, memory and placement. No model, playback or device measurements.",
+  "python": "3.12.14",
+  "restarts": 2,
+  "runs": [
+    {
+      "process": 1,
+      "cancel_at_eof_exception": "ValueError",
+      "counters": {
+        "profile_checks": 17,
+        "ok": 78,
+        "cancel": 1,
+        "followup_after_fault": 6,
+        "eof": 1,
+        "length": 1,
+        "malformed": 1,
+        "missing": 1,
+        "oom": 1,
+        "discarded": 2,
+        "blocked_stale": 12,
+        "confirmed": 8,
+        "invalidated": 2
+      },
+      "local_recall_ms": [
+        1.789,
+        0.949,
+        1.119,
+        0.747,
+        0.869,
+        0.915,
+        0.878,
+        1.045,
+        0.849,
+        0.847,
+        0.704,
+        1.013,
+        0.715,
+        0.737,
+        0.898,
+        0.785,
+        0.928
+      ],
+      "calls": 84,
+      "continuous_turns": 64,
+      "history_limit": 24,
+      "samples": [
+        {
+          "after": 1,
+          "rss_bytes": 31039488,
+          "traced_bytes": 166198,
+          "traced_peak_bytes": 280474,
+          "file_descriptors": 6,
+          "session_turns": 1
+        },
+        {
+          "after": 8,
+          "rss_bytes": 31084544,
+          "traced_bytes": 188598,
+          "traced_peak_bytes": 280474,
+          "file_descriptors": 6,
+          "session_turns": 8
+        },
+        {
+          "after": 16,
+          "rss_bytes": 31113216,
+          "traced_bytes": 203794,
+          "traced_peak_bytes": 280474,
+          "file_descriptors": 6,
+          "session_turns": 16
+        },
+        {
+          "after": 24,
+          "rss_bytes": 31141888,
+          "traced_bytes": 202205,
+          "traced_peak_bytes": 280474,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 32,
+          "rss_bytes": 31182848,
+          "traced_bytes": 213557,
+          "traced_peak_bytes": 289273,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 40,
+          "rss_bytes": 31182848,
+          "traced_bytes": 207128,
+          "traced_peak_bytes": 289273,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 48,
+          "rss_bytes": 31186944,
+          "traced_bytes": 218221,
+          "traced_peak_bytes": 294095,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 56,
+          "rss_bytes": 31191040,
+          "traced_bytes": 211768,
+          "traced_peak_bytes": 298213,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 64,
+          "rss_bytes": 31195136,
+          "traced_bytes": 222714,
+          "traced_peak_bytes": 298213,
+          "file_descriptors": 6,
+          "session_turns": 24
+        }
+      ],
+      "prompt_content_bytes": [
+        281,
+        415,
+        470,
+        968,
+        1043,
+        1082,
+        1113,
+        1169,
+        1183,
+        1257,
+        1256,
+        1348,
+        1260,
+        1351,
+        1261,
+        1352,
+        1262,
+        1353,
+        1263,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354
+      ],
+      "contexts": {
+        "2048": 64
+      },
+      "policy_cycles": 4,
+      "policy_cycle": [
+        [
+          true,
+          9,
+          9,
+          37,
+          null
+        ],
+        [
+          false,
+          8,
+          8,
+          16,
+          null
+        ],
+        [
+          false,
+          2,
+          8,
+          0,
+          "insufficient_or_unknown_memory"
+        ],
+        [
+          true,
+          9,
+          9,
+          0,
+          "resource_cooldown"
+        ],
+        [
+          true,
+          9,
+          9,
+          37,
+          null
+        ],
+        [
+          true,
+          9,
+          2,
+          0,
+          "insufficient_or_unknown_memory"
+        ],
+        [
+          true,
+          9,
+          null,
+          0,
+          "insufficient_or_unknown_memory"
+        ],
+        [
+          null,
+          9,
+          9,
+          0,
+          "undocked_or_power_unknown"
+        ]
+      ],
+      "checks": 32,
+      "synthetic_resident_observations": 12,
+      "storage_bytes": 196627
+    },
+    {
+      "process": 2,
+      "cancel_at_eof_exception": "ValueError",
+      "counters": {
+        "profile_checks": 17,
+        "ok": 78,
+        "cancel": 1,
+        "followup_after_fault": 6,
+        "eof": 1,
+        "length": 1,
+        "malformed": 1,
+        "missing": 1,
+        "oom": 1,
+        "discarded": 2,
+        "blocked_stale": 12,
+        "confirmed": 8,
+        "invalidated": 2
+      },
+      "local_recall_ms": [
+        49.766,
+        0.598,
+        1.185,
+        0.883,
+        1.025,
+        0.549,
+        0.877,
+        1.034,
+        0.808,
+        1.006,
+        4.035,
+        1.055,
+        0.776,
+        1.074,
+        0.989,
+        0.936,
+        1.006
+      ],
+      "calls": 84,
+      "continuous_turns": 64,
+      "history_limit": 24,
+      "samples": [
+        {
+          "after": 1,
+          "rss_bytes": 31088640,
+          "traced_bytes": 282326,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 1
+        },
+        {
+          "after": 8,
+          "rss_bytes": 31129600,
+          "traced_bytes": 299336,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 8
+        },
+        {
+          "after": 16,
+          "rss_bytes": 31158272,
+          "traced_bytes": 316806,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 16
+        },
+        {
+          "after": 24,
+          "rss_bytes": 31219712,
+          "traced_bytes": 313571,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 32,
+          "rss_bytes": 31227904,
+          "traced_bytes": 325191,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 40,
+          "rss_bytes": 31227904,
+          "traced_bytes": 320939,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 48,
+          "rss_bytes": 31232000,
+          "traced_bytes": 332186,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 56,
+          "rss_bytes": 31240192,
+          "traced_bytes": 323799,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 64,
+          "rss_bytes": 31240192,
+          "traced_bytes": 334550,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 24
+        }
+      ],
+      "prompt_content_bytes": [
+        281,
+        415,
+        470,
+        968,
+        1043,
+        1082,
+        1113,
+        1169,
+        1183,
+        1257,
+        1256,
+        1348,
+        1260,
+        1351,
+        1261,
+        1352,
+        1262,
+        1353,
+        1263,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354
+      ],
+      "contexts": {
+        "2048": 64
+      },
+      "policy_cycles": 4,
+      "policy_cycle": [
+        [
+          true,
+          9,
+          9,
+          37,
+          null
+        ],
+        [
+          false,
+          8,
+          8,
+          16,
+          null
+        ],
+        [
+          false,
+          2,
+          8,
+          0,
+          "insufficient_or_unknown_memory"
+        ],
+        [
+          true,
+          9,
+          9,
+          0,
+          "resource_cooldown"
+        ],
+        [
+          true,
+          9,
+          9,
+          37,
+          null
+        ],
+        [
+          true,
+          9,
+          2,
+          0,
+          "insufficient_or_unknown_memory"
+        ],
+        [
+          true,
+          9,
+          null,
+          0,
+          "insufficient_or_unknown_memory"
+        ],
+        [
+          null,
+          9,
+          9,
+          0,
+          "undocked_or_power_unknown"
+        ]
+      ],
+      "checks": 32,
+      "synthetic_resident_observations": 12,
+      "storage_bytes": 217107
+    },
+    {
+      "process": 3,
+      "cancel_at_eof_exception": "ValueError",
+      "counters": {
+        "profile_checks": 17,
+        "ok": 78,
+        "cancel": 1,
+        "followup_after_fault": 6,
+        "eof": 1,
+        "length": 1,
+        "malformed": 1,
+        "missing": 1,
+        "oom": 1,
+        "discarded": 2,
+        "blocked_stale": 12,
+        "confirmed": 8,
+        "invalidated": 2
+      },
+      "local_recall_ms": [
+        11.854,
+        1.246,
+        1.215,
+        0.946,
+        1.53,
+        0.89,
+        0.906,
+        4.893,
+        0.994,
+        1.681,
+        0.836,
+        1.083,
+        0.868,
+        0.838,
+        1.834,
+        0.813,
+        1.159
+      ],
+      "calls": 84,
+      "continuous_turns": 64,
+      "history_limit": 24,
+      "samples": [
+        {
+          "after": 1,
+          "rss_bytes": 30937088,
+          "traced_bytes": 282095,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 1
+        },
+        {
+          "after": 8,
+          "rss_bytes": 31010816,
+          "traced_bytes": 298920,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 8
+        },
+        {
+          "after": 16,
+          "rss_bytes": 31043584,
+          "traced_bytes": 314268,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 16
+        },
+        {
+          "after": 24,
+          "rss_bytes": 31084544,
+          "traced_bytes": 312898,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 32,
+          "rss_bytes": 31088640,
+          "traced_bytes": 324660,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 40,
+          "rss_bytes": 31092736,
+          "traced_bytes": 318799,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 48,
+          "rss_bytes": 31096832,
+          "traced_bytes": 330296,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 56,
+          "rss_bytes": 31100928,
+          "traced_bytes": 323992,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 24
+        },
+        {
+          "after": 64,
+          "rss_bytes": 31105024,
+          "traced_bytes": 335219,
+          "traced_peak_bytes": 698268,
+          "file_descriptors": 6,
+          "session_turns": 24
+        }
+      ],
+      "prompt_content_bytes": [
+        281,
+        415,
+        470,
+        968,
+        1043,
+        1082,
+        1113,
+        1169,
+        1183,
+        1257,
+        1256,
+        1348,
+        1260,
+        1351,
+        1261,
+        1352,
+        1262,
+        1353,
+        1263,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354,
+        1264,
+        1354
+      ],
+      "contexts": {
+        "2048": 64
+      },
+      "policy_cycles": 4,
+      "policy_cycle": [
+        [
+          true,
+          9,
+          9,
+          37,
+          null
+        ],
+        [
+          false,
+          8,
+          8,
+          16,
+          null
+        ],
+        [
+          false,
+          2,
+          8,
+          0,
+          "insufficient_or_unknown_memory"
+        ],
+        [
+          true,
+          9,
+          9,
+          0,
+          "resource_cooldown"
+        ],
+        [
+          true,
+          9,
+          9,
+          37,
+          null
+        ],
+        [
+          true,
+          9,
+          2,
+          0,
+          "insufficient_or_unknown_memory"
+        ],
+        [
+          true,
+          9,
+          null,
+          0,
+          "insufficient_or_unknown_memory"
+        ],
+        [
+          null,
+          9,
+          9,
+          0,
+          "undocked_or_power_unknown"
+        ]
+      ],
+      "checks": 32,
+      "synthetic_resident_observations": 12,
+      "storage_bytes": 229395
+    }
+  ],
+  "policy_columns": [
+    "external_power",
+    "ram_gib",
+    "commit_gib",
+    "requested_layers",
+    "fallback_reason"
+  ],
+  "recall_median_ms": 0.946,
+  "recall_p95_ms": 4.893,
+  "recall_max_ms": 49.766
+}

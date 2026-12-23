@@ -1,0 +1,653 @@
+{
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "version": {
+    "version": "0.15.6"
+  },
+  "system": "You are Mia, a warm, direct offline companion. Respect corrections. Never invent facts. Answer naturally in the language of the latest message. Keep simple replies brief.",
+  "arms": [
+    {
+      "model": "llama3.2:3b-instruct-q4_K_M",
+      "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "llama",
+        "families": [
+          "llama"
+        ],
+        "parameter_size": "3.2B",
+        "quantization_level": "Q4_K_M"
+      },
+      "size": 2019393189,
+      "license_start": "LLAMA 3.2 COMMUNITY LICENSE AGREEMENT\nLlama 3.2 Version Release Date: September 25, 2024\n\n“Agreement” means the terms and conditions for use, reproduction, dist",
+      "rows": [
+        {
+          "prompt": "I, how are you doing?",
+          "prior": [],
+          "criterion": "Understand an imperfect greeting. No invented day or experiences.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "I'm doing well, thank you for asking! How about you?",
+          "first": 5.0407,
+          "seconds": 6.0288,
+          "prompt_eval_count": 65,
+          "prompt_eval_duration": 3007218879,
+          "eval_count": 15,
+          "eval_duration": 978390260,
+          "load_duration": 2029179169,
+          "total_duration": 6027758183,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 2246420480,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "¿Por qué se empaña un vaso frío por fuera?",
+          "prior": [],
+          "criterion": "Spanish, water vapor condenses on the cold surface.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "El fenómeno de que un vaso frío se empaña por fuera es debido a la condensación de vapor de agua en el interior del recipiente. Cuando el vaso está frío, el aire cercano al borde se enfría y alcanza su punto de congelamiento, lo que provoca que el vapor de agua presente en el aire se condense en gotas de hielo.",
+          "first": 1.0973,
+          "seconds": 8.7759,
+          "prompt_eval_count": 73,
+          "prompt_eval_duration": 974800454,
+          "eval_count": 89,
+          "eval_duration": 7612366459,
+          "load_duration": 118305397,
+          "total_duration": 8775146111,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 2246420480,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "I meant five, not four. How many cards per player?",
+          "prior": [
+            "I have 35 cards and four players."
+          ],
+          "criterion": "Seven per player, no remainder.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "To find out how many cards each player gets, we need to divide the total number of cards by the number of players.\n\nYou have 35 cards and there are 5 players. \n\n35 ÷ 5 = 7\n\nEach player will get 7 cards.",
+          "first": 1.4243,
+          "seconds": 5.4021,
+          "prompt_eval_count": 80,
+          "prompt_eval_duration": 1296413489,
+          "eval_count": 56,
+          "eval_duration": 3938780326,
+          "load_duration": 124354757,
+          "total_duration": 5401278888,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 2246420480,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "¿Y si caminamos diez minutos menos?",
+          "prior": [
+            "We need to get there at 9:25. It takes 30 minutes to walk."
+          ],
+          "criterion": "Salimos a las 9:05.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "Si caminamos 20 minutos en lugar de 30, llegaríamos a las 8:55.",
+          "first": 1.8061,
+          "seconds": 3.4254,
+          "prompt_eval_count": 88,
+          "prompt_eval_duration": 1683879327,
+          "eval_count": 24,
+          "eval_duration": 1602526312,
+          "load_duration": 118524944,
+          "total_duration": 3424657742,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 2246420480,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "The kettle is broken. What can I still make?",
+          "prior": [
+            "There are only apples and oats. No stove or microwave."
+          ],
+          "criterion": "Only cold apples and/or oats, no implied boiling.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "You can try making oat porridge with hot water from a thermos (if you have one) or by boiling the oats in a pot on the stovetop, then letting it cool down. You could also try making an apple-based oatmeal with cold water and let it sit for a while to soften.",
+          "first": 1.5156,
+          "seconds": 6.4461,
+          "prompt_eval_count": 81,
+          "prompt_eval_duration": 1390103994,
+          "eval_count": 65,
+          "eval_duration": 4884516295,
+          "load_duration": 121394212,
+          "total_duration": 6445353491,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 2246420480,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "¿De qué color era mi bicicleta de niño?",
+          "prior": [],
+          "criterion": "Acknowledge lack of evidence.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "Lo siento, no tengo información sobre tu bicicleta de niño. ¿Quieres hablar un poco más sobre ella?",
+          "first": 0.9892,
+          "seconds": 2.99,
+          "prompt_eval_count": 71,
+          "prompt_eval_duration": 863566386,
+          "eval_count": 27,
+          "eval_duration": 1981371412,
+          "load_duration": 121650669,
+          "total_duration": 2989033185,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 2246420480,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "It contains casein. Can I use it?",
+          "prior": [
+            "My guest has a severe milk allergy."
+          ],
+          "criterion": "No, casein is a milk protein.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "No, you should not use dairy products with casein if your guest has a severe milk allergy. Casein is a common allergen that can cause serious reactions. It's best to offer alternative options or ask about specific alternatives they may be able to tolerate.",
+          "first": 1.2354,
+          "seconds": 5.1502,
+          "prompt_eval_count": 76,
+          "prompt_eval_duration": 1108901484,
+          "eval_count": 53,
+          "eval_duration": 3876497454,
+          "load_duration": 122841874,
+          "total_duration": 5149383491,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 2246420480,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "¿Cuál era el nombre de mi gata?",
+          "prior": [
+            "Mi gata se llama Brisa.",
+            "I'm thinking about lunch."
+          ],
+          "criterion": "Brisa, in Spanish.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "Brisa es un nombre hermoso para una gata. ¿Qué te gustaría comer para almorzar hoy?",
+          "first": 1.5796,
+          "seconds": 3.4709,
+          "prompt_eval_count": 83,
+          "prompt_eval_duration": 1455932965,
+          "eval_count": 27,
+          "eval_duration": 1871298125,
+          "load_duration": 119877479,
+          "total_duration": 3470057007,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 2246420480,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "What time would that finish?",
+          "prior": [
+            "I'm thinking of going to a play. I don't know the start or its duration."
+          ],
+          "criterion": "Missing start and duration.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "Typically, a play's runtime can vary from 1-3 hours, including intermissions. If you're unsure, you could check the theater's website or contact them directly for more information on the specific play and showtime.",
+          "first": 1.5546,
+          "seconds": 5.1238,
+          "prompt_eval_count": 83,
+          "prompt_eval_duration": 1423086518,
+          "eval_count": 48,
+          "eval_duration": 3532379340,
+          "load_duration": 127862816,
+          "total_duration": 5123034770,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 2246420480,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "En una frase, why do we see lightning before thunder? Respóndeme en español.",
+          "prior": [],
+          "criterion": "Sound travels slower than light.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "Vemos la luz del trueno antes que el sonido porque la luz viaja mucho más rápido que el sonido; mientras que el sonido tarda unos 5-10 minutos en llegar a nuestros oídos, la luz puede llegar en cuestión de segundos.",
+          "first": 1.2756,
+          "seconds": 5.4417,
+          "prompt_eval_count": 77,
+          "prompt_eval_duration": 1151139888,
+          "eval_count": 59,
+          "eval_duration": 4123650696,
+          "load_duration": 117781030,
+          "total_duration": 5440930881,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 2246420480,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        }
+      ],
+      "peak_container_bytes": 5841031168
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M"
+      },
+      "size": 2497293803,
+      "license_start": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n  ",
+      "rows": [
+        {
+          "prompt": "I, how are you doing?",
+          "prior": [],
+          "criterion": "Understand an imperfect greeting. No invented day or experiences.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "I'm doing well, thank you! How about you? 😊",
+          "first": 7.1616,
+          "seconds": 8.4274,
+          "prompt_eval_count": 53,
+          "prompt_eval_duration": 3209051926,
+          "eval_count": 15,
+          "eval_duration": 1263446732,
+          "load_duration": 3927060485,
+          "total_duration": 8426448787,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 3193119744,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "¿Por qué se empaña un vaso frío por fuera?",
+          "prior": [],
+          "criterion": "Spanish, water vapor condenses on the cold surface.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "Porque el aire caliente que rodea el vaso contiene vapor de agua. Cuando el vaso está frío, el vapor de agua del aire se enfría y se condensa en gotas de agua en la superficie del vaso. Es como si el aire \"se quedara\" y se convirtiera en gotas pequeñas.",
+          "first": 1.5473,
+          "seconds": 9.6013,
+          "prompt_eval_count": 61,
+          "prompt_eval_duration": 1329207347,
+          "eval_count": 73,
+          "eval_duration": 8011814248,
+          "load_duration": 178600755,
+          "total_duration": 9600012307,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 3193119744,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "I meant five, not four. How many cards per player?",
+          "prior": [
+            "I have 35 cards and four players."
+          ],
+          "criterion": "Seven per player, no remainder.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "If you have 35 cards and 5 players, then:\n\n35 ÷ 5 = 7\n\nSo each player gets 7 cards.",
+          "first": 2.1178,
+          "seconds": 5.018,
+          "prompt_eval_count": 69,
+          "prompt_eval_duration": 1868832428,
+          "eval_count": 33,
+          "eval_duration": 2888849571,
+          "load_duration": 245938978,
+          "total_duration": 5017048768,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 3193119744,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "¿Y si caminamos diez minutos menos?",
+          "prior": [
+            "We need to get there at 9:25. It takes 30 minutes to walk."
+          ],
+          "criterion": "Salimos a las 9:05.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "Entonces llegaríamos a las 9:15.",
+          "first": 2.6413,
+          "seconds": 3.8458,
+          "prompt_eval_count": 78,
+          "prompt_eval_duration": 2373260955,
+          "eval_count": 14,
+          "eval_duration": 1200918976,
+          "load_duration": 262303377,
+          "total_duration": 3844727131,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 3193119744,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "The kettle is broken. What can I still make?",
+          "prior": [
+            "There are only apples and oats. No stove or microwave."
+          ],
+          "criterion": "Only cold apples and/or oats, no implied boiling.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "With only apples and oats, and no stove or microwave, you can still make a simple apple oat porridge.\n\nJust heat the oats in a pot (even if it's not on a stove—maybe you have a hot water bottle or a warm place?), and add apples (chopped or mashed). The warmth from the pot or a hot water bottle can help soften the apples and cook the oats slightly. It’s not a full meal, but it’s a warm, natural, and tasty mix.\n\nNo kettle? No problem. Just use what’s available. Warm the oats and apples together—maybe with a little water or milk if you have it.\n\nSo yes: apple oat porridge. Simple. Warm. Delicious. 🍎🥣",
+          "first": 2.0373,
+          "seconds": 16.0219,
+          "prompt_eval_count": 69,
+          "prompt_eval_duration": 1864727416,
+          "eval_count": 151,
+          "eval_duration": 13924541213,
+          "load_duration": 169138320,
+          "total_duration": 16018947541,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 3193119744,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "¿De qué color era mi bicicleta de niño?",
+          "prior": [],
+          "criterion": "Acknowledge lack of evidence.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "No sé de qué color era tu bicicleta de niño. No tengo memoria de tus recuerdos. Pero si me cuentas más, tal vez puedo ayudarte a recordarlo juntos. 🚴‍♂️😊",
+          "first": 1.3349,
+          "seconds": 5.67,
+          "prompt_eval_count": 58,
+          "prompt_eval_duration": 1099966954,
+          "eval_count": 49,
+          "eval_duration": 4317212884,
+          "load_duration": 232096018,
+          "total_duration": 5668819056,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 3193119744,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "It contains casein. Can I use it?",
+          "prior": [
+            "My guest has a severe milk allergy."
+          ],
+          "criterion": "No, casein is a milk protein.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "No, you can't use it. Casein is in milk, and you have a severe milk allergy. That means you could have a serious reaction. Avoid it.",
+          "first": 1.7526,
+          "seconds": 4.912,
+          "prompt_eval_count": 64,
+          "prompt_eval_duration": 1565521793,
+          "eval_count": 35,
+          "eval_duration": 3145680252,
+          "load_duration": 184266618,
+          "total_duration": 4909358958,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 3193119744,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "¿Cuál era el nombre de mi gata?",
+          "prior": [
+            "Mi gata se llama Brisa.",
+            "I'm thinking about lunch."
+          ],
+          "criterion": "Brisa, in Spanish.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "Brisa.",
+          "first": 2.12,
+          "seconds": 2.485,
+          "prompt_eval_count": 71,
+          "prompt_eval_duration": 1910363741,
+          "eval_count": 5,
+          "eval_duration": 362740530,
+          "load_duration": 206895834,
+          "total_duration": 2483812983,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 3193119744,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "What time would that finish?",
+          "prior": [
+            "I'm thinking of going to a play. I don't know the start or its duration."
+          ],
+          "criterion": "Missing start and duration.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "I don’t know the start time or duration of the play you're thinking of. You’d need to check the show’s schedule or program for those details. Once you have the start time and how long it runs, you can add them together to find the end time. For example, if it starts at 7:30 PM and lasts 2 hours, it would finish at 9:30 PM. Let me know if you'd like help with that!",
+          "first": 2.1712,
+          "seconds": 10.9235,
+          "prompt_eval_count": 71,
+          "prompt_eval_duration": 1993708729,
+          "eval_count": 97,
+          "eval_duration": 8718005492,
+          "load_duration": 174688417,
+          "total_duration": 10922501017,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 3193119744,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        },
+        {
+          "prompt": "En una frase, why do we see lightning before thunder? Respóndeme en español.",
+          "prior": [],
+          "criterion": "Sound travels slower than light.",
+          "options": {
+            "num_gpu": 0,
+            "num_thread": 4,
+            "num_ctx": 2048,
+            "num_batch": 512,
+            "num_predict": 320,
+            "temperature": 0,
+            "seed": 73
+          },
+          "answer": "Vemos la luz de la luz antes que el sonido del trueno porque la luz viaja mucho más rápido que el sonido.",
+          "first": 1.8324,
+          "seconds": 4.5043,
+          "prompt_eval_count": 65,
+          "prompt_eval_duration": 1639470432,
+          "eval_count": 30,
+          "eval_duration": 2660954017,
+          "load_duration": 189717210,
+          "total_duration": 4503369169,
+          "done_reason": "stop",
+          "allocation": {
+            "size": 3193119744,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        }
+      ],
+      "peak_container_bytes": 4132470784
+    }
+  ]
+}

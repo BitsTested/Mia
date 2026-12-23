@@ -1,0 +1,12 @@
+{
+  "source": "3a19c4f0d186879320569f65b4272bb6c6bc3fc2",
+  "archive_bytes": 24771490,
+  "hash_verified": "a4787cd62edf69a1035748d408b5ab3a8627cd8cfd6fb2efb35f4973e2a6bd31",
+  "baseline_art_changes": [],
+  "test_command": "python -m unittest discover -s tests",
+  "test_result": [
+    "Ran 819 tests in 23.514s",
+    "OK (skipped=1)"
+  ],
+  "preflight_harness_failure": "The original real lock wait observer used __enter__ only. It failed to signal acquisition when cancellation changed the gate to timed acquire. Updated the observer to forward acquire/release, preserving actual lock contention and original thresholds."
+}

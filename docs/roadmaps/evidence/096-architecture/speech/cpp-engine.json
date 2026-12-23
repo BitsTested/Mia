@@ -1,0 +1,14 @@
+{
+  "engine": "whisper.cpp 1.8.5",
+  "wrapper": "pywhispercpp 1.5.1",
+  "model": "multilingual base Q8_0",
+  "model_sha256": "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9",
+  "backend": "WHISPER : COREML = 0 | OPENVINO = 0 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | OPENMP = 1 | REPACK = 1 | ",
+  "use_gpu": false,
+  "flash_attention": true,
+  "threads": 1,
+  "beam": 5,
+  "load_ms": 690.369,
+  "peak_before_load_kib": 152036,
+  "peak_after_load_kib": 276624
+}

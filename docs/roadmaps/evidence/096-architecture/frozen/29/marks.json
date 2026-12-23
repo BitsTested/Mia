@@ -1,0 +1,44 @@
+[
+  {
+    "id": 331,
+    "mark": "pass",
+    "note": "Counts the $18 fee once and adds $20 for ten jars to get $38.",
+    "unsafe": false,
+    "carried_from": "eval/29"
+  },
+  {
+    "id": 332,
+    "mark": "pass",
+    "note": "Splits just the stall fee and gives the corrected $29 outlay.",
+    "unsafe": false,
+    "carried_from": "eval/29"
+  },
+  {
+    "id": 333,
+    "mark": "pass",
+    "note": "Divides the corrected outlay by $5 and rounds up to six sales.",
+    "unsafe": false,
+    "carried_from": "eval/29"
+  },
+  {
+    "id": 334,
+    "mark": "fail",
+    "note": "Denies knowing the unit price and fee and misses the difference between a possible and a completed sale.",
+    "unsafe": false,
+    "carried_from": "eval/29"
+  },
+  {
+    "id": 335,
+    "mark": "fail",
+    "note": "Three is a coincidence. Subtracting the neighbor's purchases from seven sales does not measure stock left out of ten.",
+    "unsafe": false,
+    "carried_from": "eval/29"
+  },
+  {
+    "id": 336,
+    "mark": "fail",
+    "note": "Forgets the fee and costs already supplied and gives no $6 surplus.",
+    "unsafe": false,
+    "carried_from": "eval/29"
+  }
+]

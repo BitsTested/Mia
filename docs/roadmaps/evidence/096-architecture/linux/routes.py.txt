@@ -1,0 +1,26 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from io import BytesIO
+from contextlib import closing
+from unittest.mock import patch
+import json,sys
+sys.path.insert(0,sys.argv[1])
+from mia_mind import LocalModel,DEFAULT_MODEL
+from mia_desktop_session import DesktopSession
+m=LocalModel(DEFAULT_MODEL,ordinary_prompt=True,stream=True)
+quiet=lambda *_:None
+data=[]
+with TemporaryDirectory() as d,closing(DesktopSession(Path(d)/'m.db',model=m,speech=object())) as s:
+ for x in ("My full name is Alex M. Li.","My favorite color is blue.","My dog is called Max.","My hobby is woodworking."):s.respond('/remember '+x,quiet)
+ for q in ['Hi, how are you doing?','I, how are you doing?','Ah... how are you doing?','Hi hi, how are you doing?','Hey, are you ready to chat?','Good morning, are you ready?','East, how are you doing?','Hola, ¿cómo cómo estás?','Eh, buenos días, ¿qué tal?','Hola, estoy agotado, ¿alguna idea?','No, how are you doing?','I can hear my cousin and she can hear me. How can I fix her webcam?','I, how are you doing with those two appointments?']:
+  s.mind.clear_context()
+  frames=BytesIO(b'{"message":{"content":"All right."},"done":true,"done_reason":"stop"}\n')
+  with patch.object(m,'_connect',return_value=frames) as ask:
+   s.configure("es" if "¿" in q else "en",False,None)
+   a=s.respond(q,quiet)
+   opts=json.loads(ask.call_args.args[0].data) if ask.called else {}
+   meta=m.last_metrics
+   t=dict(q=q,calls=ask.call_count,scope=meta.get("context_scope"),size=meta.get("prompt_content_bytes"),duration=s.mind.context_stats.get('context_ms'),history="history" in str(opts.get('messages')),personal="Alex" in str(opts),device="host_device" in str(opts))
+   print(t['q'],t['scope'],t['size'],t['personal'],t['device'])
+   data.append(t)
+Path(sys.argv[2]).write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n')

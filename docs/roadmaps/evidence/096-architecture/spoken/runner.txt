@@ -1,0 +1,8 @@
+time=2026-12-23T07:51:28.676Z level=INFO source=ggml.go:494 msg="offloaded 0/37 layers to GPU"
+time=2026-12-23T07:51:35.481Z level=INFO source=server.go:1388 msg="llama runner started in 7.90 seconds"
+time=2026-12-23T07:51:35.532Z level=DEBUG source=server.go:1536 msg="completion request" images=0 prompt=322 format=""
+time=2026-12-23T07:51:35.575Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=0 prompt=63 used=0 remaining=63
+time=2026-12-23T07:51:53.452Z level=DEBUG source=server.go:1536 msg="completion request" images=0 prompt=537 format=""
+time=2026-12-23T07:51:53.453Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=85 prompt=111 used=43 remaining=68
+time=2026-12-23T07:52:09.032Z level=DEBUG source=server.go:1536 msg="completion request" images=0 prompt=339 format=""
+time=2026-12-23T07:52:09.036Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=132 prompt=68 used=3 remaining=65

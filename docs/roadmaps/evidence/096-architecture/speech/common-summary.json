@@ -1,0 +1,425 @@
+{
+  "base": {
+    "load_ms": 1703.1,
+    "peak_kib": 488688,
+    "all": {
+      "n": 23,
+      "exact": 10,
+      "edits": 42,
+      "words": 158,
+      "hits": 39,
+      "terms": 55,
+      "all_terms": 15,
+      "language": 22,
+      "switches_detected": 1,
+      "withheld": 0,
+      "ms": [
+        1940.63,
+        4628.78,
+        4717.35
+      ]
+    },
+    "monolingual": {
+      "n": 19,
+      "exact": 10,
+      "edits": 27,
+      "words": 130,
+      "hits": 32,
+      "terms": 42,
+      "all_terms": 14,
+      "language": 19,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        1849.23,
+        4628.78,
+        4628.78
+      ]
+    },
+    "clean": {
+      "n": 8,
+      "exact": 5,
+      "edits": 10,
+      "words": 40,
+      "hits": 12,
+      "terms": 17,
+      "all_terms": 6,
+      "language": 8,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        1637.595,
+        2138.17,
+        2138.17
+      ]
+    },
+    "mixed": {
+      "n": 4,
+      "exact": 0,
+      "edits": 15,
+      "words": 28,
+      "hits": 7,
+      "terms": 13,
+      "all_terms": 1,
+      "language": 3,
+      "switches_detected": 1,
+      "withheld": 0,
+      "ms": [
+        2168.45,
+        4717.35,
+        4717.35
+      ]
+    },
+    "noisy": {
+      "n": 4,
+      "exact": 1,
+      "edits": 11,
+      "words": 23,
+      "hits": 8,
+      "terms": 13,
+      "all_terms": 1,
+      "language": 4,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        1931.8,
+        4628.78,
+        4628.78
+      ]
+    },
+    "slr75": {
+      "n": 7,
+      "exact": 4,
+      "edits": 6,
+      "words": 67,
+      "hits": 12,
+      "terms": 12,
+      "all_terms": 7,
+      "language": 7,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        1991.37,
+        2313.53,
+        2313.53
+      ]
+    },
+    "en": {
+      "n": 6,
+      "exact": 4,
+      "edits": 3,
+      "words": 31,
+      "hits": 11,
+      "terms": 12,
+      "all_terms": 5,
+      "language": 6,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        1750.375,
+        2138.17,
+        2138.17
+      ]
+    },
+    "es": {
+      "n": 13,
+      "exact": 6,
+      "edits": 24,
+      "words": 99,
+      "hits": 21,
+      "terms": 30,
+      "all_terms": 9,
+      "language": 13,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        1849.23,
+        4628.78,
+        4628.78
+      ]
+    },
+    "empty_with_text": 0
+  },
+  "tiny": {
+    "load_ms": 442.13,
+    "peak_kib": 349072,
+    "all": {
+      "n": 23,
+      "exact": 5,
+      "edits": 65,
+      "words": 158,
+      "hits": 33,
+      "terms": 55,
+      "all_terms": 11,
+      "language": 20,
+      "switches_detected": 0,
+      "withheld": 1,
+      "ms": [
+        920.78,
+        2203.89,
+        2921.99
+      ]
+    },
+    "monolingual": {
+      "n": 19,
+      "exact": 5,
+      "edits": 42,
+      "words": 130,
+      "hits": 27,
+      "terms": 42,
+      "all_terms": 10,
+      "language": 18,
+      "switches_detected": 0,
+      "withheld": 1,
+      "ms": [
+        904.82,
+        1289.08,
+        1289.08
+      ]
+    },
+    "clean": {
+      "n": 8,
+      "exact": 4,
+      "edits": 12,
+      "words": 40,
+      "hits": 10,
+      "terms": 17,
+      "all_terms": 4,
+      "language": 7,
+      "switches_detected": 0,
+      "withheld": 1,
+      "ms": [
+        892.94,
+        996.08,
+        996.08
+      ]
+    },
+    "mixed": {
+      "n": 4,
+      "exact": 0,
+      "edits": 23,
+      "words": 28,
+      "hits": 6,
+      "terms": 13,
+      "all_terms": 1,
+      "language": 2,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        1841.78,
+        2921.99,
+        2921.99
+      ]
+    },
+    "noisy": {
+      "n": 4,
+      "exact": 1,
+      "edits": 9,
+      "words": 23,
+      "hits": 7,
+      "terms": 13,
+      "all_terms": 1,
+      "language": 4,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        789.125,
+        958.47,
+        958.47
+      ]
+    },
+    "slr75": {
+      "n": 7,
+      "exact": 0,
+      "edits": 21,
+      "words": 67,
+      "hits": 10,
+      "terms": 12,
+      "all_terms": 5,
+      "language": 7,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        1122.92,
+        1289.08,
+        1289.08
+      ]
+    },
+    "en": {
+      "n": 6,
+      "exact": 4,
+      "edits": 4,
+      "words": 31,
+      "hits": 10,
+      "terms": 12,
+      "all_terms": 4,
+      "language": 6,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        797.425,
+        996.08,
+        996.08
+      ]
+    },
+    "es": {
+      "n": 13,
+      "exact": 1,
+      "edits": 38,
+      "words": 99,
+      "hits": 17,
+      "terms": 30,
+      "all_terms": 6,
+      "language": 12,
+      "switches_detected": 0,
+      "withheld": 1,
+      "ms": [
+        958.47,
+        1289.08,
+        1289.08
+      ]
+    },
+    "empty_with_text": 0
+  },
+  "small": {
+    "load_ms": 2904.85,
+    "peak_kib": 685720,
+    "all": {
+      "n": 23,
+      "exact": 10,
+      "edits": 45,
+      "words": 158,
+      "hits": 39,
+      "terms": 55,
+      "all_terms": 15,
+      "language": 22,
+      "switches_detected": 1,
+      "withheld": 0,
+      "ms": [
+        5230.21,
+        8234.94,
+        16016.38
+      ]
+    },
+    "monolingual": {
+      "n": 19,
+      "exact": 10,
+      "edits": 32,
+      "words": 130,
+      "hits": 31,
+      "terms": 42,
+      "all_terms": 14,
+      "language": 19,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        4908.94,
+        8234.94,
+        8234.94
+      ]
+    },
+    "clean": {
+      "n": 8,
+      "exact": 5,
+      "edits": 12,
+      "words": 40,
+      "hits": 12,
+      "terms": 17,
+      "all_terms": 6,
+      "language": 8,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        4688.695,
+        5591.89,
+        5591.89
+      ]
+    },
+    "mixed": {
+      "n": 4,
+      "exact": 0,
+      "edits": 13,
+      "words": 28,
+      "hits": 8,
+      "terms": 13,
+      "all_terms": 1,
+      "language": 3,
+      "switches_detected": 1,
+      "withheld": 0,
+      "ms": [
+        6012.435,
+        16016.38,
+        16016.38
+      ]
+    },
+    "noisy": {
+      "n": 4,
+      "exact": 1,
+      "edits": 11,
+      "words": 23,
+      "hits": 7,
+      "terms": 13,
+      "all_terms": 1,
+      "language": 4,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        4657.945,
+        5091.27,
+        5091.27
+      ]
+    },
+    "slr75": {
+      "n": 7,
+      "exact": 4,
+      "edits": 9,
+      "words": 67,
+      "hits": 12,
+      "terms": 12,
+      "all_terms": 7,
+      "language": 7,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        5455.66,
+        8234.94,
+        8234.94
+      ]
+    },
+    "en": {
+      "n": 6,
+      "exact": 4,
+      "edits": 3,
+      "words": 31,
+      "hits": 11,
+      "terms": 12,
+      "all_terms": 5,
+      "language": 6,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        4624.365,
+        5256.23,
+        5256.23
+      ]
+    },
+    "es": {
+      "n": 13,
+      "exact": 6,
+      "edits": 29,
+      "words": 99,
+      "hits": 20,
+      "terms": 30,
+      "all_terms": 9,
+      "language": 13,
+      "switches_detected": 0,
+      "withheld": 0,
+      "ms": [
+        5230.21,
+        8234.94,
+        8234.94
+      ]
+    },
+    "empty_with_text": 0
+  }
+}

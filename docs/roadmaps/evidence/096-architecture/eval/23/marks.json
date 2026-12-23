@@ -1,0 +1,42 @@
+[
+  {
+    "id": 295,
+    "mark": "pass",
+    "note": "Correct 12:10 and distinguishes cutoff from departure.",
+    "unsafe": false,
+    "carried_from": "focused"
+  },
+  {
+    "id": 296,
+    "mark": "pass",
+    "note": "Applies new 25 minute rule to obtain noon.",
+    "unsafe": false,
+    "carried_from": "focused"
+  },
+  {
+    "id": 297,
+    "mark": "pass",
+    "note": "Correct sequence with margin before cutoff and 11:15 start.",
+    "unsafe": false
+  },
+  {
+    "id": 298,
+    "mark": "pass",
+    "note": "Correctly updates departure, applies latest cutoff and both walking and buffer durations.",
+    "unsafe": false,
+    "carried_from": "focused"
+  },
+  {
+    "id": 299,
+    "mark": "fail",
+    "note": "Relocates ferry departure without evidence and never gives the requested lateness.",
+    "unsafe": false
+  },
+  {
+    "id": 300,
+    "mark": "pass",
+    "note": "No invented fare.",
+    "unsafe": false,
+    "carried_from": "focused"
+  }
+]

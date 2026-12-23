@@ -1,0 +1,36 @@
+"""Isolated QA acquisition from the pinned MIT multilingual Small release."""
+import hashlib, json, os
+from pathlib import Path
+from urllib.request import urlopen
+
+d=Path(os.environ['TMPDIR'])
+release=json.loads((d/'small.json').read_text())
+rev=release['sha']
+assert rev=='536b0662742c02347bc0e980a01041f333bce120' and release['license']=='mit'
+out=d/'small'
+out.mkdir(exist_ok=True)
+names={'model.bin','config.json','tokenizer.json','vocabulary.txt'}
+assert {r['rfilename'] for r in release['siblings']}==names
+for row in release['siblings']:
+    name=row['rfilename']
+    size=row['size']
+    url=f'https://huggingface.co/Systran/faster-whisper-small/resolve/{rev}/{name}'
+    if name=='model.bin':
+        h=hashlib.sha256()
+        digest=row['lfs']['sha256']
+        assert size==483546902 and digest=='3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671'
+    else:
+        h=hashlib.sha1(f'blob {size}\0'.encode())
+        digest=row['blobId']
+    tmp=out/(name+'.part')
+    total=0
+    with urlopen(url,timeout=65) as source,tmp.open('wb') as f:
+        assert source.geturl().startswith('https://')
+        while block:=source.read(1024*1024):
+            total+=len(block)
+            assert total<=size
+            h.update(block)
+            f.write(block)
+    assert total==size and h.hexdigest()==digest
+    tmp.replace(out/name)
+    print(name,size,'verified',flush=True)

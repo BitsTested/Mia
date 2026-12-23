@@ -1,0 +1,50 @@
+"""Reuse fixed term criteria and PCM hashes for independent decoder review."""
+import sys,math,statistics,json
+from pathlib import Path
+sys.path.insert(0,'qa/1ef7')
+from asr import words
+D=Path(__file__).resolve().parent
+def rows(name):
+    return [json.loads(t) for t in (D/(name+'.jsonl')).read_text().splitlines()]
+terms={r['id']:r['terms'] for r in rows('common-critical') if r['arm']=='base'}
+def hit(text,term):
+    tokens=' '+' '.join(words(text))+' '
+    return any(' '+part.replace('_',' ')+' ' in tokens for part in term.split('|'))
+def stats(data):
+    timing=sorted(r['ms'] for r in data)
+    n=len(data)
+    return dict(n=n,errors=sum(r['errors'] for r in data),words=sum(r['words'] for r in data),
+                exact=sum(not r['errors'] for r in data),lang_label=sum(r['language']==r['lang'] for r in data),
+                unsupported_labels=sum(r['language'] not in ('en','es') for r in data),
+                missing_text=sum(not r['heard'] for r in data),terms=sum(len(r['terms']) for r in data),
+                hits=sum(len(r['terms'])-len(r['missed']) for r in data),
+                all_terms=sum(not r['missed'] for r in data),
+                ms=[round(statistics.median(timing),3),timing[math.ceil(.95*n)-1],timing[-1]])
+base={r['id']:r for r in rows('base')}
+assert len(base)==27 and len(terms)==23
+cases=rows('cpp-results')
+full=[r for r in cases if r['arm']=='cpp']
+raw=[r for r in cases if r['arm']=='cpp-raw-empty']
+assert len(raw)==4 and len(full)==27
+assert set(base)=={r['id'] for r in full}
+for r in cases:
+    current=base[r['id']]
+    assert current['pcm_sha256']==r['pcm_sha256']
+    assert current['reference']==r['reference']
+    assert current['words']==r['words']
+selected=[r for r in full if r['words']]
+noise=[r for r in full if not r['words']]
+evidence=[]
+for r in selected:
+    r['terms']=terms[r['id']]
+    r['missed']=[t for t in r['terms'] if not hit(r['heard'],t)]
+    evidence.append({k:r[k] for k in ('id','terms','missed','language','lang')})
+summary={name:stats([r for r in selected if r['group']==name]) for name in ('clean','noisy','mixed','slr75')}
+summary.update(all=stats(selected),monolingual=stats([r for r in selected if r['group']!='mixed']),
+               false_positives_with_vad=sum(bool(r['heard']) for r in noise),
+               false_positives_raw=sum(bool(r['heard']) for r in raw),
+               runtime_errors=sum(r['failure'] not in (None,'no_vad_content') for r in cases),
+               peak_kib=max(r['peak_kib'] for r in full))
+(D/'cpp-critical.jsonl').write_text(''.join(json.dumps(x)+'\n' for x in evidence))
+(D/'cpp-summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+print(summary)

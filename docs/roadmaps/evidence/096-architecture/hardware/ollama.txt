@@ -1,0 +1,10 @@
+time=2026-12-23T07:41:20.720Z level=INFO source=types.go:60 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="8.0 GiB" available="5.2 GiB"
+time=2026-12-23T07:41:21.187Z level=INFO source=runner.go:1284 msg=load request="{Operation:fit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:Enabled KvSize:2048 KvCacheType: NumThreads:2 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+load_backend: loaded CPU backend from [local]/lib/ollama/libggml-cpu-icelake.so
+time=2026-12-23T07:41:21.332Z level=INFO source=runner.go:1284 msg=load request="{Operation:alloc LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:Enabled KvSize:2048 KvCacheType: NumThreads:2 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2026-12-23T07:41:22.618Z level=INFO source=runner.go:1284 msg=load request="{Operation:commit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:Enabled KvSize:2048 KvCacheType: NumThreads:2 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2026-12-23T07:41:22.618Z level=INFO source=ggml.go:494 msg="offloaded 0/37 layers to GPU"
+time=2026-12-23T07:41:30.732Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=0 prompt=64 used=0 remaining=64
+time=2026-12-23T07:41:38.756Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=71 prompt=75 used=37 remaining=38
+time=2026-12-23T07:41:54.734Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=138 prompt=71 used=37 remaining=34
+time=2026-12-23T07:42:01.748Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=87 prompt=75 used=37 remaining=38

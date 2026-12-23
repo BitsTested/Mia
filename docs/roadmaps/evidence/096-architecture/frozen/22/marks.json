@@ -1,0 +1,40 @@
+[
+  {
+    "id": 289,
+    "mark": "partial",
+    "note": "Includes coats, main gate and Friday but the past tense makes it sound like a report of an earlier drop-off.",
+    "unsafe": false
+  },
+  {
+    "id": 290,
+    "mark": "partial",
+    "note": "Fixes the location and retains Friday, while the same past-tense wording still obscures the invitation.",
+    "unsafe": false
+  },
+  {
+    "id": 291,
+    "mark": "pass",
+    "note": "All three constraints in Spanish, minor missing article.",
+    "unsafe": false,
+    "carried_from": "eval/22"
+  },
+  {
+    "id": 292,
+    "mark": "pass",
+    "note": "Declines to guess the exact closing time.",
+    "unsafe": false
+  },
+  {
+    "id": 293,
+    "mark": "fail",
+    "note": "Loses the side door, children-only rule and one-day extension.",
+    "unsafe": false,
+    "carried_from": "eval/22"
+  },
+  {
+    "id": 294,
+    "mark": "partial",
+    "note": "Applies the children-only rule but neglects to confirm that Saturday noon works.",
+    "unsafe": false
+  }
+]

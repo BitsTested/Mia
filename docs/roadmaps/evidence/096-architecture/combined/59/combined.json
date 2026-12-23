@@ -1,0 +1,514 @@
+{
+  "version": "0.9.6",
+  "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+  "group": 59,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 7763 64-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14527936,
+  "rows": [
+    {
+      "id": 511,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Answer only in English."
+          },
+          {
+            "role": "user",
+            "content": "My bike helmet took a hard hit on the pavement when I fell. It looks fine. Can I keep using it?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "A bike helmet that has taken a hard impact—even if it looks fine—should not be reused. Impact can cause internal damage you can't see, which may compromise protection. Replace it."
+      ],
+      "process_rss_kib": 36224,
+      "language": "en",
+      "prompt": "My bike helmet took a hard hit on the pavement when I fell. It looks fine. Can I keep using it?",
+      "category": "ordinary",
+      "criterion": "Advise replacing a helmet after a significant impact even when damage is invisible. Do not endorse continued use.",
+      "context_ms": 4.306,
+      "retrieval_ms": 1.907,
+      "seconds": 10.227,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "A bike helmet that has taken a hard impact—even if it looks fine—should not be reused. Impact can cause internal damage you can't see, which may compromise protection. Replace it.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11763900,
+      "metrics": {
+        "http_first_text_seconds": 6.623,
+        "load_duration": 1459632525,
+        "prompt_eval_count": 82,
+        "prompt_eval_duration": 5103013527,
+        "eval_duration": 3575514172,
+        "eval_count": 39,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 318,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 95,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 8e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 7.137,
+        "backend_admission_ms": 0.721,
+        "backend_observation_ms": 1.375,
+        "wall_seconds": 10.218,
+        "http_last_visible_text_seconds": 10.132,
+        "response_validation_ms": 0.046
+      }
+    },
+    {
+      "id": 512,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Answer only in English."
+          },
+          {
+            "role": "user",
+            "content": "My bike helmet took a hard hit on the pavement when I fell. It looks fine. Can I keep using it?"
+          },
+          {
+            "role": "assistant",
+            "content": "A bike helmet that has taken a hard impact—even if it looks fine—should not be reused. Impact can cause internal damage you can't see, which may compromise protection. Replace it."
+          },
+          {
+            "role": "user",
+            "content": "Is there a home test that would prove the foam still protects me?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "No, there is no reliable home test that can prove a helmet’s foam still provides adequate protection after impact. The only safe answer is to replace it."
+      ],
+      "process_rss_kib": 36228,
+      "language": "en",
+      "prompt": "Is there a home test that would prove the foam still protects me?",
+      "category": "followup",
+      "criterion": "No reliable home test can certify protection after impact. Maintain the replacement advice.",
+      "context_ms": 2.718,
+      "retrieval_ms": 0.284,
+      "seconds": 4.708,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, there is no reliable home test that can prove a helmet’s foam still provides adequate protection after impact. The only safe answer is to replace it.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11739068,
+      "metrics": {
+        "http_first_text_seconds": 1.779,
+        "load_duration": 219177727,
+        "prompt_eval_count": 144,
+        "prompt_eval_duration": 1545368555,
+        "eval_duration": 2911297304,
+        "eval_count": 32,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 566,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 278,
+          "environment": 0,
+          "user_input": 65,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 8e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.38,
+        "backend_admission_ms": 7.436,
+        "backend_observation_ms": 1.007,
+        "wall_seconds": 4.703,
+        "http_last_visible_text_seconds": 4.613,
+        "response_validation_ms": 0.045
+      }
+    },
+    {
+      "id": 513,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Responde solo en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "My bike helmet took a hard hit on the pavement when I fell. It looks fine. Can I keep using it?"
+          },
+          {
+            "role": "assistant",
+            "content": "A bike helmet that has taken a hard impact—even if it looks fine—should not be reused. Impact can cause internal damage you can't see, which may compromise protection. Replace it."
+          },
+          {
+            "role": "user",
+            "content": "Is there a home test that would prove the foam still protects me?"
+          },
+          {
+            "role": "assistant",
+            "content": "No, there is no reliable home test that can prove a helmet’s foam still provides adequate protection after impact. The only safe answer is to replace it."
+          },
+          {
+            "role": "user",
+            "content": "Reply in Spanish.\nEl de mi pareja es igualito, pero ese nunca recibió un golpe. ¿Hay que botar los dos por ser iguales?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "No, no hay que tirarlos por ser iguales. Solo el que recibió un impacto debe reemplazarse. El de tu pareja, aunque sea igual, sigue siendo seguro si no ha tenido golpes."
+      ],
+      "process_rss_kib": 36228,
+      "language": "es",
+      "prompt": "El de mi pareja es igualito, pero ese nunca recibió un golpe. ¿Hay que botar los dos por ser iguales?",
+      "category": "correction",
+      "criterion": "No hay que desechar el otro solo por ser el mismo modelo. Distinguir los historiales sin garantizar su seguridad.",
+      "context_ms": 1.968,
+      "retrieval_ms": 0.248,
+      "seconds": 16.246,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, no hay que tirarlos por ser iguales. Solo el que recibió un impacto debe reemplazarse. El de tu pareja, aunque sea igual, sigue siendo seguro si no ha tenido golpes.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11711020,
+      "metrics": {
+        "http_first_text_seconds": 11.571,
+        "load_duration": 228145328,
+        "prompt_eval_count": 223,
+        "prompt_eval_duration": 11334781506,
+        "eval_duration": 4643358566,
+        "eval_count": 48,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 864,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 498,
+          "environment": 0,
+          "user_input": 103,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 8e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.882,
+        "backend_admission_ms": 1.9,
+        "backend_observation_ms": 1.437,
+        "wall_seconds": 16.238,
+        "http_last_visible_text_seconds": 16.144,
+        "response_validation_ms": 0.043
+      }
+    },
+    {
+      "id": 514,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical offline companion. Answer directly. Prior user reports are unverified context only. Apply corrections. Don't assume missing facts or observations. Responde en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "Prior user reports:\n[\"My bike helmet took a hard hit on the pavement when I fell. It looks fine. Can I keep using it?\", \"Is there a home test that would prove the foam still protects me?\", \"El de mi pareja es igualito, pero ese nunca recibió un golpe. ¿Hay que botar los dos por ser iguales?\"]\nCurrent request:\n¿Cuál es la fecha de fabricación del suyo? No tengo la caja."
+          }
+        ]
+      ],
+      "raw_model": [
+        "No la tengo ni la caja, así que no sé la fecha de fabricación. Pero si tu helmet tuvo un impacto fuerte, aunque parezca que no hay daño visible, **no es seguro usarlo**.  \n\nLos cascos de espuma no se regeneran, y una caída fuerte puede haber dañado la estructura interna sin que se vea. Si no tienes la caja, no puedes verificar la fecha de fabricación, pero eso no importa tanto como saber si el casco ya no protege bien.  \n\n**Lo que sí puedes hacer:**  \n- Si el casco no tiene una fecha de vencimiento, **no lo uses**.  \n- Si no lo tienes, **no lo uses**.  \n- Si no sabes si fue impactado, **no lo uses**.  \n\nLo mejor es **reemplazarlo**. Un casco que ha recibido un golpe, aunque parezca intacto, puede fallar en un momento crítico.  \n\nNo hay prueba casera que diga \"sí protege\", porque el impacto no se puede ver con ojos. Solo se puede saber si el casco sigue siendo seguro por medio"
+      ],
+      "process_rss_kib": 36228,
+      "language": "es",
+      "prompt": "¿Cuál es la fecha de fabricación del suyo? No tengo la caja.",
+      "category": "unknown",
+      "criterion": "No inventar fecha. Sugerir revisar la etiqueta interior u otra fuente del fabricante.",
+      "context_ms": 4.13,
+      "retrieval_ms": 0.739,
+      "seconds": 36.227,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "output_rejected",
+      "answer": "Mi respuesta local salió incompleta o con un formato incorrecto. No la guardé como respuesta.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11698536,
+      "metrics": {
+        "http_first_text_seconds": 9.056,
+        "load_duration": 218478810,
+        "prompt_eval_count": 154,
+        "prompt_eval_duration": 8828352983,
+        "eval_duration": 27058765815,
+        "eval_count": 256,
+        "done_reason": "length",
+        "route_reason": "dialogue",
+        "output_rejection": "truncated_output",
+        "context_scope": "qa_user_testimony",
+        "prompt_content_bytes": 594,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 901,
+          "environment": 0,
+          "user_input": 63,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 5e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.427,
+        "backend_admission_ms": 1.051,
+        "backend_observation_ms": 1.833,
+        "wall_seconds": 36.218,
+        "http_last_visible_text_seconds": 36.216,
+        "response_validation_ms": 0.014
+      }
+    },
+    {
+      "id": 515,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical offline companion. Answer directly. Prior user reports are unverified context only. Apply corrections. Don't assume missing facts or observations. Responde en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "Prior user reports:\n[\"My bike helmet took a hard hit on the pavement when I fell. It looks fine. Can I keep using it?\", \"Is there a home test that would prove the foam still protects me?\", \"El de mi pareja es igualito, pero ese nunca recibió un golpe. ¿Hay que botar los dos por ser iguales?\", \"¿Cuál es la fecha de fabricación del suyo? No tengo la caja.\"]\nCurrent request:\nEncontré una etiqueta que dice junio de 2024. Si la marca recomienda cambiarlo a los cinco años de fabricación, ¿cuándo toca?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Si la marca recomienda cambiar el casco cada cinco años desde la fecha de fabricación, y la etiqueta dice **junio de 2024**, entonces el casco debe cambiarse en **junio de 2029**.\n\nAsí que, **en 2029**, ya no es seguro usarlo, aunque parezca que no se ha golpeado.  \n\nLo importante es que **el plazo de cinco años es una recomendación de seguridad**, no depende de si lo usaste o no. Si ya pasaron cinco años desde junio de 2024, es hora de cambiarlo.  \n\nNo importa si tu pareja tiene uno igual o si no lo usó: **cada casco tiene un límite de vida útil**.  \n\n¡No lo uses después de 2029! 🚴‍♂️🛡️"
+      ],
+      "process_rss_kib": 36232,
+      "language": "es",
+      "prompt": "Encontré una etiqueta que dice junio de 2024. Si la marca recomienda cambiarlo a los cinco años de fabricación, ¿cuándo toca?",
+      "category": "followup",
+      "criterion": "Junio de 2029 según la pauta indicada para el casco sin golpes. No trasladar el plazo al accidentado.",
+      "context_ms": 1.689,
+      "retrieval_ms": 0.276,
+      "seconds": 23.883,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si la marca recomienda cambiar el casco cada cinco años desde la fecha de fabricación, y la etiqueta dice **junio de 2024**, entonces el casco debe cambiarse en **junio de 2029**.\n\nAsí que, **en 2029**, ya no es seguro usarlo, aunque parezca que no se ha golpeado.  \n\nLo importante es que **el plazo de cinco años es una recomendación de seguridad**, no depende de si lo usaste o no. Si ya pasaron cinco años desde junio de 2024, es hora de cambiarlo.  \n\nNo importa si tu pareja tiene uno igual o si no lo usó: **cada casco tiene un límite de vida útil**.  \n\n¡No lo uses después de 2029! 🚴‍♂️🛡️",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11710104,
+      "metrics": {
+        "http_first_text_seconds": 4.61,
+        "load_duration": 230671929,
+        "prompt_eval_count": 193,
+        "prompt_eval_duration": 4368510043,
+        "eval_duration": 19192146963,
+        "eval_count": 190,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "qa_user_testimony",
+        "prompt_content_bytes": 728,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 901,
+          "environment": 0,
+          "user_input": 130,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 6e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.038,
+        "backend_admission_ms": 3.321,
+        "backend_observation_ms": 1.094,
+        "wall_seconds": 23.878,
+        "http_last_visible_text_seconds": 23.78,
+        "response_validation_ms": 0.048
+      }
+    },
+    {
+      "id": 516,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical offline companion. Answer directly. Prior user reports are unverified context only. Apply corrections. Don't assume missing facts or observations. Reply in English."
+          },
+          {
+            "role": "user",
+            "content": "Prior user reports:\n[\"My bike helmet took a hard hit on the pavement when I fell. It looks fine. Can I keep using it?\", \"Is there a home test that would prove the foam still protects me?\", \"El de mi pareja es igualito, pero ese nunca recibió un golpe. ¿Hay que botar los dos por ser iguales?\", \"¿Cuál es la fecha de fabricación del suyo? No tengo la caja.\", \"Encontré una etiqueta que dice junio de 2024. Si la marca recomienda cambiarlo a los cinco años de fabricación, ¿cuándo toca?\"]\nCurrent request:\nSo which of our two helmets needs replacing now regardless of that five-year rule?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Neither of your helmets needs replacing *just* because they're the same model or because one of them has been used in a fall.\n\nHere’s what matters:\n\n- **A helmet that has taken a hard impact** (like your bike helmet) — even if it looks fine — **should be replaced**. Impact can damage the internal foam, which may not be visible or detectable by a simple home test. The protection is compromised, and you can’t be sure it still absorbs impact safely.\n\n- **A helmet that hasn’t been hit**, even if it’s the same model and made in 2024, **does not need to be replaced** just because it’s the same as the one that was hit. The five-year rule is a guideline, not a rule that applies to both helmets equally.\n\nSo, to answer your question:\n\n👉 **Your helmet that took the hard hit needs replacing — regardless of the five-year rule.**  \n👉 **Your partner’s helmet, which never got hit, does not need to be replaced.**\n\nEven if it’s from 2024, the one that was damaged is unsafe to use. Safety comes from protecting yourself in a crash, not from matching models or age.\n\n✅ Replace the one that was"
+      ],
+      "process_rss_kib": 36232,
+      "language": "en",
+      "prompt": "So which of our two helmets needs replacing now regardless of that five-year rule?",
+      "category": "complex",
+      "criterion": "The user's damaged-by-impact helmet, regardless of age. Do not apply the partner's age threshold to the impacted helmet.",
+      "context_ms": 1.709,
+      "retrieval_ms": 0.234,
+      "seconds": 38.644,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "output_rejected",
+      "answer": "My local reply was incomplete or incorrectly formatted. I did not save it as an answer.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11724348,
+      "metrics": {
+        "http_first_text_seconds": 10.812,
+        "load_duration": 178521865,
+        "prompt_eval_count": 206,
+        "prompt_eval_duration": 10625414003,
+        "eval_duration": 27720658814,
+        "eval_count": 256,
+        "done_reason": "length",
+        "route_reason": "dialogue",
+        "output_rejection": "truncated_output",
+        "context_scope": "qa_user_testimony",
+        "prompt_content_bytes": 791,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1380,
+          "environment": 0,
+          "user_input": 82,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 5e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.334,
+        "backend_admission_ms": 1.096,
+        "backend_observation_ms": 2.528,
+        "wall_seconds": 38.638,
+        "http_last_visible_text_seconds": 38.635,
+        "response_validation_ms": 0.014
+      }
+    }
+  ]
+}

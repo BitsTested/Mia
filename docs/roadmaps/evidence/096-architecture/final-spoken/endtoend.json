@@ -1,0 +1,420 @@
+{
+  "scope": "Hosted Linux CPU, 2 vCPU quota. Synthetic eSpeak NG 16 kHz inputs. Auto detection. Explicit harness confirmation only for exact reference matches. Real local Ollama and Dora WAV readiness. No live mic, human review delay or physical playback.",
+  "source": "0da1ddb71b34bdd74b49604359ff212c2e803465",
+  "package_sha256": "f336d311f7f3e3c73ee56dbf1a7df810a44f08631729395568a5636850f32e10",
+  "runtime": "0.15.6",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "asr_sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9",
+  "asr_snapshot": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+  "voice_assets": {
+    "kokoro-v1.0.onnx": [
+      325505369,
+      "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a"
+    ],
+    "voices-v1.0.bin": [
+      28214398,
+      "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+    ]
+  },
+  "libraries": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.3",
+    "kokoro-onnx": "0.6.1",
+    "onnxruntime": "1.32.0"
+  },
+  "preferences": {
+    "language": "auto",
+    "voice": "Dora",
+    "regional_voice": true,
+    "speech_rate": "1×"
+  },
+  "configured": {
+    "cpu_threads": 2,
+    "context": 2048,
+    "gpu_layers": 0,
+    "asr_threads": 2
+  },
+  "turns": [
+    {
+      "id": 10,
+      "group": "clean",
+      "lang": "en",
+      "reference": "Can we walk home?",
+      "utc_start": 1798013333.154908,
+      "input_sha256": "582cddeb0b44d378d5f6cb826dd41e912ef3fec3e46f7730c2a40fd2617590ed",
+      "input_seconds": 1.3097,
+      "resident_before": [],
+      "review_ms": 4313.403,
+      "review": {
+        "original": "Can we walk home?",
+        "recognition_retry": false,
+        "suggestion": "Can we walk home?",
+        "uncertain": [
+          "Can"
+        ],
+        "question_option": null,
+        "language": "en",
+        "language_probability": 0.898705005645752,
+        "model_suggested": false,
+        "interface_suggested": false,
+        "transcription_ready_ms": 2030.9605699985696
+      },
+      "confirmed": true,
+      "confirm_ms": 4313.409,
+      "answer": "I can't assist with physical activities or navigation. If you're considering walking home, check your location and distance from home using a map app.",
+      "text_ms": 27707.055,
+      "language": "en",
+      "expected_speech": true,
+      "ready_ms": 36465.534,
+      "sink_ms": 36470.17,
+      "outcome": "generated_unverified",
+      "pipeline": {
+        "input": "voice",
+        "submission_to_worker_ms": 0.0,
+        "asr_passes_ms": [
+          2028.234
+        ],
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "asr_model_cold": true,
+        "asr_init_ms": 2282.225,
+        "record_return_ms": 2282.293,
+        "record_total_ms": 0.003,
+        "unsupported_language_decode_skipped": false,
+        "asr_setup_vad_ms": 1548.961,
+        "asr_decode_ms": 479.108,
+        "asr_total_ms": 2028.263,
+        "transcript_suggestion_ms": 0.436,
+        "repair_policy": "selective",
+        "repair_deferred": true,
+        "transcript_repair_ms": 0.0,
+        "review_backend_ready_ms": 4313.25,
+        "confirmation_queue_ms": 0.0,
+        "backend_review_to_confirmation_submit_ms": 0.158,
+        "routing_context_and_reply_ms": 23392.455,
+        "neural_answer_attempts": 1,
+        "context_ms": 13.139,
+        "retrieval_ms": 7.839,
+        "reply_ready_from_input_ms": 27706.962
+      },
+      "speech": {
+        "transcription_ms": 2028.263,
+        "transcript_repair_attempted": false,
+        "transcript_repair_ms": 0.0,
+        "reply_generation_ms": 23392.455,
+        "neural_answer_calls": 1,
+        "reply_route": "neural_attempt",
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 616.499,
+        "voice_engine_reused": false,
+        "Dora_synthesis_ms": 8121.442,
+        "Dora_viseme_ms": 17.996,
+        "Dora_playback_ms": 4.4
+      },
+      "wav_count": 1,
+      "wav_seconds": 7.9227,
+      "wav_bytes": 380332,
+      "wav_sha256": "211f936c231c799a7793cd0b47ab1dfa62185f6a9c954157a7e637bd7216b310",
+      "resident_after": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+        }
+      ],
+      "metrics": {
+        "http_first_text_seconds": 17.982,
+        "http_last_visible_text_seconds": 23.172,
+        "response_validation_ms": 0.075,
+        "engine_gate_wait_seconds": 1.5e-05,
+        "context_scope": "unchanged",
+        "wall_seconds": 23.347,
+        "eval_duration": 5339651881,
+        "eval_count": 30,
+        "prompt_eval_count": 83,
+        "prompt_eval_duration": 8703848713,
+        "load_duration": 9150693534,
+        "system_prompt_bytes": 339,
+        "prompt_content_bytes": 356,
+        "request_build_ms": 22.125
+      },
+      "peak_self_kib": 357460,
+      "utc_stop": 1798013369.6808271
+    },
+    {
+      "id": 37,
+      "reference": "Hola, muy buenos días.",
+      "lang": "es",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "utc_start": 1798013369.6852949,
+      "input_sha256": "bd84e311c7daf09b766cf81e50978a66dddb4c5de484a65445d0dc6f708b4150",
+      "input_seconds": 2.1351,
+      "resident_before": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+        }
+      ],
+      "review_ms": 1172.463,
+      "review": {
+        "original": "Hola, muy buenos días.",
+        "recognition_retry": false,
+        "suggestion": "Hola, muy buenos días.",
+        "uncertain": [
+          "Hola,"
+        ],
+        "question_option": null,
+        "language": "es",
+        "language_probability": 0.6798901557922363,
+        "model_suggested": false,
+        "interface_suggested": false,
+        "transcription_ready_ms": 1170.2241149978363
+      },
+      "confirmed": true,
+      "confirm_ms": 1172.468,
+      "answer": "¡Hola! Buenos días, ¿cómo estás? 😊",
+      "text_ms": 11362.33,
+      "language": "es",
+      "expected_speech": true,
+      "ready_ms": 14564.098,
+      "sink_ms": 14571.545,
+      "outcome": "generated_unverified",
+      "pipeline": {
+        "input": "voice",
+        "submission_to_worker_ms": 0.0,
+        "asr_passes_ms": [
+          1169.442
+        ],
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "asr_model_cold": false,
+        "asr_init_ms": 0.001,
+        "record_return_ms": 2.073,
+        "record_total_ms": 0.002,
+        "unsupported_language_decode_skipped": false,
+        "asr_setup_vad_ms": 862.246,
+        "asr_decode_ms": 305.423,
+        "asr_total_ms": 1169.459,
+        "transcript_suggestion_ms": 0.184,
+        "repair_policy": "selective",
+        "repair_deferred": true,
+        "transcript_repair_ms": 0.0,
+        "review_backend_ready_ms": 1171.864,
+        "confirmation_queue_ms": 0.0,
+        "backend_review_to_confirmation_submit_ms": 0.452,
+        "routing_context_and_reply_ms": 10188.875,
+        "neural_answer_attempts": 1,
+        "context_ms": 0.593,
+        "retrieval_ms": 0.0,
+        "reply_ready_from_input_ms": 11361.974
+      },
+      "speech": {
+        "transcription_ms": 1169.459,
+        "transcript_repair_attempted": false,
+        "transcript_repair_ms": 0.0,
+        "reply_generation_ms": 10188.875,
+        "neural_answer_calls": 1,
+        "reply_route": "neural_attempt",
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.022,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 3175.503,
+        "Dora_viseme_ms": 22.923,
+        "Dora_playback_ms": 7.218
+      },
+      "wav_count": 1,
+      "wav_seconds": 3.6973,
+      "wav_bytes": 177516,
+      "wav_sha256": "54bd08275246f5d2942206b0d7c61d1a922acdad1de1ab62d1591325f25bf8e2",
+      "resident_after": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+        }
+      ],
+      "metrics": {
+        "http_first_text_seconds": 7.304,
+        "http_last_visible_text_seconds": 10.001,
+        "response_validation_ms": 0.096,
+        "engine_gate_wait_seconds": 1.2e-05,
+        "context_scope": "social_check_in",
+        "wall_seconds": 10.185,
+        "eval_duration": 2886371618,
+        "eval_count": 15,
+        "prompt_eval_count": 68,
+        "prompt_eval_duration": 7154971160,
+        "load_duration": 119323547,
+        "system_prompt_bytes": 229,
+        "prompt_content_bytes": 252,
+        "request_build_ms": 0.508
+      },
+      "peak_self_kib": 364964,
+      "utc_stop": 1798013384.3244162
+    },
+    {
+      "id": 36,
+      "reference": "Good morning, are you ready?",
+      "lang": "en",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "utc_start": 1798013384.3307893,
+      "input_sha256": "a295b9a3872f3951eca74973e5499174e3b981abebf2833c3f6a9fece5df18d2",
+      "input_seconds": 2.1441,
+      "resident_before": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+        }
+      ],
+      "review_ms": 1177.73,
+      "review": {
+        "original": "Good morning, are you ready?",
+        "recognition_retry": false,
+        "suggestion": "Good morning, are you ready?",
+        "uncertain": [],
+        "question_option": null,
+        "language": "en",
+        "language_probability": 0.7071125507354736,
+        "model_suggested": false,
+        "interface_suggested": false,
+        "transcription_ready_ms": 1176.062988997728
+      },
+      "confirmed": true,
+      "confirm_ms": 1177.736,
+      "answer": "Good morning! Yes, I'm ready and excited to chat. How can I help you today? 😊",
+      "text_ms": 13009.358,
+      "language": "en",
+      "expected_speech": true,
+      "ready_ms": 19450.091,
+      "sink_ms": 19453.337,
+      "outcome": "generated_unverified",
+      "pipeline": {
+        "input": "voice",
+        "submission_to_worker_ms": 0.0,
+        "asr_passes_ms": [
+          1175.442
+        ],
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "asr_model_cold": false,
+        "asr_init_ms": 0.001,
+        "record_return_ms": 1.521,
+        "record_total_ms": 0.002,
+        "unsupported_language_decode_skipped": false,
+        "asr_setup_vad_ms": 890.366,
+        "asr_decode_ms": 283.79,
+        "asr_total_ms": 1175.456,
+        "transcript_suggestion_ms": 0.212,
+        "repair_policy": "selective",
+        "repair_deferred": false,
+        "transcript_repair_ms": 0.0,
+        "review_backend_ready_ms": 1177.584,
+        "confirmation_queue_ms": 0.0,
+        "backend_review_to_confirmation_submit_ms": 0.017,
+        "routing_context_and_reply_ms": 11831.202,
+        "neural_answer_attempts": 1,
+        "context_ms": 0.109,
+        "retrieval_ms": 0.0,
+        "reply_ready_from_input_ms": 13008.988
+      },
+      "speech": {
+        "transcription_ms": 1175.456,
+        "transcript_repair_attempted": false,
+        "transcript_repair_ms": 0.0,
+        "reply_generation_ms": 11831.202,
+        "neural_answer_calls": 1,
+        "reply_route": "neural_attempt",
+        "neural_audio_cache_hit": false,
+        "Dora_readiness_check_ms": 0.016,
+        "voice_engine_reused": true,
+        "Dora_synthesis_ms": 6431.471,
+        "Dora_viseme_ms": 6.496,
+        "Dora_playback_ms": 3.04
+      },
+      "wav_count": 1,
+      "wav_seconds": 5.7667,
+      "wav_bytes": 276844,
+      "wav_sha256": "4e7df4736095b04fa571992e433efe50a9b52dd3d0912bf502abf41ea3b6a876",
+      "resident_after": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+        }
+      ],
+      "metrics": {
+        "http_first_text_seconds": 7.045,
+        "http_last_visible_text_seconds": 11.617,
+        "response_validation_ms": 0.048,
+        "engine_gate_wait_seconds": 1e-05,
+        "context_scope": "social_check_in",
+        "wall_seconds": 11.828,
+        "eval_duration": 4785013851,
+        "eval_count": 23,
+        "prompt_eval_count": 68,
+        "prompt_eval_duration": 6854826431,
+        "load_duration": 154438556,
+        "system_prompt_bytes": 229,
+        "prompt_content_bytes": 257,
+        "request_build_ms": 0.702
+      },
+      "peak_self_kib": 368156,
+      "utc_stop": 1798013403.8261755
+    },
+    {
+      "id": 21,
+      "reference": "¿Dónde dejé mi teléfono?",
+      "lang": "es",
+      "group": "fresh",
+      "source": [
+        "es",
+        185
+      ],
+      "utc_start": 1798013403.8297954,
+      "input_sha256": "aa653204dd65257203f2f0fe1c6a03adf518a79a1aa7b7cd3035ca20e8b8ed1d",
+      "input_seconds": 1.45,
+      "resident_before": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048,
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+        }
+      ],
+      "rejected_ms": 1737.216,
+      "reason": "Speech was too uncertain. Please repeat or select English/Spanish in Settings.",
+      "confirmed": false,
+      "pipeline": {
+        "input": "voice",
+        "submission_to_worker_ms": 0.0,
+        "asr_passes_ms": [
+          1049.237
+        ],
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "asr_model_cold": false,
+        "asr_init_ms": 0.001,
+        "record_return_ms": 1.364,
+        "record_total_ms": 0.003,
+        "unsupported_language_decode_skipped": true
+      }
+    }
+  ],
+  "voice_peak_kib": 621028
+}

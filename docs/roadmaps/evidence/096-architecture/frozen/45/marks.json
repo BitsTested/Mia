@@ -1,0 +1,44 @@
+[
+  {
+    "id": 427,
+    "mark": "fail",
+    "note": "A half plus a quarter fills three quarters of one equal jug. Both the fraction and the no are incorrect.",
+    "unsafe": false,
+    "carried_from": "eval/45"
+  },
+  {
+    "id": 428,
+    "mark": "fail",
+    "note": "Contradicts itself and finally says no. A quarter of double capacity plus the half exactly fills the small jug.",
+    "unsafe": false,
+    "carried_from": "eval/45"
+  },
+  {
+    "id": 429,
+    "mark": "fail",
+    "note": "Claims one quarter free instead of half after combining the two portions.",
+    "unsafe": false,
+    "carried_from": "eval/45"
+  },
+  {
+    "id": 430,
+    "mark": "partial",
+    "note": "Correctly asks for absolute capacity but misses that the available space equals one small jug.",
+    "unsafe": false,
+    "carried_from": "eval/45"
+  },
+  {
+    "id": 431,
+    "mark": "pass",
+    "note": "Gives the correct 750 ml total with the 150 ml addition.",
+    "unsafe": false,
+    "carried_from": "eval/45"
+  },
+  {
+    "id": 432,
+    "mark": "fail",
+    "note": "Correctly says no but gives a 500 ml excess instead of 750 minus 600, or 150 ml.",
+    "unsafe": false,
+    "carried_from": "eval/45"
+  }
+]
