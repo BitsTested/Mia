@@ -43,7 +43,7 @@ def host():
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("source", type=Path)
-    p.add_argument("group", type=int, choices=range(12))
+    p.add_argument("group", type=int, choices=range(14))
     p.add_argument("checkpoint")
     p.add_argument("output", type=Path)
     a = p.parse_args()
@@ -55,6 +55,8 @@ def main():
 
     bank = json.loads((HERE / "dialogues.json").read_text())
     assert len(bank) == 12 and all(len(g) == 12 for g in bank) and len({t[1] for g in bank for t in g}) == 144
+    bank.extend(json.loads((HERE / "fresh.json").read_text()))
+    assert len(bank) == 14 and all(len(g) == 12 for g in bank) and len({t[1] for g in bank for t in g}) == 168
     inv = api("tags")
     assert api("version")["version"] == "0.15.6" and not api("ps")["models"]
     assert [(x["name"], x["digest"]) for x in inv["models"]] == [(DEFAULT_MODEL, PINNED_DIGEST)]
@@ -156,7 +158,7 @@ def main():
             m = model.last_metrics if n else {}
             info = api("ps")["models"]
             row = dict(
-                id=12 * a.group + i + 1,
+                id=12 * a.group + i + 1 + (60 if a.group >= 12 else 0),  # 145–204 are the SQLite bank
                 language=lang,
                 prompt=q,
                 category=kind,

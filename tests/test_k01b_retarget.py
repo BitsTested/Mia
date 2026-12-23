@@ -20,3 +20,20 @@ class RetargetTest(unittest.TestCase):
             self.assertEqual(old.prefix(w[:2],lang),fresh.prefix(w[:2],lang))
         self.assertFalse(old.retarget({**b,"ñ":(10,1)}))
         self.assertEqual(old.centers,b)
+
+class VocabularyConstructionTest(unittest.TestCase):
+    def test_spelling_once_preserves_order_and_language_variants(self):
+        from unittest.mock import patch
+        import mia_gesture_decoder as decoder
+        words = {k: {"es": 20} for k in ("casa", "canas", "cañas", "casá", "café", "aa", "boca")}
+        keys = dict.fromkeys("acseñonfb")
+        with patch.object(decoder, "load_words", return_value=(words, {"es": 20})), \
+                patch.object(decoder, "spelling", wraps=decoder.spelling) as spell:
+            result = GestureDecoder(keys)
+            self.assertEqual(spell.call_count, len(words))
+        self.assertEqual(result.prefix_index, sorted([
+            ("casa","casa"),("canas","canas"),("cañas","cañas"),("casa","casá"),
+            ("cafe","café"),("aa","aa"),("boca","boca")]))
+        self.assertEqual([w for w, _, _ in result.index["c","a"]], ["casa","casá"])
+        self.assertEqual(decoder.spelling("PEÑA 42!"), "peña")
+        self.assertEqual(decoder.spelling("WorK"), "work")

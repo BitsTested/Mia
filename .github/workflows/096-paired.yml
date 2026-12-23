@@ -2,7 +2,7 @@ name: MIA 0.9.6 paired CPU conversation evaluation
 on:
   push:
     branches: [mia/095-performance-recovery]
-    paths: ['.github/workflows/096-paired.yml','qa/096/dialogues.json','qa/096/paired.py']
+    paths: ['.github/workflows/096-paired.yml','qa/096/dialogues.json','qa/096/fresh.json','qa/096/paired.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [0,1,2,3,4,5,6,7,8,9,10,11]
+        # This one comparison against d3fe0f8 covers five affected groups and two blind
+        # extensions. All other pushes and manual runs cover the complete bank.
+        group: ${{ fromJSON(github.event.before == 'd3fe0f82cc86d09e8c2b486151cdd72333c2d1ec' && '[0,1,8,10,11,12,13]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13]') }}
     steps:
       - uses: actions/checkout@v4
         with:

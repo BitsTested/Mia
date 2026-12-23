@@ -109,6 +109,27 @@ def _mark_inventory(history, correction, language, index=-1):
         history[index] = {"role": "user", "content": earlier + "\n" + update}
 
 
+_UNANSWERED = re.compile(
+    r"^(?:I (?:don['’]t (?:know|have (?:any )?(?:information|details|data))|have no (?:information|data))|"
+    r"No (?:sé|sabemos|tengo (?:información|datos)|hay (?:información|datos)))\b", re.I)
+
+
+def _new_premise(message, turns):
+    """Do not prime a second refusal after the user supplies new facts."""
+    if not turns or turns[-1].get("status") != "unverified":
+        return False
+    reply = turns[-1].get("mia", "").strip()
+    if (not _UNANSWERED.match(reply) or len(reply) > 240
+            or re.search(r"[0-9<>{}\n]|\b(?:but|however|instead|pero|aunque|sin embargo)\b", reply, re.I)):
+        return False
+    # Restrict this to a statement followed by a fresh question. Keep
+    # references to an earlier response and requests to quote it intact.
+    statement, sep, question = message.partition(". ")
+    return bool(sep and "?" in question and "?" not in statement
+                and len(statement.split()) >= 3 and not re.search(
+                    r"\b(?:you|your|said|quote|repeat|dijiste|respuesta|repite|cita|tú|tu)\b", message, re.I))
+
+
 def _premises(history):
     """Drop obsolete advice without leaving an unanswered social turn."""
     return [row for row in history if row["role"] == "user"
@@ -1046,6 +1067,15 @@ class LocalModel:
                    else "Answer only in English.")
             )
             sent_context = {k:v for k,v in dialogue.items() if k != "language"}
+            # Keep every user statement and all earlier substantive
+            # answers. Do not use a prior non-answer as a demonstration
+            # of how to answer the next, newly specified question.
+            recent = sent_context.get("recent_session_turns")
+            if _new_premise(message, recent):
+                sent_context["recent_session_turns"] = [*recent[:-1], {"user": recent[-1]["user"]}]
+                system += (" Use the new facts in the current message. Infer what follows from them."
+                           if language == "English" else
+                           " Usa los datos nuevos del mensaje actual. Deduce lo que se sigue de ellos.")
             if (set(sent_context) == {"recent_session_turns"}
                     and (len(sent_context["recent_session_turns"]) < RECENT_TURNS
                          or standalone_question(sent_context["recent_session_turns"][0]["user"], {}, allow_local_conditions=True))

@@ -11,6 +11,8 @@ import unicodedata
 
 def spelling(word):
     # ñ is a separate key; acute vowels may be typed via their base key.
+    if word.isascii() and word.isalpha():
+        return word.casefold()
     out=[]
     for c in unicodedata.normalize("NFC",word.casefold()):
         if c=="ñ":out.append(c);continue
@@ -82,11 +84,14 @@ class GestureDecoder:
         self.words,self.maxima=load_words(extra)
         self.index=defaultdict(list)
         self.templates={}
-        self.prefix_index=sorted((spelling(w),w) for w in self.words)
+        self.prefix_index=[]
         for word,freq in self.words.items():
-            keys=collapse(spelling(word))
+            normalized=spelling(word)
+            self.prefix_index.append((normalized,word))
+            keys=collapse(normalized)
             if len(keys)<2 or any(c not in centers for c in keys):continue
             self.index[keys[0],keys[-1]].append((word,keys,freq))
+        self.prefix_index.sort()
     def retarget(self,centers):
         """Reuse geometry-independent indexes only for exactly the same key set."""
         if self.centers.keys()!=centers.keys():

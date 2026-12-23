@@ -797,6 +797,14 @@ def _dialogue_records(text, records):
         overlap = topic & terms(row["text"])
         if not overlap and not personal_item:
             continue
+        # Mere possession does not identify a borrowed or leased item.
+        # Preserve explicit recall, a matching loan, or a second anchor.
+        if (len(overlap) == 1 and not personal_item
+                and re.match(r"^(?:i (?:have|own)|my|(?:yo )?tengo|mi|mis)\b", memory_key(row["text"]))
+                and re.search(r"\b(?:borrowed|rented|leased|prestad[ao]s?|alquilad[ao]s?)\b", text)
+                and not re.search(r"\b(?:borrow\w*|rent\w*|leas\w*|lent|loan\w*|prest\w*|alquil\w*)\b",
+                                  memory_key(row["text"]))):
+            continue
         # A verb in "how does ... work" and generic tasks say nothing
         # about an employer. Keep testimony when work itself is personal.
         if (overlap == {"work"} and not personal_item and not re.search(
@@ -1098,6 +1106,14 @@ def dialogue_context(message, context, *, relationship=None):
     topic = _topic_terms(message)
     # Pure social turns carry no constraints on a later question.
     recent = [t for t in recent if not everyday_check_in(t["user"])]
+    # A discourse marker can hide an otherwise self-contained public
+    # question from the topic boundary detector. Keep personal evidence
+    # and all dependent requests on their normal paths.
+    new_subject = re.match(
+        r"^(?:different topic|new topic|changing (?:the )?subject|cambiando de tema|otro tema)"
+        r"[,.:!\s]+(.+)$", normalized)
+    if new_subject and not records and _independent_subject(new_subject[1]):
+        recent, recalled = [], []
     if records:
         ordinary["relevant_memories"] = model_memories(records)
     # Retrieval can match the opening "what if" / "y si" even across

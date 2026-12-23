@@ -96,3 +96,48 @@ class Dialogue96(TestCase):
             reply = self.ui.respond("¿Qué sabes del color favorito de Omar?", lambda _: None)["text"]
         self.assertIn("azul", reply)
         self.assertNotIn("purple", reply)
+
+    def test_question_after_new_fact_omits_only_prior_non_answer(self):
+        for previous, refusal, followup in (
+            ("How many rolls arrived?", "I don't know how many rolls arrived.",
+             "The courier left nine rolls. How many pairs can we make?"),
+            ("¿Cuántos libros llegaron?", "No sé cuántos libros llegaron.",
+             "Llegaron doce libros nuevos. ¿Cuántas parejas puedo formar?"),
+        ):
+            self.ui.mind.clear_context()
+            with patch.object(self.model, "_connect", return_value=BytesIO(
+                    json.dumps({"message":{"content":refusal},"done":True,"done_reason":"stop"}).encode() + b"\n")):
+                self.ui.respond(previous, lambda _: None, voice_language="es" if previous.startswith("¿") else "en")
+            messages = str(self.wire(followup)["messages"])
+            self.assertIn(previous, messages)
+            self.assertIn(followup, messages)
+            self.assertNotIn(refusal, messages)
+            self.assertEqual(self.ui.mind.session_turns[-2]["mia"], refusal)
+
+    def test_unknown_with_figures_or_requested_quote_stays_available(self):
+        from mia_mind import _new_premise
+        evidence = {"status":"unverified","mia":"I don't know the total, but there are 5 here."}
+        self.assertFalse(_new_premise("There are more. How many?", [evidence]))
+        evidence["mia"] = "I don't know the total."
+        self.assertFalse(_new_premise("There are more. What did you say before?", [evidence]))
+        evidence["status"] = "verified_rule"
+        self.assertFalse(_new_premise("There are more. How many?", [evidence]))
+
+    def test_public_switch_drops_prior_topic_and_keeps_reply_language(self):
+        for q in ("Changing the subject, why do old buildings creak?",
+                  "Cambiando de tema, ¿por qué flotan los barcos?"):
+            self.ui.mind.clear_context()
+            self.wire("How do I store macaroni?")
+            messages = str(self.wire(q)["messages"])
+            self.assertNotIn("macaroni", messages)
+            self.assertIn(q, messages)
+
+    def test_loan_and_ownership_are_distinct_without_a_second_anchor(self):
+        from mia_context import _dialogue_records
+        for q, owned, loan in (
+            ("which case fits the rented guitar", "I have a classical guitar.", "I rented a red guitar."),
+            ("que color tiene el coche prestado", "Tengo un coche gris.", "Me prestaron un coche verde."),
+        ):
+            owner, other = {"text": owned}, {"text": loan}
+            self.assertEqual(_dialogue_records(q, [owner, other]), [other])
+            self.assertEqual(_dialogue_records("recall " + q, [owner, other]), [owner, other])
