@@ -917,6 +917,10 @@ class CognitiveMind(Mind):
         # Anchored natural variants are canonicalized to existing intent
         # slots, never mapped by fuzzy substring or name content.
         for kind, pattern in (
+            # Equivalent to "what full name did I give you?" Require the
+            # full clause. A nickname or third-party reference is ambiguous.
+            ("operator_name",r"(?:do you remember|can you (?:recall|remember|tell me)|could you repeat) (?:my full name|the full name i (?:gave|told) you)"),
+            ("operator_name",r"(?:recuerdas|sabes|me (?:puedes|podrias) (?:recordar|repetir)|(?:puedes|podrias) (?:recordarme|repetirme)) (?:mi nombre completo|el nombre completo que te (?:di|dije))"),
             ("operator_name",r"(?:can|could|would) you (?:repeat(?: back)?(?: to me)?|remind me of|tell me again) (?:what my (?:full )?name is|my (?:full )?name)"),
             ("operator_name",r"(?:what (?:name|full name) (?:did i give you|do you have for me)|(?:puedes|podrias) (?:recordarme|repetirme|decirme de nuevo) (?:mi nombre|como me llamo))"),
             ("operator_birthday",r"(?:can|could|would) you (?:repeat(?: back)?(?: to me)?|remind me of|tell me again) (?:my birthday|my date of birth|when i was born)"),

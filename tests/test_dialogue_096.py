@@ -141,3 +141,31 @@ class Dialogue96(TestCase):
             owner, other = {"text": owned}, {"text": loan}
             self.assertEqual(_dialogue_records(q, [owner, other]), [other])
             self.assertEqual(_dialogue_records("recall " + q, [owner, other]), [owner, other])
+
+    def test_full_name_after_extended_history_stays_local(self):
+        for i in range(19):
+            self.ui.mind.remember_turn(f"How long is route {i}?", "That depends on the starting point.")
+        with patch.object(self.model, "_connect", side_effect=AssertionError("unexpected dispatch")):
+            for query in (
+                "Do you remember the full name I gave you?",
+                "Mia, can you recall my full name?",
+                "¿Recuerdas el nombre completo que te di?",
+                "¿Me puedes repetir mi nombre completo?",
+            ):
+                with self.subTest(query=query):
+                    self.assertIn("Sage Y. Wells", self.ui.respond(query, lambda _: None)["text"])
+                    self.assertEqual(self.ui.mind.context_stats["route"], "direct_identity")
+            self.ui.create_profile("Other synthetic player")
+            self.assertNotIn("Sage", self.ui.respond("¿Recuerdas mi nombre completo?", lambda _: None)["text"])
+
+    def test_no_implicit_named_third_party_or_command(self):
+        for query in (
+            "Do you remember the full name I gave you for the puppy?",
+            "Do you remember the name I gave you?",
+            "Do you remember your full name?",
+            "¿Recuerdas el nombre completo que te di de mi hermana?",
+            "Don't repeat the full name I gave you.",
+            'Translate "Do you remember the full name I gave you?"',
+        ):
+            with self.subTest(query=query):
+                self.assertIsNone(self.ui.mind._identity_recall(query))
