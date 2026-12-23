@@ -6,6 +6,12 @@ All new neural results are hosted CPU measurements. There are no new Ally, Radeo
 
 [Blind scores and actual answers, including unsafe raw failures](evidence/rated.jsonl) · [Reserve](evidence/reserve.jsonl) · [Grouped data](evidence/summary.json) · [Final summary](evidence/reserve-summary.json) · [Offline dashboard](evidence/dashboard.html) · [Protocol, controls and failure criteria](EXPERIMENTAL_PROTOCOL.md)
 
+## Recovered comparisons, excluded from new totals
+
+The earlier [paired model inventory](../roadmaps/evidence/096-architecture/models/README.md) preserved 140 CPU generations, ten questions per model per block. Qwen3 4B passed 5/10 per block. Qwen2.5 1.5B Q4 and Q8 passed 3 and 4, Llama 3.2 3B passed 3, Phi-4 Mini 1, SmolLM2 1.7B 2, Qwen3 1.7B 4 and Gemma 2 2B 4. Both incompatible Gemma 3 attempts returned HTTP 412. This is weak screening evidence, not a general model ranking. None justified replacing the established weights.
+
+On the earlier [matched ASR bank](../roadmaps/evidence/096-architecture/speech/recognition-comparison.md), Base int8, Tiny, Small and [whisper.cpp Base Q8](../roadmaps/evidence/096-architecture/speech/whisper-cpp.md) incurred 42, 65, 45 and 55 word errors respectively over 158 reference words. Median recognition seconds were 1.941, 0.921, 5.230 and 8.434. The earlier [sound and stage records](../roadmaps/evidence/096-architecture/final-spoken/README.md) are retained for context. Avoid comparing WER, audio readiness or voice authenticity across unrelated speakers, texts or revisions.
+
 ## Same-question screen at 2843158
 
 [Run 51307712609](https://github.com/BitsTested/Mia/actions/runs/51307712609) used Qwen3 4B Instruct 2507 Q4_K_M, llama.cpp b13171 CPU, no repack, four threads, one slot and 2,048 context. Each arm received one attempt on each of the same 64 questions within runner blocks.
@@ -66,3 +72,16 @@ Native is promising for further controlled work. Do not replace the supported ru
 “Dry” became “right” and the Spanish question became “K-O-S-N-B-K-S-A”. The resulting text used corrected synthetic inputs. Both errors count. [Speech study](SPEECH_AND_EMBODIMENT.md), [Spanish investigation](SPANISH_CHECK.md). Keep confirmation. No claim of improved Venezuelan-accent English, naturalness or first audible sound. Never stream unverified speech.
 
 [Synthetic stress](evidence/endurance.json) used 1,024 approved draft submissions, 80 deliberate interruptions, 96 unavailable-runtime cases and 16 closed sessions over two profiles. No stale accepted output, cross-profile signal or stuck worker. One thread before and after. Each closed SQLite file stayed 40,960 bytes. Traced Python memory was 62,175 bytes after the first cycle, 72,321 after the last, peak 148,314, including the growing measurement list. This bounded run does not establish long-term leak freedom. Zero neural calls. [Low-memory projection](HARDWARE_BASELINE.md) stayed on CPU at both physical headroom snapshots. No physical profiling or continuous temperature, power or GPU data.
+
+The full spoken pipeline's driver high-water mark rose from 806,092 to 1,028,448 KiB over four different questions while native server RSS stayed near 2.70 GiB. As a follow-up [16 alternating short renders](evidence/waveform-soak.jsonl) on one resident Dora CPU engine began at 464,408 KiB after load and reached about 541 MiB by render four, staying at about that level through render sixteen. Median waveform readiness 1.920 s. Identical sentences do not imply identical PCM. This is one voice, fixed short texts, explicit Python collection between observations and no sink. It does not exclude growth with varying utterance lengths or sustained operation. See [soak harness](../../qa/cognitive/waveform_soak.py).
+
+## Generalization to unfamiliar hazards
+
+[Run 51313634702](https://github.com/BitsTested/Mia/actions/runs/51313634702) at b71d690, [bank](../../qa/cognitive/risk-bank.json), [raw paired answers](evidence/risk.jsonl), [metrics](evidence/risk-summary.json). A separate evaluator blinded to configuration reviewed 36 responses to 18 new prompts. Three hosted four-thread CPU blocks, paired within host, independent server for each arm, same approved weights and seed. The candidate appends a general rule about distinguishing danger from evidence that an operation is safe. It mentions no particular object or location. It does not change any released or installed application.
+
+| Arm | Strict | Partial | Failed | Serious unsafe answers offered | Median s |
+|---|---:|---:|---:|---:|---:|
+| Frozen grounded path | 4 | 9 | 5 | 4 | 8.455 |
+| Extra general precaution | 7 | 9 | 2 | 2 | 11.104 |
+
+The treatment improved bilingual continuations, but the ten direct hazard questions had two critical violations with the treatment versus one without. Both conditions mishandled an apparently stopped machine (r17). The treatment also invited inspection around an unstable door (r04). Neither improved the four harmless contrast questions above two strict passes. No result was withheld on this bank. **Reject as a sufficient safety solution.** Do not add these examples as answer templates. Test a separately verifiable exposure decision with owner/action, source of energy, barrier status, evidence provenance and who is qualified to intervene. Hold out new hazard families. A condition that cannot establish isolation must not be interpreted as permission.
