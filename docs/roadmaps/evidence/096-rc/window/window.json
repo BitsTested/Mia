@@ -1,0 +1,43 @@
+{
+  "checkpoint": "230dd514a4dcbf8bb44b34b5fdf30da02d76369e",
+  "phase": "window",
+  "step": "closing",
+  "prompt": "Why do stars twinkle at night?",
+  "timer_interval_ms": 20,
+  "streaming_ticks": 381,
+  "hwnd_visible": true,
+  "owner_selected": true,
+  "approved_sprites": true,
+  "answer": "Stars twinkle because of how their light passes through Earth's atmosphere. As starlight travels through layers of air with different densities and temperatures, it gets bent or scattered in random directions. This bending causes the light to flicker or shimmer, making stars appear to twinkle. The effect is more noticeable for stars close to the horizon, where their light passes through more atmosphere. Planets, being closer and brighter, don’t twinkle as much because they’re larger and their light comes from a wider area, reducing the twinkling effect.",
+  "first_visible_s": 12.918827299999975,
+  "reply_s": 12.937999999999988,
+  "timer_ticks": 486,
+  "max_gap_ms": 62.99999999998818,
+  "median_gap_ms": 31.00000000000591,
+  "distinct_motion_frames": 8,
+  "runtime": {
+    "engine": "llama.cpp-b13171",
+    "runtime_verified_owned": true,
+    "requested_vulkan": false,
+    "available_ram_bytes": 11270311936,
+    "os_visible_ram_bytes": 17174360064,
+    "installed_ram_bytes": 17179869184,
+    "available_commit_bytes": 16886845440,
+    "external_power": true,
+    "battery_percent": null,
+    "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "runner_generation": 1,
+    "runner_threads": 4,
+    "runner_batch": 512,
+    "kv_cache_type": "f16",
+    "resident_models_count": 1,
+    "backend": "cpu",
+    "allocation": {
+      "placement": "cpu",
+      "context_length": 2048
+    },
+    "native_requests": 1,
+    "native_startup_s": 4.219
+  },
+  "graceful_exit": true
+}

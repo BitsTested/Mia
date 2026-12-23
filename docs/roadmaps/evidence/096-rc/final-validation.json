@@ -1,0 +1,117 @@
+{
+  "source": "1e662e33b81a862653d696faf9db0281d9e2ff04",
+  "application_sha256": "63856b5139d1ff311ac3b2efdc04f083c394900ab08df041118358078e7ec438",
+  "projection": {
+    "checkpoint": "1e662e33b81a862653d696faf9db0281d9e2ff04",
+    "phase": "prepared",
+    "commit": "b5d93de5ded2dbd459f5c7f3322574c8bddc6dca",
+    "tree": "18664cff629e0adbc2b5f3fff6cb8e13374ed11b",
+    "archive_sha256": "83f2fcda02b05d2b615b12b851ba2b50cf5c0baf15d97e854c77eb34652193f7",
+    "files": 261,
+    "receipt": {
+      "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "model_mode": "isolated",
+      "runtime": "0.15.6",
+      "speech": "managed"
+    }
+  },
+  "windows_worker": {
+    "seconds": {
+      "n": 4,
+      "median": 7.695,
+      "maximum": 10.031,
+      "p90": 10.031,
+      "p95": 10.031
+    },
+    "first_text_s": {
+      "n": 4,
+      "median": 1.423,
+      "maximum": 6.272,
+      "p90": 6.272,
+      "p95": 6.272
+    }
+  },
+  "synthetic_speech": {
+    "review_ready_s": {
+      "n": 6,
+      "median": 1.995677,
+      "maximum": 2.512207,
+      "p90": 2.512207,
+      "p95": 2.512207
+    },
+    "confirmation_to_text_s": {
+      "n": 6,
+      "median": 12.623009,
+      "maximum": 24.392212,
+      "p90": 24.392212,
+      "p95": 24.392212
+    },
+    "model_first_text_s": {
+      "n": 6,
+      "median": 3.7235,
+      "maximum": 8.882,
+      "p90": 8.882,
+      "p95": 8.882
+    },
+    "complete_text_s": {
+      "n": 6,
+      "median": 15.059155,
+      "maximum": 26.140449,
+      "p90": 26.140449,
+      "p95": 26.140449
+    },
+    "voice_prepare_s": {
+      "n": 6,
+      "median": 1.2e-05,
+      "maximum": 1.528626,
+      "p90": 1.528626,
+      "p95": 1.528626
+    },
+    "synthesis_s": {
+      "n": 6,
+      "median": 10.121645,
+      "maximum": 15.136887,
+      "p90": 15.136887,
+      "p95": 15.136887
+    },
+    "waveform_ready_s": {
+      "n": 6,
+      "median": 24.030331,
+      "maximum": 41.278861,
+      "p90": 41.278861,
+      "p95": 41.278861
+    },
+    "driver_maxrss_kib": {
+      "n": 6,
+      "median": 1043436.0,
+      "maximum": 1084160,
+      "p90": 1084160,
+      "p95": 1084160
+    }
+  },
+  "linux_regression": [
+    "Ran 1001 tests in 21.342s",
+    "OK (skipped=1)"
+  ],
+  "browser": "Mia cognitive core: 11 checks passed.",
+  "windows_stock_run": 51435501271,
+  "archive_summary": {
+    "source": "1e662e33b81a862653d696faf9db0281d9e2ff04",
+    "projection_commit": "b5d93de5ded2dbd459f5c7f3322574c8bddc6dca",
+    "projection_tree": "18664cff629e0adbc2b5f3fff6cb8e13374ed11b",
+    "archive_sha256": "83f2fcda02b05d2b615b12b851ba2b50cf5c0baf15d97e854c77eb34652193f7",
+    "archive_bytes": 24807093,
+    "expanded_bytes": 27578254,
+    "legacy_download_limit": 41943040,
+    "legacy_expanded_limit": 104857600,
+    "full_source_archive_bytes": 97599303,
+    "kept_files": 261,
+    "excluded_files": 2994,
+    "ordinary_git_export_bytes": 24815826,
+    "ordinary_git_export_mismatch_count": 0,
+    "canonical_blob_mode_verification": true,
+    "policy": "No ref update, release, publication or evidence deletion; local projection commit only."
+  },
+  "normalized_word_errors": 13,
+  "reference_words": 44
+}

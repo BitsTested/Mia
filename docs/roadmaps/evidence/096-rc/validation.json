@@ -1,0 +1,100 @@
+{
+  "source": "b701fa16a12e1062df76d41a1425dc78162798f5",
+  "application_sha256": "9b1cbfb3882326e157794bdccc09d13f7ae1eb5522b7f7e5c742981dd699c9c6",
+  "projection": {
+    "checkpoint": "b701fa16a12e1062df76d41a1425dc78162798f5",
+    "phase": "prepared",
+    "commit": "6f976d8ef0dc5e1ea712f2a591ef7111dcf8b930",
+    "tree": "6c85cc3c74e87fd4418887f7e72cd8adf7f0dd7c",
+    "archive_sha256": "2a5f5e574ba62b258e5122e0a8d18a89afdbed80e77c74c0f2adfa03196be3c7",
+    "files": 261,
+    "receipt": {
+      "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "model_mode": "isolated",
+      "runtime": "0.15.6",
+      "speech": "managed"
+    }
+  },
+  "windows_worker": {
+    "seconds": {
+      "n": 4,
+      "median": 4.125,
+      "maximum": 5.672,
+      "p90": 5.672,
+      "p95": 5.672
+    },
+    "first_text_s": {
+      "n": 4,
+      "median": 0.6535,
+      "maximum": 3.581,
+      "p90": 3.581,
+      "p95": 3.581
+    }
+  },
+  "synthetic_speech": {
+    "review_ready_s": {
+      "n": 6,
+      "median": 2.179772,
+      "maximum": 2.84061,
+      "p90": 2.84061,
+      "p95": 2.84061
+    },
+    "confirmation_to_text_s": {
+      "n": 6,
+      "median": 13.192592,
+      "maximum": 26.516346,
+      "p90": 26.516346,
+      "p95": 26.516346
+    },
+    "model_first_text_s": {
+      "n": 6,
+      "median": 3.8135,
+      "maximum": 8.506,
+      "p90": 8.506,
+      "p95": 8.506
+    },
+    "complete_text_s": {
+      "n": 6,
+      "median": 15.251694,
+      "maximum": 29.357851,
+      "p90": 29.357851,
+      "p95": 29.357851
+    },
+    "voice_prepare_s": {
+      "n": 6,
+      "median": 9e-06,
+      "maximum": 2.321151,
+      "p90": 2.321151,
+      "p95": 2.321151
+    },
+    "synthesis_s": {
+      "n": 6,
+      "median": 9.038289,
+      "maximum": 13.847218,
+      "p90": 13.847218,
+      "p95": 13.847218
+    },
+    "waveform_ready_s": {
+      "n": 6,
+      "median": 24.92552,
+      "maximum": 43.207223,
+      "p90": 43.207223,
+      "p95": 43.207223
+    },
+    "driver_maxrss_kib": {
+      "n": 6,
+      "median": 1049652.0,
+      "maximum": 1084512,
+      "p90": 1084512,
+      "p95": 1084512
+    }
+  },
+  "linux_regression": [
+    "Ran 994 tests in 19.525s",
+    "OK (skipped=1)"
+  ],
+  "browser": "Mia cognitive core: 11 checks passed.",
+  "windows_stock_run": 51432441772,
+  "windows_stock_tests": 994,
+  "windows_stock_skipped": 4
+}

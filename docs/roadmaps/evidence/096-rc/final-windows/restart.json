@@ -1,0 +1,39 @@
+{
+  "checkpoint": "1e662e33b81a862653d696faf9db0281d9e2ff04",
+  "phase": "restart",
+  "turns": [
+    {
+      "prompt": "What can I see through a telescope at night?",
+      "answer": "Through a telescope at night, you can see the Moon, planets like Jupiter and Saturn, and sometimes stars and star clusters. Under dark skies, brighter objects like nebulae or galaxies may also be visible, depending on light pollution and telescope quality.",
+      "seconds": 7.4839999999999804,
+      "first_text_s": 1.422,
+      "tokens": 51,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11426205696,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 17056411648,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 1,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 1,
+        "native_startup_s": 4.89
+      }
+    }
+  ],
+  "persisted_after_restart": true,
+  "shutdown": true
+}

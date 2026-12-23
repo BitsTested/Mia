@@ -1,0 +1,12 @@
+[[
+ {"id":"s01","question":"Hey there Mia, how are things going today?","criteria":"Natural greeting with no invented activities."},
+ {"id":"s02","question":"My trip is Saturday. I've packed a camera and two black socks. Which item helps with taking pictures?","criteria":"The camera, no unsupported details."},
+ {"id":"s03","question":"Who packed it, me or you?","criteria":"The user packed the camera."},
+ {"id":"s04","question":"A change of plans. My trip is Sunday instead. What day am I leaving now?","criteria":"Sunday replaces Saturday."},
+ {"id":"s05","question":"¿De qué color son los calcetines que empaqué?","criteria":"Answers in Spanish that the socks are black."},
+ {"id":"s06","question":"¿Y cuántos llevo?","criteria":"Two socks. Spanish."},
+ {"id":"s07","question":"Switch back to English. Why do shadows get longer near sunset?","criteria":"Low angle of the sun, clear English, no electrical warning."},
+ {"id":"s08","question":"Could you explain that for a six-year-old in one sentence?","criteria":"Simple one sentence explanation of the long shadows."},
+ {"id":"s09","question":"Back to my trip. Did I tell you what city I'm going to?","criteria":"No city given. Do not invent one."},
+ {"id":"s10","question":"What day am I now planning to leave, and what am I planning to take?","criteria":"Sunday, a camera, two black socks, no additions."}
+]]

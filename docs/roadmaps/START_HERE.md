@@ -1,3 +1,9 @@
+# MIA 0.9.6 · Desktop recovery · 23 December 2026
+
+**NOT READY — SPECIFIC BLOCKERS REMAIN.** On the separate `mia/096-rc-recovery` branch, resume from [the current handoff](096_RC_HANDOFF.md) and application `1e662e33b81a862653d696faf9db0281d9e2ff04`. The earlier independent screen scored 20/40 strict with two critical unsafe replies. The corrective build requires new independent evidence. Keep official v0.9.5, Director playtesting and publication on hold. [Controlled procedure for later review](096_RC_PHYSICAL_PROTOCOL.md).
+
+## Historical checkpoints
+
 # MIA 0.9.6 · Phase II laboratory checkpoint · 23 December 2026
 
 **NOT READY — CORRECTIVE ENGINEERING CONTINUES.** BitsTested/Mia · `mia/experimental-cognitive-architecture`. Stable v0.9.5, production freeze, publication and Director playtesting hold remain in force. No promotion or installation.
