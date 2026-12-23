@@ -77,8 +77,9 @@ def main():
     parser.add_argument("root",type=Path)
     parser.add_argument("output",type=Path)
     parser.add_argument("--intervene", action="store_true")
+    parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    data = Path(__file__).with_name("interventions.json" if args.intervene else "bank.json").read_bytes()
+    data = Path(__file__).with_name("checks.json" if args.check else "interventions.json" if args.intervene else "bank.json").read_bytes()
     bank = json.loads(data)
     index = args.index
     batch = bank[index]
@@ -87,14 +88,19 @@ def main():
         order.append(("E","ollama"))
     if args.intervene:
         order = [(a,NATIVE) for a in (("first","third") if index==4 else ("E","grounded"))]
+    if args.check:
+        order = [(a,NATIVE) for a in (("t2","t4","b128") if index==3 else ("checked",))]
     random.Random(9623+index).shuffle(order)
     host = next(line.split(":",1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
                 if line.startswith("model name"))
     for arm,runtime in order:
         path = args.root/("llama-b13171/llama-server" if runtime==NATIVE else "engine/bin/ollama")
-        with cpu(runtime,path,args.root/"models") as (engine,log):
+        threads=2 if arm=="t2" else 4
+        batch_size=128 if arm=="b128" else 512
+        with cpu(runtime,path,args.root/"models",threads=threads,batch=batch_size,
+                 microbatch=batch_size) as (engine,log):
             group(engine,arm,batch,args.output/f"{index}-{arm}-{runtime}.jsonl",runtime,host,
-                  hashlib.sha256(data).hexdigest(),index,4)
+                  hashlib.sha256(data).hexdigest(),index,threads)
             if runtime == "ollama":
                 lines = [line for line in log.read_text(errors="replace").splitlines()
                          if "starting runner" in line and "--model" in line]
