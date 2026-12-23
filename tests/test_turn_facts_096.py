@@ -163,3 +163,29 @@ class SessionEvidence(TestCase):
         _, messages = self.ask("Hay doce visitantes y siete bancos. ¿Cuántos bancos faltan?", lang="es")
         self.assertIn("12 - 7 = 5", str(messages))
         self.assertNotIn(" = ", str(self.ask("Si hay doce o veinte clientes, ¿cuántos faltan?", lang="es")[1]))
+
+
+class RevisedEvidence(TestCase):
+    def test_clock_request_retains_updated_constraints_in_both_languages(self):
+        previous = history("Our appointment is 8:15 a.m. Leave five minutes early.",
+                           "The nurse corrected that to twenty minutes before the visit.",
+                           "Hace falta media hora para el viaje.", "Does it have parking?")
+        facts = turn_facts("¿A qué hora empieza el viaje?", previous)
+        self.assertIn("twenty minutes", str(facts["statements"]))
+        self.assertIn("media hora", str(facts["statements"]))
+        self.assertNotIn("parking", str(facts["statements"]))
+        self.assertFalse(facts["checks"])
+
+    def test_only_affirmative_orientation_becomes_current_evidence(self):
+        old = history("The monument faces the woods.")
+        for question, direction in (("I was wrong. It faces north. Should I look south?", "north"),
+                                    ("Me equivoqué. Mira al sur. ¿Miro al norte?", "sur")):
+            self.assertEqual(turn_facts(question, old)["direction"], direction)
+        for phrase in ("If it faces north, which entrance?", "Does it face north?",
+                       "It does not face south.", "It faces north or south.", "It might be facing east."):
+            self.assertNotIn("direction", turn_facts("Correction. " + phrase, old) or {})
+
+    def test_food_family_rejection_survives_language_change(self):
+        self.assertTrue(unsafe_exposure("Cook salmon.", "¿Qué hago?", history("Soy alérgica al pescado.")))
+        self.assertTrue(unsafe_exposure("Prueba unas sardinas.", "Any ideas?", history("A fish allergy.")))
+        self.assertFalse(unsafe_exposure("Avoid salmon.", "Any ideas?", history("A fish allergy.")))

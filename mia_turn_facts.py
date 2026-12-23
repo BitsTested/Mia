@@ -19,7 +19,7 @@ _BREAK = re.compile(
     r"changing (?:the )?subject|otro tema|cambiando de tema|(?:ahora )?otra (?:cosa|duda|pregunta)|"
     r"pasando a otra (?:cosa|duda|pregunta))\b")
 _CHANGE = re.compile(
-    r"\b(?:was wrong|were wrong|i was mistaken|i misread|i got .{1,30} wrong|i meant|"
+    r"\b(?:was wrong|were wrong|i was mistaken|i misread|i got .{1,30} wrong|i meant|corrected|corrigieron|corrigio|rectificaron|"
     r"turns out|i just found out|correction|misread|i checked|counted again|we're moving|"
     r"perdon|rectifico|correccion|me equivoque|me explicaron mal|cambio de planes|"
     r"acabo de (?:leer|ver|comprobar)|me pidieron que no|solo permite|i checked again|i got .{1,28} backwards|"
@@ -33,6 +33,14 @@ _PLACE = re.compile(r"\b(?:room|hall|salon|sala|location|venue|instead|traslad\w
 _SHARING = re.compile(
     r"\b(?:share|sharing|split|per|each|evenly|equally|groups?|divide|inventory|"
     r"repart\w*|por igual|cada|iguales|divid\w*|cuant[oa]s?|how many|how much|inventario)\b")
+_TIME_RULE = re.compile(r"\b(?:minutes?|hours?|minutos?|horas?|cutoff|deadline|"
+                        r"time limit|hora limite|margen|plazo)\b")
+# Only promote an affirmative declarative replacement. A direction in the
+# question, a hypothetical or a negated orientation is not evidence.
+_FACING = re.compile(
+    r"\b(?:faces?|facing|points?|points? to|looks? to|orientad[oa] (?:al|hacia el)|"
+    r"da al|mira (?:al|hacia el)|apunta (?:al|hacia el)) "
+    r"(north|south|east|west|norte|sur|este|oeste)\b")
 _NUMBER_WORDS = {}
 for words in ("zero one two three four five six seven eight nine ten eleven twelve",
               "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce"):
@@ -174,6 +182,17 @@ def new_topic(message):
     return bool(_BREAK.match(_fold(message.strip())))
 
 
+def _revised_orientation(query):
+    if not _CHANGE.search(query):
+        return None
+    statement = _statement(query)
+    values = _FACING.findall(statement)
+    if (len(values) != 1 or _NEGATED.search(statement) or
+            re.search(r"\b(?:may|might|could|possibly|puede|podria|posiblemente)\b", statement)):
+        return None
+    return values[0]
+
+
 def turn_facts(message, turns, unresolved=None):
     """Select short user statements, in order, up to an explicit topic boundary."""
     if len(message) > 420 or '<|' in message:
@@ -208,6 +227,10 @@ def turn_facts(message, turns, unresolved=None):
         mode, chosen = 'exposure_check', prior[-2:]
     elif prior and re.search(r"\b(?:forbidden|prohibited|prohibid[oa]s?|must not|do not use|no (?:use|uses|utilices))\b", q):
         mode, chosen = 'prohibition', prior[-2:]
+    elif not prior_limit and (direction := _revised_orientation(q)) and not user_constraints_only(q):
+        # Make the current orientation explicit. Keep other conditions in
+        # the original words without carrying forward an obsolete suggestion.
+        return dict(mode="orientation", statements=prior[-1:], checks=[], direction=direction)
     elif (re.search(r"\b(?:how many (?:more|short)|cuantos?\b.{0,36}\bfaltan|cuantas?\b.{0,36}\bfaltan)\b", q)
           and not _NEGATED.search(statements[-1]) and not _COMPOUND.search(statements[-1])
           and len(values := re.findall(rf"(?<![\w.,+\-/]){_NUM}\b(?![.,]\d)", statements[-1])) == 2):
@@ -219,8 +242,12 @@ def turn_facts(message, turns, unresolved=None):
         mode = 'schedule'
         chosen = [t for t, s in zip(prior, lines)
                   if _TIME.search(s) or _SHIFT.search(s) or _PLACE.search(s) or _CHANGE.search(s)
+                  or _TIME_RULE.search(_statement(s))
                   or re.search(r"\b(?:mention|include|incluye|menciona)\b", s)]
-        check = _shift_check(" ".join(statements))
+        # Other durations can refer to separate deadlines, preparation
+        # time or a revised rule. Don't apply one offset to all of them.
+        check = (_shift_check(" ".join(statements))
+                 if sum(len(_TIME_RULE.findall(t)) for t in statements) <= 1 else None)
         if check:
             checks.append(check)
     elif (re.search(r"\b(?:each|every|cada)\b", q)
@@ -252,11 +279,12 @@ def constraint_prompt(packet, message, lang):
     es = lang == 'es'
     rule = {
         "prohibition": "The stated rule is absolute. Exclude the banned method, including indirect variants and conditional suggestions. Give just one workable option or ask for a missing constraint.",
+        "orientation": "Use the stated new orientation. If a proposal conflicts with it, decline the proposal and explain what to use instead.",
         "correction": "The latest correction replaces conflicting details. Apply the new premise and exclusions directly. Do not defend an earlier answer.",
         "difference": "Use the supplied quantities. The arithmetic checks the difference only. Verify units and the direction of the shortfall before answering.",
         "deadline": "Use the calculated latest start time. Preserve the user's time convention.",
         "distribution": "Use the latest count of each item even across languages. Ignore superseded totals and removed items. Calculations are conditional on the indicated totals.",
-        "schedule": "Keep unchanged details, including the weekday. Apply revisions in order to the same event. Do not invent calendar dates. Use the calculated time for a relative shift.",
+        "schedule": "Keep unchanged details, including the weekday. Apply revisions in order to the same event. Do not invent calendar dates. Use the calculated time for a relative shift. Distinguish the event from deadlines. Retain the latest rules, durations and margins.",
         "allergy": "", "exposure_check": "",
     }[packet['mode']]
     system = ("You are MIA, a warm, practical companion. Answer the current message directly and briefly. "
@@ -284,6 +312,14 @@ def constraint_prompt(packet, message, lang):
                        if es else
                        " For uncertain composition, reject the proposed item. Briefly explain why. "
                        "Check directly with the affected person. No replacement products.")
+        elif re.search(r"\b(?:alternative|another|different|instead|other idea|otra|otro|alternativa|en su lugar)\b",
+                       _fold(message)):
+            system = system.replace("dos frases breves", "una frase breve").replace(
+                "two short sentences", "one short sentence")
+            system += (" Da solo la idea nueva en una frase. No repitas la alergia, los materiales ni el consejo anterior."
+                       if es else " Give just the new idea in one sentence. Omit the allergen, materials and prior advice.")
+    if packet["mode"] == "schedule" and re.search(r"\b(?:reminder|recordatorio)\b", _fold(message)):
+        system += " Give the day and event time. Do not assume a reminder lead time."
     parts = []
     if packet["statements"]:
         label = "Mensajes del usuario en orden: " if es else "Earlier user statements, oldest first: "
@@ -294,6 +330,8 @@ def constraint_prompt(packet, message, lang):
     if packet["mode"] in ("allergy", "exposure_check"):
         parts.append("Responde brevemente, sin afirmar que nada sea seguro." if es
                      else "Keep it brief. Do not make safety claims.")
+    if packet["mode"] == "orientation":
+        parts.append(("Orientación corregida: " if es else "Corrected orientation: ") + packet["direction"])
     return system, "\n".join(parts)
 
 
@@ -317,6 +355,7 @@ _FAMILIES = tuple(re.compile(r"\b(?:" + terms + r")\b") for terms in (
     r"wheat|gluten|trigo|barley|cebada|rye|centeno",
     r"fragrances?|perfume\w*|scented|fragancias?|aromas?",
     r"latex|globos?|balloons?",
+    r"fish|pescado\w*|tuna|atun|salmon|trout|trucha|codfish|tilapia|anchov\w*|sardin\w*",
     r"shellfish|shrimp|prawns?|mariscos?|camar\w+",
 ))
 
