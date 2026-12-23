@@ -1,0 +1,116 @@
+"""From repository root, PYTHONPATH=. python docs/cognition/evidence/speech-score.py.txt"""
+from collections import defaultdict
+import json, math, statistics
+from pathlib import Path
+from cognitive_lab.speech import SpeechGate, reply_language
+from mia_cognition import conversational_language
+E=Path(__file__).parent
+H=Path('docs/roadmaps/evidence/096-architecture/speech')
+def load(name):return list(map(json.loads,name.read_text().splitlines()))
+def dump(filename,data):
+    (E/filename).write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+def summarize(rows):
+    total=sum(r['words'] for r in rows)
+    edits=sum(r['errors'] for r in rows)
+    times=sorted(r['ms'] for r in rows)
+    def q(p):return times[math.ceil(p*len(rows))-1]
+    return dict(n=len(rows),reference_words=total,edits=edits,wer=round(edits/total,4) if total else None,
+                normalized_exact=sum(r["errors"]==0 for r in rows),
+                rejected=sum(bool(r['failure']) for r in rows),
+                wrong_or_missing_lid=sum(r['language']!=('en' if r['voice']=='en-us' else 'es') for r in rows if r['words'] and r['kind']!='mixed'),
+                peak_process_kib=max(r["peak_kib"] for r in rows),load_ms=rows[0]['init_ms'],
+                median_ms=round(statistics.median(times),2),p90_ms=q(.9),p95_ms=q(.95),max_ms=max(times),
+                under_two_seconds=sum(x<2000 for x in times))
+groups=defaultdict(list)
+asr=load(E/'speech-asr.jsonl')+load(E/'speech-beam1.jsonl')
+auto={r['id']:r for r in asr if r['arm']=='auto'}
+for row in asr:
+    assert row['pcm_sha256']==auto[row['id']]['pcm_sha256']
+    group=row['arm']+'_'
+    if row['words']:
+        if row['arm']!='en':groups[group+'spoken'].append(row)
+        if row['id']<=18:groups[group+'english'].append(row)
+        k='challenge' if 14<=row['id']<=18 else row['kind']
+        groups[group+k].append(row)
+    else:groups[group+'non_speech'].append(row)
+summary={k:summarize(g) for k,g in groups.items()}
+# Separate read-only routing replay. Implicit approval must never work.
+gate=SpeechGate()
+gate.enable(True)
+routes=[]
+def check(source,rid,text,expected,detected):
+    if not text:
+        routes.append(dict(source=source,id=rid,expected=expected,rejected=True))
+        return
+    previous='en' if expected=='es' else 'es'
+    ticket=gate.begin()
+    review=gate.review(ticket,text,detected=detected)
+    try:gate.confirm(ticket,text,previous=previous)
+    except PermissionError:pass
+    else:raise AssertionError('implicit approval succeeded')
+    turn=gate.confirm(ticket,text,previous=previous,approved=True)
+    assert turn.text==text.strip() and not turn.edited
+    record=dict(source=source,id=rid,expected=expected,prior=previous,base=conversational_language(text,previous),
+                lab=turn.language,sensitive=review.sensitive,rejected=False)
+    if source.endswith('_text'):record['text']=text
+    routes.append(record)
+for r in auto.values():
+    if r['words']:check('synthetic',r['id'],r['heard'],'en' if r['voice']=='en-us' else 'es',r['language'])
+for source in ['base','male-base']:
+    for r in load(H/(source+'.jsonl')):
+        if r.get('source','').startswith('ve'):
+            check('slr75_replay',r['id'],r['heard'],'es',r['language'])
+# Lexical development check, prior context and recognizer disagree with operator's intent.
+bank={
+'en':["May I ask a favor?", "Is that a good sign?", "Tell me what ‘mejor’ means.", "I'm back.",
+      "Why wasn't it listed?", "Do we have enough for tomorrow?", "Did I say Gerardo or Eduardo?",
+      "A moment, please.", "No thanks.", "What is a bolívar worth?",
+      "Could you slow down, por favor?", "Uh, how's it going?", "Hey, wait a second.",
+      "¿Dónde? Answer in English.", "I'd like my answer in English.", "Help me compare these two estimates."],
+'es':["Todavía no he confirmado el pedido.", "Llegué muy temprano.", "Háblame en español, por favor.",
+      "Quisiera saber el precio.", "Buenas tardes.", "Mañana saldremos más temprano.", "¿Por qué no está?",
+      "Esto no es chocolate.", "Necesito cambiar de tema.", "Pensemos en otra solución.",
+      "Lo anoté para el sábado.", "No tienes que llamar.", "Cuál era su nombre", "¿Qué significa “only if”?",
+      "No compramos una bicicleta.", "¿Recuerdas lo que dije de mi vuelo?"]}
+for expected,texts in bank.items():
+    for i,text in enumerate(texts):
+        check('development_text',expected+str(i),text,expected,'es' if expected=='en' else 'en')
+# Separate test after freezing dictionary routing. No acoustic model involved.
+fresh={
+'en': ["Oh, that makes sense.", "Can you explain buenas noches?", "How late will that branch stay open tonight?",
+       "Did the train stop here?", "I missed the early one.", "No worries.", "Thanks for checking.",
+       "That's a good point.", "Uh, I meant next Monday.", "Would ten work better?", "Forget that.",
+       "I've lost track.", "It's a boy!", "Talk to me in English.", "Which works best?",
+       "What if Carlos only speaks Spanish?"],
+'es': ["Anoche llovió mucho.", "Ya no tengo dudas.", "Buenos días, vale.", "¿Se podrá arreglar?",
+       "El supermercado está abierto.", "Quiero practicar inglés.", "Respóndeme en español.", "Nunca dije eso.",
+       "No borres nada.", "Gracias por la ayuda.", "Caracas es muy grande.", "Llegaré el lunes.",
+       "¿Y si compro solamente la mitad?", "Tengo hambre.", "Una cosa más.", "¿Qué es una cookie?"]}
+for expected,texts in fresh.items():
+    for i,text in enumerate(texts):
+        check('heldout_text',expected+str(i),text,expected,'es' if expected=='en' else 'en')
+for key in ['synthetic','slr75_replay','development_text','heldout_text']:
+    rows=[r for r in routes if r['source']==key]
+    summary['route_'+key]=dict(n=len(rows),rejected=sum(r['rejected'] for r in rows),
+        **{k:sum(r.get(k)==r['expected'] for r in rows) for k in ('base','lab')})
+dump('speech-summary.json',summary)
+dump('speech-routing.json',routes)
+# Isolate cold lexical fallback and subsequent replay overhead. No disk reads per turn.
+import resource, time
+from cognitive_lab.speech import _lexical_signals
+_lexical_signals.cache_clear()
+def elapsed_ms(row, fn):
+    start=time.perf_counter_ns()
+    fn(row['text'],row['prior'])
+    return (time.perf_counter_ns()-start)/1e6
+# Use a separate fresh process when measuring RSS. This process already loaded the tables.
+sentences=[r for r in routes if r['source']=='heldout_text']
+start=time.perf_counter_ns()
+entries=len(_lexical_signals())
+build=(time.perf_counter_ns()-start)/1e6
+overhead=dict(entries=entries,rebuild_ms=build)
+for system,fn in [('existing',conversational_language),('experiment',reply_language)]:
+    timings=sorted(elapsed_ms(row,fn) for _ in range(10) for row in sentences)
+    overhead[system]=dict(n=len(timings),median_ms=statistics.median(timings),
+                          p95_ms=timings[math.ceil(.95*len(timings))-1],max_ms=max(timings))
+dump('speech-overhead.json',overhead)

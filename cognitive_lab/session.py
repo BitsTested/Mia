@@ -1,0 +1,206 @@
+"""Operator-side integration. One owner, owned engine and authorization domain per session."""
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
+import sqlite3
+from threading import RLock
+import time
+
+from mia_mind import AnswerCancelled
+from .control import Control
+from .device import plan
+from .engine import Completion
+from .monitor import Monitor
+from .speech import SpeechGate, avatar_cue
+from .trial import respond
+from .workspace import Workspace
+
+
+class Session:
+    def __init__(self, engine, ledger=None, *, clock=time.time, last_close=None):
+        self._engine = engine
+        self._ledger = ledger
+        self._lock = RLock()
+        self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="mia-lab")
+        self.control = Control(clock=clock)
+        self.monitor = Monitor(clock=clock, last_close=last_close)
+        self._speech = SpeechGate()
+        self.space = Workspace()
+        self.phase = "idle"
+        self.trace = deque(maxlen=32)
+        self._generation = 0
+
+    def grant(self, name, *, authorized=False):
+        with self._lock:
+            if name == "memory" and self._ledger is None:
+                raise RuntimeError("No experimental store")
+            self.control.grant(name, authorized=authorized)
+            if name == "microphone":
+                self._speech.enable(True)
+
+    def revoke(self, name):
+        with self._lock:
+            self.control.revoke(name)
+            if name == "microphone":
+                self._speech.enable(False)
+            if name in ("microphone","memory","observations"):
+                self.reset()
+
+    def reset(self):
+        """Clear all transient evidence. Persistent removal requires separate operator action."""
+        with self._lock:
+            self.interrupt()
+            self.space = Workspace(capacity=self.space.capacity)
+            self.trace.clear()
+            self.control.set_tone("neutral",authorized=True)
+
+    def select(self, profile, readings):
+        with self._lock:
+            if self.control.inspect()["busy"] or self.control.stopped:
+                raise RuntimeError("Select between requests")
+            policy = plan(profile,readings)
+            self.space.capacity = policy["workspace_bytes"]
+            self._engine.profile = policy
+            self.monitor.observe(low_ram=None if policy["headroom_bytes"] is None else
+                                 policy["headroom_bytes"] < 3*1024**3)
+            return policy
+
+    def preference(self, style, *, authorized=False, persist=False):
+        with self._lock:
+            if persist and not self.control.permitted("memory"):
+                raise PermissionError("Memory is disabled")
+            old = self.control.inspect()["style"]
+            self.control.set_tone(style,authorized=authorized)
+            if persist:
+                try:
+                    found = self._styles()
+                    if len(found)>1:
+                        raise ValueError("Resolve style conflict first")
+                    if found:
+                        self._ledger.correct(found[0]["id"],style,authorized=authorized)
+                    else:
+                        self._ledger.save(style, key="lab-delivery-style",category="preference",
+                                          source="approved_preference",authorized=authorized)
+                except Exception:
+                    self.control.set_tone(old,authorized=True)
+                    raise
+
+    def _styles(self):
+        return [r for r in self._ledger.records()
+                if r["category"]=="preference" and r["key"]=="lab-delivery-style"]
+
+    def recall_style(self):
+        with self._lock:
+            if not self.control.permitted("memory"):
+                raise PermissionError("Memory is disabled")
+            matches = self._styles()
+            if len(matches)==1 and matches[0]["source"] in ("approved_preference","user_correction"):
+                self.control.set_tone(matches[0]["text"],authorized=True)
+                return True
+            return False
+
+    def begin_audio(self):
+        with self._lock:
+            if self.control.inspect()["busy"] or not self.control.permitted("microphone"):
+                raise PermissionError("Capture unavailable")
+            ticket = self._speech.begin()
+            self.phase = "listening"
+            return ticket
+
+    def review(self, ticket, text, **evidence):
+        with self._lock:
+            try:
+                draft = self._speech.review(ticket,text,**evidence)
+            except (ValueError,TypeError):
+                self.phase = "idle"
+                raise
+            self.monitor.observe(transcript_uncertain=draft.uncertain)
+            self.phase = "review"
+            return draft
+
+    def confirm(self, ticket, text, *, approved=False):
+        with self._lock:
+            words = self._speech.confirm(ticket,text,approved=approved,previous=self.space.language)
+            self.phase = "idle"
+            return self._submit(words.text,words,())
+
+    def submit(self, question, *, observations=()):
+        with self._lock:
+            if self.phase in ("listening","review"):
+                raise RuntimeError("Close the pending transcript first")
+            return self._submit(question,None,observations)
+
+    def _submit(self, question, words, observations):
+        use = []
+        if self.control.permitted("memory"):
+            use.append("memory")
+        if words:
+            use.append("microphone")
+        if observations:
+            use.append("observations")
+            if (not isinstance(observations,tuple) or len(observations)>4 or
+                    any(type(o) is not str or not 0<len(o)<=256 for o in observations)):
+                raise ValueError("Only small, explicitly authorized observations")
+        token = self.control.begin(resources=use)
+        self._generation += 1
+        self.phase = "thinking"
+        return self._pool.submit(self._run,self._generation,token,question,words,observations,"memory" in use)
+
+    def _run(self, generation, token, question, words, observations, memory):
+        pending = []
+        result = None
+        try:
+            if not self.control.checkpoint(token):
+                raise AnswerCancelled()
+            self.monitor.observe(memory=memory,available=self._engine.owned())
+            try:
+                result = respond(self._engine,self.space,self._ledger if memory else None,
+                                 self.monitor,question,token,commit=pending.append,
+                                 confidence=words.confidence if words is not None else None,
+                                 goal=self.control.goal_context(question),tone=self.control.tone(),
+                                 observations=observations)
+            except sqlite3.Error:
+                self.monitor.observe(memory=False)
+                result = Completion("",{},"memory_inaccessible")
+            with self._lock:
+                if generation != self._generation or not self.control.checkpoint(token):
+                    raise AnswerCancelled()
+                if pending and not self.control.commit_if_active(token,pending[0]):
+                    raise AnswerCancelled()
+                if result.failure in ("runtime_unverified","unavailable","engine_crashed","missing_model"):
+                    self.monitor.observe(available=False)
+                if "total_s" in result.metrics:
+                    self.control.record("inference",result.metrics["total_s"],not result.failure)
+                self.trace.append(dict(**result.metrics,failure=result.failure))
+                return result
+        finally:
+            with self._lock:
+                if hasattr(self._engine, "adapter"):
+                    self._engine.adapter.observation = {}
+                active = self.control.finish(token)
+                if generation == self._generation:
+                    self.phase = "failed" if active and (result is None or result.failure) else "idle"
+
+    def cue(self):
+        with self._lock:
+            return avatar_cue(self.phase)
+
+    def interrupt(self):
+        with self._lock:
+            self._generation += 1
+            self.control.interrupt()
+            self._speech.cancel()
+            self.phase = "idle"
+
+    def pause(self):
+        with self._lock:
+            self.control.pause()
+            self.interrupt()
+
+    def shutdown(self, *, wait=False):
+        with self._lock:
+            self.interrupt()
+            self.control.shutdown()
+            self._speech.enable(False)
+            self.space = Workspace()
+            self.trace.clear()
+        self._pool.shutdown(wait=wait,cancel_futures=True)
