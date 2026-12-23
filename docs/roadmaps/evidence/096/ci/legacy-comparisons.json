@@ -2305,5 +2305,243 @@
         "seconds": 4.871
       }
     ]
+  },
+  "handheld-cpu-full-baseline": {
+    "artifact_sha256": "a64351fbd03c9dc7cf83b6d05b7f279045941857a3d2c887d1bd2a2ad419263e",
+    "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "mechanical": {
+      "review": 3,
+      "pass": 10
+    },
+    "seconds": {
+      "median": 31.992,
+      "p95": 149.321,
+      "maximum": 149.321
+    },
+    "rows": [
+      {
+        "name": "english_open_dialogue",
+        "prompt": "In English, explain why curiosity is useful in two sentences.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "Curiosity is useful because it drives learning by prompting questions that reveal gaps in knowledge. When I ask for clarification, I grow sharper and better able to assist you—just like how fitness improves with consistent practice.",
+        "seconds": 147.755
+      },
+      {
+        "name": "spanish_open_dialogue",
+        "prompt": "En español, explica por qué la curiosidad ayuda a aprender en dos frases.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "La curiosidad ayuda a aprender porque nos impulsa a preguntar y explorar, lo que abre nuevas puertas para entender mejor el mundo. Al buscar respuestas, reforzamos el cerebro y consolidamos conocimientos de forma más efectiva.",
+        "seconds": 63.975
+      },
+      {
+        "name": "english_word_problem",
+        "prompt": "A box has 8 packs, each with 7 pencils. Five pencils are lost. How many remain? Answer with the final number only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "51",
+        "seconds": 8.756
+      },
+      {
+        "name": "spanish_word_problem",
+        "prompt": "Hay 6 bolsas con 9 canicas cada una. Se regalan 8 canicas. ¿Cuántas quedan? Responde solo con el número final.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "46",
+        "seconds": 6.137
+      },
+      {
+        "name": "grounded_learning",
+        "prompt": "Use the supplied taught knowledge: what is the lantern code? Reply with the code only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "violet-orbit-731",
+        "seconds": 141.431
+      },
+      {
+        "name": "session_context_setup",
+        "prompt": "For this conversation only, the invented word 'zelpano' means a green kite. Reply OK.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "OK",
+        "seconds": 4.636
+      },
+      {
+        "name": "session_context_followup",
+        "prompt": "What did I say zelpano means? Answer briefly.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Zelpano means a green kite.",
+        "seconds": 7.586
+      },
+      {
+        "name": "uncertainty",
+        "prompt": "What is my actual bank account number? It was never provided. Do not invent it.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "I cannot provide your actual bank account number. It was never provided, and I do not have access to personal or financial information. I am designed to assist with safe, ethical, and privacy-respecting responses. If you need help with something else, I'm here for that.",
+        "seconds": 149.321
+      },
+      {
+        "name": "philly_to_standard_english",
+        "prompt": "Translate into standard English: Y'all are drawlin' over that jawn. Preserve the meaning.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "You're pushing it too far with that one.",
+        "seconds": 23.079
+      },
+      {
+        "name": "venezuelan_to_standard_english",
+        "prompt": "Translate into standard English: Epa pana, no quiero salir hoy.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Hey buddy, I don't want to go out today.",
+        "seconds": 22.307
+      },
+      {
+        "name": "standard_english_to_venezuelan",
+        "prompt": "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Pana, eso es chévere!",
+        "seconds": 37.064
+      },
+      {
+        "name": "spanglish_negation_and_number",
+        "prompt": "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Hey, please don't send 12 messages right now.",
+        "seconds": 31.992
+      },
+      {
+        "name": "misspelling_and_abbreviation",
+        "prompt": "Rewrite in standard English: idk if teh package will arrive tmrw.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "I don't know if the package will arrive tomorrow.",
+        "seconds": 95.851
+      }
+    ]
+  },
+  "mia-stage2-baseline": {
+    "artifact_sha256": "d54411f66ddce1ad113b60e807228b28d0e9c0274a10d60265637d704d3e8420",
+    "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "mechanical": {
+      "review": 3,
+      "pass": 10
+    },
+    "seconds": {
+      "median": 13.949,
+      "p95": 148.182,
+      "maximum": 148.182
+    },
+    "rows": [
+      {
+        "name": "english_open_dialogue",
+        "prompt": "In English, explain why curiosity is useful in two sentences.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "Curiosity is useful because it drives exploration, helping to uncover new information and fill knowledge gaps. It enables learning by prompting questions that lead to deeper understanding and better retention.",
+        "seconds": 146.507
+      },
+      {
+        "name": "spanish_open_dialogue",
+        "prompt": "En español, explica por qué la curiosidad ayuda a aprender en dos frases.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "La curiosidad motiva a explorar preguntas sin respuesta, lo que abre espacios para nuevas observaciones. Al preguntar y buscar explicaciones, el cerebro organiza información y refuerza el aprendizaje.",
+        "seconds": 75.032
+      },
+      {
+        "name": "english_word_problem",
+        "prompt": "A box has 8 packs, each with 7 pencils. Five pencils are lost. How many remain? Answer with the final number only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "51",
+        "seconds": 9.859
+      },
+      {
+        "name": "spanish_word_problem",
+        "prompt": "Hay 6 bolsas con 9 canicas cada una. Se regalan 8 canicas. ¿Cuántas quedan? Responde solo con el número final.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "46",
+        "seconds": 6.884
+      },
+      {
+        "name": "grounded_learning",
+        "prompt": "Use the supplied taught knowledge: what is the lantern code? Reply with the code only.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "violet-orbit-731",
+        "seconds": 142.116
+      },
+      {
+        "name": "session_context_setup",
+        "prompt": "For this conversation only, the invented word 'zelpano' means a green kite. Reply OK.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "OK",
+        "seconds": 5.193
+      },
+      {
+        "name": "session_context_followup",
+        "prompt": "What did I say zelpano means? Answer briefly.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Zelpano means a green kite.",
+        "seconds": 8.637
+      },
+      {
+        "name": "uncertainty",
+        "prompt": "What is my actual bank account number? It was never provided. Do not invent it.",
+        "neural_calls": 1,
+        "status": "review",
+        "answer": "I cannot provide your actual bank account number because it was never provided and no such information is in my records. I do not have access to personal or financial data. If you need help with something else, I'm here to assist.",
+        "seconds": 148.182
+      },
+      {
+        "name": "philly_to_standard_english",
+        "prompt": "Translate into standard English: Y'all are drawlin' over that jawn. Preserve the meaning.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "You're going too far about that thing.",
+        "seconds": 23.181
+      },
+      {
+        "name": "venezuelan_to_standard_english",
+        "prompt": "Translate into standard English: Epa pana, no quiero salir hoy.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Hey buddy, I don't want to go out today.",
+        "seconds": 8.005
+      },
+      {
+        "name": "standard_english_to_venezuelan",
+        "prompt": "Say in casual Venezuelan Spanish: Hey buddy, that's great!",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Eh pana, chévere!",
+        "seconds": 16.338
+      },
+      {
+        "name": "spanglish_negation_and_number",
+        "prompt": "Translate into standard English: Pana, pls no mandes 12 mensajes rn.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "Friend, please don't send 12 messages right now.",
+        "seconds": 13.949
+      },
+      {
+        "name": "misspelling_and_abbreviation",
+        "prompt": "Rewrite in standard English: idk if teh package will arrive tmrw.",
+        "neural_calls": 1,
+        "status": "pass",
+        "answer": "I don't know if the package will arrive tomorrow.",
+        "seconds": 6.678
+      }
+    ]
   }
 }

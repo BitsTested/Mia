@@ -245,6 +245,24 @@
   ],
   "51227908107": [
     {
+      "id": 17621196567,
+      "name": "mia-096-windows-runtime",
+      "digest": "sha256:6eb285c1e671cc51dbcbbfc29602cec2b054954977ed9774ef3d17b3bd25703a",
+      "size_in_bytes": 16587,
+      "created_at": "2026-12-23T02:50:00Z",
+      "expires_at": "2027-03-23T02:33:48Z",
+      "url": "https://github.com/BitsTested/Mia/actions/runs/51227908107/artifacts/17621196567"
+    },
+    {
+      "id": 17620421364,
+      "name": "mia-096-controlled-ally-kit",
+      "digest": "sha256:25e25c24b964730cad275aecdbf2173c3cfea6c295b94a71293986d875cfdfdf",
+      "size_in_bytes": 49582446,
+      "created_at": "2026-12-23T02:40:13Z",
+      "expires_at": "2027-03-23T02:33:48Z",
+      "url": "https://github.com/BitsTested/Mia/actions/runs/51227908107/artifacts/17620421364"
+    },
+    {
       "id": 17620060049,
       "name": "mia-096-windows-recovery-evidence",
       "digest": "sha256:4876c6654d9a059edc2e5eb1dda4724be6e29e0a5b93eaaf6060b8188e33a24b",
@@ -321,10 +339,29 @@
       "url": "https://github.com/BitsTested/Mia/actions/runs/51227908179/artifacts/17618018208"
     }
   ],
-  "51227908093": [],
+  "51227908093": [
+    {
+      "id": 17620053189,
+      "name": "mia-stage2-baseline",
+      "digest": "sha256:d54411f66ddce1ad113b60e807228b28d0e9c0274a10d60265637d704d3e8420",
+      "size_in_bytes": 4413,
+      "created_at": "2026-12-23T02:43:04Z",
+      "expires_at": "2027-03-23T02:25:35Z",
+      "url": "https://github.com/BitsTested/Mia/actions/runs/51227908093/artifacts/17620053189"
+    }
+  ],
   "51227908253": [],
   "51227908089": [],
   "51227908113": [
+    {
+      "id": 17619687003,
+      "name": "handheld-cpu-full-baseline",
+      "digest": "sha256:a64351fbd03c9dc7cf83b6d05b7f279045941857a3d2c887d1bd2a2ad419263e",
+      "size_in_bytes": 6335,
+      "created_at": "2026-12-23T02:43:24Z",
+      "expires_at": "2027-03-23T02:25:35Z",
+      "url": "https://github.com/BitsTested/Mia/actions/runs/51227908113/artifacts/17619687003"
+    },
     {
       "id": 17619197791,
       "name": "handheld-cpu-compact-context",
@@ -418,6 +455,93 @@
       "created_at": "2026-12-23T02:35:11Z",
       "expires_at": "2027-03-23T02:25:36Z",
       "url": "https://github.com/BitsTested/Mia/actions/runs/51227908416/artifacts/17619293762"
+    }
+  ],
+  "51221947325": [
+    {
+      "id": 17617890007,
+      "name": "mia-application-package-report",
+      "digest": "sha256:dd5f87a7ae4323c277c5eab94577fedbe33aa5da415ee44cee75faf705c740c5",
+      "size_in_bytes": 69773,
+      "created_at": "2026-12-23T01:59:22Z",
+      "expires_at": "2027-03-23T01:48:43Z",
+      "url": "https://github.com/BitsTested/Mia/actions/runs/51221947325/artifacts/17617890007"
+    },
+    {
+      "id": 17616681048,
+      "name": "mia-animation-cell-audit",
+      "digest": "sha256:b9435d0cdcd987fabee5a404cd92c5f9962de907d9b26588733e4d9ebf2d9fa2",
+      "size_in_bytes": 11405370,
+      "created_at": "2026-12-23T01:49:09Z",
+      "expires_at": "2027-03-23T01:48:43Z",
+      "url": "https://github.com/BitsTested/Mia/actions/runs/51221947325/artifacts/17616681048"
+    },
+    {
+      "id": 17615877862,
+      "name": "mia-desktop-test-screenshots",
+      "digest": "sha256:2cb16f1188880b913f334a5f9443c46aef314969d074c5afc8630447252aa109",
+      "size_in_bytes": 1227917,
+      "created_at": "2026-12-23T01:50:06Z",
+      "expires_at": "2027-01-06T01:50:06Z",
+      "url": "https://github.com/BitsTested/Mia/actions/runs/51221947325/artifacts/17615877862"
+    }
+  ],
+  "51223689782": [
+    {
+      "id": 17617636970,
+      "name": "mia-desktop-test-screenshots",
+      "digest": "sha256:d38184028c24ca68712e0ca7c4c3c819cc9b233cd95d2ff6b3c9d262817c5517",
+      "size_in_bytes": 1226390,
+      "created_at": "2026-12-23T02:02:03Z",
+      "expires_at": "2027-01-06T02:02:01Z",
+      "url": "https://github.com/BitsTested/Mia/actions/runs/51223689782/artifacts/17617636970"
+    },
+    {
+      "id": 17617540794,
+      "name": "mia-animation-cell-audit",
+      "digest": "sha256:de26182388a493cbac6aeb86e07d0ae56f2a9837b86b08edb25929c62503f9f0",
+      "size_in_bytes": 11405370,
+      "created_at": "2026-12-23T02:00:56Z",
+      "expires_at": "2027-03-23T01:59:54Z",
+      "url": "https://github.com/BitsTested/Mia/actions/runs/51223689782/artifacts/17617540794"
+    },
+    {
+      "id": 17616058907,
+      "name": "mia-application-package-report",
+      "digest": "sha256:0594305f35cdaabf20a46b36ede973fcc1079f9dc7884deef26d62dc99318d12",
+      "size_in_bytes": 69807,
+      "created_at": "2026-12-23T02:06:44Z",
+      "expires_at": "2027-03-23T01:59:54Z",
+      "url": "https://github.com/BitsTested/Mia/actions/runs/51223689782/artifacts/17616058907"
+    }
+  ],
+  "51225545475": [
+    {
+      "id": 17618700981,
+      "name": "mia-application-package-report",
+      "digest": "sha256:9c56a98ca8bd48ceeeb4af8dbae44f9b5720850e63d62a02079e848e64a3e8f4",
+      "size_in_bytes": 69849,
+      "created_at": "2026-12-23T02:17:58Z",
+      "expires_at": "2027-03-23T02:11:11Z",
+      "url": "https://github.com/BitsTested/Mia/actions/runs/51225545475/artifacts/17618700981"
+    },
+    {
+      "id": 17618655536,
+      "name": "mia-animation-cell-audit",
+      "digest": "sha256:bbc183eea9e9238f763f79216c31ece973558ef2fa4ede553d55135345095fd5",
+      "size_in_bytes": 11405370,
+      "created_at": "2026-12-23T02:11:52Z",
+      "expires_at": "2027-03-23T02:11:11Z",
+      "url": "https://github.com/BitsTested/Mia/actions/runs/51225545475/artifacts/17618655536"
+    },
+    {
+      "id": 17617871679,
+      "name": "mia-desktop-test-screenshots",
+      "digest": "sha256:a7532d521790c1902b0e59b310ef07e3d16fa5721f3f9f857630f163677754fe",
+      "size_in_bytes": 1226129,
+      "created_at": "2026-12-23T02:13:20Z",
+      "expires_at": "2027-01-06T02:13:19Z",
+      "url": "https://github.com/BitsTested/Mia/actions/runs/51225545475/artifacts/17617871679"
     }
   ]
 }
