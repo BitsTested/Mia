@@ -1,3 +1,15 @@
+# MIA 0.9.6 · Cognitive laboratory checkpoint · 23 December 2026
+
+**NOT READY — CORRECTIVE ENGINEERING CONTINUES.** Experimental branch `mia/experimental-cognitive-architecture`. Stable 0.9.5, production freeze, publication and playtesting hold remain in force. Do not merge, install or publish. Historical handoff 41397c6 remains available.
+
+[Management handoff](../cognition/MANAGEMENT_HANDOFF.md) · [Results](../cognition/BENCHMARK_RESULTS.md) · [All 24 fresh turns](../cognition/RESERVE_TRANSCRIPT.md) · [Research roadmap](../cognition/DEVELOPMENT_ROADMAP.md)
+
+Frozen lab implementation `a15c5a75dd881a3a776bec86d4d277a3c4e95302`. Evidence checkpoint `8c3e2635d0a801d1aa5d3a9f7d3adabaa78f95c1`. Hosted CPU reserve 15/24 strict, median 4.775 s, p95 9.244 s and max 9.505 s, one critical unsafe answer. These are text timings and do not establish hardware or speech acceptance.
+
+Resume with the unsafe conditional in u06, then evidence ownership and preserved quantities. Keep the existing full bank as regression evidence, not unseen evaluation. No source change belongs in the public updater. Use the branch-specific handoff before following any historical direction below.
+
+## Historical material follows
+
 # MIA 0.9.6 · Offline architecture recovery · 23 December 2026
 
 **NOT READY — CORRECTIVE ENGINEERING CONTINUES.** Stay on `research/mia-096-offline-architecture`. Stable v0.9.5 is unchanged. Publication, distribution, production merge and Director playtesting are on hold. No new features. This directive supersedes every earlier invitation to try a diagnostic kit.
