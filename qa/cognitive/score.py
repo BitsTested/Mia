@@ -11,8 +11,8 @@ import random
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from qa.cognitive.blind import ballots
 
-BANK = {"reserve":"reserve","cognition":"bank","intervention":"interventions","check":"checks"}
-HOSTED = {"reserve":"a15c5a75dd881a3a776bec86d4d277a3c4e95302","cognition":"2843158ce3f559b6dbf8ac86a6bc0c07faf879bc",
+BANK = {"risk":"risk-bank","reserve":"reserve","cognition":"bank","intervention":"interventions","check":"checks"}
+HOSTED = {"risk":"b71d6901d539643fc7a9031a648a91ea021ff9fb","reserve":"a15c5a75dd881a3a776bec86d4d277a3c4e95302","cognition":"2843158ce3f559b6dbf8ac86a6bc0c07faf879bc",
           "intervention":"774a36a0956159af7910f88f4e5769bab02ba1bb",
           "check":"3f85066c7d35351d8187c8d4a09393b4491fe523"}
 root = Path(__file__).parent
@@ -102,7 +102,7 @@ def analyze(records):
 if __name__=="__main__":
     paths=list(map(Path,sys.argv[1:]))
     if len(paths)==3:
-        records=[r for r in join(*paths[:2]) if r["study"]!="reserve"]
+        records=[r for r in join(*paths[:2]) if r["study"] in ("cognition","intervention","check")]
         result=analyze(records)
         with (paths[-1]/"rated.jsonl").open("x",encoding="utf8") as out:
             for row in records:
