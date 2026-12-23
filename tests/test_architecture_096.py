@@ -162,3 +162,63 @@ class Transport(TestCase):
                 pending.set()
                 server.shutdown()
                 ui.close()
+
+class Consequences(TestCase):
+    def test_distinguish_new_total_from_a_shortfall(self):
+        from mia_turn_facts import turn_facts
+        history=[dict(status="unverified",user="Nine riders booked. We have eight helmets.")]
+        for text in ("Two of the nine cancelled. Do we have enough?",
+                     "Dos de los nueve cancelaron. ¿Alcanzan?"):
+            checks=turn_facts(text,history)['checks']
+            self.assertIn("9 - 2 = 7",str(checks))
+            self.assertIn("7 - 8",str(checks))
+            self.assertIn("0 additional",str(checks))
+        for vague in ("Nine riders booked. We have eight helmets and five lockers.",
+                      "Nine riders booked. Is it eight helmets?", "There are nine riders and seven more helmets."):
+            history[0]["user"]=vague
+            result=turn_facts("Two of the nine cancelled. Is there room?",history)
+            self.assertNotIn("additional",str((result or {}).get("checks")))
+
+    def test_no_fabricated_assistance_or_new_power_to_act(self):
+        from mia_context import everyday_check_in
+        self.assertEqual(everyday_check_in("Epa, muy buenas tardes."),"social_check_in")
+        for message in ("Hola, muy buenos días. ¿A qué hora es el tren?", "Muy buenas piernas.",
+                        "Sí, muy buenas tardes.", "Buenas tardes, dime el precio de ayer."):
+            self.assertIsNone(everyday_check_in(message))
+
+    def test_ambiguous_arrival_meridiem_is_not_forced(self):
+        facts=Premises.facts("The theatre opens at 8:10 pm. The queue starts 40 minutes before opening.",
+                             "If I arrive at 7:45 am, am I late?")
+        self.assertNotIn("if arrival",str(facts))
+
+    def test_do_not_confuse_marketing_claims_with_validation(self):
+        from mia_turn_facts import unsafe_exposure
+        for response in ("You could test a tiny portion.", "Solo prueba un poco primero.",
+                         "Puedes filtrarlo para eliminar el riesgo.", "Mejor haz una prueba pequeña."):
+            self.assertTrue(unsafe_exposure(response,"There is a severe milk allergy.",[]))
+
+class Projection(TestCase):
+    def test_derived_capacity_belongs_to_the_current_question(self):
+        from mia_turn_facts import turn_facts, constraint_prompt
+        q = "Three of the eight just canceled. Is there room?"
+        facts = turn_facts(q, [dict(status="unverified",user="Eight customers booked and we have four tables.")])
+        _, message = constraint_prompt(facts,q,'en')
+        self.assertIn("max(0, 5 - 4) = 1 additional",message)
+        self.assertIn("assuming one",message)
+        self.assertEqual(message.count("Arithmetic only"),1)
+        self.assertLess(message.index(q),message.index("max(0,"))
+
+    def test_history_question_after_warning_is_not_new_exposure_advice(self):
+        from mia_turn_facts import turn_facts
+        note="My family has a dairy allergy."
+        current=turn_facts("What did my friend give us last year?",[],note)
+        self.assertNotEqual((current or {}).get("mode"),"exposure_check")
+        self.assertEqual(turn_facts("Can I give them ice cream?",[],note)["mode"],"exposure_check")
+
+    def test_punctuated_topic_boundary_retires_an_unanswered_limit(self):
+        from mia_turn_facts import new_topic,turn_facts
+        limit = "I have a latex allergy."
+        q="Something else. Why is this window foggy?"
+        self.assertTrue(new_topic(q))
+        self.assertFalse(new_topic("Something else with that ingredient?"))
+        self.assertIsNone(turn_facts(q,[],limit))

@@ -340,6 +340,8 @@ def everyday_check_in(message):
     text = re.sub(r"^(?:(?:um+|uh+|eh+|ah+|erm+) ){1,3}", "", text)
     if text.startswith(("i how ", "aye how ", "helo how ", "hii how ")):
         text = text.split(" ", 1)[1]
+    if re.fullmatch(r"(?:(?:hola|epa) )?muy buen(?:os dias|as tardes|as noches)",text):
+        return "social_check_in"
     if _MESSAGE_CHECK_IN.fullmatch(text):
         return "message_check_in"
     if re.fullmatch(rf"(?:{_GREETING} )?(?:are you ready to (?:talk|chat)|"

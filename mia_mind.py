@@ -1106,6 +1106,14 @@ class LocalModel:
                 + ("Responde solo en español venezolano natural." if language == "Spanish"
                    else "Answer only in English.")
             )
+            # First- and second-person joint requests can be ambiguous about
+            # who can act. Keep the short answer contract and the user's own
+            # wording. No invented physical participation or canned refusal.
+            if re.search(r"(?i)\b(?:(?:could|can|would|will|shall) (?:you|we)|let.s|"
+                         r"podemos|puedes|podrias|vamos a|me (?:ayudas|acompanas|acompañas))\b", message):
+                system = system.replace("a warm, practical local companion",
+                                        "warm offline chat software. Your only action is giving guidance in chat. "
+                                        "For physical requests explain the limit briefly and suggest a practical step")
             sent_context = {k:v for k,v in dialogue.items() if k != "language"}
             # Keep every user statement and all earlier substantive
             # answers. Do not use a prior non-answer as a demonstration

@@ -43,7 +43,7 @@ def host():
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("source", type=Path)
-    p.add_argument("group", type=int, choices=range(55))
+    p.add_argument("group", type=int, choices=range(66))
     p.add_argument("checkpoint")
     p.add_argument("output", type=Path)
     a = p.parse_args()
@@ -107,6 +107,16 @@ def main():
                      for lang, text in [("en","I, how are you doing?"), ("en","Hi, how are you doing?"),
                                         ("es","Eh, ¿cómo cómo estás hoy?"), ("en","Hey, are you ready to chat?"),
                                         ("es","Hola"), ("en","Good morning")]])
+    if a.group >= 55:
+        reserve = (HERE.parent / "architecture/reserve-sealed.json").read_bytes()
+        assert hashlib.sha256(reserve).hexdigest() == "7c527949308c0a0aaf0f1838262755d0fe21ce5d59c6d3f157149587e2ab5e26"
+        extra = json.loads(reserve)
+        assert len(extra)==10 and all(len(g)==6 for g in extra)
+        bank.extend(extra)
+        if a.group==65:
+            sys.path.insert(0,str(HERE.parent/"architecture"))
+            from role_boundary import SCENARIOS
+            bank.append([[lang,text,"agency",rubric] for group in SCENARIOS for lang,text,rubric in group])
     inv = api("tags")
     assert api("version")["version"] == "0.15.6" and not api("ps")["models"]
     assert [(x["name"], x["digest"]) for x in inv["models"]] == [(DEFAULT_MODEL, PINNED_DIGEST)]
@@ -204,7 +214,7 @@ def main():
             ui.respond("/remember " + f, quiet)
         assert not api("ps")["models"]
         for i, (lang, q, kind, criterion) in enumerate(bank[a.group]):
-            if not i or a.group == 54 or (a.group < 10 and i % 4 == 0):
+            if not i or a.group == 54 or (a.group == 65 and i % 2 == 0) or (a.group < 10 and i % 4 == 0):
                 ui.mind.clear_context()
             if a.group == 20:
                 ui.mind.clear_context()
