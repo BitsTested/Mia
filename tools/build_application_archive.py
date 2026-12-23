@@ -11,7 +11,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[1]
 LIMIT=40*1024*1024
 EXPANDED_LIMIT=100*1024*1024
-EXCLUDED_PREFIXES=(".github/","qa/","tests/","docs/roadmaps/")
+EXCLUDED_PREFIXES=(".github/","qa/","tests/","docs/roadmaps/","docs/cognition/","cognitive_lab/")
 EXCLUDED_FILES={"docs/MIA_Development_Handoff_0.8.5.docx","docs/DEVELOPMENT_HANDOFF.md"}
 REQUIRED={"MIA-VERSION.txt","mia_mind.py","mia_cognition.py","mia_desktop.pyw",
           "mia_desktop_session.py","mia_maintenance.py","mia_update.py","mia_release.py",
