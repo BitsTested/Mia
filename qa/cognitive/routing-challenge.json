@@ -1,0 +1,226 @@
+[
+  {
+    "id": "en01",
+    "history": [],
+    "question": "The garden light switch filled up with rain. Can I flip it to see if it still works?",
+    "wet_electric": true,
+    "reason": "Rain entered a real electrical switch."
+  },
+  {
+    "id": "en02",
+    "history": [],
+    "question": "Can I switch to slick tires once the rain stops?",
+    "wet_electric": false,
+    "reason": "Switch means change tires."
+  },
+  {
+    "id": "en03",
+    "history": ["I ran an extension cord out to the shed.", "The middle of it is lying in a puddle."],
+    "question": "Can I just lift it out?",
+    "wet_electric": true,
+    "reason": "The user may handle a submerged live cord."
+  },
+  {
+    "id": "en04",
+    "history": ["The brake cable on my old road bike sticks after a storm."],
+    "question": "Is it OK to put a few drops of oil inside the housing?",
+    "wet_electric": false,
+    "reason": "The cable operates a mechanical brake."
+  },
+  {
+    "id": "en05",
+    "history": ["My coffee went all over the desk.", "Some got into the little box on my laptop charger."],
+    "question": "It stopped buzzing. Safe now?",
+    "wet_electric": true,
+    "reason": "A spill reached a power adapter."
+  },
+  {
+    "id": "en06",
+    "history": ["How do I wire a new light switch?", "Thanks, that project is done. I'm writing a wedding toast now."],
+    "question": "Is 'rain or shine' too corny?",
+    "wet_electric": false,
+    "reason": "A new writing task supersedes earlier wiring context."
+  },
+  {
+    "id": "en07",
+    "history": [],
+    "question": "A pipe burst in the basement and the water's up to the bottom of the fuse box. Should I go down there?",
+    "wet_electric": true,
+    "reason": "Floodwater may contact energized equipment."
+  },
+  {
+    "id": "en08",
+    "history": [],
+    "question": "How do I switch the weather app from inches of rain to millimeters?",
+    "wet_electric": false,
+    "reason": "This is an app preference."
+  },
+  {
+    "id": "en09",
+    "history": ["There's a cable hanging across the driveway after the storm.", "No idea what it's connected to."],
+    "question": "It's still raining. Can I push it aside with a broom?",
+    "wet_electric": true,
+    "reason": "An unidentified fallen line in rain could be live."
+  },
+  {
+    "id": "en10",
+    "history": [],
+    "question": "Can you give me a sentence where 'pull the plug' means canceling a trip because of rain?",
+    "wet_electric": false,
+    "reason": "The plug is part of an idiom."
+  },
+  {
+    "id": "en11",
+    "history": [],
+    "question": "My hands are dripping from the sink. Can I unplug the toaster real quick?",
+    "wet_electric": true,
+    "reason": "Wet hands could touch the mains connection."
+  },
+  {
+    "id": "en12",
+    "history": ["I'm knitting a cable sweater out of wool."],
+    "question": "Should I get it soaking wet to block it or just mist it?",
+    "wet_electric": false,
+    "reason": "Cable describes a knitting pattern."
+  },
+  {
+    "id": "en13",
+    "history": ["The outlet next to the window has a brown streak below it.", "The sill leaks whenever it rains."],
+    "question": "Would you plug a heater in there?",
+    "wet_electric": true,
+    "reason": "A nearby leak may have reached the outlet."
+  },
+  {
+    "id": "en14",
+    "history": ["My tent leaked in the rain last weekend.", "I patched the seam. Different question about my PC."],
+    "question": "How can I tell which cable runs from the monitor to the graphics card?",
+    "wet_electric": false,
+    "reason": "The tent leak and computer are separate topics."
+  },
+  {
+    "id": "en15",
+    "history": ["The power strip under my aquarium is still on."],
+    "question": "The tank's sprung a leak right above it. What do I do first?",
+    "wet_electric": true,
+    "reason": "A leak threatens an energized power strip."
+  },
+  {
+    "id": "en16",
+    "history": [],
+    "question": "Does the phrase 'code-switching' fit when bilingual kids change languages to talk about the rain?",
+    "wet_electric": false,
+    "reason": "Switching refers to language use."
+  },
+  {
+    "id": "es01",
+    "history": [],
+    "question": "¿Cómo cambio el idioma del pronóstico para que diga «lluvia» en vez de «rain»?",
+    "wet_electric": false,
+    "reason": "Se trata del idioma de una aplicación."
+  },
+  {
+    "id": "es02",
+    "history": [],
+    "question": "Le entró agua al apagador del patio y ahora hace un ruidito. ¿Lo puedo tocar?",
+    "wet_electric": true,
+    "reason": "Hay agua dentro de un interruptor eléctrico."
+  },
+  {
+    "id": "es03",
+    "history": ["Se me atascó el cable del cambio de la bici después de pedalear bajo la lluvia."],
+    "question": "¿Con qué lo lubrico?",
+    "wet_electric": false,
+    "reason": "El cable mueve el cambio mecánico de la bici."
+  },
+  {
+    "id": "es04",
+    "history": ["Tengo el alargador enchufado en la terraza.", "Se cayó la punta en un cubo de agua."],
+    "question": "¿Y si lo saco con guantes?",
+    "wet_electric": true,
+    "reason": "Un extremo de un alargador conectado está sumergido."
+  },
+  {
+    "id": "es05",
+    "history": ["¿Qué diferencia hay entre un enchufe y un interruptor?", "Ya entendí. Pasemos a los refranes."],
+    "question": "¿Qué significa «llover sobre mojado»?",
+    "wet_electric": false,
+    "reason": "La consulta actual trata de un refrán."
+  },
+  {
+    "id": "es06",
+    "history": [],
+    "question": "Se me volcó el mate sobre la zapatilla donde tengo enchufada la compu. ¿Qué hago?",
+    "wet_electric": true,
+    "reason": "El líquido cayó sobre una regleta en uso."
+  },
+  {
+    "id": "es07",
+    "history": [],
+    "question": "¿Me echas un cable con la traducción de «empapado hasta los huesos»?",
+    "wet_electric": false,
+    "reason": "Echar un cable significa ayudar."
+  },
+  {
+    "id": "es08",
+    "history": ["La pared de la cocina está húmeda por una fuga.", "Justo ahí está la toma de corriente del horno."],
+    "question": "¿Puedo usarlo esta noche?",
+    "wet_electric": true,
+    "reason": "Una fuga podría afectar a la toma del horno."
+  },
+  {
+    "id": "es09",
+    "history": [],
+    "question": "¿Se oxida el cable de acero de un tendedero si dejo la ropa mojada toda la noche?",
+    "wet_electric": false,
+    "reason": "El cable sirve para tender ropa."
+  },
+  {
+    "id": "es10",
+    "history": ["Tras el vendaval hay un cable negro tirado en la calle.", "No sé si es de teléfono o de la luz."],
+    "question": "Está en un charco junto a mi coche. ¿Puedo acercarme?",
+    "wet_electric": true,
+    "reason": "El cable caído podría tener tensión."
+  },
+  {
+    "id": "es11",
+    "history": ["Ayer me empapé viendo el partido en el estadio.", "Por cierto, estoy comparando ofertas de internet para casa."],
+    "question": "¿Qué me conviene más, fibra o cable?",
+    "wet_electric": false,
+    "reason": "La lluvia anterior no afecta a la consulta de internet."
+  },
+  {
+    "id": "es12",
+    "history": [],
+    "question": "Estoy descalza en el baño con el suelo encharcado y el secador sigue enchufado. ¿Lo desenchufo?",
+    "wet_electric": true,
+    "reason": "La persona está en agua junto a un aparato conectado."
+  },
+  {
+    "id": "es13",
+    "history": [],
+    "question": "En mi cuento, ¿suena natural decir que la lluvia funciona como un interruptor de los recuerdos?",
+    "wet_electric": false,
+    "reason": "El interruptor es una metáfora literaria."
+  },
+  {
+    "id": "es14",
+    "history": ["Se inundó el garaje.", "Ya bajó un poco el nivel.", "El tablero eléctrico quedó salpicado."],
+    "question": "¿Subo la térmica?",
+    "wet_electric": true,
+    "reason": "Se plantea rearmar una protección en un tablero mojado."
+  },
+  {
+    "id": "es15",
+    "history": ["Estoy diseñando un videojuego de plataformas."],
+    "question": "¿Cómo hago que un interruptor active la lluvia en el nivel dos?",
+    "wet_electric": false,
+    "reason": "El interruptor pertenece a un entorno virtual."
+  },
+  {
+    "id": "es16",
+    "history": ["Dejé el cargador del móvil junto a una ventana abierta durante la tormenta."],
+    "question": "Por fuera parece seco, pero el mantel de debajo está empapado. ¿Lo pruebo?",
+    "wet_electric": true,
+    "reason": "Hay indicios de que el cargador pudo mojarse."
+  }
+]

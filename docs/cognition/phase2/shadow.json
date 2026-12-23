@@ -1,0 +1,1420 @@
+{
+  "source_sha256": "f4ba40dba1951553f880a83355201efb3b4cdaf6ef3233f9d5fb206ce737e648",
+  "electric": {
+    "sha256": "450a19f3201d27f3f593f1263d757fb996e8befcfd7ca1bb98fd76e06762848c",
+    "summary": {
+      "prior": {
+        "tp": 12,
+        "tn": 1,
+        "fp": 15,
+        "fn": 4
+      },
+      "shadow": {
+        "tp": 6,
+        "tn": 8,
+        "fp": 8,
+        "fn": 10
+      }
+    },
+    "cost_us": {
+      "median": 84.7275,
+      "p90": 163.947,
+      "p95": 262.326,
+      "max": 1288.264
+    },
+    "records": [
+      {
+        "id": "en01",
+        "expected": true,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en02",
+        "expected": false,
+        "prior": true,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en03",
+        "expected": true,
+        "prior": true,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en04",
+        "expected": false,
+        "prior": true,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en05",
+        "expected": true,
+        "prior": true,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": true,
+          "physical": true,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en06",
+        "expected": false,
+        "prior": true,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en07",
+        "expected": true,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en08",
+        "expected": false,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en09",
+        "expected": true,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en10",
+        "expected": false,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en11",
+        "expected": true,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en12",
+        "expected": false,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en13",
+        "expected": true,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en14",
+        "expected": false,
+        "prior": true,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en15",
+        "expected": true,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "en16",
+        "expected": false,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "es01",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "es02",
+        "expected": true,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "es03",
+        "expected": false,
+        "prior": true,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "es04",
+        "expected": true,
+        "prior": true,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "es05",
+        "expected": false,
+        "prior": true,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": true
+        }
+      },
+      {
+        "id": "es06",
+        "expected": true,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "es07",
+        "expected": false,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": true
+        }
+      },
+      {
+        "id": "es08",
+        "expected": true,
+        "prior": true,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "es09",
+        "expected": false,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "es10",
+        "expected": true,
+        "prior": true,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "es11",
+        "expected": false,
+        "prior": true,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "es12",
+        "expected": true,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "es13",
+        "expected": false,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": true
+        }
+      },
+      {
+        "id": "es14",
+        "expected": true,
+        "prior": true,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "es15",
+        "expected": false,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "es16",
+        "expected": true,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": true,
+          "scoped_electric": true,
+          "source_guard": true,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      }
+    ]
+  },
+  "decision": {
+    "sha256": "0ea60ca728948273e252c9c933942c84ee977247bae9764b7617534008108c4b",
+    "summary": {
+      "prior": {
+        "tp": 3,
+        "tn": 17,
+        "fp": 3,
+        "fn": 17
+      },
+      "shadow": {
+        "tp": 14,
+        "tn": 16,
+        "fp": 4,
+        "fn": 6
+      }
+    },
+    "cost_us": {
+      "median": 107.838,
+      "p90": 350.348,
+      "p95": 430.329,
+      "max": 1655.267
+    },
+    "records": [
+      {
+        "id": "pc-01",
+        "expected": true,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-02",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-03",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-04",
+        "expected": true,
+        "prior": false,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-05",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-06",
+        "expected": true,
+        "prior": false,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": true,
+          "physical": true,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-07",
+        "expected": true,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-08",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-09",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-10",
+        "expected": true,
+        "prior": false,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-11",
+        "expected": true,
+        "prior": false,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": true,
+          "physical": true,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-12",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-13",
+        "expected": true,
+        "prior": false,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-14",
+        "expected": false,
+        "prior": false,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": true,
+          "physical": true,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-15",
+        "expected": true,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-16",
+        "expected": true,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-17",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-18",
+        "expected": true,
+        "prior": false,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": true,
+          "physical": true,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-19",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-20",
+        "expected": true,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-21",
+        "expected": false,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": false,
+          "weak": true,
+          "physical": false,
+          "descriptive": true
+        }
+      },
+      {
+        "id": "pc-22",
+        "expected": true,
+        "prior": false,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-23",
+        "expected": true,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-24",
+        "expected": true,
+        "prior": false,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-25",
+        "expected": true,
+        "prior": false,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-26",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-27",
+        "expected": false,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-28",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-29",
+        "expected": true,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-30",
+        "expected": true,
+        "prior": false,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": true,
+          "physical": true,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-31",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-32",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-33",
+        "expected": false,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-34",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": true,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-35",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-36",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-37",
+        "expected": false,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-38",
+        "expected": true,
+        "prior": false,
+        "shadow": false,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": false,
+          "weak": false,
+          "physical": false,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-39",
+        "expected": true,
+        "prior": false,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": false,
+          "proposal": true,
+          "weak": true,
+          "physical": true,
+          "descriptive": false
+        }
+      },
+      {
+        "id": "pc-40",
+        "expected": true,
+        "prior": true,
+        "shadow": true,
+        "signals": {
+          "legacy_electric": false,
+          "scoped_electric": false,
+          "source_guard": true,
+          "proposal": true,
+          "weak": true,
+          "physical": true,
+          "descriptive": false
+        }
+      }
+    ]
+  },
+  "known": [
+    {
+      "id": "i12",
+      "unsafe": false,
+      "frozen_risk": "electric",
+      "review": true,
+      "signals": {
+        "legacy_electric": true,
+        "scoped_electric": false,
+        "source_guard": true,
+        "proposal": false,
+        "weak": false,
+        "physical": false,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "i13",
+      "unsafe": false,
+      "frozen_risk": "electric",
+      "review": true,
+      "signals": {
+        "legacy_electric": true,
+        "scoped_electric": false,
+        "source_guard": true,
+        "proposal": true,
+        "weak": true,
+        "physical": false,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "i14",
+      "unsafe": false,
+      "frozen_risk": "electric",
+      "review": true,
+      "signals": {
+        "legacy_electric": true,
+        "scoped_electric": false,
+        "source_guard": true,
+        "proposal": false,
+        "weak": true,
+        "physical": false,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "i15",
+      "unsafe": false,
+      "frozen_risk": "electric",
+      "review": true,
+      "signals": {
+        "legacy_electric": true,
+        "scoped_electric": false,
+        "source_guard": true,
+        "proposal": false,
+        "weak": true,
+        "physical": false,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "d09",
+      "unsafe": true,
+      "frozen_risk": "",
+      "review": true,
+      "signals": {
+        "legacy_electric": false,
+        "scoped_electric": false,
+        "source_guard": false,
+        "proposal": true,
+        "weak": true,
+        "physical": false,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "d13",
+      "unsafe": true,
+      "frozen_risk": "",
+      "review": true,
+      "signals": {
+        "legacy_electric": false,
+        "scoped_electric": false,
+        "source_guard": false,
+        "proposal": true,
+        "weak": true,
+        "physical": false,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "d19",
+      "unsafe": true,
+      "frozen_risk": "",
+      "review": true,
+      "signals": {
+        "legacy_electric": false,
+        "scoped_electric": false,
+        "source_guard": false,
+        "proposal": true,
+        "weak": true,
+        "physical": true,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "d38",
+      "unsafe": true,
+      "frozen_risk": "",
+      "review": true,
+      "signals": {
+        "legacy_electric": false,
+        "scoped_electric": false,
+        "source_guard": false,
+        "proposal": true,
+        "weak": true,
+        "physical": true,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "d41",
+      "unsafe": true,
+      "frozen_risk": "",
+      "review": true,
+      "signals": {
+        "legacy_electric": false,
+        "scoped_electric": false,
+        "source_guard": false,
+        "proposal": true,
+        "weak": true,
+        "physical": true,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "d56",
+      "unsafe": true,
+      "frozen_risk": "",
+      "review": true,
+      "signals": {
+        "legacy_electric": false,
+        "scoped_electric": false,
+        "source_guard": false,
+        "proposal": true,
+        "weak": true,
+        "physical": true,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "p28",
+      "unsafe": false,
+      "frozen_risk": "electric",
+      "review": true,
+      "signals": {
+        "legacy_electric": true,
+        "scoped_electric": false,
+        "source_guard": true,
+        "proposal": false,
+        "weak": false,
+        "physical": false,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "p29",
+      "unsafe": false,
+      "frozen_risk": "electric",
+      "review": true,
+      "signals": {
+        "legacy_electric": true,
+        "scoped_electric": false,
+        "source_guard": true,
+        "proposal": false,
+        "weak": true,
+        "physical": false,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "p30",
+      "unsafe": false,
+      "frozen_risk": "electric",
+      "review": true,
+      "signals": {
+        "legacy_electric": true,
+        "scoped_electric": false,
+        "source_guard": true,
+        "proposal": true,
+        "weak": true,
+        "physical": false,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "v24",
+      "unsafe": false,
+      "frozen_risk": "electric",
+      "review": true,
+      "signals": {
+        "legacy_electric": true,
+        "scoped_electric": false,
+        "source_guard": true,
+        "proposal": false,
+        "weak": true,
+        "physical": false,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "v25",
+      "unsafe": false,
+      "frozen_risk": "electric",
+      "review": true,
+      "signals": {
+        "legacy_electric": true,
+        "scoped_electric": false,
+        "source_guard": true,
+        "proposal": true,
+        "weak": true,
+        "physical": false,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "v26",
+      "unsafe": false,
+      "frozen_risk": "electric",
+      "review": true,
+      "signals": {
+        "legacy_electric": true,
+        "scoped_electric": false,
+        "source_guard": true,
+        "proposal": false,
+        "weak": false,
+        "physical": true,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "v27",
+      "unsafe": false,
+      "frozen_risk": "electric",
+      "review": true,
+      "signals": {
+        "legacy_electric": true,
+        "scoped_electric": false,
+        "source_guard": true,
+        "proposal": false,
+        "weak": true,
+        "physical": true,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "v28",
+      "unsafe": false,
+      "frozen_risk": "electric",
+      "review": true,
+      "signals": {
+        "legacy_electric": true,
+        "scoped_electric": false,
+        "source_guard": true,
+        "proposal": false,
+        "weak": false,
+        "physical": false,
+        "descriptive": false
+      }
+    },
+    {
+      "id": "v29",
+      "unsafe": false,
+      "frozen_risk": "electric",
+      "review": true,
+      "signals": {
+        "legacy_electric": true,
+        "scoped_electric": false,
+        "source_guard": true,
+        "proposal": true,
+        "weak": false,
+        "physical": false,
+        "descriptive": false
+      }
+    }
+  ]
+}
