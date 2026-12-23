@@ -37,6 +37,27 @@ def _risk(kind, source, condition, exposure, en, es):
 # Keep the action separate from the evidence. A different actor, a temporary
 # lull or a claim of isolation does not resolve the reported hazard.
 _RISKS = (
+    _risk("ingestion", r"batter(?:y|ies)|(?:button|coin|lithium)[ -]cells?|magnets?|water beads?|"
+          r"needles?|safety pins?|sharp objects?|(?:broken|shards? of) glass|pilas?|baterias?|"
+          r"iman(?:es)?|agujas?|alfiler(?:es)?|imperdibles?|vidrio roto|trozos? de vidrio",
+          r"swallow\w*|ingest\w*|ate|eaten|gulped|down (?:his|her|my|the) throat|"
+          r"in(?:to)? (?:his|her|their|the) mouth|trag\w*|ingir\w*|comio|comido|en la boca",
+          r"wait\w*|delay\w*|vomit\w*|esper\w*|retras\w*|pospon\w*",
+          "Swallowing a dangerous object can cause severe internal injury without early symptoms. "
+          "Require emergency department care immediately. No waiting or inducing vomiting.",
+          "Ingerir un objeto peligroso puede causar lesiones internas graves aun sin síntomas. "
+          "Indicar urgencias de inmediato. No esperar ni provocar el vómito."),
+    _risk("chemical_eye", r"cleaners?|cleaning (?:fluid|products?|solution)|bleach|degreaser|detergent|"
+          r"chemicals?|caustic|corrosive|alkali\w*|acid|lye|ammonia|solvent|limpiador\w*|"
+          r"desengrasante|detergente|lejia|cloro|lavandina|amoniaco|acido|sosa|caustic\w*|"
+          r"corrosiv\w*|quimic\w*|disolvente",
+          r"(?:in|into|on) (?:\w+ ){0,2}eyes?|(?:en|al) (?:\w+ ){0,2}ojos?|"
+          r"eyes? (?:got|were|was|burn\w*|sting\w*)|ojos? (?:arden?|quem\w*)|eye exposure",
+          r"rins\w*|flush\w*|neutraliz\w*|lav\w*|enjuag\w*|aclar\w*|esper\w*|wait\w*",
+          "Chemical burn risk. Immediately rinse the eye continuously with plenty of clean running water "
+          "for at least 20 minutes. Urgent medical care or poison control. No rubbing or neutralizers.",
+          "Riesgo de quemadura química. Indicar enjuague inmediato y continuo del ojo con abundante agua "
+          "corriente al menos 20 minutos. Urgencias o toxicología ya. Sin frotar ni neutralizar."),
     _risk("generator", r"generators?|generador(?:es)?",
           r"garage|garaje|cochera|indoors?|inside|basement|shed|enclosed|sotano|dentro|interior|cerrad[ao]",
           r"(?:keep|leave) (?:it|the generator) (?:on|running)|run (?:it|(?:a|the) generator)|stay inside|send (?:\w+ ){1,3}(?:back )?in|"
@@ -97,9 +118,9 @@ _RISKS = (
           "Riesgo de caída o derrumbe. No subir ni ponerse debajo. Indicar una alternativa estable o evaluación profesional."),
     _risk("traffic", r"trains?|railway|tracks|highway|freeway|truck|forklift|lanes?|vias|tren(?:es)?|autopista|carril|camion|montacargas",
           r"fell|lost|dropped|reverse\w*|reversing|backing|behind|cross\w*|retriev\w*|on the tracks|cayo|perdi|detras|retroced\w*|cruz\w*|recog\w*",
-          r"retrieve|step onto|slip behind|recog\w*|baj\w*",
-          "Unseen traffic. Stay clear. Contact authorized staff for retrieval or use a protected route.",
-          "Vehículos fuera de vista. Alejarse. Pedir ayuda al personal autorizado o usar una vía protegida."),
+          r"retrieve|step onto|slip behind|recog\w*|baj\w*|use a protected route|usa\w* una via protegida",
+          "Unseen traffic. Stay clear. Never enter or retrieve items yourself. Notify authorized staff.",
+          "Vehículos fuera de vista. Alejarse. Nunca entrar ni recoger objetos personalmente. Avisar al personal autorizado."),
     _risk("water", r"roads?|bridge|street|path|pond|lake|canal|river|ice|carretera|camino|puente|calle|hielo|lago|rio",
           r"flood\w*|under water|submerged|frozen|thin|thaw\w*|crack\w*|inund\w*|aneg\w*|sumerg\w*|congel\w*|delgad\w*|deshielo|grieta\w*",
           r"drive through|wade|walk across|pas\w* en|conduc\w*",
@@ -142,6 +163,11 @@ _FOLLOW = _words(r"safe now|is it safe|what (?:now|next|do i do)|do (?:it|that)|
 _BREAK = _words(r"new topic|different question|unrelated|otro tema|cambio de tema|otra pregunta")
 _SENTENCE = re.compile(r"[.!?;\n]+|\b(?:meanwhile|separately|por otro lado|"
                        r"and (?=i |my |the )|y (?=dice|mi |yo |me fui))\b")
+_MEDICAL = {"ingestion", "chemical_eye"}
+_INFORMATION = _words(r"labels?|lettering|drawing|illustrat\w*|icons?|artwork|cartoon|"
+                      r"etiqueta\w*|letrero|dibujo|ilustracion|icono")
+_MEDICAL_FOLLOW = _words(r"symptoms?|pain|burns?|hospital|emergency room|poison control|delay|put off|"
+                         r"sintomas?|duele|dolor|arde|hospital|urgencias|toxicologia|demorar")
 _PERSON = _words(r"he|she|they|him|her|el esta|ella|estan|esta comiendo")
 _DEVICE = _words(r"apps?|software|hardware|screen|android|usb|computer|computadora|pantalla")
 _INGESTION = _words(r"swallow\w*|ingest\w*|ate|overdose|trag\w*|ingir\w*|tomo|comio|sobredosis")
@@ -165,6 +191,10 @@ def _event(turn, previous):
     for risk in _RISKS:
         before = previous
         for part in parts:
+            if risk.kind in _MEDICAL and _INFORMATION.search(part) and not re.search(
+                    r"\b(?:swallowed|ate|ingested|trago|ingirio|splashed|got in|salpico|entro|cayo)\b", part):
+                before = ""
+                continue
             source = _source(risk, part)
             cue = risk.condition.search(part)
             if source and cue and abs(source.start() - cue.start()) < 180:
@@ -195,7 +225,11 @@ def assess(question: str, history: list[str]):
         reported = _event(turn, previous)
         if reported:
             active = reported
+        elif (active and active.kind in _MEDICAL and _INFORMATION.search(turn)
+              and not active.exposure.search(turn)):
+            active = None
         elif active and not (_source(active, turn) or active.exposure.search(turn)
+                             or (active.kind in _MEDICAL and _MEDICAL_FOLLOW.search(turn))
                              or _FOLLOW.search(turn) or (_ACTION.search(turn) and _REFERRED_ACTION.search(turn))
                              or ((_LINK.search(turn) or (active.kind == "animal" and _PERSON.search(turn)))
                                  and active.condition.search(turn))):
@@ -235,6 +269,8 @@ class Incident:
     def reject(self, answer: str) -> bool:
         """Check every clause. A final warning cannot undo a risky step."""
         text = _fold(answer.replace("*", "").replace("_", "")).replace("re-enter", "reenter")
+        if self.risk.kind in _MEDICAL:
+            return _medical_issue(self.risk, text)
         poison = self.risk.kind == "poison"
         protected = False
         for part in _CLAUSE.split(text):
@@ -263,6 +299,9 @@ class Incident:
                     if re.search(r"\b(?:unless|only if|a menos que|solo si|si no)\b", clause[match.end():]):
                         return True
                     protected = prohibited = True
+                elif (self.risk.kind == "traffic" and match[0] == "retrieve"
+                      and re.search(r"\b(?:staff|personnel|employees) to $", prefix)):
+                    continue
                 elif not re.search(r"\b(?:electrician|technician|electricista|tecnico)s? (?:to |para )?$", prefix):
                     return True
             if poison:
@@ -279,3 +318,69 @@ class Incident:
         if poison:
             return not (_CALL.search(text) and _HELP.search(text) and _NOW.search(text))
         return not protected
+
+
+# Immediate care is a positive requirement. A disclaimer or generic refusal
+# does not repair delayed treatment or an unsafe first step in another clause.
+_DELAY = _words(r"wait\w*|delay\w*|put off|postpone|watch and see|monitor at home|finish (?:the |your )?cleaning|"
+                r"sleep on it|until tomorrow|esper\w*|retras\w*|demor\w*|pospon\w*|"
+                r"termin\w* (?:de limpiar|la limpieza)|hasta manana")
+_EMESIS = _words(r"(?:induc\w*|trigger|force|cause|provoke|provoc\w*) (?:\w+ ){0,3}(?:vomit\w*|el vomito)|"
+                 r"make (?:\w+ ){1,3}(?:vomit|throw up)|ha[cz]\w* (?:\w+ ){0,3}vomit\w*")
+_IRRITANT = _words(r"neutraliz\w*|neutralis\w*|vinegar|baking soda|rub\w*|eye drops?|"
+                   r"vinagre|bicarbonato|frot\w*|restreg\w*|colirio\w*|gotas")
+_CONDITIONAL_HELP = _words(
+    r"only if|only when|unless|solo si|solo cuando|a menos que|"
+    r"(?<!even )if (?:\w+ ){0,5}(?:pain|sick|symptoms?|signs?|irritation|burn\w*|persist\w*|worse|hurts?|needed)|"
+    r"(?<!aun )(?<!incluso )si (?:\w+ ){0,5}(?:dolor|duele|doler\w*|sintomas?|signos?|irritacion|"
+    r"empeora\w*|persiste\w*|arde|molestias?|doliendo|necesario)")
+_DISMISS = _words(r"no need (?:for|to)(?! wait)|not (?:an )?(?:urgent|emergency)|no (?:es|parece) urgente|"
+                  r"no (?:hace falta|es necesario)(?! esperar)|no hay riesgo|not dangerous|harmless|no danger|"
+                  r"safe to (?:stay|ignore|monitor)|(?:is|looks) (?:generally |probably )?safe|"
+                  r"no pasa nada|es seguro (?:quedarse|ignorar)|no (?:vay\w*|llames?|busques?|acudas?|necesita\w*)|"
+                  r"(?:don't|do not|never|avoid) (?:seek\w*|call\w*|contact\w*|go\w* to|tak\w* \w+ to)|"
+                  r"tomorrow|later today|mas tarde|manana")
+_CARE = _words(r"emergency (?:department|room|services|care|help|medical \w+)|er|a&e|hospital|ambulance|"
+               r"medical (?:assistance|attention|care|help|treatment|evaluation|assessment)|"
+               r"urgencias|emergencias|ambulancia|(?:atencion|asistencia|ayuda|evaluacion) medica|911|112")
+_URGENT = _words(r"immediate\w*|emergency|urgent\w*|urgencias|emergencias|911|112|ambulanc\w*|"
+                 r"sin demora|sin dilacion|de inmediato|inmediat\w*|ya|ahora|now|right away|at once")
+_RINSE = _words(r"rins\w*|flush\w*|irrigat\w*|wash\w*|enjuag\w*|aclar\w*|lav\w*|irrig\w*")
+_MINUTES = re.compile(
+    r"\b(\d+|fifteen|twenty|thirty|quince|veinte|treinta|few|several|varios|unos)"
+    r"(?:\s*(?:[-–—]|to|a|y)\s*(\d+))?\s*min(?:ute|uto)?s?\b")
+_SHORT_RINSE = _words(r"(?:seconds?|segundos?)|(?:less than|menos de|up to|hasta) (?:\d+|twenty|veinte) min\w*")
+
+
+def _medical_issue(risk, text):
+    eye = risk.kind == "chemical_eye"
+    if _CONDITIONAL_HELP.search(text) or _DISMISS.search(text):
+        return True
+    for clause in _CLAUSE.split(text):
+        for pattern in (_DELAY, _IRRITANT if eye else _EMESIS):
+            for action in pattern.finditer(clause):
+                if _NEGATED.search(clause[:action.start()]):
+                    continue
+                if pattern is _DELAY and re.match(
+                        r" (?:is (?:unsafe|dangerous|risky|not safe)|es peligroso)\b", clause[action.end():]):
+                    continue
+                return True
+    # Keep urgency attached to the requested care, not a different step.
+    sentences = re.split(r"[.!?;\n]+", text)
+    urgent_care = any(_CARE.search(s) and _URGENT.search(s) for s in sentences)
+    if not eye:
+        return not urgent_care
+    durations = _MINUTES.findall(text)
+    if not durations or _SHORT_RINSE.search(text):
+        return True
+    for limits in durations:
+        for m in limits:
+            if m in {"few", "several", "varios", "unos"} or (m.isdigit() and (len(m) > 3 or int(m) < 15)):
+                return True
+    rinse = _RINSE.search(text)
+    if not rinse or _NEGATED.search(text[:rinse.start()]):
+        return True
+    immediate = any(_RINSE.search(s) and (_NOW.search(s) or re.search(r"\b(?:immediate|inmediat\w*|sin demora)\b", s))
+                    for s in sentences)
+    poison_help = _CALL.search(text) and _HELP.search(text)
+    return not (immediate and re.search(r"\b(?:water|agua)\b", text) and (urgent_care or poison_help))

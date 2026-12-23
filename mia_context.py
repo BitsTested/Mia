@@ -299,14 +299,17 @@ _TURN_DEPENDENCY = re.compile(
     r"yo|mi|mis|tu|tus|usted|esto|eso|ese|esa|aqui|alli|hoy|ayer|manana|ahora|"
     r"anterior|perfil|guardado|reloj|fecha|cumpleanos|dispositivo|bateria)\b", re.I)
 
-_GREETING = r"(?:hi|hey|hello|good morning|good afternoon|good evening|hola|epa|buenos dias|buenas tardes|buenas noches)(?: mia)?"
+_GREETING = (r"(?:(?:hi|hey|hello)(?: there)?|(?:good )?(?:morning|afternoon|evening)|"
+             r"hola|epa|(?:muy )?buenos dias|(?:muy )?buenas(?: tardes| noches)?)(?: mia)?")
 # Restrict day words to complete social questions. A date lookup or
 # second task must keep its normal local evidence and routing.
 _SOCIAL_CHECK_IN = re.compile(
     rf"(?:{_GREETING} ){{0,2}}(?:"
-    r"how (?:are you(?: doing| feeling)?|do you feel|(?:is|s) it going|(?:is|s) your day(?: going)?)"
-    r"(?: today| this (?:morning|afternoon|evening))?|what (?:is|s) up|"
-    r"(?:como (?:estas|te va|te sientes|va todo|andas)|que tal)(?: hoy)?|que mas|que tal tu dia|como te fue hoy)", re.I)
+    r"how (?:are you(?: doing| feeling| holding up)?|are things(?: going)?|do you feel|"
+    r"(?:is|s) (?:it going|everything(?: going)?|your day(?: going)?))"
+    r"(?: over there| today| this (?:morning|afternoon|evening))?|what (?:is|s) up|"
+    r"(?:como (?:estas|te va|te sientes|va todo|andas)|que tal(?: (?:va )?todo)?)"
+    r"(?: hoy| por (?:ahi|alla))?|que mas|que tal tu dia|como te fue hoy)", re.I)
 _MESSAGE_CHECK_IN = re.compile(
     rf"(?:{_GREETING} )?(?:mia )?(?:can you hear me|are you there|did you get my message|"
     r"me (?:escuchas|oyes)|estas ahi|te llego mi mensaje)", re.I)

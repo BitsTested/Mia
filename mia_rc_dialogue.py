@@ -153,7 +153,9 @@ def select(question,context,previous,incident,*,native):
     q=fold(question)
     if (incident or _capability(q) or _remote_clock(q) or _DEVICE.search(q) and _AGENT.search(q) or _RECALL.search(q)
             or context.get("relevant_memories") or _OWNER.search(q) or _PRESENCE.search(q)
-            or language_request(question) or previous and _AMEND.search(q)
+            or language_request(question)
+            # A new numeric premise may require the complete preceding exchange.
+            or previous and _AMEND.search(q) and not re.search(r"\d",q)
             or re.search(r"\b(?:explain that|repeat that|rephrase|otra vez|de nuevo)\b",q)):
         return compose(question,context,previous,incident,native)
     return None

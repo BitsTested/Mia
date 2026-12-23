@@ -207,3 +207,36 @@ class DesktopDialogueTests(TestCase):
         self.turn("What do otters eat?", "Fish.", "en")
         messages = self.turn(D56, "Evacuate immediately and call emergency services from outside.", "en")
         self.assertNotIn("otters", str(messages))
+
+    def test_whole_spoken_salutations_never_attach_machine_context(self):
+        from mia_context import everyday_check_in
+        from unittest.mock import patch
+        self.model.native_rc = True
+        self.command("/remember My test label is quartz.")
+        for question,lang in (
+                ("¡Buenas, Mia! ¿Qué tal va todo por ahí?", "es"),
+                ("Morning, Mia! How's it going?", "en"),
+                ("Evening MIA, how are things over there?", "en"),
+                ("Muy buenas, ¿cómo va todo?", "es"),
+                ("Buenas, ¿qué tal todo hoy?", "es"),
+                ("Hi there! How are you holding up?", "en")):
+            with self.subTest(question=question), patch.object(
+                    self.ui.mind,"retrieve",side_effect=AssertionError("private lookup in salutation")):
+                self.assertEqual(everyday_check_in(question),"social_check_in")
+                prompt=self.turn(question,"¡Hola!" if lang=="es" else "Good evening!",lang)
+                self.assertEqual(prompt[-1]["content"],question)
+                self.assertLess(len(str(prompt).encode()),400)
+                self.assertEqual(self.model.last_metrics["route_reason"],"social_check_in")
+        for multi in ("Morning, Mia! How is the battery doing?", "Evening, tell me what I told you.",
+                      "Muy buenas, ¿qué tal va mi solicitud?", "Buenas, ¿qué tal todo? ¿Guardaste mi nota?",
+                      "How are things with my mother?", "Hi there! Don't delete my plans."):
+            self.assertIsNone(everyday_check_in(multi))
+
+    def test_revised_counts_keep_both_operator_inputs_on_the_native_conversation_path(self):
+        self.model.native_rc=True
+        self.turn("We packed 9 red napkins and 6 blue ones. What is the total?", "15.", "en")
+        prompt=self.turn("Actually, 4 blue ones. If we use 3, how many remain?", "10.", "en")
+        self.assertIn("9 red napkins",str(prompt))
+        self.assertIn("4 blue ones",str(prompt))
+        self.assertNotIn("host_device",str(prompt))
+        self.assertNotIn("earlier user",str(prompt))
