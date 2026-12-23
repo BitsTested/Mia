@@ -3,6 +3,7 @@ import argparse
 from contextlib import ExitStack, contextmanager
 import errno
 import hashlib
+from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 import json
 import re
@@ -721,11 +722,18 @@ def read_chat_stream(stream, limit, on_text, cancelled=None):
     while remaining:
         if cancelled is not None and cancelled():
             raise AnswerCancelled()
-        line = stream.readline(remaining)
-        if not line:
-            break
+        # Stop can close a pending read. Check it before classifying EOF or a
+        # transport error so cancellation cannot trigger runner recovery.
+        try:
+            line = stream.readline(remaining)
+        except (OSError, HTTPException, ValueError) as error:
+            if cancelled is not None and cancelled():
+                raise AnswerCancelled() from error
+            raise
         if cancelled is not None and cancelled():
             raise AnswerCancelled()
+        if not line:
+            break
         remaining -= len(line)
         if not remaining:
             raise ValueError("Streamed model response too large")
