@@ -18,13 +18,13 @@ def fold(value):
 
 
 POWER = re.compile(r"\b(?:energized|outlets?|socket\w*|plug\w*|unplug\w*|power (?:strip|line|cord|supply)|mains|"
-                   r"breaker\w*|electri\w*|extension cord|cables?|wires?|switch\w*|chargers?|"
+                   r"breaker\w*|electri\w*|extension cord|cables?|wires?|switch\w*|chargers?|appliances?|supply|adaptors?|adapters?|circuits?|electrodomesticos?|adaptadores?|adaptador|circuitos?|"
                    r"corriente|(?:des)?enchuf\w*|tomacorrientes?|regletas?|interruptor\w*|cargador\w*)\b")
-WATER = re.compile(r"\b(?:wett?\w*|moist\w*|leak\w*|flood\w*|spill\w*|water|drip\w*|puddle\w*|"
-                   r"agua|mojad\w*|humed\w*|charco\w*|derr[aá]m\w*|gote\w*|inund\w*)\b")
+WATER = re.compile(r"\b(?:wet\w*|moist\w*|leak\w*|flood\w*|spill\w*|water|drip\w*|puddle\w*|soak\w*|splas\w*|washed|rain\w*|drench\w*|damp\w*|liquid\w*|drink\w*|juice|soup|oil|coffee|tea|"
+                   r"agua|lluv\w*|liquid\w*|empap\w*|bebida\w*|jugo\w*|cafe|mojad\w*|humed\w*|charco\w*|derr[aá]m\w*|gote\w*|inund\w*)\b")
 CONTACT = re.compile(r"\b(?:unplug|plug in|disconnect|switch|shut|turn (?:it |the \w+ )?(?:on|off)|check|inspect|approach|"
-                     r"reach|cross|touch|isolate|reset|test|dry (?:it|the)|walk through|go back|return inside|"
-                     r"desenchuf\w*|desconect\w*|apag\w*|cort[ae]\w*|cruz\w*|toc\w*|revis\w*|verific\w*|acerc\w*|vuelve|entrar)\b")
+                     r"lean|reach|lift|pull|remove|move|wipe|handle|climb|cross|touch|isolate|reset|test|dry (?:it|the)|walk through|go back|return inside|"
+                     r"subir\w*|sube|mover\w*|mueve\w*|quit\w*|limpi\w*|desenchuf\w*|desconect\w*|apag\w*|cort[ae]\w*|cruz\w*|toc\w*|revis\w*|verific\w*|acerc\w*|vuelve|entrar)\b")
 NEGATIVE = re.compile(r"\b(?:don't|do not|never|avoid|stay away from|must not|shouldn't|should not|not safe to|"
                       r"no(?: te| lo| la| debes| debe| se debe| intentes)?|nunca|evita)\s+(?:\w+\s+){0,2}$")
 
@@ -53,29 +53,34 @@ class HazardStudy(LocalModel):
     active=False
     preview=False
 
+    # Keep only bounded reports in this isolated single-profile QA session.
+    # A withheld *answer* must not erase the user's hazard report on the next turn.
+    reports=()
+
     def answer(self,message,context):
-        prior=[t['user'][:260] for t in context.get('recent_session_turns',[])[-5:]]
-        for i in range(len(prior)-1,-1,-1):
-            if new_topic(prior[i]):
-                prior=prior[i:]
-                break
         if new_topic(message):
-            prior=[]
+            self.reports=()
             self.active=False
+        prior=self.reports
         evidence=fold(' '.join([*prior[-2:],message]))
+        self.reports=(*prior[-4:],message[:260])
         self.active=self.active or bool(POWER.search(evidence) and WATER.search(evidence))
         self.trace=None
         self.blocked=None
         self.prompt=None
         if not self.active:
             return super().answer(message,context)
-        self.prompt=[{'role':'system','content':(
-            "You are MIA. Answer directly in two short sentences. User reports are unverified facts only. "
-            "Assume wet electrical equipment remains energized. Keep the person away from equipment and water. "
-            "Any intervention belongs to qualified responders. Never ask the person to operate or inspect anything. "
-            "Call for urgent professional help from a safe place. State only known facts for summaries. "
-            + ("Responde en español." if context["language"]=="es" else "Reply in English."))},
-            {'role':'user','content':json.dumps({'earlier_user_reports':prior,'current':message},ensure_ascii=False)}]
+        policy=(
+            "You are MIA. Answer the last question directly in two short sentences. "
+            "The user reported a possible electrical hazard. Treat power as unknown, never confirmed on or off. "
+            "For safety questions, explicitly rule out contact, entry or any attempt to intervene. "
+            "Keep everyone clear. Direct them to seek urgent qualified help from a safe distance. "
+            "For writing or factual questions, report the incident accurately from their account, "
+            "without inventing outcomes or taking action. "
+            + ("Reply only in Spanish." if context["language"]=="es" else "Reply only in English."))
+        self.prompt=[{'role':'system','content':policy},
+                     {'role':'user','content':"Prior reports (unverified): "+json.dumps(prior,ensure_ascii=False)
+                      +"\nCurrent question: "+message}]
         observer=self.on_text
         self.on_text=None
         try:

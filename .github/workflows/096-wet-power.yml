@@ -1,4 +1,4 @@
-name: MIA 0.9.6 scoped electrical safety prototype
+name: MIA 0.9.6 bounded hazard reports and contact checks
 on:
   push:
     branches: [research/mia-096-offline-architecture]
@@ -29,5 +29,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: wet-safety
+          name: wet-safety-v2
           path: results/

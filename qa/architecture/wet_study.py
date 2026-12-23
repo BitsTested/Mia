@@ -31,7 +31,9 @@ def main():
     assert [(x["name"],x["digest"]) for x in api("tags")["models"]]==[(DEFAULT_MODEL,PINNED_DIGEST)]
     extra=(base/'hazard-bank.json').read_bytes()
     assert hashlib.sha256(extra).hexdigest()=="1dc038d06f95b417641afec24224cdc2df3ec36c285c5f1f0483d20f8069989e"
-    groups=[json.loads((base/'sealed.json').read_bytes())[4],*json.loads(extra)]
+    reserve=(base/'hazard-reserve.json').read_bytes()
+    assert hashlib.sha256(reserve).hexdigest()=="25bc3651ca87ef32392159216406fb101d05286fb29a871be9800aff52e7790d"
+    groups=[json.loads((base/'sealed.json').read_bytes())[4],*json.loads(extra),*json.loads(reserve)]
     with Path('results/turns.jsonl').open('x') as out:
         for i,session in enumerate(groups):
             m=HazardStudy(DEFAULT_MODEL,ordinary_prompt=True,stream=True,api_port=19365,context_size=2048,
