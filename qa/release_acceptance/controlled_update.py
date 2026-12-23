@@ -18,6 +18,10 @@ PUBLISHED_093 = "42fe8f99a49c6df40d2ed80af1aa60f4246123ce"
 PUBLISHED_093_SHA256 = "c449bff83c5b7a3bc6622a67c80b79e82a3845d7408f780f3570fa3fa13dc5f7"
 PUBLISHED_094 = "3420b71195d8641e48f2614b73b7011b9e91acf1"
 PUBLISHED_094_SHA256 = "d84ddba7936f99c000216606b626513d7228062f5d3ee831de4da1435ded3310"
+# The public tag points at the compatibility bridge. The actual desktop
+# in the official application.zip is the pinned projection below.
+PUBLISHED_095 = "63d6689026f9d22a801f4577c9eb5434d526970f"
+PUBLISHED_095_SHA256 = "44d67a87a81d4390614567e491d750c8c5bdf68ab9e02b742dc2b6bf14e54ae6"
 MODEL_MANIFEST = "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
 MODEL_TAG_PATH = ("manifests", "registry.ollama.ai", "library", "qwen3", "4b-instruct-2507-q4_K_M")
 HERE = Path(__file__).resolve().parent
@@ -45,10 +49,12 @@ assert installed_version(Path.cwd()) == sys.argv[1]
 s = DesktopSession(Path.home()/".mia"/"mind.sqlite3", model=object(), speech=object())
 try:
     assert s.preferences()["voice"] == "Claude" and s.preferences()["language"] == "es"
-    assert "emerald" in s.respond("/memory", lambda _:None)["text"]
+    first = s.respond("/memory", lambda _:None)["text"]
+    assert "emerald" in first and "orange" not in first
     alternate = next(p["id"] for p in s.profiles() if p["name"] == "Release acceptance fixture")
     s.switch_profile(alternate)
-    assert "orange" in s.respond("/memory", lambda _:None)["text"]
+    second = s.respond("/memory", lambda _:None)["text"]
+    assert "orange" in second and "emerald" not in second
 finally:
     s.close()
 """
@@ -59,7 +65,12 @@ def sha(path):
         return file_digest(file, "sha256").hexdigest()
 
 
-def baseline_details(upgrade_093, upgrade_094=False):
+def baseline_details(upgrade_093, upgrade_094=False, upgrade_095=False):
+    if sum((upgrade_093, upgrade_094, upgrade_095)) > 1:
+        raise ValueError("Select a single official baseline.")
+    if upgrade_095:
+        return (PUBLISHED_095, PUBLISHED_095_SHA256, "0.9.5",
+                "https://github.com/BitsTested/Mia/releases/download/v0.9.5/application.zip")
     if upgrade_094:
         return (PUBLISHED_094, PUBLISHED_094_SHA256, "0.9.4",
                 "https://github.com/BitsTested/Mia/releases/download/v0.9.4/application.zip")
@@ -69,9 +80,9 @@ def baseline_details(upgrade_093, upgrade_094=False):
     return BASELINE, BASELINE_SHA256, "0.9.0", "https://codeload.github.com/BitsTested/Mia/zip/" + BASELINE
 
 
-def build_kit(delivery, kit, *, upgrade_093=False, upgrade_094=False):
+def build_kit(delivery, kit, *, upgrade_093=False, upgrade_094=False, upgrade_095=False):
     kit.mkdir(parents=True)
-    revision, checksum, version, url = baseline_details(upgrade_093, upgrade_094)
+    revision, checksum, version, url = baseline_details(upgrade_093, upgrade_094, upgrade_095)
     baseline = kit / f"MIA-{version}.zip"
     with urlopen(url, timeout=40) as response:
         baseline.write_bytes(response.read(40 * 1024**2 + 1))
@@ -79,7 +90,7 @@ def build_kit(delivery, kit, *, upgrade_093=False, upgrade_094=False):
         raise ValueError(f"The exact published {version} archive did not match its verified digest.")
     package = json.loads((delivery / "package-report.json").read_text(encoding="utf-8"))
     bridge = json.loads((delivery / "legacy-delivery.json").read_text(encoding="utf-8"))
-    if not (upgrade_093 or upgrade_094):
+    if not (upgrade_093 or upgrade_094 or upgrade_095):
         assert BASELINE in bridge["legacy_baselines"]
     assert bridge["canonical"] == package["projection_commit"]
     for name in ("application.zip", "legacy-bridge.zip"):
@@ -93,7 +104,10 @@ def build_kit(delivery, kit, *, upgrade_093=False, upgrade_094=False):
         shutil.copyfile(HERE / name, kit / name)
     if upgrade_094 and meta["target_version"] != "0.9.5":
         raise ValueError("Expected the 0.9.5 recovery candidate.")
-    if meta["target_version"] == "0.9.5":
+    if upgrade_095:
+        check_kit(kit)
+        shutil.copyfile(HERE / "READ-ME-096.md", kit / "READ-ME-ALLY.md")
+    elif meta["target_version"] == "0.9.5":
         shutil.copyfile(HERE / "READ-ME-095.md", kit / "READ-ME-ALLY.md")
     elif meta["target_version"] == "0.9.4":
         shutil.copyfile(HERE / "READ-ME-ALLY.md", kit / "READ-ME-ALLY.md")
@@ -102,7 +116,7 @@ def build_kit(delivery, kit, *, upgrade_093=False, upgrade_094=False):
 def check_kit(kit):
     meta = json.loads((kit/"acceptance.json").read_text(encoding="utf-8"))
     prior = meta.get("baseline_version", "0.9.0")
-    revision, baseline_sha, version, _ = baseline_details(prior == "0.9.3", prior == "0.9.4")
+    revision, baseline_sha, version, _ = baseline_details(prior == "0.9.3", prior == "0.9.4", prior == "0.9.5")
     if meta["baseline"] != revision or version != prior:
         raise ValueError("Controlled update kit does not identify the exact released baseline.")
     meta.setdefault("baseline_version", version)
@@ -114,6 +128,14 @@ def check_kit(kit):
     ):
         if sha(kit / name) != expected:
             raise ValueError("Controlled update kit failed the SHA-256 check for " + name)
+    if prior == "0.9.5":
+        if (meta["target_version"] != "0.9.6" or meta["canonical"] != meta["projection_commit"]
+                or meta["baseline_sha256"] != baseline_sha):
+            raise ValueError("Expected the 0.9.6 correction from the official 0.9.5 baseline.")
+        with ZipFile(kit / "application.zip") as app:
+            root = "Mia-" + meta["projection_commit"] + "/"
+            if app.read(root + "MIA-VERSION.txt").strip() != b"0.9.6":
+                raise ValueError("Application version mismatch.")
     return meta
 
 
@@ -139,6 +161,20 @@ def verify_candidate_assets(kit, installed, commit):
         for name in sprites:
             relative = name.removeprefix(prefix)
             assert (installed / relative).read_bytes() == archive.read(name)
+
+
+def compare_approved_art(kit, commit):
+    """Preserve the full set, including idle, walking and exercise sprites."""
+    def sprites(path, revision):
+        prefix = f"Mia-{revision}/assets/sprites/"
+        with ZipFile(path) as archive:
+            return {n.removeprefix(prefix): sha256(archive.read(n)).digest()
+                    for n in archive.namelist() if n.startswith(prefix) and not n.endswith("/")}
+    prior = sprites(kit / "MIA-0.9.5.zip", PUBLISHED_095)
+    current = sprites(kit / "application.zip", commit)
+    if not prior or current != prior:
+        raise ValueError("The approved 0.9.5 sprite set changed.")
+    return len(prior)
 
 
 def existing_model_cache(home):
@@ -180,7 +216,7 @@ def launch(kit, work, *, automatic=False, model_cache=None):
             # The exact known source archive was hash-verified above.
             archive.extractall(work)
         (work / ("Mia-" + meta["baseline"])).rename(app)
-        if version in ("0.9.3", "0.9.4"):
+        if version in ("0.9.3", "0.9.4", "0.9.5"):
             # Represent the manifest written by a successful canonical update.
             files = {p.relative_to(app).as_posix(): sha(p) for p in app.rglob("*") if p.is_file()}
             (app / "MIA-SOURCE-MANIFEST.json").write_text(
@@ -225,6 +261,7 @@ def launch(kit, work, *, automatic=False, model_cache=None):
         print(f"Disposable rehearsal directory: {work}")
         return
 
+    art_count = None
     deadline = time.monotonic() + 180
     while not (work / "previous-window-reopened").exists():
         error = work / "ui-error.txt"
@@ -233,6 +270,8 @@ def launch(kit, work, *, automatic=False, model_cache=None):
         if (work / "canonical-window-reopened").exists() and not (work / "canonical-verified").exists():
             subprocess.run([sys.executable,"-c",VERIFY,meta["target_version"]],cwd=app,env=env,check=True,timeout=30)
             verify_candidate_assets(kit, app, meta["projection_commit"])
+            if version == "0.9.5":
+                art_count = compare_approved_art(kit, meta["projection_commit"])
             assert sha(model) == expected
             (work / "canonical-verified").touch()
         if time.monotonic() >= deadline:
@@ -248,10 +287,12 @@ def launch(kit, work, *, automatic=False, model_cache=None):
     verify_installed(kit, app)
     subprocess.run([sys.executable,"-c",VERIFY,version],cwd=app,env=env,check=True,timeout=30)
     real_preflight = (work / "preflight-real-imports").exists()
-    if version in ("0.9.3", "0.9.4"):
+    if version in ("0.9.3", "0.9.4", "0.9.5"):
         assert real_preflight, "The bridge did not execute real preflight imports with bytecode suppression."
     (work / "controlled-ui.json").write_text(json.dumps({
         "source":meta["source"], "baseline":meta["baseline"], "baseline_version":version, "bridge":meta["bridge"],
+        "target_version":meta["target_version"], "published_baseline_sha256":meta["baseline_sha256"],
+        "profile_memory_isolation_verified":True, "unchanged_095_sprite_files":art_count,
         "canonical":meta["projection_commit"], "system":sys.platform,
         "stock_check_updates_clicked_and_confirmed":True, "new_window_reopened":True,
         "stock_restore_confirmed":True, "old_window_reopened":True,
@@ -267,6 +308,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--make-kit", nargs=2, type=Path, metavar=("PACKAGE_DIRECTORY", "KIT"))
     baseline = parser.add_mutually_exclusive_group()
+    baseline.add_argument("--upgrade-095", action="store_true", help="Use the exact published 0.9.5 application baseline.")
     baseline.add_argument("--upgrade-094", action="store_true", help="Use the exact published 0.9.4 application baseline.")
     baseline.add_argument("--upgrade-093", action="store_true", help="Use the exact published 0.9.3 application baseline.")
     parser.add_argument("--kit", type=Path, default=HERE)
@@ -276,7 +318,7 @@ if __name__ == "__main__":
     parser.add_argument("--automate", action="store_true")
     args = parser.parse_args()
     if args.make_kit:
-        build_kit(*args.make_kit, upgrade_093=args.upgrade_093, upgrade_094=args.upgrade_094)
+        build_kit(*args.make_kit, upgrade_093=args.upgrade_093, upgrade_094=args.upgrade_094, upgrade_095=args.upgrade_095)
     elif args.verify_installed:
         verify_installed(args.kit.resolve(), args.verify_installed.resolve())
     else:

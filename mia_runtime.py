@@ -3,6 +3,7 @@ Never pulls a model, uses an external endpoint, or terminates a pre-existing ser
 """
 import errno
 from datetime import datetime
+from functools import lru_cache
 from http.client import HTTPException
 import json
 import os
@@ -20,7 +21,7 @@ from mia_mind import DEFAULT_MODEL, NoRedirect
 from mia_gpu import EngineEvidence, acceleration_environment, own_windows_process_tree
 from mia_acceleration import (GPU_TRIALS, gpu_trial_options, ExperimentalRequestPolicy, docked_preflight, CPU_FALLBACK,
                               installed_digest, AdaptiveRadeonPolicy, managed_radeon_host, AllyRequestPolicy, ally_managed_host,
-                              verified_vulkan_generation, compact_hybrid_admitted, GIB)
+                              verified_vulkan_generation, compact_hybrid_admitted, memory_headroom, GIB)
 from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
 from tools.install_managed_ollama import CANDIDATE_VERSION, verify_candidate
 
@@ -140,6 +141,21 @@ def observed_allocation(model=DEFAULT_MODEL):
     except (OSError,ValueError,TypeError,KeyError):
         return {"placement":"unknown"}
 
+@lru_cache(maxsize=1)
+def installed_ram_bytes():
+    """Firmware-reported physical capacity, diagnostic only. Read once per process."""
+    if sys.platform == "win32":
+        import ctypes
+        kib = ctypes.c_ulonglong()
+        try:
+            if (ctypes.windll.kernel32.GetPhysicallyInstalledSystemMemory(ctypes.byref(kib))
+                    and 0 < kib.value <= (2**64 - 1) // 1024):
+                return kib.value * 1024
+        except (AttributeError, OSError, ctypes.ArgumentError):
+            pass
+    return None
+
+
 def performance_snapshot(model=DEFAULT_MODEL, *, port=11434, evidence=None, requested_vulkan=None, requested_layers=None):
     from mia_awareness import device_status
     status=device_status(include_commit=True)
@@ -164,6 +180,7 @@ def performance_snapshot(model=DEFAULT_MODEL, *, port=11434, evidence=None, requ
             "available_ram_bytes":status.get("available_ram_bytes"),
             "available_commit_bytes":status.get("available_commit_bytes"),
             "os_visible_ram_bytes":status.get("ram_bytes"),
+            "installed_ram_bytes":installed_ram_bytes(),
             "external_power":status.get("external_power"),
             "battery_percent":status.get("battery_percent"),
             "resident_models_count":resident_count,
@@ -225,10 +242,10 @@ def quick_performance_benchmark(progress,model=DEFAULT_MODEL,*,snapshot=None,por
             progress(f"Benchmark: {name} ({index+1}/{len(probes)})")
             before=(initial if managed_comparison is not None and not results and index == 0
                     else snapshot(options.get("num_gpu")))
-            ram=before.get("available_ram_bytes")
+            ram=memory_headroom(before) if managed_comparison is not None else before.get("available_ram_bytes")
             if type(ram) is not int or ram<3*1024**3:
-                reason=("unknown available RAM" if type(ram) is not int or ram<0
-                        else "less than 3 GiB available RAM")
+                reason=("unknown memory headroom" if type(ram) is not int or ram<0
+                        else "less than 3 GiB available memory headroom")
                 rows.append({"quality_pass":False,"error":"Stopped comparison: "+reason+".","before":before,"after":before})
                 pressure_stop=True
                 break
@@ -359,7 +376,7 @@ def locate_ollama():
 
 def adaptive_retention(status, *, owned=False):
     """Experimental policy. Never assume power or available RAM is known."""
-    ram=status.get("available_ram_bytes")
+    ram=memory_headroom(status)
     if type(ram) is not int or ram<0:
         return "5m"
     if ram<3*1024**3:
@@ -557,7 +574,7 @@ class LocalRuntime:
 
     def retention(self):
         from mia_awareness import device_status
-        return adaptive_retention(device_status(),owned=self.verified_owned())
+        return adaptive_retention(device_status(include_commit=True),owned=self.verified_owned())
 
     def battery_speech_evidence(self, model, *, requested_layers=None):
         """Read-only evidence for the preparation worker, with bounded caller wait.
@@ -613,7 +630,10 @@ class LocalRuntime:
         process, evidence = self.owned, self.evidence
         report=self.performance_snapshot(model.model,requested_layers=model.runner_options.get("num_gpu"))
         inventory=self.runtime_json("tags",timeout=.5)
-        report.update(device_status(include_commit=True))
+        fresh = device_status(include_commit=True)
+        report.update(fresh)
+        # A failed second read cannot inherit an earlier high commit limit.
+        report["available_commit_bytes"] = fresh.get("available_commit_bytes")
         if report.get("runtime_verified_owned") is True and process is self.owned:
             report["engine_cpu_slots"] = engine_cpu_slots(process)
         report["runtime_verified_owned"] = (report.get("runtime_verified_owned") is True
@@ -787,7 +807,7 @@ class LocalRuntime:
             if verified_vulkan_generation(report) is None or report.get("offloaded_layers") != layers:
                 return False
             needed = 4 if power else 5
-        ram = report.get("available_ram_bytes")
+        ram = memory_headroom(report)
         return (not report.get("ambiguous_vulkan_devices") and not report.get("software_vulkan")
                 and report.get("requested_vulkan") is True
                 and report.get("radeon_vulkan_discovered") is True

@@ -1001,8 +1001,8 @@ class LocalModel:
             relation = relationship_query(message)
             if not message_hints:
                 dialogue = dialogue_context(message, context, relationship=relation)
-            if dialogue is None and not relation:
-                reference = focused_reference(message, context, message_hints)
+            if dialogue is None:
+                reference = focused_reference(message, context, message_hints, relationship=relation)
                 # With no local evidence left, do not serialize ordinary
                 # history as a new reference document. Reuse the native
                 # dialogue prefix and its existing history safety checks.
@@ -1512,9 +1512,9 @@ class LocalModel:
                     and "<|" not in latest_plan["user"] + latest_plan["mia"]):
                 history.append({"role": "assistant", "content": latest_plan["mia"]})
                 user = f"Reply in {language}.\n" + message
-                system += (" Adapt the last idea to all the limits. Skip unnecessary steps and do not add resources."
+                system += (" Keep all limits. Discard steps needing the missing item, including variants. Give one feasible alternative or say why none fits."
                            if context["language"] == "en" else
-                           " Adapta la última idea a todos los límites. Evita los pasos innecesarios y no añadas recursos.")
+                           " Respeta los límites. Descarta los pasos que requieren lo que falta, incluidas sus variantes. Da una alternativa viable o di por qué no se puede.")
             else:
                 system += (" Keep all earlier limits. Use only what is available, without extra tools or supplies."
                            if context["language"] == "en" else
@@ -1523,11 +1523,11 @@ class LocalModel:
             if history and closed:
                 history = _premises(history)
                 _mark_inventory(history, message, context["language"])
-                system += (" Keep the original goal. Use only the resources in the correction. "
-                           "Give one workable option unless asked for more. Check every step against all remaining limits."
+                system += (" Keep the original goal. Treat the revised list as exhaustive. "
+                           "Use only listed resources, even for preparation. If impossible, say what is missing."
                            if context["language"] == "en" else
-                           " Mantén el objetivo original. Usa solo los recursos de la corrección. "
-                           "Propón una opción viable salvo que pidan más. Respeta todos los límites vigentes.")
+                           " Mantén el objetivo original. La lista corregida es exhaustiva. "
+                           "Usa solo lo indicado, incluso para preparar. Si no es viable, di qué falta.")
             elif dialogue is None or sent_context:
                 system += (" The latest correction overrides earlier advice. Do not add unavailable items, even as options."
                            if context["language"] == "en" else
@@ -1545,9 +1545,9 @@ class LocalModel:
                 # Mark a past question as a premise to test. Do not
                 # send a second open question in front of the actual one.
                 previous = history[-1]["content"]
-                hint = ("Reassess this comparison under the next condition. If uncertain, say why without picking a winner."
+                hint = ("Reassess under the new condition. If an unspecified factor can reverse the result, name it before drawing any conclusion."
                         if context["language"] == "en" else
-                        "Reevalúa la comparación con la nueva condición. Si faltan datos, explica por qué sin elegir un ganador.")
+                        "Reevalúa con la condición nueva. Si un dato ausente puede invertir el resultado, identifícalo antes de concluir.")
                 history[-1] = {"role": "user", "content": json.dumps(previous, ensure_ascii=False) + "\n" + hint}
             else:
                 # The last independent resource correction already excluded

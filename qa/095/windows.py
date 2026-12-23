@@ -13,7 +13,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from qa.release_acceptance.controlled_update import sha, PUBLISHED_094, PUBLISHED_094_SHA256
+from qa.release_acceptance.controlled_update import sha, PUBLISHED_095, PUBLISHED_095_SHA256
 sys.path.insert(0, str(ROOT / "qa/1ef6"))
 from official_installation import main as install
 from compare import FOLLOW, TAG
@@ -33,11 +33,11 @@ def exercise(home, cache):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1",0))
         port = sock.getsockname()[1]
-    archive = ROOT / "review-kit/MIA-0.9.4.zip"
-    assert sha(archive) == PUBLISHED_094_SHA256
+    archive = ROOT / "review-kit/MIA-0.9.5.zip"
+    assert sha(archive) == PUBLISHED_095_SHA256
     with zipfile.ZipFile(archive) as z:
         z.extractall(home)
-    old = home / ("Mia-" + PUBLISHED_094)
+    old = home / ("Mia-" + PUBLISHED_095)
     # Real Windows runtime. Only the SKU/CPU count fed to the selection policy
     # are simulated. Never override available RAM, driver, GPU or power data.
     runtime = LocalRuntime(port=port,managed_cache=cache)
@@ -61,17 +61,12 @@ def exercise(home, cache):
         # in the same job. Raw model output is assessed separately.
         log = home/"empty"  # The managed stderr reader retains only parsed counters.
         log.touch()
-        for name, path, mode, checkpoint in (("chat",ROOT,"chat",SOURCE),("094",old,"app",PUBLISHED_094),
-                                             ("095",ROOT,"app",SOURCE)):
+        for name, path, mode, checkpoint in (("chat",ROOT,"chat",SOURCE),("095",old,"app",PUBLISHED_095),
+                                             ("096",ROOT,"app",SOURCE)):
             assert runtime.verified_owned()
             subprocess.run([sys.executable,str(ROOT/"qa/095/compare.py"),mode,str(OUT/(name+".json")),
                             "--isolated-port",str(port),"--log",str(log),"--threads","4","--source",str(path),
                             "--checkpoint",checkpoint,"--short"],check=True,timeout=410)
-        # One-token probes measure allocation / dispatch only, never answer speed.
-        assert runtime.verified_owned()
-        subprocess.run([sys.executable,str(ROOT/"qa/094/cpu_profiles.py"),str(ROOT),
-                        str(OUT/"allocation.json"),"--port",str(port),"--log",str(log),"--allocation"],
-                       check=True,timeout=650)
         # Same gated comparison as the UI, with an injected SKU. The real
         # driver, power and available memory determine admissibility.
         from unittest.mock import patch
@@ -110,6 +105,13 @@ def exercise(home, cache):
                 save()
                 if response.get("inference_failure"):
                     raise RuntimeError("Stop proxy after first failure.")
+        # Run oversubscription last. A failing eight-thread status probe
+        # must still fail the job but leave earlier conversation records intact.
+        # One-token probes measure allocation / dispatch only, never answer speed.
+        assert runtime.verified_owned()
+        subprocess.run([sys.executable,str(ROOT/"qa/094/cpu_profiles.py"),str(ROOT),
+                        str(OUT/"allocation.json"),"--port",str(port),"--log",str(log),"--allocation"],
+                       check=True,timeout=650)
     finally:
         runtime.close()
 

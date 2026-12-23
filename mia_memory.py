@@ -75,7 +75,7 @@ def preference(text, is_query=False):
             rf"(?:qu[eé]|cu[aá]l) (?P<topic>{TOPIC}) (?P<owner>me|te) gusta m[aá]s",
             rf"(?:cu[aá]l es|qu[eé] sabes de|recu[eé]rdame) (?P<owner>{OWNERSHIP}) (?P<topic>{TOPIC}) favorit[oa](?: ahora)?",
             rf"(?:what(?:'s| is)) (?P<person>{PERSON})['’]s favou?rite (?P<topic>{TOPIC})",
-            rf"(?:cu[aá]l es|qu[eé] sabes de) el (?P<topic>{TOPIC}) favorit[oa] de (?P<person>{PERSON})",
+            rf"(?:cu[aá]l es el|qu[eé] sabes (?:del|de el)) (?P<topic>{TOPIC}) favorit[oa] de (?P<person>{PERSON})",
         )
     else:
         patterns = (

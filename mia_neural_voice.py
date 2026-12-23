@@ -687,8 +687,15 @@ def play_prepared(prepared,*,emit=None,diagnostic=None,timings=None,on_ready=Non
     if stop is not None and stop.is_set():
         return True
     engine=prepared["key"][1]
+    # Replaying a speed-adjusted reply must preserve its exact PCM and
+    # cues together. Never use another utterance or retime a retimed clip.
+    saved = cache.get("adjusted") if cache is not None else None
     try:
-        adjusted = retime_prepared(prepared,rate,cancelled=stop.is_set if stop is not None else None)
+        if (saved and saved["rate"] == rate and saved["key"] == prepared["key"]
+                and cache["audio"] is prepared["audio"]):
+            adjusted = saved
+        else:
+            adjusted = retime_prepared(prepared,rate,cancelled=stop.is_set if stop is not None else None)
     except (ValueError,wave.Error,EOFError):
         if diagnostic is not None:
             diagnostic(f"{engine} could not prepare the selected playback speed.")
@@ -719,6 +726,10 @@ def play_prepared(prepared,*,emit=None,diagnostic=None,timings=None,on_ready=Non
     if cache is not None and (stop is None or not stop.is_set()):
         cache.clear()
         cache.update(prepared)
+        # At most one additional speed, in RAM only. Larger clips
+        # continue to use the original single-waveform replay path.
+        if adjusted is not prepared and len(audio) <= 2 * 1024 * 1024:
+            cache["adjusted"] = adjusted
     return True
 
 def linux_player():

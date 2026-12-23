@@ -14,6 +14,22 @@ GPU_TRIALS={
 CPU_FALLBACK={"num_ctx":8192,"num_gpu":0,"num_thread":4}
 Z2_A="ASUS ROG Xbox Ally (2025, Z2 A)"
 
+def memory_headroom(report):
+    """Bound fresh allocation and reuse by both physical RAM and commit.
+
+    Live Windows runtime snapshots always carry the commit field, even
+    when the read failed. A missing reading must not enable acceleration.
+    Legacy policy reports without Windows counters only supply free RAM.
+    Never credit installed, reserved or already occupied memory.
+    """
+    ram = report.get("available_ram_bytes")
+    if type(ram) is not int or ram < 0:
+        return None
+    if "available_commit_bytes" not in report and "os_visible_ram_bytes" not in report:
+        return ram
+    commit = report.get("available_commit_bytes")
+    return min(ram, commit) if type(commit) is int and commit >= 0 else None
+
 def eligible_version(report):
     version = report.get("ollama_version")
     return version == VERSION or (version == CANDIDATE_VERSION and report.get("runtime_trial") is True)
@@ -45,7 +61,7 @@ def gpu_trial_options(name,host,report,inventory,*,resident_generation=None):
     """
     if name not in GPU_TRIALS:
         raise ValueError("Unknown GPU trial")
-    ram=report.get("available_ram_bytes")
+    ram=memory_headroom(report)
     reuse = type(resident_generation) is int and resident_generation == verified_vulkan_generation(report)
     if (host.get("device")!="ASUS ROG Xbox Ally (2025, Z2 A)"
             or report.get("ambiguous_vulkan_devices") or report.get("software_vulkan")
@@ -176,7 +192,7 @@ class ExperimentalRequestPolicy:
 
 def docked_preflight(host,report,inventory):
     """Pre-restart admission; not proof of GPU execution or model residency."""
-    ram=report.get("available_ram_bytes")
+    ram=memory_headroom(report)
     return (host.get("device")=="ASUS ROG Xbox Ally (2025, Z2 A)"
             and report.get("runtime_verified_owned") is True
             and report.get("external_power") is True
@@ -202,9 +218,10 @@ class AdaptiveRadeonPolicy:
         self._blocked_until = 0
         self._quarantined = False
         self._validated_gpu = None
+        self._headroom = None
 
     def _eligible(self, report, *, context_tokens=None):
-        ram, power = report.get("available_ram_bytes"), report.get("external_power")
+        ram, power = self._headroom, report.get("external_power")
         count, allocation = report.get("resident_models_count"), report.get("allocation") or {}
         if (report.get("ambiguous_vulkan_devices") or report.get("software_vulkan")
                 or report.get("radeon_vulkan_discovered") is not True
@@ -241,6 +258,7 @@ class AdaptiveRadeonPolicy:
         if not managed_radeon_host(self.host, report, inventory):
             self.failed("pinned_inventory_unverified")
             raise ConnectionError("Adaptive Radeon requires the verified, owned Ollama listener.")
+        self._headroom = memory_headroom(report)
         tier, reason = self._eligible(report, context_tokens=context_tokens)
         if self._quarantined:
             tier, reason = "cpu", "accelerator_allocation_unverified"
@@ -275,6 +293,7 @@ class AdaptiveRadeonPolicy:
                          sampled_runner_backend=report.get("backend"),
                          runtime_reported_layers=report.get("offloaded_layers"),
                          runner_generation_after=report.get("runner_generation"),
+                         available_commit_after=report.get("available_commit_bytes"),
                          available_ram_after=report.get("available_ram_bytes"))
         if self.tier != "cpu":
             generation = verified_vulkan_generation(report)
@@ -284,13 +303,13 @@ class AdaptiveRadeonPolicy:
                 self.failed("accelerator_allocation_unverified")
                 return
             power = report.get("external_power")
-            if power is self.last.get("external_power"):
-                self._validated_gpu = (self.tier, power, generation)
+            self._validated_gpu = ((self.tier, power, generation)
+                                   if power is self.last.get("external_power") else None)
             self.last["attributed_gpu"] = True
         self.notify(dict(self.last))
 
     def speech_overlap_allowed(self, *, battery=False):
-        ram = self.last.get("available_ram_before")
+        ram = self._headroom
         power = self.last.get("external_power")
         generation = self.last.get("runner_generation_before")
         if self._validated_gpu != (self.tier, power, generation) or type(ram) is not int:
@@ -399,31 +418,43 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
     def before_payload(self, options, payload):
         needed = context_requirement(payload)
         effective = self.before(options, context_tokens=needed)
-        ram = self.last.get("available_ram_before")
+        ram = self._headroom
         resident = self.last.get("resident_context_before")
         # Keep a fitting small resident allocation to avoid a reload between
         # turns. Never credit bytes still belonging to a CPU runner as free.
         # Ollama 0.15.6 reloads when num_ctx changes. Avoid alternating
-        # 8192 and 4096 on a healthy, roomy AC runner between long and
-        # short turns. Low headroom and battery still prefer smaller KV.
+        # 8192 and 4096 on a healthy, roomy AC runner. Never resize or
+        # discard a verified warm GPU runner solely to shrink KV if the
+        # resize itself would require a CPU fallback and a second load.
+        power = self.last.get("external_power")
+        fresh = {"gpu": 8, "hybrid": 6 if power else 7}
+        reuse_gpu = (self.tier != "cpu" and self._matching_runner
+                     and self._validated_gpu == (self.tier, power, self.last.get("runner_generation_before"))
+                     and type(ram) is int and (4 if power else 5)*GIB <= ram < fresh[self.tier]*GIB)
         reuse_large = (resident == 8192 and self._same_placement
-                       and self.last.get("external_power") is True
-                       and type(ram) is int and ram >= 6 * GIB
+                       and (reuse_gpu or (power is True and type(ram) is int and ram >= 6*GIB))
                        and effective.get("num_gpu") == self._resident_layers)
         if self.tier == "hybrid" and self.last.get("compact_hybrid"):
             effective.update(num_ctx=2048, num_batch=512)
         elif needed <= 4096 and not reuse_large:
             effective["num_ctx"] = 4096
-            if needed <= 2048 and (resident == 2048 or (
-                    resident is None and type(ram) is int and ram < 6 * GIB)):
+            # If a large CPU runner is already being released under
+            # pressure, take the smallest fitting replacement. Never
+            # evict a suitable warm 4096 CPU runner for this saving.
+            short_budget = ram if ram is not None else self.last.get("available_ram_before")
+            constrained = type(short_budget) is int and (
+                (resident is None and short_budget < 6*GIB)
+                or (resident == 8192 and self.tier == "cpu" and short_budget < 3*GIB))
+            if needed <= 2048 and (resident == 2048 or constrained):
                 effective["num_ctx"] = 2048
         if self.tier != "hybrid":
             self.last.pop("compact_hybrid", None)
         # Reuse eligibility doesn't authorize a fresh, larger GPU allocation.
-        if self.tier != "cpu" and resident is not None and effective["num_ctx"] != resident:
-            fresh = {"gpu": 8, "hybrid": 6 if self.last["external_power"] else 7}
+        if self.tier != "cpu" and resident is not None and (
+                effective["num_ctx"] != resident or not self._matching_runner):
             if ram < fresh[self.tier] * GIB:
                 self._validated_gpu = None
+                self._blocked_until = self.clock() + 30
                 self.tier = "cpu"
                 effective.update(num_gpu=0, num_thread=4)
                 self.last.update(fallback_reason="resize_needs_headroom", selected_tier="cpu")
@@ -434,6 +465,11 @@ class AllyRequestPolicy(AdaptiveRadeonPolicy):
 
     def _eligible(self, report, *, context_tokens=None):
         allocation = report.get("allocation") or {}
+        # The owned runner can be reconfigured outside the automatic
+        # policy. Reuse never covers a thread or batch change.
+        threads = self.TIERS[self.tier]["num_thread"]
+        self._matching_runner = (report.get("runner_threads", threads) == threads
+                                 and report.get("runner_batch", 512) == 512)
         # A restricted process can see fewer than the Ally's four cores.
         # Leave the normal four-thread control and GPU settings unchanged.
         slots = report.get("engine_cpu_slots")

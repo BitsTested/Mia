@@ -101,7 +101,8 @@ def turn_measurements(pipeline, voice, model, options, cache=None, *, invalidate
         "resource_samples": metrics(policy, ("available_ram_before", "available_ram_after", "external_power",
                                              "attributed_gpu", "resident_context_before", "resident_bytes_before",
                                              "radeon_discovered_before", "vulkan_requested_before", "battery_percent_before",
-                                             "available_commit_before", "integrated_radeon_before", "compact_hybrid",
+                                             "available_commit_before", "available_commit_after",
+                                             "integrated_radeon_before", "compact_hybrid",
                                              "engine_cpu_slots_before")),
         "post_request_sample": ({
             "backend": choice(policy.get("sampled_runner_backend"), BACKENDS),
@@ -167,8 +168,18 @@ def runtime_measurements(snapshot):
     allocation = snapshot.get("allocation") or {}
     from mia_runtime_probe import PINNED_DIGEST, PINNED_TAG
     model = snapshot.get("model_digest") or allocation.get("digest")
+    visible = snapshot.get("os_visible_ram_bytes")
+    installed = snapshot.get("installed_ram_bytes")
+    # This difference cannot be attributed to the GPU or any single
+    # reservation. Invalid firmware or OS readings leave it unknown.
+    if type(installed) is not int or installed <= 0:
+        installed = None
+    comparable = installed is not None and type(visible) is int and 0 < visible <= installed
     return {
         **metrics(snapshot, RUNTIME),
+        "installed_ram_bytes": installed,
+        "installed_minus_visible_bytes": installed - visible if comparable else None,
+        "gpu_utilization_percent": None,
         "version": version if isinstance(version, str) and re.fullmatch(r"\d+\.\d+\.\d+", version) else None,
         "backend": choice(snapshot.get("backend"), BACKENDS),
         "backend_evidence": choice(snapshot.get("backend_evidence"),

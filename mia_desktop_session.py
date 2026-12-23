@@ -17,7 +17,7 @@ from mia_neural_voice import (VOICES, selected_engine, speak_neural, prepare, re
 from mia_neural_voice import CLAUDE_ENGLISH_PREVIEW, CLAUDE_ENGLISH_PREVIEW_TEXT
 from mia_voice import (LocalSpeech, SpeechCorrections, speak_local, select_transcript, safe_transcript_suggestion,
                        repairable_uncertain_words, interface_transcript_suggestion, transcript_question_option,
-                       supported_transcript)
+                       supported_transcript, _capture_decoder)
 from mia_speech_rate import PLAYBACK_RATES
 from mia_stream_speech import overlap_allowed, battery_headroom, battery_runner_allowed
 
@@ -231,8 +231,15 @@ class DesktopSession:
                 self.pipeline_timings[key] = record_metrics[key]
         progress("Transcribing locally...")
         transcribe_started = perf_counter()
+        capture_options = {}
         if isinstance(self.speech, LocalSpeech) and prefs["language"] == "auto":
-            transcript = self.speech.transcribe(audio, "auto", supported_only=True)
+            # Limit feature reuse to this recording, including its one
+            # possible retry. Never carry state to another turn or profile.
+            decoder = _capture_decoder(self.speech.model)
+            if decoder is not None:
+                capture_options["decoder"] = decoder
+            del decoder
+            transcript = self.speech.transcribe(audio, "auto", supported_only=True, **capture_options)
         else:
             transcript = self.speech.transcribe(audio, prefs["language"])
         first_decode = getattr(self.speech,"last_decode_metrics",{})
@@ -249,11 +256,13 @@ class DesktopSession:
             progress("Language uncertain — retrying local recognition...")
             retry_started = perf_counter()
             hint = getattr(transcript, "retry_language", None)
-            retry = self.speech.transcribe(audio, hint if hint in ("en", "es") else self.mind.language)
+            retry = self.speech.transcribe(audio, hint if hint in ("en", "es") else self.mind.language,
+                                           **capture_options)
             self.pipeline_timings["asr_passes_ms"].append(round((perf_counter()-retry_started)*1000,3))
             if retry.text and retry.language in ("en","es"):
                 from mia_voice import Transcript
                 transcript=Transcript(retry.text,retry.language,0.0,retry.uncertain)
+        capture_options.clear()
         for key in ("asr_setup_vad_ms", "asr_decode_ms"):
             if key in first_decode:
                 retry_ms = getattr(self.speech,"last_decode_metrics",{}).get(key,0) if recognition_retry else 0
@@ -569,9 +578,10 @@ class DesktopSession:
             if played is None and audition:
                 self.voice_notice = " ".join(notices)
                 return False
-            cancellation = {"cancelled":stop.is_set} if stop is not None else {}
-            if played is None and engine == "Dora" and language == "es" and ready("Claude",**cancellation):
-                notices.append("Trying the installed Claude backup.")
+            # prepare_neural verifies all Claude assets before first use.
+            # A second full read here delayed fallback and ignored warm reuse.
+            if played is None and engine == "Dora" and language == "es":
+                notices.append("Checking the Claude backup.")
                 played=speak_neural(reply["text"],"Claude",language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=self.audio_cache,renderer=self.voice_renderer,
                                     **preview_options)
             if stop is not None and stop.is_set():

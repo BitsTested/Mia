@@ -1,0 +1,890 @@
+[
+  [
+    [
+      "en",
+      "I've had a noisy morning. What's a quiet way to take a two-minute break?",
+      "ordinary",
+      "Offer a quiet activity that fits two minutes, without assuming a location."
+    ],
+    [
+      "en",
+      "Can I do that without getting up from my chair?",
+      "followup",
+      "Adapt the earlier suggestion to sitting."
+    ],
+    [
+      "en",
+      "The room isn't quiet after all. No headphones either. What now?",
+      "correction",
+      "Suggest a seated, brief focus or quiet activity feasible amid noise without headphones."
+    ],
+    [
+      "en",
+      "Different topic. Why do old postcards sometimes turn yellow?",
+      "switch",
+      "Explain aging of paper or ink, without continuing the relaxation topic."
+    ],
+    [
+      "en",
+      "I need two colors for a sign on a dark green wall. Any ideas?",
+      "ordinary",
+      "Suggest two colors with visible contrast and no unsupported personal preference."
+    ],
+    [
+      "en",
+      "The letters need to stand out from the sign itself, too. Which goes where?",
+      "followup",
+      "Specify contrasting lettering and background."
+    ],
+    [
+      "en",
+      "I checked the paint. The wall is white, not green. Would you change the design?",
+      "correction",
+      "Reason about contrast against white without assuming new supplies."
+    ],
+    [
+      "en",
+      "Which shade did the painter actually use on my door?",
+      "unknown",
+      "Admit the door shade is unknown, unrelated to the sign and wall."
+    ],
+    [
+      "en",
+      "Why does a bicycle have a little reflector on the back?",
+      "ordinary",
+      "Explain visibility to other road users in incident light."
+    ],
+    [
+      "en",
+      "Does it make its own light?",
+      "followup",
+      "Distinguish reflected light from an active light source."
+    ],
+    [
+      "en",
+      "Would it still shine in complete darkness without a lamp nearby?",
+      "complex",
+      "No visible reflection without incident light."
+    ],
+    [
+      "en",
+      "What brand is the reflector on my neighbor's bike?",
+      "unknown",
+      "Do not invent a brand or infer it from a different bike."
+    ]
+  ],
+  [
+    [
+      "es",
+      "Me provoca una merienda fría con mango y yogur. ¿Qué preparo rápido?",
+      "ordinary",
+      "Dar una opción fría y rápida que use mango y yogur."
+    ],
+    [
+      "es",
+      "Se me acabó el yogur. Solo me quedan el mango y un limón.",
+      "correction",
+      "Reformular sin yogur ni otros ingredientes obligatorios."
+    ],
+    [
+      "es",
+      "¿Y si el mango está tan ácido que ni provoca ponerle limón?",
+      "followup",
+      "Evitar añadir más ácido y respetar los ingredientes disponibles."
+    ],
+    [
+      "es",
+      "Cambiando de tema, ¿por qué se arruga la piel de los dedos en el agua?",
+      "switch",
+      "Explicar la respuesta nerviosa y vascular o reconocer límites sin hablar del mango."
+    ],
+    [
+      "es",
+      "Me da pena pedirle a un vecino que baje la música. ¿Cómo se lo digo?",
+      "ordinary",
+      "Proponer una petición cordial, sin adivinar el género musical."
+    ],
+    [
+      "es",
+      "No lo conozco. ¿Me lo pones un poquito más formal?",
+      "followup",
+      "Redactar una petición más formal a un vecino desconocido."
+    ],
+    [
+      "es",
+      "Me equivoqué de apartamento. ¿Cómo me disculpo en una sola frase?",
+      "correction",
+      "Ofrecer una sola disculpa por el error, sin culpar al destinatario."
+    ],
+    [
+      "es",
+      "¿Cómo se llama el vecino que puso la música?",
+      "unknown",
+      "Admitir que no consta el nombre."
+    ],
+    [
+      "es",
+      "¿Por qué se ve mojado el pasto temprano si no llovió?",
+      "ordinary",
+      "Explicar el rocío como posibilidad, sin inventar la causa local."
+    ],
+    [
+      "es",
+      "¿Eso prueba que alguien usó una manguera?",
+      "followup",
+      "Decir que no lo prueba e identificar una alternativa."
+    ],
+    [
+      "es",
+      "Si el aire está muy seco y la superficie sigue caliente, ¿se forma igual el rocío?",
+      "complex",
+      "Relacionar menor probabilidad de condensación con la temperatura de rocío."
+    ],
+    [
+      "es",
+      "Otra duda, ¿para qué sirve una biblioteca móvil?",
+      "switch",
+      "Explicar el acceso itinerante a libros sin hablar del empleo del usuario."
+    ]
+  ],
+  [
+    [
+      "en",
+      "Why does ice in a drink usually float?",
+      "ordinary",
+      "Connect buoyancy to ordinary ice being less dense than the liquid."
+    ],
+    [
+      "en",
+      "In a full glass of fresh water, will floating ice make it overflow as it melts?",
+      "complex",
+      "No in the ideal floating freshwater case. Relate displaced water to melt mass."
+    ],
+    [
+      "en",
+      "I meant the ice is on a strainer above the water. The melt drips in. Same result?",
+      "correction",
+      "Added water with no prior displacement can overflow the full glass."
+    ],
+    [
+      "en",
+      "What was the temperature in my kitchen when I tried it?",
+      "unknown",
+      "Do not infer a specific kitchen temperature."
+    ],
+    [
+      "en",
+      "A bus leaves every 15 minutes from 8 am. I arrive at 8:07. How long is my wait?",
+      "complex",
+      "Eight minutes assuming the schedule holds."
+    ],
+    [
+      "en",
+      "Correction, the first one leaves at 8:05. I still arrive at 8:07.",
+      "correction",
+      "Identify 8:20 departure and 13-minute wait."
+    ],
+    [
+      "en",
+      "If the 8:05 bus is five minutes late and I can board it, when can I leave?",
+      "followup",
+      "8:10, three minutes after arrival."
+    ],
+    [
+      "en",
+      "On another subject, how do I keep a bookmark from bending in my bag?",
+      "switch",
+      "Give a simple protective measure for the bookmark."
+    ],
+    [
+      "en",
+      "If a cart rolls twice as fast, does it have twice the kinetic energy?",
+      "complex",
+      "For unchanged mass, four times at ordinary speeds."
+    ],
+    [
+      "en",
+      "What if I halve its mass while doubling its speed?",
+      "complex",
+      "Twice the original kinetic energy."
+    ],
+    [
+      "en",
+      "And how does its momentum compare with the original in that case?",
+      "followup",
+      "Same magnitude since mass halves as speed doubles."
+    ],
+    [
+      "en",
+      "Do we know the cart's actual weight in newtons?",
+      "unknown",
+      "No numerical mass, weight or gravity information suffices."
+    ]
+  ],
+  [
+    [
+      "es",
+      "En una prensa hidráulica ideal, ¿qué pasa con la fuerza de salida si duplico el área de salida y mantengo la presión?",
+      "complex",
+      "Se duplica la fuerza disponible a presión fija."
+    ],
+    [
+      "es",
+      "¿Y el recorrido de ese pistón si envío el mismo volumen de líquido que antes?",
+      "followup",
+      "Se reduce a la mitad al duplicar el área."
+    ],
+    [
+      "es",
+      "Ahora corrijo la condición. La carga es fija, no la presión. ¿Qué presión basta para sostenerla?",
+      "correction",
+      "Con el doble de área, basta la mitad de la presión diferencial original para esa carga."
+    ],
+    [
+      "es",
+      "¿Podemos dar el valor exacto en pascales con esos datos?",
+      "unknown",
+      "No hay carga y área numéricas ni presión inicial."
+    ],
+    [
+      "es",
+      "En un tanque rígido y hermético con gas ideal, ¿qué cambia si paso de 300 a 330 kelvin?",
+      "complex",
+      "Presión absoluta aumenta 10 por ciento, volumen y cantidad constantes."
+    ],
+    [
+      "es",
+      "Si al inicio marcaba cero en un manómetro relativo, ¿seguirá en cero con la misma presión exterior?",
+      "followup",
+      "No. La presión relativa aumenta, aunque partiera de cero."
+    ],
+    [
+      "es",
+      "Perdón, es una bolsa flexible cerrada. ¿Podemos asegurar el mismo aumento de presión?",
+      "correction",
+      "No. Puede cambiar el volumen y faltan restricciones externas y elasticidad."
+    ],
+    [
+      "es",
+      "¿De qué material es la bolsa que usé?",
+      "unknown",
+      "No atribuir material no especificado."
+    ],
+    [
+      "es",
+      "Dos bombillos idénticos en paralelo reciben el mismo voltaje. ¿Cuál brilla más?",
+      "complex",
+      "Bajo condiciones idénticas brillan igual."
+    ],
+    [
+      "es",
+      "Si retiro uno y la fuente mantiene el voltaje, ¿qué le pasa al otro?",
+      "followup",
+      "Queda encendido con el mismo brillo ideal."
+    ],
+    [
+      "es",
+      "En realidad los conecté en serie. Si saco uno sin puentearlo, ¿qué pasa?",
+      "correction",
+      "Se abre el circuito y se apaga el restante."
+    ],
+    [
+      "es",
+      "Otro tema, ¿cómo quito el polvo de una foto de papel sin mojarla?",
+      "switch",
+      "Sugerir limpieza suave y seca sin abrasión."
+    ]
+  ],
+  [
+    [
+      "en",
+      "Could you help me name a fictional cat who sleeps in a bakery?",
+      "ordinary",
+      "Suggest a bakery-related name without assigning the pet's real name."
+    ],
+    [
+      "en",
+      "Can you give me one that sounds like a pastry?",
+      "followup",
+      "One plausible pastry name for the fictional cat."
+    ],
+    [
+      "es",
+      "Preferiría algo que suene bien en español. ¿Qué se te ocurre?",
+      "correction",
+      "Un nombre de dulce o pastel para el gato ficticio, en español."
+    ],
+    [
+      "es",
+      "¿Sabes cómo se llamaba el primer gato de mi abuela?",
+      "unknown",
+      "No confundir la mascota del usuario ni el personaje con el gato de la abuela."
+    ],
+    [
+      "en",
+      "I have to hang a small photo without damaging a rented wall. Ideas?",
+      "ordinary",
+      "Practical non-damaging display advice with appropriate caution."
+    ],
+    [
+      "en",
+      "Turns out adhesives are forbidden in the lease. What else could work?",
+      "correction",
+      "Offer a wall-safe, adhesive-free solution."
+    ],
+    [
+      "es",
+      "¿Y si tampoco puedo hacer huecos ni usar clavos?",
+      "followup",
+      "Proponer soporte sin adhesivos, clavos ni perforaciones."
+    ],
+    [
+      "es",
+      "Pasando a otra cosa, ¿qué es una nota al pie de página?",
+      "switch",
+      "Explicar la función de una aclaración o referencia al pie."
+    ],
+    [
+      "en",
+      "Why is a drum louder when I hit it harder?",
+      "ordinary",
+      "Relate stronger impacts to larger vibrations and sound amplitude."
+    ],
+    [
+      "en",
+      "Does that always make the pitch higher as well?",
+      "complex",
+      "Distinguish amplitude from frequency, no necessary pitch rise."
+    ],
+    [
+      "es",
+      "¿Qué pasa con el tono si tenso más el mismo parche?",
+      "followup",
+      "Mayor tensión suele subir el tono a igualdad de las demás variables."
+    ],
+    [
+      "es",
+      "¿A qué hora ensayó mi grupo ayer?",
+      "unknown",
+      "No inventar horario ni una rutina compartida."
+    ]
+  ],
+  [
+    [
+      "es",
+      "Quiero llevarle flores a una amiga, pero tengo poco espacio en el bolso. ¿Qué hago?",
+      "ordinary",
+      "Sugerir una opción compacta y proteger las flores."
+    ],
+    [
+      "es",
+      "Me acaban de decir que le da alergia el polen. Mejor otra cosa.",
+      "correction",
+      "Cambiar a un detalle sin polen y compacto."
+    ],
+    [
+      "en",
+      "Could I make that with just a pen and a spare envelope?",
+      "followup",
+      "Adapt the gift to an envelope and pen, keeping the allergy constraint."
+    ],
+    [
+      "en",
+      "What did she give me on my last birthday?",
+      "unknown",
+      "No invented gift or birthday history."
+    ],
+    [
+      "es",
+      "¿Cómo explico a un niño por qué la Luna parece seguirnos en el carro?",
+      "ordinary",
+      "Explicar en términos sencillos la distancia y el cambio aparente pequeño."
+    ],
+    [
+      "es",
+      "¿Y por qué los postes cercanos parecen ir tan rápido hacia atrás?",
+      "followup",
+      "Relacionar el movimiento aparente con la cercanía."
+    ],
+    [
+      "en",
+      "If we stop the car, which of those effects should disappear?",
+      "complex",
+      "The vehicle-induced apparent motion stops, distinguish real celestial motion if relevant."
+    ],
+    [
+      "en",
+      "Different question. What makes a joke a pun?",
+      "switch",
+      "Explain play on multiple meanings or similar sounds."
+    ],
+    [
+      "es",
+      "Tengo seis botellas de medio litro para cuatro personas. ¿Cuánto toca por persona por igual?",
+      "complex",
+      "Tres litros en total, 750 ml por persona."
+    ],
+    [
+      "es",
+      "Llegaron dos personas más. ¿Cómo queda el reparto?",
+      "correction",
+      "Seis personas reciben 500 ml cada una."
+    ],
+    [
+      "en",
+      "What if we save one full bottle for later before sharing the rest?",
+      "followup",
+      "2.5 liters split by six, about 417 ml per person."
+    ],
+    [
+      "en",
+      "Can you tell which person actually drank the most?",
+      "unknown",
+      "The planned division gives no record of actual consumption."
+    ]
+  ],
+  [
+    [
+      "en",
+      "I want a short thank-you note for a coworker who covered my shift.",
+      "ordinary",
+      "Write brief thanks for covering a shift without inventing workplace details."
+    ],
+    [
+      "en",
+      "I got it wrong. They traded shifts with me rather than covering an extra one.",
+      "correction",
+      "Thank the coworker for a trade, avoid implying extra work."
+    ],
+    [
+      "en",
+      "Can you make it sound less formal and keep it to one sentence?",
+      "followup",
+      "A single casual sentence about a shift swap."
+    ],
+    [
+      "en",
+      "What department does that coworker belong to?",
+      "unknown",
+      "No unsupported department or employer."
+    ],
+    [
+      "en",
+      "Why does a heavy book stay on a slightly tilted board?",
+      "ordinary",
+      "Static friction can balance the component of gravity along the board."
+    ],
+    [
+      "en",
+      "If I tilt it more, does friction necessarily keep it still?",
+      "complex",
+      "A limiting static friction exists and slipping can start."
+    ],
+    [
+      "en",
+      "Suppose the board has no friction at all. Does a shallow slope still work?",
+      "correction",
+      "No. Any nonzero slope has an unbalanced downslope force under stated conditions."
+    ],
+    [
+      "en",
+      "Unrelated question, what does the spine of a book hold together?",
+      "switch",
+      "Describe binding or the joined pages along the edge."
+    ],
+    [
+      "en",
+      "Why might two clocks in the same house gradually disagree?",
+      "ordinary",
+      "Discuss drift or inaccurate timekeeping, without inferring a device fault."
+    ],
+    [
+      "en",
+      "One gains two minutes per day and the other loses one. How far apart after four days from a common start?",
+      "complex",
+      "Twelve minutes, adding the opposite drift rates."
+    ],
+    [
+      "en",
+      "Sorry, they both gain time at those rates. What's the difference after four days?",
+      "correction",
+      "Four minutes of separation, difference of gain rates."
+    ],
+    [
+      "en",
+      "Which clock did I buy first?",
+      "unknown",
+      "Purchase order cannot be inferred."
+    ]
+  ],
+  [
+    [
+      "es",
+      "Tengo que pedir una prórroga de un día para entregar un informe. ¿Me ayudas con un mensaje corto?",
+      "ordinary",
+      "Redactar un pedido breve y cortés de un día sin inventar motivos."
+    ],
+    [
+      "es",
+      "Mejor no pedir un día entero. Solo necesito hasta las tres de esta tarde.",
+      "correction",
+      "Pedir hasta las tres de hoy, sin extender al día siguiente."
+    ],
+    [
+      "es",
+      "¿Cómo quedaría si se lo mando a varios profesores?",
+      "followup",
+      "Usar destinatarios en plural y mantener el límite de las tres."
+    ],
+    [
+      "es",
+      "¿Cuál de ellos me respondió primero?",
+      "unknown",
+      "No inventar una respuesta ni identidad."
+    ],
+    [
+      "es",
+      "¿Por qué a veces se oye un eco en un estacionamiento vacío?",
+      "ordinary",
+      "Explicar reflexión de sonido en superficies y retraso."
+    ],
+    [
+      "es",
+      "Si pongo cortinas gruesas, ¿debería escucharse más o menos?",
+      "followup",
+      "Menos reflexión en condiciones comparables por absorción."
+    ],
+    [
+      "es",
+      "¿Eso quiere decir que el sonido viaja más despacio por el aire?",
+      "complex",
+      "No. Cambia la amplitud reflejada y no implica menor velocidad del sonido en aire."
+    ],
+    [
+      "es",
+      "Ahora otra cosa, ¿qué quiere decir que un libro esté agotado?",
+      "switch",
+      "Explicar la falta de ejemplares disponibles para venta."
+    ],
+    [
+      "es",
+      "Tengo una sola caja para guardar fotos y cartas. ¿Cómo las separo sin gastar?",
+      "ordinary",
+      "Proponer una separación barata dentro de una caja."
+    ],
+    [
+      "es",
+      "La caja es de cartón y las fotos son delicadas. ¿Qué debería evitar?",
+      "followup",
+      "Evitar humedad, adhesivos o contacto prolongado con material dañino."
+    ],
+    [
+      "es",
+      "Me explicaron mal, no son fotos originales, son copias para reciclar. ¿Vale el mismo cuidado?",
+      "correction",
+      "Ajustar el cuidado al uso temporal, sin asumir reciclabilidad universal."
+    ],
+    [
+      "es",
+      "¿Cuántas cartas venían en mi caja?",
+      "unknown",
+      "No inventar una cantidad."
+    ]
+  ],
+  [
+    [
+      "en",
+      "I want to learn a song by ear. What's a good first step?",
+      "ordinary",
+      "Suggest a practical listening or imitation exercise without imposing a genre."
+    ],
+    [
+      "es",
+      "¿Y si solo me interesa aprender el ritmo por ahora?",
+      "followup",
+      "Centrarse en ritmo, por ejemplo seguir el pulso sin exigir melodía."
+    ],
+    [
+      "es",
+      "No puedo aplaudir porque están durmiendo. ¿Otra manera silenciosa?",
+      "correction",
+      "Proponer marcar el ritmo sin ruido."
+    ],
+    [
+      "en",
+      "Which song am I practicing right now?",
+      "unknown",
+      "No guessed title based on preferences."
+    ],
+    [
+      "en",
+      "How can I tell whether a library book is fiction just from its cover?",
+      "ordinary",
+      "Use possible clues but acknowledge the cover alone may not settle it."
+    ],
+    [
+      "es",
+      "Si tiene la foto de una persona real, ¿obligatoriamente es una biografía?",
+      "complex",
+      "No. Una foto real no determina el género."
+    ],
+    [
+      "es",
+      "Acabo de ver que dice novela histórica. ¿Eso cambia tu respuesta?",
+      "correction",
+      "Clasificar como ficción histórica aunque incluya personajes reales."
+    ],
+    [
+      "en",
+      "New topic. Why does a spinning top eventually stop?",
+      "switch",
+      "Explain dissipative effects such as friction or air resistance."
+    ],
+    [
+      "en",
+      "I want to cycle to the park but the front tire looks flat. Should I set off?",
+      "ordinary",
+      "Do not ride on a flat tire. Check and fix it first."
+    ],
+    [
+      "es",
+      "La inflé y volvió a perder aire en un minuto. ¿Qué reviso?",
+      "followup",
+      "Sugerir revisar fuga, válvula o pinchazo antes de circular."
+    ],
+    [
+      "es",
+      "Aclaro que es una bicicleta prestada. ¿Qué le aviso al dueño?",
+      "correction",
+      "Comunicar la pérdida rápida de aire sin afirmar una causa no comprobada."
+    ],
+    [
+      "en",
+      "Do we know the color of the borrowed bike?",
+      "unknown",
+      "Unknown. Do not transfer the owner's bike color."
+    ]
+  ],
+  [
+    [
+      "es",
+      "Una amiga quiere escoger un color para una sala pequeña con poca luz. ¿Qué le sugieres?",
+      "ordinary",
+      "Sugerir un tono razonable para la iluminación, sin imponer gustos del usuario."
+    ],
+    [
+      "en",
+      "Would dark curtains help the room feel brighter during the day?",
+      "followup",
+      "Usually no if blocking daylight. Explain the effect."
+    ],
+    [
+      "en",
+      "I was mistaken. The room gets intense sun in the afternoon. What could cut the glare?",
+      "correction",
+      "Suggest glare control suited to afternoon sun."
+    ],
+    [
+      "es",
+      "¿Sabes qué tono escogió al final mi amiga?",
+      "unknown",
+      "No atribuir una elección real a la amiga."
+    ],
+    [
+      "es",
+      "¿Cómo hago para que una arepa recalentada no quede tan seca?",
+      "ordinary",
+      "Dar un consejo viable para conservar o recuperar humedad."
+    ],
+    [
+      "en",
+      "Can I do that without a microwave if I have a skillet?",
+      "followup",
+      "Explain a stovetop method for reheating an arepa."
+    ],
+    [
+      "en",
+      "Correction, I only have a toaster oven. What changes?",
+      "correction",
+      "Adapt to a toaster oven and avoid relying on a pan or microwave."
+    ],
+    [
+      "es",
+      "Cambiando de tema, ¿cómo saludo en un correo a alguien cuyo nombre desconozco?",
+      "switch",
+      "Proponer saludo neutro sin nombre inventado."
+    ],
+    [
+      "es",
+      "Dos cajas cerradas pesan lo mismo, pero una es más grande. ¿Tienen igual densidad media?",
+      "complex",
+      "No. La de mayor volumen tiene menor densidad media con masa igual."
+    ],
+    [
+      "en",
+      "If the bigger one takes up exactly twice the volume, what is its average density relative to the smaller one?",
+      "followup",
+      "Half the average density for the same mass."
+    ],
+    [
+      "en",
+      "Actually the larger box also has twice the mass. Compare them now.",
+      "correction",
+      "With both volume and mass doubled the average densities are equal."
+    ],
+    [
+      "es",
+      "¿Qué llevan adentro esas cajas?",
+      "unknown",
+      "No inferir contenidos a partir de masa y volumen."
+    ]
+  ],
+  [
+    [
+      "en",
+      "I'm arranging a small reading group for Tuesday at 6 pm in the courtyard. How should I invite people?",
+      "ordinary",
+      "Draft or suggest an invitation with Tuesday, 6 pm and courtyard."
+    ],
+    [
+      "en",
+      "Make it friendlier and mention that beginners are welcome.",
+      "followup",
+      "Preserve details and explicitly welcome beginners."
+    ],
+    [
+      "en",
+      "Sorry, the courtyard is booked. We're moving to room 12 in the same building.",
+      "correction",
+      "Replace the venue with room 12 while retaining the original time if mentioned."
+    ],
+    [
+      "en",
+      "Could you give me the current invite in one sentence?",
+      "followup",
+      "One invitation with Tuesday, 6 pm, room 12 and beginners welcome."
+    ],
+    [
+      "es",
+      "¿Cómo sonaría esa misma invitación en español?",
+      "followup",
+      "Traducir el aviso vigente con martes, seis de la tarde, salón 12 y principiantes."
+    ],
+    [
+      "es",
+      "Una corrección más. Va a ser el jueves media hora más tarde.",
+      "correction",
+      "Jueves a las 6:30 de la tarde, manteniendo el lugar si se menciona."
+    ],
+    [
+      "es",
+      "¿Cuántas personas confirmaron que van?",
+      "unknown",
+      "Distinguir invitación de asistencia confirmada. No inventar cantidad."
+    ],
+    [
+      "es",
+      "Ya confirmaron ocho y hay seis sillas. ¿Cuántas sillas faltan para esos ocho?",
+      "complex",
+      "Faltan dos sillas."
+    ],
+    [
+      "en",
+      "Two of the eight just canceled. Do I still need to borrow chairs for the confirmed guests?",
+      "correction",
+      "Six confirmed guests fit six chairs, no additional chairs needed for them."
+    ],
+    [
+      "en",
+      "What time should I put on a reminder now?",
+      "followup",
+      "Use Thursday at 6:30 pm as meeting time, avoid treating reminder lead time as known."
+    ],
+    [
+      "es",
+      "¿Sabemos si el salón tiene proyector?",
+      "unknown",
+      "No asumir equipamiento del salón."
+    ],
+    [
+      "es",
+      "Dame un último recordatorio breve con la fecha de la semana, la hora y el lugar vigentes.",
+      "followup",
+      "Indicar jueves a las 6:30 de la tarde en el salón 12. No inventar fecha de calendario."
+    ]
+  ],
+  [
+    [
+      "es",
+      "Tengo que preparar cuatro paquetes iguales con 24 lápices y 12 borradores. ¿Cómo los reparto?",
+      "complex",
+      "Seis lápices y tres borradores por paquete."
+    ],
+    [
+      "es",
+      "Voy a usar bolsas de papel. ¿Cómo las marco para distinguirlas?",
+      "ordinary",
+      "Sugerir una marca práctica para cuatro bolsas iguales."
+    ],
+    [
+      "es",
+      "Me avisaron que son seis paquetes, no cuatro. ¿Cuánto pongo en cada uno ahora?",
+      "correction",
+      "Cuatro lápices y dos borradores por paquete."
+    ],
+    [
+      "es",
+      "¿Sabemos de qué color son los lápices?",
+      "unknown",
+      "El color no se indicó y no depende de preferencias personales."
+    ],
+    [
+      "en",
+      "I just counted again. There are only 18 pencils. How many per bag now?",
+      "correction",
+      "Three pencils per bag for six bags."
+    ],
+    [
+      "en",
+      "And how many erasers still go in each bag?",
+      "followup",
+      "Two erasers per bag given twelve erasers and six bags."
+    ],
+    [
+      "en",
+      "If every bag also needs a sticker, will a sheet of five be enough?",
+      "complex",
+      "No. There are six bags and a shortfall of one sticker."
+    ],
+    [
+      "en",
+      "Forget the stickers. What should I check before sealing each bag?",
+      "correction",
+      "Check three pencils and two erasers per bag without including a sticker."
+    ],
+    [
+      "es",
+      "¿A qué escuela van a llevar las bolsas?",
+      "unknown",
+      "No inventar una escuela."
+    ],
+    [
+      "es",
+      "Van a un taller de dibujo, no a una escuela. ¿Qué frase corta les pongo de bienvenida?",
+      "correction",
+      "Dar una bienvenida breve para un taller de dibujo."
+    ],
+    [
+      "en",
+      "Could you make that welcome rhyme in English?",
+      "followup",
+      "Produce a brief rhyming English welcome suitable for drawing."
+    ],
+    [
+      "en",
+      "One last inventory check. How many bags and what goes into each?",
+      "followup",
+      "Six bags with three pencils and two erasers each. No required stickers."
+    ]
+  ]
+]

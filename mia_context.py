@@ -806,6 +806,11 @@ def _dialogue_records(text, records):
         # explicit possessives and additional distinguishing attributes.
         if not personal and len(overlap) == 1 and memory_subject(row["text"]) == "operator":
             generic = re.findall(r"\b(?:a|an|un|una)\s+(\w+)", text)
+            # A generic plural in a public explanation has the same
+            # ambiguity as an indefinite singular. Keep specific modifiers,
+            # named subjects, possessives and explicit recall.
+            if re.match(r"^(?:why do|how do|can|do|por que|como|pueden) ", text):
+                generic += re.findall(r"\b([a-z]{3,}s)\b", text)
             if overlap & terms(" ".join(generic)):
                 continue
         # A colour, title or name in an ordinary question is not a request
@@ -853,7 +858,7 @@ _CLOCK_QUERY = re.compile(
     r"(?:is|was|es|fue) (?:today|tomorrow|yesterday|hoy|manana|ayer))\b")
 
 
-def focused_reference(message, context, hints):
+def focused_reference(message, context, hints, *, relationship=None):
     """Project only the fallback evidence needed by a short desktop turn.
 
     Leave files, unknown schemas, complex and dedicated grounding routes
@@ -867,16 +872,33 @@ def focused_reference(message, context, hints):
         return None
     text = memory_key(_question_body(message)).lstrip("¿")
     if re.search(r"\b(?:creator\w*|creador\w*|created you|te creo|origin\w*|origen|"
-                 r"history|historial|goals?|metas?|feedback|your skills?|tus habilidades|profile|perfil|"
-                 r"exercise|ejercicio|animation|animacion|wearing|workout|entrenamiento|"
+                 r"history|historial|feedback|your skills?|tus habilidades|profile|perfil|"
+                 r"animation|animacion|wearing|"
                  r"avatar|outfit|clothing|ropa|character|personaje|look like|appearance)\b", text):
         return None
+    # General activity questions do not ask what the avatar is doing.
+    # Preserve the full grounding path for physical actions and receipts.
+    activity = re.search(r"\b(?:exercise|ejercicio|workout|entrenamiento)\b", text)
+    if activity and not re.search(
+            r"\b(?:benefits?|beneficios?|why|por que|para que sirve|how does|what does|"
+            r"suggest|recommend|recomiend\w*|sugier\w*)\b", text):
+        return None
+    if activity and re.search(r"\b(?:you|your|mia|tu|tus|last|current|ultimo|ahora|just|finished|did)\b", text):
+        return None
+    goals = re.search(r"\b(?:goals?|metas?)\b", text)
     # Observed state is relevant to explicit questions about the app.
     # Never attach the unrelated location, display, or calendar wholesale.
     local = re.sub(r"\b(?:free time|spare time|tell time|tiempo libre|horas? libres?)\b", "", text)
     fields = set()
     device = _DEVICE_QUERY.search(local) or _CAPACITY_QUERY.search(local)
     clock = _CLOCK_QUERY.search(local)
+    # Generic ownership ("in a laptop") and storage analogies do not
+    # request a reading from the current machine.
+    generic_device = re.search(
+        rf"\b(?:a|an|un|una) (?:{_DEVICE_TOPIC})\b", text)
+    if (generic_device and not _CAPACITY_QUERY.search(text)
+            and not re.search(r"\b(?:my|this|your|our|mi|tu|este|esta|here|aqui|left|remaining|available|tengo|queda)\b", text)):
+        device = False
     if device or clock:
         fields.add("host_device")
     if device and re.search(r"\b(?:input|microphone|voice|hear|microfono|voz|oyes|escuchas|"
@@ -888,10 +910,11 @@ def focused_reference(message, context, hints):
                  r"(?:my|our|current) location|(?:mi|nuestra) ubicacion|"
                  r"(?:weather|clima) (?:here|outside|aqui|local|today|hoy))\b", text):
         fields.add("last_reported_location")
-    if re.search(r"\b(?:remember|recall|earlier|recuerd\w*|antes)\b", text) and re.search(
+    if not generic_device and re.search(r"\b(?:remember|recall|earlier|recuerd\w*|antes)\b", text) and re.search(
             r"\b(?:mia|device|computer|dispositivo|computadora)\b", text):
         fields.add("host_device")
-    if re.search(r"\b(?:personality|feelings?|are you|yourself|who is mia|personalidad|sientes|eres)\b", text):
+    if re.search(r"\b(?:personality|feelings?|are you(?! (?:able|available|willing) to)|yourself|who is mia|"
+                 r"your goals?|tus? metas?|personalidad|sientes|eres)\b", text):
         fields.update(("character_identity", "boundaries"))
     personal = _PERSONAL_EVIDENCE.search(text) or question_subject(message)
     # A topic without a request for observations must not fall through to
@@ -900,7 +923,9 @@ def focused_reference(message, context, hints):
         rf"\b(?:{_DEVICE_TOPIC}|memory|memoria|input|speak|hablar|hear|oyes|escuchas|time|hora|"
         r"clock|reloj|today|tomorrow|yesterday|date|fecha|hoy|manana|ayer|location|ubicacion|"
         r"weather|clima|here|aqui|tiempo libre)\b", text)
-    if not topic_only and not fields and not personal and not hints and not any(context.get(k) for k in
+    if not (topic_only or fields or personal or hints or activity or goals or relationship
+            or re.match(r"are you (?:able|available|willing) to ", text)
+            or context.get("recent_session_turns")) and not any(context.get(k) for k in
             ("relevant_memories", "shared_memories", "knowledge")) and not re.match(r"mia[,!: ]", text):
         return None
     out = {}
@@ -910,7 +935,7 @@ def focused_reference(message, context, hints):
         out["language_hints"] = hints
     if "character_identity" in fields and context.get("personality"):
         out["personality"] = context["personality"]
-    if personal:
+    if personal and not relationship:
         requested = set()
         if re.search(r"\b(?:my (?:full )?name|who am i|mi nombre|quien soy|me llamo)\b", text):
             requested.add("personal_name")
@@ -926,10 +951,19 @@ def focused_reference(message, context, hints):
     for k in ("knowledge", "active_goals", "recent_feedback"):
         rows = [row for row in context.get(k, []) if topic & terms(
             " ".join(row.get(field, "") for field in ("text", "label", "fact")))]
+        if k == "active_goals" and goals and re.search(r"\b(?:my|our|mis?|nuestras?|saved|guardad\w*)\b", text):
+            rows = context.get(k) or []
         if rows:
             out[k] = rows
     for key in ("relevant_memories", "shared_memories"):
-        rows = _dialogue_records(text, context.get(key) or [])
+        rows = context.get(key) or []
+        if relationship:
+            # Deterministic recall found no unique answer. Preserve indirect
+            # testimony, but the operator's own name is not evidence for a pet.
+            rows = [r for r in rows if interpret_fact(r["text"]).relation != "personal_name"
+                    or memory_subject(r["text"]) != "operator"]
+        else:
+            rows = _dialogue_records(text, rows)
         if re.search(r"\b(?:your (?:full )?name|tu nombre|te llamas|your birthday|tu cumpleanos)\b", text) and not re.search(
                 r"\b(?:i|my|mine|mi|mio|yo)\b", text):
             rows = [row for row in rows if memory_subject(row["text"]) != "operator"]

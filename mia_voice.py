@@ -396,6 +396,49 @@ def _prepare_onset(audio):
     return np.pad(audio, (padding * 16, 0)) if padding else audio
 
 
+def _capture_decoder(model):
+    """Share the first encoder result within one automatic microphone review.
+
+    faster-whisper 1.2.1 includes the final padding hop in language
+    detection, then excludes it for segment decoding. Align the detector
+    to the first decoded segment, leaving the original waveform, VAD,
+    multilingual decoding, beam and word alignment intact. Only reuse
+    a result when the entire padded feature matrix matches exactly.
+    """
+    if type(model).__module__ != "faster_whisper.transcribe":
+        return None
+    import faster_whisper
+    if (getattr(faster_whisper, "__version__", None) != "1.2.1"
+            or type(model) is not faster_whisper.WhisperModel):
+        return None
+    from copy import copy
+    import numpy as np
+
+    # Only the Python wrappers are copied. The same model weights serve
+    # both calls. No replacement methods or audio on the resident model.
+    decoder = copy(model)
+    detector = copy(model)
+    first = None
+
+    def encode(features):
+        nonlocal first
+        if first is not None and np.array_equal(first[0], features):
+            return first[1]
+        output = model.encode(features)
+        if first is None:
+            first = (features.copy(), output)
+        return output
+
+    def detect(*, features, **options):
+        if 1 < features.shape[-1] <= detector.feature_extractor.nb_max_frames:
+            features = features[..., :-1]
+        return detector.detect_language(features=features, **options)
+
+    detector.encode = decoder.encode = encode
+    decoder.detect_language = detect
+    return decoder
+
+
 class LocalSpeech:
     def __init__(self, model_name=MODEL_NAME):
         if model_name not in QA_MODEL_NAMES:
@@ -453,13 +496,18 @@ class LocalSpeech:
         self.last_record_metrics["audio_preprocess_ms"] = round((perf_counter()-capture_returned)*1000,3)
         return audio
 
-    def transcribe(self, audio, language="auto", *, supported_only=False):
+    def transcribe(self, audio, language="auto", *, supported_only=False, decoder=None):
         self.last_decode_metrics = {}
         if self.model is None:
             self.load(download=False)
         started = perf_counter()
         audio = _prepare_onset(audio)
-        segments, info = self.model.transcribe(audio, task="transcribe",
+        backend = self.model if decoder is None else decoder
+        # After a failed automatic detection, a forced-language retry used
+        # up to five extra stochastic decodes on poor audio. Keep the
+        # five-beam result for explicit review instead of sampling guesses.
+        options = {"temperature": 0.0} if decoder is not None and language != "auto" else {}
+        segments, info = backend.transcribe(audio, task="transcribe", **options,
             language=None if language == "auto" else language, beam_size=5,
             vad_filter=True, vad_parameters={"speech_pad_ms":400,"min_silence_duration_ms":500},
             word_timestamps=True, condition_on_previous_text=False,

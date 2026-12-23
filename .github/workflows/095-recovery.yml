@@ -1,4 +1,4 @@
-name: MIA 0.9.5 recovery acceptance
+name: MIA 0.9.6 recovery acceptance
 
 on:
   push:
@@ -13,7 +13,7 @@ on:
       - 'qa/release_acceptance/**'
       - 'tests/test_recovery_095.py'
       - 'tests/test_refinement_095.py'
-      - 'tests/test_controlled_095_kit.py'
+      - 'tests/test_controlled_096_kit.py'
   workflow_dispatch:
 
 permissions:
@@ -40,20 +40,20 @@ jobs:
           node tests/core.test.js
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python evaluate_desktop.py
-      - name: Verify projected application, stock 0.9.4 update, real preflight imports and rollback
+      - name: Verify projected application, stock 0.9.5 update, real preflight imports and rollback
         if: ${{ !cancelled() }}
         run: |
           python tools/build_application_archive.py HEAD review-application
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python qa/1ef6/build_legacy_delivery.py review-application review-application
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python qa/release_acceptance/controlled_update.py --upgrade-094 --make-kit review-application review-kit
+          python qa/release_acceptance/controlled_update.py --upgrade-095 --make-kit review-application review-kit
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python qa/release_acceptance/controlled_update.py --kit review-kit --work review-scratch --automate
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mia-095-windows-recovery-evidence
+          name: mia-096-windows-recovery-evidence
           path: |
             review-application/package-report.json
             review-application/legacy-delivery.json
@@ -63,7 +63,7 @@ jobs:
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
-          name: mia-095-controlled-ally-kit
+          name: mia-096-controlled-ally-kit
           path: review-kit/
           if-no-files-found: error
 
@@ -72,6 +72,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mia-095-windows-runtime
+          name: mia-096-windows-runtime
           path: windows-095/*.json
           if-no-files-found: warn
