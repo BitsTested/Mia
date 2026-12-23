@@ -1,0 +1,38 @@
+name: MIA isolated Windows proxy recovery
+on:
+  push:
+    branches: [mia/experimental-cognitive-architecture]
+    paths: ['.github/workflows/096-lab-windows-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/experimental-cognitive-architecture'
+    runs-on: windows-latest
+    timeout-minutes: 24
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: a15c5a75dd881a3a776bec86d4d277a3c4e95302
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Full offline Python regression
+        run: python -m unittest discover -s tests
+      - name: Cognitive runtime self-test
+        run: python mia_cognition.py --self-test
+      - name: Browser cognitive core
+        run: node tests/core.test.js
+      - name: Benchmark interface
+        run: |
+          python evaluate_handheld.py --help
+          python evaluate_gpu.py --help
+      - name: Integrated local-route performance (no model)
+        run: python evaluate_local_routes.py --output local-routes.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-routes-windows-frozen
+          path: local-routes.json
