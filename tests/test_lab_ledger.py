@@ -136,6 +136,16 @@ class LabLedgerTests(unittest.TestCase):
                 observations.append(found)
         self.assertEqual(observations[0], observations[1])
 
+    def test_large_equal_rank_fts_shortlist_keeps_newest_and_has_stable_ties(self):
+        with self.open() as db:
+            ids = [db.save(f"Parcel {n}", authorized=True) for n in range(150)]
+            self.assertEqual(ids[-1], db.search("Parcel", limit=1)[0]["id"])
+            self.now += 1
+            db.correct(ids[0], "Parcel revised", authorized=True)
+            self.assertEqual([ids[0], ids[-1]], [r["id"] for r in db.search("Parcel", limit=2)])
+        with self.open(use_fts=False) as db:
+            self.assertEqual([ids[0], ids[-1]], [r["id"] for r in db.search("Parcel", limit=2)])
+
     def test_concurrent_dedup_and_exclusive_recovery(self):
         with self.open() as db:
             with ThreadPoolExecutor(max_workers=4) as pool:

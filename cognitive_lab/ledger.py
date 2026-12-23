@@ -451,7 +451,7 @@ class Ledger:
                 rows = db.execute("""SELECT items.rowid,items.* FROM items JOIN words
                     ON words.rowid=items.rowid WHERE words MATCH ?
                     AND (expires_at IS NULL OR expires_at>?)
-                    ORDER BY rank LIMIT 128""", (match, now))
+                    ORDER BY rank,items.modified_at DESC,items.rowid DESC LIMIT 128""", (match, now))
             else:
                 rows = db.execute("""SELECT rowid,* FROM items
                     WHERE expires_at IS NULL OR expires_at>?""", (now,))

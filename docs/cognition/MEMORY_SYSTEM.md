@@ -34,12 +34,23 @@ An ephemeral SQLite FTS5 index shortlists up to 128 rows, with a scan fallback i
 
 Hosted Linux x86-64, Python 3.12.14, SQLite 3.53.1, temporary storage in memory. Two disposable profiles of 256 records each, 126,976 bytes per live database. Reopen each at four **simulated** intervals of 1 hour, 24 hours, 7 days and 30 days. At each interval query 32 identifiers per profile in both languages. Each result must contain exactly the expected profile-specific record. Times below exclude inference and include no persistent access logging. Each mode has eight opens. P90 and p95 use nearest rank.
 
+Initial ledger at `498b57e` before the equal-rank correction
+
 | Mode | Correct | Open median / max ms | Retrieval median / p90 / p95 / max ms |
 | --- | --- | --- | --- |
 | In-memory FTS5 | 512/512 | 2.8528 / 6.1241 | 0.0363 / 0.0628 / 0.1148 / 2.1911 |
 | Scan fallback | 512/512 | 0.7656 / 10.6051 | 1.5236 / 3.2093 / 3.7152 / 32.0382 |
 
-All 12 ledger tests passed. A separate Tk smoke test on Xvfb selected and corrected a record and tested both declined and confirmed deletion using controlled modal responses. These results cover synthetic deterministic lookup, software controls and reopen behavior only. Physical Ally latency, natural-language accuracy, Windows locking and ACLs, real elapsed retention and multi-user security remain unverified.
+The initial 12 tests passed but a new 150-row regression showed that an equal-rank FTS shortlist could omit the latest inserted item before scoring. Ties now prefer the latest modification time then the latest row ID. An older row corrected most recently also wins this fixture. This narrowly fixes equal ranks. The behavior of the 128-row cutoff for different ranks remains experimental.
+
+Updated ledger SHA-256 `f7e5c12fe25d844890e4806348ad78f1237d6c5347c86aa27a7069319bd80bad`, same synthetic protocol
+
+| Mode | Correct | Open median / max ms | Retrieval median / p90 / p95 / max ms |
+| --- | --- | --- | --- |
+| In-memory FTS5 | 512/512 | 3.3704 / 4.4074 | 0.0319 / 0.1348 / 0.1931 / 1.0818 |
+| Scan fallback | 512/512 | 0.6114 / 0.9496 | 1.3539 / 2.0755 / 2.4521 / 4.5228 |
+
+The update passed 13 tests. Run-to-run timing varied even with unchanged scan logic. These observations support a correctness change only. A separate Tk smoke test on Xvfb selected and corrected a record and tested both declined and confirmed deletion using controlled modal responses. These results cover synthetic deterministic lookup, software controls and reopen behavior only. Physical Ally latency, natural-language accuracy, Windows locking and ACLs, real elapsed retention and multi-user security remain unverified.
 
 ```sh
 python -m unittest discover -s tests -p test_lab_ledger.py
