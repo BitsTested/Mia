@@ -1,3 +1,9 @@
+## [Phase II laboratory checkpoint](PHASE2_HANDOFF.md) · 23 December 2026
+
+The fresh [300-turn trial](phase2/holdout/TRANSCRIPT.md) reached 162 strict, 66 partial, 64 failed and eight withheld. Six critical answers reached the output. Hosted text median 7.022 s. See [CPU and ablation controls](phase2/screen/README.md).
+
+### Prior checkpoint
+
 # MIA 0.9.6 experimental results · 23 December 2026
 
 **NOT READY — CORRECTIVE ENGINEERING CONTINUES**

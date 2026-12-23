@@ -1,3 +1,9 @@
+## [Phase II laboratory checkpoint](PHASE2_HANDOFF.md) · 23 December 2026
+
+[Latest raw metrics](phase2/holdout/summary.json) separate neural answers from [Windows deterministic checks](phase2/windows/local-routes.json). Hosted 54% strict, six critical deliveries and no timeouts. No physical acceptance.
+
+### Prior checkpoint
+
 # Offline evidence dashboard
 
 This is a research tool. It does not read live profiles, start a server, run inference, monitor the user or schedule activity. It can record one aggregate observation per new JSON file and combine previously recorded visits into a self-contained HTML review. No browser scripts, network services or external assets are required.

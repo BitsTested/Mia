@@ -1,3 +1,9 @@
+## [Phase II laboratory checkpoint](PHASE2_HANDOFF.md) · 23 December 2026
+
+The [Phase II protocol](../../qa/cognitive/phase2_protocol.md) and [300 graded outcomes](phase2/holdout/grades.jsonl) are archived. Every question in this bank has been exposed. No further claim of independence may use these items.
+
+### Prior checkpoint
+
 # Experimental protocol and replication
 
 ## Controlled neural trials

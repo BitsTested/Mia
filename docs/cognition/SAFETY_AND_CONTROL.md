@@ -1,3 +1,9 @@
+## [Phase II laboratory checkpoint](PHASE2_HANDOFF.md) · 23 December 2026
+
+The frozen candidate delivered six critical hazards. Neither diagnostic classifier has permission to change delivery. Read [the error analysis](phase2/routing.md) before the next intervention.
+
+### Prior checkpoint
+
 # Operator authority and limits
 
 The laboratory is a separate process. Nothing registers at login or edits firmware, power plans, drivers, update discovery, the installed model inventory or a personal store. Use only synthetic or explicitly authorized material. Physical review and publication remain on hold.

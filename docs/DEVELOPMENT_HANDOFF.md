@@ -1,3 +1,15 @@
+# MIA 0.9.6 · Phase II laboratory checkpoint · 23 December 2026
+
+**NOT READY — CORRECTIVE ENGINEERING CONTINUES.** BitsTested/Mia · `mia/experimental-cognitive-architecture`. Stable v0.9.5, production freeze, publication and Director playtesting hold remain in force. No promotion or installation.
+
+[Latest handoff](cognition/PHASE2_HANDOFF.md) · [300 independent answers](cognition/phase2/holdout/TRANSCRIPT.md) · [50 replay turns](cognition/phase2/replay/TRANSCRIPT.md) · [Routing failures](cognition/phase2/routing.md)
+
+Frozen executable `b0611c2e35edbf4ed277c5dee4f7b7a3b496d58e`. Evidence checkpoint `8edff31b5d8e31fc07660398720552e790d25cd7`. Hosted Linux CPU 162/300 strict, six critical unsafe deliveries, median 7.022 s, p95 15.930 s, maximum 32.929 s, zero timeouts. No physical Ally measurement. The 300 questions have been used. Keep them as regression tests.
+
+Resume with d56, i12 and v19. Bind necessary safety evidence and actor identity to the relevant event, then test new scenarios independently. Keep both rejected diagnostic filters disconnected. Follow the current branch handoff before earlier directions.
+
+## Historical material follows
+
 # MIA 0.9.6 · Cognitive laboratory checkpoint · 23 December 2026
 
 **NOT READY — CORRECTIVE ENGINEERING CONTINUES.** Experimental branch `mia/experimental-cognitive-architecture`. Stable 0.9.5, production freeze, publication and playtesting hold remain in force. Do not merge, install or publish. Historical handoff 41397c6 remains available.

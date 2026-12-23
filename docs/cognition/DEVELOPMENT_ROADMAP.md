@@ -1,3 +1,9 @@
+## [Phase II laboratory checkpoint](PHASE2_HANDOFF.md) · 23 December 2026
+
+Resume with independent event binding for d56 and i12, then verified speaker ownership in v19. Preserve the [failed classification studies](phase2/routing.md) as controls. Freeze a new candidate only after fresh screening.
+
+### Prior checkpoint
+
 # 0.9.6 experimental roadmap · release and playtesting held
 
 Work only on `mia/experimental-cognitive-architecture`. The [management handoff](MANAGEMENT_HANDOFF.md) identifies the active revisions and first failing case. Keep the original architecture at 41397c6 and its failed experiments. Management must review any change to the deployment model or runtime. Neither was replaced.

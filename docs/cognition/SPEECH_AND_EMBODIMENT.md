@@ -1,3 +1,9 @@
+## [Phase II laboratory checkpoint](PHASE2_HANDOFF.md) · 23 December 2026
+
+[Paired speech](phase2/speech.md) and [nine complete waveform trials](phase2/spoken.md) retain transcript confirmation. No new accent, playback or physical measurement was accepted.
+
+### Prior checkpoint
+
 # Offline speech and embodiment experiment · MIA 0.9.6
 
 **Disposition — experimental only.** Keep multilingual Whisper Base and mandatory confirmation. Explicit English was faster here when the operator wanted English only. Automatic recognition remains necessary for bilingual use. Critical errors still block acceptance. No stable client, microphone, installed preferences, sprites, release metadata or update mechanism changed.

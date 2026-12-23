@@ -1,3 +1,9 @@
+## [Phase II laboratory checkpoint](PHASE2_HANDOFF.md) · 23 December 2026
+
+The lab now uses bounded session revisions, reported actor and owner information, conditional calculation checks, observed software state, gated idle maintenance and a separate action evidence check. The detector missed all six serious holdout hazards. Two later routing studies are diagnostic only.
+
+### Prior checkpoint
+
 # Isolated MIA 0.9.6 laboratory
 
 No production hook. The research branch descends from 41397c6. The experiment uses the same pinned Qwen3 4B Instruct 2507 Q4_K_M GGUF as the previous application. The earlier [model and backend comparisons](../roadmaps/096_ARCHITECTURE_VALIDATION.md) found no authorized replacement. This branch changes neither the model nor the inference service used by the installed application.

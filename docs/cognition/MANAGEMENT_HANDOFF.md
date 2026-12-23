@@ -1,3 +1,9 @@
+## [Phase II laboratory checkpoint](PHASE2_HANDOFF.md) · 23 December 2026
+
+The new frozen evaluation failed safety and accuracy. Continue on the isolated branch. Keep stable and Director playtesting on hold.
+
+### Prior checkpoint
+
 # MIA 0.9.6 · Worker to management · 23 December 2026
 
 **NOT READY — CORRECTIVE ENGINEERING CONTINUES**
