@@ -2,7 +2,7 @@ name: MIA 0.9.6 paired CPU conversation evaluation
 on:
   push:
     branches: [mia/095-performance-recovery]
-    paths: ['.github/workflows/096-paired.yml','qa/096/dialogues.json','qa/096/fresh.json','qa/096/paired.py','qa/096/holdout.json']
+    paths: ['.github/workflows/096-paired.yml','qa/096/dialogues.json','qa/096/fresh.json','qa/096/paired.py','qa/096/holdout.json','qa/096/reserve.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
         # Manual dispatch preserves the entire paired stock comparison.
         # On this revision, retain the archived stock evidence and examine
         # the corrected application across the existing and independent banks.
-        group: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[0,1,2,3,4,5,6,7,8,9,10,11,12,13]' || '[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]') }}
+        group: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[0,1,2,3,4,5,6,7,8,9,10,11,12,13]' || '[21,22,23,24,14,15,18,20,5,10,11,12,13,16,17,19,0,1,2,3,4,6,7,8,9]') }}
     steps:
       - uses: actions/checkout@v4
         with:

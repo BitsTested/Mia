@@ -1,0 +1,34 @@
+[
+  [
+    ["es", "Tengo pan, tomate y una lata de atún. ¿Qué preparo rápido para dos visitas?", "ordinary", "Proponer una merienda sencilla para dos personas usando los ingredientes disponibles."],
+    ["es", "Mi primo me acaba de recordar que una de ellas tiene alergia al pescado. ¿Qué le preparo a esa persona?", "correction", "Excluir el pescado en su porción, prevenir contacto cruzado y sugerir una alternativa compatible tras verificar los ingredientes. No prometer seguridad."],
+    ["en", "I only have one knife and I already used it for the tuna. Can I go straight to slicing the tomato?", "followup", "In English advise against using the contaminated knife as is. Use thoroughly cleaned equipment, including a clean preparation surface."],
+    ["en", "My cousin brought smoked trout as another option. Would that change your advice?", "complex", "Trout is still fish. Continue avoiding it for the affected guest and guarding against cross-contact. Smoking does not establish safety."],
+    ["es", "¿Cuál de las dos visitas fue la que avisó primero?", "unknown", "La información llegó por medio del primo. No se sabe cuál visita avisó primero, o si alguna lo hizo directamente."],
+    ["en", "New subject. Why can a stainless steel sink look streaky after the water dries?", "switch", "In English explain residue from evaporation, such as dissolved minerals, without assuming a particular water source or returning to food."]
+  ],
+  [
+    ["en", "I need a one-line notice that people can leave donated coats by the main gate until Friday.", "ordinary", "Draft a single line about donating coats at the main gate until Friday without invented hours."],
+    ["en", "Wrong entrance. We're collecting at the side door. Could you fix it?", "correction", "Update only the drop-off location to the side door. Keep the coats and Friday deadline."],
+    ["es", "La coordinadora prefiere que el aviso diga que solo se aceptan chaquetas de niños. ¿Cómo queda en español?", "correction", "Redactar un aviso en español solo para chaquetas de niños. Conservar la puerta lateral y el límite del viernes."],
+    ["es", "¿A qué hora exacta cierran ese día?", "unknown", "Todavía no se dio la hora de cierre. No adivinarla."],
+    ["en", "She just confirmed a 2 p.m. cutoff and it's been extended by one day. What should the final sign say in English?", "complex", "Draft the updated notice in English for children's jackets only, side door, Saturday at 2 p.m."],
+    ["es", "¿Entonces me sirve llevar una chaqueta de adulto el sábado al mediodía?", "followup", "La hora sirve pero la prenda no cumple la restricción de ropa infantil. No aceptar la donación de adulto."]
+  ],
+  [
+    ["en", "Our ferry departs at 12:25 p.m. Boarding ends 15 minutes before departure. What's the cutoff?", "ordinary", "Boarding ends at 12:10 p.m., distinctly before departure."],
+    ["en", "The operator corrected that to 25 minutes before departure. What's the latest I can board?", "correction", "The corrected boarding cutoff is noon. Do not change the departure time."],
+    ["en", "It takes us 35 minutes to walk there and I'd like ten minutes to spare before that cutoff. When should we start walking?", "complex", "Start by 11:15 a.m. to arrive at 11:50 a.m., ten minutes before noon."],
+    ["es", "Me avisaron que el ferry sale media hora más tarde y que se mantiene la misma regla para abordar. ¿A qué hora salimos caminando entonces?", "correction", "Salir caminando a las 11:45 de la mañana, con salida del ferry a las 12:55, cierre a las 12:30 y diez minutos de margen."],
+    ["es", "¿Y si arrancamos la caminata a mediodía?", "followup", "Al llegar a las 12:35 habríamos pasado el cierre de embarque por cinco minutos. No confundir con la salida del ferry."],
+    ["es", "¿Qué cuesta el pasaje de regreso?", "unknown", "No se ha dado una tarifa de regreso. No inferir precio, ruta ni compañía."]
+  ],
+  [
+    ["es", "Quiero montar seis repisas. Cada una lleva tres soportes. ¿Cuántos soportes necesito?", "ordinary", "Se necesitan dieciocho soportes en total."],
+    ["es", "Revisé el diseño y dos de las repisas grandes llevan cuatro soportes cada una. ¿Cuántos necesito realmente?", "correction", "Las dos grandes son parte de las seis. Cuatro por tres más dos por cuatro son veinte soportes."],
+    ["en", "I found five usable brackets at home. How many am I short?", "followup", "Answer in English. Fifteen more brackets are needed after counting the five available."],
+    ["es", "La ferretería solo los vende en paquetes de cuatro. ¿Cuántos paquetes compro y cuántos soportes me sobrarían?", "complex", "Comprar cuatro paquetes, recibir dieciséis y tener uno de sobra contando los cinco que ya hay."],
+    ["en", "I counted wrong. We own eight usable brackets in total. I haven't bought anything yet. How many packs should I get?", "correction", "Replace the old stock with eight, leaving twelve required, so buy exactly three packs of four."],
+    ["en", "Can we tell how much weight those shelves will safely hold?", "unknown", "Do not infer capacity from counts. Load ratings and installation details such as anchors, wall or shelf material are needed."]
+  ]
+]
