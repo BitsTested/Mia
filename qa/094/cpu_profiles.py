@@ -37,6 +37,10 @@ def main():
         ("cpu-auto-8192", None, 8192, 512), ("cpu4-4096", 4, 4096, 512),
         ("cpu4-2048", 4, 2048, 512), ("cpu4-batch256", 4, 8192, 256),
     ]
+    if args.allocation:
+        # The eight-thread stress arm can starve even /api/ps on a
+        # four-CPU host. Run every control before the oversubscribed arm.
+        variants.sort(key=lambda spec: spec[1] == 8)
     if args.quantized or args.flash_off or args.control_only:
         variants = variants[:1]
     report = {"comparison": "isolated hosted CPU, equal prompts, cold load then warm follow-up",
@@ -51,6 +55,9 @@ def main():
             raise ValueError("A synthetic probe fell outside the short literal request path.")
     opener = build_opener(ProxyHandler({}))
     generate = f"http://127.0.0.1:{args.port}/api/generate"
+
+    def save():
+        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     def allocation_probe(label, text, options, before):
         request = Request(generate, json.dumps({
@@ -70,7 +77,7 @@ def main():
             metrics = {}
         return {"trial": label, "prompt": text, "wall_seconds": round(perf_counter() - started, 3),
                 "outcome": outcome, "metrics": metrics, "before": before,
-                "after": model_allocation(PINNED_TAG, _local_json("ps", args.port))}
+                "after": {"placement": "unknown"}}
 
     for name, threads, context, batch in variants:
         # This CLI is used only with the isolated engineering listener.
@@ -89,11 +96,22 @@ def main():
                            num_batch=batch, gpu_layers=0, ordinary_prompt=True, stream=True)
         model.cancel_event = Event()
         profile = {"name": name, "requests": model.runner_options, "turns": []}
+        report["profiles"].append(profile)
         if args.allocation:
             for label, prompt in (("cold", "Number:"), ("warm", "Letter:")):
                 before = model_allocation(PINNED_TAG, _local_json("ps", args.port))
                 turn = allocation_probe(label, prompt, model.runner_options, before)
                 profile["turns"].append(turn)
+                # Keep the original timing and outcome even if the next
+                # status request fails. Never replace a missing sample with
+                # the previous placement or retry an inference.
+                try:
+                    turn["after"] = model_allocation(PINNED_TAG, _local_json("ps", args.port))
+                except (OSError, ValueError) as error:
+                    turn["status_error"] = type(error).__name__
+                    save()
+                    raise
+                save()
                 if turn["outcome"] != "completed":
                     break
         else:
@@ -122,8 +140,7 @@ def main():
             }
             profile["runner_evidence"] = {key: sorted(set(re.findall(pattern, excerpt)))
                                           for key, pattern in expressions.items()}
-        report["profiles"].append(profile)
-        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        save()
         print(name, [(row["wall_seconds"], row["outcome"]) for row in profile["turns"]], flush=True)
 
 
