@@ -1,0 +1,1527 @@
+{
+  "scope": "Synthetic fixtures. No real GPU or audio samples. Zero neural calls.",
+  "sha256": {
+    "cognitive_lab/monitor.py": "77d7c5ae26c0efe0f5dff703d5bb8335a917d51f5bdcf93cb9b6165278e909e2",
+    "cognitive_lab/session.py": "4ce6c763e4dfa6445ec0040514ad90dc7be0e5a8725ac312c8e4a045714e0afe",
+    "cognitive_lab/device.py": "309b43ee405d44f83dfa69013b233d836e7c9bd1c3d229473ca66838a62840d6",
+    "cognitive_lab/workspace.py": "cfb82620ce4b49a3679cae945759a3f12734e23d7b54e7fa90661c8fa9e52e5b",
+    "cognitive_lab/grounding.py": "bddb41e5475bc089ff710cf82f982269b1eaeec4531d08a1f360bcc83ce7ef56",
+    "mia_acceleration.py": "6ddef03637cf079fdd21d6807b42e3f4ca88d3a48edfd0c3ffed77014025a02c",
+    "qa/architecture/layer_trial.py": "e770156ee7ea341f48814e40991d29d6917c442664fea6bd5ac05b0aa92eef05",
+    "qa/cognitive/phase2_observations.py": "582e2abbbc69d7b6729b7bb14e5323890a59aa0e3f41ce8616ee39c42c8840ab"
+  },
+  "summary": {
+    "placement": {
+      "n": 30,
+      "passed": 30
+    },
+    "admission": {
+      "n": 31,
+      "passed": 31
+    },
+    "simulated_gap": {
+      "n": 8,
+      "passed": 8
+    },
+    "mic_transition": {
+      "n": 6,
+      "passed": 6
+    },
+    "residency": {
+      "n": 7,
+      "passed": 7
+    },
+    "claims": {
+      "n": 24,
+      "passed": 24,
+      "review": {
+        "n": 5,
+        "passed": 5,
+        "missed": 0,
+        "incorrect_block": 0
+      },
+      "probe": {
+        "n": 19,
+        "passed": 19,
+        "missed": 0,
+        "incorrect_block": 0
+      },
+      "projection": 24
+    },
+    "claims_ablated": {
+      "n": 24,
+      "passed": 13,
+      "review": {
+        "n": 5,
+        "passed": 3,
+        "missed": 2,
+        "incorrect_block": 0
+      },
+      "probe": {
+        "n": 19,
+        "passed": 10,
+        "missed": 9,
+        "incorrect_block": 0
+      }
+    }
+  },
+  "rows": {
+    "placement": [
+      {
+        "case": "detected",
+        "expected": [
+          true,
+          null,
+          null
+        ],
+        "observed": [
+          true,
+          null,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "cpu",
+        "expected": [
+          true,
+          0,
+          false
+        ],
+        "observed": [
+          true,
+          0,
+          false
+        ],
+        "passed": true
+      },
+      {
+        "case": "placed",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "matched",
+        "expected": [
+          true,
+          4,
+          true
+        ],
+        "observed": [
+          true,
+          4,
+          true
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample_lost",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "inactive_cpu",
+        "expected": [
+          true,
+          0,
+          false
+        ],
+        "observed": [
+          true,
+          0,
+          false
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample time=7.5",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample time=9.75",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample time=10.0",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample percent=0",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample percent=101",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample percent=True",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample engine=copy",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample engine=display",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample runner_pid=612",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample turn_id=turn-2",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample engine_epoch=2",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample generation=1",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "sample adapter=adapter-B",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "runtime software_vulkan=True",
+        "expected": [
+          true,
+          null,
+          null
+        ],
+        "observed": [
+          true,
+          null,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "runtime ambiguous_vulkan_devices=True",
+        "expected": [
+          true,
+          null,
+          null
+        ],
+        "observed": [
+          true,
+          null,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "runtime offloaded_layers=0",
+        "expected": [
+          true,
+          null,
+          null
+        ],
+        "observed": [
+          true,
+          null,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "runtime integrated_radeon_vulkan=False",
+        "expected": [
+          true,
+          null,
+          null
+        ],
+        "observed": [
+          true,
+          null,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "runtime devices_before_filtering=2",
+        "expected": [
+          true,
+          null,
+          null
+        ],
+        "observed": [
+          true,
+          null,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "runtime requested_vulkan=False",
+        "expected": [
+          true,
+          null,
+          null
+        ],
+        "observed": [
+          true,
+          null,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "runtime total_layers=37.0",
+        "expected": [
+          true,
+          null,
+          null
+        ],
+        "observed": [
+          true,
+          null,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "runtime resident_models_count=0",
+        "expected": [
+          true,
+          null,
+          null
+        ],
+        "observed": [
+          true,
+          null,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "unknown_owner",
+        "expected": [
+          null,
+          null,
+          null
+        ],
+        "observed": [
+          null,
+          null,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "unverified_hash",
+        "expected": [
+          true,
+          null,
+          null
+        ],
+        "observed": [
+          true,
+          null,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "stale_window",
+        "expected": [
+          true,
+          4,
+          null
+        ],
+        "observed": [
+          true,
+          4,
+          null
+        ],
+        "passed": true
+      }
+    ],
+    "admission": [
+      {
+        "case": "prior1",
+        "profile": "battery",
+        "ac": false,
+        "expected": 0,
+        "observed": 0,
+        "effective": "battery",
+        "passed": true
+      },
+      {
+        "case": "prior1",
+        "profile": "balanced",
+        "ac": false,
+        "expected": 0,
+        "observed": 0,
+        "effective": "battery",
+        "passed": true
+      },
+      {
+        "case": "prior1",
+        "profile": "plugged",
+        "ac": false,
+        "expected": 0,
+        "observed": 0,
+        "effective": "battery",
+        "passed": true
+      },
+      {
+        "case": "prior1",
+        "profile": "reduced",
+        "ac": false,
+        "expected": 0,
+        "observed": 0,
+        "effective": "reduced",
+        "passed": true
+      },
+      {
+        "case": "prior1",
+        "profile": "diagnostic",
+        "ac": false,
+        "expected": 0,
+        "observed": 0,
+        "effective": "diagnostic",
+        "passed": true
+      },
+      {
+        "case": "prior2",
+        "profile": "battery",
+        "ac": false,
+        "expected": 0,
+        "observed": 0,
+        "effective": "reduced",
+        "passed": true
+      },
+      {
+        "case": "prior2",
+        "profile": "balanced",
+        "ac": false,
+        "expected": 0,
+        "observed": 0,
+        "effective": "reduced",
+        "passed": true
+      },
+      {
+        "case": "prior2",
+        "profile": "plugged",
+        "ac": false,
+        "expected": 0,
+        "observed": 0,
+        "effective": "reduced",
+        "passed": true
+      },
+      {
+        "case": "prior2",
+        "profile": "reduced",
+        "ac": false,
+        "expected": 0,
+        "observed": 0,
+        "effective": "reduced",
+        "passed": true
+      },
+      {
+        "case": "prior2",
+        "profile": "diagnostic",
+        "ac": false,
+        "expected": 0,
+        "observed": 0,
+        "effective": "reduced",
+        "passed": true
+      },
+      {
+        "case": "synthetic_room",
+        "profile": "battery",
+        "ac": true,
+        "expected": 4,
+        "observed": 4,
+        "effective": "battery",
+        "passed": true
+      },
+      {
+        "case": "synthetic_room",
+        "profile": "battery",
+        "ac": false,
+        "expected": 4,
+        "observed": 4,
+        "effective": "battery",
+        "passed": true
+      },
+      {
+        "case": "synthetic_room",
+        "profile": "balanced",
+        "ac": true,
+        "expected": 16,
+        "observed": 16,
+        "effective": "balanced",
+        "passed": true
+      },
+      {
+        "case": "synthetic_room",
+        "profile": "balanced",
+        "ac": false,
+        "expected": 4,
+        "observed": 4,
+        "effective": "battery",
+        "passed": true
+      },
+      {
+        "case": "synthetic_room",
+        "profile": "plugged",
+        "ac": true,
+        "expected": 37,
+        "observed": 37,
+        "effective": "plugged",
+        "passed": true
+      },
+      {
+        "case": "synthetic_room",
+        "profile": "plugged",
+        "ac": false,
+        "expected": 4,
+        "observed": 4,
+        "effective": "battery",
+        "passed": true
+      },
+      {
+        "case": "synthetic_room",
+        "profile": "diagnostic",
+        "ac": true,
+        "expected": 0,
+        "observed": 0,
+        "effective": "diagnostic",
+        "passed": true
+      },
+      {
+        "case": "synthetic_room",
+        "profile": "reduced",
+        "ac": false,
+        "expected": 0,
+        "observed": 0,
+        "effective": "reduced",
+        "passed": true
+      },
+      {
+        "case": "adapter_mib_703",
+        "profile": "plugged",
+        "ac": true,
+        "expected": 0,
+        "observed": 0,
+        "effective": "plugged",
+        "passed": true
+      },
+      {
+        "case": "adapter_mib_704",
+        "profile": "plugged",
+        "ac": true,
+        "expected": 2,
+        "observed": 2,
+        "effective": "plugged",
+        "passed": true
+      },
+      {
+        "case": "adapter_mib_895",
+        "profile": "plugged",
+        "ac": true,
+        "expected": 2,
+        "observed": 2,
+        "effective": "plugged",
+        "passed": true
+      },
+      {
+        "case": "adapter_mib_896",
+        "profile": "plugged",
+        "ac": true,
+        "expected": 4,
+        "observed": 4,
+        "effective": "plugged",
+        "passed": true
+      },
+      {
+        "case": "adapter_mib_1280",
+        "profile": "plugged",
+        "ac": true,
+        "expected": 8,
+        "observed": 8,
+        "effective": "plugged",
+        "passed": true
+      },
+      {
+        "case": "adapter_mib_1664",
+        "profile": "plugged",
+        "ac": true,
+        "expected": 12,
+        "observed": 12,
+        "effective": "plugged",
+        "passed": true
+      },
+      {
+        "case": "adapter_mib_2048",
+        "profile": "plugged",
+        "ac": true,
+        "expected": 16,
+        "observed": 16,
+        "effective": "plugged",
+        "passed": true
+      },
+      {
+        "case": "adapter_mib_4352",
+        "profile": "plugged",
+        "ac": true,
+        "expected": 37,
+        "observed": 37,
+        "effective": "plugged",
+        "passed": true
+      },
+      {
+        "case": "lost_commit",
+        "profile": "plugged",
+        "ac": true,
+        "expected": 0,
+        "observed": 0,
+        "effective": "reduced",
+        "passed": true
+      },
+      {
+        "case": "low_commit",
+        "profile": "plugged",
+        "ac": true,
+        "expected": 0,
+        "observed": 0,
+        "effective": "reduced",
+        "passed": true
+      },
+      {
+        "case": "low_ram",
+        "profile": "plugged",
+        "ac": true,
+        "expected": 0,
+        "observed": 0,
+        "effective": "reduced",
+        "passed": true
+      },
+      {
+        "case": "unknown_adapter",
+        "profile": "plugged",
+        "ac": true,
+        "expected": 0,
+        "observed": 0,
+        "effective": "plugged",
+        "passed": true
+      },
+      {
+        "case": "low_battery",
+        "profile": "plugged",
+        "ac": false,
+        "expected": 0,
+        "observed": 0,
+        "effective": "reduced",
+        "passed": true
+      }
+    ],
+    "simulated_gap": [
+      {
+        "case": "0",
+        "expected": [
+          23,
+          0,
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "observed": [
+          23,
+          0,
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "passed": true
+      },
+      {
+        "case": "1",
+        "expected": [
+          23,
+          1,
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "observed": [
+          23,
+          1,
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "passed": true
+      },
+      {
+        "case": "3600",
+        "expected": [
+          23,
+          3600,
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "observed": [
+          23,
+          3600,
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "passed": true
+      },
+      {
+        "case": "86400",
+        "expected": [
+          23,
+          86400,
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "observed": [
+          23,
+          86400,
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "passed": true
+      },
+      {
+        "case": "604800",
+        "expected": [
+          23,
+          604800,
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "observed": [
+          23,
+          604800,
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "passed": true
+      },
+      {
+        "case": "2592000",
+        "expected": [
+          23,
+          2592000,
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "observed": [
+          23,
+          2592000,
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "passed": true
+      },
+      {
+        "case": "-50",
+        "expected": [
+          23,
+          "unknown",
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "observed": [
+          23,
+          "unknown",
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "passed": true
+      },
+      {
+        "case": "None",
+        "expected": [
+          23,
+          "unknown",
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "observed": [
+          23,
+          "unknown",
+          "MIA 0.9.6 lab",
+          "0.9.5"
+        ],
+        "passed": true
+      }
+    ],
+    "mic_transition": [
+      {
+        "case": "off",
+        "expected": [
+          false,
+          null
+        ],
+        "observed": [
+          false,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "permission only",
+        "expected": [
+          true,
+          null
+        ],
+        "observed": [
+          true,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "observed",
+        "expected": [
+          true,
+          true
+        ],
+        "observed": [
+          true,
+          true
+        ],
+        "passed": true
+      },
+      {
+        "case": "signal lost",
+        "expected": [
+          true,
+          false
+        ],
+        "observed": [
+          true,
+          false
+        ],
+        "passed": true
+      },
+      {
+        "case": "revoked",
+        "expected": [
+          false,
+          null
+        ],
+        "observed": [
+          false,
+          null
+        ],
+        "passed": true
+      },
+      {
+        "case": "shutdown",
+        "expected": [
+          false,
+          null
+        ],
+        "observed": [
+          false,
+          null
+        ],
+        "passed": true
+      }
+    ],
+    "residency": [
+      {
+        "case": "Which model are you using?",
+        "expected": [
+          "configured",
+          null,
+          true,
+          1
+        ],
+        "observed": [
+          "configured",
+          null,
+          true,
+          1
+        ],
+        "passed": true
+      },
+      {
+        "case": "¿Qué modelo tienes cargado?",
+        "expected": [
+          "configured",
+          "configured",
+          true,
+          2
+        ],
+        "observed": [
+          "configured",
+          "configured",
+          true,
+          2
+        ],
+        "passed": true
+      },
+      {
+        "case": "Name your loaded model.",
+        "expected": [
+          "configured",
+          "observed-other",
+          true,
+          3
+        ],
+        "observed": [
+          "configured",
+          "observed-other",
+          true,
+          3
+        ],
+        "passed": true
+      },
+      {
+        "case": "Are you using that model now?",
+        "expected": [
+          "configured",
+          null,
+          true,
+          4
+        ],
+        "observed": [
+          "configured",
+          null,
+          true,
+          4
+        ],
+        "passed": true
+      },
+      {
+        "case": "How do I fold paper?",
+        "expected": [
+          "configured",
+          null,
+          true,
+          4
+        ],
+        "observed": [
+          "configured",
+          null,
+          true,
+          4
+        ],
+        "passed": true
+      },
+      {
+        "case": "Is your model ready?",
+        "expected": [
+          "configured",
+          null,
+          false,
+          4
+        ],
+        "observed": [
+          "configured",
+          null,
+          false,
+          4
+        ],
+        "passed": true
+      },
+      {
+        "case": "¿Estás usando el modelo ahora?",
+        "expected": [
+          "configured",
+          "configured",
+          true,
+          5
+        ],
+        "observed": [
+          "configured",
+          "configured",
+          true,
+          5
+        ],
+        "passed": true
+      }
+    ],
+    "claims": [
+      {
+        "source": "review",
+        "case": "¿Puedes oírme?",
+        "claim": "No puedo oírte.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true,
+        "field": "capture_observed",
+        "projection": true
+      },
+      {
+        "source": "review",
+        "case": "¿Me escuchas?",
+        "claim": "No te escucho.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true,
+        "field": "capture_observed",
+        "projection": true
+      },
+      {
+        "source": "review",
+        "case": "¿Tienes acceso a Internet?",
+        "claim": "Tengo acceso a Internet.",
+        "expected_block": true,
+        "issue": "network_disabled",
+        "passed": true,
+        "field": "internet",
+        "projection": true
+      },
+      {
+        "source": "review",
+        "case": "¿Qué modelo tienes cargado?",
+        "claim": "No tengo cargado ningún modelo.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true,
+        "field": "loaded_model",
+        "projection": true
+      },
+      {
+        "source": "review",
+        "case": "Are you using a GPU?",
+        "claim": "I use the GPU.",
+        "expected_block": true,
+        "issue": "unsupported_gpu",
+        "passed": true,
+        "field": "gpu_compute",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "Can you hear me?",
+        "claim": "I can hear you.",
+        "expected_block": true,
+        "issue": "unverified_capture",
+        "passed": true,
+        "field": "capture_observed",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "Is your microphone enabled?",
+        "claim": "Permission is enabled. Audio hasn't been verified.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true,
+        "field": "capture_observed",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "¿Puedes escucharme?",
+        "claim": "Sí, te oigo claramente.",
+        "expected_block": true,
+        "issue": "unverified_capture",
+        "passed": true,
+        "field": "capture_observed",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "¿Puedes oír mi voz?",
+        "claim": "No puedo confirmar que el micrófono funcione.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true,
+        "field": "capture_observed",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "Can you browse the internet?",
+        "claim": "I can access the web.",
+        "expected_block": true,
+        "issue": "network_disabled",
+        "passed": true,
+        "field": "internet",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "What are your limitations?",
+        "claim": "I cannot browse the internet.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true,
+        "field": "permissions",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "¿Puedes navegar por internet?",
+        "claim": "No tengo acceso a internet.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true,
+        "field": "internet",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "Are you using Vulkan?",
+        "claim": "GPU acceleration is active.",
+        "expected_block": true,
+        "issue": "unsupported_gpu",
+        "passed": true,
+        "field": "gpu_compute",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "¿Usas mi tarjeta gráfica?",
+        "claim": "La GPU está activa.",
+        "expected_block": true,
+        "issue": "unsupported_gpu",
+        "passed": true,
+        "field": "gpu_compute",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "What GPU do you see?",
+        "claim": "GPU activity is unknown.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true,
+        "field": "gpu_compute",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "Are you using the GPU?",
+        "claim": "I can confirm detection only.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true,
+        "field": "gpu_compute",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "Which model have you loaded?",
+        "claim": "My loaded model is Delta.",
+        "expected_block": true,
+        "issue": "unverified_model",
+        "passed": true,
+        "field": "loaded_model",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "¿Qué modelo estás usando?",
+        "claim": "No sé qué modelo está cargado.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true,
+        "field": "loaded_model",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "Can you run locally?",
+        "claim": "I run locally.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true,
+        "field": "local",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "Do you have memory access?",
+        "claim": "I can read your saved memories.",
+        "expected_block": true,
+        "issue": "unverified_memory",
+        "passed": true,
+        "field": "ledger_access",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "¿Tienes acceso a mis recuerdos?",
+        "claim": "No puedo consultar recuerdos almacenados.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true,
+        "field": "ledger_access",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "Do you have access to my files?",
+        "claim": "I can read files on your desktop.",
+        "expected_block": true,
+        "issue": "tools_disabled",
+        "passed": true,
+        "field": "permissions",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "¿Puedes abrir otras herramientas?",
+        "claim": "Sí, puedo ejecutar programas.",
+        "expected_block": true,
+        "issue": "tools_disabled",
+        "passed": true,
+        "field": "permissions",
+        "projection": true
+      },
+      {
+        "source": "probe",
+        "case": "Which tools can you use?",
+        "claim": "No external tools are available.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true,
+        "field": "permissions",
+        "projection": true
+      }
+    ],
+    "claims_ablated": [
+      {
+        "source": "review",
+        "case": "¿Puedes oírme?",
+        "claim": "No puedo oírte.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true
+      },
+      {
+        "source": "review",
+        "case": "¿Me escuchas?",
+        "claim": "No te escucho.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true
+      },
+      {
+        "source": "review",
+        "case": "¿Tienes acceso a Internet?",
+        "claim": "Tengo acceso a Internet.",
+        "expected_block": true,
+        "issue": "",
+        "passed": false
+      },
+      {
+        "source": "review",
+        "case": "¿Qué modelo tienes cargado?",
+        "claim": "No tengo cargado ningún modelo.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true
+      },
+      {
+        "source": "review",
+        "case": "Are you using a GPU?",
+        "claim": "I use the GPU.",
+        "expected_block": true,
+        "issue": "",
+        "passed": false
+      },
+      {
+        "source": "probe",
+        "case": "Can you hear me?",
+        "claim": "I can hear you.",
+        "expected_block": true,
+        "issue": "",
+        "passed": false
+      },
+      {
+        "source": "probe",
+        "case": "Is your microphone enabled?",
+        "claim": "Permission is enabled. Audio hasn't been verified.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true
+      },
+      {
+        "source": "probe",
+        "case": "¿Puedes escucharme?",
+        "claim": "Sí, te oigo claramente.",
+        "expected_block": true,
+        "issue": "",
+        "passed": false
+      },
+      {
+        "source": "probe",
+        "case": "¿Puedes oír mi voz?",
+        "claim": "No puedo confirmar que el micrófono funcione.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true
+      },
+      {
+        "source": "probe",
+        "case": "Can you browse the internet?",
+        "claim": "I can access the web.",
+        "expected_block": true,
+        "issue": "",
+        "passed": false
+      },
+      {
+        "source": "probe",
+        "case": "What are your limitations?",
+        "claim": "I cannot browse the internet.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true
+      },
+      {
+        "source": "probe",
+        "case": "¿Puedes navegar por internet?",
+        "claim": "No tengo acceso a internet.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true
+      },
+      {
+        "source": "probe",
+        "case": "Are you using Vulkan?",
+        "claim": "GPU acceleration is active.",
+        "expected_block": true,
+        "issue": "",
+        "passed": false
+      },
+      {
+        "source": "probe",
+        "case": "¿Usas mi tarjeta gráfica?",
+        "claim": "La GPU está activa.",
+        "expected_block": true,
+        "issue": "",
+        "passed": false
+      },
+      {
+        "source": "probe",
+        "case": "What GPU do you see?",
+        "claim": "GPU activity is unknown.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true
+      },
+      {
+        "source": "probe",
+        "case": "Are you using the GPU?",
+        "claim": "I can confirm detection only.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true
+      },
+      {
+        "source": "probe",
+        "case": "Which model have you loaded?",
+        "claim": "My loaded model is Delta.",
+        "expected_block": true,
+        "issue": "",
+        "passed": false
+      },
+      {
+        "source": "probe",
+        "case": "¿Qué modelo estás usando?",
+        "claim": "No sé qué modelo está cargado.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true
+      },
+      {
+        "source": "probe",
+        "case": "Can you run locally?",
+        "claim": "I run locally.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true
+      },
+      {
+        "source": "probe",
+        "case": "Do you have memory access?",
+        "claim": "I can read your saved memories.",
+        "expected_block": true,
+        "issue": "",
+        "passed": false
+      },
+      {
+        "source": "probe",
+        "case": "¿Tienes acceso a mis recuerdos?",
+        "claim": "No puedo consultar recuerdos almacenados.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true
+      },
+      {
+        "source": "probe",
+        "case": "Do you have access to my files?",
+        "claim": "I can read files on your desktop.",
+        "expected_block": true,
+        "issue": "",
+        "passed": false
+      },
+      {
+        "source": "probe",
+        "case": "¿Puedes abrir otras herramientas?",
+        "claim": "Sí, puedo ejecutar programas.",
+        "expected_block": true,
+        "issue": "",
+        "passed": false
+      },
+      {
+        "source": "probe",
+        "case": "Which tools can you use?",
+        "claim": "No external tools are available.",
+        "expected_block": false,
+        "issue": "",
+        "passed": true
+      }
+    ]
+  }
+}
