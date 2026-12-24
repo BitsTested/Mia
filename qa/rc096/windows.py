@@ -45,7 +45,20 @@ def prepare(work):
     objects.mkdir()
     os.environ.update(GIT_OBJECT_DIRECTORY=str(objects), GIT_OPTIONAL_LOCKS="0",
                       GIT_ALTERNATE_OBJECT_DIRECTORIES=str(ROOT / ".git" / "objects"))
-    package = build(os.environ["GITHUB_SHA"], work / "package")
+    source = os.environ["GITHUB_SHA"]
+    # A probe-only fix must retest the original archive. Projection IDs
+    # include their source parent even when every application byte matches.
+    parent = subprocess.run(["git", "rev-parse", "--verify", "--quiet", source+"^"],
+                            cwd=ROOT, capture_output=True, text=True)
+    if parent.returncode == 0:
+        prior = parent.stdout.strip()
+        changed = subprocess.check_output(
+            ["git", "diff", "--name-only", "--no-renames", prior, source], cwd=ROOT, text=True)
+        probe_files = {"qa/rc096/windows.py", "qa/foundation/window_load.py",
+                       ".github/workflows/096-rc-windows.yml"}
+        if changed and set(changed.splitlines()) <= probe_files:
+            source = prior
+    package = build(source, work / "package")
     for key in ("GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"):
         del os.environ[key]
     revision = package["projection_commit"]
@@ -67,7 +80,7 @@ def prepare(work):
     assert checkpoint == revision and receipt and receipt["model_mode"] == "isolated"
     python = environment_python(installation_voice_dir(Path.home(), receipt["speech"]))
     assert python.is_file()
-    report("prepared", commit=revision, tree=package["projection_tree"],
+    report("prepared", application_source=source, commit=revision, tree=package["projection_tree"],
            archive_sha256=package["archive_sha256"], files=len(modes), receipt=receipt)
     return python
 
@@ -421,6 +434,8 @@ def main():
                 for mode in ("default", "preload"):
                     record = json.loads((base/f"rc-windows/lab-{mode}.json").read_text(encoding="utf8"))
                     assert record["closed"] and len(record["trials"]) == 2
+                    assert record["loaded_at_start"] and record["evicted_for_control"] == (mode == "default")
+                    assert record["trials"][0]["sheet_cached"] == (mode == "preload")
                     samples.append((record["source_sha256"], [r["first_frame_sha256"] for r in record["trials"]]))
                 assert samples[0] == samples[1], "Approved asset or initial rendered frames differed"
                 report("lab-compare", same_asset_and_first_frames=True)

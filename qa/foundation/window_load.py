@@ -1,7 +1,8 @@
 """Opt-in hosted Tk probe for an installed 0.9.6 worker. Run via qa/rc096/windows.py.
 
 One fresh process per arm. Select the same approved direction through the
-renderer choice hook. The only intervention is eager decoding of one sheet.
+renderer choice hook. Both must load the approved sheet on startup. The
+reference arm evicts that one sheet to measure a cold first-use decode.
 Measure render calls and Tk callbacks, never claim hardware display times.
 The actual replay worker renders a reviewed answer. Only the audio sink is
 simulated, pacing the UI to the real PCM duration without using speakers.
@@ -64,18 +65,34 @@ def run(app, phase, report):
 
     root.report_callback_exception = failed
     ui = desktop.App(root, check_on_start=False, runtime=model)
-    sprite = ui.avatar
-    art = sprite.art
-    assert sprite.available and len(art.walk_1ef7_clips) == 4
-    assert art.walk_1ef7_data == approved.ASSET.read_bytes()
-    assert approved.SOURCE not in art.sheets
-    sprite.cycle.choose = lambda _: "right"
-    result = dict(app_construct_s=clock()-start, source_sha256=sha256(art.walk_1ef7_data).hexdigest(),
-                  before_preload=memory(), timer_ms=20, trials=[], clips=[], audible_s=None)
-    t = clock()
-    if phase == "preload":
-        art.sheet(approved.SOURCE)
-    result.update(preload_s=clock()-t, after_preload=memory())
+    try:
+        sprite = ui.avatar
+        art = sprite.art
+        assert sprite.available and len(art.walk_1ef7_clips) == 4
+        assert art.walk_1ef7_data == approved.ASSET.read_bytes()
+        # The product now preloads the shared walk sheet. Check this in
+        # both fresh processes, then reproduce the former cold miss in
+        # the reference process only. Neither arm modifies the PNG.
+        assert phase in ("default", "preload")
+        assert approved.SOURCE in art.sheets
+        result = dict(app_construct_s=clock()-start, source_sha256=sha256(art.walk_1ef7_data).hexdigest(),
+                      before_preload=memory(), timer_ms=20, trials=[], clips=[], audible_s=None,
+                      loaded_at_start=True, evicted_for_control=phase == "default")
+        if phase == "default":
+            del art.sheets[approved.SOURCE]
+            assert approved.SOURCE not in art.sheets
+        else:
+            cached = art.sheets[approved.SOURCE]
+            assert art.sheet(approved.SOURCE) is cached
+            del cached
+        result.update(after_preload=memory())
+    except BaseException:
+        # A failed precondition must not leave the non-daemon worker
+        # running until the outer phase timeout.
+        ui.worker.submit("close")
+        ui.worker.thread.join(20)
+        root.destroy()
+        raise
     # "right" begins on alternating foot contacts on two consecutive requests.
     prompts = ("Why do stars twinkle at night?", "Why does the moon sometimes look red during an eclipse?")
     images, ticks, portrait_ticks = [], [], []
@@ -129,6 +146,8 @@ def run(app, phase, report):
             index = len(result["trials"])
             row = dict(prompt=prompts[index], frames=[], stream_ticks=0,
                        sheet_cached=approved.SOURCE in art.sheets)
+            if index == 0:
+                assert row["sheet_cached"] == (phase == "preload")
             result["trials"].append(row)
             result.setdefault("owner_ready_s", now-start)
             assert ui.entry.winfo_viewable() and ui.entry.get() == ""
