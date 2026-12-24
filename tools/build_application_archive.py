@@ -26,7 +26,18 @@ def git(*args,env=None,input=None):
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
-def excluded(path):
+def excluded(path, *, foundation=False):
+    # Keep earlier release fingerprints byte-exact for the legacy updater.
+    if foundation:
+        if path.startswith("tools/"):
+            return path != "tools/install_managed_ollama.py"
+        if path.startswith(("docs/", "evaluate_")) or path in {
+            ".gitattributes", ".gitignore", "AGENTS.md", "build_voice_pack.py",
+            "Validate-MIA-Experimental.cmd", "Install-0.8.3-Preview.cmd",
+        }:
+            return True
+        if "__pycache__" in path.split("/") or path.endswith((".pyc", ".pyo")):
+            return True
     return path in EXCLUDED_FILES or path.startswith(EXCLUDED_PREFIXES)
 
 def inventory(revision):
@@ -119,8 +130,13 @@ def archive_groups(data):
 def build(source,out):
     source=git("rev-parse",source+"^{commit}").decode().strip()
     files=inventory(source)
-    kept={k:v for k,v in files.items() if not excluded(k)}
-    removed={k:v for k,v in files.items() if excluded(k)}
+    foundation = "mia_foundation.py" in files
+    kept={k:v for k,v in files.items() if not excluded(k, foundation=foundation)}
+    if foundation:
+        assert {"mia_foundation_safety.py", "tools/install_managed_ollama.py",
+                "mia_rc_host.py", "mia_rc_native.py", "mia_rc_migrate.py"} <= kept.keys()
+        assert all(k in kept for k in files if k.startswith("assets/"))
+    removed={k:v for k,v in files.items() if k not in kept}
     assert REQUIRED<=kept.keys(),REQUIRED-kept.keys()
     # The optional review animation must ship as a complete, verified pair.
     walk="assets/sprites/character/gym-walk-1ef2"

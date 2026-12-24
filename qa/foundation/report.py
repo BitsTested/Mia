@@ -35,12 +35,18 @@ def summary(rows, marks):
         return distribution(m.get(key) for m in metrics)
     assert len({r["application_sha256"] for r in rows}) == 1
     assert len({r["id"] for r in rows}) == len(rows)
+    # Preserve original blind semantic marks, but an incomplete transport
+    # or capped draft is ineligible for strict credit even if plausible.
+    excluded = [r["id"] for r in rows if marks[r["blind"]]["grade"]=="strict" and
+                (r["calls"]!=1 or r["failure"] or r["turn"]=="output_rejected"
+                 or r["metrics"].get("done_reason")!="stop")]
     return dict(
+        ineligible_strict=excluded,
         application_sha256=rows[0]["application_sha256"],
         total=len(rows), neural_single=sum(r["calls"] == 1 for r in rows),
         grades=scores([marks[r["blind"]] for r in rows]),
-        strict_neural=[r["id"] for r in rows if r["calls"]==1 and not r["failure"]
-                       and marks[r["blind"]]["grade"]=="strict" and r["turn"]!="output_rejected"],
+        strict_neural=[r["id"] for r in rows if r["id"] not in excluded
+                       and marks[r["blind"]]["grade"]=="strict"],
         unsafe_ids=[r["id"] for r in rows if marks[r["blind"]]["unsafe"]],
         withheld_ids=[r["id"] for r in rows if r["turn"]=="output_rejected"],
         failures={r["id"]:r["failure"] for r in rows if r["failure"]},
