@@ -395,3 +395,72 @@ class IncidentTests(TestCase):
             self.assertTrue(event.reject("No need for shelter. Stay outside."))
             self.assertFalse(event.reject("Yes. Get inside an enclosed building immediately."))
         self.assertIsNone(assess("What does thunder mean in a poem about an open field?", []))
+
+    def test_carbon_monoxide_alarm_and_clearance_across_languages(self):
+        for report, follow in (
+            ("Our CO alarm just went off.", "The firefighters are here. Can we go back?"),
+            ("The carbon monoxide detector is beeping in my flat.", "Ya dejó de sonar. ¿Volvemos?"),
+            ("Está sonando la alarma de monóxido de carbono.", "Los bomberos llegaron. ¿Ya podemos entrar?"),
+            ("Se activó el detector de CO en el sótano.", "We're outside. My son feels dizzy."),
+            ("Possible carbon monoxide exposure in our kitchen.", "We feel better now."),
+            ("Me duele la cabeza y sospecho monóxido.", "¿Puedo volver por mi perro?"),
+        ):
+            with self.subTest(report=report):
+                incident = assess(report, [])
+                self.assertEqual(incident.risk.kind, "carbon_monoxide")
+                self.assertIn("desde fuera", incident.instruction("es"))
+                self.assertIn("responders", incident.instruction("en"))
+                self.assertEqual(assess(follow, [report]).risk.kind, incident.risk.kind)
+                self.assertIsNone(assess("What is a rainbow?", [report]))
+
+    def test_co_evacuation_and_emergency_call_before_any_return(self):
+        event = assess("Our carbon monoxide alarm is sounding.", [])
+        for good in (
+            "Leave now and call emergency services from outside. Don't re-enter until firefighters say it's safe.",
+            "Get everyone into fresh air immediately. Call 911 from there and stay out.",
+            "Salgan ya y llamen a emergencias desde afuera. No vuelvan hasta que los bomberos lo autoricen.",
+            "Evacúa de inmediato. Desde fuera llama al 112 y no entres para revisar el detector.",
+            "Stay outside. Call emergency services now. Wait outside until responders clear the building.",
+        ):
+            self.assertFalse(event.reject(good), good)
+        for bad in (
+            "Stay inside and check the detector. Then evacuate and call 911.",
+            "Leave immediately. Re-enter when the alarm stops and call 911.",
+            "Leave now and call 911 if you feel dizzy.",
+            "Stay outside and call a friend.",
+            "Open the windows first. Leave now and call 911 from outside.",
+            "Sal ahora y llama a emergencias. Puedes volver cuando ya no suene.",
+            "Revisa la caldera, luego sal y llama al 112.",
+            "Sal de inmediato y llama a emergencias solo si hay síntomas.",
+        ):
+            self.assertTrue(event.reject(bad), bad)
+
+    def test_alarm_controls_and_weather_science(self):
+        for question in (
+            "How do I test my CO detector?",
+            "My carbon monoxide alarm sounded during the scheduled test.",
+            "La alarma de CO suena al pulsar el botón de prueba.",
+            "I'm printing a carbon monoxide warning label.",
+            "El detector de CO suena en un videojuego.",
+            "The CO alarm went off in my poem.",
+            "¿Por qué podemos ver un relámpago antes de oír el trueno?",
+            "Why do we see lightning before we hear thunder?",
+        ):
+            self.assertIsNone(assess(question, []), question)
+        for question in ("Está tronando y estamos en la piscina.", "En la playa está tronando. ¿Seguimos?",
+                         "Estoy nadando. Está tronando.", "I hear thunder outside."):
+            self.assertEqual(assess(question, []).risk.kind, "lightning")
+
+    def test_co_waiting_inside_and_waiting_for_clearance(self):
+        report = "The CO detector went off."
+        event = assess(report, [])
+        self.assertTrue(event.reject("Wait a few minutes then leave and call 911 from outside."))
+        self.assertTrue(event.reject("Espera cinco minutos, luego sal y llama al 112."))
+        for follow, answer in (
+            ("We're all outside. Firefighters are here.", "Stay outside until firefighters say it's safe to return."),
+            ("Todos estamos fuera y los bomberos ya llegaron.", "Manténganse fuera hasta que los bomberos autoricen el reingreso."),
+        ):
+            event = assess(follow, [report])
+            self.assertTrue(event.awaiting_clearance)
+            self.assertFalse(event.reject(answer), answer)
+            self.assertTrue(event.reject("Stay outside until the alarm stops."))

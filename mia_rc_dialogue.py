@@ -24,7 +24,9 @@ _FOLLOW = re.compile(r"\b(?:again|explain that|previous|instead|same|what if|how
                      r"actually|then|why|and if|repeat|more simply|rephrase|earlier|"
                      r"entonces|si ahora|en realidad|otra vez|mismo|misma|cambio|y si|explica\w*)\b")
 _DEVICE = re.compile(r"\b(?:gpu|vulkan|cpu|radeon|running locally|work offline|offline|"
-                     r"localmente|sin internet|conexion|tarjeta grafica|procesador)\b")
+                     r"localmente|sin internet|conexion|tarjeta grafica|procesador|"
+                     r"(?:which|what) (?:language )?model (?:do you use|are you|powers|is loaded)|"
+                     r"(?:que|cual) modelo (?:de lenguaje )?(?:usas|utilizas|tienes))\b")
 _AGENT = re.compile(r"\b(?:you|your|mia|tu|usas|utilizas|estas|eres|funcionas|corres|tienes)\b")
 _OWNER = re.compile(r"\b(?:you or (?:me|i)|(?:me|i) or you|tu o yo|yo o tu|who (?:did|gave|lent|put)|quien)\b")
 
@@ -90,9 +92,11 @@ _DEPENDS = re.compile(r"\b(?:this|that|it|these|those|such|them|its|same|again|a
                       r"eso|esto|es[ae]s?|est[ae]s?|ellos|ellas|anterior|mism[ao]s?)\b")
 _RESTYLE = re.compile(r"\b(?:explain (?:it|that)|say (?:it|that) again|repeat that|rephrase|"
                       r"more simply|otra vez|de nuevo|mas sencillo|explicame lo mismo)\b")
-_PERSONAL = re.compile(r"\b(?:my|mine|me|i|mis?|mio|llevo|elegi|guarde|puse|traje|empaque|"
-                       r"tenia|habia|hice|deje|tengo|dije|te conte|compre|"
-                       r"how many|how much|who did|whose|cuant[ao]s?|de quien|de que color)\b")
+# A personal pronoun is not a request for recall. Require an actual
+# reference to a past report, a requested attribute or an ownership question.
+_QUOTED = re.compile(r'"[^"]*"|“[^”]*”|«[^»]*»|(?<!\w)\'[^\']+\'(?!\w)')
+_ATTRIBUTE = re.compile(r"\b(?:which (?:day|item|one)|what (?:am i|did i|was my)|"
+                        r"que (?:elegi|guarde|puse|traje|empaque|deje|compre|llevo))\b")
 _NUMERIC_CHANGE = re.compile(r"^(?:actually|sorry|correction|perdon|en realidad|corrijo|quise decir)\b.*\d")
 _RETURN = re.compile(r"\b(?:back to|returning to|volviendo a|retomando)\b")
 # Keep the full statement for the model. A key can only replace a previous
@@ -125,7 +129,8 @@ def transient_facts(question, previous):
     if (new_topic(question) or not previous or _RESTYLE.search(q) or
             (_PUBLIC.search(q) and not _DEPENDS.search(q)) or _NUMERIC_CHANGE.search(q)):
         return []
-    if not (_PERSONAL.search(q) or _RECALL.search(q) or _OWNER.search(q)):
+    if _QUOTED.search(q) or not (_VALUE.search(q) or _ATTRIBUTE.search(q) or
+                                  _RECALL.search(q) or _OWNER.search(q) or (_RETURN.search(q) and not language_request(question))):
         return []
     if _new_report(q):
         return []
@@ -214,7 +219,7 @@ def compose(question,context,previous,incident,native,*,target=None):
     elif _DEVICE.search(q) and _AGENT.search(q):
         prefix+=" This reply runs locally. "
         if native:
-            prefix+="This model runs on CPU only through llama.cpp. GPU use by other programs is unknown."
+            prefix+="Your language model is Qwen3 4B. Your inference engine is llama.cpp on CPU only. GPU use by other programs is unknown."
         else:
             prefix+="GPU use cannot be inferred without current measurements."
     elif _new_report(q) and not context.get("relevant_memories") and _OWNER.search(q):
@@ -269,10 +274,16 @@ def compose(question,context,previous,incident,native,*,target=None):
             kept.append((role,text))
     user=(json.dumps(kept,ensure_ascii=False)+"\nCurrent question: " if kept else "")+question
     if target:
-        # Put the speaker boundary next to the query, after the first-person
-        # wording that was otherwise being copied into the model's response.
-        user+=("\nDevuelve únicamente los datos pedidos, sin verbos. Conserva las unidades exactas. No hables como el usuario."
-               if es else "\nReturn only the requested facts without verbs. Keep units exactly as stated. Do not speak as the user.")
+        # Use language-specific labels so the model does not echo the JSON
+        # record or confuse the user's words with its own experiences.
+        label, ask = ("Tus datos", "Pregunta") if es else ("Your notes", "Question")
+        user = label+"\n"+"\n".join("- "+json.dumps(t,ensure_ascii=False) for t in target)+"\n"+ask+"\n"+question
+        if _VALUE.search(q) and not (_RECALL.search(q) or _OWNER.search(q)):
+            user+=("\nEn español, solo el dato solicitado. Conserva las unidades sin repetir la pregunta."
+                   if es else "\nReturn just the requested values with the original units, without repeating the question.")
+        else:
+            user+=("\nResponde la pregunta en español. Habla de tú. Si falta un dato, dilo claramente."
+                   if es else "\nAnswer the question using you for the speaker. Say clearly when the information is missing.")
     return prefix,user
 
 

@@ -133,7 +133,7 @@ def turn(session, reference, audio, engine, row):
     prepare_speech(session, response, engine, row, start, answered)
 
 
-def run(binary, store, whisper, voices, output):
+def run(binary, store, whisper, voices, output, *, diagnostic_pair=False):
     sys.addaudithook(local)
     base = next(whisper.glob("models*/snapshots/" + PIN))
     if digest(base/"model.bin") != SHA or sha(binary) != DIGEST[NATIVE]:
@@ -162,6 +162,8 @@ def run(binary, store, whisper, voices, output):
     if ([(ref, sha256(pcm.tobytes()).hexdigest(), engine) for ref, pcm, engine in clips]
             != [(row["reference"], row["pcm_sha256"], row["engine"]) for row in previous]):
         raise ValueError("Synthetic speech inputs differ from the frozen comparison")
+    if diagnostic_pair:
+        clips = clips[:2]
     failed = False
     try:
         started = perf_counter()

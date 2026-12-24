@@ -977,7 +977,8 @@ class CognitiveMind(Mind):
                                             "Tengo nombres guardados contradictorios; confirma el correcto."))
                 else:
                     profile=getattr(self,"operator_name",None)
-                    replies.append(self.say(f"You're using the {profile} profile.",f"Estás usando el perfil de {profile}.") if profile else
+                    replies.append(self.say(f"I don't have your name saved. You're using the {profile} profile.",
+                                            f"No tengo tu nombre guardado. Estás usando el perfil de {profile}.") if profile else
                                    self.say("I don't have your name saved in this profile.","No tengo tu nombre guardado en este perfil."))
             elif kind=="operator_birthday":
                 dates=values("operator","birthday")

@@ -33,7 +33,7 @@ _ES = dict(pair.split("/") for pair in (
     "presté/prestaste entregué/entregaste traje/trajiste di/diste devolví/devolviste recibí/recibiste regalé/regalaste "
     "compré/compraste dejé/dejaste puse/pusiste llevé/llevaste elegí/elegiste "
     "coloqué/colocaste escondí/escondiste perdí/perdiste encontré/encontraste "
-    "empaqué/empacaste reservé/reservaste pagué/pagaste pedí/pediste nací/naciste aprendí/aprendiste escribí/escribiste visité/visitaste"
+    "empaqué/empacaste reservé/reservaste pagué/pagaste conseguí/conseguiste pedí/pediste nací/naciste aprendí/aprendiste escribí/escribiste visité/visitaste"
 ).split())
 _ROLES = {"i am":"you are", "i was":"you were", "i'm":"you're", "i've":"you've", "i'll":"you'll", "i":"you",
           "my":"your", "mine":"yours", "myself":"yourself", "yo":"tú", "mi":"tu", "mis":"tus", **_ES}
@@ -75,7 +75,9 @@ def report(text, *, source="user", when=None):
             en = _EN_ACTION.search(value)
             # Several Spanish verbs are also nouns (e.g. "mi estudio").
             es = next((m for m in _PERSON.finditer(value) if m[0].lower() in _ES
-                       and not re.search(r"\b(?:mi|mis|el|un|del|este|ese|su|al) $",value[:m.start()],re.I)), None)
+                       and not re.search(r"\b(?:mi|mis|el|un|del|este|ese|su|al) $",value[:m.start()],re.I)
+                       and not (m[0].lower() in {"trabajo","estudio","juego","uso"}
+                                and re.search(r"\b(?:mi|mis|el|un|este|ese|su) \w+ $",value[:m.start()],re.I))), None)
             if en or es:
                 actor = "user"
                 action = en[1].lower() if en else es[0].lower()

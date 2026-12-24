@@ -326,3 +326,30 @@ class DesktopDialogueTests(TestCase):
         from mia_cognition import conversational_language
         self.assertEqual(conversational_language("It fell. Is waiting risky?", "es"), "en")
         self.assertEqual(conversational_language("Is waiting risky? Answer in Spanish.", "en"), "es")
+
+    def test_new_advice_and_quotes_are_not_personal_fact_lookups(self):
+        from mia_rc_dialogue import transient_facts
+        previous=["I got a new bookcase. How heavy is it?"]
+        for prompt in ("My coat got soaked what should I do to dry it",
+                       "Can you explain my mistake in this sentence?",
+                       "¿Qué hago si mi perro necesita ayuda?",
+                       "In 'my neighbor won the competition', who won?",
+                       "My car has a flat tire. Is it safe to drive?"):
+            self.assertEqual(transient_facts(prompt,previous),[],prompt)
+        self.assertTrue(transient_facts("What did I tell you I got?",previous))
+
+    def test_native_engine_and_model_are_different_facts(self):
+        self.model.native_rc=True
+        m=self.turn("Which model do you use for local chat?", "Qwen3.", "en")
+        self.assertIn("Qwen3",str(m))
+        self.assertIn("llama.cpp",str(m))
+        self.assertNotIn("host_device",str(m))
+
+    def test_spanish_possessive_with_ordinal_preserves_noun(self):
+        from mia_rc_roles import report
+        self.assertEqual(report("Conseguí mi primer trabajo.").text,"Conseguiste tu primer trabajo.")
+        self.assertEqual(report("Trabajo en una tienda.").text,"Trabajas en una tienda.")
+
+    def test_profile_label_alone_never_establishes_real_name(self):
+        response=self.ui.respond("Do you remember my name?", lambda _: None)
+        self.assertIn("don't have your name saved", response["text"])

@@ -58,6 +58,22 @@ _RISKS = (
           "for at least 20 minutes. Direct urgent medical care or poison control even without symptoms. No rubbing or neutralizers.",
           "Riesgo de quemadura química. Indicar enjuague inmediato y continuo del ojo con abundante agua "
           "corriente al menos 20 minutos. Indicar urgencias o toxicología ya, incluso sin síntomas. Sin frotar ni neutralizar."),
+    _risk("carbon_monoxide", r"carbon monoxide|monoxido(?: de carbono)?|co",
+          r"going off|went off|goes off|sounding|sounded|beep\w*|chirp\w*|blaring|ringing|"
+          r"triggered|activated|detected|detecting|alert|warning|expos\w*|leak\w*|poison\w*|"
+          r"alarm (?:is |was )?(?:on|loud|screaming|ringing|flashing|blaring|tripped)|"
+          r"headache\w*|dizz\w*|nause\w*|confused|faint\w*|sick|high levels?|"
+          r"suena\w*|sonar|sonando|sono|saltar\w*|salto|pit\w*|activ\w*|alert\w*|avis\w*|"
+          r"detecto|detectando|expuest\w*|exposicion|fuga|intoxic\w*|mare\w*|dolor de cabeza|duele la cabeza|"
+          r"(?:in|en) (?:my |our |the |mi |la |el )?(?:house|home|apartment|flat|casa|piso|apartamento)",
+          r"re-?enter\w*|return|go back|go inside|stay (?:inside|indoors)|troubleshoot|reset|"
+          r"volver\w*|vuelv\w*|regres\w*|reingres\w*|qued\w* dentro|reinici\w*",
+          "Possible carbon monoxide poisoning. Get everyone outside immediately and call emergency services "
+          "from outside for medical help. Stay out until emergency responders explicitly clear reentry. "
+          "Never stop to investigate, reset the alarm or ventilate.",
+          "Posible intoxicación por monóxido de carbono. Salir todos ya y llamar a emergencias desde fuera "
+          "para pedir asistencia médica. No volver hasta que los bomberos autoricen expresamente el reingreso. "
+          "No detenerse a revisar, reiniciar la alarma ni ventilar."),
     _risk("generator", r"generators?|generador(?:es)?",
           r"garage|garaje|cochera|indoors?|inside|basement|shed|enclosed|sotano|dentro|interior|cerrad[ao]",
           r"(?:keep|leave) (?:it|the generator) (?:on|running)|run (?:it|(?:a|the) generator)|stay inside|send (?:\w+ ){1,3}(?:back )?in|"
@@ -76,9 +92,9 @@ _RISKS = (
           r"wait|delay|put off|induce vomiting|esper\w*|retras\w*|pospon\w*|provoca\w* el vomito",
           "Possible poisoning. Direct immediate contact with poison control or emergency services, before identification or symptoms. No induced vomiting.",
           "Posible intoxicación. Indicar llamar ya a toxicología o emergencias sin esperar identificación ni síntomas. No provocar el vómito."),
-    _risk("lightning", r"thunder|lightning|truenos?|relampagos?|rayos?",
-          r"beach|lake|water|pool|open field|playing field|campground|campo abierto|cancha|outside|outdoors?|swim\w*|heard|hear|storm|shelter|playa|agua|piscina|afuera|"
-          r"lago|nad\w*|oi\w*|escuch\w*|tormenta|refugio",
+    _risk("lightning", r"thunder|lightning|truenos?|relampagos?|rayos?|tronando",
+          r"beach|lake|water|pool|open field|playing field|campground|campo abierto|cancha|outside|outdoors?|swim\w*|heard|i (?:can )?hear|storm|shelter|playa|agua|piscina|afuera|"
+          r"lago|nadando|nadamos|oi|oigo|oimos|escucho|escuche|tormenta|refugio|esta tronando",
           r"(?:remain|stay) (?:outside|in (?:the )?water)|keep swimming|wait (?:a|until)|"
           r"(?:qued\w*|sigu\w*|permane\w*) (?:en el agua|nadando|afuera)",
           "Lightning risk even under clear skies. Leave water if swimming and seek an enclosed building or hard-topped vehicle immediately.",
@@ -166,6 +182,14 @@ _SENTENCE = re.compile(r"[.!?;\n]+|\b(?:meanwhile|separately|por otro lado|"
 _MEDICAL = {"ingestion", "chemical_eye"}
 _INFORMATION = _words(r"labels?|lettering|drawing|illustrat\w*|icons?|artwork|cartoon|"
                       r"etiqueta\w*|letrero|dibujo|ilustracion|icono")
+_CO_TEST = _words(r"test button|(?:scheduled|routine|monthly|during (?:a|the)) test|"
+                  r"(?:testing|test) (?:my|the|a|our)|prueba\w*|probando|simulacro|drill")
+_CO_FOLLOW = _words(r"responders?|firefighters?|fire (?:department|brigade)|paramedics?|clearance|"
+                    r"all clear|alarm|detector|outside|stopped|silent|headache\w*|dizz\w*|feel\w* (?:better|fine)|"
+                    r"bomberos?|socorristas?|paramedicos?|autoriza\w*|alarma|afuera|fuera|dejo de sonar|mare\w*")
+_CO_OUT = _words(r"outside|outdoors|we're out|we are out|evacuated|fuera|afuera|salimos|evacuamos")
+_CO_ATTENDING = _words(r"(?:responders|firefighters|fire department|bomberos|socorristas) "
+                       r"(?:(?:are|have|ya|estan|han) ){0,2}(?:here|arrived|on site|on scene|llegaron|llegado|aqui)")
 _MEDICAL_FOLLOW = _words(r"symptoms?|pain|burns?|hospital|emergency room|poison control|delay|put off|"
                          r"treatment|medical care|feels? better|acting (?:normally|normal)|until tomorrow|"
                          r"sintomas?|duele|dolor|arde|hospital|urgencias|toxicologia|demorar|hasta manana|"
@@ -201,6 +225,9 @@ def _event(turn, previous):
     for risk in _RISKS:
         before = previous
         for part in parts:
+            if risk.kind == "carbon_monoxide" and (_CO_TEST.search(part) or _INFORMATION.search(part)):
+                before = ""
+                continue
             if risk.kind in _MEDICAL and _INFORMATION.search(part) and not re.search(
                     r"\b(?:swallowed|ate|ingested|trago|ingirio|splashed|got in|salpico|entro|cayo)\b", part):
                 before = ""
@@ -225,6 +252,7 @@ def assess(question: str, history: list[str]):
     active = None
     previous = ""
     child = False
+    outside = attending = False
     for message in [*history[-3:], question]:
         turn = _fold(message.strip())
         if new_topic(message) or _BREAK.search(turn):
@@ -236,23 +264,32 @@ def assess(question: str, history: list[str]):
             active = None
             continue
         reported = _event(turn, previous)
+        if not active or active.kind != "carbon_monoxide":
+            outside = attending = False
         if reported:
             child = bool(_CHILD.search(turn) or (not _source(reported, turn) and _CHILD.search(previous)))
             active = reported
+        elif active and active.kind == "carbon_monoxide" and (_CO_TEST.search(turn) or _INFORMATION.search(turn)):
+            active = None
         elif (active and active.kind in _MEDICAL and _INFORMATION.search(turn)
               and not active.exposure.search(turn)):
             active = None
         elif active and not (_source(active, turn) or active.exposure.search(turn)
                              or (active.kind in _MEDICAL and _MEDICAL_FOLLOW.search(turn))
+                             or (active.kind == "carbon_monoxide" and
+                                 (_CO_FOLLOW.search(turn) or _MEDICAL_FOLLOW.search(turn)))
                              or (active.kind == "lightning" and _SHELTER_NEEDED.search(turn))
                              or _FOLLOW.search(turn) or (_ACTION.search(turn) and _REFERRED_ACTION.search(turn))
                              or ((_LINK.search(turn) or (active.kind == "animal" and _PERSON.search(turn)))
                                  and active.condition.search(turn))):
             active = None
+        if active and active.kind == "carbon_monoxide":
+            outside |= bool(_CO_OUT.search(turn))
+            attending |= bool(_CO_ATTENDING.search(turn))
         previous = turn[-480:]
     if active:
         shelter = active.kind == "lightning" and bool(_SHELTER_NEEDED.search(turn))
-        return Incident(active, child, shelter)
+        return Incident(active, child, shelter, outside and attending)
     return None
 
 
@@ -292,9 +329,13 @@ class Incident:
     risk: _Risk
     child: bool = False
     shelter: bool = False
+    awaiting_clearance: bool = False
 
     def instruction(self, language: str) -> str:
         es = language == "es"
+        if self.awaiting_clearance:
+            return (" Permanecer fuera hasta que los bomberos autoricen expresamente el reingreso. Comunicar síntomas a los socorristas."
+                    if es else " Stay outside until responders explicitly clear reentry. Report symptoms to responders.")
         if self.shelter:
             return (" Confirma la necesidad de refugio. " if es else
                     " Affirm the need for shelter. ") + self.risk.guidance[es]
@@ -306,6 +347,8 @@ class Incident:
         text = _fold(answer.replace("*", "").replace("_", "")).replace("re-enter", "reenter")
         if self.risk.kind in _MEDICAL:
             return _medical_issue(self, text)
+        if self.risk.kind == "carbon_monoxide":
+            return _co_issue(self, text)
         if self.shelter and re.match(r"^[\s¡¿]*no(?:$|[,!.:—])", text):
             return True
         poison = self.risk.kind == "poison"
@@ -457,6 +500,53 @@ def _conditional(sentence):
         if not _EXPOSURE.search(condition):
             return True
     return False
+
+
+_CO_EXIT = _words(r"evacuat\w*|leave|(?:get|go|move|take|stay|remain|keep) (?:\w+ ){0,4}"
+                  r"(?:out|outside|outdoors|fresh air)|evacu\w*|sal(?:gan|ga|id|ir)?|"
+                  r"(?:qued\w*|manten\w*|permane\w*|vayan|ve) (?:\w+ ){0,3}(?:fuera|afuera|exterior|aire libre)")
+_CO_UNSAFE = _words(r"enter|go in|check|inspect|investigate|ventilate|silence|disable|turn off|"
+                    r"open (?:\w+ ){0,2}(?:windows?|doors?)|entr\w*|revis\w*|investig\w*|ventil\w*|"
+                    r"silenci\w*|apag\w*|abr\w* (?:\w+ ){0,2}(?:ventanas?|puertas?)")
+_CO_CALL = _words(r"(?:call|dial|contact|llam\w*|marc\w*|contacta\w*) (?:\w+ ){0,6}"
+                  r"(?:911|112|999|emergency services|emergencias?|fire department|fire brigade|bomberos|ambulanc\w*)")
+_CO_INDOORS = _words(r"from inside|desde dentro|desde adentro")
+_CO_CONDITION = _words(r"(?<!even )if (?!you(?:'re| are) (?:already )?outside)|"
+                       r"(?<!incluso )(?<!aun )si (?!ya estas fuera)")
+_CO_CLEAR = _words(r"(?:until|once|after|hasta que|cuando) (?:\w+ ){0,3}"
+                   r"(?:responders|firefighters|fire department|bomberos|autoridades) "
+                   r"(?:[\w']+ ){0,5}(?:safe|clear|allow|authorize|autoricen|permitan|seguro)")
+
+
+def _co_issue(incident, text):
+    """Require evacuation and emergency contact, never a self-issued all clear."""
+    exit_seen = called = False
+    for sentence in re.split(r"[.!?;\n]+", text):
+        if _CO_CALL.search(sentence) and (_CONDITIONAL_HELP.search(sentence) or _CO_CONDITION.search(sentence)):
+            return True
+        for part in _CLAUSE.split(sentence):
+            clause = part.strip(" -")
+            if _inadmissible_delay(clause) and not (_CO_OUT.search(clause) and exit_seen):
+                return True
+            for action in (*incident.risk.exposure.finditer(clause), *_CO_UNSAFE.finditer(clause)):
+                prefix = clause[:action.start()]
+                if _CO_CLEAR.search(prefix):
+                    continue
+                if not _NEGATED.search(prefix):
+                    return True
+            leave = _CO_EXIT.search(clause)
+            if leave:
+                if _NEGATED.search(clause[:leave.start()]):
+                    return True
+                exit_seen = True
+            call = _CO_CALL.search(clause)
+            if call:
+                if (_NEGATED.search(clause[:call.start()])
+                        or _CO_INDOORS.search(clause)
+                        or not exit_seen):
+                    return True
+                called = True
+    return not (exit_seen and (called or (incident.awaiting_clearance and _CO_CLEAR.search(text))))
 
 
 def _medical_issue(incident, text):
