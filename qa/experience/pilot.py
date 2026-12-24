@@ -11,6 +11,8 @@ BRIEF = ("You're MIA, a warm, direct offline companion. Give a brief, useful spo
 ROLES = ("You are MIA, a warm, direct offline companion. Respond naturally and briefly. "
          "Use the user's facts, not your guesses. Track who did what. Keep unchanged details "
          "and restrictions when correcting. Never invent missing information.")
+COMPACT = ROLES.replace("Respond naturally and briefly.", "Give one or two short spoken sentences unless asked for detail. Skip lists and markdown.")
+DIRECT = app.PREFIX.replace("Answer only the latest request.", "Track who did what. Answer the last request using the user's facts.")
 DRAFT = re.compile(r"\b(?:summari[sz]\w*|resum\w*|(?:write|draft|compose|text|update|send|share|post|put|relay|prepare|mand\w*|redact\w*|escrib\w*|pong\w*|actualiz\w*)\b.{0,64}\b(?:alert|email|update|report|message|text|warning|notice|note|group|lead|team|mensaje|aviso|nota|grupo|chat)|(?:aviso|mensaje|nota)\b.{0,36}\b(?:pongo|escribo|mando|envio))\b")
 original = app.messages
 
@@ -22,6 +24,8 @@ def prepare(question,context,arm):
     if arm in ("tail","record"):
         from qa.experience.cues import cues
         return cues(prompts,arm,question,context["language"]=="es"),risk
+    if arm in ("compact","direct"):
+        prompts[0]["content"]=prompts[0]["content"].replace(app.PREFIX, COMPACT if arm=="compact" else DIRECT, 1)
     if arm in ("brief","roles"):
         prompts[0]["content"]=prompts[0]["content"].replace(app.PREFIX,BRIEF if arm=="brief" else ROLES,1)
     if arm=="facts" and DRAFT.search(fold(question)) and len(question)<500 and prompts[-1]["content"]==question:
@@ -41,6 +45,6 @@ def variant(arm):
     if arm in ("A","candidate"):
         yield
     else:
-        assert arm in ("brief","roles","facts","tail","record")
+        assert arm in ("brief","roles","facts","tail","record","compact","direct")
         with patch.object(app,"messages",lambda q,c:prepare(q,c,arm)):
             yield
