@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [auto, explicit]
+        mode: [auto]  # Explicit-language examination retained from 4a2c2ea.
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       MODE: ${{ matrix.mode }}

@@ -99,7 +99,20 @@ def run(root,mode):
             order=names[i%len(names):]+names[:i%len(names)]
             for name in order:
                 with variants[name]():
-                    row[name]=review(session,pcm,row["ref"],language)
+                    started=perf_counter()
+                    try:
+                        row[name]=review(session,pcm,row["ref"],language)
+                    except ValueError as exc:
+                        # The older SLR75 harness predates the application's
+                        # explicit abstention on a very uncertain forced retry.
+                        if (not str(exc).startswith("Speech was too uncertain.")
+                                or session.pending is not None or session.model.answer_calls
+                                or session.pipeline_timings["repair_attempts"]):
+                            raise
+                        row[name]=dict(mode=language,listen_ms=round(1000*(perf_counter()-started),3),
+                                       recognition_failed=True,pending_review=False,draft="",original="",
+                                       language=None,retry=True,errors=row["words"],failure=str(exc))
+                        session.discard()
             emit(stage="review",**row,order=order,peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
 
 
