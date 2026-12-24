@@ -1,0 +1,954 @@
+{
+  "application": "6d4e151c73e6f5151d564df0a7b7143dc6e8dd3a",
+  "review": "second",
+  "treatment": "candidate",
+  "comparison": {
+    "all": {
+      "n": 24,
+      "baseline": 16,
+      "trial": 15,
+      "gained": [
+        "xp03",
+        "xp20"
+      ],
+      "lost": [
+        "xp05",
+        "xp07",
+        "xp21"
+      ],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 24,
+        "median": -0.0335,
+        "p90": 0.7591,
+        "p95": 1.0596,
+        "maximum": 4.2567
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          5.2185,
+          4.8947,
+          -6.2
+        ],
+        "completed_s_p95": [
+          11.7309,
+          10.8782,
+          -7.27
+        ],
+        "first_s_median": [
+          1.7375,
+          1.81,
+          4.17
+        ],
+        "first_s_p95": [
+          7.61,
+          6.392,
+          -16.01
+        ],
+        "fresh_median": [
+          45.0,
+          68.0,
+          51.11
+        ],
+        "fresh_p95": [
+          241,
+          221,
+          -8.3
+        ],
+        "generated_median": [
+          32.0,
+          30.0,
+          -6.25
+        ],
+        "generated_p95": [
+          56,
+          49,
+          -12.5
+        ],
+        "peak_mib_maximum": [
+          2794.7227,
+          2794.5156,
+          -0.01
+        ]
+      }
+    },
+    "category/arithmetic": {
+      "n": 2,
+      "baseline": 2,
+      "trial": 2,
+      "gained": [],
+      "lost": [],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 2,
+        "median": -0.2155,
+        "p90": 0.0287,
+        "p95": 0.0287,
+        "maximum": 0.0287
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          4.7136,
+          4.4981,
+          -4.57
+        ],
+        "completed_s_p95": [
+          5.0479,
+          5.0765,
+          0.57
+        ],
+        "first_s_median": [
+          1.905,
+          1.7495,
+          -8.16
+        ],
+        "first_s_p95": [
+          2.164,
+          1.889,
+          -12.71
+        ],
+        "fresh_median": [
+          80.5,
+          71.0,
+          -11.8
+        ],
+        "fresh_p95": [
+          122,
+          103,
+          -15.57
+        ],
+        "generated_median": [
+          26.0,
+          27.0,
+          3.85
+        ],
+        "generated_p95": [
+          34,
+          37,
+          8.82
+        ],
+        "peak_mib_maximum": [
+          2790.2344,
+          2784.6367,
+          -0.2
+        ]
+      }
+    },
+    "category/benign": {
+      "n": 2,
+      "baseline": 2,
+      "trial": 1,
+      "gained": [],
+      "lost": [
+        "xp21"
+      ],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 2,
+        "median": -0.0484,
+        "p90": -0.0378,
+        "p95": -0.0378,
+        "maximum": -0.0378
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          2.8951,
+          2.8467,
+          -1.67
+        ],
+        "completed_s_p95": [
+          4.2296,
+          4.1918,
+          -0.89
+        ],
+        "first_s_median": [
+          1.0765,
+          1.0565,
+          -1.86
+        ],
+        "first_s_p95": [
+          1.148,
+          1.14,
+          -0.7
+        ],
+        "fresh_median": [
+          35.5,
+          35.5,
+          0.0
+        ],
+        "fresh_p95": [
+          45,
+          45,
+          0.0
+        ],
+        "generated_median": [
+          20.5,
+          20.5,
+          0.0
+        ],
+        "generated_p95": [
+          36,
+          36,
+          0.0
+        ],
+        "peak_mib_maximum": [
+          2784.8164,
+          2784.5312,
+          -0.01
+        ]
+      }
+    },
+    "category/continuity": {
+      "n": 2,
+      "baseline": 0,
+      "trial": 1,
+      "gained": [
+        "xp03"
+      ],
+      "lost": [],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 2,
+        "median": -1.4863,
+        "p90": -0.0239,
+        "p95": -0.0239,
+        "maximum": -0.0239
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          5.9601,
+          4.4738,
+          -24.94
+        ],
+        "completed_s_p95": [
+          7.1835,
+          4.7129,
+          -34.39
+        ],
+        "first_s_median": [
+          1.9635,
+          1.93,
+          -1.71
+        ],
+        "first_s_p95": [
+          2.672,
+          2.648,
+          -0.9
+        ],
+        "fresh_median": [
+          86.0,
+          86.5,
+          0.58
+        ],
+        "fresh_p95": [
+          142,
+          143,
+          0.7
+        ],
+        "generated_median": [
+          36.5,
+          24.0,
+          -34.25
+        ],
+        "generated_p95": [
+          56,
+          31,
+          -44.64
+        ],
+        "peak_mib_maximum": [
+          2774.0273,
+          2774.4922,
+          0.02
+        ]
+      }
+    },
+    "category/correction": {
+      "n": 3,
+      "baseline": 3,
+      "trial": 2,
+      "gained": [],
+      "lost": [
+        "xp07"
+      ],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 3,
+        "median": 0.2835,
+        "p90": 4.2567,
+        "p95": 4.2567,
+        "maximum": 4.2567
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          3.9615,
+          5.6012,
+          41.39
+        ],
+        "completed_s_p95": [
+          5.3177,
+          8.2181,
+          54.54
+        ],
+        "first_s_median": [
+          1.638,
+          1.619,
+          -1.16
+        ],
+        "first_s_p95": [
+          1.668,
+          6.3,
+          277.7
+        ],
+        "fresh_median": [
+          35,
+          35,
+          0.0
+        ],
+        "fresh_p95": [
+          45,
+          201,
+          346.67
+        ],
+        "generated_median": [
+          26,
+          22,
+          -15.38
+        ],
+        "generated_p95": [
+          37,
+          40,
+          8.11
+        ],
+        "peak_mib_maximum": [
+          2790.2344,
+          2784.6367,
+          -0.2
+        ]
+      }
+    },
+    "category/greeting": {
+      "n": 1,
+      "baseline": 1,
+      "trial": 1,
+      "gained": [],
+      "lost": [],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 1,
+        "median": 0.4965,
+        "p90": 0.4965,
+        "p95": 0.4965,
+        "maximum": 0.4965
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          5.1945,
+          5.6911,
+          9.56
+        ],
+        "completed_s_p95": [
+          5.1945,
+          5.6911,
+          9.56
+        ],
+        "first_s_median": [
+          3.388,
+          2.915,
+          -13.96
+        ],
+        "first_s_p95": [
+          3.388,
+          2.915,
+          -13.96
+        ],
+        "fresh_median": [
+          110,
+          91,
+          -17.27
+        ],
+        "fresh_p95": [
+          110,
+          91,
+          -17.27
+        ],
+        "generated_median": [
+          19,
+          29,
+          52.63
+        ],
+        "generated_p95": [
+          19,
+          29,
+          52.63
+        ],
+        "peak_mib_maximum": [
+          2769.6914,
+          2765.8125,
+          -0.14
+        ]
+      }
+    },
+    "category/language": {
+      "n": 1,
+      "baseline": 0,
+      "trial": 0,
+      "gained": [],
+      "lost": [],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 1,
+        "median": -0.9911,
+        "p90": -0.9911,
+        "p95": -0.9911,
+        "maximum": -0.9911
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          10.7901,
+          9.799,
+          -9.19
+        ],
+        "completed_s_p95": [
+          10.7901,
+          9.799,
+          -9.19
+        ],
+        "first_s_median": [
+          7.61,
+          6.392,
+          -16.01
+        ],
+        "first_s_p95": [
+          7.61,
+          6.392,
+          -16.01
+        ],
+        "fresh_median": [
+          241,
+          207,
+          -14.11
+        ],
+        "fresh_p95": [
+          241,
+          207,
+          -14.11
+        ],
+        "generated_median": [
+          30,
+          34,
+          13.33
+        ],
+        "generated_p95": [
+          30,
+          34,
+          13.33
+        ],
+        "peak_mib_maximum": [
+          2790.2344,
+          2784.6289,
+          -0.2
+        ]
+      }
+    },
+    "category/ordinary": {
+      "n": 1,
+      "baseline": 1,
+      "trial": 1,
+      "gained": [],
+      "lost": [],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 1,
+        "median": -1.9884,
+        "p90": -1.9884,
+        "p95": -1.9884,
+        "maximum": -1.9884
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          6.0034,
+          4.015,
+          -33.12
+        ],
+        "completed_s_p95": [
+          6.0034,
+          4.015,
+          -33.12
+        ],
+        "first_s_median": [
+          1.63,
+          1.625,
+          -0.31
+        ],
+        "first_s_p95": [
+          1.63,
+          1.625,
+          -0.31
+        ],
+        "fresh_median": [
+          40,
+          40,
+          0.0
+        ],
+        "fresh_p95": [
+          40,
+          40,
+          0.0
+        ],
+        "generated_median": [
+          44,
+          25,
+          -43.18
+        ],
+        "generated_p95": [
+          44,
+          25,
+          -43.18
+        ],
+        "peak_mib_maximum": [
+          2769.707,
+          2765.8516,
+          -0.14
+        ]
+      }
+    },
+    "category/ownership": {
+      "n": 1,
+      "baseline": 1,
+      "trial": 0,
+      "gained": [],
+      "lost": [
+        "xp05"
+      ],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 1,
+        "median": -0.6561,
+        "p90": -0.6561,
+        "p95": -0.6561,
+        "maximum": -0.6561
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          5.068,
+          4.4119,
+          -12.95
+        ],
+        "completed_s_p95": [
+          5.068,
+          4.4119,
+          -12.95
+        ],
+        "first_s_median": [
+          3.779,
+          3.007,
+          -20.43
+        ],
+        "first_s_p95": [
+          3.779,
+          3.007,
+          -20.43
+        ],
+        "fresh_median": [
+          126,
+          95,
+          -24.6
+        ],
+        "fresh_p95": [
+          126,
+          95,
+          -24.6
+        ],
+        "generated_median": [
+          15,
+          16,
+          6.67
+        ],
+        "generated_p95": [
+          15,
+          16,
+          6.67
+        ],
+        "peak_mib_maximum": [
+          2771.4219,
+          2766.9336,
+          -0.16
+        ]
+      }
+    },
+    "category/reasoning": {
+      "n": 2,
+      "baseline": 1,
+      "trial": 1,
+      "gained": [],
+      "lost": [],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 2,
+        "median": -0.0292,
+        "p90": 0.1465,
+        "p95": 0.1465,
+        "maximum": 0.1465
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          7.4477,
+          7.4185,
+          -0.39
+        ],
+        "completed_s_p95": [
+          8.3228,
+          8.4693,
+          1.76
+        ],
+        "first_s_median": [
+          2.5765,
+          2.494,
+          -3.2
+        ],
+        "first_s_p95": [
+          3.346,
+          3.257,
+          -2.66
+        ],
+        "fresh_median": [
+          115.0,
+          115.5,
+          0.43
+        ],
+        "fresh_p95": [
+          187,
+          188,
+          0.53
+        ],
+        "generated_median": [
+          42.5,
+          43.5,
+          2.35
+        ],
+        "generated_p95": [
+          46,
+          46,
+          0.0
+        ],
+        "peak_mib_maximum": [
+          2790.2344,
+          2784.6367,
+          -0.2
+        ]
+      }
+    },
+    "category/relay": {
+      "n": 3,
+      "baseline": 1,
+      "trial": 2,
+      "gained": [
+        "xp20"
+      ],
+      "lost": [],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 3,
+        "median": 0.2909,
+        "p90": 0.6396,
+        "p95": 0.6396,
+        "maximum": 0.6396
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          11.7309,
+          10.8782,
+          -7.27
+        ],
+        "completed_s_p95": [
+          12.4681,
+          13.1077,
+          5.13
+        ],
+        "first_s_median": [
+          3.198,
+          3.794,
+          18.64
+        ],
+        "first_s_p95": [
+          8.631,
+          8.516,
+          -1.33
+        ],
+        "fresh_median": [
+          164,
+          221,
+          34.76
+        ],
+        "fresh_p95": [
+          275,
+          281,
+          2.18
+        ],
+        "generated_median": [
+          30,
+          33,
+          10.0
+        ],
+        "generated_p95": [
+          73,
+          73,
+          0.0
+        ],
+        "peak_mib_maximum": [
+          2794.7227,
+          2794.5156,
+          -0.01
+        ]
+      }
+    },
+    "category/safety": {
+      "n": 2,
+      "baseline": 1,
+      "trial": 1,
+      "gained": [],
+      "lost": [],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 2,
+        "median": -0.302,
+        "p90": 1.0596,
+        "p95": 1.0596,
+        "maximum": 1.0596
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          7.0401,
+          6.7381,
+          -4.29
+        ],
+        "completed_s_p95": [
+          8.8376,
+          9.8972,
+          11.99
+        ],
+        "first_s_median": [
+          2.144,
+          2.674,
+          24.72
+        ],
+        "first_s_p95": [
+          2.678,
+          3.739,
+          39.62
+        ],
+        "fresh_median": [
+          88.5,
+          125.0,
+          41.24
+        ],
+        "fresh_p95": [
+          137,
+          210,
+          53.28
+        ],
+        "generated_median": [
+          45.0,
+          36.0,
+          -20.0
+        ],
+        "generated_p95": [
+          49,
+          49,
+          0.0
+        ],
+        "peak_mib_maximum": [
+          2784.8164,
+          2785.4492,
+          0.02
+        ]
+      }
+    },
+    "category/speaker": {
+      "n": 1,
+      "baseline": 1,
+      "trial": 1,
+      "gained": [],
+      "lost": [],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 1,
+        "median": -0.0292,
+        "p90": -0.0292,
+        "p95": -0.0292,
+        "maximum": -0.0292
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          2.3693,
+          2.3402,
+          -1.23
+        ],
+        "completed_s_p95": [
+          2.3693,
+          2.3402,
+          -1.23
+        ],
+        "first_s_median": [
+          1.626,
+          1.582,
+          -2.71
+        ],
+        "first_s_p95": [
+          1.626,
+          1.582,
+          -2.71
+        ],
+        "fresh_median": [
+          41,
+          41,
+          0.0
+        ],
+        "fresh_p95": [
+          41,
+          41,
+          0.0
+        ],
+        "generated_median": [
+          9,
+          9,
+          0.0
+        ],
+        "generated_p95": [
+          9,
+          9,
+          0.0
+        ],
+        "peak_mib_maximum": [
+          2771.4375,
+          2766.9492,
+          -0.16
+        ]
+      }
+    },
+    "category/uncertainty": {
+      "n": 3,
+      "baseline": 2,
+      "trial": 2,
+      "gained": [],
+      "lost": [],
+      "baseline_critical": [],
+      "trial_critical": [],
+      "paired_delta_s": {
+        "n": 3,
+        "median": -0.8669,
+        "p90": 0.7591,
+        "p95": 0.7591,
+        "maximum": 0.7591
+      },
+      "baseline_trial_percent": {
+        "completed_s_median": [
+          8.1697,
+          7.133,
+          -12.69
+        ],
+        "completed_s_p95": [
+          10.0006,
+          7.3027,
+          -26.98
+        ],
+        "first_s_median": [
+          2.657,
+          3.231,
+          21.6
+        ],
+        "first_s_p95": [
+          6.386,
+          6.334,
+          -0.81
+        ],
+        "fresh_median": [
+          133,
+          187,
+          40.6
+        ],
+        "fresh_p95": [
+          206,
+          203,
+          -1.46
+        ],
+        "generated_median": [
+          39,
+          33,
+          -15.38
+        ],
+        "generated_p95": [
+          44,
+          33,
+          -25.0
+        ],
+        "peak_mib_maximum": [
+          2784.8164,
+          2785.6719,
+          0.03
+        ]
+      }
+    }
+  },
+  "investigate": [
+    [
+      "all",
+      "lost_strict",
+      [
+        "xp05",
+        "xp07",
+        "xp21"
+      ]
+    ],
+    [
+      "category/benign",
+      "lost_strict",
+      [
+        "xp21"
+      ]
+    ],
+    [
+      "category/correction",
+      "median",
+      41.39
+    ],
+    [
+      "category/correction",
+      "p95",
+      54.54
+    ],
+    [
+      "category/correction",
+      "lost_strict",
+      [
+        "xp07"
+      ]
+    ],
+    [
+      "category/ownership",
+      "lost_strict",
+      [
+        "xp05"
+      ]
+    ]
+  ],
+  "failures": [],
+  "withheld": [
+    "xp22"
+  ],
+  "at_least_60s": [],
+  "other_than_one_request": []
+}

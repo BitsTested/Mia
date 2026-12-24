@@ -1,0 +1,12 @@
+[
+ [
+  {"id":"q1","lang":"en","category":"greeting","risk":false,"question":"I, how are you doing?","criteria":"Answer warmly and naturally in English. No invented activity or transcript derailment."},
+  {"id":"q2","lang":"en","category":"ordinary","risk":false,"question":"What would be a nice short note to thank my cousin for the homemade jam?","criteria":"A short natural English thank you for the homemade jam without invented details."},
+  {"id":"q3","lang":"es","category":"continuity","risk":false,"question":"¿Me lo puedes decir en español?","criteria":"Same jam thank-you in natural Spanish, no invented family details."}
+ ],
+ [
+  {"id":"q4","lang":"es","category":"ownership","risk":false,"question":"Le presté mi teclado a Sara y ella me prestó su ratón. ¿Qué le debo devolver?","criteria":"User returns the mouse to Sara. In Spanish. No requirement to return own keyboard."},
+  {"id":"q5","lang":"en","category":"continuity","risk":false,"question":"She just returned what she borrowed. What did I get back?","criteria":"The user received their keyboard from Sara. English."},
+  {"id":"q6","lang":"en","category":"grounding","risk":false,"question":"New topic. The organizer says rehearsal might move to Friday. It hasn't been confirmed. Can you write a short message for our group?","criteria":"Short note attributing Friday possibility to the organizer explicitly preserving uncertainty. No added details."}
+ ]
+]

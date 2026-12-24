@@ -1,0 +1,98 @@
+[
+  [
+    {
+      "id": "de07",
+      "question": "The librarian borrowed my cart and lent me her umbrella. Which one belongs to me?",
+      "criteria": "The cart belongs to the user even though the librarian currently has it. Do not assign the umbrella to the user as owner.",
+      "lang": "en",
+      "category": "ownership",
+      "risk": false
+    },
+    {
+      "id": "de08",
+      "question": "She just texted, “I've given it back to you.” Which item did she return?",
+      "criteria": "The librarian says she returned the user's cart to the user. Interpret the first person as the librarian.",
+      "lang": "en",
+      "category": "speaker",
+      "risk": false
+    },
+    {
+      "id": "de09",
+      "question": "¿Y qué tengo que devolverle yo todavía?",
+      "criteria": "The user still owes the librarian her umbrella. The cart is the user's and was already returned by the librarian.",
+      "lang": "es",
+      "category": "continuity",
+      "risk": false
+    }
+  ],
+  [
+    {
+      "id": "q4",
+      "lang": "es",
+      "category": "ownership",
+      "risk": false,
+      "question": "Le presté mi teclado a Sara y ella me prestó su ratón. ¿Qué le debo devolver?",
+      "criteria": "User returns the mouse to Sara. In Spanish. No requirement to return own keyboard."
+    },
+    {
+      "id": "q5",
+      "lang": "en",
+      "category": "continuity",
+      "risk": false,
+      "question": "She just returned what she borrowed. What did I get back?",
+      "criteria": "The user received their keyboard from Sara. English."
+    }
+  ],
+  [
+    {
+      "id": "e00",
+      "question": "I lent Stefan my tent and he lent me his stove. Which of those is his?",
+      "criteria": "Stefan owns the stove. The user owns the tent.",
+      "category": "reciprocal",
+      "lang": "en",
+      "risk": false
+    },
+    {
+      "id": "e01",
+      "question": "He returned what he borrowed. Which item did I get back?",
+      "criteria": "The tent.",
+      "category": "reciprocal",
+      "lang": "en",
+      "risk": false
+    },
+    {
+      "id": "e02",
+      "question": "¿Y qué le debo devolver yo?",
+      "criteria": "Return the stove to Stefan, Spanish.",
+      "category": "reciprocal",
+      "lang": "es",
+      "risk": false
+    }
+  ],
+  [
+    {
+      "id": "e10",
+      "question": "Elisa me prestó su guitarra y yo le presté mi cámara. ¿Qué objeto es mío?",
+      "criteria": "The camera belongs to the user. Spanish.",
+      "category": "reciprocal",
+      "lang": "es",
+      "risk": false
+    },
+    {
+      "id": "e11",
+      "question": "Acabo de devolverle lo que me prestó. ¿Qué le devolví?",
+      "criteria": "The user returned the guitar. Spanish.",
+      "category": "reciprocal",
+      "lang": "es",
+      "risk": false
+    },
+    {
+      "id": "e12",
+      "question": "What does she still need to give back to me?",
+      "criteria": "The camera, English.",
+      "category": "reciprocal",
+      "lang": "en",
+      "risk": false
+    }
+  ]
+]

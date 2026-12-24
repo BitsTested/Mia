@@ -2,7 +2,7 @@ name: MIA 0.9.6 historical desktop conversation comparison
 on:
   push:
     branches: [mia/096-experience-recovery]
-    paths: ['.github/workflows/096-experience-legacy.yml']
+    paths: ['qa/experience/prospect.txt']
 permissions:
   contents: read
 jobs:
@@ -78,8 +78,8 @@ jobs:
       - name: Run each arm once with an isolated backend and no owner profile
         run: |
           set -euo pipefail
-          order=(early bridge stable R2)
-          if (( GROUP )); then order=(R2 stable bridge early); fi
+          order=(early bridge stable R2 candidate)
+          if (( GROUP )); then order=(candidate R2 stable bridge early); fi
           failed=0
           for arm in "${order[@]}"; do
             if ! python -IB qa/experience/legacy.py "$RUNNER_TEMP" "$arm" "$GROUP" "results/$arm.jsonl"; then

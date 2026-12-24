@@ -42,6 +42,11 @@ def prepare(question,context,arm):
 
 @contextmanager
 def variant(arm):
+    if arm=="exchange":
+        from qa.experience.exchange import trial
+        with trial():
+            yield
+        return
     if arm in ("A","candidate"):
         yield
     else:
