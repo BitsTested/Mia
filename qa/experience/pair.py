@@ -9,6 +9,9 @@ from qa.selection.fetch import verify,sha,PINS
 
 
 def cases(panel):
+    if panel=="focus":
+        full=cases("extend")
+        return [full[i] for i in (2,4,5,7)]
     if panel=="soak":
         rubric=json.loads(Path("qa/selection/soak-criteria.json").read_bytes())
         bank=json.loads(Path("qa/foundation/soak.json").read_bytes())

@@ -78,11 +78,11 @@ def sessions(folder):
     dump(folder/"key.json",key)
 
 
-def blind(folder,panel):
+def blind(folder,panel, source=joined):
     if panel=="soak":
         return sessions(folder)
     grouped={}
-    for r in joined(folder,panel):
+    for r in source(folder,panel):
         key=json.dumps(dict(history=r["history"],criteria=r["criteria"],lang=r["lang"],
             output=r['output'],raw_if_different=r["raw"] if r["raw"].strip()!=r["output"].strip() else "",
             withheld=r["turn"]=="output_rejected",error=r["failure"],length=r["metrics"].get("done_reason")=="length"),
@@ -121,14 +121,14 @@ def summarize(rows):
         tps=dist(1e9*r['metrics']['eval_count']/r['metrics']['eval_duration'] for r in answer if r['metrics'].get('eval_duration')),
         peak_mib=dist(r["kib"].get("VmHWM",0)/1024 for r in rows if r["kib"]))
 
-def grade(folder,panel,reader):
+def grade(folder,panel,reader, source=joined):
     codes=json.loads((folder/'key.json').read_text())
     marks=read(folder/(reader+".jsonl"))
     assert len(marks)==len(codes) and {r['code'] for r in marks}==codes.keys()
     key={tuple(pair):m for m in marks for pair in codes[m["code"]]}
     results={}
     by_arm={}
-    for r in joined(folder,panel):
+    for r in source(folder,panel):
         r.update(key.pop((r['source'],r['id'])))
         assert r['grade'] in ('strict','partial','fail','withheld')
         keyname=r['mode'] if panel=="switch" else r['mode']+"-"+r['tag']

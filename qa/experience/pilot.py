@@ -19,6 +19,9 @@ def prepare(question,context,arm):
     prompts,risk=original(question,context)
     if risk or "input_mode" in context:
         return prompts,risk
+    if arm in ("tail","record"):
+        from qa.experience.cues import cues
+        return cues(prompts,arm,question,context["language"]=="es"),risk
     if arm in ("brief","roles"):
         prompts[0]["content"]=prompts[0]["content"].replace(app.PREFIX,BRIEF if arm=="brief" else ROLES,1)
     if arm=="facts" and DRAFT.search(fold(question)) and len(question)<500 and prompts[-1]["content"]==question:
@@ -38,6 +41,6 @@ def variant(arm):
     if arm in ("A","candidate"):
         yield
     else:
-        assert arm in ("brief","roles","facts")
+        assert arm in ("brief","roles","facts","tail","record")
         with patch.object(app,"messages",lambda q,c:prepare(q,c,arm)):
             yield
