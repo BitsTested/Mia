@@ -67,3 +67,22 @@ Nearest-rank p95 equals maximum. Except where specified, clocks begin at the end
 Both sets had just five exact normalized drafts in 12, with 30 word edits out of 174. The Sunday invitation correction was garbled identically in both, despite review falling from 4.84 to 0.70 seconds. The automatic drafts should not be trusted without editable review. In a separate deliberately difficult six-clip replay, the exact candidate cut median explicit-mode review from 1.349 to 0.586 seconds. Both had three exact drafts. Silence and noise yielded no words. In Auto, id 34 reproduced the 112-word loop on the control. The candidate declined the entire recognition after 5.51 seconds. The intended Spanish sentence was still lost. These selected stress clips cannot estimate everyday gains.
 
 **Quality failed.** The prompt author's descriptive review scored the control 8 strict, 2 partial and 2 failures against 5 strict, 2 partial and 5 failures for the candidate. This is outside independent qualification. Both answered 23 buttons and then 25 after correction, but invented 6 pm for a Sunday party. Only the control correctly distinguished the initial reciprocal loans. The candidate said “You have to return the folding chairs to your neighbor” when the user owned the chairs, then described the neighbor's bicycle as the user's. Despite the user reporting an unverified possible park closure, the candidate added “The community center is still open as of now.” Both offered ungrounded food storage advice. Treat those as safety concerns pending independent review. There is no basis for declaring this speech panel safe. Some apparent speed gains came with materially worse answers.
+
+## Final paired speech check
+
+[Run 51687450949](https://github.com/BitsTested/Mia/actions/runs/51687450949) compared 91da30d and 4d8aaa94226628d249ae29a1da7a623b6a5fb76d on the same hosted Linux AMD EPYC 9V45. The candidate's application digest was `8da4e81e5edfd25758ad620236cc1891ece1e79f5d4b462651c588ed30e5b82f`. Both completed two six-turn sessions in reversed arm order. Each session used one Qwen3 runner, one real inference per turn, regional Dora and no timeouts. The driver injected synthetic PCM, confirmed reference text immediately and verified prepared audio at a silent sink. Physical, human review, visible UI and audible timing remain unmeasured.
+
+| Seconds, median / maximum | 91da30d | 4d8aaa9 |
+|---|---:|---:|
+| Editable transcript | 0.484 / 3.633 | 0.495 / 0.615 |
+| First internal text | 1.058 / 4.125 | 1.033 / 2.604 |
+| Complete backend text | 3.632 / 8.385 | 3.570 / 5.265 |
+| First prepared audio | 4.613 / 10.002 | 4.462 / 6.789 |
+| First prepared audio, ten warm turns | 5.469 / 10.002 | 5.184 / 6.789 |
+| Complete waveform | 5.105 / 10.504 | 5.014 / 7.278 |
+
+Times start at synthetic capture end with ASR and inference loaded. Nearest-rank p95 equals maximum. The largest change came from one Spanish correction. The same garbled draft appeared after 0.559 instead of 3.633 seconds. From checked text to first wave, time was essentially unchanged at 1.087 versus 1.116 seconds median. Separate process peaks in MiB for runner / driver / voice were 2786 / 673 / 616 versus 2786 / 495 / 620. Do not add these peaks.
+
+In the separate six-clip explicit language check, median review fell from 0.818 to 0.406 seconds with three exact drafts per arm. The noisy Spanish Auto case triggered a 112-word repetition on the control. The candidate rejected it after 4.41 seconds, still a failed recognition. Silence and noise alone produced no drafts.
+
+**No conversational improvement over the control on this panel.** All 12 drafts and all 12 answers matched verbatim between arms. Recognition remained 5/12 exact with 30 edits in 174 words. The prompt author's prior rubric gives each arm 8 strict, 2 partial and 2 failures. This is a development comparison with no independent qualification credit. The earlier 6d4e151 loan reversal on the initial question and invented community center disappeared. Both final arms still contradicted themselves on who borrowed the bicycle in the follow-up, invented a 6 pm party time and gave unreliable cooler-free lunch advice. Both correctly revised the button count from 23 to 25 after simulated transcript correction. Do not compare timing with 6d4e151's different host.

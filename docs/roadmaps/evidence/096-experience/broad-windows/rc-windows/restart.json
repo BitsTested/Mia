@@ -1,0 +1,50 @@
+{
+  "checkpoint": "6d4e151c73e6f5151d564df0a7b7143dc6e8dd3a",
+  "phase": "restart",
+  "turns": [
+    {
+      "prompt": "What can I see through a telescope at night?",
+      "answer": "You can see stars, planets, the Moon, and sometimes galaxies or nebulae through a telescope at night.",
+      "seconds": 3.4220000000000255,
+      "first_text_s": 1.376,
+      "tokens": 24,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11270995968,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 16804958208,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 1,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 1,
+        "native_startup_s": 3.282
+      }
+    }
+  ],
+  "last_check": {
+    "prompt": "What can I see through a telescope at night?",
+    "answer": "You can see stars, planets, the Moon, and sometimes galaxies or nebulae through a telescope at night.",
+    "status": "responded",
+    "rejection": null,
+    "decoded": 24,
+    "owned": true
+  },
+  "persisted_after_restart": true,
+  "offline_python_guard": true,
+  "offline_asr_load": true,
+  "soak_passed": true,
+  "shutdown": true
+}

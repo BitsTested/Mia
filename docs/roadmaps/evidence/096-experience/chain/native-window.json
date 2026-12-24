@@ -1,0 +1,30 @@
+{
+  "ack": true,
+  "question": "\u00bfPor qu\u00e9 flota el hielo en el agua?",
+  "answer": "Porque el hielo es menos denso que el agua, as\u00ed que flota.",
+  "runtime": {
+    "engine": "llama.cpp-b13171",
+    "runtime_verified_owned": true,
+    "requested_vulkan": false,
+    "available_ram_bytes": 11308707840,
+    "os_visible_ram_bytes": 17174360064,
+    "installed_ram_bytes": 17179869184,
+    "available_commit_bytes": 16922132480,
+    "external_power": true,
+    "battery_percent": null,
+    "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "runner_generation": 1,
+    "runner_threads": 4,
+    "runner_batch": 512,
+    "kv_cache_type": "f16",
+    "resident_models_count": 1,
+    "backend": "cpu",
+    "allocation": {
+      "placement": "cpu",
+      "context_length": 2048
+    },
+    "native_requests": 1,
+    "native_startup_s": 4.109
+  },
+  "first_visible_s": 4.688987300000008
+}

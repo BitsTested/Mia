@@ -5,6 +5,7 @@ published synthetic tasks by hand before applying strict completion checks.
 Backend timings end when DesktopSession returns, before presentation or speech.
 """
 from collections import Counter
+from hashlib import sha256
 import json
 from pathlib import Path
 import sys
@@ -68,6 +69,8 @@ def panel(rows, marks):
             require(grade in ("strict", "partial", "fail", "withheld"), r["id"])
             if grade == "strict":
                 require(r["output"] and not r["failure"] and r["id"] not in result["withheld"], r["id"])
+                if r["category"] not in MEMORY_CATEGORIES:
+                    require(complete(r), r["id"])
                 if r["calls"]:
                     require(r["calls"] == 1 and len(r["requests"]) == 1 and
                             r["metrics"]["done_reason"] == "stop", r["id"])
@@ -78,12 +81,60 @@ def panel(rows, marks):
     return result
 
 
+# The very first study predates run_id and attempt fields. Only this
+# byte-exact study may be interpreted as a historical four-arm panel.
+HISTORICAL = "092f406029a7fcd4cfe4674e9fb101405cb5a44714db4cca47e5195fb6504ea0"
+
+
+def complete(row):
+    return (row["calls"] == 1 and len(row["requests"]) == 1 and not row["failure"]
+            and row.get("turn") != "output_rejected" and bool(row["output"])
+            and row["metrics"].get("done_reason") == "stop"
+            and not row["metrics"].get("output_rejection"))
+
+
+def matched_host(control, candidate, marks):
+    """Block speed comparisons on incomplete pairs. Keep all counts."""
+    result = {}
+    for name in ("ordinary", "continuity", "reasoning", "ownership", "correction", "grounding", "all"):
+        categories = {"greeting", "ordinary"} if name == "ordinary" else {name}
+        pairs = [(a,b) for a,b in zip(control, candidate, strict=True)
+                 if a["category"] not in MEMORY_CATEGORIES and (name == "all" or a["category"] in categories)]
+        if not pairs:
+            continue
+        bad = [r["id"] for pair in pairs for r in pair if not complete(r)]
+        stats = dict(n=len(pairs), incomplete=bad,
+                     slow=[r["id"] for pair in pairs for r in pair if r["elapsed_s"] >= 60],
+                     peak_change_mib=round((max(b["engine_peak_kib"] for _,b in pairs)
+                                            - max(a["engine_peak_kib"] for a,_ in pairs))/1024, 2))
+        if not bad:
+            old = distribution(a["elapsed_s"] for a,_ in pairs)
+            new = distribution(b["elapsed_s"] for _,b in pairs)
+            stats["completed_s"] = [old, new]
+            for point in ("median", "p95"):
+                stats[point+"_pct"] = round(100*(new[point]/old[point] - 1), 1)
+        if marks is not None:
+            stats["lost_strict"] = [b["id"] for a,b in pairs
+                                    if marks[a["id"]] == "strict" and marks[b["id"]] != "strict"]
+            stats["neural_strict"] = [sum(marks[pair[i]["id"]] == "strict" and complete(pair[i])
+                                          for pair in pairs) for i in (0, 1)]
+        result[name] = stats
+    return result
+
+
 def report(root, marks=None):
     hosts, builds, ids = {}, set(), set()
-    output = {}
-    arms = list(ARMS)
-    if any(root.glob("legacy-*/candidate.jsonl")):
-        arms.append("candidate")
+    output, sessions_by_arm = {}, {}
+    require(not any(root.glob("legacy-*/failures.txt")), "failed arm")
+    files = sorted(root.glob("legacy-*/*.jsonl"))
+    digest = sha256(b"".join(p.read_bytes() for p in files)).hexdigest()
+    historical = digest == HISTORICAL
+    arms = list(ARMS) + ([] if historical else ["candidate"])
+    expected = {root/f"legacy-{n}"/(arm+".jsonl") for n in range(len(BANK)) for arm in arms}
+    require(set(files) == expected, "incomplete or unexpected arms")
+    if not historical and marks is not None:
+        require(marks.get("panel_sha256") == digest, "stale grades")
+        marks = marks["grades"]
     runs = set()
     binaries = {}
     for arm in arms:
@@ -97,6 +148,7 @@ def report(root, marks=None):
             require(binaries.setdefault(start["runtime"], start["runtime_binary"]) == start["runtime_binary"],
                     "runtime identity drift")
             identities.add((start["runtime_binary"], start["application_sha256"]))
+            sessions_by_arm[arm, group] = rows
             arm_rows.extend(rows)
             # Ollama starts its worker lazily. Compare a common boundary
             # through the first completed answer as well as elapsed per turn.
@@ -125,6 +177,14 @@ def report(root, marks=None):
     if marks is not None:
         require(set(marks) == ids, "grades")
     compare = arms[-1]
+    if not historical:
+        require(all(next(iter(runs))), "workflow run and attempt")
+        by_host = {str(g): {arm: matched_host(sessions_by_arm[arm, g], sessions_by_arm[compare, g], marks)
+                            for arm in ARMS} for g in range(len(BANK))}
+        return dict(hosts=hosts, harness=builds.pop(), run=runs.pop(), panel_sha256=digest,
+                    descriptive_arms=output, compared=compare, within_host=by_host)
+    # Reproduce the archived first report byte-for-byte. Pooled historical
+    # summaries describe that screening set only. Never use them as gates.
     by_control = {}
     for control in arms[:-1]:
         changes = {}
