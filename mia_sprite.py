@@ -2,7 +2,6 @@
 import random
 import os
 import hashlib
-import base64
 from collections import OrderedDict, defaultdict, deque
 from math import ceil
 from pathlib import Path
@@ -178,7 +177,7 @@ class CharacterArt:
                     "gym-triceps-anime": self.triceps_anime_data,
                     "gym-original-front": self.original_front_data}.get(outfit)
             if data is not None:
-                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=base64.b64encode(data))
+                self.sheets[outfit] = self.tk.PhotoImage(master=self.root, data=data, format="png")
             else:
                 self.sheets[outfit] = self.tk.PhotoImage(master=self.root, file=sheet_path(outfit))
             if len(self.sheets) > 2:
@@ -322,6 +321,14 @@ class WalkingSprite:
                 self.render()
             except self.art.tk.TclError:
                 self.available = False
+        # Decode the one verified sheet shared by all four directions before
+        # accepting input. The existing two-sheet LRU still bounds residency.
+        if self.available and approved is not None:
+            try:
+                self.art.sheet(reconstructed_walk.SOURCE)
+            except self.art.tk.TclError:
+                # Leave the idle display intact and allow the usual lazy retry.
+                pass
 
     def state(self):
         if self.stage:
