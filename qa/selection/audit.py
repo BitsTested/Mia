@@ -9,7 +9,7 @@ from qa.selection.fetch import PINS
 
 APP = "0ed0644b6646f973eb6d37e0e77bc8c876de1519df82872630e1b8e1295fb29f"
 PANELS = {"screen":"screen", "gemma":"screen", "extend":"extend", "switch":"switch",
-          "memory":"screen", "threads":"screen", "resident":"soak"}
+          "memory":"screen", "threads":"screen", "precision":"extend", "resident":"soak"}
 
 
 def report(folder, panel):
