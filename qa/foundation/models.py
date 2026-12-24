@@ -2,6 +2,7 @@
 import argparse
 from hashlib import sha256
 import json
+import mmap
 from pathlib import Path
 import subprocess
 import sys
@@ -11,13 +12,22 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from mia_rc_native import NativeModel
 from qa.architecture.backend_pair import GGUF, MODEL, sha, verify
-from qa.foundation.compare import MINIMAL, msg
+from qa.foundation.compare import MINIMAL, msg, template
 
 INVENTORY = json.loads((ROOT / "qa/architecture/models.json").read_bytes())
 CANDIDATES = (1, 2, 4, 5, 9)
-OPTIONS = dict(temperature=.2, seed=42, max_tokens=128, repeat_penalty=1, top_k=20,
-               top_p=.8, min_p=0, cache_prompt=True, stream=True, stream_options={"include_usage": True},
+SAMPLING = dict(temperature=.2, seed=42, repeat_penalty=1, top_k=20,
+                top_p=.8, min_p=0, cache_prompt=True, stream=True)
+OPTIONS = dict(**SAMPLING, max_tokens=128, stream_options={"include_usage": True},
                chat_template_kwargs={"enable_thinking": False}, reasoning_format="none")
+RAW_OPTIONS = dict(**SAMPLING, n_predict=OPTIONS["max_tokens"], id_slot=0)
+QWEN25 = "eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175"
+REGISTRY_TEMPLATES = {
+    MODEL: "eade0a07cac7712787bbce23d12f9306adb4781d873d1df6e16f7840fa37afec",
+    "qwen2.5:1.5b-instruct-q4_K_M": QWEN25,
+    "qwen2.5:1.5b-instruct-q8_0": QWEN25,
+    "llama3.2:3b-instruct-q4_K_M": "966de95ca8a62200913e3f8bfbf84c8494536f1b94b49166851e76644e966396",
+}
 # id, requested language, last turn, rubric, optional fixed pair, optional synthetic saved report.
 CASES = [
     ("greeting", "en", "Morning Mia, um, hi, sorry I said that twice.",
@@ -75,7 +85,26 @@ def candidate_file(store, tag):
     return store / "blobs" / weight["digest"].replace(":", "-")
 
 
-def resident(server):
+def registry_prompt(tag, turns):
+    """No-tools expansion of four reviewed Ollama templates. Never execute registry code."""
+    if tag not in REGISTRY_TEMPLATES or [m["role"] for m in turns] not in (
+            ["system", "user"], ["system", "user", "assistant", "user"]):
+        raise ValueError("Unsupported registry conversation")
+    if any("<|" in m["content"] or not m["content"] for m in turns):
+        raise ValueError("Unexpected special token or empty message")
+    if tag.startswith("llama3.2:"):
+        header = "<|start_header_id|>{}<|end_header_id|>\n\n"
+        prompt = header.format("system") + "Cutting Knowledge Date: December 2023\n\n"
+        prompt += turns[0]["content"] + "<|eot_id|>"
+        for item in turns[1:]:
+            prompt += header.format(item["role"]) + item["content"] + "<|eot_id|>"
+        return prompt + header.format("assistant")
+    if tag == MODEL:  # Qwen3's Ollama template pads System, Qwen2.5 does not.
+        turns = [msg("system", turns[0]["content"] + "\n\n"), *turns[1:]]
+    return template(turns)
+
+
+def resident(server, registry_tag=None):
     with server._http("/props", monotonic() + 5) as response:
         if response.status != 200:
             raise RuntimeError("No authenticated server properties")
@@ -84,21 +113,45 @@ def resident(server):
             or props["default_generation_settings"]["n_ctx"] != 2048):
         raise ValueError("Wrong model or slot configuration")
     template = props["chat_template"].encode()
-    # b13171 can substitute generic ChatML when no template exists. Accept only
-    # the actual GGUF string, including its length, in the verified header.
-    with server.gguf.open("rb") as source:
-        header = source.read(24 << 20)
-    field = b"tokenizer.chat_template" + (8).to_bytes(4, "little") + len(template).to_bytes(8, "little")
-    if not template or not header.startswith(b"GGUF") or field + template not in header:
+    # b13171 can substitute generic ChatML. Before reporting a missing key
+    # search the entire verified file, including metadata beyond 24 MiB.
+    key = b"tokenizer.chat_template" + (8).to_bytes(4, "little")
+    field = key + len(template).to_bytes(8, "little") + template
+    with server.gguf.open("rb") as source, mmap.mmap(source.fileno(), 0, access=mmap.ACCESS_READ) as data:
+        if data[:4] != b"GGUF":
+            raise ValueError("Invalid GGUF signature")
+        offset = data.find(key)
+        embedded = bool(template) and offset >= 0 and data[offset:offset+len(field)] == field
+    if registry_tag and registry_tag != MODEL:
+        if embedded:
+            raise ValueError("Registry experiment requires a missing or incompatible embedded template")
+    elif not embedded:
         raise ValueError("Cannot verify embedded GGUF chat template")
-    return sha256(template).hexdigest()
+    if not registry_tag:
+        return dict(template_sha256=sha256(template).hexdigest())
+    pin = REGISTRY_TEMPLATES[registry_tag]
+    layer, = [x for x in INVENTORY[registry_tag]["layers"] if x["mediaType"] == "application/vnd.ollama.image.template"]
+    # verify() and candidate_file() checked each blob against its pinned manifest.
+    if layer["digest"] != "sha256:" + pin:
+        raise ValueError("Unreviewed registry template")
+    stop = (["<|start_header_id|>", "<|end_header_id|>", "<|eot_id|>"] if registry_tag.startswith("llama3.2:")
+            else ["<|im_start|>", "<|im_end|>"])
+    status = "matched" if embedded else ("mismatch" if offset >= 0 else "missing")
+    return dict(template_sha256=pin, server_template_sha256=sha256(template).hexdigest(),
+                embedded_status=status, stop=stop)
 
 
-def measure(server, row):
-    payload = json.dumps(dict(messages=row["messages"], **OPTIONS), ensure_ascii=False).encode()
+def measure(server, row, registry_arm=None):
+    if registry_arm:
+        prompt = registry_prompt(registry_arm["model"], row["messages"])
+        row["prompt_sha256"] = sha256(prompt.encode()).hexdigest()
+        route, body = "/completion", dict(prompt=prompt, stop=registry_arm["stop"], **RAW_OPTIONS)
+    else:
+        route, body = "/v1/chat/completions", dict(messages=row["messages"], **OPTIONS)
+    payload = json.dumps(body, ensure_ascii=False).encode()
     start = monotonic()
     end = False
-    with server._http("/v1/chat/completions", start + 75, payload) as response:
+    with server._http(route, start + 75, payload) as response:
         if response.status != 200:
             raise RuntimeError(f"Chat HTTP {response.status}")
         for line in response:
@@ -111,7 +164,15 @@ def measure(server, row):
             packet = json.loads(value)
             if "error" in packet:
                 raise ValueError("Chat stream error")
-            for choice in packet["choices"]:
+            if registry_arm:
+                end = packet["stop"]
+                if end and (packet["id_slot"] != 0 or packet["truncated"] is not False):
+                    raise ValueError("Invalid native completion slot or truncated prompt")
+                finish = {"eos": "stop", "word": "stop", "limit": "length"}[packet["stop_type"]] if end else None
+                choices = [dict(delta=packet, finish_reason=finish)]
+            else:
+                choices = packet["choices"]
+            for choice in choices:
                 text = choice["delta"].get("content")
                 if text:
                     if row["first_s"] is None:
@@ -123,6 +184,8 @@ def measure(server, row):
                 timing = packet["timings"]
                 row["timings"] = {k: timing[k] for k in
                                   ("cache_n", "prompt_n", "prompt_ms", "predicted_n", "predicted_ms")}
+            if end:
+                break
     row["elapsed_s"] = monotonic() - start
     if not end or row.get("finish") not in ("stop", "length") or "timings" not in row:
         raise ValueError("Incomplete native stream")
@@ -133,14 +196,17 @@ def measure(server, row):
         row[key + "_kib"] = next(int(x.split()[1]) for x in status if x.startswith(key + ":"))
 
 
-def run(index, binary, store, output):
+def run(index, binary, store, output, registry_template=False):
     candidate = list(INVENTORY)[index]
+    if registry_template and (index not in (1, 2, 4) or candidate not in REGISTRY_TEMPLATES):
+        raise ValueError("Unreviewed registry arm")
     files = {MODEL: verify(store), candidate: candidate_file(store, candidate)}
     order = [MODEL, candidate] if index % 2 else [candidate, MODEL]
     cpu = next(s.split(":")[-1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines() if "model name" in s)
     report = dict(checkpoint=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                   cpu=cpu, engine="llama.cpp b13171", engine_sha256=sha(binary), candidate=index,
-                  control_gguf=GGUF, options=OPTIONS, order=order, arms=[])
+                  control_gguf=GGUF, options=RAW_OPTIONS if registry_template else OPTIONS, order=order, arms=[],
+                  template_source="ollama_registry_raw" if registry_template else "gguf_embedded")
     output.mkdir(parents=True, exist_ok=False)
     path = output / "models.json"
 
@@ -159,12 +225,13 @@ def run(index, binary, store, output):
             if server.ensure_ready() != "ready":
                 raise RuntimeError("Native startup failed")
             info = server.diagnostics()
-            arm.update(startup_s=info["startup_s"], runner=info["options"], template_sha256=resident(server))
+            arm.update(startup_s=info["startup_s"], runner=info["options"])
+            arm.update(resident(server, tag if registry_template else None))
             for case_id, lang, question, criterion, *context in CASES:
                 row = dict(id=case_id, language=lang, criterion=criterion, first_after_start=not arm["rows"],
                            messages=messages(tag, question, *context), answer="", first_s=None)
                 arm["rows"].append(row)
-                measure(server, row)
+                measure(server, row, arm if registry_template else None)
                 save()
                 print(index, tag, case_id, row["finish"], round(row["elapsed_s"], 3), flush=True)
         except Exception as exc:
@@ -177,6 +244,8 @@ def run(index, binary, store, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--registry-template", action="store_true",
+                        help="Explicit matched raw registry experiment, indices 1, 2, 4 only")
     parser.add_argument("index", type=int, choices=CANDIDATES)
     for key in ("binary", "store", "output"):
         parser.add_argument(key, type=Path)
