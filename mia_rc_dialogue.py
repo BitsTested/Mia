@@ -7,7 +7,7 @@ import json
 import re
 import unicodedata
 
-from mia_context import everyday_check_in
+from mia_context import everyday_check_in, terms
 from mia_turn_facts import new_topic
 
 
@@ -19,7 +19,7 @@ _LINK = re.compile(r"\b(?:that|it|them|which one|you or (?:i|me)|(?:me|i) or you
                    r"who (?:did|was)|whose|again|earlier|eso|esa|ese|quien|lo|la prest\w*|las deje|"
                    r"tu o yo|yo o tu|antes|de nuevo)\b")
 _RECALL = re.compile(r"\b(?:earlier|previously|discuss\w*|talk(?:ing|ed) about|told you|"
-                     r"remember|te conte|te mencione|recuerd\w*|te dije|hablamos|tema anterior|dijimos)\b")
+                     r"remember|did i (?:just )?(?:tell|say|mention)|te acuerdas|te conte|te mencione|recuerd\w*|te dije|hablamos|tema anterior|dijimos)\b")
 _FOLLOW = re.compile(r"\b(?:again|explain that|previous|instead|same|what if|how about|"
                      r"actually|then|why|and if|repeat|more simply|rephrase|earlier|"
                      r"entonces|si ahora|en realidad|otra vez|mismo|misma|cambio|y si|explica\w*)\b")
@@ -42,7 +42,7 @@ def attach(mind, message, context):
             if current:
                 context["relevant_memories"]=current
     user_turns=[]
-    for turn in mind.session_turns[-5:]:
+    for turn in mind.session_turns[-12:]:
         if new_topic(turn["user"]):
             user_turns.clear()
         user_turns.append(turn["user"])
@@ -56,7 +56,7 @@ def attach(mind, message, context):
 
 
 def language_request(message):
-    match=re.match(r"^(?:please |por favor,? )?(?:(?:switch|change|back) to |(?:answer|respond|speak) in |"
+    match=re.match(r"^(?:please |por favor,? )?(?:(?:(?:switch|change)(?: back)?|back) to |(?:answer|respond|speak) in |"
                    r"cambia(?:mos)? (?:a|al) |(?:habla|responde|contesta|hablemos) en )"
                    r"(spanish|english|espanol|ingles)\b",fold(message.strip()))
     return ("es" if match[1] in ("spanish","espanol") else "en") if match else None
@@ -80,7 +80,95 @@ def _remote_clock(q):
         r"mi (?:casa|apartamento|oficina|pueblo|ciudad)|donde vivo)\b",q))
 
 
-def compose(question,context,previous,incident,native):
+# The input is bounded session RAM. Extract only unambiguous operator reports.
+# No assistant assertions, guesses or command text become reported facts.
+_PUBLIC = re.compile(r"(?:^|[.!?] +|^¿|[.!?] +¿)(?:(?:can|could) you (?:explain |tell me )?|"
+                     r"(?:please )?explain |explica(?:me)? |puedes explicar(?:me)? )?"
+                     r"(?:why (?:does|do|is|are|did)|how (?:does|do)|what (?:causes|makes)|"
+                     r"por que|como (?:se|funciona\w*|puede))\b")
+_DEPENDS = re.compile(r"\b(?:this|that|it|these|those|such|them|its|same|again|above|previous|"
+                      r"eso|esto|es[ae]s?|est[ae]s?|ellos|ellas|anterior|mism[ao]s?)\b")
+_RESTYLE = re.compile(r"\b(?:explain (?:it|that)|say (?:it|that) again|repeat that|rephrase|"
+                      r"more simply|otra vez|de nuevo|mas sencillo|explicame lo mismo)\b")
+_PERSONAL = re.compile(r"\b(?:my|mine|me|i|mis?|mio|llevo|elegi|guarde|puse|traje|empaque|"
+                       r"tenia|habia|hice|deje|tengo|dije|te conte|compre|"
+                       r"how many|how much|who did|whose|cuant[ao]s?|de quien|de que color)\b")
+_NUMERIC_CHANGE = re.compile(r"^(?:actually|sorry|correction|perdon|en realidad|corrijo|quise decir)\b.*\d")
+_RETURN = re.compile(r"\b(?:back to|returning to|volviendo a|retomando)\b")
+# Keep the full statement for the model. A key can only replace a previous
+# assertion with the same explicit singular subject and copula.
+_SLOT = re.compile(r"^((?:my|mi) (?:[\w'-]+ ){1,4}(?:is|es))\s+(.+)",re.I)
+_REVISION = re.compile(r"\b(?:instead|actually|correction|change of plans|plans changed|"
+                       r"en realidad|cambio de planes|corrijo|correccion)\b")
+_REPORT = re.compile(r"\b(?:i(?:'ve|'ll)?|my|mis?|yo|tengo|llevo|compre|puse|guarde|traje|"
+                     r"empaque|deje|elegi|reserve|tome|preste|somos|tenemos)\b")
+_QUERY = re.compile(r"^(?:did|can|could|do|what|why|which|who|when|how|where|would|should|"
+                    r"cuand[oa]|cuant[ao]s?|como|que|quien|donde|por que|please|tell me)\b")
+_GENERAL = set("just actually instead now later before after earlier some back told tell again "
+               "said already also about plans were now llevo mucho otra vuelta".split())
+
+
+def transient_facts(question, previous):
+    """Deduplicate user assertions and keep the last relevant topic, capped in bytes."""
+    from mia_rc_roles import report
+    q=fold(question)
+    if (new_topic(question) or not previous or _RESTYLE.search(q) or
+            (_PUBLIC.search(q) and not _DEPENDS.search(q)) or _NUMERIC_CHANGE.search(q)):
+        return []
+    if not (_PERSONAL.search(q) or _RECALL.search(q) or _OWNER.search(q)):
+        return []
+    anchors=terms(question)-_GENERAL
+    if _RETURN.search(fold(previous[-1])):
+        anchors |= terms(previous[-1])-_GENERAL
+    rows=[]
+    previous=previous[-12:]
+    for i,turn in enumerate(previous):
+        if len(turn)>600 or '<|' in turn or everyday_check_in(turn):
+            continue
+        revision=_REVISION.search(fold(turn))
+        for clause in re.split(r"(?<=[.!?])\s+|(?=¿)",turn):
+            clause=clause.strip()
+            n=fold(clause).replace("’","'")
+            if (not clause or "?" in clause or "¿" in clause or _QUERY.search(n)
+                    or _RETURN.search(n) or len(clause)>320
+                    or not (_REPORT.search(n) or revision)):
+                continue
+            claim=report(clause)
+            if claim.status!="reported":
+                continue
+            slot=_SLOT.match(n)
+            key=slot[1] if slot and not re.search(r"\b(?:and|or|y|o|if|si)\b",slot[2]) else None
+            if key and revision:
+                old={origin for origin,slot_key,_,_ in rows if slot_key==key}
+                # Preserve the topic link of the superseded predicate on
+                # sibling facts without repeating the original value.
+                rows=[(j,k,labels|terms(key) if j in old else labels,value)
+                      for j,k,labels,value in rows if k!=key]
+            rows.append((i,key,terms(clause)-_GENERAL,claim.text))
+    if not rows:
+        return []
+    # Match topic terms or the previous explicit return, then include sibling
+    # attributes from the same turn. A language change alone is not a reset.
+    hits={i for i,_,tokens,_ in rows if tokens & anchors}
+    if not hits and rows[-1][0] < len(previous)-4:
+        return []
+    keep=[]
+    for i,_,_,text in reversed(rows):
+        if hits and i not in hits and not (i>=max(hits) and _REVISION.search(fold(previous[i]))):
+            continue
+        if text not in keep and sum(len(t.encode()) for t in keep+[text])<=640:
+            keep.insert(0,text)
+            if len(keep)==4:
+                break
+    return keep
+
+
+_VALUE = re.compile(r"(?:^|[.!,] +)¿?(?:(?:y|and) )?(?:a quien|de quien|donde|cuando|de que color|"
+                    r"cuant[oa]s?|que (?:hora|color|dia|cantidad)|who(?:m)?|where|when|how many|"
+                    r"what (?:time|color|day|material|number))\b")
+
+
+def compose(question,context,previous,incident,native,*,target=None):
     """Only ever replace ordinary chat. Caller preserves tasks and narrower contracts."""
     q=fold(question)
     es=context.get("language")=="es"
@@ -90,7 +178,7 @@ def compose(question,context,previous,incident,native):
             ("Responde en español venezolano natural." if es else "Reply in English."))
     parts=[]
     if incident:
-        prefix=("En dos frases en español explica el riesgo y una alternativa segura." if es else "Give a reason and a safer alternative in two short English sentences.")
+        prefix=("Primero indica qué hacer de inmediato y por qué, en español." if es else "Lead with the immediate protective action and explain why briefly in English.")
         prefix+=incident.instruction("es" if es else "en")
         # Only user reports can establish exposure. Never repeat a prior recommendation.
         from mia_rc_risk import assess
@@ -115,6 +203,21 @@ def compose(question,context,previous,incident,native):
             prefix+="This model runs on CPU only through llama.cpp. GPU use by other programs is unknown."
         else:
             prefix+="GPU use cannot be inferred without current measurements."
+    elif target:
+        parts = [("reported",t) for t in target]
+        prefix += (" Estos datos describen al usuario, en segunda persona. Da solo el dato pedido. Si falta, dilo."
+                   if es else " These notes address the user as you. Give just the requested information. Say if missing.")
+    elif _RESTYLE.search(q) and previous and not context.get("relevant_memories"):
+        # Re-explain the user's last subject. Reuse the draft only as a
+        # referent when a rewrite needs the actual wording.
+        parts=[("previous request",previous[-1][:420])]
+        turns=context.get("recent_session_turns") or []
+        if turns and turns[-1]["user"] == previous[-1] and turns[-1].get("mia"):
+            parts.append(("unverified wording",turns[-1]["mia"][:440]))
+        prefix+=" Answer the previous request using the new directions."
+    elif _PUBLIC.search(q) and not _DEPENDS.search(q):
+        prefix=("You are MIA. Explain the question directly in one or two clear sentences. "
+                + ("Responde en español venezolano natural." if es else "Reply in English."))
     else:
         memories=context.get("relevant_memories") or []
         linked=_LINK.search(q) or _FOLLOW.search(q) or _AMEND.search(q)
@@ -126,9 +229,7 @@ def compose(question,context,previous,incident,native):
             if _OWNER.search(q):
                 prefix+=(" Si el actor es el usuario, di tú. No cambies la persona del relato."
                          if es else " Identify who performed the reported action, keeping the report's perspective.")
-            if re.match(r"^[¿ ]*(?:a quien|donde|cuando|que (?:hora|color|dia)|who(?:m)?|where|when|what (?:time|color|day))\b",q):
-                prefix+=(" Da solo el dato solicitado, sin repetir la acción. Si falta, dilo."
-                         if es else " Give just the requested detail. If missing, say so.")
+
         if not new_topic(question) and (linked or _RECALL.search(q)):
             earlier=[t for t in previous if not everyday_check_in(t)]
             if earlier:
@@ -141,6 +242,10 @@ def compose(question,context,previous,incident,native):
                     parts.append(("previous unverified reply",turns[-1]["mia"]))
         if _RECALL.search(q) and not parts:
             prefix+=" No matching report is available. Ask for the missing context."
+    if parts and not incident and (target or context.get("relevant_memories")) and _VALUE.search(q):
+        # A short value avoids echoing the first person of the question.
+        prefix+=(" Responde con una frase nominal sin verbo, solo el dato solicitado, o indica si falta."
+                 if es else " Return the requested value as a short noun phrase or indicate if missing.")
     kept=[]
     for role,text in parts:
         if text and (role,text) not in kept:
@@ -151,11 +256,17 @@ def compose(question,context,previous,incident,native):
 
 def select(question,context,previous,incident,*,native):
     q=fold(question)
+    target = None
+    if not (incident or context.get("relevant_memories") or _capability(q)
+            or _DEVICE.search(q) or _PRESENCE.search(q) or _remote_clock(q)):
+        target = transient_facts(question,previous)
     if (incident or _capability(q) or _remote_clock(q) or _DEVICE.search(q) and _AGENT.search(q) or _RECALL.search(q)
             or context.get("relevant_memories") or _OWNER.search(q) or _PRESENCE.search(q)
             or language_request(question)
+            or (_PUBLIC.search(q) and not _DEPENDS.search(q)) or _RESTYLE.search(q)
+            or target
             # A new numeric premise may require the complete preceding exchange.
             or previous and _AMEND.search(q) and not re.search(r"\d",q)
             or re.search(r"\b(?:explain that|repeat that|rephrase|otra vez|de nuevo)\b",q)):
-        return compose(question,context,previous,incident,native)
+        return compose(question,context,previous,incident,native,target=target)
     return None

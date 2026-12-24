@@ -240,3 +240,60 @@ class DesktopDialogueTests(TestCase):
         self.assertIn("4 blue ones",str(prompt))
         self.assertNotIn("host_device",str(prompt))
         self.assertNotIn("earlier user",str(prompt))
+
+    def test_update_one_attribute_recall_other_cross_language_then_resume(self):
+        self.model.native_rc = True
+        self.turn("My outing is Friday. I've packed a scarf and three silver clips. What is metallic?",
+                  "The clips.", "en")
+        self.turn("Did you pack them or did I?", "You did.", "en")
+        self.turn("Plans changed. My outing is Monday instead. Which day now?", "Monday.", "en")
+        self.turn("¿De qué color son los clips que empaqué?", "Son plateados.", "es")
+        count=self.turn("¿Y cuántos llevo?", "Tres.", "es")
+        self.assertIn("three silver clips", str(count))
+        self.assertNotIn("Friday", str(count))
+        self.assertNotIn("The clips.", str(count))
+        science=self.turn("Switch back to English. Why does a rainbow form?",
+                          "Drops bend and reflect sunlight.", "en")
+        for x in ("outing", "clips", "host_device", "local_time"):
+            self.assertNotIn(x, str(science))
+        follow=self.turn("Can you explain that again?", "Water bends the light.", "en")
+        self.assertIn("rainbow", str(follow))
+        self.assertNotIn("clips", str(follow))
+        self.turn("Back to my outing. Did I tell you the venue?", "No.", "en")
+        recap=self.turn("Which day am I leaving and what am I bringing?", "Monday, a scarf and three clips.", "en")
+        for x in ("Monday","three silver clips"):
+            self.assertIn(x, str(recap))
+        for x in ("Friday","rainbow","venue?"):
+            self.assertNotIn(x, str(recap))
+        self.assertLess(len(str(recap)), 1150)
+        self.assertEqual(self.ui.mind.db.execute("SELECT count(*) FROM memories").fetchone()[0],0)
+
+    def test_language_instruction_may_retain_subject_or_begin_new_one(self):
+        self.turn("My ribbon is teal. What shade did I choose?", "Teal.", "en")
+        linked=self.turn("Switch to Spanish. ¿Qué color elegí?", "Verde azulado.", "es")
+        self.assertIn("teal",str(linked))
+        unrelated=self.turn("Switch back to English. Explain how mirrors work.",
+                            "Light bounces off a smooth surface.", "en")
+        self.assertNotIn("teal",str(unrelated))
+        self.assertNotIn("ribbon",str(unrelated))
+        self.assertNotIn("electrical",str(unrelated))
+
+    def test_no_hypothetical_or_previous_profile_in_report(self):
+        from mia_rc_dialogue import transient_facts
+        prior=["I put four keys in the drawer. What is in there?",
+               "Imagine I put thirty keys in the freezer. What if they froze?"]
+        got=str(transient_facts("How many did I actually put away?",prior))
+        self.assertIn("four keys",got)
+        self.assertNotIn("thirty keys",got)
+        self.assertFalse(transient_facts("New topic. How many do I have?",prior))
+        self.turn(prior[0],"Four keys.","en")
+        self.ui.create_profile("Roll call")
+        prompt=self.turn("Did I tell you where I put them?", "No.", "en")
+        self.assertNotIn("drawer", str(prompt))
+
+    def test_compact_report_selection_never_invents_an_actor(self):
+        from mia_rc_roles import report
+        self.assertEqual(report("I've reserved two seats.").text,"You've reserved two seats.")
+        self.assertEqual(report("Empaqué dos libros.").text,"Empacaste dos libros.")
+        self.assertEqual(report("Mi amigo guardó mi bolsa.").text,"Tu amigo guardó tu bolsa.")
+        self.assertEqual(report("My friend packed my keys.").subject,"unknown")

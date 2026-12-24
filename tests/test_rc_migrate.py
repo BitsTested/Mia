@@ -1,6 +1,7 @@
 """Disposable synthetic Windows package and database tests. No engine is launched."""
 from contextlib import closing
 from hashlib import sha256
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -15,8 +16,11 @@ from zipfile import ZipFile, ZipInfo
 
 from mia_dependency_download import InstallCancelled
 import mia_installation as setup
+import mia_rc_host as host
 import mia_rc_migrate as rc
+from mia_rc_native import NativeModel
 import mia_update as update
+from mia_voice import LocalSpeech
 from tools import install_managed_ollama as vendor
 
 
@@ -155,6 +159,32 @@ class NativeMigrationTests(unittest.TestCase):
                        home=self.home, before_commit=self.cancel.set)
         self.assertIsNone(self.active())
         self.assertTrue(update.rollback_available(self.app))
+
+    def test_speech_failure_or_cancel_after_inference_keeps_previous_selection(self):
+        previous = self.install()
+        speech = LocalSpeech()
+        def load(*, download):
+            self.assertFalse(download)
+            speech.model = object()
+            if cancel:
+                self.cancel.set()
+            else:
+                raise OSError("Unavailable offline speech model")
+        for cancel, error in ((False, OSError), (True, InstallCancelled)):
+            frame = dict(message=dict(content="I'm well, thanks."), done=True,
+                         done_reason="stop", eval_count=4)
+            with self.subTest(cancel=cancel), patch("mia_voice.LocalSpeech", return_value=speech), \
+                    patch.object(speech, "load", side_effect=load) as check, \
+                    patch.object(NativeModel, "owned", return_value=True), \
+                    patch.object(NativeModel, "_connect",
+                                 return_value=BytesIO(json.dumps(frame).encode() + b"\n")) as reply:
+                with self.assertRaises(error):
+                    self.install(lambda paths: host.validate(paths, self.cancel, Mock()))
+                reply.assert_called_once()
+                check.assert_called_once_with(download=False)
+                self.assertIsNone(speech.model)
+                self.assertEqual(self.active(), previous)
+                self.assertTrue(update.rollback_available(self.app))
 
     def test_reuses_preverified_standard_cache_read_only(self):
         standard = self.home / ".ollama" / "models"

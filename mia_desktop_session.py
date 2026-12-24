@@ -19,7 +19,7 @@ from mia_voice import (LocalSpeech, SpeechCorrections, speak_local, select_trans
                        repairable_uncertain_words, interface_transcript_suggestion, transcript_question_option,
                        supported_transcript, _capture_decoder)
 from mia_speech_rate import PLAYBACK_RATES
-from mia_stream_speech import overlap_allowed, battery_headroom, battery_runner_allowed
+from mia_stream_speech import SpeechPreparation, early_group, overlap_allowed, battery_headroom, battery_runner_allowed
 
 class DesktopSession:
     def __init__(self, path=None, model=None, speech=None, *, review_first=False, selective_repair=None, automatic_bilingual=False):
@@ -45,7 +45,7 @@ class DesktopSession:
         self.pending = None
         self.voice_timings = {}
         self.voice_notice = None
-        self.audio_cache = {}  # One successfully played WAV, RAM only.
+        self.audio_cache = {}  # One successfully played reply, RAM only.
         self.voice_renderer=WarmVoiceRenderer()
         self.host=host_identity()
         self.switch_profile("owner")
@@ -541,6 +541,65 @@ class DesktopSession:
         options = {"rate":rate} if rate != 1.0 else {}
         return play_prepared(prepared,emit=self.viseme_sink,on_ready=on_ready,stop=self.speech_stop,**options)
 
+    def _say_native_groups(self, reply, first, regional, rate, stop, sink, on_ready, notices):
+        """Only called after the entire reply passed the native output checks."""
+        text, language = reply["text"], reply["language"]
+        tail = text[len(first):]
+        key = (text, "Dora", language, regional)
+        cached = self.audio_cache.get("groups_key") == key
+        clips = self.audio_cache["groups"] if cached else ({}, {})
+        timings = self.voice_timings
+        second_times = {}
+
+        def prepare_tail(part, locale, cancelled):
+            # Reuse the same verified child. No database or UI on this thread.
+            return prepare_neural(part, "Dora", locale, renderer=self.voice_renderer,
+                                  regional=regional, warm_only=True, cancelled=cancelled,
+                                  timings=second_times)
+
+        def play(clip, index, ready, times):
+            # Keep a separate replay entry so play_prepared can update the cache
+            # without clearing a prepared clip that it still needs.
+            return play_prepared(clip, emit=sink, diagnostic=notices.append, timings=times,
+                                 on_ready=ready, cache=clips[index], stop=stop, rate=rate)
+
+        if cached:
+            head, following = ({k: clip[k] for k in ("key", "audio", "cues")} for clip in clips)
+            timings["Dora_synthesis_ms"] = timings["Dora_viseme_ms"] = 0.
+        else:
+            head = prepare_neural(first, "Dora", language, renderer=self.voice_renderer,
+                                  regional=regional, cancelled=stop.is_set, timings=timings,
+                                  diagnostic=notices.append)
+            if stop.is_set():
+                return True
+            if head is None:
+                return None  # No playback yet. Fall back with the complete reply.
+        timings["audio_pipeline"] = "native_final_groups"
+        timings["neural_audio_cache_hit"] = cached
+        continuation = None if cached else SpeechPreparation(tail, language, prepare_tail, stop)
+        played = False
+        try:
+            played = play(head, 0, on_ready, timings)
+            if played and sink is not None and not stop.is_set():
+                sink({"id": 0, "duration_ms": 30})  # Rest during any gap.
+        finally:
+            if continuation is not None:
+                following = continuation.finish(discard=not played)
+        if not played or stop.is_set():
+            self.voice_notice = " ".join(notices) or None
+            return played
+        if following is None:
+            # Only the unspoken suffix is eligible for sequential recovery.
+            return self.say(dict(reply, text=tail, replayable=False))
+        played = play(following, 1, None, second_times)
+        self.voice_notice = " ".join(notices) or None
+        for metric in ("Dora_synthesis_ms", "Dora_viseme_ms", "Dora_playback_ms"):
+            timings[metric] = round(timings.get(metric, 0) + second_times.get(metric, 0), 3)
+        if played and not stop.is_set() and not cached:
+            self.audio_cache.clear()
+            self.audio_cache.update(groups_key=key, groups=clips)
+        return played
+
     def say(self, reply, on_ready=None):
         stop=getattr(self,"speech_stop",None)
         if not reply["speak"] or (stop is not None and stop.is_set()):
@@ -566,6 +625,14 @@ class DesktopSession:
             backup_key=(reply["text"],"Claude","es") + (("regional",) if regional else ())
             if not audition and engine=="Dora" and language=="es" and cached==backup_key:
                 engine="Claude"  # Reuse the actual Spanish fallback waveform on replay.
+            first = None
+            if (not audition and engine == "Dora" and language in ("en", "es")
+                    and stop is not None and getattr(self.model, "native_rc", False) is True
+                    and reply.get("model_status") == "responded" and not reply.get("inference_failure")
+                    and reply.get("replayable") is True and cached is None):
+                # One natural boundary and a shorter continuation. No speculative
+                # draft, no new voice process and no parallel synthesis calls.
+                first = early_group(reply["text"])
             if audition and engine != voice:
                 notices.append(f"{voice} uses {engine} for {language.upper()} speech.")
             preview_options = {"preview": preview} if preview else {"regional":True} if regional else {}
@@ -573,7 +640,12 @@ class DesktopSession:
                 preview_options["stop"]=stop
             if rate != 1.0:
                 preview_options["rate"]=rate
-            played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=None if audition else self.audio_cache,renderer=self.voice_renderer,**preview_options)
+            if first and 24 <= len(reply["text"]) - len(first) <= len(first):
+                played = self._say_native_groups(reply, first, regional, rate, stop, sink, on_ready, notices)
+                if played is not None:
+                    return played
+            else:
+                played=speak_neural(reply["text"],engine,language,emit=sink,diagnostic=notices.append,timings=timings,on_ready=on_ready,cache=None if audition else self.audio_cache,renderer=self.voice_renderer,**preview_options)
             if stop is not None and stop.is_set():
                 return True
             if played is None and not notices:

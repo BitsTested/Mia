@@ -26,12 +26,10 @@ jobs:
           python-version: '3.12'
       - name: Fetch exact legacy fingerprints
         run: git fetch --no-tags origin 14fe24cec741d90cbcc8287147a38636b91f7b3c b9e1085335d754237551a5ffa9ed3f9b9e3e7649 9129c163d2aec57cd92edac249072d43327178de
-      - name: Fetch frozen source for the application build
-        run: git fetch --no-tags origin 1e662e33b81a862653d696faf9db0281d9e2ff04
       - name: Verify projected application, stock 0.9.5 update, real preflight imports and rollback
         if: ${{ !cancelled() }}
         run: |
-          python tools/build_application_archive.py 1e662e33b81a862653d696faf9db0281d9e2ff04 review-application
+          python tools/build_application_archive.py HEAD review-application
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python qa/1ef6/build_legacy_delivery.py review-application review-application
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

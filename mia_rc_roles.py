@@ -33,9 +33,9 @@ _ES = dict(pair.split("/") for pair in (
     "presté/prestaste entregué/entregaste traje/trajiste di/diste devolví/devolviste recibí/recibiste regalé/regalaste "
     "compré/compraste dejé/dejaste puse/pusiste llevé/llevaste elegí/elegiste "
     "coloqué/colocaste escondí/escondiste perdí/perdiste encontré/encontraste "
-    "nací/naciste aprendí/aprendiste escribí/escribiste visité/visitaste"
+    "empaqué/empacaste reservé/reservaste pagué/pagaste pedí/pediste nací/naciste aprendí/aprendiste escribí/escribiste visité/visitaste"
 ).split())
-_ROLES = {"i am":"you are", "i was":"you were", "i'm":"you're", "i":"you",
+_ROLES = {"i am":"you are", "i was":"you were", "i'm":"you're", "i've":"you've", "i'll":"you'll", "i":"you",
           "my":"your", "mine":"yours", "myself":"yourself", "yo":"tú", "mi":"tu", "mis":"tus", **_ES}
 _PERSON = re.compile(r"\b(?:" + "|".join(_ROLES) + r")\b", re.I)
 _QUOTE = re.compile(r'"[^"]*"|“[^”]*”|«[^»]*»|(?<!\w)\x27[^\x27]*\x27(?!\w)')
@@ -43,7 +43,7 @@ _CONDITIONAL = re.compile(r"\b(?:if|might|suppose|imagine|could|would|unless|may
                           r"si|podria\w*|sup[oó]n\w*|imagina\w*|quizas?|tal vez)\b")
 _QUOTED = re.compile(r"\b(?:said|told|wrote|says|quote|reads?|dijo|escribio|dice|cita)\s*[:,]")
 _REPORTERS = {"user", "operator", "director", "user_correction", "approved_preference", "confirmed_transcript"}
-_EN_ACTION = re.compile(r"\bi\s+(?:(?:usually|often|always|sometimes|just|also|have|recently)\s+){0,2}([a-z]+)\b", re.I)
+_EN_ACTION = re.compile(r"\bi(?:'ve|'ll)?\s+(?:(?:usually|often|always|sometimes|just|also|have|recently)\s+){0,2}([a-z]+)\b", re.I)
 _POSSESSIVE = re.compile(r"\b(?:my|mine|mi|mis)\b",re.I)
 _CONTENT = re.compile(r"[a-z]{3,}")
 _NOISE = set(("your yours mine the for inside that which was are have donde los las con del una sus "

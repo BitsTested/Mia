@@ -21,10 +21,8 @@ def validate(paths, cancel, progress):
     from mia_dependency_download import check_cancel
     from mia_voice import LocalSpeech
     check_cancel(cancel)
-    progress("Checking the offline speech model and a temporary profile")
+    progress("Checking memory across a temporary profile restart")
     speech = LocalSpeech()
-    speech.load(download=False)
-    check_cancel(cancel)
     model = model_for(paths)
     model.cancel_event = cancel
     model.answer_cancelled = cancel.is_set
@@ -43,14 +41,26 @@ def validate(paths, cancel, progress):
                 progress("Checking one offline reply using the verified Qwen model")
                 result = session.respond("Hi, how are you doing?", progress)
                 check_cancel(cancel)
-                return bool(result["text"] and not result["inference_failure"]
-                            and session.mind.turn_outcome=="generated_unverified"
-                            and session.voice_timings["neural_answer_calls"]==1 and model.owned()
-                            and model.last_metrics.get("eval_count",0)>0)
+                if not (result["text"] and not result["inference_failure"]
+                        and session.mind.turn_outcome == "generated_unverified"
+                        and session.voice_timings["neural_answer_calls"] == 1 and model.owned()
+                        and model.last_metrics.get("eval_count", 0) > 0):
+                    return False
             finally:
                 session.close()
     finally:
         model.close()
+
+    # Whisper can consume the narrow cold-start margin. Wait for the Qwen
+    # child to exit, then require the offline recognizer before activation.
+    check_cancel(cancel)
+    progress("Checking the offline speech model")
+    try:
+        speech.load(download=False)
+        check_cancel(cancel)
+        return speech.model is not None
+    finally:
+        speech.model = None
 
 
 def stage(app, progress, cancel, *, archive=None, before_commit=None):

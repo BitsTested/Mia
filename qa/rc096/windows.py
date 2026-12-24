@@ -185,7 +185,7 @@ def exercise(app, phase):
         else:
             assert "maroon" in ask("/memory")
             ask("What can I see through a telescope at night?", neural=True)
-            evidence["persisted_after_restart"] = True
+            evidence.update(persisted_after_restart=True, offline_python_guard=True, offline_asr_load=True)
     finally:
         child = model.proc
         worker.submit("close")
@@ -373,6 +373,17 @@ def main():
         migrate(app)
         return
     with desktop_lock(), update_lock(app, "application.lock"):
+        if phase == "restart":
+            def local_only(event, args):
+                if event == "socket.connect" and isinstance(args[1], tuple) and args[1][0] not in ("127.0.0.1", "::1"):
+                    raise PermissionError("External socket in offline restart test")
+            sys.addaudithook(local_only)
+            os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
+            from mia_voice import LocalSpeech
+            speech = LocalSpeech()
+            speech.load(download=False)
+            assert speech.model is not None
+            speech.model = None
         if phase in ("worker", "restart"):
             exercise(app, phase)
         elif phase == "window":

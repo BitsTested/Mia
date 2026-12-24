@@ -1006,7 +1006,7 @@ class LocalModel:
         self.last_metrics = {}
         # This marker is consumed locally and never sent as model evidence.
         rc = getattr(self,"native_rc",False) is True or getattr(self,"rc_dialogue",False) is True
-        previous = context.get("_rc_recent",[])
+        rc_previous = context.get("_rc_recent",[])
         if "_rc_recent" in context:
             context = {k:v for k,v in context.items() if k!="_rc_recent"}
         facts = context.get("_turn_facts")
@@ -1082,8 +1082,8 @@ class LocalModel:
             language = "Spanish" if context["language"] == "es" else "English"
             style = SOCIAL_PROMPT if check_in == "social_check_in" else CHECK_IN_PROMPT
             if rc and check_in=="social_check_in":
-                style = ("You are MIA, a warm offline companion. Respond naturally to this spoken greeting "
-                         "in one brief sentence, without inventing activities or experiences.")
+                style = ("You are MIA, a warm offline companion. Return this greeting briefly and ask about the user. "
+                         "No descriptions of surroundings, activities or events.")
             system = f"Answer only in {language}. {style}"
             if check_in == "message_check_in":
                 channel = context.get("self_model", {}).get("input_mode")
@@ -1671,13 +1671,13 @@ class LocalModel:
         if rc and ordinary_contract and not (check_in or inline_task or context.get("selected_file")):
             from mia_rc_risk import assess
             from mia_rc_dialogue import select
-            incident = assess(message,previous)
+            incident = assess(message,rc_previous)
             specialized = (facts or protect or policy or acknowledgment or reasoning or grounded or
                            context.get("knowledge") or context.get("shared_memories") or wants_json(message))
             if incident and specialized:
                 system += incident.instruction(context.get("language","en"))
             elif not specialized:
-                compact = select(message,context,previous,incident,native=getattr(self,"native_rc",False))
+                compact = select(message,context,rc_previous,incident,native=getattr(self,"native_rc",False))
                 if compact:
                     system,user = compact
                     history = []

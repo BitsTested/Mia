@@ -332,6 +332,11 @@ class NativeModel(LocalModel):
                 resident = self.owned()
                 if not resident:
                     self._retire()
+                    # A managed verification reads the entire 2.5 GB model.
+                    # Avoid repeating that I/O while a cold start is impossible.
+                    # Always sample again after hashing, immediately before spawn.
+                    if self._verify is not None and not self._memory_ok(False):
+                        raise RuntimeNotReady("memory_exhausted")
                     self.verification_failed = False
                     try:
                         if not self.gguf.is_file():

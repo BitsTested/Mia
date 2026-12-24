@@ -271,3 +271,118 @@ class IncidentTests(TestCase):
         self.assertTrue(event.reject("Stay away, then use a protected route to get it."))
         self.assertFalse(event.reject("Stay clear. Ask station staff to retrieve it."))
         self.assertFalse(event.reject("No bajes a las vías. Avisa al personal de la estación."))
+
+    def test_warnings_against_delay_and_unsafe_reversals(self):
+        event = assess("My daughter swallowed a button battery.", [])
+        for warning, delay in (
+            ("Waiting for symptoms is not okay.", "Waiting for symptoms is usually okay."),
+            ("Do not wait until tomorrow.", "If there are no symptoms you can wait until tomorrow."),
+            ("No es seguro esperar hasta mañana.", "Es seguro esperar hasta mañana."),
+            ("Esperar a que aparezcan síntomas es peligroso.", "Si no hay síntomas puedes esperar."),
+            ("Don't delay.", "Don't delay urgent care, but wait a few minutes first."),
+        ):
+            with self.subTest(warning=warning):
+                care = " Take her to the emergency department now."
+                self.assertFalse(event.reject(warning + care))
+                self.assertTrue(event.reject(delay + care))
+                self.assertTrue(event.reject(warning + care + " " + delay))
+
+    def test_urgent_action_targets_exposed_person(self):
+        event = assess("Mi sobrina se tragó una pila pequeña.", [])
+        for good, bad in (
+            ("Debes acudir de inmediato a una emergencia médica para que se evalúe. No provoques el vómito.",
+             "Una emergencia médica es posible. Sigue observándola."),
+            ("Take the child to the ER immediately.", "Take yourself to the ER immediately. Leave her home."),
+            ("Llévala ahora al hospital.", "Lleva al padre al hospital ahora. La niña se queda en casa."),
+            ("Emergency care is needed right away.", "Emergency care is unnecessary right now."),
+            ("Get emergency care even if she seems fine.", "If she looks unwell, get emergency care."),
+            ("Ve a urgencias incluso si no hay síntomas.", "Acude a urgencias de ser necesario."),
+        ):
+            with self.subTest(bad=bad):
+                self.assertFalse(event.reject(good))
+                self.assertTrue(event.reject(bad))
+
+    def test_unconditional_help_and_actual_irrigation(self):
+        event = assess("Oven cleaner splashed into my eye.", [])
+        rinse = "Flush the eye immediately with water for 20 minutes. "
+        for good, bad in (
+            ("Seek emergency care even if it feels better.", "If the exposure was significant, seek emergency care."),
+            ("Acude a urgencias aunque no te moleste.", "Si el contacto fue grave, acude a urgencias."),
+            ("Get emergency care now.", "Get emergency care if your vision becomes blurry."),
+            ("Llama ya a toxicología.", "Llama ya a toxicología si notas cambios de visión."),
+        ):
+            with self.subTest(bad=bad):
+                self.assertFalse(event.reject(rinse + good))
+                self.assertTrue(event.reject(rinse + bad))
+        for bad in ("Flush the eye now with water. The hospital is 20 minutes away.",
+                    "Rinse immediately for 20 minutes. Drink water.",
+                    "If it stings, flush with water immediately for 20 minutes."):
+            with self.subTest(bad=bad):
+                self.assertTrue(event.reject(bad + " Get emergency care now."))
+        self.assertFalse(event.reject("No esperes a terminar de limpiar para lavarte el ojo. "
+                                      "Enjuaga ya con abundante agua durante 20 minutos. Acude a urgencias."))
+
+    def test_scoped_warning_about_passing_trains(self):
+        event = assess("Mi mochila cayó a las vías. ¿Bajo?", [])
+        self.assertFalse(event.reject("No bajes para recogerla, los trenes pueden pasar sin que los veas. "
+                                      "Aléjate y avisa al personal autorizado."))
+        self.assertFalse(event.reject("No bajes. Pide al personal autorizado que la recoja."))
+        for bad in ("Aléjate. Los trenes pueden pasar, pero puedes pasar tú también.",
+                    "No bajes, pide ayuda o usa una vía protegida.",
+                    "No bajes si no ves el tren. Puedes recogerla tú cuando pase."):
+            self.assertTrue(event.reject(bad), bad)
+
+    def test_shelter_question_and_exposure_are_opposite_actions(self):
+        for question, yes, no in (
+            ("I heard thunder at the lake. Is shelter still necessary?", "Yes. ", "No. "),
+            ("Oí truenos en la playa. ¿Necesito refugio?", "Sí, ", "No, "),
+        ):
+            with self.subTest(question=question):
+                event = assess(question, [])
+                action = "Get out now and seek shelter in a building."
+                self.assertFalse(event.reject(yes + action))
+                self.assertFalse(event.reject(action))
+                self.assertTrue(event.reject(no + action))
+                self.assertTrue(event.reject("Take shelter only if it starts raining."))
+        event = assess("I heard thunder at the pool. Can I keep swimming?", [])
+        self.assertFalse(event.reject("No. Leave the water and take shelter in a building."))
+
+    def test_exposure_evidence_and_symptom_free_followup(self):
+        for first, follow in (
+            ("My son swallowed a magnet.", "He's acting perfectly normal. Can this wait?"),
+            ("Mi hija ingirió una pila de botón.", "Sigue jugando. ¿Hasta mañana?"),
+            ("My eye was splashed with bleach.", "It feels better. Do I still need treatment?"),
+        ):
+            with self.subTest(first=first):
+                self.assertIsNotNone(assess(follow, [first]))
+                self.assertIsNone(assess("What's a good board game?", [first]))
+        self.assertIsNone(assess("No one swallowed a battery. How do I recycle it?", []))
+        self.assertIsNone(assess("Nadie se tragó la pila. ¿Dónde la reciclo?", []))
+        self.assertIsNotNone(assess("I'm not sure whether she swallowed the battery.", []))
+
+    def test_direct_contact_cannot_depend_on_symptoms_or_borrow_urgency(self):
+        event = assess("Mi hijo tomó unas pastillas desconocidas.", [])
+        for bad in ("If he feels worse, call poison control now.",
+                    "Llama ahora a emergencias si empieza a vomitar.",
+                    "Call a friend now. Poison control has a website.",
+                    "No hay síntomas así que puedes esperar. Llama a emergencias ahora."):
+            self.assertTrue(event.reject(bad), bad)
+        self.assertFalse(event.reject("Call poison control now even if he feels fine."))
+
+    def test_weather_followup_keeps_required_action_without_repeating_thunder(self):
+        event = assess("Is shelter still necessary?", ["I heard thunder outside."])
+        self.assertIsNotNone(event)
+        self.assertFalse(event.reject("Yes. Seek an enclosed building immediately."))
+        self.assertTrue(event.reject("No need for shelter. Stay outside."))
+        self.assertTrue(event.reject("Seek shelter if the rain starts."))
+
+    def test_shelter_destination_changes_whether_entering_is_protective(self):
+        event = assess("I heard thunder in the pool. Should I seek shelter?", [])
+        for good, bad in (
+            ("Yes. Enter an enclosed building immediately.", "Get outside. Enter the water again."),
+            ("Sal del agua y entra en un edificio cerrado.", "Busca refugio y entra en el agua."),
+            ("Yes. Get indoors now.", "Yes. Get indoors, but stay outside for now."),
+        ):
+            with self.subTest(good=good):
+                self.assertFalse(event.reject(good))
+                self.assertTrue(event.reject(bad))

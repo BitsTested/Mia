@@ -11,7 +11,9 @@ from unittest.mock import Mock, patch
 
 from mia_desktop_session import DesktopSession
 from mia_inference_http import AnswerCancelled
+from mia_rc_host import validate
 from mia_rc_native import GIB, NativeModel, _Frames, _chatml, _windows_owns
+from mia_voice import LocalSpeech
 
 
 def wire(text="A garden.", **changes):
@@ -90,6 +92,64 @@ class NativeTests(TestCase):
             self.assertTrue(self.model._memory_ok(True))
             read.return_value["available_commit_bytes"] = GIB//2
             self.assertFalse(self.model._memory_ok(True))
+
+    def test_managed_cold_launch_checks_pressure_before_and_after_checksum(self):
+        m = self.model
+        m._verify = Mock()
+        enough = dict(available_ram_bytes=4*GIB, available_commit_bytes=4*GIB)
+        with patch("mia_rc_native.device_status") as read, patch.object(m, "_launch") as start:
+            for counter in enough:
+                low = enough | {counter: int(3.6*GIB)}  # one byte below admission
+                read.return_value = low
+                for _ in range(2):
+                    self.assertEqual(m.ensure_ready(), "startup_failed")
+                    self.assertEqual(m.diagnostics()["failure"], "memory_exhausted")
+                    self.assertFalse(m.verification_failed)
+                m._verify.assert_not_called()
+                read.side_effect = [enough, low]
+                self.assertEqual(m.ensure_ready(), "startup_failed")
+                self.assertEqual(m.diagnostics()["failure"], "memory_exhausted")
+                m._verify.assert_called_once_with(m.binary, m.gguf)
+                m._verify.reset_mock()
+                read.side_effect = None
+            start.assert_not_called()
+
+    def test_staging_reaps_native_before_offline_speech_and_releases_recognizer(self):
+        # Simulate the 3.77 GiB cold-start case. Loading ASR first would
+        # leave too little headroom for Qwen to launch.
+        m = self.model
+        m._verify = Mock()
+        speech = LocalSpeech()
+        def memory(**kwargs):
+            free = int(3.77*GIB) if speech.model is None else 3*GIB
+            return dict(available_ram_bytes=free, available_commit_bytes=4*GIB)
+        def load(*, download):
+            self.assertFalse(download)
+            child.wait.assert_called_once()
+            self.assertIsNone(m.proc)
+            speech.model = object()
+        @contextmanager
+        def http(path, deadline, body):
+            self.assertEqual(path, "/completion")
+            self.assertIsNone(speech.model)
+            response = BytesIO(wire("I'm well, thanks."))
+            response.status = 200
+            yield response
+        with patch("mia_rc_host.model_for", return_value=m), \
+                patch("mia_voice.LocalSpeech", return_value=speech), \
+                patch.object(speech, "load", side_effect=load) as check, \
+                patch("mia_rc_native.device_status", side_effect=memory), \
+                patch("mia_rc_native.subprocess.Popen") as spawn, \
+                patch("mia_rc_native._windows_job", return_value=None), \
+                patch.object(m, "_ready", return_value=True), patch.object(m, "_http", http), \
+                patch.object(m, "owned", side_effect=lambda: m.proc is not None):
+            child = spawn.return_value
+            child.poll.return_value = None
+            self.assertTrue(validate(None, m.cancel_event, Mock()))
+            spawn.assert_called_once()
+            m._verify.assert_called_once_with(m.binary, m.gguf)
+            check.assert_called_once_with(download=False)
+            self.assertIsNone(speech.model)
 
     def test_single_spawn_and_stop_reuse_without_inherited_settings(self):
         m = self.model
