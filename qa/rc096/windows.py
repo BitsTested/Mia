@@ -127,6 +127,44 @@ def interrupt(worker, model):
     return monotonic() - started
 
 
+def sustain(worker, model):
+    """Disposable hosted worker. Preserve all results before testing the stability gates."""
+    import ctypes
+    from ctypes import wintypes
+    class Memory(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("faults", wintypes.DWORD),
+                    ("peak", ctypes.c_size_t), ("working", ctypes.c_size_t),
+                    ("other", ctypes.c_size_t * 6)]
+    read = ctypes.WinDLL("psapi").GetProcessMemoryInfo
+    read.argtypes = [wintypes.HANDLE, ctypes.POINTER(Memory), wintypes.DWORD]
+    read.restype = wintypes.BOOL
+    prompts = json.loads((ROOT/"qa/foundation/soak.json").read_text(encoding="utf8"))
+    assert len(set(prompts)) == len(prompts) == 30
+    rows = []
+    for prompt in prompts:
+        requests = model.diagnostics()["requests"]
+        start = monotonic()
+        worker.submit("respond", prompt)
+        result = until(worker, "idle")["reply"]
+        elapsed = monotonic()-start
+        state = model.diagnostics()
+        child = model.proc
+        mem = Memory()
+        mem.size = ctypes.sizeof(mem)
+        sample = child and child.poll() is None and read(int(child._handle), ctypes.byref(mem), mem.size)
+        count = state["requests"] - requests
+        metrics = model.last_metrics if count else {}
+        rows.append(dict(prompt=prompt, answer=result["text"], failure=result["inference_failure"],
+                         seconds=elapsed, starts=state["starts"], requests=count,
+                         rss_bytes=mem.working if sample else None, peak_bytes=mem.peak if sample else None,
+                         metrics={k:metrics.get(k) for k in ("eval_count","prompt_eval_count","cache_n",
+                             "http_first_text_seconds","output_rejection","done_reason")}))
+        report("soak", turns=rows)
+    return all(r["starts"]==1 and r["requests"]==1 and r["rss_bytes"] and r["seconds"]<60
+               and not r["failure"] and not r["metrics"]["output_rejection"] and r["metrics"]["eval_count"]
+               for r in rows)
+
+
 def exercise(app, phase):
     from mia_rc_host import select, snapshot
     from mia_rc_migrate import active
@@ -149,6 +187,8 @@ def exercise(app, phase):
         assert model.diagnostics()["requests"] == count + int(neural)
         if neural:
             metrics = model.last_metrics
+            evidence["last_check"] = dict(prompt=prompt, answer=result["text"], status=result["model_status"],
+                rejection=metrics.get("output_rejection"), decoded=metrics.get("eval_count"), owned=model.owned())
             assert (result["model_status"] == "responded" and model.owned()
                     and metrics["eval_count"] > 0 and not metrics["output_rejection"])
             evidence["turns"].append(dict(prompt=prompt, answer=result["text"],
@@ -186,6 +226,8 @@ def exercise(app, phase):
             assert "maroon" in ask("/memory")
             ask("What can I see through a telescope at night?", neural=True)
             evidence.update(persisted_after_restart=True, offline_python_guard=True, offline_asr_load=True)
+            if os.getenv("GITHUB_REF") == "refs/heads/mia/096-foundation-rebuild":
+                evidence["soak_passed"] = sustain(worker, model)
     finally:
         child = model.proc
         worker.submit("close")
@@ -356,7 +398,11 @@ def main():
             for phase in ("migrate", "worker", "restart", "window", "rollback"):
                 report("status", running=phase)
                 subprocess.run([python, "-I", "-B", Path(__file__).resolve(), phase],
-                               cwd=work / "app", check=True, timeout=540)
+                               cwd=work / "app", check=True, timeout=2400 if phase=="restart" and os.getenv("GITHUB_REF")=="refs/heads/mia/096-foundation-rebuild" else 540)
+            # Report any endurance gate only after exercising the rollback path.
+            if os.getenv("GITHUB_REF") == "refs/heads/mia/096-foundation-rebuild":
+                restarted = json.loads((base/"rc-windows/restart.json").read_text(encoding="utf8"))
+                assert restarted["soak_passed"], "See every Windows worker turn in soak.json"
             report("status", passed=True)
         return
     app = Path.cwd()

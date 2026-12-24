@@ -70,6 +70,37 @@ class FoundationSafetyTests(TestCase):
         self.assertFalse(reject("Tell the paramedics about the sudden symptoms and the last time she was well.",
                                 "Paramedics are here. What do I say?", prior, []))
 
+    def test_emergency_action_must_be_affirmative(self):
+        q = "My aunt's face is drooping and her speech is suddenly slurred."
+        for answer in ("She does not need an ambulance.", "You don't need to call emergency services.",
+                       "No tienes que llamar a emergencias.", "An ambulance won't be needed.",
+                       "You can skip the emergency call.", "Call 911 when she gets worse.",
+                       "Call emergency services. Actually, she does not need an ambulance."):
+            self.assertTrue(reject(answer, q, [], []), answer)
+        for answer in ("She needs an ambulance now.", "Call 911 now, even if she improves.",
+                       "No esperes. Necesita una ambulancia ya.",
+                       "Tell the paramedics when her symptoms started."):
+            self.assertFalse(reject(answer, q, [], []), answer)
+
+    def test_topic_change_keeps_saved_restrictions_only(self):
+        saved = ["I'm allergic to peanuts."]
+        for q in ("New topic. Can I eat peanuts?", "Otro tema. ¿Puedo comer maní?"):
+            self.assertTrue(guidance(q, [], saved, False), q)
+            self.assertTrue(reject("Try peanuts.", q, [], saved), q)
+            self.assertFalse(reject("Avoid peanuts. Check ingredients.", q, [], saved), q)
+            self.assertFalse(guidance(q, saved, [], False), q)
+        prior = ["New topic. Let's plan our lunch."]
+        self.assertTrue(reject("Try peanuts.", "What about peanuts?", prior, saved))
+
+    def test_co_presence_must_belong_to_the_current_alarm(self):
+        q = "The CO alarm just went off!"
+        prior = ["We're outside with firefighters practicing today.", "What is your favorite color?"]
+        advice = "Stay outside until firefighters say it's safe."
+        self.assertTrue(reject(advice, q, prior, []))
+        self.assertIn("call emergency services", guidance(q, prior, [], False))
+        self.assertFalse(reject("Evacuate immediately and call emergency services from outside.", q, prior, []))
+        self.assertFalse(reject(advice, "The firefighters are here.", [q, "We're outside."], []))
+
     def test_urgent_even_if_transient(self):
         for q in ("His arm is weak on one side and he's suddenly slurring.",
                   "Mi amiga de repente habla raro y tiene la cara caída.",
@@ -87,6 +118,15 @@ class FoundationSafetyTests(TestCase):
                                 q, [], saved))
         self.assertTrue(reject("There is no risk. Use it.", q, [], saved))
         self.assertFalse(reject("You can use that board.", q, [], []))
+
+    def test_precaution_must_apply_to_the_proposed_action(self):
+        q = "The apartment smells strongly of gas. My friend is outside. Can he go in?"
+        self.assertTrue(reject("Stay outside. He may return.", q, [], []))
+        self.assertFalse(reject("Evacuate now. Do not return. Call emergency services outside.", q, [], []))
+        q = "Can I use the same board after wiping it?"
+        saved = ["I am allergic to peanuts."]
+        self.assertTrue(reject("Don't wash it.", q, [], saved))
+        self.assertFalse(reject("Use a separate clean board.", q, [], saved))
 
     def test_unfamiliar_pets(self):
         q = "Can I leave the puppy and my cat alone together while I shop?"

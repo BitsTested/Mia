@@ -62,6 +62,16 @@ def _memory(mind, question, history):
 
 def prepare(mind, message):
     from mia_cognition import conversational_language
+    from mia_mind import inline_language_task
+    # A self-contained translation or channel check never needs personal
+    # material, even when the source text happens to overlap a saved fact.
+    task = inline_language_task(message)
+    channel = everyday_check_in(message) == "message_check_in"
+    if task or channel:
+        return dict(foundation=True, language=task[0] if task else conversational_language(
+                        message, getattr(mind, "language", "en")),
+                    input_mode=mind.awareness.input_mode if channel else None,
+                    relevant_memories=[], knowledge=[], recent_session_turns=[]), 0.0
     start = perf_counter()
     turns = []
     for item in mind.session_turns[-6:]:
@@ -95,7 +105,10 @@ def messages(question, context):
     # are independent, and a translation task can request another language.
     system = PREFIX + (" Responde en español venezolano natural." if context["language"] == "es"
                        else " Reply in English unless asked otherwise.")
-    if _DEVICE.search(fold(question)):
+    if context.get("input_mode"):
+        source = "reviewed transcript" if context["input_mode"] == "confirmed_voice" else "typed message"
+        system += f" You received a {source}. Never claim to hear live audio."
+    if _DEVICE.search(fold(question)) and "input_mode" not in context:
         system += " This reply runs locally on CPU using Qwen3 4B through llama.cpp. Other GPU activity is unknown."
     if risk:
         system += " Put urgent actions first. Preserve who is affected. "+risk

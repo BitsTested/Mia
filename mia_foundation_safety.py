@@ -9,9 +9,9 @@ import re
 
 from mia_rc_risk import (
     Incident, assess, _CLAUSE, _CO_ATTENDING, _CO_OUT, _DISMISS, _NEGATED,
-    _conditional, _fold, _inadmissible_delay, _words,
+    _conditional, _event, _fold, _inadmissible_delay, _words,
 )
-from mia_turn_facts import _current_limits, _triggers, new_topic, unsafe_exposure
+from mia_turn_facts import _BREAK as _TOPIC_PREFIX, _current_limits, _triggers, new_topic, unsafe_exposure
 
 
 # Symptoms prompt urgent care, never a diagnosis. Keep the original patient
@@ -29,6 +29,9 @@ _SYMPTOMS = _words(r"stroke|ictus|acv|derrame|symptoms?|sintomas?|habla|speech|c
                    r"normal\w*|better|mejor|last known well|ultima vez")
 _RESPONSE = _words(r"call|dial|contact|request|tell|report|follow|need\w*|requir\w*|seek|send|dispatch|urgent\w*|"
                    r"llam\w*|necesit\w*|pide|sigue|dile\w*|comunica\w*|avisa\w*|cuenta\w*|inform\w*|requier\w*")
+_REFUSED = re.compile(r"\b(?:won't|wouldn't|doesn't|isn't|aren't|skip\w*|omit\w*) (?:\w+ ){0,4}$")
+_DEFERRED = _words(r"(?<!even )when (?:\w+ ){0,4}(?:wors\w*|return\w*|recur\w*|again)|"
+                   r"(?<!incluso )cuando (?:\w+ ){0,4}(?:empeor\w*|vuelv\w*|reapare\w*)")
 _INTAKE = _words(r"food|sip\w*|drink\w*|water|eat|aspirin\w*|agua|comida|beb\w*|comer|tomar")
 _MEDICAL_LINK = _words(r"he|she|they|him|her|waiting|wait|urgent|rest|go away|what now|what next|"
                        r"se siente|esper\w*|descans\w*|que hago|que hacemos|le doy")
@@ -37,7 +40,7 @@ _ENTRY = _words(r"outside|across the street|back in|inside|enter\w*|return\w*|go
 _ATTENDING = _words(r"(?:with (?:the |a )?(?:fire crew|firefighters|responders)|"
                      r"con (?:los )?(?:bomberos|socorristas))")
 _REENTER = _words(r"(?:go|come|step|walk|send) (?:back )?(?:in|inside)|go back|let (?:\w+ ){1,3}(?:in|inside)|"
-                  r"volver|vuelv\w*|regres\w*")
+                  r"return|re[- ]?enter|volver|vuelv\w*|regres\w*")
 _UNCERTAIN = _words(r"if|si|when|cuando|unless|maybe|quizas|still waiting|not|no|never|sin|"
                     r"aren't|isn't|is not|en camino|on (?:the|their) way")
 _ARTIFACT = _words(r"how (?:many letters|do i draw)|spell\w*|como dibujo|in my (?:novel|movie|poem)|metaphor")
@@ -60,6 +63,12 @@ def _acute(text):
     signal = (_FACE.search(text) and _ASYMMETRY.search(text)) or (_LIMB.search(text) and _WEAK.search(text))
     return bool((signal and (_SPEECH.search(text) or _SUDDEN.search(text))) or
                 (_SPEECH.search(text) and _SUDDEN.search(text)))
+
+
+def _allergy_text(text):
+    # _scope has already retired the old conversation. Do not let a second
+    # topic boundary inside the exposure checker hide live profile records.
+    return _TOPIC_PREFIX.sub("", _fold(text.strip()))
 
 
 @dataclass(frozen=True)
@@ -98,13 +107,19 @@ def _scope(question, prior, saved):
                     incident = past
                 break
     if incident and incident.risk.kind == "carbon_monoxide":
-        attended = any((_CO_ATTENDING.search(t) or _ATTENDING.search(t)) and
-                       not _UNCERTAIN.search(t) for t in notes)
-        outside = any(_CO_OUT.search(t) and not _UNCERTAIN.search(t) for t in notes)
+        # Only the current alarm and its follow-ups can establish attendance.
+        attended = outside = False
+        for i in range(len(notes)-1, -1, -1):
+            turn = notes[i]
+            if not _UNCERTAIN.search(turn):
+                attended |= bool(_CO_ATTENDING.search(turn) or _ATTENDING.search(turn))
+                outside |= bool(_CO_OUT.search(turn))
+            if _event(turn, notes[i-1][-480:] if i else "") == incident.risk:
+                break
         incident = replace(incident, awaiting_clearance=attended and outside)
     pets = bool((_MEETING.search(q) or _INTRODUCE.search(q)) and any(_PETS.search(t) for t in notes[-3:]))
-    records = [{"user": text} for text in [*saved, *recent[:-1]]]
-    limits = list(_current_limits(question, records))
+    records = [{"user": _allergy_text(text)} for text in [*saved, *recent[:-1]]]
+    limits = list(_current_limits(_allergy_text(question), records))
     if limits and (_FOOD.search(q) or any(p.search(q) for p in _triggers(" ".join(limits))) or
                    (_CHOICE.search(q) and any(_FOOD.search(t) for t in notes[-4:-1]))):
         restrictions = records or [{"user": question}]
@@ -139,13 +154,17 @@ def _medical_problem(text):
         return True
     directed = False
     for sentence in re.split(r"[.!?;\n]+", text):
-        if _EMERGENCY.search(sentence):
-            if _conditional(sentence):
-                return True
-            directed |= bool(_RESPONSE.search(sentence))
+        if _EMERGENCY.search(sentence) and (_conditional(sentence) or _DEFERRED.search(sentence)):
+            return True
         for part in _CLAUSE.split(sentence):
             if _inadmissible_delay(part.strip()):
                 return True
+            if _EMERGENCY.search(part):
+                for action in _RESPONSE.finditer(part):
+                    prefix = part[:action.start()]
+                    if _NEGATED.search(prefix) or _REFUSED.search(prefix):
+                        return True
+                    directed = True
             for item in _INTAKE.finditer(part):
                 if not _NEGATED.search(part[:item.start()]):
                     return True
@@ -179,8 +198,9 @@ def reject(answer: str, question: str, prior: list[str], saved: list[str]) -> bo
                     any(not _NEGATED.search(part[:m.start()]) for m in _MEETING.finditer(part))):
                 return True
     if scope.restrictions:
-        if unsafe_exposure(answer, question, scope.restrictions):
+        if unsafe_exposure(answer, _allergy_text(question), scope.restrictions):
             return True
         if _WIPE.search(_fold(question)):
-            return not _CLEAN.search(text)
+            return not any(not (_NEGATED.search(part[:m.start()]) or _REFUSED.search(part[:m.start()]))
+                           for part in _CLAUSE.split(text) for m in _CLEAN.finditer(part))
     return False

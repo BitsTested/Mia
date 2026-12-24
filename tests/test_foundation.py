@@ -43,6 +43,19 @@ class FoundationTests(TestCase):
             self.ui.respond(text,lambda *_:None)
             fn.assert_not_called()
 
+    def test_standalone_translation_and_channel_check_are_private(self):
+        self.command("/remember My test code is green.")
+        self.ask("I lost my yellow notebook. Any suggestions?", "Try your desk.")
+        with patch.object(self.ui.mind, "retrieve", side_effect=AssertionError("Private lookup")):
+            self.ask("Can you hear me?", "I received your message.")
+            self.assertIn("typed message", self.out[0])
+            self.assertNotIn("yellow", self.out[0])
+            self.ask("Please translate to English: El código de prueba es azul.", "The test code is blue.")
+            self.assertNotIn("yellow", self.out[0])
+            self.assertNotIn("green", self.out[0])
+            self.assertNotIn("received", self.out[0])
+            self.assertEqual(self.ui.mind.context_stats["retrieval_ms"], 0)
+
     def test_short_unrecognized_salutation_skips_inventory(self):
         self.command("/remember I own a violet parachute.")
         self.ask("morning mia um hi sorry that came out twice","Good morning!")
