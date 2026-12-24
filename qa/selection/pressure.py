@@ -21,8 +21,11 @@ def sample_windows(proc):
     return dict(VmHWM=mem.peak/1024,VmRSS=mem.working/1024)
 
 
+THREADS={"T2":2,"T3":3}
+
 def experiment(args, mode):
-    change={"U":{"-ub":("512","128")},
+    change={**{m:{"-t":("4",str(n)), "-tb":("4",str(n))} for m,n in THREADS.items()},
+            "U":{"-ub":("512","128")},
             "K":{"-ctk":("f16","q8_0"),"-ctv":("f16","q8_0")}}[mode]
     updated=list(args)
     for flag,(before,after) in change.items():
@@ -36,6 +39,8 @@ def experiment(args, mode):
 def launch_mode(mode):
     original=subprocess.Popen
     def start(args,**kwargs):
+        if mode in THREADS:
+            kwargs["env"]=dict(kwargs["env"],OMP_NUM_THREADS=str(THREADS[mode]))
         return original(experiment(args,mode),**kwargs)
     with patch.object(subprocess,"Popen",start):
         yield

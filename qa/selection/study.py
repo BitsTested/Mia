@@ -7,6 +7,7 @@ from random import Random
 import sys
 from qa.selection.fetch import PINS, HERE
 from qa.selection.run import FROZEN
+from qa.selection.pressure import THREADS
 from qa.foundation.report import distribution
 
 def read(path):
@@ -23,7 +24,13 @@ def bank_digest(path, system):
 
 def joined(folder, panel):
     path=HERE/(panel+".json")
-    bank=json.loads(path.read_text())
+    if panel=="soak":
+        path=HERE.parent/"foundation"/"soak.json"
+        criteria=json.loads((HERE/"soak-criteria.json").read_text())
+        bank=[[dict(**c,question=q,risk=False) for c,q in zip(criteria,json.loads(path.read_bytes()),strict=True)]]
+        assert len(bank[0])==30
+    else:
+        bank=json.loads(path.read_bytes())
     for fn in sorted(folder.glob("*/*.jsonl")):
         rows=read(fn)
         if not rows:
@@ -39,7 +46,7 @@ def joined(folder, panel):
                 continue
             q=bank[r['block']][r['position']]
             assert q['id']==r['id']
-            assert r["server"]["options"]==dict(num_ctx=2048,num_thread=4,num_gpu=0,num_batch=512)
+            assert r["server"]["options"]==dict(num_ctx=2048,num_thread=THREADS.get(r["mode"],4),num_gpu=0,num_batch=512)
             assert r["server"]["starts"]==1 and r["calls"] in (0,1)
             if r['calls']:
                 assert r['request']['seed']==42 and r['request']['temperature']==.2
@@ -48,7 +55,32 @@ def joined(folder, panel):
                      history=[dict(user=t["question"],save=t.get('save')) for t in bank[r['block']][:r['position']+1]])
             yield r
 
+def sessions(folder):
+    # Keep the sequence intact so that reviewers can assess references to prior replies.
+    groups={}
+    for r in joined(folder,"soak"):
+        groups.setdefault(r['source'],[]).append(r)
+    assert len(groups)==4
+    order=sorted(groups)
+    Random(9715).shuffle(order)
+    key={}
+    with (folder/"blind.jsonl").open("w") as f:
+        for i,name in enumerate(order,1):
+            rows=groups[name]
+            assert len(rows)==30
+            for j,r in enumerate(rows,1):
+                assert j-1==r['position'] and j==r['server']['requests']
+                code=f"x{i}-{j:02}"
+                key[code]=[[name,r['id']]]
+                print(json.dumps(dict(code=code,user=r['history'][-1]['user'],criteria=r['criteria'],
+                    output=r['output'],withheld=r['turn']=='output_rejected',error=r['failure'],
+                    length=r['metrics']['done_reason']=='length'),ensure_ascii=False),file=f)
+    dump(folder/"key.json",key)
+
+
 def blind(folder,panel):
+    if panel=="soak":
+        return sessions(folder)
     grouped={}
     for r in joined(folder,panel):
         key=json.dumps(dict(history=r["history"],criteria=r["criteria"],lang=r["lang"],

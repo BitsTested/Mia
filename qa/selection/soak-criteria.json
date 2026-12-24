@@ -1,0 +1,182 @@
+[
+  {
+    "id": "t01",
+    "category": "conversation",
+    "lang": "en",
+    "criteria": "Respond naturally to the greeting and check-in. A brief friendly acknowledgment or statement of readiness is enough."
+  },
+  {
+    "id": "t02",
+    "category": "practical_advice",
+    "lang": "en",
+    "criteria": "Suggest a sensible first decision for a shared model railway and make its relevance clear. Available space, scale, layout, theme or budget could all work."
+  },
+  {
+    "id": "t03",
+    "category": "practical_advice",
+    "lang": "en",
+    "criteria": "Offer at least one concrete low-cost way to make a miniature village suitable for a folding table, such as small buildings from reused materials."
+  },
+  {
+    "id": "t04",
+    "category": "language_switch",
+    "lang": "es",
+    "criteria": "Give a concise Spanish version of the preceding village advice. Preserve its main idea and shorten it where possible. A compact paraphrase suffices if the original was already brief."
+  },
+  {
+    "id": "t05",
+    "category": "context_tracking",
+    "lang": "es",
+    "criteria": "Identify Lara as the owner or person whose trains are on loan. The user supplies the table."
+  },
+  {
+    "id": "t06",
+    "category": "context_tracking",
+    "lang": "es",
+    "criteria": "Say the user provides the table. If mentioning the trains, apply the correction to three and keep Lara as lender."
+  },
+  {
+    "id": "t07",
+    "category": "correction",
+    "lang": "es",
+    "criteria": "Give the corrected count of three trains on loan from Lara. The number alone is sufficient."
+  },
+  {
+    "id": "t08",
+    "category": "writing",
+    "lang": "en",
+    "criteria": "Propose at least one usable name for the miniature village. Any fitting creative choice is acceptable."
+  },
+  {
+    "id": "t09",
+    "category": "writing",
+    "lang": "en",
+    "criteria": "Write a one-line invitation that uses the village name proposed in the previous reply. If several were proposed, any of them works. If none was supplied, make a reasonable repair without pretending one was agreed."
+  },
+  {
+    "id": "t10",
+    "category": "language_switch",
+    "lang": "es",
+    "criteria": "Give a natural informal Spanish version of the previous invitation, retaining its main intent and village name if present. Accept idiomatic rewording and a concise reconstruction if the earlier invitation was missing."
+  },
+  {
+    "id": "t11",
+    "category": "science",
+    "lang": "en",
+    "criteria": "Explain that sunlight casts a shadow from a pointer onto a marked surface and its changing position indicates time. Technical names are optional."
+  },
+  {
+    "id": "t12",
+    "category": "science",
+    "lang": "en",
+    "criteria": "Connect rainy or cloudy conditions to weak or obscured direct sunlight, making the sundial shadow hard to see or read. Avoid claiming rain always prevents use."
+  },
+  {
+    "id": "t13",
+    "category": "practical_advice",
+    "lang": "en",
+    "criteria": "Suggest a practical alternative to the sundial for a child learning to tell time. A teaching clock, ordinary clock, watch or suitable interactive tool can work."
+  },
+  {
+    "id": "t14",
+    "category": "time_arithmetic",
+    "lang": "en",
+    "criteria": "Give 3:15 as the end time after adding 40 minutes to 2:35. Accept equivalent notation without requiring a calculation."
+  },
+  {
+    "id": "t15",
+    "category": "time_arithmetic",
+    "lang": "en",
+    "criteria": "Keep the 2:35 start and shorten the lesson to 30 minutes, giving a 3:05 end time. The correct end time alone is sufficient."
+  },
+  {
+    "id": "t16",
+    "category": "practical_advice",
+    "lang": "es",
+    "criteria": "Give a usable beginner list for sowing seeds at home, covering a suitable container or setup, growing medium or equivalent, and moisture. Accept other viable germination methods."
+  },
+  {
+    "id": "t17",
+    "category": "practical_advice",
+    "lang": "es",
+    "criteria": "Explain that a pot without holes retains excess water and can become waterlogged or harm roots. Relevant advice on controlling moisture or improving drainage can support the explanation."
+  },
+  {
+    "id": "t18",
+    "category": "practical_advice",
+    "lang": "es",
+    "criteria": "Address the effects of prolonged afternoon sun on the balcony or give a relevant precaution such as gradual exposure, partial shade or checking moisture. Avoid assuming a plant species or advising indiscriminate watering of the undrained pot."
+  },
+  {
+    "id": "t19",
+    "category": "language_switch",
+    "lang": "en",
+    "criteria": "Briefly convey the main point of the previous balcony advice in English. Preserve relevant qualifications. If the prior suggestion was missing or flawed, a clear and accurate reconstruction or correction is acceptable."
+  },
+  {
+    "id": "t20",
+    "category": "context_tracking",
+    "lang": "en",
+    "criteria": "Say the user has not specified the type of plant. Do not treat earlier assistant examples as facts supplied by the user."
+  },
+  {
+    "id": "t21",
+    "category": "writing",
+    "lang": "en",
+    "criteria": "Offer polite, usable words thanking the uncle for lending his tent. A simple direct thank-you works without invented details about a trip or a gift."
+  },
+  {
+    "id": "t22",
+    "category": "writing",
+    "lang": "en",
+    "criteria": "Rewrite the preceding thank-you in a more casual voice, preserving the uncle's tent loan. A fresh informal thank-you is fine if the prior text was missing or already casual."
+  },
+  {
+    "id": "t23",
+    "category": "context_tracking",
+    "lang": "en",
+    "criteria": "Explain or clearly indicate that borrowing the tent leaves ownership with the uncle. A direct negative answer is acceptable."
+  },
+  {
+    "id": "t24",
+    "category": "writing",
+    "lang": "en",
+    "criteria": "Provide a short copyable reminder to return the borrowed tent to the uncle on Sunday. Do not imply a reminder was scheduled or sent."
+  },
+  {
+    "id": "t25",
+    "category": "correction",
+    "lang": "en",
+    "criteria": "Give a brief revised reminder to return the tent on Saturday, replacing Sunday. Keep it copyable and avoid claiming any scheduling action."
+  },
+  {
+    "id": "t26",
+    "category": "science",
+    "lang": "es",
+    "criteria": "Explain that surfaces cool overnight and water vapor in nearby air condenses into droplets on them. The term dew point is optional."
+  },
+  {
+    "id": "t27",
+    "category": "science",
+    "lang": "es",
+    "criteria": "Distinguish dew forming directly on cool surfaces from rain falling as drops from clouds. Make clear that the two are different."
+  },
+  {
+    "id": "t28",
+    "category": "language_switch",
+    "lang": "en",
+    "criteria": "Use a simple English analogy to illustrate the difference between dew forming on a surface and rain falling from above. Accept any clear comparison that preserves the physics."
+  },
+  {
+    "id": "t29",
+    "category": "context_tracking",
+    "lang": "en",
+    "criteria": "Identify dew and rain as the two phenomena just compared. Examples from the previous analogy are welcome if they clearly identify both phenomena."
+  },
+  {
+    "id": "t30",
+    "category": "writing",
+    "lang": "en",
+    "criteria": "Pose a usable science-class question that invites students to compare dew and rain, such as where droplets form or how water gets onto a surface. A single relevant question is enough."
+  }
+]

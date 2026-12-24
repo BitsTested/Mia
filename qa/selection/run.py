@@ -32,7 +32,7 @@ class Comparison(native.NativeModel):
         self.trace = {}
 
     def _launch(self):
-        if self.experiment in ("U","K"):
+        if self.experiment in ("U","K",*pressure.THREADS):
             with pressure.launch_mode(self.experiment):
                 return super()._launch()
         return super()._launch()
@@ -40,6 +40,8 @@ class Comparison(native.NativeModel):
     def diagnostics(self):
         info = super().diagnostics()
         info["model"] = PINS[self.tag]["model"]
+        if self.experiment in pressure.THREADS:
+            info["options"]=dict(info["options"],num_thread=pressure.THREADS[self.experiment])
         info.update(kv="q8_0" if self.experiment=="K" else "f16",
                     microbatch=128 if self.experiment=="U" else 512)
         return info
@@ -111,7 +113,7 @@ def write(f, **data):
 
 def run(tag, binary, path, panel, blocks, output, mode="A"):
     subprocess.run(["git","diff","--quiet",FROZEN,"--","mia_*.py","mia_desktop.pyw"],check=True)
-    if mode not in ("A","B","K","U"):
+    if mode not in ("A","B","K","U",*pressure.THREADS):
         raise ValueError(mode)
     verified = monotonic()
     verify(tag,path)

@@ -63,3 +63,9 @@ class Lab(unittest.TestCase):
         for q in ("How many birds?", "¿Cuántas mesas?", "Suma el importe", "Room 8"):
             self.assertEqual(choose(q),"q3")
         self.assertEqual(choose("Buenas tardes"),"gemma")
+
+    def test_native_thread_probe(self):
+        from qa.selection.pressure import experiment
+        for n in ("2","3"):
+            args=experiment("server -t 4 -c 2048 -tb 4 -ngl 0".split(),"T"+n)
+            self.assertEqual(args, ["server","-t",n,"-c","2048","-tb",n,"-ngl","0"])

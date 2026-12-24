@@ -1,0 +1,51 @@
+name: MIA 0.9.6 Windows CPU thread comparison
+on:
+  push:
+    branches: [mia/096-model-selection]
+    paths: ['.github/workflows/096-selection-threads.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-model-selection'
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate archive and every extracted CPU runtime file
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 91da30d25cb5154ecca812e7076a7873b1e11529
+          mkdir results lab
+          curl -fsSL --retry 2 https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-win-cpu-x64.zip -o lab/cpu.zip
+          python -c 'from pathlib import Path; from threading import Event; from mia_rc_migrate import _extract; _extract(Path("lab/cpu.zip").resolve(),Path("lab/bin").resolve(),Event())'
+      - name: Rotate thread settings across paired Windows sessions
+        run: |
+          set -euo pipefail
+          python -m unittest qa.selection.test_lab
+          python -m qa.selection.fetch q3 lab
+          failed=0
+          for trial in T3-1 A-1 T2-1 T2-2 A-2 T3-2; do
+            if ! python -m qa.selection.run q3 lab/bin/llama-server.exe lab/q3.gguf screen "${trial#*-}" "results/$trial.jsonl" "${trial%-*}"; then
+              echo "$trial failed" >>results/failures.txt
+              failed=1
+            fi
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: threads-0
+          path: results/
+          if-no-files-found: error
