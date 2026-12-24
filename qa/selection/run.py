@@ -14,7 +14,7 @@ import mia_rc_native as native
 from qa.foundation.models import resident
 from qa.rc096.examine import DesktopSession, query
 from qa.architecture.backend_pair import sha
-from qa.selection import gemma, assist
+from qa.selection import gemma, assist, pressure
 from qa.selection.fetch import HERE, PINS, verify
 
 FROZEN = "91da30d25cb5154ecca812e7076a7873b1e11529"
@@ -27,12 +27,21 @@ class Comparison(native.NativeModel):
     """The research tag is separate from the installed model and the desktop config."""
     def __init__(self, binary, gguf, tag):
         super().__init__(binary, gguf)
+        self.experiment = "A"
         self.tag = tag
         self.trace = {}
+
+    def _launch(self):
+        if self.experiment in ("U","K"):
+            with pressure.launch_mode(self.experiment):
+                return super()._launch()
+        return super()._launch()
 
     def diagnostics(self):
         info = super().diagnostics()
         info["model"] = PINS[self.tag]["model"]
+        info.update(kv="q8_0" if self.experiment=="K" else "f16",
+                    microbatch=128 if self.experiment=="U" else 512)
         return info
 
     def _memory_ok(self, resident):
@@ -87,6 +96,8 @@ class Comparison(native.NativeModel):
 def sample(model):
     if not model.owned():
         return {}
+    if sys.platform=="win32":
+        return pressure.sample_windows(model.proc)
     stat = Path(f"/proc/{model.proc.pid}/status")
     if not stat.exists():
         return {}
@@ -100,7 +111,7 @@ def write(f, **data):
 
 def run(tag, binary, path, panel, blocks, output, mode="A"):
     subprocess.run(["git","diff","--quiet",FROZEN,"--","mia_*.py","mia_desktop.pyw"],check=True)
-    if mode not in ("A","B"):
+    if mode not in ("A","B","K","U"):
         raise ValueError(mode)
     verified = monotonic()
     verify(tag,path)
@@ -110,10 +121,11 @@ def run(tag, binary, path, panel, blocks, output, mode="A"):
     meta = dict(tag=tag, model=PINS[tag]["model"], gguf=PINS[tag]["sha256"], mode=mode,
                 revision=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
                 application=FROZEN, binary=sha(binary), bank=sha(bank), system=platform.platform(),
-                job=os.getenv("GITHUB_RUN_ID"), cpu=next((l.split(":",1)[1].strip() for l in
+                job=os.getenv("GITHUB_RUN_ID"), cpu=platform.processor() if sys.platform=="win32" else next((l.split(":",1)[1].strip() for l in
                 Path("/proc/cpuinfo").read_text().splitlines() if l.startswith("model name")),"unknown"))
     with output.open("x") as f, TemporaryDirectory() as tmp:
         with closing(Comparison(binary,path,tag)) as server:
+            server.experiment=mode
             start=monotonic()
             status=server.ensure_ready()
             cold=monotonic()-start
@@ -136,9 +148,10 @@ def run(tag, binary, path, panel, blocks, output, mode="A"):
                               kib=sample(server),request=server.trace,server=server.diagnostics(),**result)
                         if result["failure"] or not server.owned():
                             raise RuntimeError("Incomplete inference")
-            pid=server.proc.pid
-        write(f,phase="shutdown",pid=pid,retired=not Path(f"/proc/{pid}").exists())
-        if Path(f"/proc/{pid}").exists():
+            proc=server.proc
+            pid=proc.pid
+        write(f,phase="shutdown",pid=pid,retired=proc.poll() is not None)
+        if proc.poll() is None:
             raise RuntimeError("Previous runner not retired")
 
 
