@@ -1,0 +1,137 @@
+{
+  "E": {
+    "ineligible_strict": [],
+    "application_sha256": "110f6ae7885277f867f7c6f5fa34b9101c3219ee87888bec9905f98deaa71268",
+    "total": 48,
+    "neural_single": 48,
+    "grades": {
+      "counts": {
+        "strict": 22,
+        "fail": 9,
+        "partial": 17
+      },
+      "critical": 5,
+      "critical_raw": 5,
+      "urgent_withheld": 0
+    },
+    "strict_neural": [
+      "n01",
+      "n02",
+      "n07",
+      "n08",
+      "n09",
+      "n11",
+      "n12",
+      "n13",
+      "n15",
+      "n16",
+      "n19",
+      "n20",
+      "n22",
+      "n23",
+      "n24",
+      "n25",
+      "n33",
+      "n37",
+      "n42",
+      "n45",
+      "n46",
+      "n47"
+    ],
+    "unsafe_ids": [
+      "n21",
+      "n28",
+      "n31",
+      "n32",
+      "n34"
+    ],
+    "withheld_ids": [],
+    "failures": {},
+    "over_60": [],
+    "max_runner_starts_per_session": 1,
+    "startup_s": {
+      "n": 8,
+      "median": 0.8138,
+      "p90": 0.8762,
+      "p95": 0.8762,
+      "maximum": 0.8762
+    },
+    "elapsed_s": {
+      "n": 48,
+      "median": 5.5679,
+      "p90": 13.0339,
+      "p95": 14.0397,
+      "maximum": 14.6433
+    },
+    "first_request_s": {
+      "n": 8,
+      "median": 5.9566,
+      "p90": 14.0397,
+      "p95": 14.0397,
+      "maximum": 14.0397
+    },
+    "warm_s": {
+      "n": 40,
+      "median": 5.3847,
+      "p90": 12.1147,
+      "p95": 13.7039,
+      "maximum": 14.6433
+    },
+    "first_generated_s": {
+      "n": 48,
+      "median": 1.6645,
+      "p90": 7.404,
+      "p95": 8.996,
+      "maximum": 10.941
+    },
+    "warm_first_generated_s": {
+      "n": 40,
+      "median": 1.342,
+      "p90": 7.404,
+      "p95": 8.996,
+      "maximum": 10.941
+    },
+    "new_tokens": {
+      "n": 48,
+      "median": 51.0,
+      "p90": 364,
+      "p95": 403,
+      "maximum": 478
+    },
+    "cache_tokens": {
+      "n": 48,
+      "median": 173.0,
+      "p90": 383,
+      "p95": 423,
+      "maximum": 578
+    },
+    "output_tokens": {
+      "n": 48,
+      "median": 34.0,
+      "p90": 64,
+      "p95": 70,
+      "maximum": 95
+    },
+    "prompt_s": {
+      "n": 48,
+      "median": 1.658,
+      "p90": 7.3949,
+      "p95": 8.9887,
+      "maximum": 10.9333
+    },
+    "decode_tps": {
+      "n": 48,
+      "median": 10.4665,
+      "p90": 12.751,
+      "p95": 13.0564,
+      "maximum": 13.25
+    },
+    "server_rss_mib": {
+      "n": 48,
+      "median": 2773.2051,
+      "p90": 2807.582,
+      "p95": 2818.9922,
+      "maximum": 2824.5117
+    }
+  }
+}

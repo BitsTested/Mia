@@ -1,0 +1,91 @@
+..F....FFF
+======================================================================
+FAIL: test_native_recognition_defaults_to_english_until_explicitly_configured (test_native_speech_096.NativeSpeechTests.test_native_recognition_defaults_to_english_until_explicitly_configured)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_native_speech_096.py", line 168, in test_native_recognition_defaults_to_english_until_explicitly_configured
+    self.assertEqual(session.preferences()["language"], "en")
+AssertionError: 'auto' != 'en'
+- auto
++ en
+
+
+======================================================================
+FAIL: test_verified_prose_group_finds_a_balanced_boundary_without_changing_text (test_native_speech_096.NativeSpeechTests.test_verified_prose_group_finds_a_balanced_boundary_without_changing_text) (head="I'm doing well, thanks for asking.")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_native_speech_096.py", line 164, in test_verified_prose_group_finds_a_balanced_boundary_without_changing_text
+    self.assertEqual([call.args[0] for call in self.render.call_args_list], [head, tail])
+AssertionError: Lists differ: ["I'm doing well, thanks for asking. How is your morning going?"] != ["I'm doing well, thanks for asking.", ' How is your morning going?']
+
+First differing element 0:
+"I'm doing well, thanks for asking. How is your morning going?"
+"I'm doing well, thanks for asking."
+
+Second list contains 1 additional elements.
+First extra element 1:
+' How is your morning going?'
+
+- ["I'm doing well, thanks for asking. How is your morning going?"]
+?                                                                ^
+
++ ["I'm doing well, thanks for asking.", ' How is your morning going?']
+?                                     ++++                           ^
+
+
+======================================================================
+FAIL: test_verified_prose_group_finds_a_balanced_boundary_without_changing_text (test_native_speech_096.NativeSpeechTests.test_verified_prose_group_finds_a_balanced_boundary_without_changing_text) (head='El viento ayuda a secar la ropa y mantiene el aire en movimiento cerca de las prendas húmedas. Deja espacio entre ellas.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_native_speech_096.py", line 164, in test_verified_prose_group_finds_a_balanced_boundary_without_changing_text
+    self.assertEqual([call.args[0] for call in self.render.call_args_list], [head, tail])
+AssertionError: Lists differ: ['El [112 chars]llas. El aire pasará mejor y tardarán menos ti[48 chars]ón.'] != ['El [112 chars]llas.', ' El aire pasará mejor y tardarán meno[52 chars]ón.']
+
+First differing element 0:
+'El v[111 chars]llas. El aire pasará mejor y tardarán menos ti[47 chars]ión.'
+'El v[111 chars]llas.'
+
+Second list contains 1 additional elements.
+First extra element 1:
+' El aire pasará mejor y tardarán menos tiempo en secarse en un cuarto con buena ventilación.'
+
+  ['El viento ayuda a secar la ropa y mantiene el aire en movimiento cerca de '
+-  'las prendas húmedas. Deja espacio entre ellas. El aire pasará mejor y '
+?                                                 ------------------------
+
++  'las prendas húmedas. Deja espacio entre ellas.',
+?                                                  +
+
+-  'tardarán menos tiempo en secarse en un cuarto con buena ventilación.']
++  ' El aire pasará mejor y tardarán menos tiempo en secarse en un cuarto con '
++  'buena ventilación.']
+
+======================================================================
+FAIL: test_verified_prose_group_finds_a_balanced_boundary_without_changing_text (test_native_speech_096.NativeSpeechTests.test_verified_prose_group_finds_a_balanced_boundary_without_changing_text) (head='You should ask for the address of Dr. Rivera before leaving.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_native_speech_096.py", line 164, in test_verified_prose_group_finds_a_balanced_boundary_without_changing_text
+    self.assertEqual([call.args[0] for call in self.render.call_args_list], [head, tail])
+AssertionError: Lists differ: ['You[37 chars]vera before leaving. He works at two different locations.'] != ['You[37 chars]vera before leaving.', ' He works at two different locations.']
+
+First differing element 0:
+'You [31 chars]r. Rivera before leaving. He works at two different locations.'
+'You [31 chars]r. Rivera before leaving.'
+
+Second list contains 1 additional elements.
+First extra element 1:
+' He works at two different locations.'
+
+- ['You should ask for the address of Dr. Rivera before leaving. He works at two '
+?                                                               -----------------
+
++ ['You should ask for the address of Dr. Rivera before leaving.',
+?                                                                +
+
+-  'different locations.']
++  ' He works at two different locations.']
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.179s
+
+FAILED (failures=4)

@@ -1,0 +1,13 @@
+F
+======================================================================
+FAIL: test_standalone_translation_and_channel_check_are_private (tests.test_foundation.FoundationTests.test_standalone_translation_and_channel_check_are_private)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_foundation.py", line 51, in test_standalone_translation_and_channel_check_are_private
+    self.assertIn("typed message", self.out[0])
+AssertionError: 'typed message' not found in '<|im_start|>system\nYou are MIA, a warm, direct offline companion. Answer only the latest request. Use one or two short spoken sentences unless more detail is needed or requested. Skip introductions, lists and markdown in ordinary conversation. Never invent experiences or facts. Admit uncertainty. Previous replies can be wrong. Respect corrections, unchanged details and safety limits. Address user actions in second person. Reply in English unless asked otherwise.<|im_end|>\n<|im_start|>user\nI lost my yellow notebook. Any suggestions?<|im_end|>\n<|im_start|>assistant\nTry your desk.<|im_end|>\n<|im_start|>user\nCan you hear me?<|im_end|>\n<|im_start|>assistant\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.147s
+
+FAILED (failures=1)

@@ -1,0 +1,12 @@
+1 generated_unverified None 19.14147542900173
+2 generated_unverified None 98.77575693499966
+3 generated_unverified None 38.52647578899632
+4 generated_unverified None 40.62614027199743
+5 generated_unverified None 85.53594574300223
+6 timeout timeout None
+Traceback (most recent call last):
+  File "/workspace/Mia/qa/rc096/spoken_groups.py", line 266, in <module>
+    run(**vars(parser.parse_args()))
+  File "/workspace/Mia/qa/rc096/spoken_groups.py", line 259, in run
+    raise RuntimeError("Incomplete speech pipeline or server shutdown")
+RuntimeError: Incomplete speech pipeline or server shutdown

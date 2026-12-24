@@ -1,0 +1,245 @@
+{
+  "synthetic": {
+    "clean_en": {
+      "en": {
+        "n": 9,
+        "words": 34,
+        "errors": 7,
+        "wer": 0.20588,
+        "exact": 7,
+        "no_draft": 0,
+        "seconds": {
+          "median": 1.775249,
+          "p95": 1.976769,
+          "maximum": 1.976769
+        }
+      },
+      "auto": {
+        "n": 9,
+        "words": 34,
+        "errors": 7,
+        "wer": 0.20588,
+        "exact": 7,
+        "no_draft": 0,
+        "seconds": {
+          "median": 1.781868,
+          "p95": 2.169093,
+          "maximum": 2.169093
+        }
+      }
+    },
+    "clean_es": {
+      "es": {
+        "n": 4,
+        "words": 22,
+        "errors": 15,
+        "wer": 0.68182,
+        "exact": 1,
+        "no_draft": 0,
+        "seconds": {
+          "median": 1.550924,
+          "p95": 5.232712,
+          "maximum": 5.232712
+        }
+      },
+      "auto": {
+        "n": 4,
+        "words": 22,
+        "errors": 16,
+        "wer": 0.72727,
+        "exact": 1,
+        "no_draft": 1,
+        "seconds": {
+          "median": 1.739955,
+          "p95": 2.104412,
+          "maximum": 2.104412
+        }
+      },
+      "en": {
+        "n": 4,
+        "words": 22,
+        "errors": 27,
+        "wer": 1.22727,
+        "exact": 0,
+        "no_draft": 0,
+        "seconds": {
+          "median": 4.712063,
+          "p95": 5.316093,
+          "maximum": 5.316093
+        }
+      }
+    },
+    "clipped": {
+      "auto": {
+        "n": 2,
+        "words": 11,
+        "errors": 5,
+        "wer": 0.45455,
+        "exact": 0,
+        "no_draft": 0,
+        "seconds": {
+          "median": 2.10301,
+          "p95": 2.21474,
+          "maximum": 2.21474
+        }
+      },
+      "en": {
+        "n": 2,
+        "words": 11,
+        "errors": 7,
+        "wer": 0.63636,
+        "exact": 0,
+        "no_draft": 0,
+        "seconds": {
+          "median": 4.56304,
+          "p95": 7.156973,
+          "maximum": 7.156973
+        }
+      },
+      "es": {
+        "n": 1,
+        "words": 5,
+        "errors": 3,
+        "wer": 0.6,
+        "exact": 0,
+        "no_draft": 0,
+        "seconds": {
+          "median": 1.779884,
+          "p95": 1.779884,
+          "maximum": 1.779884
+        }
+      }
+    },
+    "noise": {
+      "en": {
+        "n": 2,
+        "words": 12,
+        "errors": 16,
+        "wer": 1.33333,
+        "exact": 0,
+        "no_draft": 0,
+        "seconds": {
+          "median": 5.647402,
+          "p95": 9.483842,
+          "maximum": 9.483842
+        }
+      },
+      "auto": {
+        "n": 2,
+        "words": 12,
+        "errors": 12,
+        "wer": 1.0,
+        "exact": 0,
+        "no_draft": 0,
+        "seconds": {
+          "median": 4.13255,
+          "p95": 5.26786,
+          "maximum": 5.26786
+        }
+      },
+      "es": {
+        "n": 1,
+        "words": 6,
+        "errors": 9,
+        "wer": 1.5,
+        "exact": 0,
+        "no_draft": 0,
+        "seconds": {
+          "median": 5.163539,
+          "p95": 5.163539,
+          "maximum": 5.163539
+        }
+      }
+    },
+    "mixed": {
+      "auto": {
+        "n": 2,
+        "words": 10,
+        "errors": 8,
+        "wer": 0.8,
+        "exact": 0,
+        "no_draft": 0,
+        "seconds": {
+          "median": 1.781734,
+          "p95": 2.017421,
+          "maximum": 2.017421
+        }
+      },
+      "en": {
+        "n": 2,
+        "words": 10,
+        "errors": 8,
+        "wer": 0.8,
+        "exact": 0,
+        "no_draft": 0,
+        "seconds": {
+          "median": 1.638179,
+          "p95": 1.723662,
+          "maximum": 1.723662
+        }
+      }
+    },
+    "nonspeech": {
+      "auto": {
+        "n": 2,
+        "words": 0,
+        "errors": 0,
+        "wer": null,
+        "exact": null,
+        "no_draft": 2,
+        "seconds": {
+          "median": 0.008269,
+          "p95": 0.00879,
+          "maximum": 0.00879
+        }
+      },
+      "en": {
+        "n": 2,
+        "words": 0,
+        "errors": 0,
+        "wer": null,
+        "exact": null,
+        "no_draft": 2,
+        "seconds": {
+          "median": 0.006251,
+          "p95": 0.006447,
+          "maximum": 0.006447
+        }
+      }
+    }
+  },
+  "dora": {
+    "control": {
+      "n": 3,
+      "peak_child_rss_kib": 700964,
+      "first_ready_s": {
+        "median": 7.636061,
+        "p95": 10.839125,
+        "maximum": 10.839125
+      },
+      "full_ready_s": {
+        "median": 7.636247,
+        "p95": 10.839673,
+        "maximum": 10.839673
+      },
+      "total_ready_s": 22.477442,
+      "cpu_s": 37.12
+    },
+    "balanced": {
+      "n": 3,
+      "peak_child_rss_kib": 673692,
+      "first_ready_s": {
+        "median": 4.681093,
+        "p95": 9.089825,
+        "maximum": 9.089825
+      },
+      "full_ready_s": {
+        "median": 5.766109,
+        "p95": 12.042308,
+        "maximum": 12.042308
+      },
+      "total_ready_s": 22.0507,
+      "cpu_s": 36.88
+    }
+  }
+}

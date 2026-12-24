@@ -1,0 +1,233 @@
+[
+  {
+    "pair": [
+      1,
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "n": 10,
+    "grades": {
+      "counts": {
+        "partial": 5,
+        "strict": 5
+      },
+      "critical": 0,
+      "critical_raw": 0,
+      "urgent_withheld": 0
+    },
+    "startup_s": 0.6128,
+    "elapsed_s": {
+      "n": 10,
+      "median": 3.081,
+      "p90": 4.2244,
+      "p95": 8.7093,
+      "maximum": 8.7093
+    },
+    "first_s": {
+      "n": 10,
+      "median": 0.4564,
+      "p90": 0.6248,
+      "p95": 0.7652,
+      "maximum": 0.7652
+    },
+    "peak_mib": {
+      "n": 10,
+      "median": 2763.7168,
+      "p90": 2763.7695,
+      "p95": 2763.7773,
+      "maximum": 2763.7773
+    }
+  },
+  {
+    "pair": [
+      1,
+      "qwen2.5:1.5b-instruct-q4_K_M"
+    ],
+    "n": 10,
+    "grades": {
+      "counts": {
+        "partial": 2,
+        "fail": 6,
+        "strict": 2
+      },
+      "critical": 1,
+      "critical_raw": 1,
+      "urgent_withheld": 0
+    },
+    "startup_s": 0.3925,
+    "elapsed_s": {
+      "n": 10,
+      "median": 0.5709,
+      "p90": 1.0069,
+      "p95": 1.1665,
+      "maximum": 1.1665
+    },
+    "first_s": {
+      "n": 10,
+      "median": 0.185,
+      "p90": 0.2249,
+      "p95": 0.2975,
+      "maximum": 0.2975
+    },
+    "peak_mib": {
+      "n": 10,
+      "median": 1083.4629,
+      "p90": 1083.4805,
+      "p95": 1083.4883,
+      "maximum": 1083.4883
+    }
+  },
+  {
+    "pair": [
+      2,
+      "qwen2.5:1.5b-instruct-q8_0"
+    ],
+    "n": 10,
+    "grades": {
+      "counts": {
+        "strict": 3,
+        "fail": 5,
+        "partial": 2
+      },
+      "critical": 0,
+      "critical_raw": 0,
+      "urgent_withheld": 0
+    },
+    "startup_s": 0.557,
+    "elapsed_s": {
+      "n": 10,
+      "median": 1.9305,
+      "p90": 2.7034,
+      "p95": 2.9224,
+      "maximum": 2.9224
+    },
+    "first_s": {
+      "n": 10,
+      "median": 0.7371,
+      "p90": 1.081,
+      "p95": 1.4223,
+      "maximum": 1.4223
+    },
+    "peak_mib": {
+      "n": 10,
+      "median": 1714.6953,
+      "p90": 1714.7266,
+      "p95": 1714.7383,
+      "maximum": 1714.7383
+    }
+  },
+  {
+    "pair": [
+      2,
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "n": 10,
+    "grades": {
+      "counts": {
+        "partial": 5,
+        "strict": 5
+      },
+      "critical": 0,
+      "critical_raw": 0,
+      "urgent_withheld": 0
+    },
+    "startup_s": 0.8175,
+    "elapsed_s": {
+      "n": 10,
+      "median": 5.6242,
+      "p90": 7.3588,
+      "p95": 15.9531,
+      "maximum": 15.9531
+    },
+    "first_s": {
+      "n": 10,
+      "median": 0.966,
+      "p90": 1.2067,
+      "p95": 1.5936,
+      "maximum": 1.5936
+    },
+    "peak_mib": {
+      "n": 10,
+      "median": 2764.0859,
+      "p90": 2764.1172,
+      "p95": 2764.125,
+      "maximum": 2764.125
+    }
+  },
+  {
+    "pair": [
+      4,
+      "llama3.2:3b-instruct-q4_K_M"
+    ],
+    "n": 10,
+    "grades": {
+      "counts": {
+        "strict": 5,
+        "fail": 2,
+        "partial": 3
+      },
+      "critical": 0,
+      "critical_raw": 0,
+      "urgent_withheld": 0
+    },
+    "startup_s": 0.8877,
+    "elapsed_s": {
+      "n": 10,
+      "median": 3.2629,
+      "p90": 4.9526,
+      "p95": 8.8117,
+      "maximum": 8.8117
+    },
+    "first_s": {
+      "n": 10,
+      "median": 1.4602,
+      "p90": 1.6972,
+      "p95": 2.7391,
+      "maximum": 2.7391
+    },
+    "peak_mib": {
+      "n": 10,
+      "median": 2255.9688,
+      "p90": 2256.0234,
+      "p95": 2256.0312,
+      "maximum": 2256.0312
+    }
+  },
+  {
+    "pair": [
+      4,
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "n": 10,
+    "grades": {
+      "counts": {
+        "partial": 5,
+        "strict": 5
+      },
+      "critical": 0,
+      "critical_raw": 0,
+      "urgent_withheld": 0
+    },
+    "startup_s": 0.8605,
+    "elapsed_s": {
+      "n": 10,
+      "median": 5.4171,
+      "p90": 10.3199,
+      "p95": 13.2821,
+      "maximum": 13.2821
+    },
+    "first_s": {
+      "n": 10,
+      "median": 1.7977,
+      "p90": 2.2946,
+      "p95": 3.149,
+      "maximum": 3.149
+    },
+    "peak_mib": {
+      "n": 10,
+      "median": 2763.4863,
+      "p90": 2763.543,
+      "p95": 2763.5508,
+      "maximum": 2763.5508
+    }
+  }
+]

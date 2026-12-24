@@ -1,0 +1,103 @@
+{
+  "checkpoint": "44213c9f4695fe3c30e9b66516631459e2bcf2ad",
+  "phase": "worker",
+  "turns": [
+    {
+      "prompt": "What causes leaves to change color in autumn?",
+      "answer": "En otoño, las hojas cambian de color por la disminución de la luz solar y las temperaturas frías. Cuando el día se acorta y el clima se enfría, los árboles dejan de producir clorofila, la sustancia que da color verde a las hojas. Al perderse la clorofila, otros pigmentos que estaban presentes desde siempre, como los carotenoides (que dan colores amarillos y naranjas) y los antraquinones (que dan colores rojos y morados), se vuelven visibles. Esto hace que las hojas se vuelvan amarillas, naranjas, rojas o moradas.",
+      "seconds": 22.156000000000006,
+      "first_text_s": 2.148,
+      "tokens": 156,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11369676800,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 17022582784,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 1,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 1,
+        "native_startup_s": 5.047
+      }
+    },
+    {
+      "prompt": "What makes the sky look blue?",
+      "answer": "El cielo se ve azul porque la luz del sol se dispersa más en las partículas del aire cuando tiene longitudes de onda más cortas, como el azul. Esta dispersión es mayor en el azul que en otros colores, por eso el cielo parece azul durante el día. Es como si el sol estuviera más cerca y la luz se dividiera en colores, y el azul se destacara.",
+      "seconds": 13.140999999999963,
+      "first_text_s": 0.749,
+      "tokens": 95,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11384840192,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 17025196032,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 1,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 3,
+        "native_startup_s": 5.047
+      }
+    },
+    {
+      "prompt": "How do bees help a garden?",
+      "answer": "Las abejas ayudan a los jardines porque polinizan las flores. Al volar de una flor a otra, recogen polen y lo trasladan de una planta a otra. Esto permite que las plantas se reproduzcan y produzcan frutos, como frutas y semillas. Sin abejas, muchas plantas no podrían reproducirse bien, lo que afectaría la salud y diversidad del jardín.",
+      "seconds": 24.98399999999998,
+      "first_text_s": 11.803,
+      "tokens": 99,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11350695936,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 17016717312,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 2,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 4,
+        "native_startup_s": 5.0
+      }
+    }
+  ],
+  "cancel_seconds": 0.047000000000025466,
+  "profile_isolation": true,
+  "recovered_owned_process": true,
+  "shutdown": true
+}

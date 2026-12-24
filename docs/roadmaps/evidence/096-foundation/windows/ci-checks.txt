@@ -1,0 +1,20 @@
+Selected excerpts. The GitHub job numbers and UTC timestamps identify the sources.
+Windows job 159213351244
+2026-12-24T05:28:56.1227958Z Ran 1072 tests in 174.637s
+2026-12-24T05:28:56.1228332Z OK (skipped=4)
+
+Windows job 159216634144
+2026-12-24T05:37:20.9191867Z Ran 1074 tests in 265.194s
+2026-12-24T05:37:20.9192180Z OK (skipped=4)
+2026-12-24T05:42:38.4781249Z KeyboardInterrupt
+2026-12-24T05:42:38.6374904Z ##[error]The operation was canceled.
+
+Windows job 159205352337
+2026-12-24T05:09:24.4825224Z ERROR: test_speech_failure_or_cancel_after_inference_keeps_previous_selection (test_rc_migrate.NativeMigrationTests.test_speech_failure_or_cancel_after_inference_keeps_previous_selection) (cancel=False)
+2026-12-24T05:09:24.4835227Z ERROR: test_speech_failure_or_cancel_after_inference_keeps_previous_selection (test_rc_migrate.NativeMigrationTests.test_speech_failure_or_cancel_after_inference_keeps_previous_selection) (cancel=True)
+2026-12-24T05:09:24.4841578Z Ran 1066 tests in 22.391s
+2026-12-24T05:09:24.4841838Z FAILED (errors=2, skipped=4)
+
+Windows job 159209676171
+2026-12-24T05:22:10.1966419Z   File "D:\a\Mia\Mia\qa\rc096\windows.py", line 187, in exercise
+2026-12-24T05:22:10.1970556Z AssertionError

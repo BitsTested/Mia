@@ -1,0 +1,93 @@
+"""Offline transport and failure-path checks. Run with repository on PYTHONPATH."""
+import io, json, mmap, os, subprocess, unittest, yaml
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from contextlib import contextmanager
+from unittest.mock import patch
+from qa.foundation import models as m
+
+TEMPLATE=b'test-jinja'
+HEADER=b'GGUFtokenizer.chat_template'+(8).to_bytes(4,'little')+len(TEMPLATE).to_bytes(8,'little')+TEMPLATE
+class Fake:
+    active=False
+    truncated=False
+    def __init__(self,binary,gguf):
+        assert not Fake.active
+        Fake.active=True
+        self.gguf=gguf
+        self.proc=SimpleNamespace(pid=os.getpid())
+        with open(gguf,'rb') as f:self.data=mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ)
+    def owned(self):return Fake.active
+    def close(self):self.data.close();Fake.active=False
+    def ensure_ready(self):return 'ready'
+    def diagnostics(self):return dict(startup_s=0.5,options={'num_ctx':2048})
+    @contextmanager
+    def _http(self,path,deadline,data=None):
+        if path=='/props':
+            raw=json.dumps(dict(model_path=str(self.gguf),total_slots=1,default_generation_settings={'n_ctx':2048},chat_template=TEMPLATE.decode())).encode()
+        else:
+            assert path=='/completion'
+            body=json.loads(data)
+            assert body['n_predict']==128 and body['id_slot']==0 and body['seed']==42 and body['temperature']==0.2
+            assert 'messages' not in body and 'prompt' in body
+            pieces=[dict(stop=False,content='Sí.'),dict(stop=True,stop_type='eos',id_slot=0,truncated=Fake.truncated,content='',timings=dict(cache_n=4,prompt_n=12,predicted_n=3,prompt_ms=23,predicted_ms=54))]
+            raw=b''.join(b'data: '+json.dumps(p).encode()+b'\n\n' for p in pieces)
+        r=io.BytesIO(raw)
+        r.status=200
+        yield r
+
+class Registry(unittest.TestCase):
+    def setUp(self):
+        folder=TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.base=Path(folder.name)
+        self.control=self.base/'control'
+        self.control.write_bytes(HEADER)
+        self.alt=self.base/'candidate'
+        self.alt.write_bytes(b'GGUF no template')
+        for k,v in (('NativeModel',Fake),('verify',lambda _:self.control),('candidate_file',lambda *_:self.alt)):
+            p=patch.object(m,k,v)
+            p.start()
+            self.addCleanup(p.stop)
+    def tearDown(self):
+        self.assertFalse(Fake.active)
+    def screen(self,index=2,explicit=True):
+        dest=self.base/str(index)
+        with patch('builtins.print'):
+            m.run(index,self.alt,self.base,dest,explicit)
+        return json.loads((dest/'models.json').read_bytes())
+    def test_raw(self):
+        pins={(r['tag'],r['id']):r['go_sha256'] for r in json.loads(Path(__file__).with_name('check.json').read_text())}
+        for i in [1,2,4]:
+            report=self.screen(i)
+            self.assertEqual(report['template_source'],'ollama_registry_raw')
+            self.assertEqual(len(report['arms']),2)
+            for arm in report['arms']:
+                self.assertEqual(arm['embedded_status'],'matched' if arm['model']==m.MODEL else 'missing')
+                self.assertEqual(len(arm['rows']),10)
+                for row in arm['rows']:
+                    self.assertEqual(row['prompt_sha256'],pins[(arm['model'],row['id'])])
+                    self.assertEqual(row['answer'],'Sí.')
+    def test_no_fallback(self):
+        with self.assertRaisesRegex(ValueError,'Cannot verify'):self.screen(2,False)
+    def test_embedded_beyond_header(self):
+        with self.alt.open('wb') as f:
+            f.write(b'GGUF')
+            f.seek(25<<20)
+            f.write(HEADER[4:])
+        with self.assertRaisesRegex(ValueError,'requires a missing'):self.screen()
+    def test_unreviewed(self):
+        with self.assertRaisesRegex(ValueError,'Unreviewed'):self.screen(5)
+    def test_wrong_digest(self):
+        with patch.dict(m.REGISTRY_TEMPLATES,{list(m.INVENTORY)[2]:'a'*64}):
+            with self.assertRaisesRegex(ValueError,'Unreviewed'):self.screen()
+    def test_truncated(self):
+        with patch.object(Fake,'truncated',True):
+            with self.assertRaisesRegex(ValueError,'truncated'):self.screen()
+    def test_workflow(self):
+        cfg=yaml.safe_load(Path('.github/workflows/096-foundation-template.yml').read_text())['jobs']['pair']
+        self.assertEqual(cfg['strategy']['matrix']['candidate'],[1,2,4])
+        for step in cfg['steps']:
+            if 'run' in step:subprocess.run(['bash','-n','-c',step['run'].replace('${{ matrix.candidate }}','1')],check=True)
+if __name__=="__main__":unittest.main(verbosity=2)

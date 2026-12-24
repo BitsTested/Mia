@@ -1,0 +1,13 @@
+--- a/mia_desktop_session.py
++++ b/mia_desktop_session.py
+@@ -126 +126,3 @@
+-        values = {"language":"auto", "spoken":self.active_profile=="owner", "microphone":None,
++        # A persisted input setting wins, independently of voice accent or text language.
++        default_language = "en" if getattr(self.model, "native_rc", False) is True else "auto"
++        values = {"language":default_language, "spoken":self.active_profile=="owner", "microphone":None,
+@@ -635 +637 @@
+-                first = early_group(reply["text"])
++                first = early_group(reply["text"], verified=True)
+@@ -643 +645 @@
+-            if first and 24 <= len(reply["text"]) - len(first) <= len(first):
++            if first:

@@ -1,0 +1,41 @@
+{
+  "checkpoint": "44213c9f4695fe3c30e9b66516631459e2bcf2ad",
+  "phase": "restart",
+  "turns": [
+    {
+      "prompt": "What can I see through a telescope at night?",
+      "answer": "Through a telescope at night, you can see celestial objects like stars, planets (such as Jupiter and Saturn), the Moon, and sometimes the Milky Way. With a good telescope and clear skies, you might also spot nebulae, galaxies, or even the rings of Saturn. However, what you see depends on the telescope's power, the sky's clarity, and light pollution. In cities, it's harder to see faraway objects due to artificial light. If you're in a rural area with dark skies, the experience is much better.",
+      "seconds": 16.51600000000002,
+      "first_text_s": 2.189,
+      "tokens": 111,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11372142592,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 16876281856,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 1,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 1,
+        "native_startup_s": 5.047
+      }
+    }
+  ],
+  "persisted_after_restart": true,
+  "offline_python_guard": true,
+  "offline_asr_load": true,
+  "shutdown": true
+}

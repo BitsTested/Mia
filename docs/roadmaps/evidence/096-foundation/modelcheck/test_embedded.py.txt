@@ -1,0 +1,79 @@
+import io, os, json, mmap
+from pathlib import Path
+from contextlib import contextmanager
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
+from hashlib import sha256
+import yaml
+import qa.foundation.models as m
+cfg=yaml.safe_load(Path('.github/workflows/096-foundation-models.yml').read_text())["jobs"]["pair"]
+assert tuple(cfg["strategy"]["matrix"]["candidate"])==m.CANDIDATES
+with TemporaryDirectory() as folder:
+    base = Path(folder)
+    store = base/'store'
+    (store/'blobs').mkdir(parents=True)
+    suffix = b'jinja-v1'
+    header = b'GGUF'+b'tokenizer.chat_template'+(8).to_bytes(4,'little')+len(suffix).to_bytes(8,'little')+suffix
+    control = base/'sha256-control'
+    control.write_bytes(header)
+    binary=base/'server'
+    binary.write_bytes(b'fake')
+    tag=list(m.INVENTORY)[1]
+    def blob(data,typ):
+        digest=sha256(data).hexdigest()
+        (store/'blobs'/('sha256-'+digest)).write_bytes(data)
+        return dict(digest='sha256:'+digest, mediaType='application/vnd.ollama.image.'+typ,size=len(data))
+    layers=[blob(header,'model'),blob(b'policy','license')]
+    manifest=store/'manifests/registry.ollama.ai/library'/tag.replace(':','/')
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text(json.dumps(dict(config=blob(b'cfg','config'),layers=layers)))
+    m.INVENTORY[tag]=dict(digest=m.sha(manifest),layers=layers)
+    weight=m.candidate_file(store,tag)
+    weight.write_bytes(header[:-1]+b'F')
+    try: m.candidate_file(store,tag)
+    except ValueError: pass
+    else: raise AssertionError
+    weight.write_bytes(header)
+    active=[]
+    class Fake:
+        def __init__(self,b,gguf):
+            assert not active
+            active.append(gguf)
+            self.gguf=gguf
+            self.proc=SimpleNamespace(pid=os.getpid())
+            with open(gguf,'rb') as f: self.map=mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ)
+        def ensure_ready(self):return 'ready'
+        def owned(self):return bool(active)
+        def diagnostics(self):return dict(startup_s=.5,options={'num_thread':4})
+        def close(self):self.map.close();assert active.pop()==self.gguf
+        @contextmanager
+        def _http(self,path,*args):
+            if path=='/props':
+                raw=json.dumps(dict(chat_template=suffix.decode(),model_path=str(self.gguf), total_slots=1, default_generation_settings=dict(n_ctx=2048))).encode()
+            else:
+                assert path=='/v1/chat/completions'
+                pieces=[dict(choices=[dict(delta=dict(content=None),finish_reason=None)]),dict(choices=[dict(delta=dict(content="Sí."),finish_reason=None)]),dict(choices=[dict(delta={},finish_reason='stop')]),dict(choices=[],timings=dict(cache_n=10,prompt_n=24,prompt_ms=12,predicted_n=5,predicted_ms=7))]
+                raw=b''.join(b'data: '+json.dumps(e).encode()+b'\n\n' for e in pieces)+b'data: [DONE]\n'
+            stream=io.BytesIO(raw)
+            stream.status=200
+            yield stream
+    with patch.object(m,'verify',return_value=control), patch.object(m,'NativeModel',Fake):
+        m.run(1,binary,store,base/'report')
+        result=json.loads((base/'report/models.json').read_bytes())
+        assert not active and len(result["arms"])==2
+        rows=[arm['rows'] for arm in result["arms"]]
+        assert len(rows[0])==10 and all(r['answer']=='Sí.' and r['first_after_start']==(n==0) for rows_ in rows for n,r in enumerate(rows_))
+        assert [r['messages'] for r in rows[0]]==[r['messages'] for r in rows[1]]
+        assert 'Kestrel' in rows[0][4]['messages'][0]['content']
+        assert all('Kestrel' not in str(r) for i,r in enumerate(rows[0]) if i!=4)
+        for _,_,q,_,*ctx in m.CASES:
+            turns=m.messages('gemma2:foo',q,*ctx)
+            assert turns[0]['role']=='user' and turns[0]['content'].startswith(m.MINIMAL)
+            assert [t['role'] for t in turns] in (['user'],['user','assistant','user'])
+        suffix=b'jinja-v2'
+        try:m.run(1,binary,store,base/'rejected')
+        except ValueError:pass
+        else:raise AssertionError
+        assert not active and json.loads((base/'rejected/models.json').read_bytes())['arms'][0]['failure']=='ValueError'
+print("Offline integrity, 20 simulated rows, template rejection, cleanup passed")

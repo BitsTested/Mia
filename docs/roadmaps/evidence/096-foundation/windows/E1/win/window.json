@@ -1,0 +1,43 @@
+{
+  "checkpoint": "44213c9f4695fe3c30e9b66516631459e2bcf2ad",
+  "phase": "window",
+  "step": "closing",
+  "prompt": "Why do stars twinkle at night?",
+  "timer_interval_ms": 20,
+  "streaming_ticks": 1073,
+  "hwnd_visible": true,
+  "owner_selected": true,
+  "approved_sprites": true,
+  "answer": "Los estrellas brilla de forma intermitente porque la luz que viaja desde ellas hasta nosotros pasa por la atmósfera terrestre, que está compuesta por capas de aire con diferentes densidades y temperaturas. Cuando la luz atraviesa estas capas, se refracta (se desvía) de forma constante y variable. Esta variación en la dirección de la luz hace que la estrella parezca moverse o brillar de forma inestable, como si estuviera \"tambaleándose\".  \n\nEste efecto es más visible en las estrellas cercanas al horizonte, porque la luz debe atravesar más capas de atmósfera.  \n\nEs importante notar que los planetas no brillan de forma tan variable como las estrellas porque están más cerca de nosotros y su luz no se dispersa tanto.  \n\nEn resumen: los estrellas brillan de forma intermitente por la refracción de la luz en la atmósfera terrestre.",
+  "first_visible_s": 30.149563999999998,
+  "reply_s": 30.156000000000006,
+  "timer_ticks": 1154,
+  "max_gap_ms": 47.000000000025466,
+  "median_gap_ms": 31.00000000000591,
+  "distinct_motion_frames": 12,
+  "runtime": {
+    "engine": "llama.cpp-b13171",
+    "runtime_verified_owned": true,
+    "requested_vulkan": false,
+    "available_ram_bytes": 11384143872,
+    "os_visible_ram_bytes": 17174360064,
+    "installed_ram_bytes": 17179869184,
+    "available_commit_bytes": 16983998464,
+    "external_power": true,
+    "battery_percent": null,
+    "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "runner_generation": 1,
+    "runner_threads": 4,
+    "runner_batch": 512,
+    "kv_cache_type": "f16",
+    "resident_models_count": 1,
+    "backend": "cpu",
+    "allocation": {
+      "placement": "cpu",
+      "context_length": 2048
+    },
+    "native_requests": 1,
+    "native_startup_s": 5.234
+  },
+  "graceful_exit": true
+}

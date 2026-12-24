@@ -1,0 +1,103 @@
+{
+  "checkpoint": "3aa7863458dd9886f5e8dd9def4efe64c1bd8bba",
+  "phase": "worker",
+  "turns": [
+    {
+      "prompt": "What causes leaves to change color in autumn?",
+      "answer": "Leaves change color in autumn because of changes in daylight and temperature. As days get shorter and temperatures drop, trees stop producing chlorophyll, the green pigment that gives leaves their color during the growing season. Without chlorophyll, other pigments in the leaf—like carotenoids (which give yellow and orange colors) and anthocyanins (which produce reds and purples)—become visible. The exact colors depend on the species of tree and how much sunlight and moisture the leaf receives. Once the leaves are no longer supported by the tree, they fall off.",
+      "seconds": 16.968999999999994,
+      "first_text_s": 1.573,
+      "tokens": 120,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11356463104,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 17049927680,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 1,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 1,
+        "native_startup_s": 5.157
+      }
+    },
+    {
+      "prompt": "What makes the sky look blue?",
+      "answer": "The sky looks blue because of a process called Rayleigh scattering. When sunlight enters the atmosphere, it hits molecules and small particles in the air. Sunlight is made up of different colors, each with its own wavelength. Blue light waves are shorter and scatter more than other colors when they hit these particles. This scattered blue light is what we see when we look up at the sky. The effect is stronger during the day when the sun is high, and the sky appears bluer. At sunrise or sunset, the sun is lower, and the light has to pass through more atmosphere, scattering the blue light out of our line of sight, which is why the sky turns red or orange.",
+      "seconds": 19.031000000000006,
+      "first_text_s": 0.744,
+      "tokens": 139,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11394891776,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 17075609600,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 1,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 3,
+        "native_startup_s": 5.157
+      }
+    },
+    {
+      "prompt": "How do bees help a garden?",
+      "answer": "Bees help gardens by pollinating flowers. When a bee visits a flower to collect nectar for food, it picks up pollen on its body. As it moves from flower to flower, it transfers that pollen to the stigma of another flower. This transfer helps the flower grow into a fruit or seed. Without bees, many plants wouldn’t reproduce as well, which means fewer fruits and vegetables in gardens. So, having bees in a garden leads to better plant growth and more harvests.",
+      "seconds": 24.437000000000012,
+      "first_text_s": 11.321,
+      "tokens": 99,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11378057216,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 17076125696,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 2,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 4,
+        "native_startup_s": 5.094
+      }
+    }
+  ],
+  "cancel_seconds": 0.06299999999998818,
+  "profile_isolation": true,
+  "recovered_owned_process": true,
+  "shutdown": true
+}

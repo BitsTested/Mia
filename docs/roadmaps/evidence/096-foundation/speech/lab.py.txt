@@ -1,0 +1,15 @@
+import inspect
+import json,sys,os
+from pathlib import Path
+from qa.rc096 import speech_compare as lab
+import mia_stream_speech as stream
+import mia_desktop_session as ds
+scope=dict(vars(stream))
+exec(inspect.getsource(stream.early_group).replace("85 or", "56 or").replace("end >= 80:", "end >= 32 and 24 <= len(text) - end <= end:"),scope)
+rows=[json.loads(i) for i in Path('docs/roadmaps/evidence/096-playtest/corrected/speech/spoken-groups.jsonl').read_text().splitlines()]
+lab.CASES=(("Dora","en",rows[1]["answer"]),("Dora","es",rows[3]["answer"]), ("Dora","en","A rainbow occurs when light refracts inside raindrops. The colors leave the drops at different angles."),lab.CASES[-1])
+assert [ds.early_group(i[2]) for i in lab.CASES[:1]]==[None]
+for arm in ("control","balanced"):
+ print(json.dumps(dict(arm=arm)),flush=True)
+ ds.early_group = stream.early_group if arm=="control" else scope["early_group"]
+ lab.run(Path("/dev/shm/rc/speechvoices"))
