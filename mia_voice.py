@@ -570,12 +570,13 @@ class LocalSpeech:
             self.load(download=False)
         started = perf_counter()
         backend = self.model if decoder is None else decoder
-        # After a failed automatic detection, a forced-language retry used
-        # up to five extra stochastic decodes on poor audio. Keep the
-        # five-beam result for explicit review instead of sampling guesses.
+        # With English or Spanish selected, including a forced retry, keep
+        # the first five-beam draft for review. Up to five extra random
+        # guesses delayed uncertain speech. Auto detection stays unchanged.
         retry = decoder is not None and language != "auto"
         try:
-            segments, info = self._segments(backend, audio, language, deterministic=retry)
+            segments, info = self._segments(backend, audio, language,
+                                            deterministic=retry or language in ("en", "es"))
         except _NoSpeechFrames:
             # Independent clauses can still contain speech. Keep the same
             # bounded bilingual check before rejecting the capture.

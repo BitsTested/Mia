@@ -52,6 +52,36 @@ class CaptureTests(TestCase):
         self.assertEqual(calls, [[1, 2, 3], [1, 3, 3], [1, 2, 3]])
         self.assertEqual(vars(model), {})
 
+    def test_selected_input_language_returns_one_unedited_beam_draft_for_review(self):
+        for language, text in (("en", "Don't call Rosa before 9."), ("es", "No llames a Rosa antes de las 9.")):
+            with self.subTest(language=language), TemporaryDirectory() as folder:
+                speech = voice.LocalSpeech()
+                audio = object()
+                speech.record = Mock(return_value=audio)
+                speech.model = Mock()
+                speech.model.transcribe.return_value = (
+                    [SimpleNamespace(text=text)], SimpleNamespace(language=language, language_probability=1.0))
+                model = SimpleNamespace(native_rc=True, answer=Mock(), repair_transcript=Mock())
+                session = DesktopSession(Path(folder)/"temp.db", model, speech, review_first=True)
+                try:
+                    session.configure(language, True, None)
+                    review = session.listen(Mock())
+                    speech.model.transcribe.assert_called_once()
+                    request = speech.model.transcribe.call_args
+                    self.assertIs(request.args[0], audio)
+                    self.assertEqual(request.kwargs["language"], language)
+                    self.assertEqual(request.kwargs["temperature"], 0.0)
+                    self.assertEqual(request.kwargs["beam_size"], 5)
+                    self.assertTrue(request.kwargs["word_timestamps"])
+                    self.assertTrue(request.kwargs["vad_filter"])
+                    self.assertFalse(review["recognition_retry"])
+                    self.assertEqual((review["original"], review["suggestion"]), (text, text))
+                    self.assertIsNotNone(session.pending)
+                    model.repair_transcript.assert_not_called()
+                    model.answer.assert_not_called()
+                finally:
+                    session.close()
+
     def test_auto_failure_one_reviewed_beam_retry_without_temperature_sampling(self):
         speech = voice.LocalSpeech()
         speech.model = Mock()
