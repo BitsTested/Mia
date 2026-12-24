@@ -81,7 +81,16 @@ def run(mode,index,binary,store,dest):
                                     payload=trial(payload,question,ctx,arm=="D")
                             sent.append(dict(messages=payload,assembly_ms=1000*(perf_counter()-t)))
                             return payload,risk
-                        with patch.object(app,'messages',hook):
+                        prepare=app.prepare
+                        def context(mind,message):
+                            ctx,ms=prepare(mind,message)
+                            if arm=="R":
+                                from qa.conversation.continuity import adjust
+                                t=perf_counter()
+                                ctx=adjust(mind,message,ctx)
+                                ms+=1000*(perf_counter()-t)
+                            return ctx,ms
+                        with patch.object(app,'messages',hook),patch.object(app,'prepare',context):
                             row=query(session,q)
                         status=Path(f"/proc/{model.proc.pid}/status").read_text().splitlines() if model.proc else []
                         row.update(meta,position=pos,arm=arm,mode=mode,server=model.diagnostics(),
