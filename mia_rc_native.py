@@ -112,7 +112,9 @@ def _chatml(messages, *, embedded=False):
         if (set(item) != {"role", "content"} or not isinstance(text, str) or "<|" in text
                 or role not in (("system",) if i == 0 else ("user", "assistant"))):
             raise ValueError("Unsupported message")
-        if turns and role == turns[-1][0]:
+        # In the pinned native template a separate user message keeps a prior
+        # report distinct from the active question after a withheld draft.
+        if not embedded and turns and role == turns[-1][0]:
             turns[-1][1] += "\n\n" + text
         else:
             turns.append([role, text])

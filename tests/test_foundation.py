@@ -83,6 +83,7 @@ class FoundationTests(TestCase):
         text=self.ask("My housemate is coming in. Is that OK?", "She can go inside.")
         self.assertNotEqual(text,"She can go inside.")
         self.assertNotIn("Yes, wait inside.",self.out[0])
+        self.assertIn("Can I stay here?<|im_end|>\n<|im_start|>user\nMy housemate", self.out[0])
 
     def test_context_overflow_returns_control_without_discarding_request(self):
         paths=[]

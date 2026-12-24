@@ -18,7 +18,9 @@ from mia_turn_facts import new_topic
 
 # Keep a stable prefix across languages and turns. Distinct role delimiters
 # distinguish assistant drafts from observations supplied by the user.
-PREFIX = ("You are MIA, a warm, direct offline companion. Be natural and concise. "
+PREFIX = ("You are MIA, a warm, direct offline companion. Answer only the latest request. "
+          "Use one or two short spoken sentences unless more detail is needed or requested. "
+          "Skip introductions, lists and markdown in ordinary conversation. "
           "Never invent experiences or facts. Admit uncertainty. Previous replies can be wrong. "
           "Respect corrections, unchanged details and safety limits. Address user actions in second person.")
 # Topic links improve lexical recall across languages. Only use categories
@@ -96,7 +98,7 @@ def messages(question, context):
     if _DEVICE.search(fold(question)):
         system += " This reply runs locally on CPU using Qwen3 4B through llama.cpp. Other GPU activity is unknown."
     if risk:
-        system += " "+risk
+        system += " Put urgent actions first. Preserve who is affected. "+risk
     notes = []
     for row in context["relevant_memories"]:
         notes.append(("Shared report" if row.get("shared") else "User's own words", row["text"]))
