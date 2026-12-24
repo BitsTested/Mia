@@ -1,8 +1,12 @@
 from unittest import TestCase
 from unittest.mock import Mock, patch
-from tkinter import TclError
+
 
 from mia_sprite import WalkingSprite, reconstructed_walk
+
+
+class TclError(Exception):
+    """Stand-in for headless runners without Tk installed."""
 
 
 class WalkPreparation(TestCase):

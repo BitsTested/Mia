@@ -67,9 +67,49 @@ def legacy(root):
     return result
 
 
+def probe(root, explicit=None):
+    result = {}
+    for mode in ("auto","explicit"):
+        base = explicit if mode=="explicit" and explicit else root
+        path = base/("paired-recognition-"+mode)/(mode+".jsonl")
+        head,*rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines()]
+        speech = [r for r in rows if r["words"]]
+        quiet = [r for r in rows if not r["words"]]
+        if (len(speech) != (48 if head["source"] else 38) or len(quiet)!=2
+                or len({r["sha256"] for r in rows}) != len(rows) or head["mode"] != mode):
+            raise ValueError(path)
+        if any(("raw_onset" in r) != bool(r["pad_ms"]) or set(r["order"]) !=
+               ({"control","zero_temp","raw_onset"} if r["pad_ms"] else {"control","zero_temp"})
+               for r in rows):
+            raise ValueError("Unmatched recognition variants")
+        def summary(group, variant):
+            trials = [r[variant] for r in group]
+            return dict(words=sum(r["words"] for r in group),
+                        exact=sum(t["errors"]==0 for t in trials),
+                        errors=sum(t["errors"] for t in trials),
+                        rejected=sum(t["recognition_failed"] for t in trials),
+                        listen_ms=dist([t["listen_ms"] for t in trials]))
+        report = dict(job=head["job"], revision=head["head"], nonspeech_false_drafts=[(r["id"],arm) for r in quiet
+                                               for arm in r["order"] if r[arm]["draft"]])
+        for variant in ("raw_onset","zero_temp"):
+            # Omit unmodified onset trials from both sides of that comparison.
+            eligible = [r for r in speech if variant in r]
+            by_locale = {}
+            for locale in ("all","en-us","es-419","es-VE"):
+                group = [r for r in eligible if locale=="all" or r["locale"]==locale]
+                if group:
+                    by_locale[locale] = {arm:summary(group,arm) for arm in ("control",variant)}
+            by_locale["better"] = [r["id"] for r in eligible if r[variant]["errors"]<r["control"]["errors"]]
+            by_locale["worse"] = [r["id"] for r in eligible if r[variant]["errors"]>r["control"]["errors"]]
+            report[variant] = by_locale
+        result[mode] = report
+    return result
+
+
 def voice(root):
     result = {}
     by_arm = {"control":[], "candidate":[]}
+    identity = {}
     for block in (0,1):
         exp = {arm:read(root/f"{block}-{arm}.jsonl") for arm in by_arm}
         paired(exp,lambda r:(r["reference"],r["pcm_sha256"],r["engine"]))
@@ -77,6 +117,9 @@ def voice(root):
             if exp["candidate"][0][k] != exp["control"][0][k]:
                 raise ValueError("Changed control "+k)
         for arm,(head,rows) in exp.items():
+            state = (head["source"],head["application_sha256"],head["job"],head["cpu"])
+            if identity.setdefault(arm,state) != state:
+                raise ValueError("Different application or host across conversations")
             if len(rows) != 6 or head["arm"] != arm or head["block"] != block:
                 raise ValueError(arm)
             by_arm[arm] += [dict(r,block=block) for r in rows]
@@ -99,4 +142,5 @@ def voice(root):
 
 if __name__=="__main__":
     root=Path(sys.argv[1])
-    print(json.dumps((legacy if (root/"legacy-asr").exists() else voice)(root), indent=2))
+    report = legacy if (root/"legacy-asr").exists() else probe if (root/"paired-recognition-auto").exists() else voice
+    print(json.dumps(report(*map(Path,sys.argv[1:])), indent=2))

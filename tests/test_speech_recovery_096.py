@@ -82,6 +82,37 @@ class CaptureTests(TestCase):
                 finally:
                     session.close()
 
+    def test_forced_retry_rejects_runaway_repetition_without_editing_a_real_draft(self):
+        repeated = "No, " * 36 + "no."
+        for text, seconds, reject in ((repeated, 2, True), ("Wait! " * 50, 3, True),
+                                      (repeated, 10, False), ("No, no, no, yo no dije eso.", 1, False)):
+            with self.subTest(seconds=seconds, text=text), TemporaryDirectory() as folder:
+                speech = voice.LocalSpeech()
+                speech.model = Mock()
+                speech.record = Mock(return_value=SimpleNamespace(size=seconds * 16000))
+                decoder = Mock()
+                decoder.transcribe.side_effect = [
+                    ([], SimpleNamespace(language="fr", language_probability=.5)),
+                    ([SimpleNamespace(text=text)], SimpleNamespace(language="en", language_probability=1.0))]
+                model = SimpleNamespace(native_rc=True, answer=Mock(), repair_transcript=Mock())
+                session = DesktopSession(Path(folder)/"temp.db", model, speech, review_first=True)
+                try:
+                    session.configure("auto", True, None)
+                    with patch("mia_desktop_session._capture_decoder", return_value=decoder):
+                        if reject:
+                            with self.assertRaisesRegex(ValueError, "Speech was too uncertain"):
+                                session.listen(Mock())
+                            self.assertIsNone(session.pending)
+                        else:
+                            review = session.listen(Mock())
+                            self.assertEqual((review["original"], review["suggestion"]), (text, text))
+                            self.assertIsNotNone(session.pending)
+                    self.assertEqual(decoder.transcribe.call_count, 2)
+                    model.answer.assert_not_called()
+                    model.repair_transcript.assert_not_called()
+                finally:
+                    session.close()
+
     def test_auto_failure_one_reviewed_beam_retry_without_temperature_sampling(self):
         speech = voice.LocalSpeech()
         speech.model = Mock()
