@@ -1,0 +1,109 @@
+"""Narrow verification for a draft relaying someone else's facts.
+
+Only affirmative readings of certain easily confused claims get checked.
+Matching a literal report establishes provenance, never physical truth.
+"""
+import re
+
+from mia_rc_dialogue import fold
+
+_REPORT = re.compile(
+    r"\b(?:summari[sz]e|recap|relay|report (?:what|this|the)|what (?:do we|is actually) know|"
+    r"(?:what|how) (?:should|can|do) i (?:say|tell|explain)|help me (?:say|tell|explain)|"
+    r"what did (?:they|he|she|i) (?:actually )?say|tell (?:dispatch|the|my|our)|"
+    r"(?:draft|write|send|compose|text)\b.{0,51}\b(?:text|warning|message|request|note|email|update|them|her|him|my)|"
+    r"resume(?:lo|me)|resume (?:lo|el|la)|resumen|mensaje|mensajito|informar|cuentale|contarle|"
+    r"escribele|avisale|dile a|(?:como|que) (?:le|les) digo|que (?:les |nos )?consta|que sabemos|que dijo)\b")
+
+_CLAIM = re.compile(
+    r"\b(?:safe (?:route|way|passage|detour|crossing) (?:here|ahead|is|via|available)|"
+    r"(?:road|route|path|bridge|crossing|way|area|it) (?:is|was|looks) (?:now )?(?:clear|safe|open)|"
+    r"(?:ruta|via|camino|puente) (?:ya )?(?:esta|es) (?:despejad[ao]|segur[ao]|abiert[ao])|"
+    r"(?:i|we) (?:actually )?(?:found|recovered|picked up|saw|witnessed|know)|"
+    r"encontre|encontramos|recogimos|presencie|yo vi|"
+    r"(?:they|he|she) (?:said|told (?:us|me)|reported|confirmed) (?:that )?(?:he|she|they|i) \w+|"
+    r"(?:they|we|i|it|this) (?:was|has been|is|have been) (?:approved|inspected|authorized|cleared|confirmed|reopened)"
+    r")\b")
+_UNCERTAIN = re.compile(
+    r"\b(?:if|whether|unless|maybe|think|might|could|unknown|unsure|wonder|not|never|no|cannot|"
+    r"can't|didn't|don't|wasn't|hasn't|isn't|sin|si|quizas|posible|duda|desconoc\w*|"
+    r"verify|please confirm|check (?:that|if)|until|once|make sure|wish|hope|suppose|imagine|"
+    r"only know|all i know|what i know|how do|cuando|hasta que)\b")
+_REVISION = re.compile(r"\b(?:correction|actually|instead|no longer|anymore|withdraw|rectifico|correccion|ya no)\b")
+
+
+def _clauses(text):
+    clean = fold(re.sub(r"\bsí\b", "yes", text, flags=re.I)).replace("’", "'").replace("*", "")
+    for part in re.findall(r"[^.!?;\n]+[.!?;]?", clean):
+        if part.endswith("?"):
+            continue
+        for clause in re.split(r"\b(?:but|pero|however|although)\b", part):
+            yield clause.strip(' .!;,“”"\'«»')
+
+
+def unsupported(answer, question, prior):
+    """Do not infer corroboration from a previous assistant answer or a shared keyword."""
+    if not _REPORT.search(fold(question)):
+        return False
+    witness_query = re.search(r"\b(?:saw|see|seen|witness\w*|vi|visto|presenci\w*)\b",
+                              fold(question))
+    def asserted(c):
+        # No statement by the user means unknown, including whether they
+        # *did not* see an event. Do not supply either side of that answer.
+        if witness_query and re.search(r"\b(?:(?:i|we) (?:didn't|did not|never) (?:see|witness)|"
+                                       r"no (?:vi|vimos|presencie))\b",c):
+            return True
+        for match in _CLAIM.finditer(c):
+            if not _UNCERTAIN.search(c[:match.start()]):
+                if c[:match.start()].endswith("all ") or c[:match.start()].endswith("what "):
+                    continue
+                if match[0].endswith(" know") and re.match(r" (?:what|how|only|nothing|little|why|who|that you|if|whether)\b",c[match.end():]):
+                    continue
+                return True
+        return False
+    claims = [c for c in _clauses(answer) if asserted(c)]
+    if not claims:
+        return False
+    # Replacing an earlier speaker, object, verb or destination invalidates
+    # a literal match. Limit evidence to visible user messages in this session.
+    reports = set()
+    for source in [*prior, question]:
+        for c in _clauses(source):
+            if _REVISION.search(c):
+                reports.clear()
+            if not _UNCERTAIN.search(c) or (witness_query and asserted(c)):
+                reports.add(c)
+    return any(c not in reports for c in claims)
+
+
+def factual_request(payload, question, turns, spanish):
+    """Reframe short reports only. Leave advice, editing and mixed tasks alone."""
+    q = fold(question)
+    if (not turns or len(question) > 280 or not _REPORT.search(q)
+            or re.search(r"\b(?:warning|warn|request|leave out|omit|without|exclude|private|"
+                         r"tell if|tell whether|story|poem|fiction|joke|imagine|advertencia|sin|omite|cuento|broma|privad\w*)\b",q)):
+        return payload
+    # In longer discussions, only use this for an explicit evidence question.
+    if len(turns)>1 and not re.search(r"\b(?:what (?:we|do we) know|que (?:les |nos )?consta|que sabemos)\b",q):
+        return payload
+    records = []
+    for turn in turns:
+        for sentence in re.split(r"(?<=[?.!])\s+", turn["user"]):
+            if sentence.endswith("?"):
+                # Do not lose information carried in a premise or restriction.
+                if (len(turns)==1 or len(sentence)>90 or
+                        re.search(r"\b(?:must|cannot|can't|allerg\w*|never|prohibit\w*|"
+                                  r"forbid\w*|debo|prohib\w*|alerg\w*|nunca|sin)\b|\d",fold(sentence))):
+                    return payload
+            else:
+                records.append(sentence)
+    if not records or sum(map(len,records))>900:
+        return payload
+    system = payload[0]["content"].replace(" Address user actions in second person.", "")
+    source = "\n".join("- "+r for r in records)
+    tail = ("Redacta solo el texto pedido. Usa las palabras originales siempre que sea posible. "
+            "Diferencia lo observado de lo supuesto. No añadas detalles ni consejos." if spanish
+            else "Write only the requested text. Use original wording where possible. "
+            "Keep reported speech distinct from direct observations. Add no details or advice.")
+    return [dict(role="system",content=system),
+            dict(role="user",content="User reports:\n"+source+"\n"+question+"\n"+tail)]

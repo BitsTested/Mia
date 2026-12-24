@@ -2241,6 +2241,10 @@ class Mind:
                     local = notice(message, context)
                     if local:
                         reply = local
+            if str(exc) == "unverified_report":
+                reply = ("No pude verificar los detalles del borrador. Distingue lo que observaste de lo que te contaron."
+                         if context.get("language")=="es" else
+                         "I couldn't verify the draft. Keep what you observed separate from what others told you.")
             if str(exc) == "ownership_mismatch":
                 reply = ("Descarté la respuesta porque confundí de quién era el recuerdo."
                          if context.get("language")=="es" else

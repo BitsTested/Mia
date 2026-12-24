@@ -12,6 +12,8 @@ from mia_context import everyday_check_in, rank_records, terms
 from mia_foundation_safety import guidance, reject
 from mia_foundation_facts import anchor, grounding
 import mia_foundation_incidents as incidents
+from mia_foundation_relay import factual_request, unsupported
+from mia_foundation_numbers import check as calculation
 from mia_inference_http import StreamBudget
 from mia_output_contract import OutputContractError, rejection_reason
 from mia_rc_dialogue import language_request, fold
@@ -91,7 +93,15 @@ def prepare(mind, message):
     prior = [r["user"] for r in turns]
     rows, lessons = _memory(mind, message, prior)
     retrieval = (perf_counter()-start)*1000
-    language = language_request(message) or conversational_language(message, getattr(mind,"language","en"))
+    explicit = language_request(message)
+    language = explicit or conversational_language(message, getattr(mind,"language","en"))
+    # Declarative Spanish often has neither an inverted question mark
+    # nor a greeting. Respect explicit requests and English context.
+    if language=="en" and not explicit:
+        words=set(re.findall(r"\w+",fold(message)))
+        if (len(words & {"la","que","cuando","toda","del","otra","mas","me","las","los","una","es","como","con","a","y"}) >= 4
+                and not words & {"english","ingles","translate","traduce","the","please","what","my","can","you"}):
+            language="es"
     if hasattr(mind, "_language"):
         mind._language(language)
     return dict(foundation=True, language=language, relevant_memories=rows, knowledge=lessons,
@@ -139,6 +149,12 @@ def messages(question, context):
         if not risk and item.get("mia") and "<|" not in item["mia"]:
             payload.append({"role":"assistant","content":item["mia"]})
     payload.append({"role":"user", "content":question})
+    if not risk and "input_mode" not in context:
+        hint = calculation(question)
+        if hint:
+            payload[-1]["content"] += ("\nCálculo: " if spanish else "\nCalculation note: ") + hint
+        else:
+            payload = factual_request(payload, question, turns, spanish)
     return payload, risk
 
 
@@ -175,6 +191,8 @@ def answer(model, message, context):
     saved = [r["text"] for r in records]
     if not failure and (reject(text,message,prior,saved) or incidents.reject(text,message,prior,saved)):
         failure = "unverified_action"
+    if not failure and unsupported(text, message, prior if risk else prior[-4:]):
+        failure = "unverified_report"
     if not failure and records:
         failure = ownership_issue(text,[report(r["text"]) for r in records if not r.get("shared")],message) or None
     if everyday_check_in(message) == "message_check_in" and any(

@@ -2,7 +2,7 @@ name: MIA 0.9.6 controlled provisioned 0.9.5 to native recovery
 
 on:
   push:
-    branches: [mia/096-rc-recovery, mia/096-foundation-rebuild, mia/096-final-qualification]
+    branches: [mia/096-rc-recovery, mia/096-foundation-rebuild, mia/096-final-qualification, mia/096-conversation-final-recovery]
     paths: ['tools/build_application_archive.py', 'mia_foundation*.py', 'mia_stream_speech.py', 'mia_rc_*.py', 'mia_cognition.py', 'mia_mind.py', 'mia_desktop_session.py', '.github/workflows/096-rc-chain.yml']
   workflow_dispatch:
 
@@ -14,7 +14,7 @@ env:
 
 jobs:
   windows-chain:
-    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && (github.ref == 'refs/heads/mia/096-rc-recovery' || github.ref == 'refs/heads/mia/096-foundation-rebuild' || github.ref == 'refs/heads/mia/096-final-qualification')
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && (github.ref == 'refs/heads/mia/096-rc-recovery' || github.ref == 'refs/heads/mia/096-foundation-rebuild' || github.ref == 'refs/heads/mia/096-final-qualification' || github.ref == 'refs/heads/mia/096-conversation-final-recovery')
     runs-on: windows-latest
     timeout-minutes: 45  # extended consecutive turns, unchanged per-request timeout
     steps:

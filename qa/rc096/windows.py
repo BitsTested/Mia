@@ -13,9 +13,9 @@ from threading import Event
 from time import monotonic, sleep
 
 ROOT = Path(__file__).resolve().parents[2]
-QUALIFICATION = "refs/heads/mia/096-final-qualification"
-SOAK_REFS = ("refs/heads/mia/096-foundation-rebuild", QUALIFICATION)
-LAB = os.getenv("GITHUB_REF") == QUALIFICATION and os.getenv("MIA_096_WINDOW_LAB") == "1"
+QUALIFICATION = ("refs/heads/mia/096-final-qualification", "refs/heads/mia/096-conversation-final-recovery")
+SOAK_REFS = ("refs/heads/mia/096-foundation-rebuild", *QUALIFICATION)
+LAB = os.getenv("GITHUB_REF") in QUALIFICATION and os.getenv("MIA_096_WINDOW_LAB") == "1"
 
 
 def report(phase, **values):
