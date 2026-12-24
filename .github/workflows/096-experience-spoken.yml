@@ -2,7 +2,7 @@ name: MIA 0.9.6 paired Qwen voice conversations
 on:
   push:
     branches: [mia/096-experience-recovery]
-    paths: ['.github/workflows/096-experience-spoken.yml']
+    paths: ['.github/workflows/096-experience-spoken.yml', 'qa/experience/updates.json']
 permissions:
   contents: read
 jobs:

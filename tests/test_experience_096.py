@@ -48,7 +48,7 @@ class ConversationEvidence(TestCase):
 
     def test_status_in_spanish_and_unrelated_contexts(self):
         from tests.test_qualification import prompt
-        p,_ = prompt("¿Qué aviso pongo en el grupo?", ["El pedido sigue sin confirmar."], language="es")
+        p,_ = prompt("¿Qué aviso pongo en el grupo?", ["El equipo sigue sin revisar."], language="es")
         self.assertIn("fuente",p[-1]["content"])
         p,_ = prompt("Could you translate your previous message?", ["The deadline is unconfirmed."])
         self.assertIn("old answer",str(p))
@@ -57,10 +57,10 @@ class ConversationEvidence(TestCase):
 
     def test_followup_never_discards_original_loan_or_change(self):
         from tests.test_qualification import prompt
-        from mia_foundation import _ROLES
+        from mia_foundation import PREFIX
         history=["Ruth borrowed my scarf and lent me her coat.", "Correction, it was her jacket."]
         p,_=prompt("¿Qué le debo devolver?",history,language="es")
-        self.assertTrue(p[0]["content"].startswith(_ROLES))
+        self.assertTrue(p[0]["content"].startswith(PREFIX))
         self.assertEqual(history, [m["content"] for m in p[:-1] if m["role"]=="user"])
         p,_=prompt("I, how are you doing?")
         self.assertEqual(len(p), 2)
@@ -70,3 +70,12 @@ class ConversationEvidence(TestCase):
         from mia_foundation_relay import unsupported
         self.assertTrue(unsupported("The bridge is now safe.", "Can you update the text?",
                                     ["Nobody inspected the bridge."]))
+
+
+    def test_tentative_plans_do_not_become_inspection_reports(self):
+        from tests.test_qualification import prompt
+        for q in ("They think it might move, but no one checked. Write a message for my team.",
+                  "The singer has not been confirmed. Write a short update for our group.",
+                  "Quizás lo cambien. Sigue sin revisar. ¿Qué aviso pongo en el grupo?"):
+            payload,_=prompt(q)
+            self.assertEqual(q,payload[-1]["content"])

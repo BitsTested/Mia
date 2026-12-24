@@ -9,6 +9,8 @@ from qa.selection.fetch import verify,sha,PINS
 
 
 def cases(panel):
+    if panel=="narrow":
+        return cases("extend")+cases("updates")
     if panel=="focus":
         full=cases("extend")
         return [full[i] for i in (2,4,5,7)]

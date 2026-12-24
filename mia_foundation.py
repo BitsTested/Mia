@@ -38,28 +38,6 @@ _DEVICE = re.compile(r"\b(gpu|vulkan|cpu|radeon|running locally|offline|sin inte
 _GENERIC = set("what today how where which tell said come came doing like yes think good morning hello hi mia help sorry thanks please about why could make want just also your here when esto eso esta hacer ahora antes gracias hola favor".split())
 
 
-# Keep default brevity for casual conversation. When a loan changes
-# direction, distinguish the speaker from the borrower, even across turns.
-_ROLES = ("You are MIA, a warm, direct offline companion. Respond naturally and briefly. "
-          "Use the user's facts, not your guesses. Track who did what. Keep unchanged details "
-          "and restrictions when correcting. Never invent missing information.")
-_SHORT = _ROLES.replace("Respond naturally and briefly.",
-                        "Give one or two short spoken sentences unless asked for detail. Skip lists and markdown.")
-_LOAN = re.compile(r"\b(?:borrow(?:s|ed|ing)?|lent|loaned|prest(?:e|o|ad[oa]s?)(?! atencion))\b")
-_RETURN = re.compile(r"\b(?:it|mine|whose|back|returned?|owe|belongs?|him|her|ella|suyo|devol\w*|devuel\w*|tuyo|mio)\b")
-_CLOCK = re.compile(r"\b(?:\d{1,2}:[0-5]\d|a las \w+|o'clock|past \w+)\b")
-
-
-def _relational(question, prior):
-    q = fold(question)
-    recent = fold(" ".join(prior[-2:])[-520:])
-    if _LOAN.search(q) or (_RETURN.search(q) and _LOAN.search(recent)):
-        return True
-    return bool(_CLOCK.search(q+" "+recent)
-                and re.search(r"\b(?:lleg\w*|arriv\w*|delay\w*|tardo|retras\w*|late)\b",q+" "+recent)
-                and re.search(r"\b(?:minutes?|minutos?|hora|delay\w*|retras\w*)\b",q+" "+recent))
-
-
 def _memory(mind, question, history):
     """Re-read live rows on every lookup. Never carry saved records across a deletion."""
     q = fold(question)
@@ -177,15 +155,7 @@ def messages(question, context):
             payload[-1]["content"] += ("\nCálculo: " if spanish else "\nCalculation note: ") + hint
         else:
             draft = factual_request(payload, question, turns, spanish)
-            if draft is payload:
-                draft = status_draft(payload, question, spanish)
-            if draft is not payload:
-                return draft, risk
-        # Keep instructions for urgent situations, saved evidence, channel
-        # checks and reports unchanged. Only vary ordinary dialogue.
-        if not saved and not context["knowledge"]:
-            prefix = _ROLES if _relational(question, prior) else _SHORT
-            payload[0]["content"] = prefix + system[len(PREFIX):]
+            payload = status_draft(payload, question, spanish) if draft is payload else draft
     return payload, risk
 
 

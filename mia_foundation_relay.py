@@ -118,17 +118,18 @@ def factual_request(payload, question, turns, spanish):
 # an earlier question. Keep the user's actual wording and exclude drafts.
 _BULLETIN = re.compile(
     r"\b(?:summari[sz]e|resum(?:elo|eme|o|ir)|(?:update|revise|redact\w*|actualiz\w*|escrib\w*)\b"
-    r".{0,48}\b(?:text|warning|notice|message|report|aviso|mensaje|nota|grupo|chat)|"
+    r".{0,48}\b(?:text|warning|notice|message|report|bulletin|aviso|mensaje|nota|grupo|chat)|"
     r"(?:what|how) (?:should|can|do) i text|(?:aviso|mensaje|nota)\b.{0,32}\b(?:pongo|escribo|mando|envio))\b")
 _UNCHECKED = re.compile(
-    r"\b(?:unverified|unchecked|unconfirmed|untested|(?:nobody|no one|not|never|hasn't|haven't|wasn't|isn't) "
-    r"(?:(?:has|been|yet) ){0,2}(?:checked|inspected|tried|tested|confirmed|verified|cleared)|"
-    r"sin (?:revisar|confirmar|verificar|comprobar|probar)|(?:nadie|no se) (?:ha )?(?:revis\w*|verific\w*|comprob\w*|probad\w*))\b")
+    r"\b(?:unverified|unchecked|untested|(?:nobody|no one|not|never|hasn't|haven't|wasn't|isn't) "
+    r"(?:(?:has|been|yet) ){0,2}(?:checked|inspected|tried|tested|verified|cleared)|"
+    r"sin (?:revisar|verificar|comprobar|probar)|(?:nadie|no se) (?:ha )?(?:revis\w*|verific\w*|comprob\w*|probad\w*))\b")
 
 
 def status_draft(payload, question, spanish):
     q = fold(question)
-    if len(q)>420 or not (_BULLETIN.search(q) or _REPORT.search(q)):
+    if len(q)>420 or not (_BULLETIN.search(q) or _REPORT.search(q)
+                         or re.search(r"\b(?:draft|write|prepare|send)\b.{0,44}\bbulletin\b",q)):
         return payload
     if re.search(r"\b(?:your|previous answer|story|fiction\w*|joke|poem|translate|private|yourself|"
                  r"tu respuesta|tu mensaje|tradu\w*|privad\w*|cuento|broma|ficcion|imagina\w*)\b",q):
@@ -139,6 +140,11 @@ def status_draft(payload, question, spanish):
     reports = [m for m in payload if m["role"]=="user"]
     evidence = " ".join(m["content"] for m in reports)
     if len(evidence)>1000 or not _UNCHECKED.search(fold(evidence).replace("’","'")):
+        return payload
+    # A tentative plan or conjecture is not an inspection report. Keep it
+    # on the normal path, even when the speaker mentions an unchecked detail.
+    if re.search(r"\b(?:thinks?|guess(?:es)?|might|perhaps|maybe|suspects?|suppose|"
+                 r"cree|piensa|supone|quiza|quizas|tal vez|puede que)\b",fold(evidence)):
         return payload
     tip = ("Usa las palabras de la fuente. Conserva quién lo dijo y la condición de cada lugar por separado. Solo el mensaje."
            if spanish else "Use original wording. Retain who reported it and the latest status of each place separately. Give only the message.")
