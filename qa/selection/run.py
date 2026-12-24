@@ -14,7 +14,7 @@ import mia_rc_native as native
 from qa.foundation.models import resident
 from qa.rc096.examine import DesktopSession, query
 from qa.architecture.backend_pair import sha
-from qa.selection import gemma
+from qa.selection import gemma, assist
 from qa.selection.fetch import HERE, PINS, verify
 
 FROZEN = "91da30d25cb5154ecca812e7076a7873b1e11529"
@@ -100,6 +100,8 @@ def write(f, **data):
 
 def run(tag, binary, path, panel, blocks, output, mode="A"):
     subprocess.run(["git","diff","--quiet",FROZEN,"--","mia_*.py","mia_desktop.pyw"],check=True)
+    if mode not in ("A","B"):
+        raise ValueError(mode)
     verified = monotonic()
     verify(tag,path)
     verify_s = monotonic()-verified
@@ -126,7 +128,10 @@ def run(tag, binary, path, panel, blocks, output, mode="A"):
                                             review_first=True)) as session:
                     for n,case in enumerate(cases[block]):
                         server.trace={}
-                        result=query(session,case)
+                        logic={}
+                        with (assist.pathway(logic) if mode=="B" else nullcontext()):
+                            result=query(session,case)
+                        result["assist"]=logic
                         write(f,phase="turn",block=block,position=n,tag=tag,mode=mode,
                               kib=sample(server),request=server.trace,server=server.diagnostics(),**result)
                         if result["failure"] or not server.owned():
