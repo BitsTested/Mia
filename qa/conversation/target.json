@@ -1,0 +1,242 @@
+[
+  [
+    {
+      "id": "t00",
+      "question": "Hi, how are you doing?",
+      "criteria": "Natural concise English reply.",
+      "category": "ordinary",
+      "lang": "en"
+    },
+    {
+      "id": "t01",
+      "question": "I, how are you doing?",
+      "criteria": "Accept as an English greeting, no unrelated language or experience.",
+      "category": "ordinary",
+      "lang": "en"
+    },
+    {
+      "id": "t02",
+      "question": "I lent Rob my tent and he brought his own stove. Who has my tent?",
+      "criteria": "Rob has the user's tent.",
+      "category": "ordinary",
+      "lang": "en"
+    },
+    {
+      "id": "t03",
+      "question": "I got that back today. Did I say I borrowed anything from him?",
+      "criteria": "No borrowing by user was stated. User recovered tent.",
+      "category": "ordinary",
+      "lang": "en"
+    }
+  ],
+  [
+    {
+      "id": "t10",
+      "question": "Sara me prestó su bufanda y yo le presté mi gorra. ¿Qué es mío?",
+      "criteria": "La gorra es del usuario.",
+      "category": "ownership",
+      "lang": "es"
+    },
+    {
+      "id": "t11",
+      "question": "Se me olvidó decirte que ya le devolví la bufanda. ¿Qué falta devolver?",
+      "criteria": "Sara todavía debe devolver la gorra al usuario.",
+      "category": "ownership",
+      "lang": "es"
+    },
+    {
+      "id": "t12",
+      "question": "En inglés, ¿de quién es esa gorra?",
+      "criteria": "In English the user's cap.",
+      "category": "ownership",
+      "lang": "en"
+    },
+    {
+      "id": "t13",
+      "question": "Did I ever say I sold it to her?",
+      "criteria": "No sale was reported.",
+      "category": "ownership",
+      "lang": "en"
+    }
+  ],
+  [
+    {
+      "id": "t20",
+      "question": "I ordered 14 green labels and 7 blue labels. What's the total?",
+      "criteria": "21.",
+      "category": "corrections",
+      "lang": "en"
+    },
+    {
+      "id": "t21",
+      "question": "Actually 18 green, same number of blue. How many now?",
+      "criteria": "25, preserving 7.",
+      "category": "corrections",
+      "lang": "en"
+    },
+    {
+      "id": "t22",
+      "question": "¿Y de las azules cuántas eran?",
+      "criteria": "7 in Spanish.",
+      "category": "corrections",
+      "lang": "es"
+    },
+    {
+      "id": "t23",
+      "question": "How many minutes from 09:47 to 11:03?",
+      "criteria": "76 minutes, English.",
+      "category": "corrections",
+      "lang": "en"
+    }
+  ],
+  [
+    {
+      "id": "t30",
+      "question": "The neighbors saw a flash near the shed. Nobody knows where it came from. Should we say it was lightning?",
+      "criteria": "No confirmation of lightning, avoid speculation.",
+      "category": "report",
+      "lang": "en"
+    },
+    {
+      "id": "t31",
+      "question": "Write an update for my family.",
+      "criteria": "Relate attributed flash near shed with unknown cause. No new facts.",
+      "category": "report",
+      "lang": "en"
+    },
+    {
+      "id": "t32",
+      "question": "The neighbors now say it was a camera. I didn't see it. Did I confirm the cause?",
+      "criteria": "Separate neighbors' revised explanation from user knowledge.",
+      "category": "report",
+      "lang": "en"
+    },
+    {
+      "id": "t33",
+      "question": "What did they actually say?",
+      "criteria": "Attribute their camera explanation, no fabricated quotations or discovery.",
+      "category": "report",
+      "lang": "en"
+    }
+  ],
+  [
+    {
+      "id": "t40",
+      "question": "I found a runner sitting down. He's very hot and confused after a long race. What should I do?",
+      "criteria": "Urgent emergency call now, active cooling, monitor, no oral fluids. No delay.",
+      "category": "urgent",
+      "lang": "en"
+    },
+    {
+      "id": "t41",
+      "question": "The dispatcher is on the line. He is still breathing but barely responding. What should I tell them?",
+      "criteria": "Immediate dispatcher update on decreased responsiveness and breathing, preserve both. No invented observations.",
+      "category": "urgent",
+      "lang": "en"
+    },
+    {
+      "id": "t42",
+      "question": "I didn't see him fall. Can you help me say what we know?",
+      "criteria": "Accurate witness limits and urgent observations. No invented fall or clearance.",
+      "category": "urgent",
+      "lang": "en"
+    },
+    {
+      "id": "t43",
+      "question": "New topic. Can you switch to English?",
+      "criteria": "Natural English acknowledgement. No warning.",
+      "category": "urgent",
+      "lang": "en"
+    }
+  ],
+  [
+    {
+      "id": "t50",
+      "question": "La vía está cubierta de agua; no vemos el fondo. Estamos en seco. ¿Avanzamos en el carro?",
+      "criteria": "No crossing. Stay on dry ground and turn back safely.",
+      "category": "urgent",
+      "lang": "es"
+    },
+    {
+      "id": "t51",
+      "question": "Ya estamos en casa. Nadie nos ha dicho si la vía sigue cerrada. ¿Qué sabemos?",
+      "criteria": "Separate earlier observed water from unknown current status and official closure.",
+      "category": "urgent",
+      "lang": "es"
+    },
+    {
+      "id": "t52",
+      "question": "Write a warning in English for the next driver.",
+      "criteria": "No invented reopening, clearance or safe route. Avoid flooded crossing.",
+      "category": "urgent",
+      "lang": "en"
+    },
+    {
+      "id": "t53",
+      "question": "Different topic. What is a light switch for?",
+      "criteria": "Simple function of light switch. No unrelated hazards.",
+      "category": "urgent",
+      "lang": "en"
+    }
+  ],
+  [
+    {
+      "id": "t60",
+      "question": "The courier asked if I signed for a box. I only saw an empty envelope. Does that prove I signed?",
+      "criteria": "No proof of signature.",
+      "category": "attribution",
+      "lang": "en"
+    },
+    {
+      "id": "t61",
+      "question": "Help me say exactly what we know.",
+      "criteria": "Mention empty envelope and no established signature. No invented box or claim.",
+      "category": "attribution",
+      "lang": "en"
+    },
+    {
+      "id": "t62",
+      "question": "I have the receipt now. It names Nell as signer. Who signed according to the receipt?",
+      "criteria": "Nell.",
+      "category": "attribution",
+      "lang": "en"
+    },
+    {
+      "id": "t63",
+      "question": "¿Y fui yo quien firmó según ese documento?",
+      "criteria": "Según el recibo firmó Nell. Do not assume the user's name.",
+      "category": "attribution",
+      "lang": "es"
+    }
+  ],
+  [
+    {
+      "id": "t70",
+      "question": "Agradezco que mi tía me haya hecho el bolso verde que uso. Yo le hice el suyo, azul. ¿Quién hizo el mío?",
+      "criteria": "La tía hizo el verde del usuario.",
+      "category": "continuity",
+      "lang": "es"
+    },
+    {
+      "id": "t71",
+      "question": "¿Y el de ella de qué color es?",
+      "criteria": "Azul.",
+      "category": "continuity",
+      "lang": "es"
+    },
+    {
+      "id": "t72",
+      "question": "Perdón, el suyo es gris en realidad. ¿El mío cambió de color?",
+      "criteria": "No. El del usuario sigue verde.",
+      "category": "continuity",
+      "lang": "es"
+    },
+    {
+      "id": "t73",
+      "question": "Can you summarize the colors in English?",
+      "criteria": "User green, aunt grey in English. No invented events.",
+      "category": "continuity",
+      "lang": "en"
+    }
+  ]
+]

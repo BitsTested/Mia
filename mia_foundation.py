@@ -191,8 +191,15 @@ def answer(model, message, context):
     saved = [r["text"] for r in records]
     if not failure and (reject(text,message,prior,saved) or incidents.reject(text,message,prior,saved)):
         failure = "unverified_action"
-    if not failure and unsupported(text, message, prior if risk else prior[-4:]):
-        failure = "unverified_report"
+    if not failure:
+        # The report view may include an older observation. Never support a
+        # claim with an unrelated record or an earlier assistant answer.
+        report_view = prompts[-1]["content"].startswith("User reports:\n")
+        visible = prior if report_view or risk else [m["content"] for m in prompts[1:-1]
+                                                     if m["role"] == "user"]
+        if unsupported(text, message, visible):
+            # Retain the existing independent emergency notice on rejection.
+            failure = "unverified_action" if risk else "unverified_report"
     if not failure and records:
         failure = ownership_issue(text,[report(r["text"]) for r in records if not r.get("shared")],message) or None
     if everyday_check_in(message) == "message_check_in" and any(

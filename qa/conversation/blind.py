@@ -9,7 +9,7 @@ key={};rng=random.Random(2391);allrows=[]
 def include(block,arm,r,**info):
  k=json.dumps(info,sort_keys=True,ensure_ascii=False)
  key.setdefault(k,[]).append([block,arm,r["id"]])
-bank=json.loads(Path('qa/conversation/fresh.json' if t=='fresh' else 'qa/qualification/fresh.json').read_text())
+bank=json.loads(Path('qa/conversation/'+t+'.json' if t in ('fresh','target') else 'qa/qualification/fresh.json').read_text())
 for f in sorted((m/t).glob('*/**/attempts.jsonl')):
  for r in map(json.loads,f.read_text().splitlines()):
   b=r['block'];arm="R" if t=="fresh" else r.get("arm",f.parent.name)

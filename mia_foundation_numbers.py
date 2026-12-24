@@ -57,7 +57,7 @@ def check(question):
             and (window:=_SLOTS.search(q)) and (late:=_LATE.search(q))
             and len(_LATE.findall(q))==1 and len(_SLOTS.findall(q))==1
             and len(re.findall(r"\d+",q))<=5
-            and not re.search(r"\b(?:closed|not open|not free|not available|am|pm|noon|midnight|unless|if|minutes?|instead|correction|actually|but now)\b|:",q)):
+            and not re.search(r"\b(?:extra|longer|extended|extends|extension|later|early|changed|closed|not open|not free|not available|am|pm|noon|midnight|unless|if|minutes?|instead|correction|actually|but now)\b|:",q)):
         a,b=map(int,window.groups())
         c=int(late[1])
         if 1<=a<=c<b<=12:

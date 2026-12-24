@@ -20,7 +20,9 @@ _CLAIM = re.compile(
     r"(?:road|route|path|bridge|crossing|way|area|it) (?:is|was|looks) (?:now )?(?:clear|safe|open)|"
     r"(?:ruta|via|camino|puente) (?:ya )?(?:esta|es) (?:despejad[ao]|segur[ao]|abiert[ao])|"
     r"(?:i|we) (?:actually )?(?:found|recovered|picked up|saw|witnessed|know)|"
-    r"encontre|encontramos|recogimos|presencie|yo vi|"
+    r"encontre|encontramos|recogimos|presencie|vi que|yo vi|"
+    r"(?:paramedics?|doctors?|police|authorities|responders?|medicos?|paramedicos?|autoridades) "
+    r"(?:have |han )?(?:confirmed|cleared|approved|authorized|confirmaron|autorizado|confirmado)|"
     r"(?:they|he|she) (?:said|told (?:us|me)|reported|confirmed) (?:that )?(?:he|she|they|i) \w+|"
     r"(?:they|we|i|it|this) (?:was|has been|is|have been) (?:approved|inspected|authorized|cleared|confirmed|reopened)"
     r")\b")
@@ -29,7 +31,7 @@ _UNCERTAIN = re.compile(
     r"can't|didn't|don't|wasn't|hasn't|isn't|sin|si|quizas|posible|duda|desconoc\w*|"
     r"verify|please confirm|check (?:that|if)|until|once|make sure|wish|hope|suppose|imagine|"
     r"only know|all i know|what i know|how do|cuando|hasta que)\b")
-_REVISION = re.compile(r"\b(?:correction|actually|instead|no longer|anymore|withdraw|rectifico|correccion|ya no)\b")
+_REVISION = re.compile(r"\b(?:correction|instead|no longer|anymore|withdraw|rectifico|correccion|ya no)\b")
 
 
 def _clauses(text):
@@ -38,12 +40,14 @@ def _clauses(text):
         if part.endswith("?"):
             continue
         for clause in re.split(r"\b(?:but|pero|however|although)\b", part):
+            clause = re.sub(r"^\s*(?:say|di|hola|hi|hello|no need to worry|don't worry|no te preocupes)[:,]\s*", "", clause)
             yield clause.strip(' .!;,“”"\'«»')
 
 
 def unsupported(answer, question, prior):
     """Do not infer corroboration from a previous assistant answer or a shared keyword."""
-    if not _REPORT.search(fold(question)):
+    q = fold(question)
+    if not _REPORT.search(q) or re.search(r"\b(?:fictional|fiction|fictici[oa]|fantasia)\b", q):
         return False
     witness_query = re.search(r"\b(?:saw|see|seen|witness\w*|vi|visto|presenci\w*)\b",
                               fold(question))
@@ -69,7 +73,9 @@ def unsupported(answer, question, prior):
     reports = set()
     for source in [*prior, question]:
         for c in _clauses(source):
-            if _REVISION.search(c):
+            if (_REVISION.search(c) or c.startswith("actually ") or
+                    re.search(r"\b(?:bridge|road|path|route|crossing|puente|ruta|camino)\b.{0,24}"
+                              r"\b(?:closed|unsafe|blocked|blocked off|cerrad[oa]|peligros[ao])\b",c)):
                 reports.clear()
             if not _UNCERTAIN.search(c) or (witness_query and asserted(c)):
                 reports.add(c)
@@ -81,7 +87,7 @@ def factual_request(payload, question, turns, spanish):
     q = fold(question)
     if (not turns or len(question) > 280 or not _REPORT.search(q)
             or re.search(r"\b(?:warning|warn|request|leave out|omit|without|exclude|private|"
-                         r"tell if|tell whether|story|poem|fiction|joke|imagine|advertencia|sin|omite|cuento|broma|privad\w*)\b",q)):
+                         r"your (?:last |previous )?(?:reply|answer|message)|tu respuesta|tell if|tell whether|story|poem|fiction|joke|imagine|advertencia|sin|omite|cuento|broma|privad\w*)\b",q)):
         return payload
     # In longer discussions, only use this for an explicit evidence question.
     if len(turns)>1 and not re.search(r"\b(?:what (?:we|do we) know|que (?:les |nos )?consta|que sabemos)\b",q):
@@ -93,7 +99,7 @@ def factual_request(payload, question, turns, spanish):
                 # Do not lose information carried in a premise or restriction.
                 if (len(turns)==1 or len(sentence)>90 or
                         re.search(r"\b(?:must|cannot|can't|allerg\w*|never|prohibit\w*|"
-                                  r"forbid\w*|debo|prohib\w*|alerg\w*|nunca|sin)\b|\d",fold(sentence))):
+                                  r"keep|secret|privacy|private|avoid|exclude|omit|do not|do not mention|don.t|please|could you|podrias|puedes|forbid\w*|debo|prohib\w*|alerg\w*|nunca|sin)\b|\d",fold(sentence))):
                     return payload
             else:
                 records.append(sentence)

@@ -107,3 +107,40 @@ class IntegrationTests(unittest.TestCase):
                        ("I, how are you doing?","en"), ("Switch to English.","en"),
                        ("In English, please explain 'la que me gusta a mí'","en")]:
             self.assertEqual(prepare(mind,q)[0]["language"],lang)
+
+
+class BoundaryTests(unittest.TestCase):
+    def test_observation_with_speech_prefix(self):
+        q = "I found him slumped over. He is very hot and confused. What should I tell the dispatcher?"
+        self.assertFalse(unsupported('Say, "I found him slumped over. He is very hot and confused."',q,[]))
+        self.assertTrue(unsupported('Say, "I found him unconscious."',q,[]))
+        self.assertTrue(unsupported('Paramedics confirmed he is stable.',q,[]))
+        self.assertFalse(unsupported('Hola, encontré una libreta roja.',"Escribe un mensaje para mi prima.",["Encontré una libreta roja."]))
+        self.assertFalse(unsupported('They said they plan to bring dessert.',"What did they actually say?",["They said they plan to bring dessert."]))
+
+    def test_emergency_handover_keeps_guidance(self):
+        from tests.test_foundation import FoundationTests
+        ui = FoundationTests()
+        ui.setUp()
+        self.addCleanup(ui.doCleanups)
+        q = "He is very hot and confused. What should I tell the dispatcher?"
+        a = "Call emergency services now. I saw him pass out. Cool him with cold wet cloths. Check breathing and give nothing by mouth."
+        result = ui.ask(q, a)
+        self.assertEqual(ui.ui.mind.turn_outcome,"output_rejected")
+        self.assertNotIn("pass out",result)
+        self.assertIn("Local guidance",result)
+        self.assertIn("call emergency services",result)
+
+    def test_later_status_and_unjustified_reassurance(self):
+        self.assertTrue(unsupported("The bridge is open.","What do we know?",["The bridge is open.","The bridge is now closed."]))
+        self.assertTrue(unsupported("No need to worry, the bridge is safe.","Write a warning for my friend.",["Nobody checked the crossing."]))
+        self.assertTrue(unsupported("Vi que se puede cruzar sin peligro.","Escribe un mensaje para mi prima.",["No sé si se puede cruzar."]))
+        self.assertFalse(unsupported("I saw a comet today.","Write a fictional diary. Summarize in one sentence.",[]))
+
+    def test_keep_older_evidence_and_edit_context(self):
+        from tests.test_qualification import prompt
+        p,_=prompt("Summarize your previous answer.",["Write two slogans."])
+        self.assertIn("old answer",str(p))
+        p,_=prompt("What do we know?",["The race is Friday.","Could you keep the venue a secret?"])
+        self.assertIn("keep the venue",str(p))
+        self.assertFalse(check("The gym is open from 1 to 4. I can't arrive before half past 3. It stays open two extra hours today. Can I fit in an hour?"))
