@@ -386,3 +386,12 @@ class IncidentTests(TestCase):
             with self.subTest(good=good):
                 self.assertFalse(event.reject(good))
                 self.assertTrue(event.reject(bad))
+
+    def test_outdoor_warning_and_protective_destination(self):
+        for question in ("Thunder rolled across our campground. Should we head indoors?",
+                         "Se oyó un trueno en la cancha. ¿Hay que ir a cubierto?"):
+            event=assess(question, [])
+            self.assertTrue(event and event.shelter)
+            self.assertTrue(event.reject("No need for shelter. Stay outside."))
+            self.assertFalse(event.reject("Yes. Get inside an enclosed building immediately."))
+        self.assertIsNone(assess("What does thunder mean in a poem about an open field?", []))

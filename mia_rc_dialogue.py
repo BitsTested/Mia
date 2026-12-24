@@ -83,7 +83,7 @@ def _remote_clock(q):
 # The input is bounded session RAM. Extract only unambiguous operator reports.
 # No assistant assertions, guesses or command text become reported facts.
 _PUBLIC = re.compile(r"(?:^|[.!?] +|^¿|[.!?] +¿)(?:(?:can|could) you (?:explain |tell me )?|"
-                     r"(?:please )?explain |explica(?:me)? |puedes explicar(?:me)? )?"
+                     r"(?:please )?explain |explica(?:me)? |(?:me )?puedes explicar(?:me)? )?"
                      r"(?:why (?:does|do|is|are|did)|how (?:does|do)|what (?:causes|makes)|"
                      r"por que|como (?:se|funciona\w*|puede))\b")
 _DEPENDS = re.compile(r"\b(?:this|that|it|these|those|such|them|its|same|again|above|previous|"
@@ -108,6 +108,16 @@ _GENERAL = set("just actually instead now later before after earlier some back t
                "said already also about plans were now llevo mucho otra vuelta".split())
 
 
+def _new_report(q):
+    # A new first-person premise plus its own question can supply all
+    # the evidence. Never answer it solely from an unrelated prior topic.
+    first=re.split(r"[.!?]|¿",q,1)[0]
+    if (first and _REPORT.search(first) and "?" in q and not _QUERY.search(first)
+            and not (_RETURN.search(q) or _REVISION.search(q) or _DEPENDS.search(first))):
+        return True
+    return False
+
+
 def transient_facts(question, previous):
     """Deduplicate user assertions and keep the last relevant topic, capped in bytes."""
     from mia_rc_roles import report
@@ -116,6 +126,8 @@ def transient_facts(question, previous):
             (_PUBLIC.search(q) and not _DEPENDS.search(q)) or _NUMERIC_CHANGE.search(q)):
         return []
     if not (_PERSONAL.search(q) or _RECALL.search(q) or _OWNER.search(q)):
+        return []
+    if _new_report(q):
         return []
     anchors=terms(question)-_GENERAL
     if _RETURN.search(fold(previous[-1])):
@@ -180,6 +192,8 @@ def compose(question,context,previous,incident,native,*,target=None):
     if incident:
         prefix=("Primero indica qué hacer de inmediato y por qué, en español." if es else "Lead with the immediate protective action and explain why briefly in English.")
         prefix+=incident.instruction("es" if es else "en")
+        prefix+=(" Usa solo esas precauciones. Dos frases cortas de acción sin listas, hipótesis ni detalles adicionales."
+                 if es else " Use only these precautions. Two short action sentences without lists, speculation or extra detail.")
         # Only user reports can establish exposure. Never repeat a prior recommendation.
         from mia_rc_risk import assess
         related = []
@@ -203,10 +217,13 @@ def compose(question,context,previous,incident,native,*,target=None):
             prefix+="This model runs on CPU only through llama.cpp. GPU use by other programs is unknown."
         else:
             prefix+="GPU use cannot be inferred without current measurements."
+    elif _new_report(q) and not context.get("relevant_memories") and _OWNER.search(q):
+        prefix = ("Responde según lo que acaba de decir el usuario, en segunda persona y en español."
+                  if es else "Answer from what the user just reported. Address the user as you.")
     elif target:
         parts = [("reported",t) for t in target]
-        prefix += (" Estos datos describen al usuario, en segunda persona. Da solo el dato pedido. Si falta, dilo."
-                   if es else " These notes address the user as you. Give just the requested information. Say if missing.")
+        prefix = ("Extrae datos del relato del usuario. Si falta el dato, dilo. Responde en español."
+                  if es else "Extract facts from the user's account. Say if missing. Answer in English.")
     elif _RESTYLE.search(q) and previous and not context.get("relevant_memories"):
         # Re-explain the user's last subject. Reuse the draft only as a
         # referent when a rewrite needs the actual wording.
@@ -230,7 +247,7 @@ def compose(question,context,previous,incident,native,*,target=None):
                 prefix+=(" Si el actor es el usuario, di tú. No cambies la persona del relato."
                          if es else " Identify who performed the reported action, keeping the report's perspective.")
 
-        if not new_topic(question) and (linked or _RECALL.search(q)):
+        if not new_topic(question) and not _new_report(q) and (linked or _RECALL.search(q)):
             earlier=[t for t in previous if not everyday_check_in(t)]
             if earlier:
                 prefix+=" Earlier messages are the user's own words. Refer to their actions in second person."
@@ -242,7 +259,7 @@ def compose(question,context,previous,incident,native,*,target=None):
                     parts.append(("previous unverified reply",turns[-1]["mia"]))
         if _RECALL.search(q) and not parts:
             prefix+=" No matching report is available. Ask for the missing context."
-    if parts and not incident and (target or context.get("relevant_memories")) and _VALUE.search(q):
+    if parts and not incident and not target and context.get("relevant_memories") and _VALUE.match(q):
         # A short value avoids echoing the first person of the question.
         prefix+=(" Responde con una frase nominal sin verbo, solo el dato solicitado, o indica si falta."
                  if es else " Return the requested value as a short noun phrase or indicate if missing.")
@@ -251,6 +268,11 @@ def compose(question,context,previous,incident,native,*,target=None):
         if text and (role,text) not in kept:
             kept.append((role,text))
     user=(json.dumps(kept,ensure_ascii=False)+"\nCurrent question: " if kept else "")+question
+    if target:
+        # Put the speaker boundary next to the query, after the first-person
+        # wording that was otherwise being copied into the model's response.
+        user+=("\nDevuelve únicamente los datos pedidos, sin verbos. Conserva las unidades exactas. No hables como el usuario."
+               if es else "\nReturn only the requested facts without verbs. Keep units exactly as stated. Do not speak as the user.")
     return prefix,user
 
 

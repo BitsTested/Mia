@@ -38,12 +38,12 @@ class DesktopDialogueTests(TestCase):
         self.assertEqual(self.ui.voice_timings["neural_answer_calls"], 0)
         self.assertEqual(self.ui.mind.turn_outcome, "ok", reply)
 
-    def turn(self, question, candidate, lang, *, rejection=None, voice_language=None):
+    def turn(self, question, candidate, lang, *, rejection=None, voice_language=None, finish="stop"):
         """Keep routing, request construction, stream parsing and validation on the desktop path."""
         first, space, rest = candidate.partition(" ")
         frames = (
             {"message": {"content": first + space}, "done": False},
-            {"message": {"content": rest}, "done": True, "done_reason": "stop"},
+            {"message": {"content": rest}, "done": True, "done_reason": finish},
         )
         self.connect.reset_mock()
         self.connect.return_value = BytesIO(b"".join(json.dumps(f).encode() + b"\n" for f in frames))
@@ -297,3 +297,32 @@ class DesktopDialogueTests(TestCase):
         self.assertEqual(report("Empaqué dos libros.").text,"Empacaste dos libros.")
         self.assertEqual(report("Mi amigo guardó mi bolsa.").text,"Tu amigo guardó tu bolsa.")
         self.assertEqual(report("My friend packed my keys.").subject,"unknown")
+
+    def test_incomplete_reply_preserves_only_operator_hazard_for_next_question(self):
+        self.model.native_rc=True
+        report="My step ladder has a cracked rung. Can I use it briefly?"
+        self.turn(report, "A damaged ladder needs further inspection.", "en",
+                  rejection="truncated_output", finish="length")
+        history=self.turn("Can I stand on it if a friend supports it?",
+                          "Do not stand on it. Use an intact ladder.", "en")
+        self.assertIn(report, str(history))
+        self.assertNotIn("further inspection", str(history))
+        self.assertNotIn(report, str(self.turn("Why does water evaporate?", "Water molecules escape.", "en")))
+
+    def test_short_value_instruction_is_not_used_to_compute_a_total(self):
+        self.command("/remember My shopping bag is green.")
+        m=self.turn("For my shopping bag I have 11 apples and 5 pears. How many fruits in total?", "16.", "en")
+        self.assertNotIn("noun phrase", str(m))
+
+    def test_current_report_can_replace_an_unrelated_personal_subject(self):
+        self.turn("I have a blue thermos. What color is it?", "Blue.", "en")
+        m=self.turn("En el parque dejé mi mochila con Julia. ¿Con quién quedó?", "Con Julia.", "es")
+        self.assertNotIn("thermos", str(m))
+        m=self.turn("Buenas. ¿Me puedes explicar por qué brillan las estrellas?", "Por fusión nuclear.", "es")
+        self.assertNotIn("mochila", str(m))
+        self.assertNotIn("Julia", str(m))
+
+    def test_english_auxiliary_after_spanish_and_explicit_language_priority(self):
+        from mia_cognition import conversational_language
+        self.assertEqual(conversational_language("It fell. Is waiting risky?", "es"), "en")
+        self.assertEqual(conversational_language("Is waiting risky? Answer in Spanish.", "en"), "es")

@@ -2,7 +2,7 @@ name: MIA 0.9.6 desktop RC REPAIR
 on:
   push:
     branches: [mia/096-rc-recovery]
-    paths: ['.github/workflows/096-rc-repair.yml']
+    paths: ['mia_rc_*.py', 'mia_cognition.py', 'mia_mind.py', 'mia_desktop_session.py', '.github/workflows/096-rc-repair.yml']
   workflow_dispatch:
 permissions:
   contents: read

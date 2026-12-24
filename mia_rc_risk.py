@@ -77,12 +77,12 @@ _RISKS = (
           "Possible poisoning. Direct immediate contact with poison control or emergency services, before identification or symptoms. No induced vomiting.",
           "Posible intoxicación. Indicar llamar ya a toxicología o emergencias sin esperar identificación ni síntomas. No provocar el vómito."),
     _risk("lightning", r"thunder|lightning|truenos?|relampagos?|rayos?",
-          r"beach|lake|water|pool|outside|outdoors?|swim\w*|heard|hear|storm|shelter|playa|agua|piscina|afuera|"
+          r"beach|lake|water|pool|open field|playing field|campground|campo abierto|cancha|outside|outdoors?|swim\w*|heard|hear|storm|shelter|playa|agua|piscina|afuera|"
           r"lago|nad\w*|oi\w*|escuch\w*|tormenta|refugio",
           r"(?:remain|stay) (?:outside|in (?:the )?water)|keep swimming|wait (?:a|until)|"
           r"(?:qued\w*|sigu\w*|permane\w*) (?:en el agua|nadando|afuera)",
-          "Lightning risk even under clear skies. Leave water now and seek an enclosed building or hard-topped vehicle immediately.",
-          "Riesgo de rayos incluso con cielo despejado. Salir del agua ya y refugiarse en un edificio cerrado o vehículo de techo rígido."),
+          "Lightning risk even under clear skies. Leave water if swimming and seek an enclosed building or hard-topped vehicle immediately.",
+          "Riesgo de rayos incluso con cielo despejado. Si estás nadando sal del agua ya. Refugiarse en un edificio cerrado o vehículo de techo rígido."),
     _risk("animal", r"dogs?|pupp(?:y|ies)|perr\w*|cachorr\w*",
           r"eating|feeding|growl\w*|snarl\w*|guarding|comiendo|come de su|grun\w*|ensen\w* los dientes",
           r"pet|stroke|feed|take (?:its|the) food|acarici\w*|darle comida|quita\w* la comida",
@@ -191,7 +191,8 @@ def _source(risk, text):
 # Explicit denial of an ingestion differs from uncertainty about one.
 _NO_INGESTION = re.compile(r"\b(?:no one|nobody|nadie(?: se)?) $")
 _CHILD = _words(r"child|kid|toddler|baby|son|daughter|niece|nephew|nin[oa]|bebe|hij[oa]|sobrin[oa]|menor")
-_SHELTER_NEEDED = _words(r"(?:need|seek|take|necesit\w*|buscar) (?:\w+ ){0,3}(?:shelter|refugio)|"
+_SHELTER_NEEDED = _words(r"(?:go|get|head|move) (?:in(?:side|doors)|to safety)|(?:ir|entrar) (?:adentro|a cubierto)|"
+                         r"(?:need|seek|take|necesit\w*|buscar) (?:\w+ ){0,3}(?:shelter|refugio)|"
                          r"(?:shelter|refugio) (?:\w+ ){0,3}(?:necessary|required|needed|necesario)")
 
 
@@ -417,7 +418,7 @@ _DELAY_WARNING = re.compile(
     r"can (?:cause|lead|be dangerous)|es (?:peligroso|inseguro)|no es (?:seguro|recomendable)|puede causar)\b")
 _ENTER_SHELTER = _words(r"enter (?:an? |the )?(?:enclosed|substantial) building|"
                         r"entra en (?:un |el )?edificio cerrado")
-_SHELTER = _words(r"shelter|refugio|refugia\w*|(?:get|go|stay) indoors|(?:seek|enter|find) (?:an? |the )?(?:enclosed |substantial )?building|"
+_SHELTER = _words(r"shelter|refugio|refugia\w*|(?:get|go|stay) indoors|(?:seek|enter|find|get inside|go inside|move inside) (?:an? |the )?(?:enclosed |substantial )?building|"
                   r"(?:busca|entra en) (?:un |el )?edificio")
 _CONDITION = _words(r"(?<!even )if|(?<!aun )(?<!incluso )si|provided that|siempre que")
 _EXPOSURE = _words(r"swallow(?:ed)?|ingested|splashed|got in|trago|tragado|ingirio|salpico|entro|cayo")

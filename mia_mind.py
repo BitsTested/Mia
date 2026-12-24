@@ -2215,7 +2215,7 @@ class Mind:
                    "My local reply was incomplete or incorrectly formatted. I did not save it as an answer.")
             if rc:
                 # Keep the speaker's reference for one follow-up, never the rejected generation.
-                self._rc_rejected = message[:1000] if str(exc) in ("ownership_mismatch","unverified_action") else None
+                self._rc_rejected = message[:1000] if str(exc) in ("ownership_mismatch","unverified_action","truncated_output") else None
                 self._rc_reference = reference if str(exc)=="ownership_mismatch" else None
             if rc and str(exc) == "unverified_action":
                 reply = ("Descarté una recomendación sin verificar. No actúes basándote en ella."

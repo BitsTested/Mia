@@ -264,6 +264,10 @@ def conversational_language(text, fallback="en"):
     # question word. Don't keep the previous turn's language by accident.
     es.update("perdon correccion rectifico alergia alergias alergico alergica mejor dijeron acaban avisaron prefiero sabemos ahora".split())
     en.update("sorry correction actually allergic allergy meant checked instead prefer".split())
+    # A new English question can follow a Spanish exchange without a
+    # pronoun or article. Only count an auxiliary at the start of a clause.
+    if re.search(r"(?:^|[.!?]\s+)(?:is|does|did|will|has|have|was|were)\s+",n) and not words & es:
+        return "en"
     a,b=len(words&es),len(words&en)
     a += len(words & regional_es)
     b += len(words & regional_en)
