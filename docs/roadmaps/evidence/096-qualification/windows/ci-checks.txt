@@ -1,0 +1,21 @@
+Selected GitHub Actions test excerpts. UTC timestamps, platform and job ID.
+Windows regression 159343580048
+2026-12-24T09:38:20.1634217Z Ran 17 tests in 0.075s
+2026-12-24T09:41:52.0405763Z Ran 1085 tests in 210.370s
+2026-12-24T09:41:52.0406257Z OK (skipped=4)
+2026-12-24T09:41:54.3017505Z Mia cognitive core: 11 checks passed.
+2026-12-24T09:44:55.5261424Z Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.
+Windows self-test 159343580528
+2026-12-24T09:43:42.8021424Z Ran 1085 tests in 322.772s
+2026-12-24T09:43:42.8021753Z OK (skipped=4)
+Windows ordinary suite 159343581159
+2026-12-24T09:44:00.8325413Z Ran 1085 tests in 167.678s
+2026-12-24T09:44:00.8325602Z OK (skipped=4)
+2026-12-24T09:44:02.8449972Z Mia cognitive core: 11 checks passed.
+Ubuntu self-test 159343581012
+2026-12-24T09:43:41.9974853Z Ran 1085 tests in 33.565s
+2026-12-24T09:43:41.9986029Z OK (skipped=4)
+Ubuntu ordinary suite 159343580940
+2026-12-24T09:42:59.8798149Z Ran 1085 tests in 24.452s
+2026-12-24T09:42:59.8798613Z OK (skipped=4)
+2026-12-24T09:43:00.1223226Z Mia cognitive core: 11 checks passed.

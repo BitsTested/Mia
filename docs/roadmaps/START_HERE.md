@@ -1,3 +1,9 @@
+# MIA 0.9.6 · Conversation qualification · 24 December 2026
+
+**A. NOT READY — CORRECTIVE WORK REQUIRED.** Resume on `mia/096-final-qualification` from the [management handoff](096_QUALIFICATION_HANDOFF.md), application `02bfd62dca70cf0a52a144a10454978109a5bd63`. Gate C failed with 24 and 26 strict passes of 48. Both reviewers flagged fabricated evidence in q29 and q36. No inference timeout. Keep v0.9.5 stable. Hold Gate D, the playtest kit, physical testing and publication. Next isolate missing retrieval, loss of speaker roles and unsupported emergency reports, then use a new independent bank. [Detailed measurements](096_QUALIFICATION_VALIDATION.md) · [Evidence](evidence/096-qualification/README.md).
+
+## Historical checkpoints
+
 # MIA 0.9.6 · Foundation recovery · 24 December 2026
 
 **NOT READY — SPECIFIC BLOCKERS REMAIN.** Resume on `mia/096-foundation-rebuild` from the [management handoff](096_FOUNDATION_HANDOFF.md), application `493f9f6f3632d937153cecd8cf798eb996f3766b`. The frozen CPU desktop passed a hosted 30-turn Windows stability test. Independent graders awarded 22 and 23 strict passes out of 48. Five critical deliveries failed both reviews. Keep v0.9.5 stable. Do not run Gate 4 or distribute a playtest kit. Resolve hazard and ownership errors, then screen a new revision on an unseen bank. [Detailed measurements](096_FOUNDATION_VALIDATION.md) · [Evidence](evidence/096-foundation/README.md).

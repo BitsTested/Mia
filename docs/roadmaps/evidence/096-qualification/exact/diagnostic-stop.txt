@@ -1,0 +1,6 @@
+The post-exam extra study completed q36 in both conditions. The original q39 preparation did not restore the preceding /remember operation on q37.
+The payload equality guard fired and query returned without recording a dispatch. No q39 inference or timing from this attempt.
+File "qa/qualification/diagnose.py", line 54, in run
+    assert len(sent)==1
+AssertionError
+Keep extra.jsonl and run only the previously unexecuted q39 pair using --interval after restoring the saved synthetic record. No acceptance result changes.

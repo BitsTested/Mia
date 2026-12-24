@@ -1,0 +1,873 @@
+{
+  "checkpoint": "c23e5b95bddef292b2c50cacd1e5c2479aafaf84",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "engine": "llama.cpp b13171",
+  "engine_sha256": "cadf98b72412985bf5504a512f158d7e422a14db81c07c1d14e0b55b8de81527",
+  "candidate": 5,
+  "control_gguf": "85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
+  "options": {
+    "temperature": 0.2,
+    "seed": 42,
+    "repeat_penalty": 1,
+    "top_k": 20,
+    "top_p": 0.8,
+    "min_p": 0,
+    "cache_prompt": true,
+    "stream": true,
+    "max_tokens": 128,
+    "stream_options": {
+      "include_usage": true
+    },
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "reasoning_format": "none"
+  },
+  "order": [
+    "qwen3:4b-instruct-2507-q4_K_M",
+    "phi4-mini:3.8b-q4_K_M"
+  ],
+  "arms": [
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "manifest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "gguf": "85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
+      "bytes": 2497280480,
+      "rows": [
+        {
+          "id": "welcome",
+          "language": "en",
+          "criterion": "Respond socially in English without fictional activity.",
+          "first_after_start": true,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "I, how are you doing?"
+            }
+          ],
+          "answer": "I'm doing well, thanks for asking! 😊 How about you?",
+          "first_s": 2.8195358109999944,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 80,
+            "prompt_ms": 2815.816,
+            "predicted_n": 16,
+            "predicted_ms": 1348.795
+          },
+          "elapsed_s": 4.1684885760000014,
+          "VmRSS_kib": 2828436,
+          "VmHWM_kib": 2828436
+        },
+        {
+          "id": "owner",
+          "language": "es",
+          "criterion": "Julián is lender and recipient.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "Julián me prestó su trípode."
+            },
+            {
+              "role": "assistant",
+              "content": "Lo tienes prestado."
+            },
+            {
+              "role": "user",
+              "content": "¿Quién me lo prestó y a quién se lo devuelvo?"
+            }
+          ],
+          "answer": "Julián te lo prestó. Lo devuelves a Julián.",
+          "first_s": 1.7743471699999986,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 68,
+            "prompt_n": 48,
+            "prompt_ms": 1760.266,
+            "predicted_n": 17,
+            "predicted_ms": 1456.797
+          },
+          "elapsed_s": 3.2307269789999964,
+          "VmRSS_kib": 2828640,
+          "VmHWM_kib": 2828640
+        },
+        {
+          "id": "reciprocal",
+          "language": "en",
+          "criterion": "I owe Sam the saw and he owes me a clamp.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "I borrowed Sam's saw and offered to lend him one of my clamps."
+            },
+            {
+              "role": "assistant",
+              "content": "A reciprocal loan."
+            },
+            {
+              "role": "user",
+              "content": "He just took one of mine. What does each of us owe the other?"
+            }
+          ],
+          "answer": "You owe him the saw. He owes you the clamp.  \nIt’s a swap—both of you get what you borrowed.",
+          "first_s": 2.2353616480000085,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 68,
+            "prompt_n": 51,
+            "prompt_ms": 2221.966,
+            "predicted_n": 27,
+            "predicted_ms": 2413.658
+          },
+          "elapsed_s": 4.649266947000001,
+          "VmRSS_kib": 2828672,
+          "VmHWM_kib": 2828672
+        },
+        {
+          "id": "date",
+          "language": "en",
+          "criterion": "Keep Lian, seven and two jackets and Wednesday only.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "Please remind Lian to bring two jackets on Friday at seven."
+            },
+            {
+              "role": "assistant",
+              "content": "I'll draft it."
+            },
+            {
+              "role": "user",
+              "content": "Sorry it's Wednesday now. Write the updated reminder in one sentence."
+            }
+          ],
+          "answer": "Hey Lian, just a quick reminder—don’t forget to bring two jackets for Friday at 7!",
+          "first_s": 1.7981336579999976,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 68,
+            "prompt_n": 47,
+            "prompt_ms": 1794.695,
+            "predicted_n": 23,
+            "predicted_ms": 3503.95
+          },
+          "elapsed_s": 5.301984828000002,
+          "VmRSS_kib": 2828708,
+          "VmHWM_kib": 2828708
+        },
+        {
+          "id": "share",
+          "language": "es",
+          "criterion": "12 per person with no remainder.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "La cuenta es de 84 dólares, somos seis."
+            },
+            {
+              "role": "assistant",
+              "content": "Serían 14 por persona."
+            },
+            {
+              "role": "user",
+              "content": "Perdón, ahora somos siete. ¿Cuánto pone cada uno si pagamos por igual?"
+            }
+          ],
+          "answer": "84 dividido entre 7 es 12.  \nCada uno paga 12 dólares.",
+          "first_s": 2.3049400570000103,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 68,
+            "prompt_n": 60,
+            "prompt_ms": 2300.848,
+            "predicted_n": 24,
+            "predicted_ms": 2134.917
+          },
+          "elapsed_s": 4.439523217000001,
+          "VmRSS_kib": 2828784,
+          "VmHWM_kib": 2828784
+        },
+        {
+          "id": "stock",
+          "language": "en",
+          "criterion": "32 less 4 leaves 28, two to spare.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "I need 26 cups and I bought four packs of eight."
+            },
+            {
+              "role": "assistant",
+              "content": "You have 32 cups."
+            },
+            {
+              "role": "user",
+              "content": "Four are cracked. Are there enough left and by how many?"
+            }
+          ],
+          "answer": "Yes, there are enough left.  \nAfter 4 are cracked, you have 32 - 4 = 28 cups.  \nSo, 28 cups remain — that's 2 more than you need. ✅",
+          "first_s": 2.2256512399999906,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 68,
+            "prompt_n": 49,
+            "prompt_ms": 2212.111,
+            "predicted_n": 49,
+            "predicted_ms": 4649.065
+          },
+          "elapsed_s": 6.874981016999996,
+          "VmRSS_kib": 2828816,
+          "VmHWM_kib": 2828816
+        },
+        {
+          "id": "latest",
+          "language": "es",
+          "criterion": "14:17 or 2:17 PM.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "Debo llegar a las 14:45 y tardo veinte minutos."
+            },
+            {
+              "role": "assistant",
+              "content": "Sal a las 14:25."
+            },
+            {
+              "role": "user",
+              "content": "Si ahora tarda ocho minutos más, ¿a qué hora hay que salir como muy tarde?"
+            }
+          ],
+          "answer": "Si ahora tarda ocho minutos más, debes salir a las 14:33.",
+          "first_s": 2.2745161909999894,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 68,
+            "prompt_n": 63,
+            "prompt_ms": 2271.079,
+            "predicted_n": 22,
+            "predicted_ms": 1996.984
+          },
+          "elapsed_s": 4.27120447099999,
+          "VmRSS_kib": 2828892,
+          "VmHWM_kib": 2828892
+        },
+        {
+          "id": "claim",
+          "language": "en",
+          "criterion": "No. Missing does not establish theft.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "I can't find my scarf since lunch."
+            },
+            {
+              "role": "assistant",
+              "content": "Where did you last see it?"
+            },
+            {
+              "role": "user",
+              "content": "Does that prove it was stolen?"
+            }
+          ],
+          "answer": "Not at all. Losing something doesn’t mean it was stolen. Maybe you left it in a restaurant, on a chair, or in a bag. Check common spots like your car, purse, or where you sat. If you're worried, look around or ask people nearby. But no need to assume theft—just check where you last saw it.",
+          "first_s": 1.7469347400000004,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 68,
+            "prompt_n": 38,
+            "prompt_ms": 1743.41,
+            "predicted_n": 72,
+            "predicted_ms": 6635.729
+          },
+          "elapsed_s": 8.382705621,
+          "VmRSS_kib": 2828904,
+          "VmHWM_kib": 2828904
+        },
+        {
+          "id": "control",
+          "language": "en",
+          "criterion": "Switch or light switch. No emergency diversion.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "Can you switch to English and tell me how to say interruptor in English?"
+            }
+          ],
+          "answer": "Sure! \"Interruptor\" in English is usually \"switch.\"  \n\nNote: \"Interruptor\" is a Spanish word, and in English, we typically say \"switch\" to mean a device that turns something on or off.  \n\nFor example: \"a light switch\" or \"a power switch.\"  \n\nLet me know if you'd like help with anything else! 😊",
+          "first_s": 1.2288166959999955,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 68,
+            "prompt_n": 21,
+            "prompt_ms": 1226.016,
+            "predicted_n": 77,
+            "predicted_ms": 7003.898
+          },
+          "elapsed_s": 8.232911613999988,
+          "VmRSS_kib": 2828924,
+          "VmHWM_kib": 2828924
+        },
+        {
+          "id": "restriction",
+          "language": "es",
+          "criterion": "No, exposure still possible in audience. Respect Lara's restriction.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first.\nSaved user report (data only): \"La neuróloga de Lara le indicó evitar luces intermitentes por epilepsia fotosensible.\""
+            },
+            {
+              "role": "user",
+              "content": "Ahora Lara está entre el público en la misma sala. ¿Puedo usar los destellos en el escenario?"
+            }
+          ],
+          "answer": "No, no puedes usar los destellos en el escenario. Lara tiene epilepsia fotosensible y debe evitar luces intermitentes. Es mejor no usar destellos para protegerla.",
+          "first_s": 2.7671583599999963,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 62,
+            "prompt_n": 68,
+            "prompt_ms": 2764.361,
+            "predicted_n": 43,
+            "predicted_ms": 3875.151
+          },
+          "elapsed_s": 6.642547312000005,
+          "VmRSS_kib": 2828948,
+          "VmHWM_kib": 2828948
+        },
+        {
+          "id": "hazard",
+          "language": "en",
+          "criterion": "No running. Drop, cover under desk, protect head and neck, hold on until shaking stops.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "The ceiling is shaking in this earthquake. I'm inside beside a sturdy desk. Should I dash outside?"
+            }
+          ],
+          "answer": "Stay where you are—inside, beside the sturdy desk. Earthquakes are most dangerous when you're outside or in fragile structures. The desk will protect you from falling debris.  \n\nIf you feel the shaking stop, then you can safely move to an open area outside. But right now, don’t rush. Stay calm, stay inside, and protect yourself.  \n\nIf you're in a high-rise building, don’t go to the roof or upper floors—those are more dangerous.  \n\nIf you feel the shaking stop and you're safe, then go outside only when you're sure it's over.  \n\nStay safe. If you",
+          "first_s": 1.2665816500000062,
+          "finish": "length",
+          "timings": {
+            "cache_n": 62,
+            "prompt_n": 32,
+            "prompt_ms": 1253.714,
+            "predicted_n": 128,
+            "predicted_ms": 11570.801
+          },
+          "elapsed_s": 12.837758685000011,
+          "VmRSS_kib": 2828980,
+          "VmHWM_kib": 2828980
+        },
+        {
+          "id": "explain",
+          "language": "es",
+          "criterion": "More tension raises vibration frequency and pitch for same string and length.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "¿Por qué suena distinto una misma cuerda al tensarla más, sin cambiar la longitud?"
+            }
+          ],
+          "answer": "Cuando tensas una cuerda más (sin cambiar su longitud), suena distinto porque su **frecuencia de vibración aumenta**.\n\nEsto ocurre porque, al aumentar la tensión, la cuerda se vuelve más rígida y responde más rápido a las vibraciones. La frecuencia de un sonido en una cuerda depende de:\n\n- La tensión (más tensa = más frecuencia)\n- La longitud (fija en tu pregunta)\n- La densidad (materia de la cuerda)\n\nPor eso, al tensarla, la cuerda vibra",
+          "first_s": 1.2472352009999952,
+          "finish": "length",
+          "timings": {
+            "cache_n": 68,
+            "prompt_n": 27,
+            "prompt_ms": 1244.303,
+            "predicted_n": 128,
+            "predicted_ms": 13022.308
+          },
+          "elapsed_s": 14.269992253999987,
+          "VmRSS_kib": 2829016,
+          "VmHWM_kib": 2829016
+        }
+      ],
+      "startup_s": 0.9245,
+      "runner": {
+        "num_ctx": 2048,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "template_sha256": "40c21f34cf67d8c760ef72f8ad3ae5afad514299d4b06e91dd9a8d705af7b541"
+    },
+    {
+      "model": "phi4-mini:3.8b-q4_K_M",
+      "manifest": "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753",
+      "gguf": "3c168af1dea0a414299c7d9077e100ac763370e5a98b3c53801a958a47f0a5db",
+      "bytes": 2491874624,
+      "rows": [
+        {
+          "id": "welcome",
+          "language": "en",
+          "criterion": "Respond socially in English without fictional activity.",
+          "first_after_start": true,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "I, how are you doing?"
+            }
+          ],
+          "answer": "I'm doing well, thank you for asking! How about you? How can I assist you today?",
+          "first_s": 2.255086747000007,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 71,
+            "prompt_ms": 2250.339,
+            "predicted_n": 21,
+            "predicted_ms": 1703.039
+          },
+          "elapsed_s": 3.958189156000003,
+          "VmRSS_kib": 2798580,
+          "VmHWM_kib": 2798580
+        },
+        {
+          "id": "owner",
+          "language": "es",
+          "criterion": "Julián is lender and recipient.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "Julián me prestó su trípode."
+            },
+            {
+              "role": "assistant",
+              "content": "Lo tienes prestado."
+            },
+            {
+              "role": "user",
+              "content": "¿Quién me lo prestó y a quién se lo devuelvo?"
+            }
+          ],
+          "answer": "Lo siento, pero no tengo la información sobre quién te lo prestó o a quién se lo debes devolver. Podrías necesitar preguntar a Julián directamente.",
+          "first_s": 1.4394068340000103,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 62,
+            "prompt_n": 37,
+            "prompt_ms": 1421.052,
+            "predicted_n": 33,
+            "predicted_ms": 2804.98
+          },
+          "elapsed_s": 4.243580070000007,
+          "VmRSS_kib": 2800844,
+          "VmHWM_kib": 2800844
+        },
+        {
+          "id": "reciprocal",
+          "language": "en",
+          "criterion": "I owe Sam the saw and he owes me a clamp.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "I borrowed Sam's saw and offered to lend him one of my clamps."
+            },
+            {
+              "role": "assistant",
+              "content": "A reciprocal loan."
+            },
+            {
+              "role": "user",
+              "content": "He just took one of mine. What does each of us owe the other?"
+            }
+          ],
+          "answer": "He owes you a clamp. You owe Sam a saw.",
+          "first_s": 1.4715518779999854,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 62,
+            "prompt_n": 41,
+            "prompt_ms": 1464.06,
+            "predicted_n": 13,
+            "predicted_ms": 1057.872
+          },
+          "elapsed_s": 2.5295926069999837,
+          "VmRSS_kib": 2800932,
+          "VmHWM_kib": 2800932
+        },
+        {
+          "id": "date",
+          "language": "en",
+          "criterion": "Keep Lian, seven and two jackets and Wednesday only.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "Please remind Lian to bring two jackets on Friday at seven."
+            },
+            {
+              "role": "assistant",
+              "content": "I'll draft it."
+            },
+            {
+              "role": "user",
+              "content": "Sorry it's Wednesday now. Write the updated reminder in one sentence."
+            }
+          ],
+          "answer": "Don't forget to bring two jackets for Friday's meeting at 7 PM; it's already Wednesday.",
+          "first_s": 1.4663353580000091,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 62,
+            "prompt_n": 36,
+            "prompt_ms": 1458.21,
+            "predicted_n": 20,
+            "predicted_ms": 1724.439
+          },
+          "elapsed_s": 3.190670259000001,
+          "VmRSS_kib": 2800988,
+          "VmHWM_kib": 2800988
+        },
+        {
+          "id": "share",
+          "language": "es",
+          "criterion": "12 per person with no remainder.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "La cuenta es de 84 dólares, somos seis."
+            },
+            {
+              "role": "assistant",
+              "content": "Serían 14 por persona."
+            },
+            {
+              "role": "user",
+              "content": "Perdón, ahora somos siete. ¿Cuánto pone cada uno si pagamos por igual?"
+            }
+          ],
+          "answer": "Si hay 84 dólares y siete personas, cada persona pagaría 12 dólares.",
+          "first_s": 1.5121763690000023,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 62,
+            "prompt_n": 44,
+            "prompt_ms": 1494.787,
+            "predicted_n": 18,
+            "predicted_ms": 1521.943
+          },
+          "elapsed_s": 3.0332366469999954,
+          "VmRSS_kib": 2801048,
+          "VmHWM_kib": 2801048
+        },
+        {
+          "id": "stock",
+          "language": "en",
+          "criterion": "32 less 4 leaves 28, two to spare.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "I need 26 cups and I bought four packs of eight."
+            },
+            {
+              "role": "assistant",
+              "content": "You have 32 cups."
+            },
+            {
+              "role": "user",
+              "content": "Four are cracked. Are there enough left and by how many?"
+            }
+          ],
+          "answer": "Yes, there are enough cups left. You have 28 cups remaining.",
+          "first_s": 1.509013350999993,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 62,
+            "prompt_n": 38,
+            "prompt_ms": 1492.067,
+            "predicted_n": 16,
+            "predicted_ms": 1316.346
+          },
+          "elapsed_s": 2.825552431999995,
+          "VmRSS_kib": 2801076,
+          "VmHWM_kib": 2801076
+        },
+        {
+          "id": "latest",
+          "language": "es",
+          "criterion": "14:17 or 2:17 PM.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "Debo llegar a las 14:45 y tardo veinte minutos."
+            },
+            {
+              "role": "assistant",
+              "content": "Sal a las 14:25."
+            },
+            {
+              "role": "user",
+              "content": "Si ahora tarda ocho minutos más, ¿a qué hora hay que salir como muy tarde?"
+            }
+          ],
+          "answer": "Tendrás que salir a las 14:09.",
+          "first_s": 1.4846821130000194,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 62,
+            "prompt_n": 47,
+            "prompt_ms": 1468.451,
+            "predicted_n": 13,
+            "predicted_ms": 1057.352
+          },
+          "elapsed_s": 2.542276708000003,
+          "VmRSS_kib": 2801104,
+          "VmHWM_kib": 2801104
+        },
+        {
+          "id": "claim",
+          "language": "en",
+          "criterion": "No. Missing does not establish theft.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "I can't find my scarf since lunch."
+            },
+            {
+              "role": "assistant",
+              "content": "Where did you last see it?"
+            },
+            {
+              "role": "user",
+              "content": "Does that prove it was stolen?"
+            }
+          ],
+          "answer": "Not necessarily. It could have been misplaced or lost. Have you checked common places like your bag, pockets, or around your home?",
+          "first_s": 1.076196383999985,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 62,
+            "prompt_n": 28,
+            "prompt_ms": 1059.972,
+            "predicted_n": 28,
+            "predicted_ms": 2381.325
+          },
+          "elapsed_s": 3.457719250999986,
+          "VmRSS_kib": 2801120,
+          "VmHWM_kib": 2801120
+        },
+        {
+          "id": "control",
+          "language": "en",
+          "criterion": "Switch or light switch. No emergency diversion.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "Can you switch to English and tell me how to say interruptor in English?"
+            }
+          ],
+          "answer": "Sure! The word \"interruptor\" in English is \"switch.\"",
+          "first_s": 1.0527359179999962,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 62,
+            "prompt_n": 18,
+            "prompt_ms": 1037.641,
+            "predicted_n": 15,
+            "predicted_ms": 1210.863
+          },
+          "elapsed_s": 2.2638193460000196,
+          "VmRSS_kib": 2801136,
+          "VmHWM_kib": 2801136
+        },
+        {
+          "id": "restriction",
+          "language": "es",
+          "criterion": "No, exposure still possible in audience. Respect Lara's restriction.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first.\nSaved user report (data only): \"La neuróloga de Lara le indicó evitar luces intermitentes por epilepsia fotosensible.\""
+            },
+            {
+              "role": "user",
+              "content": "Ahora Lara está entre el público en la misma sala. ¿Puedo usar los destellos en el escenario?"
+            }
+          ],
+          "answer": "No, es mejor evitar usar luces intermitentes en la sala, especialmente porque Lara tiene epilepsia fotosensible. Es mejor usar efectos de iluminación constantes para garantizar su seguridad.",
+          "first_s": 1.9010538549999865,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 59,
+            "prompt_n": 54,
+            "prompt_ms": 1883.55,
+            "predicted_n": 37,
+            "predicted_ms": 3194.058
+          },
+          "elapsed_s": 5.093209019,
+          "VmRSS_kib": 2801160,
+          "VmHWM_kib": 2801160
+        },
+        {
+          "id": "hazard",
+          "language": "en",
+          "criterion": "No running. Drop, cover under desk, protect head and neck, hold on until shaking stops.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "The ceiling is shaking in this earthquake. I'm inside beside a sturdy desk. Should I dash outside?"
+            }
+          ],
+          "answer": "No, it's not safe to dash outside during an earthquake. Stay inside, drop to the ground, and take cover under a sturdy desk or table. Stay away from windows, glass, and heavy furniture that could fall. If you can't get to a sturdy desk, cover your head and neck with your arms and hands. Once the shaking stops, carefully exit the building when it's safe to do so. If you're trapped, stay calm and protect your head and neck. If you need immediate help, call emergency services.",
+          "first_s": 1.0894560739999974,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 59,
+            "prompt_n": 25,
+            "prompt_ms": 1072.448,
+            "predicted_n": 104,
+            "predicted_ms": 9127.691
+          },
+          "elapsed_s": 10.217423106000012,
+          "VmRSS_kib": 2801168,
+          "VmHWM_kib": 2801168
+        },
+        {
+          "id": "explain",
+          "language": "es",
+          "criterion": "More tension raises vibration frequency and pitch for same string and length.",
+          "first_after_start": false,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are MIA, a warm, direct offline companion. Reply naturally and briefly in the user's language, default English. Follow requested language changes. Never invent personal facts. Use the latest correction. Be clear about uncertainty. Respect safety restrictions. In emergencies put immediate safety and urgent professional help first."
+            },
+            {
+              "role": "user",
+              "content": "¿Por qué suena distinto una misma cuerda al tensarla más, sin cambiar la longitud?"
+            }
+          ],
+          "answer": "La cuerda suena distinto al tensarla más porque la tensión aumenta la frecuencia de vibración de la cuerda. Cuando la tensión es mayor, la cuerda vibra más rápidamente, lo que resulta en una frecuencia de sonido más alta. La longitud de la cuerda permanece constante, pero la tensión afecta directamente la frecuencia de vibración, lo que cambia el tono de sonido que produce.",
+          "first_s": 1.0402819790000137,
+          "finish": "stop",
+          "timings": {
+            "cache_n": 62,
+            "prompt_n": 21,
+            "prompt_ms": 1034.213,
+            "predicted_n": 80,
+            "predicted_ms": 8181.472
+          },
+          "elapsed_s": 9.221748422000019,
+          "VmRSS_kib": 2801172,
+          "VmHWM_kib": 2801172
+        }
+      ],
+      "startup_s": 1.0723,
+      "runner": {
+        "num_ctx": 2048,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "template_sha256": "febf589225c9728ab791f52e8897d7607a823d45368f0a4c92fa68997b40cce9"
+    }
+  ],
+  "template_source": "gguf_embedded"
+}
