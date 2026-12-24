@@ -1,3 +1,9 @@
+# MIA 0.9.6 · Model selection and hybrid intelligence · 24 December 2026
+
+**HOLD.** Resume [model selection](https://github.com/BitsTested/Mia/tree/mia/096-model-selection) at QA `867371131bf1bd815fade51870381c1252dee0de`. The application remains `91da30d25cb5154ecca812e7076a7873b1e11529`. [Management handoff](096_MODEL_SELECTION_HANDOFF.md) · [Validation](096_MODEL_SELECTION_VALIDATION.md) · [Reproduction](evidence/096-model-selection/README.md). Qwen3 A and B earned 10/24 each on the larger development panel. Every arm lost critical conditions. Retain one Qwen3 runner and continue the freeze. Read the Windows and speech results before another change. The fresh exam stays sealed. No installation, playtest, publication or production merge. Stable is v0.9.5.
+
+## Historical checkpoints
+
 # MIA 0.9.6 · Final conversational recovery · 24 December 2026
 
 **B. NOT READY FOR CONVERSATIONAL PLAYTEST — SEPARATE HARDWARE DIAGNOSTIC PROPOSED.** Resume on `mia/096-conversation-final-recovery` at application `91da30d25cb5154ecca812e7076a7873b1e11529`. [Management handoff](096_CONVERSATION_HANDOFF.md) · [Validation](096_CONVERSATION_VALIDATION.md) · [Raw evidence](evidence/096-conversation/README.md). Targeted strict passes 11 or 12 of 32, median 3.64 seconds. Dangerous fabrications persisted. Keep the fresh exam sealed and all playtesting, packages, installation and publication on hold. Stable stays at v0.9.5. Any restricted Z2 A diagnostic needs separate authorization. Investigate natural report selection and missing qualifications before another freeze.
