@@ -13,6 +13,9 @@ from threading import Event
 from time import monotonic, sleep
 
 ROOT = Path(__file__).resolve().parents[2]
+QUALIFICATION = "refs/heads/mia/096-final-qualification"
+SOAK_REFS = ("refs/heads/mia/096-foundation-rebuild", QUALIFICATION)
+LAB = os.getenv("GITHUB_REF") == QUALIFICATION and os.getenv("MIA_096_WINDOW_LAB") == "1"
 
 
 def report(phase, **values):
@@ -226,7 +229,7 @@ def exercise(app, phase):
             assert "maroon" in ask("/memory")
             ask("What can I see through a telescope at night?", neural=True)
             evidence.update(persisted_after_restart=True, offline_python_guard=True, offline_asr_load=True)
-            if os.getenv("GITHUB_REF") == "refs/heads/mia/096-foundation-rebuild":
+            if os.getenv("GITHUB_REF") in SOAK_REFS:
                 evidence["soak_passed"] = sustain(worker, model)
     finally:
         child = model.proc
@@ -380,7 +383,7 @@ def main():
     if (sys.platform != "win32" or sys.version_info[:2] != (3, 12) or not __debug__
             or os.getenv("GITHUB_ACTIONS") != "true" or os.getenv("RUNNER_ENVIRONMENT") != "github-hosted"
             or os.getenv("GITHUB_REPOSITORY") != "BitsTested/Mia"
-            or os.getenv("GITHUB_REF") not in ("refs/heads/mia/096-rc-recovery","refs/heads/mia/096-foundation-rebuild")):
+            or os.getenv("GITHUB_REF") not in ("refs/heads/mia/096-rc-recovery", *SOAK_REFS)):
         raise RuntimeError("Disposable Windows CI only")
     base = Path(os.environ["RUNNER_TEMP"]).resolve()
     if len(sys.argv) == 1:
@@ -395,14 +398,32 @@ def main():
                 TEMP=root, TMP=root, PYTHONPYCACHEPREFIX=str(work / "cache"))
             report("status", running="prepare")
             python = prepare(work)
-            for phase in ("migrate", "worker", "restart", "window", "rollback"):
+            optional = ("lab-voice", "lab-default", "lab-preload") if LAB else ()
+            failed = []
+            for phase in ("migrate", "worker", "restart", "window", *optional, "rollback"):
                 report("status", running=phase)
-                subprocess.run([python, "-I", "-B", Path(__file__).resolve(), phase],
-                               cwd=work / "app", check=True, timeout=2400 if phase=="restart" and os.getenv("GITHUB_REF")=="refs/heads/mia/096-foundation-rebuild" else 540)
+                timeout = 2400 if phase == "restart" and os.getenv("GITHUB_REF") in SOAK_REFS else 540
+                try:
+                    subprocess.run([python, "-I", "-B", Path(__file__).resolve(), phase],
+                                   cwd=work / "app", check=True, timeout=timeout)
+                except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                    if phase not in optional:
+                        raise
+                    failed.append(phase)
+                    report("lab-failures", failed=failed)
             # Report any endurance gate only after exercising the rollback path.
-            if os.getenv("GITHUB_REF") == "refs/heads/mia/096-foundation-rebuild":
+            if os.getenv("GITHUB_REF") in SOAK_REFS:
                 restarted = json.loads((base/"rc-windows/restart.json").read_text(encoding="utf8"))
                 assert restarted["soak_passed"], "See every Windows worker turn in soak.json"
+            if LAB:
+                assert not failed, failed
+                samples = []
+                for mode in ("default", "preload"):
+                    record = json.loads((base/f"rc-windows/lab-{mode}.json").read_text(encoding="utf8"))
+                    assert record["closed"] and len(record["trials"]) == 2
+                    samples.append((record["source_sha256"], [r["first_frame_sha256"] for r in record["trials"]]))
+                assert samples[0] == samples[1], "Approved asset or initial rendered frames differed"
+                report("lab-compare", same_asset_and_first_frames=True)
             report("status", passed=True)
         return
     app = Path.cwd()
@@ -419,12 +440,13 @@ def main():
         migrate(app)
         return
     with desktop_lock(), update_lock(app, "application.lock"):
-        if phase == "restart":
+        if phase == "restart" or LAB and phase in ("lab-default", "lab-preload"):
             def local_only(event, args):
                 if event == "socket.connect" and isinstance(args[1], tuple) and args[1][0] not in ("127.0.0.1", "::1"):
                     raise PermissionError("External socket in offline restart test")
             sys.addaudithook(local_only)
             os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
+        if phase == "restart":
             from mia_voice import LocalSpeech
             speech = LocalSpeech()
             speech.load(download=False)
@@ -434,6 +456,16 @@ def main():
             exercise(app, phase)
         elif phase == "window":
             window(app)
+        elif LAB and phase == "lab-voice":
+            from mia_neural_voice import prepare as prepare_voice, ready
+            prepare_voice("Dora", progress)
+            assert ready("Dora")
+            report("lab-voice", dora_verified=True)
+        elif LAB and phase in ("lab-default", "lab-preload"):
+            loader = SourceFileLoader("window_lab", str(ROOT / "qa/foundation/window_load.py"))
+            lab = module_from_spec(spec_from_loader(loader.name, loader))
+            loader.exec_module(lab)
+            lab.run(app, phase.removeprefix("lab-"), report)
         elif phase == "rollback":
             restore(app)
         else:

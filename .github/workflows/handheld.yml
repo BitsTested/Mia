@@ -40,8 +40,6 @@ jobs:
           python-version: '3.12'
       - name: Full offline Python regression
         run: python -m unittest discover -s tests
-      - name: Cognitive runtime self-test
-        run: python mia_cognition.py --self-test
       - name: Browser cognitive core
         run: node tests/core.test.js
       - name: Benchmark interface
@@ -54,6 +52,25 @@ jobs:
         with:
           name: local-routes-${{ matrix.os }}
           path: local-routes.json
+  # The CLI also discovers the entire suite. Keep both entry points under
+  # separate ten-minute limits so the first pass cannot starve the second.
+  cognitive-cli:
+    name: Cognitive CLI self-test / ${{ matrix.os }} / Python 3.12
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Cognitive runtime self-test
+        run: python mia_cognition.py --self-test
   limited-cpu:
     name: Four-core CPU proxy — ${{ matrix.label }}
     runs-on: ubuntu-latest
