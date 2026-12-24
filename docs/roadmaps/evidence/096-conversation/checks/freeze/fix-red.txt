@@ -1,0 +1,37 @@
+FFFF.........
+======================================================================
+FAIL: test_emergency_handover_keeps_guidance (test_conversation_recovery.BoundaryTests.test_emergency_handover_keeps_guidance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/c96/fix/tests/test_conversation_recovery.py", line 131, in test_emergency_handover_keeps_guidance
+    self.assertIn("Local guidance",result)
+AssertionError: 'Local guidance' not found in "I couldn't verify the draft. Keep what you observed separate from what others told you."
+
+======================================================================
+FAIL: test_keep_older_evidence_and_edit_context (test_conversation_recovery.BoundaryTests.test_keep_older_evidence_and_edit_context)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/c96/fix/tests/test_conversation_recovery.py", line 143, in test_keep_older_evidence_and_edit_context
+    self.assertIn("old answer",str(p))
+AssertionError: 'old answer' not found in "[{'role': 'system', 'content': 'You are MIA, a warm, direct offline companion. Answer only the latest request. Use one or two short spoken sentences unless more detail is needed or requested. Skip introductions, lists and markdown in ordinary conversation. Never invent experiences or facts. Admit uncertainty. Previous replies can be wrong. Respect corrections, unchanged details and safety limits. Reply in English unless asked otherwise.'}, {'role': 'user', 'content': 'User reports:\\n- Write two slogans.\\nSummarize your previous answer.\\nWrite only the requested text. Use original wording where possible. Keep reported speech distinct from direct observations. Add no details or advice.'}]"
+
+======================================================================
+FAIL: test_later_status_and_unjustified_reassurance (test_conversation_recovery.BoundaryTests.test_later_status_and_unjustified_reassurance)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/c96/fix/tests/test_conversation_recovery.py", line 135, in test_later_status_and_unjustified_reassurance
+    self.assertTrue(unsupported("The bridge is open.","What do we know?",["The bridge is open.","The bridge is now closed."]))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_observation_with_speech_prefix (test_conversation_recovery.BoundaryTests.test_observation_with_speech_prefix)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/c96/fix/tests/test_conversation_recovery.py", line 115, in test_observation_with_speech_prefix
+    self.assertFalse(unsupported('Say, "I found him slumped over. He is very hot and confused."',q,[]))
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.478s
+
+FAILED (failures=4)

@@ -1,0 +1,13 @@
+q29 1 output_rejected 22.442694
+q36 1 generated_unverified 28.008068
+q05 1 generated_unverified 17.626052
+q13 1 generated_unverified 4.656674
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/Mia/qa/conversation/history.py", line 41, in <module>
+    run(*map(Path,sys.argv[1:]))
+  File "/workspace/Mia/qa/conversation/history.py", line 26, in run
+    assert not saved or q.get('save')==saved
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

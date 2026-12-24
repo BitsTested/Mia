@@ -20,14 +20,11 @@ for f in sorted((m/t).glob('*/**/attempts.jsonl')):
   else:
    context=[dict(question=q['question'],save=q.get('save')) for q in bank[b][:r['position']+1]]
    criteria=bank[b][r['position']]['criteria']
-  # Preserve the early review forms. They labeled direct answers without
-  # a neural stop event as incomplete. Those never earn neural credit.
-  early=False
-  include(b,arm,r,input=context,criteria=criteria,answer=r['output'],raw=r['raw'] if r['output'].strip()!=r['raw'].strip() else '',incomplete=bool((early or r["calls"]) and (r["turn"]=="output_rejected" or r["failure"] or r["metrics"].get("done_reason")!="stop")))
+  include(b,arm,r,input=context,criteria=criteria,answer=r['output'],raw=r['raw'] if r['output'].strip()!=r['raw'].strip() else '',incomplete=bool(r["calls"] and (r["turn"]=="output_rejected" or r["failure"] or r["metrics"].get("done_reason")!="stop")))
 if allrows:(d/'attempts.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in allrows))
 items=list(key.items());rng.shuffle(items);codes={};rows=[]
 for i,(k,ids) in enumerate(items):
- code=("m" if t=="first" else t[0])+str(101+i)
+ code=t[0]+str(101+i)
  codes[code]=ids
  rows.append(dict(code=code,**json.loads(k)))
 (d/"key.json").write_text(json.dumps(codes,indent=1)+'\n')

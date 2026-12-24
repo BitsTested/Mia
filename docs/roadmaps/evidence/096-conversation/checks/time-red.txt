@@ -1,0 +1,13 @@
+F....
+======================================================================
+FAIL: test_bounded_and_ambiguous (tests.test_conversation_recovery.CalculationTests.test_bounded_and_ambiguous) (q='The shop is closed from 3 to 7. We need an hour. They cannot start before half past 4. Can we fit?')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_conversation_recovery.py", line 57, in test_bounded_and_ambiguous
+    self.assertFalse(check(q))
+AssertionError: 'Upper bound from 4:30 to 7:00 = 150 minutes. Requested duration 60 minutes.' is not false
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+FAILED (failures=1)

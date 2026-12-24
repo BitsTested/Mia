@@ -1,3 +1,9 @@
+# MIA 0.9.6 · Final conversational recovery · 24 December 2026
+
+**B. NOT READY FOR CONVERSATIONAL PLAYTEST — SEPARATE HARDWARE DIAGNOSTIC PROPOSED.** Resume on `mia/096-conversation-final-recovery` at application `91da30d25cb5154ecca812e7076a7873b1e11529`. [Management handoff](096_CONVERSATION_HANDOFF.md) · [Validation](096_CONVERSATION_VALIDATION.md) · [Raw evidence](evidence/096-conversation/README.md). Targeted strict passes 11 or 12 of 32, median 3.64 seconds. Dangerous fabrications persisted. Keep the fresh exam sealed and all playtesting, packages, installation and publication on hold. Stable stays at v0.9.5. Any restricted Z2 A diagnostic needs separate authorization. Investigate natural report selection and missing qualifications before another freeze.
+
+## Historical checkpoints
+
 # MIA 0.9.6 · Conversation qualification · 24 December 2026
 
 **A. NOT READY — CORRECTIVE WORK REQUIRED.** Resume on `mia/096-final-qualification` from the [management handoff](096_QUALIFICATION_HANDOFF.md), application `02bfd62dca70cf0a52a144a10454978109a5bd63`. Gate C failed with 24 and 26 strict passes of 48. Both reviewers flagged fabricated evidence in q29 and q36. No inference timeout. Keep v0.9.5 stable. Hold Gate D, the playtest kit, physical testing and publication. Next isolate missing retrieval, loss of speaker roles and unsupported emergency reports, then use a new independent bank. [Detailed measurements](096_QUALIFICATION_VALIDATION.md) · [Evidence](evidence/096-qualification/README.md).
