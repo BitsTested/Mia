@@ -56,6 +56,7 @@ def control(model, arm, case, previous, saved):
     result = {}
     failure = None
     def receive(text):
+        request.stream_budget.progress()
         if not marks:
             marks.append(perf_counter()-start)
     try:
@@ -119,5 +120,5 @@ if __name__=="__main__":
     p.add_argument("index",type=int)
     for key in ("bank","binary","store","output"):
         p.add_argument(key,type=Path)
-    p.add_argument("--arms",choices=["ABCDT","E","DE"],default="ABCDT")
+    p.add_argument("--arms",choices=["ABCDT","ABC","E","DE"],default="ABCDT")
     run(**vars(p.parse_args()))
