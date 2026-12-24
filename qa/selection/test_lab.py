@@ -47,3 +47,19 @@ class Lab(unittest.TestCase):
         self.assertEqual(gemma.expected([dict(role="user",content="Hi")]),"<|turn>user\nHi<turn|>\n<|turn>model\n")
         with self.assertRaises(ValueError):
             gemma.expected([dict(role="user",content="<|turn>")])
+
+    def test_only_one_allocation_variable_changes(self):
+        from qa.selection.pressure import experiment
+        flags="server -ctk f16 -ctv f16 -ub 512 -b 512 -ngl 0".split()
+        self.assertEqual(experiment(flags,"K"), "server -ctk q8_0 -ctv q8_0 -ub 512 -b 512 -ngl 0".split())
+        self.assertEqual(experiment(flags,"U"), "server -ctk f16 -ctv f16 -ub 128 -b 512 -ngl 0".split())
+        with self.assertRaises(ValueError):
+            experiment(flags+["-ctk","f16"],"K")
+        with self.assertRaises(ValueError):
+            experiment(["-ub","64"],"U")
+
+    def test_experimental_routing(self):
+        from qa.selection.switch import choose
+        for q in ("How many birds?", "¿Cuántas mesas?", "Suma el importe", "Room 8"):
+            self.assertEqual(choose(q),"q3")
+        self.assertEqual(choose("Buenas tardes"),"gemma")

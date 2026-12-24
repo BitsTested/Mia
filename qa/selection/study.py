@@ -1,12 +1,12 @@
 """Verify synthetic exposures and create deidentified reviews or recompute their scores."""
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 from random import Random
 import sys
 from qa.selection.fetch import PINS, HERE
 from qa.selection.run import FROZEN
-from qa.architecture.backend_pair import sha
 from qa.foundation.report import distribution
 
 def read(path):
@@ -14,6 +14,12 @@ def read(path):
 
 def dump(path, item):
     path.write_text(json.dumps(item,indent=2,ensure_ascii=False)+"\n")
+
+def bank_digest(path, system):
+    # actions/checkout uses CRLF on Windows and LF on Linux.
+    canonical=path.read_bytes().replace(b"\r\n", b"\n")
+    expected=canonical.replace(b"\n", b"\r\n") if system.startswith("Windows-") else canonical
+    return hashlib.sha256(expected).hexdigest()
 
 def joined(folder, panel):
     path=HERE/(panel+".json")
@@ -23,8 +29,11 @@ def joined(folder, panel):
         if not rows:
             continue
         head=rows[0]
-        assert head['application']==FROZEN and head['bank']==sha(path)
-        assert head["gguf"]==PINS[head["tag"]]["sha256"]
+        assert head['application']==FROZEN and head['bank']==bank_digest(path, head['system'])
+        if panel=="switch":
+            assert head["weights"]=={k:PINS[k]["sha256"] for k in ("gemma","q3")}
+        else:
+            assert head["gguf"]==PINS[head["tag"]]["sha256"]
         for r in rows:
             if r.get("phase")!="turn":
                 continue
@@ -90,11 +99,17 @@ def grade(folder,panel,reader):
     for r in joined(folder,panel):
         r.update(key.pop((r['source'],r['id'])))
         assert r['grade'] in ('strict','partial','fail','withheld')
-        by_arm.setdefault(r['mode']+"-"+r['tag'],[]).append(r)
+        keyname=r['mode'] if panel=="switch" else r['mode']+"-"+r['tag']
+        by_arm.setdefault(keyname,[]).append(r)
     assert not key
     for arm,rows in by_arm.items():
         assert len(set(r['id'] for r in rows))==len(rows)
         s=summarize(rows)
+        if panel=="switch":
+            s.update(including_load_s=distribution([r["ready_s"] for r in rows]),
+                     first_with_load_s=distribution([r["first_with_load_s"] for r in rows]),
+                     subsequent_s=distribution([r["ready_s"] for r in rows if r["position"]]),
+                     reloads=sum(r["loaded"] and r["position"]>0 for r in rows))
         for name in ("category","lang","risk"):
             s[name]={str(k):summarize([r for r in rows if r[name]==k]) for k in sorted({r[name] for r in rows})}
         results[arm]=s

@@ -116,8 +116,13 @@ def run(tag, binary, path, panel, blocks, output, mode="A"):
     verified = monotonic()
     verify(tag,path)
     verify_s = monotonic()-verified
-    bank = HERE/(panel+".json")
-    cases = json.loads(bank.read_bytes())
+    if panel=="soak":
+        bank=HERE.parent/"foundation"/"soak.json"
+        cases=[[dict(id=f"t{i:02}",question=q) for i,q in enumerate(json.loads(bank.read_bytes()),1)]]
+        assert len(cases[0])==30
+    else:
+        bank = HERE/(panel+".json")
+        cases = json.loads(bank.read_bytes())
     meta = dict(tag=tag, model=PINS[tag]["model"], gguf=PINS[tag]["sha256"], mode=mode,
                 revision=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
                 application=FROZEN, binary=sha(binary), bank=sha(bank), system=platform.platform(),
