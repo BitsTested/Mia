@@ -48,16 +48,15 @@ def prepare(work):
     source = os.environ["GITHUB_SHA"]
     # A probe-only fix must retest the original archive. Projection IDs
     # include their source parent even when every application byte matches.
-    parent = subprocess.run(["git", "rev-parse", "--verify", "--quiet", source+"^"],
-                            cwd=ROOT, capture_output=True, text=True)
-    if parent.returncode == 0:
-        prior = parent.stdout.strip()
+    history = subprocess.check_output(
+        ["git", "rev-list", "--first-parent", "--max-count=4", source], cwd=ROOT, text=True)
+    for prior in history.splitlines()[1:]:
         changed = subprocess.check_output(
             ["git", "diff", "--name-only", "--no-renames", prior, source], cwd=ROOT, text=True)
-        probe_files = {"qa/rc096/windows.py", "qa/foundation/window_load.py",
-                       ".github/workflows/096-rc-windows.yml"}
-        if changed and set(changed.splitlines()) <= probe_files:
-            source = prior
+        if not all(path.startswith(("qa/", ".github/", "docs/roadmaps/"))
+                   for path in changed.splitlines()):
+            break
+        source = prior
     package = build(source, work / "package")
     for key in ("GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"):
         del os.environ[key]

@@ -67,6 +67,7 @@ def run(app, phase, report):
     ui = desktop.App(root, check_on_start=False, runtime=model)
     try:
         sprite = ui.avatar
+        sprite.cycle.choose = lambda _: "right"
         art = sprite.art
         assert sprite.available and len(art.walk_1ef7_clips) == 4
         assert art.walk_1ef7_data == approved.ASSET.read_bytes()
