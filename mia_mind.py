@@ -694,6 +694,8 @@ def inference_failure_kind(exc):
 
 
 INFERENCE_FAILURE_REPLIES = {
+    "context_limit": ("The question and its supporting facts exceed the local context. Please split the request.",
+                      "La pregunta y sus datos superan el contexto local. Divide la solicitud, por favor."),
     "busy": ("The local model is still busy. This message was not submitted.",
              "El modelo local sigue ocupado. Este mensaje no se envió."),
     "timeout": ("The local AI didn’t finish this reply in time. You can try again.",
@@ -2005,6 +2007,7 @@ class Mind:
     def clear_context(self):
         self._unanswered_limit = None
         self._rc_reference = self._rc_rejected = None
+        self._foundation_pending = []
         self.session_turns.clear()
         self.context_stats.clear()
         self.awareness.last_answer = None
@@ -2107,6 +2110,10 @@ class Mind:
                                 "My memory and reflection systems are available. "
                                 "For open-ended conversation, configure a local model. Try /help.")
         context_started = perf_counter()
+        if getattr(self.model, "foundation", False) is True:
+            from mia_foundation import prepare
+            context, retrieval_ms = prepare(self, message)
+            return self._deliver(message, context, context_started, retrieval_ms, True, None)
         if (isinstance(self.model, LocalModel) and self.model.ordinary_prompt
                 and self.model.native_chat and self.model.system_prompt == COMPACT_SYSTEM_PROMPT
                 and everyday_check_in(message)):
@@ -2192,6 +2199,10 @@ class Mind:
                 and len(context.get("recent_session_turns", [])) == RECENT_TURNS
                 and complete_public_tail(self.session_turns)):
             context["_complete_public_tail"] = True
+        return self._deliver(message, context, context_started, retrieval_ms, rc, reference if rc else None)
+
+    def _deliver(self, message, context, context_started, retrieval_ms, rc, reference):
+        """Shared cancellation, outcome, profile and RAM-only session boundary."""
         self.context_stats = {key: len(context.get(key, [])) for key in ("recent_session_turns", "recalled_session_turns", "relevant_memories", "knowledge", "active_goals", "recent_feedback")}
         self.context_stats["bytes"] = len(json.dumps(context, ensure_ascii=False).encode("utf-8"))
         self.context_stats["retrieval_ms"] = round(retrieval_ms, 3)
@@ -2217,6 +2228,8 @@ class Mind:
                 # Keep the speaker's reference for one follow-up, never the rejected generation.
                 self._rc_rejected = message[:1000] if str(exc) in ("ownership_mismatch","unverified_action","truncated_output") else None
                 self._rc_reference = reference if str(exc)=="ownership_mismatch" else None
+            if context.get("foundation"):
+                self._foundation_pending = [*getattr(self, "_foundation_pending", [])[-4:], message[:1000]]
             if rc and str(exc) == "unverified_action":
                 reply = ("Descarté una recomendación sin verificar. No actúes basándote en ella."
                          if context.get("language")=="es" else
@@ -2239,6 +2252,9 @@ class Mind:
                 kind = self.model.last_transport_failure or inference_failure_kind(exc)
                 self.awareness.observe_answer("neural", kind, source_summary(context))
                 reply = INFERENCE_FAILURE_REPLIES[kind][context.get("language") == "es"]
+                if kind == "missing_model" and getattr(self.model,"foundation",False) is True:
+                    reply = self.say("The local Qwen model is missing or could not be verified. Check Local AI settings.",
+                                     "Falta el modelo local Qwen o no se pudo verificar. Revisa los ajustes de IA local.") if hasattr(self,"say") else "The local Qwen model is missing or unverified."
                 return self._record("conversation", kind, "Local request ended without a usable reply.", reply)
             self.awareness.observe_answer("neural", "unavailable", source_summary(context))
             unavailable = ("El modelo de lenguaje local no está disponible. Tus datos guardados siguen intactos."
@@ -2250,6 +2266,11 @@ class Mind:
         if rc:
             self._rc_reference = reference
             self._rc_rejected = None
+        if context.get("foundation"):
+            # Merge only verified user inputs. A rejected generation is never part of history.
+            for text in getattr(self, "_foundation_pending", ()):
+                self.remember_turn(text, "", status="user_only")
+            self._foundation_pending = []
         self.remember_turn(message, answer)
         return self._record("conversation", "generated_unverified",
                             "Local model generated text from supplied context; accuracy not verified.",

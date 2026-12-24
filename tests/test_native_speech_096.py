@@ -149,3 +149,81 @@ class NativeSpeechTests(TestCase):
         self.render.reset_mock()
         self.assertTrue(self.session.say(self.reply))
         self.render.assert_called_once()
+
+    def test_verified_prose_group_finds_a_balanced_boundary_without_changing_text(self):
+        examples = (
+            ("I'm doing well, thanks for asking.", " How is your morning going?"),
+            ("El viento ayuda a secar la ropa y mantiene el aire en movimiento cerca de las prendas húmedas."
+             " Deja espacio entre ellas.", " El aire pasará mejor y tardarán menos tiempo en secarse en un cuarto con buena ventilación."),
+            ("You should ask for the address of Dr. Rivera before leaving.", " He works at two different locations."),
+        )
+        for head, tail in examples:
+            with self.subTest(head=head):
+                self.render.reset_mock()
+                self.assertTrue(self.session.say(dict(self.reply, text=head+tail)))
+                self.assertEqual([call.args[0] for call in self.render.call_args_list], [head, tail])
+
+    def test_native_recognition_defaults_to_english_until_explicitly_configured(self):
+        session = self.session
+        self.assertEqual(session.preferences()["language"], "en")
+        session.configure("auto", False, None)
+        session.choose_voice("Dora", False, Mock(), regional=True)
+        self.assertEqual(session.preferences()["language"], "auto")
+        other = session.create_profile("Example")["active"]
+        self.assertEqual(session.preferences()["language"], "en")
+        session.configure("es", False, None)
+        session.switch_profile("owner")
+        self.assertEqual(session.preferences()["language"], "auto")
+        session.switch_profile(other)
+        self.assertEqual(session.preferences()["language"], "es")
+
+    def test_abbreviation_structured_output_small_tail_or_draft_never_create_short_groups(self):
+        from mia_stream_speech import early_group
+        ordinary = "Thanks for letting me know today."
+        self.assertIsNone(early_group(ordinary+" What should we cook tonight?"))
+        for text in ("We need to get in touch with Dr. Ruiz for the travel dates.",
+                     "We should be visiting the U.S. office some time next month.",
+                     ordinary+" That helps.",
+                     ordinary+" Another sentence that is much longer than the first.",
+                     ordinary+" *A list in the next sentence.*"):
+            with self.subTest(text=text):
+                self.assertIsNone(early_group(text, verified=True))
+
+    def test_implicit_legacy_auto_survives_switch_and_restart(self):
+        home = self.enterContext(TemporaryDirectory())
+        path = Path(home)/"legacy.db"
+        old = DesktopSession(path, model=SimpleNamespace(native_rc=False))
+        self.assertEqual(old.preferences()["language"], "auto")
+        key = old.create_profile("Legacy")["active"]
+        old.close()
+        for _ in range(2):
+            current = DesktopSession(path, model=SimpleNamespace(native_rc=True))
+            try:
+                self.assertEqual(current.preferences()["language"], "auto")
+                current.switch_profile(key)
+                self.assertEqual(current.preferences()["language"], "auto")
+                self.assertIsNone(current.mind.db.execute(
+                    "SELECT value FROM desktop_preferences WHERE key='language'").fetchone())
+            finally:
+                current.close()
+
+    def test_new_recognition_default_persists_and_never_executes_an_unconfirmed_draft(self):
+        from mia_voice import Transcript
+        home = self.enterContext(TemporaryDirectory())
+        path = Path(home)/"fresh.db"
+        model = SimpleNamespace(native_rc=True, answer=Mock(), repair_transcript=Mock())
+        first = DesktopSession(path, model=model, review_first=True)
+        first.close()
+        speech = SimpleNamespace(model=object(), record=Mock(return_value=object()),
+                                 transcribe=Mock(return_value=Transcript("Don't cancel the ride.", "en", .91)))
+        second = DesktopSession(path, model=model, speech=speech, review_first=True)
+        try:
+            draft = second.listen(Mock())
+            self.assertEqual(speech.transcribe.call_args.args[1], "en")
+            self.assertEqual(draft["original"], "Don't cancel the ride.")
+            second.discard()
+            self.assertFalse(second.mind.session_turns)
+            model.answer.assert_not_called()
+            model.repair_transcript.assert_not_called()
+        finally:
+            second.close()

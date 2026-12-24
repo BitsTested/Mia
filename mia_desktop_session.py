@@ -36,6 +36,9 @@ class DesktopSession:
         path.parent.mkdir(parents=True, exist_ok=True)
         prepare_profile_storage(path)
         self.shared = GeneralMemory(general_path(path))
+        # Registry setup can create the owner database. Record existence first
+        # to preserve the implicit Auto setting of installed profiles.
+        creating_owner = not path.exists()
         self.registry = ProfileRegistry(path)
         self.model = model if model is not None else LocalModel(
             DEFAULT_MODEL, ordinary_prompt=True, **performance_model_options())
@@ -48,7 +51,7 @@ class DesktopSession:
         self.audio_cache = {}  # One successfully played reply, RAM only.
         self.voice_renderer=WarmVoiceRenderer()
         self.host=host_identity()
-        self.switch_profile("owner")
+        self.switch_profile("owner", initializing=creating_owner)
 
     def profiles(self):
         return self.registry.list()
@@ -80,7 +83,7 @@ class DesktopSession:
 
     def create_profile(self,name):
         key = self.registry.create(name)
-        return self.switch_profile(key)
+        return self.switch_profile(key, initializing=True)
 
     def rename_profile(self,name):
         self.registry.rename(self.active_profile,name)
@@ -88,7 +91,7 @@ class DesktopSession:
         self.mind.clear_context()
         return self.profile_info()
 
-    def switch_profile(self,key):
+    def switch_profile(self,key, *, initializing=False):
         path = self.registry.path(key)
         path.parent.mkdir(parents=True,exist_ok=True)
         new_mind = CognitiveMind(path,self.model,profile_id=key,shared=self.shared)
@@ -98,6 +101,11 @@ class DesktopSession:
             new_mind.awareness.configure_host(self.host)
             corrections = SpeechCorrections(new_mind.db)
             new_mind.db.execute("CREATE TABLE IF NOT EXISTS desktop_preferences(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
+            if initializing and getattr(self.model, "native_rc", False) is True:
+                # One normal preference in the existing schema. Never reapply
+                # after a switch or derive microphone language from voice accent.
+                new_mind.db.execute("INSERT OR IGNORE INTO desktop_preferences VALUES('language',?)",
+                                    (json.dumps("en"),))
             new_mind.db.commit()
         except BaseException:
             new_mind.close()
@@ -632,7 +640,7 @@ class DesktopSession:
                     and reply.get("replayable") is True and cached is None):
                 # One natural boundary and a shorter continuation. No speculative
                 # draft, no new voice process and no parallel synthesis calls.
-                first = early_group(reply["text"])
+                first = early_group(reply["text"], verified=True)
             if audition and engine != voice:
                 notices.append(f"{voice} uses {engine} for {language.upper()} speech.")
             preview_options = {"preview": preview} if preview else {"regional":True} if regional else {}
@@ -640,7 +648,7 @@ class DesktopSession:
                 preview_options["stop"]=stop
             if rate != 1.0:
                 preview_options["rate"]=rate
-            if first and 24 <= len(reply["text"]) - len(first) <= len(first):
+            if first:
                 played = self._say_native_groups(reply, first, regional, rate, stop, sink, on_ready, notices)
                 if played is not None:
                     return played

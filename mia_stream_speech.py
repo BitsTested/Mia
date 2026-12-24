@@ -44,9 +44,9 @@ def battery_runner_allowed(host, report, options):
             and report["runner_threads"]==threads)
 
 
-def early_group(text):
+def early_group(text, *, verified=False):
     """Choose a complete prose group with a confirmed following space."""
-    if len(text) < 85 or _STRUCTURED.search(text):
+    if len(text) < (56 if verified else 85) or _STRUCTURED.search(text):
         return None
     for boundary in _BOUNDARY.finditer(text, 0, 340):
         end = boundary.start() + len(boundary.group().rstrip())
@@ -55,7 +55,13 @@ def early_group(text):
             word = re.search(r"[\w.]+$", before)
             if not word or len(word[0]) == 1 or word[0].casefold() in _ABBREVIATIONS or "." in word[0]:
                 continue
-        if end >= 80:
+        # A complete, approved answer gives us a known tail. Keep enough
+        # audio ahead of the worker to prepare it while the head plays.
+        # Draft streaming has no such bound and retains its original threshold.
+        if verified:
+            if end >= 32 and 24 <= len(text) - end <= end:
+                return text[:end]
+        elif end >= 80:
             return text[:end]
     return None
 

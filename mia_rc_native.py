@@ -102,7 +102,7 @@ def _windows_job(proc):
     return handle
 
 
-def _chatml(messages):
+def _chatml(messages, *, embedded=False):
     """Plain text only. Match the pinned template, including adjacent user premises."""
     if not messages or messages[0]["role"] != "system" or messages[-1]["role"] != "user":
         raise ValueError("Unsupported message order")
@@ -116,7 +116,8 @@ def _chatml(messages):
             turns[-1][1] += "\n\n" + text
         else:
             turns.append([role, text])
-    turns[0][1] += "\n\n"
+    if not embedded:  # Ollama template. The embedded GGUF omits this padding.
+        turns[0][1] += "\n\n"
     return "".join(f"<|im_start|>{role}\n{text}<|im_end|>\n" for role, text in turns) + "<|im_start|>assistant\n"
 
 
@@ -167,6 +168,14 @@ class _Frames:
 class NativeModel(LocalModel):
     """One serialized, resident CPU slot. Retain the desktop's prompt and output contracts."""
     native_rc = True
+    foundation = True
+
+    def _answer(self, message, context):
+        if context.get("foundation") is True:
+            from mia_foundation import answer
+            return answer(self, message, context)
+        # Preserve the isolated file task and non-conversation health checks.
+        return super()._answer(message, context)
 
     def __init__(self, binary, gguf, *, startup_timeout=60, verify=None):
         super().__init__(MODEL, context_size=2048, cpu_threads=4, num_batch=512, gpu_layers=0,
@@ -400,7 +409,9 @@ class NativeModel(LocalModel):
                 or type(opts.get("num_predict")) is not int or not 1 <= opts["num_predict"] <= 512
                 or (not repair and payload["stream"] is not True)):
             raise ValueError("Unsupported native request")
-        prompt = _chatml(payload["messages"])
+        messages = payload["messages"]
+        simple = payload.get("foundation") is True
+        prompt = _chatml(messages, embedded=True) if simple else _chatml(messages)
         body = dict(prompt=prompt, stream=True, cache_prompt=True, id_slot=0,
                     n_predict=opts["num_predict"], temperature=opts["temperature"], seed=opts.get("seed", 42),
                     repeat_penalty=1, top_k=20, top_p=.8, min_p=0, stop=["<|im_start|>", "<|im_end|>"])
@@ -415,17 +426,36 @@ class NativeModel(LocalModel):
             deadline = getattr(request, "stream_budget", StreamBudget(timeout, min(55, timeout), 30))
             deadline.start()
             try:
-                # Check long inputs with the actual tokenizer. Never crop evidence
-                # or silently discard the answer allowance to fit one slot.
-                if len(prompt.encode()) + body["n_predict"] + 1 > 2048:
-                    query = json.dumps(dict(content=prompt, add_special=True, parse_special=True)).encode()
-                    with self._http("/tokenize", deadline, query) as response:
-                        if response.status != 200:
-                            raise InferenceFailure("invalid_response")
-                        tokens = json.loads(response.read(65536)).get("tokens")
-                        if not isinstance(tokens, list) or len(tokens) + body["n_predict"] > 2048:
-                            raise InferenceFailure("invalid_response")
+                # Byte length is a conservative upper bound for this vocabulary.
+                # Use the running model's tokenizer before risking overflow. Never
+                # crop user facts, active restrictions or the current request.
                 metrics = {} if repair else self.dispatch
+                limit = 2048 - body["n_predict"]
+                if len(prompt.encode())+1 > limit:
+                    def count(text):
+                        query = json.dumps(dict(content=text, add_special=True, parse_special=True)).encode()
+                        with self._http("/tokenize", deadline, query) as response:
+                            if response.status != 200:
+                                raise InferenceFailure("invalid_response")
+                            tokens = json.loads(response.read(1<<20)).get("tokens")
+                            if not isinstance(tokens, list) or not tokens:
+                                raise InferenceFailure("invalid_response")
+                            return len(tokens)
+                    used = count(prompt)
+                    if simple and used > limit:
+                        # Only discard older unverified drafts, retaining the
+                        # most recent wording for immediate editing requests.
+                        shorter = [m for i,m in enumerate(messages)
+                                   if m["role"] != "assistant" or i >= len(messages)-2]
+                        if len(shorter) < len(messages):
+                            prompt = _chatml(shorter, embedded=True)
+                            used = count(prompt)
+                            body["prompt"] = prompt
+                            encoded = json.dumps(body, ensure_ascii=False).encode()
+                            metrics.update(older_drafts_removed=len(messages)-len(shorter))
+                    metrics["tokenized_input"] = used
+                    if used > limit:
+                        raise InferenceFailure("context_limit" if simple else "invalid_response")
                 metrics.update(backend="llama.cpp", request_bytes=len(encoded), chatml_bytes=len(prompt.encode()))
                 with self._http("/completion", deadline, encoded) as response:
                     if response.status != 200:
@@ -436,7 +466,7 @@ class NativeModel(LocalModel):
             except (OSError, HTTPException, ValueError) as exc:
                 if self.is_set():
                     raise AnswerCancelled() from exc
-                if self.proc.poll() is not None:
+                if self.proc is not None and self.proc.poll() is not None:
                     self._retire()
                     raise InferenceFailure("engine_crashed") from exc
                 if isinstance(exc, (TimeoutError, HTTPException, OSError)):

@@ -338,7 +338,7 @@ def main():
     if (sys.platform != "win32" or sys.version_info[:2] != (3, 12) or not __debug__
             or os.getenv("GITHUB_ACTIONS") != "true" or os.getenv("RUNNER_ENVIRONMENT") != "github-hosted"
             or os.getenv("GITHUB_REPOSITORY") != "BitsTested/Mia"
-            or os.getenv("GITHUB_REF") != "refs/heads/mia/096-rc-recovery"):
+            or os.getenv("GITHUB_REF") not in ("refs/heads/mia/096-rc-recovery","refs/heads/mia/096-foundation-rebuild")):
         raise RuntimeError("Disposable Windows CI only")
     base = Path(os.environ["RUNNER_TEMP"]).resolve()
     if len(sys.argv) == 1:

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import resource
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -20,7 +21,8 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("TMPDIR", "/tmp")
 os.environ["HF_HUB_OFFLINE"] = "1"
 from mia_desktop_session import DesktopSession
-from mia_rc_native import NativeModel
+from mia_rc_native import NativeModel, _Frames
+from mia_stream_speech import _ABBREVIATIONS, _BOUNDARY
 from mia_voice import LocalSpeech
 import mia_neural_voice as voice
 from qa.architecture.native_desktop import DIGEST, NATIVE, verify, sha
@@ -111,9 +113,45 @@ def turn(session, reference, audio, engine, row):
     if (session.model.answer_calls != attempts or session.pipeline_timings["repair_attempts"]
             or session.pipeline_timings["repair_policy"] != "review_first"):
         raise AssertionError("Unexpected inference before confirmation")
-    submitted = perf_counter()
-    response = session.confirm(reference, lambda _: None)
-    answered = perf_counter()
+    # Passive transport taps. A sentence boundary here cannot authorize playback.
+    connect, read = session.model._connect, _Frames.readline
+    generated = ""
+    row.update(capture_end_s=0.0, dispatch_s=None, first_generated_s=None,
+               first_sentence_s=None, first_sentence_boundary=None)
+
+    def dispatch(request, timeout):
+        if row["dispatch_s"] is None:
+            row["dispatch_s"] = perf_counter()-start
+        return connect(request, timeout)
+
+    def tap(reader, size):
+        nonlocal generated
+        data = read(reader, size)
+        if data and row["first_sentence_s"] is None:
+            now = perf_counter()-start
+            frame = json.loads(data)
+            piece = frame["message"]["content"]
+            if piece.strip() and row["first_generated_s"] is None:
+                row["first_generated_s"] = now
+            generated += piece
+            for boundary in _BOUNDARY.finditer(generated):
+                if boundary["punct"] == ".":
+                    word = re.search(r"[\w.]+$", generated[:boundary.start()])
+                    if (not word or len(word[0]) == 1 or "." in word[0]
+                            or word[0].casefold() in _ABBREVIATIONS):
+                        continue
+                row.update(first_sentence_s=now, first_sentence_boundary="punctuation+space")
+                break
+            if (row["first_sentence_s"] is None and frame["done"] and frame["done_reason"] == "stop"
+                    and generated.rstrip().endswith((".", "!", "?"))):
+                row.update(first_sentence_s=now, first_sentence_boundary="terminal punctuation at EOS")
+        return data
+
+    with patch.object(session.model, "_connect", dispatch), patch.object(_Frames, "readline", tap):
+        submitted = perf_counter()
+        row["confirmation_s"] = submitted-start
+        response = session.confirm(reference, lambda _: None)
+        answered = perf_counter()
     calls = session.model.answer_calls - attempts
     metrics = session.model.last_metrics if calls else {}
     row.update(answer=response["text"], language=response["language"], calls=calls,
@@ -131,6 +169,8 @@ def turn(session, reference, audio, engine, row):
         row["failure"] = response["inference_failure"] or "suppressed"
         return
     prepare_speech(session, response, engine, row, start, answered)
+    if row["first_ready_s"] is not None:
+        row["confirmation_to_first_ready_s"] = row["first_ready_s"] - row["confirmation_s"]
 
 
 def run(binary, store, whisper, voices, output, *, diagnostic_pair=False):
