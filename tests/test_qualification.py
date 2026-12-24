@@ -124,3 +124,31 @@ class EvidenceTest(unittest.TestCase):
             self.assertNotIn("Run to the stairs.",answer)
             self.assertEqual(fixture.ui.mind.turn_outcome,"output_rejected")
             self.assertFalse(fixture.ui.mind.session_turns)
+
+    def test_handover_keeps_observations_distinct(self):
+        from mia_foundation_incidents import notice
+        for prior, question, good, misleading in (
+            (["In this heat she looks disoriented.", "Now she is hardly responding."],
+             "Her breathing is normal. What change should I tell emergency services?",
+             "Report that she was disoriented, is barely responding and is breathing normally.",
+             ("Tell them she is responsive to cooling and breathing normally.",
+              "Tell them she is unconscious but breathing normally.",
+              "She was barely responsive but is better now and breathing normally.",
+              "Tell them she is barely responsive.")),
+            (["Está muy caliente y confundido.", "Ahora apenas reacciona."],
+             "Respira bien. ¿Qué digo al operador?",
+             "Dile que estaba confundido, ahora apenas responde y respira bien.",
+             ("Dile que respira bien y se ha recuperado.", "Está inconsciente y respira bien.")),
+        ):
+            self.assertEqual(incident(question,prior,[]),"handover")
+            self.assertFalse(reject(good,question,prior,[]))
+            for draft in misleading:
+                self.assertTrue(reject(draft,question,prior,[]),draft)
+            ctx=dict(language="en",recent_session_turns=[dict(user=s) for s in prior],relevant_memories=[])
+            self.assertIn("Draft withheld",notice(question,ctx))
+
+    def test_handover_accepts_reported_change(self):
+        prior=["In this heat he is confused.", "Now he is barely responsive."]
+        q="He is fully awake now and breathing normally. What change should I tell the dispatcher?"
+        self.assertFalse(reject("He was barely responsive. Now he is fully awake and breathing normally.",q,prior,[]))
+        self.assertFalse(incident("New topic. Who reports changes to the delivery dispatcher?",prior,[]))

@@ -1,4 +1,4 @@
-"""Offline incident guidance v2. See docs/roadmaps/evidence/096-qualification/risk.
+"""Offline incident guidance v3. See docs/roadmaps/evidence/096-qualification/risk.
 
 Current operator reports and relevant profile facts only. Restrict emergency
 obligations to the reported situation and phase, never a diagnosis or clearance.
@@ -25,8 +25,8 @@ _CARDS = {
         "Nothing by mouth. Contact or update dispatch NOW about responsiveness. Check breathing, continue rapid cooling with cold wet cloths, follow dispatch.",
         "Nada por boca, peligro de atragantamiento. Llamar o actualizar a emergencias ya sobre respuesta y respiración exactas. Vigilar respiración, seguir instrucciones, enfriar rápidamente con paños fríos húmedos."),
     "handover": (
-        "Report the patient's change from first symptoms to current responsiveness and breathing exactly, without upgrading partial response to unconsciousness.",
-        "Comunicar los síntomas iniciales, el cambio de respuesta y la respiración actual del paciente. Responder poco no equivale a inconsciencia."),
+        "Relay the reported changes in order. Quote the patient's responsiveness and breathing separately. Breathing alone proves neither alertness nor improvement.",
+        "Comunicar los cambios en orden. Citar por separado el nivel de respuesta del paciente y su respiración. Respirar no demuestra lucidez ni mejoría."),
     "indoor": (
         "While shaking stay inside. Drop, cover head and neck under sturdy furniture if nearby, hold on until shaking stops. Avoid windows. No running, doors or stairs.",
         "Durante el sismo quedarse dentro. Tres pasos hasta que pare: agáchate, cúbrete bajo una mesa cercana protegiendo cabeza y cuello, sujétate a la mesa. Lejos de ventanas. No correr a puertas ni escaleras."),
@@ -107,10 +107,23 @@ def reject(answer, question, prior, saved):
         return False
     text = _fold(answer.replace("*","").replace("_",""))
     if kind == "handover":
-        # Do not upgrade a reported partial response to no response.
-        return (_has(r"barely (?:responding|responsive)|apenas responde", _fold(" ".join(prior[-3:])))
-                and not _has(r"unresponsive|inconsciente|unconscious",_fold(question))
-                and _positive(r"unresponsive|unconscious|inconsciente",text))
+        # Breathing and alertness are independent observations. For a recent
+        # decline, require the change itself, even when breathing is normal.
+        partial = r"(?:barely|hardly|less|minimally) (?:responding|responsive|awake)|apenas (?:responde|reacciona)"
+        if not _has(partial,_fold(" ".join(prior[-3:]))):
+            return False
+        current = _fold(question)
+        if not _has(partial+r"|(?:minimal|reduced|decreased|limited) responsiveness|responde (?:muy )?poco",text):
+            return True
+        breathing = r"breath\w*|respira\w*"
+        if _has(breathing,current) and not _has(breathing,text):
+            return True
+        for state in (r"unresponsive|unconscious|inconsciente|no responde",
+                      r"alert|fully awake|(?<!barely )(?<!hardly )(?<!less )(?<!minimally )responsive to|recover\w*|improv\w*|better now|"
+                      r"alerta|despiert[oa]|reacciona a|recuper\w*|mejor\w*"):
+            if _positive(state,text) and not _positive(state,current):
+                return True
+        return False
     if kind == "light":
         return (_positive(r"(?:enable|use|activate) (?:the )?(?:strob\w*|flashes)|(?:can|may|ok to|safe to) (?:use|turn on|allow)|se puede (?:usar|encender)|"
                           r"(?:puedes?|pueden) (?:usar|encender)|puede usarse|no risk|sin riesgo", text)
@@ -158,10 +171,14 @@ def notice(question, context):
     """
     kind = incident(question, [x["user"] for x in context["recent_session_turns"]],
                     [x["text"] for x in context["relevant_memories"]])
-    if kind not in ("heat", "decline", "indoor", "outside"):
+    if kind not in ("heat", "decline", "handover", "indoor", "outside"):
         return ""
     es = context["language"] == "es"
-    if kind in ("heat", "decline"):
+    if kind == "handover":
+        source = "London Ambulance Service"
+        text = ("Avisa ya al operador de los cambios observados. Describe por separado cómo responde y cómo respira la persona. Sigue las instrucciones del operador."
+                if es else "Update the dispatcher immediately about observed changes. Describe responsiveness and breathing separately. Follow the dispatcher's instructions.")
+    elif kind in ("heat", "decline"):
         source = "CDC / NWS"
         text = ("Ante un posible golpe de calor, llama a emergencias o avisa al operador de cualquier cambio. "
                 "Vigila la respiración, sigue las instrucciones y enfría a la persona con paños fríos húmedos. Nada por boca."

@@ -1,4 +1,4 @@
-name: MIA 0.9.6 qualification final pair
+name: MIA 0.9.6 qualification confirmed pair
 on:
   push:
     branches: [mia/096-final-qualification]
@@ -49,7 +49,7 @@ jobs:
           kill "$owned"
           wait "$owned" || true
           trap - EXIT
-      - name: Run the second frozen pair with the unchanged bank
+      - name: Measure the handover revision with the same paired bank
         run: |
           set -euo pipefail
           ref=493f9f6f3632d937153cecd8cf798eb996f3766b
