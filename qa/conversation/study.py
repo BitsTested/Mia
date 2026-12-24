@@ -49,6 +49,9 @@ def run(mode,index,binary,store,dest):
     if mode=="relay":
         cases=GROUPS[index]
         order=["ABD","DBA","BDA","ADB","DAB","BAD"][index]
+    elif mode=='select':
+        from qa.conversation.selection import blocks
+        cases,order=blocks(index,GROUPS)
     else:
         from qa.conversation.focus import blocks
         cases,order=blocks(index)
@@ -64,7 +67,7 @@ def run(mode,index,binary,store,dest):
                 for pos,case in enumerate(cases):
                     q,earlier,saved=seed(case)
                     with closing(DesktopSession(Path(tmp)/(arm+q["id"]+".db"),model=model,review_first=True)) as session:
-                        if saved:
+                        if saved and not q.get("save"):
                             session.respond("/remember "+saved, lambda *_:None)
                         for u,a in earlier:
                             session.mind.remember_turn(u,a)
@@ -73,7 +76,10 @@ def run(mode,index,binary,store,dest):
                         def hook(question,ctx):
                             t=perf_counter()
                             if mode!="relay" and arm!="A":
-                                from qa.conversation.focus import transform
+                                if mode=='select':
+                                    from qa.conversation.selection import transform
+                                else:
+                                    from qa.conversation.focus import transform
                                 payload,risk=transform(original,session.mind,question,ctx,arm)
                             else:
                                 payload,risk=original(question,ctx)
@@ -84,10 +90,12 @@ def run(mode,index,binary,store,dest):
                         prepare=app.prepare
                         def context(mind,message):
                             ctx,ms=prepare(mind,message)
-                            if arm=="R":
+                            if arm in ('R','T'):
                                 from qa.conversation.continuity import adjust
                                 t=perf_counter()
-                                ctx=adjust(mind,message,ctx)
+                                new=adjust(mind,message,ctx)
+                                if arm=='T': new['recent_session_turns']=ctx['recent_session_turns']
+                                ctx=new
                                 ms+=1000*(perf_counter()-t)
                             return ctx,ms
                         with patch.object(app,'messages',hook),patch.object(app,'prepare',context):
