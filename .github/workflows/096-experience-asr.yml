@@ -1,0 +1,50 @@
+name: MIA 0.9.6 paired onset and sampling probe
+on:
+  push:
+    branches: [mia/096-experience-recovery]
+    paths: ['.github/workflows/096-experience-asr.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-experience-recovery'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [auto, explicit]
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Provision pinned acoustic fixtures with optional OpenSLR read speech
+        run: |
+          set -euo pipefail
+          mkdir results
+          git fetch --no-tags --depth=1 origin 91da30d25cb5154ecca812e7076a7873b1e11529
+          git diff --exit-code 91da30d25cb5154ecca812e7076a7873b1e11529 -- mia_voice.py mia_desktop_session.py
+          python -m pip install --disable-pip-version-check faster-whisper==1.2.1 ctranslate2==4.9.4 numpy==2.3.5 scipy==1.17.0 onnxruntime==1.32.0 espeakng-loader==0.2.4
+          python -m qa.experience.speech_probe "$RUNNER_TEMP" download
+          if command -v ffmpeg && timeout 120 python -m qa.rc096.venezuelan_review "$RUNNER_TEMP/ve" --fetch; then
+            mv "$RUNNER_TEMP/ve" "$RUNNER_TEMP/private"
+          else
+            echo 'SLR75 acquisition incomplete, synthetic controls only.' >results/missing.txt
+          fi
+      - name: Observe application review drafts with one decoder change at a time
+        run: |
+          set -euo pipefail
+          export TMPDIR="$RUNNER_TEMP" HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+          python -m qa.experience.speech_probe "$RUNNER_TEMP" "$MODE" >"results/$MODE.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paired-recognition-${{ matrix.mode }}
+          path: results/
+          if-no-files-found: error
