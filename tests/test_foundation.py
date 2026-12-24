@@ -50,6 +50,17 @@ class FoundationTests(TestCase):
         self.assertNotIn("parachute",self.out[0])
         self.assertNotIn("active_goals",self.out[0])
 
+    def test_only_active_reply_language_in_system_message(self):
+        for question, reply, active, other in (
+            ("I, how are you doing?", "I'm doing well.", "English", "español"),
+            ("¿Cómo estás?", "Bien, gracias.", "español", "English"),
+            ("Could you speak English?", "Of course.", "English", "español"),
+        ):
+            self.ask(question, reply)
+            system = self.out[0].split("<|im_end|>", 1)[0]
+            self.assertIn(active, system)
+            self.assertNotIn(other, system)
+
     def test_native_messages_keep_user_and_assistant_separate(self):
         self.ask("Write a polite note asking Jules to return three plates.", "Jules, please return three plates.")
         self.ask("Actually four. Can you put that in Spanish?", "Jules, devuelve cuatro platos, por favor.")

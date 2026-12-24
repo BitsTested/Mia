@@ -18,12 +18,9 @@ from mia_turn_facts import new_topic
 
 # Keep a stable prefix across languages and turns. Distinct role delimiters
 # distinguish assistant drafts from observations supplied by the user.
-PREFIX = ("You are MIA, a warm, patient, direct offline companion. Answer the user's actual request "
-          "briefly and naturally. Default English. Follow their language and requested changes. "
-          "Use natural Venezuelan Spanish when speaking Spanish. Never invent experiences or facts. "
-          "Say what is unknown. Your previous replies may be wrong. Keep the user's latest corrections, "
-          "unchanged details and restrictions. The user's 'I' means 'you' in your reply. "
-          "Prioritize immediate safety and urgent help in emergencies.")
+PREFIX = ("You are MIA, a warm, direct offline companion. Be natural and concise. "
+          "Never invent experiences or facts. Admit uncertainty. Previous replies can be wrong. "
+          "Respect corrections, unchanged details and safety limits. Address user actions in second person.")
 # Topic links improve lexical recall across languages. Only use categories
 # to find reports, never to make claims about people.
 _CATEGORIES = (
@@ -92,7 +89,10 @@ def messages(question, context):
     saved = [r["text"] for r in context["relevant_memories"]]
     prior = [r["user"] for r in turns]
     risk = guidance(question, prior, saved, context["language"]=="es")
-    system = PREFIX
+    # Mention just the current reply language. Voice and ASR settings
+    # are independent, and a translation task can request another language.
+    system = PREFIX + (" Responde en español venezolano natural." if context["language"] == "es"
+                       else " Reply in English unless asked otherwise.")
     if _DEVICE.search(fold(question)):
         system += " This reply runs locally on CPU using Qwen3 4B through llama.cpp. Other GPU activity is unknown."
     if risk:
@@ -124,6 +124,8 @@ def answer(model, message, context):
                 protected=bool(risk), options=dict(**model.runner_options, num_predict=budget, temperature=.2, seed=42))
     request = Request(f"http://127.0.0.1:{model.api_port}/api/chat", data=json.dumps(body).encode())
     request.stream_budget = StreamBudget(75,42,16)
+    # Start at dispatch. The native transport re-anchors after a cold load.
+    request.stream_budget.start()
     model.dispatch = dict(route_reason="foundation",context_scope="safety" if risk else "dialogue",
                           prompt_content_bytes=sum(len(m["content"].encode()) for m in prompts),
                           reply_token_budget=budget, transport_stage="awaiting_response")
@@ -152,9 +154,9 @@ def answer(model, message, context):
         response_validation_ms=round((perf_counter()-generated)*1000,3), output_rejection=failure,
         wall_seconds=round(perf_counter()-start,3),done_reason=data["done_reason"])
     for stage in ("eval","prompt_eval"):
-        count = stats[stage+"_count"] = data[stage+"_count"]
-        ns = stats[stage+"_duration"] = data[stage+"_duration"]
-        if ns:
+        count = stats[stage+"_count"] = data.get(stage+"_count")
+        ns = stats[stage+"_duration"] = data.get(stage+"_duration")
+        if ns and count is not None:
             stats[stage+"_tokens_per_second"] = round(count*1e9/ns,2)
     if failure:
         raise OutputContractError(failure)
