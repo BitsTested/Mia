@@ -1,0 +1,25 @@
+name: MIA 0.9.6 Windows atlas load isolation
+on:
+  push:
+    branches: [mia/096-foundation-rebuild]
+    paths: ['.github/workflows/096-foundation-tk.yml']
+permissions:
+  contents: read
+jobs:
+  atlas:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-foundation-rebuild'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -I -B qa/foundation/tk_load.py tk.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-timing
+          path: tk.json
+          if-no-files-found: error
