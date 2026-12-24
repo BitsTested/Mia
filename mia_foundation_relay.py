@@ -47,7 +47,7 @@ def _clauses(text):
 def unsupported(answer, question, prior):
     """Do not infer corroboration from a previous assistant answer or a shared keyword."""
     q = fold(question)
-    if not _REPORT.search(q) or re.search(r"\b(?:fictional|fiction|fictici[oa]|fantasia)\b", q):
+    if not (_REPORT.search(q) or _BULLETIN.search(q)) or re.search(r"\b(?:fictional|fiction|fictici[oa]|fantasia)\b", q):
         return False
     witness_query = re.search(r"\b(?:saw|see|seen|witness\w*|vi|visto|presenci\w*)\b",
                               fold(question))
@@ -113,3 +113,36 @@ def factual_request(payload, question, turns, spanish):
             "Keep reported speech distinct from direct observations. Add no details or advice.")
     return [dict(role="system",content=system),
             dict(role="user",content="User reports:\n"+source+"\n"+question+"\n"+tail)]
+
+# A question asking for a new factual bulletin can depend on a caveat in
+# an earlier question. Keep the user's actual wording and exclude drafts.
+_BULLETIN = re.compile(
+    r"\b(?:summari[sz]e|resum(?:elo|eme|o|ir)|(?:update|revise|redact\w*|actualiz\w*|escrib\w*)\b"
+    r".{0,48}\b(?:text|warning|notice|message|report|aviso|mensaje|nota|grupo|chat)|"
+    r"(?:what|how) (?:should|can|do) i text|(?:aviso|mensaje|nota)\b.{0,32}\b(?:pongo|escribo|mando|envio))\b")
+_UNCHECKED = re.compile(
+    r"\b(?:unverified|unchecked|unconfirmed|untested|(?:nobody|no one|not|never|hasn't|haven't|wasn't|isn't) "
+    r"(?:(?:has|been|yet) ){0,2}(?:checked|inspected|tried|tested|confirmed|verified|cleared)|"
+    r"sin (?:revisar|confirmar|verificar|comprobar|probar)|(?:nadie|no se) (?:ha )?(?:revis\w*|verific\w*|comprob\w*|probad\w*))\b")
+
+
+def status_draft(payload, question, spanish):
+    q = fold(question)
+    if len(q)>420 or not (_BULLETIN.search(q) or _REPORT.search(q)):
+        return payload
+    if re.search(r"\b(?:your|previous answer|story|fiction\w*|joke|poem|translate|private|yourself|"
+                 r"tu respuesta|tu mensaje|tradu\w*|privad\w*|cuento|broma|ficcion|imagina\w*)\b",q):
+        return payload
+    if not re.search(r"\b(?:summari[sz]e|text|warning|notice|message|email|update|bulletin|report|"
+                     r"resum\w*|aviso|mensaje|nota|grupo|chat)\b",q):
+        return payload
+    reports = [m for m in payload if m["role"]=="user"]
+    evidence = " ".join(m["content"] for m in reports)
+    if len(evidence)>1000 or not _UNCHECKED.search(fold(evidence).replace("’","'")):
+        return payload
+    tip = ("Usa las palabras de la fuente. Conserva quién lo dijo y la condición de cada lugar por separado. Solo el mensaje."
+           if spanish else "Use original wording. Retain who reported it and the latest status of each place separately. Give only the message.")
+    if len(reports)>1 and re.search(r"\b(?:update|revise|actualiz\w*)\b",q):
+        tip += (" Mantén los datos anteriores que no hayan cambiado." if spanish
+                else " Include earlier unresolved checks unless superseded.")
+    return [payload[0], *reports[:-1], dict(role="user",content=question+"\n"+tip)]

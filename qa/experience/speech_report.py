@@ -112,7 +112,7 @@ def voice(root):
     identity = {}
     for block in (0,1):
         exp = {arm:read(root/f"{block}-{arm}.jsonl") for arm in by_arm}
-        paired(exp,lambda r:(r["reference"],r["pcm_sha256"],r["engine"]))
+        paired(exp,lambda r:(r["reference"],r["pcm_sha256"],r["engine"],r["recognition_mode"]))
         for k in ("gguf_sha256","asr_sha256","server_sha256","instrument_sha256","recognition_threads","dependencies"):
             if exp["candidate"][0][k] != exp["control"][0][k]:
                 raise ValueError("Changed control "+k)
@@ -123,7 +123,24 @@ def voice(root):
             if len(rows) != 6 or head["arm"] != arm or head["block"] != block:
                 raise ValueError(arm)
             by_arm[arm] += [dict(r,block=block) for r in rows]
+    signature = None
     for arm,rows in by_arm.items():
+        checks = [json.loads(l) for l in (root/f"check-{arm}.jsonl").read_text(encoding="utf-8").splitlines()]
+        observed = [(r["id"],r["sha256"],r["mode"],r["asr_sha256"],r["threads"]) for r in checks]
+        if signature is None:
+            signature = observed
+        if (signature != observed or [r["id"] for r in checks] != [1,14,15,21,30,34,37,"silence","noise"]
+                or any(r["arm"]!=arm or r["source"]!=identity[arm][0] for r in checks)):
+            raise ValueError("Unmatched integrated recognition checks")
+        explicit = [r for r in checks if r["ref"] and r["mode"]!="auto"]
+        loop, = [r for r in checks if r["id"]==34]
+        result.setdefault("separate_asr",{})[arm] = dict(
+            explicit_ms=dist([r["listen_ms"] for r in explicit]),
+            explicit_exact=sum(not r["errors"] for r in explicit),
+            explicit_errors=sum(r["errors"] for r in explicit),
+            nonspeech_false_drafts=[r["id"] for r in checks if not r["ref"] and r["draft"]],
+            auto_noisy_rejected=loop["recognition_failed"],
+            auto_noisy_errors=loop["errors"],auto_noisy_ms=loop["listen_ms"])
         failed = [(r["block"],r["id"],r.get("failure")) for r in rows
                   if r.get("failure") or r.get("calls") != 1 or not r["server_owned"]
                   or r["server_starts"] != 1 or r["server_requests"] != r["id"]]

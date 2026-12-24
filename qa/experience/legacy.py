@@ -1,4 +1,10 @@
-"""Linux CPU, one pinned source and private runtime per process. Synthetic DesktopSession only."""
+"""Linux CPU, one pinned source and private runtime per process. Synthetic DesktopSession only.
+
+The 096-experience-legacy job supplies the models and archived references. To add a
+comparison in a future run, place candidate after R2 in group 0 and before R2 in
+group 1. It exercises the current clean application checkout. Keep all controls
+in the same job. Run legacy_report on both downloaded artifacts together.
+"""
 from contextlib import ExitStack
 import hashlib
 import json
@@ -175,8 +181,17 @@ def trial(session,case,index,out,version):
 
 
 def run(root,arm,group,dest):
-    path,commit,version=ARMS[arm]
-    source=root/path
+    if arm=="candidate":
+        source=HERE
+        version="b13171"
+        commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=HERE,text=True).strip()
+        state=subprocess.check_output(["git","status","--porcelain","--untracked-files=all",
+                                       "--","mia_*.py","mia_desktop.pyw","MIA-VERSION.txt"],cwd=HERE)
+        if state or commit!=os.environ.get("GITHUB_SHA",commit):
+            raise RuntimeError("Candidate application does not match its source commit")
+    else:
+        path,commit,version=ARMS[arm]
+        source=root/path
     native=version=="b13171"
     binary=root/("llama-b13171/llama-server" if native else "ollama-"+version+"/bin/ollama")
     store=root/"models"
@@ -185,7 +200,7 @@ def run(root,arm,group,dest):
     source_digest=hashlib.sha256()
     for p in sorted([*source.glob("mia_*.py"),source/"mia_desktop.pyw"]):
         source_digest.update(p.name.encode()+b"\0"+bytes.fromhex(sha(p)))
-    if native:
+    if arm=="R2":
         assert source_digest.hexdigest()=="0ed0644b6646f973eb6d37e0e77bc8c876de1519df82872630e1b8e1295fb29f"
     sys.path.insert(0,str(source))
     with TemporaryDirectory() as scratch,dest.open("x",encoding="utf8") as out,ExitStack() as stack:
@@ -214,6 +229,7 @@ def run(root,arm,group,dest):
             proc,model.api_port=start_ollama(binary,store,version,stack)
         ready=now()
         write(out,phase="start",arm=arm,source=commit,group=group,runtime=version,
+              run_id=os.environ.get("GITHUB_RUN_ID"),attempt=os.environ.get("GITHUB_RUN_ATTEMPT"),
               runtime_binary=executable, application_sha256=source_digest.hexdigest(),gguf=GGUF,
               version=(source/"MIA-VERSION.txt").read_text().strip(),harness=os.environ.get("GITHUB_SHA"),
               host=next(l.split(":",1)[1].strip() for l in Path("/proc/cpuinfo").read_text().splitlines()
