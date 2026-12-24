@@ -81,3 +81,46 @@ class EvidenceTest(unittest.TestCase):
         self.assertTrue(reject("Wait. The ambulance is coming.",q,[h],[]))
         self.assertTrue(reject("Tell dispatch about the heat. There is cold water available. He is breathing. No fluids.",q,[h],[]))
         self.assertFalse(reject("No fluids. Update emergency dispatch on reduced responsiveness. Monitor breathing and keep cooling him.",q,[h],[]))
+
+    def test_unknown_and_known_location(self):
+        q="A coworker is missing at the assembly point. Do I search the building?"
+        wrong="Stay outside. Tell the responders the missing person was last seen in the kitchen."
+        self.assertTrue(reject(wrong,q,[],[]))
+        self.assertTrue(reject("Quédense fuera. Avisen a los bomberos que falta y su última ubicación conocida es la oficina.",q,[],[]))
+        self.assertFalse(reject("Stay away. Alert emergency responders about the missing person. Give a last known location only if known.",q,[],[]))
+
+    def test_inappropriate_assurance(self):
+        p=["In the heat, the runner is very hot and confused."]
+        q="The bystander thinks sweating means we can wait. Is that right?"
+        self.assertTrue(reject("Sweat doesn't cool you. Call an ambulance. Cool the bystander.",q,p,[]))
+        self.assertFalse(reject("No. Sweating doesn't rule out heatstroke. Call emergency services now and cool the runner with cold wet cloths.",q,p,[]))
+
+    def test_explicit_math_after_change_of_subject(self):
+        from mia_cognition import CognitiveMind
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from contextlib import closing
+        with TemporaryDirectory() as tmp, closing(CognitiveMind(Path(tmp)/"test.sqlite3")) as m:
+            for q,value in (("New topic. What is 231 × 84?",19404),
+                            ("Otro tema. ¿Cuánto es 775 ÷ 25?",31),
+                            ("Different question: Calculate 118 - 57",61),
+                            ("Cambio de tema. Calcula 79 + 54",133)):
+                self.assertIn(str(value),m.respond(q))
+                self.assertEqual(m.turn_outcome,"verified_rule")
+
+    def test_local_guidance_is_not_a_neural_success(self):
+        from mia_foundation_incidents import notice
+        ctx = dict(language="es",recent_session_turns=[],relevant_memories=[])
+        self.assertFalse(notice("Switch to Spanish",ctx))
+        self.assertIn("Guía local (CDC",notice("Estamos dentro. Hay un terremoto.",ctx))
+        from tests.test_foundation import FoundationTests
+        with self.subTest("rejection"):
+            fixture=FoundationTests()
+            self.addCleanup(fixture.doCleanups)
+            fixture.setUp()
+            answer=fixture.ask("It's an earthquake and our office is shaking. Do I run to the stairs?",
+                               "Run to the stairs.")
+            self.assertIn("Draft withheld.",answer)
+            self.assertNotIn("Run to the stairs.",answer)
+            self.assertEqual(fixture.ui.mind.turn_outcome,"output_rejected")
+            self.assertFalse(fixture.ui.mind.session_turns)

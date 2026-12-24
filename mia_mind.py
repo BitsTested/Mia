@@ -2234,6 +2234,13 @@ class Mind:
                 reply = ("Descarté una recomendación sin verificar. No actúes basándote en ella."
                          if context.get("language")=="es" else
                          "I withheld a recommendation I couldn't verify. Don't rely on it to proceed.")
+                if context.get("foundation"):
+                    # Keep a failed draft withheld and silent. Clearly separate the
+                    # source-based emergency notice from neural completion credit.
+                    from mia_foundation_incidents import notice
+                    local = notice(message, context)
+                    if local:
+                        reply = local
             if str(exc) == "ownership_mismatch":
                 reply = ("Descarté la respuesta porque confundí de quién era el recuerdo."
                          if context.get("language")=="es" else

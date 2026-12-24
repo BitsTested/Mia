@@ -31,6 +31,9 @@ jobs:
           python -m cognitive_lab.device --detailed > windows-inventory.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -c "from tools.build_application_archive import inventory,excluded; assert not any(p.startswith(('cognitive_lab/', 'docs/cognition/')) for p in inventory('HEAD') if not excluded(p))"
+      - name: Review passive observer boundaries on hosted Windows
+        if: github.ref == 'refs/heads/mia/096-final-qualification'
+        run: python -m unittest qa.qualification.test_observer qa.qualification.test_placement
       - name: Run complete Windows regression and native desktop exam
         run: |
           python -m unittest discover -s tests

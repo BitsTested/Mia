@@ -1,4 +1,4 @@
-name: MIA 0.9.6 qualification matched
+name: MIA 0.9.6 qualification final pair
 on:
   push:
     branches: [mia/096-final-qualification]
@@ -49,7 +49,7 @@ jobs:
           kill "$owned"
           wait "$owned" || true
           trap - EXIT
-      - name: Run the desktop conversation, preserving every attempt
+      - name: Run the second frozen pair with the unchanged bank
         run: |
           set -euo pipefail
           ref=493f9f6f3632d937153cecd8cf798eb996f3766b

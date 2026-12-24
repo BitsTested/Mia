@@ -1901,7 +1901,13 @@ class CognitiveMind(Mind):
             return self._record("word_problem", "verified_rule", "Computed equal groups minus removed quantity.",
                 str(remaining) if only_number else
                 self.say("The result is ", "El resultado es ") + f"{remaining}. ({groups} × {per_group} − {removed})")
-        expression, only_number = NUMBER_ONLY.subn("", natural)
+        # An explicit topic marker can precede an otherwise complete arithmetic
+        # request. Never strip other prose or search for a partial expression.
+        math_request = re.sub(
+            r"^(?:new (?:topic|subject|question)|different (?:topic|question)|"
+            r"otro tema|otra pregunta|cambio de tema)[.:!]\s+[¿¡]?", "", natural,
+            count=1, flags=re.I)
+        expression, only_number = NUMBER_ONLY.subn("", math_request)
         match = re.fullmatch(r"(?:what is|calculate|(?P<spanish>cu[aá]nto es|calcula))\s+"
                              r"(?P<expression>[0-9+\-*/(). ×÷−]+)\??", expression, re.I)
         if match:

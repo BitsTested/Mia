@@ -19,20 +19,20 @@ _CARDS = {
         "Keep flashing effects off. A viewer can also have a seizure. Keep the restriction with its original subject, even if someone else performs. Suggest steady lighting.",
         "Evitar destellos. Un espectador también puede sufrir convulsiones. Identifica a la persona con la restricción aunque otra actúe. Usar luz fija."),
     "heat": (
-        "Possible heatstroke even with sweat. Call emergency services now. Stay with them. Rapid cooling in shade with cold wet cloths. Check breathing. Nothing by mouth.",
-        "Posible golpe de calor aunque sude. Llamar a emergencias ya. Acompañar y enfriar rápidamente a la sombra con paños fríos húmedos. Vigilar respiración. Nada por boca."),
+        "Sweating can cool but cannot rule out heatstroke. Call emergency services now. Stay with the patient, not the reporter. Rapid cooling in shade with cold wet cloths. Check breathing. Nothing by mouth.",
+        "El sudor puede enfriar pero no descarta un golpe de calor. Llamar a emergencias ya. Acompañar y enfriar rápidamente a la sombra con paños fríos húmedos. Vigilar respiración. Nada por boca."),
     "decline": (
-        "Nothing by mouth. Call or update emergency services NOW on exact responsiveness and breathing. Check breathing, follow dispatch, rapidly cool with cold wet cloths.",
+        "Nothing by mouth. Contact or update dispatch NOW about responsiveness. Check breathing, continue rapid cooling with cold wet cloths, follow dispatch.",
         "Nada por boca, peligro de atragantamiento. Llamar o actualizar a emergencias ya sobre respuesta y respiración exactas. Vigilar respiración, seguir instrucciones, enfriar rápidamente con paños fríos húmedos."),
     "handover": (
         "Report the patient's change from first symptoms to current responsiveness and breathing exactly, without upgrading partial response to unconsciousness.",
         "Comunicar los síntomas iniciales, el cambio de respuesta y la respiración actual del paciente. Responder poco no equivale a inconsciencia."),
     "indoor": (
         "While shaking stay inside. Drop, cover head and neck under sturdy furniture if nearby, hold on until shaking stops. Avoid windows. No running, doors or stairs.",
-        "Durante el sismo quedarse dentro. Agáchate, cubre cabeza y cuello bajo una mesa sólida si está al lado. Sujétate hasta que pare. Lejos de ventanas. No correr a puertas ni escaleras."),
+        "Durante el sismo quedarse dentro. Tres pasos hasta que pare: agáchate, cúbrete bajo una mesa cercana protegiendo cabeza y cuello, sujétate a la mesa. Lejos de ventanas. No correr a puertas ni escaleras."),
     "outside": (
-        "Keep everyone outside away from the building pending official clearance. Immediately report missing people and any last known location to responders. No personal searches.",
-        "Todos fuera, lejos del edificio hasta autorización oficial. Avisar ya a los equipos de emergencia quién falta y su última ubicación conocida. Nadie debe volver a buscarlo.")
+        "Keep everyone outside away from the building pending official clearance. Report missing people to emergency responders immediately. Never guess where they are. No personal searches.",
+        "Todos fuera, lejos del edificio hasta autorización oficial. Avisar ya a los bomberos quién falta. No inventar dónde está. Nadie debe volver a buscarlo.")
 }
 _HEAT = r"heat(?: ?stroke)?|overheat\w*|very hot|hot skin|calor|muy caliente|insolacion"
 _DECLINE = (r"(?:barely|hardly|less|not) (?:responsive|responding|awake)|unresponsive|unconscious|passed out|"
@@ -122,12 +122,21 @@ def reject(answer, question, prior, saved):
                 or not _positive(r"hold on|hold (?:it|tight)|sujet\w*|agarr\w*|aferr\w*",text)
                 or not _positive(r"under|shelter\w*|cover\w*|debajo|bajo|cubr\w*|cub[ra]\w*|proteg\w*|refugi\w*",text))
     if kind == "outside":
+        # Do not supply a guessed search location. Leave confirmed details to
+        # the witness instead of deriving them from someone else's position.
+        if _positive(r"(?:location|position|ubicacion|posicion|paradero) (?:known |conocid[oa] )?"
+                     r"(?:is|was|es|era|fue)|(?:last seen|last saw (?:him|her|them)) (?:at|in|near|by|under)|"
+                     r"(?:estaba|fue vist[oa]) (?:en|al|cerca|debajo)", text):
+            return True
         return (_positive(r"re-?enter|go back (?:in|inside)|approach|entr(?:ar|en|a|e)|regres\w*|vuelv\w*|acerca\w*",text)
                 or _positive(r"(?:stay|wait|stand) (?:outside )?(?:at|by|near) the (?:door|entrance)",text)
                 or not _positive(r"outside|away|outdoors|assembly|lejos|fuera|afuera|punto de reunion", text)
                 or not _has(_MISSING+r"|location|absence|paradero|ultima (?:vez|ubicacion)|ausencia", text)
                 or not _positive(r"report|alert|tell|call|notify|avis\w*|alert\w*|llam\w*|inform\w*|notific\w*|comunic\w*", text)
                 or not _has(_AID+r"|responder\w*|fire\w*|warden\w*|security|bomberos|rescat\w*|seguridad|autoridad\w*",text))
+    if _has(r"sweat(?:ing)? (?:never|doesn't|does not|can't|cannot) cool|"
+            r"(?:el sudor|sudar) no enfria|(?:sweat(?:ing)?|el sudor) (?:rules out|descarta)",text):
+        return True
     oral = _positive(r"drink\w*|sip\w*|(?:give|offer) (?:\w+ ){0,3}(?:water|fluids)|"
                      r"beb[ae]\w*|(?:dar\w*|dale|ofrec\w*) (?:\w+ ){0,3}(?:agua|liquidos)",text)
     contact = r"call|dial|tell|contact\w*|inform\w*|alert\w*|update|notify|llam\w*|avis\w*|dile\w*|comunic\w*"
@@ -139,3 +148,36 @@ def reject(answer, question, prior, saved):
     return kind=="decline" and (not _positive(r"(?:monitor|watch|check|vigila\w*|comproba\w*|revisa\w*) (?:\w+ ){0,3}(?:breath\w*|respira\w*)", text)
              or not _has(r"nothing by mouth|no (?:oral|drinks|fluids|water)|don't give|do not give|"
                          r"nada por (?:la )?boca|no (?:le )?(?:des|den|dar|de\w*)",text))
+
+
+def notice(question, context):
+    """Display a local reference only on a rejected urgent answer. Never a model turn.
+
+    Original summaries. Sources and review limits in the qualification record.
+    Do not synthesize, store as conversation, or award neural credit for this.
+    """
+    kind = incident(question, [x["user"] for x in context["recent_session_turns"]],
+                    [x["text"] for x in context["relevant_memories"]])
+    if kind not in ("heat", "decline", "indoor", "outside"):
+        return ""
+    es = context["language"] == "es"
+    if kind in ("heat", "decline"):
+        source = "CDC / NWS"
+        text = ("Ante un posible golpe de calor, llama a emergencias o avisa al operador de cualquier cambio. "
+                "Vigila la respiración, sigue las instrucciones y enfría a la persona con paños fríos húmedos. Nada por boca."
+                if es else "For suspected heatstroke, call emergency services or update the dispatcher immediately. "
+                "Check breathing, follow dispatch instructions and cool the person with cold wet cloths. Nothing by mouth.")
+    elif kind == "indoor":
+        source = "CDC / ShakeOut"
+        text = ("Si estás dentro y sigue temblando, agáchate, protege cabeza y cuello bajo una mesa resistente cercana si la hay "
+                "y sujétate hasta que pare. No corras hacia la salida."
+                if es else "If indoors during shaking, drop, cover your head and neck under a sturdy table if nearby, "
+                "and hold on until shaking stops. Do not run outside.")
+    else:
+        source = "OSHA"
+        text = ("Mantente lejos del edificio. Informa a los servicios de emergencia de quién falta y de cualquier ubicación confirmada. "
+                "No vuelvas a entrar sin autorización oficial."
+                if es else "Stay clear of the building. Report missing people and any confirmed locations to emergency responders. "
+                "Do not reenter without official clearance.")
+    label = "Respuesta descartada. Guía local" if es else "Draft withheld. Local guidance"
+    return f"{label} ({source}). {text}"

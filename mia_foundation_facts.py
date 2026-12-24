@@ -44,7 +44,7 @@ def grounding(question, turns, saved):
                     return ""
     if not 1<=len(relations)<=2:
         return ""
-    return "Reported loans (item: lender -> borrower): " + "; ".join(
+    return "Borrowers return items to lenders. Lending preserves ownership. Reported loans (item: lender -> borrower): " + "; ".join(
         f"{item}: {a} -> {b}" for item,(a,b) in relations.items())
 
 
