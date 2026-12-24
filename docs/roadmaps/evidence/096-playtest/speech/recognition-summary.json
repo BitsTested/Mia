@@ -1,0 +1,202 @@
+{
+  "5": {
+    "clean_en": {
+      "total_words": 29,
+      "word_errors": 7,
+      "wer": 0.24138,
+      "exact": 3,
+      "no_draft": 0,
+      "seconds": {
+        "n": 5,
+        "median": 1.52785,
+        "maximum": 2.192879,
+        "p90": 2.192879,
+        "p95": 2.192879
+      }
+    },
+    "clean_es": {
+      "total_words": 24,
+      "word_errors": 18,
+      "wer": 0.75,
+      "exact": 1,
+      "no_draft": 0,
+      "seconds": {
+        "n": 5,
+        "median": 2.493774,
+        "maximum": 4.013032,
+        "p90": 4.013032,
+        "p95": 4.013032
+      }
+    },
+    "clean": {
+      "total_words": 53,
+      "word_errors": 25,
+      "wer": 0.4717,
+      "exact": 4,
+      "no_draft": 0,
+      "seconds": {
+        "n": 10,
+        "median": 1.758032,
+        "maximum": 4.013032,
+        "p90": 2.816794,
+        "p95": 4.013032
+      }
+    },
+    "mixed": {
+      "total_words": 10,
+      "word_errors": 8,
+      "wer": 0.8,
+      "exact": 0,
+      "no_draft": 0,
+      "seconds": {
+        "n": 2,
+        "median": 2.806698,
+        "maximum": 4.108826,
+        "p90": 4.108826,
+        "p95": 4.108826
+      }
+    },
+    "noise": {
+      "total_words": 12,
+      "word_errors": 13,
+      "wer": 1.08333,
+      "exact": 0,
+      "no_draft": 0,
+      "seconds": {
+        "n": 2,
+        "median": 9.815925,
+        "maximum": 15.839028,
+        "p90": 15.839028,
+        "p95": 15.839028
+      }
+    },
+    "silence_noise": {
+      "total_words": 0,
+      "word_errors": 0,
+      "wer": null,
+      "exact": 2,
+      "no_draft": 2,
+      "seconds": {
+        "n": 2,
+        "median": 0.005547,
+        "maximum": 0.005737,
+        "p90": 0.005737,
+        "p95": 0.005737
+      }
+    },
+    "spoken": {
+      "total_words": 75,
+      "word_errors": 46,
+      "wer": 0.61333,
+      "exact": 4,
+      "no_draft": 0,
+      "seconds": {
+        "n": 14,
+        "median": 1.97661,
+        "maximum": 15.839028,
+        "p90": 4.108826,
+        "p95": 15.839028
+      }
+    }
+  },
+  "1": {
+    "clean_en": {
+      "total_words": 29,
+      "word_errors": 7,
+      "wer": 0.24138,
+      "exact": 3,
+      "no_draft": 0,
+      "seconds": {
+        "n": 5,
+        "median": 1.471295,
+        "maximum": 1.530424,
+        "p90": 1.530424,
+        "p95": 1.530424
+      }
+    },
+    "clean_es": {
+      "total_words": 24,
+      "word_errors": 19,
+      "wer": 0.79167,
+      "exact": 0,
+      "no_draft": 1,
+      "seconds": {
+        "n": 5,
+        "median": 3.665753,
+        "maximum": 7.385107,
+        "p90": 7.385107,
+        "p95": 7.385107
+      }
+    },
+    "clean": {
+      "total_words": 53,
+      "word_errors": 26,
+      "wer": 0.49057,
+      "exact": 3,
+      "no_draft": 1,
+      "seconds": {
+        "n": 10,
+        "median": 1.506991,
+        "maximum": 7.385107,
+        "p90": 5.065188,
+        "p95": 7.385107
+      }
+    },
+    "mixed": {
+      "total_words": 10,
+      "word_errors": 8,
+      "wer": 0.8,
+      "exact": 0,
+      "no_draft": 0,
+      "seconds": {
+        "n": 2,
+        "median": 2.110525,
+        "maximum": 2.589013,
+        "p90": 2.589013,
+        "p95": 2.589013
+      }
+    },
+    "noise": {
+      "total_words": 12,
+      "word_errors": 15,
+      "wer": 1.25,
+      "exact": 0,
+      "no_draft": 0,
+      "seconds": {
+        "n": 2,
+        "median": 9.604798,
+        "maximum": 11.809924,
+        "p90": 11.809924,
+        "p95": 11.809924
+      }
+    },
+    "silence_noise": {
+      "total_words": 0,
+      "word_errors": 0,
+      "wer": null,
+      "exact": 2,
+      "no_draft": 2,
+      "seconds": {
+        "n": 2,
+        "median": 0.006396,
+        "maximum": 0.00682,
+        "p90": 0.00682,
+        "p95": 0.00682
+      }
+    },
+    "spoken": {
+      "total_words": 75,
+      "word_errors": 49,
+      "wer": 0.65333,
+      "exact": 3,
+      "no_draft": 1,
+      "seconds": {
+        "n": 14,
+        "median": 2.110525,
+        "maximum": 11.809924,
+        "p90": 7.399672,
+        "p95": 11.809924
+      }
+    }
+  }
+}

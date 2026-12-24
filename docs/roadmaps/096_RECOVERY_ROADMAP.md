@@ -1,3 +1,9 @@
+# MIA 0.9.6 · Playtest recovery · 24 December 2026
+
+**NOT READY — SPECIFIC BLOCKERS REMAIN.** Resume on `mia/096-rc-recovery` from [the playtest handoff](096_PLAYTEST_HANDOFF.md), application `6c1c8755b75632837f199f072b6cbfa81f4bba49`. Hosted Windows migration and rollback passed. Both independent graders found 6/48 strict and nine unsafe replies on the new bilingual screen. Correct incident continuity, stored restrictions and prompt expansion before another independent screen. Keep v0.9.5 stable. Stage D, physical testing, kit distribution and publication remain on hold. [Evidence](evidence/096-playtest/README.md) · [Prior repairs](096_PLAYTEST_VALIDATION.md).
+
+## Historical checkpoints
+
 # MIA 0.9.6 · Desktop recovery · 23 December 2026
 
 **NOT READY — SPECIFIC BLOCKERS REMAIN.** On the separate `mia/096-rc-recovery` branch, resume from [the current handoff](096_RC_HANDOFF.md) and application `1e662e33b81a862653d696faf9db0281d9e2ff04`. The earlier independent screen scored 20/40 strict with two critical unsafe replies. The corrective build requires new independent evidence. Keep official v0.9.5, Director playtesting and publication on hold. [Controlled procedure for later review](096_RC_PHYSICAL_PROTOCOL.md).

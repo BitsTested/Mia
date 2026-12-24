@@ -1,0 +1,301 @@
+{
+  "revision": "e189d38724dd95072c07a2b207d8f0c177f8d7b4",
+  "synthetic_policy": [
+    {
+      "snapshot": "before",
+      "simulated_ac": false,
+      "ram": 4047654912,
+      "commit": 15128346624,
+      "fresh_cpu": true,
+      "reuse_cpu": null,
+      "ollama_4_16": [
+        false,
+        false
+      ]
+    },
+    {
+      "snapshot": "before",
+      "simulated_ac": false,
+      "ram": 4047654912,
+      "commit": 268435456,
+      "fresh_cpu": false,
+      "reuse_cpu": null,
+      "ollama_4_16": [
+        false,
+        false
+      ]
+    },
+    {
+      "snapshot": "before",
+      "simulated_ac": false,
+      "ram": 4047654912,
+      "commit": null,
+      "fresh_cpu": false,
+      "reuse_cpu": null,
+      "ollama_4_16": [
+        false,
+        false
+      ]
+    },
+    {
+      "snapshot": "before",
+      "simulated_ac": true,
+      "ram": 4047654912,
+      "commit": 15128346624,
+      "fresh_cpu": true,
+      "reuse_cpu": null,
+      "ollama_4_16": [
+        false,
+        false
+      ]
+    },
+    {
+      "snapshot": "before",
+      "simulated_ac": true,
+      "ram": 4047654912,
+      "commit": 268435456,
+      "fresh_cpu": false,
+      "reuse_cpu": null,
+      "ollama_4_16": [
+        false,
+        false
+      ]
+    },
+    {
+      "snapshot": "before",
+      "simulated_ac": true,
+      "ram": 4047654912,
+      "commit": null,
+      "fresh_cpu": false,
+      "reuse_cpu": null,
+      "ollama_4_16": [
+        false,
+        false
+      ]
+    },
+    {
+      "snapshot": "after",
+      "simulated_ac": false,
+      "ram": 1875775488,
+      "commit": 11078361088,
+      "fresh_cpu": false,
+      "reuse_cpu": true,
+      "ollama_4_16": [
+        false,
+        false
+      ]
+    },
+    {
+      "snapshot": "after",
+      "simulated_ac": false,
+      "ram": 1875775488,
+      "commit": 268435456,
+      "fresh_cpu": false,
+      "reuse_cpu": false,
+      "ollama_4_16": [
+        false,
+        false
+      ]
+    },
+    {
+      "snapshot": "after",
+      "simulated_ac": false,
+      "ram": 1875775488,
+      "commit": null,
+      "fresh_cpu": false,
+      "reuse_cpu": false,
+      "ollama_4_16": [
+        false,
+        false
+      ]
+    },
+    {
+      "snapshot": "after",
+      "simulated_ac": true,
+      "ram": 1875775488,
+      "commit": 11078361088,
+      "fresh_cpu": false,
+      "reuse_cpu": true,
+      "ollama_4_16": [
+        false,
+        false
+      ]
+    },
+    {
+      "snapshot": "after",
+      "simulated_ac": true,
+      "ram": 1875775488,
+      "commit": 268435456,
+      "fresh_cpu": false,
+      "reuse_cpu": false,
+      "ollama_4_16": [
+        false,
+        false
+      ]
+    },
+    {
+      "snapshot": "after",
+      "simulated_ac": true,
+      "ram": 1875775488,
+      "commit": null,
+      "fresh_cpu": false,
+      "reuse_cpu": false,
+      "ollama_4_16": [
+        false,
+        false
+      ]
+    }
+  ],
+  "turns": [
+    {
+      "question": "I, how are you doing?",
+      "output": "I'm doing well, thank you! How about you? 😊",
+      "failure": null,
+      "elapsed_s": 9.749623096002324,
+      "metrics": {
+        "cache_n": 0,
+        "prompt_eval_count": 54,
+        "eval_count": 15,
+        "http_first_text_seconds": 5.307
+      },
+      "server": {
+        "starts": 1,
+        "requests": 1,
+        "startup_s": 1.739,
+        "failure": null,
+        "headroom_bytes": 8625139712,
+        "engine": "llama.cpp b13171",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "owned": true,
+        "verification_failed": false,
+        "pid": 15604,
+        "options": {
+          "num_ctx": 2048,
+          "num_thread": 4,
+          "num_gpu": 0,
+          "num_batch": 512
+        },
+        "kv": "f16",
+        "slots": 1,
+        "repack": false,
+        "mmap": true,
+        "gpu_layers_requested": 0
+      }
+    },
+    {
+      "question": "How could I keep my workbench organized?",
+      "output": "Reply cancelled.",
+      "failure": "cancelled",
+      "elapsed_s": 4.06963660999827,
+      "metrics": {
+        "cache_n": null,
+        "prompt_eval_count": null,
+        "eval_count": null,
+        "http_first_text_seconds": null
+      },
+      "server": {
+        "starts": 1,
+        "requests": 2,
+        "startup_s": 1.739,
+        "failure": null,
+        "headroom_bytes": 8210378752,
+        "engine": "llama.cpp b13171",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "owned": true,
+        "verification_failed": false,
+        "pid": 15604,
+        "options": {
+          "num_ctx": 2048,
+          "num_thread": 4,
+          "num_gpu": 0,
+          "num_batch": 512
+        },
+        "kv": "f16",
+        "slots": 1,
+        "repack": false,
+        "mmap": true,
+        "gpu_layers_requested": 0
+      }
+    },
+    {
+      "question": "What's a simple way to separate tiny screws by size?",
+      "output": "Use a fine mesh sieve or a graduated sieve with different hole sizes to separate tiny screws by size. Gently shake or tap the sieve to let smaller screws pass through while larger ones stay on top.",
+      "failure": null,
+      "elapsed_s": 14.567666350001673,
+      "metrics": {
+        "cache_n": 53,
+        "prompt_eval_count": 17,
+        "eval_count": 41,
+        "http_first_text_seconds": 2.75
+      },
+      "server": {
+        "starts": 1,
+        "requests": 3,
+        "startup_s": 1.739,
+        "failure": null,
+        "headroom_bytes": 8215617536,
+        "engine": "llama.cpp b13171",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "owned": true,
+        "verification_failed": false,
+        "pid": 15604,
+        "options": {
+          "num_ctx": 2048,
+          "num_thread": 4,
+          "num_gpu": 0,
+          "num_batch": 512
+        },
+        "kv": "f16",
+        "slots": 1,
+        "repack": false,
+        "mmap": true,
+        "gpu_layers_requested": 0
+      }
+    },
+    {
+      "question": "¿Por qué flota un corcho?",
+      "output": "Porque el corcho tiene una densidad menor que el agua, es decir, pesa menos por unidad de volumen, así que se queda flotando cuando se pone en el agua.",
+      "failure": null,
+      "elapsed_s": 15.619121723997523,
+      "metrics": {
+        "cache_n": 0,
+        "prompt_eval_count": 47,
+        "eval_count": 42,
+        "http_first_text_seconds": 4.74
+      },
+      "server": {
+        "starts": 2,
+        "requests": 4,
+        "startup_s": 2.3196,
+        "failure": null,
+        "headroom_bytes": 8607948800,
+        "engine": "llama.cpp b13171",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "owned": true,
+        "verification_failed": false,
+        "pid": 15780,
+        "options": {
+          "num_ctx": 2048,
+          "num_thread": 4,
+          "num_gpu": 0,
+          "num_batch": 512
+        },
+        "kv": "f16",
+        "slots": 1,
+        "repack": false,
+        "mmap": true,
+        "gpu_layers_requested": 0
+      }
+    }
+  ],
+  "simulated_low_memory_denials": 16,
+  "deterministic_lookup_s": {
+    "n": 200,
+    "median": 0.000723,
+    "maximum": 0.003575,
+    "p90": 0.001132,
+    "p95": 0.001375
+  },
+  "profile_switches": 20,
+  "shutdown": true
+}

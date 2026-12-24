@@ -1,0 +1,28 @@
+...........FF..............
+======================================================================
+FAIL: test_native_engine_and_model_are_different_facts (test_rc_dialogue.DesktopDialogueTests.test_native_engine_and_model_are_different_facts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_rc_dialogue.py", line 344, in test_native_engine_and_model_are_different_facts
+    self.assertIn("Qwen3",str(m))
+AssertionError: 'Qwen3' not found in "[{'role': 'system', 'content': 'You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Answer only in English.'}, {'role': 'user', 'content': 'Which model do you use for local chat?'}]"
+
+======================================================================
+FAIL: test_new_advice_and_quotes_are_not_personal_fact_lookups (test_rc_dialogue.DesktopDialogueTests.test_new_advice_and_quotes_are_not_personal_fact_lookups)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_rc_dialogue.py", line 338, in test_new_advice_and_quotes_are_not_personal_fact_lookups
+    self.assertEqual(transient_facts(prompt,previous),[],prompt)
+AssertionError: Lists differ: ['You got a new bookcase.'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'You got a new bookcase.'
+
+- ['You got a new bookcase.']
++ [] : My coat got soaked what should I do to dry it
+
+----------------------------------------------------------------------
+Ran 27 tests in 1.075s
+
+FAILED (failures=2)
