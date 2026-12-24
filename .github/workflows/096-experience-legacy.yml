@@ -1,0 +1,97 @@
+name: MIA 0.9.6 historical desktop conversation comparison
+on:
+  push:
+    branches: [mia/096-experience-recovery]
+    paths: ['.github/workflows/096-experience-legacy.yml']
+permissions:
+  contents: read
+jobs:
+  historical:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-experience-recovery'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1]
+    env:
+      GROUP: ${{ matrix.group }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact integrated 0.8.5 development source, published 0.9.5 application and frozen R2
+        run: |
+          set -euo pipefail
+          mkdir results "$RUNNER_TEMP/early" "$RUNNER_TEMP/R2"
+          early=3d051cf4b910eb3cb27fb3445161b7ac004ebd7a
+          r2=91da30d25cb5154ecca812e7076a7873b1e11529
+          git fetch --no-tags --depth=1 origin "$early" "$r2"
+          git archive "$early" | tar xC "$RUNNER_TEMP/early"
+          git archive "$r2" | tar xC "$RUNNER_TEMP/R2"
+          curl -fsSL --retry 2 https://github.com/BitsTested/Mia/releases/download/v0.9.5/application.zip -o "$RUNNER_TEMP/app.zip"
+          echo "44d67a87a81d4390614567e491d750c8c5bdf68ab9e02b742dc2b6bf14e54ae6  $RUNNER_TEMP/app.zip" | sha256sum -c -
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from mia_maintenance import safe_extract
+          from qa.experience.legacy import STABLE
+          root=Path(os.environ['RUNNER_TEMP'])
+          safe_extract(root/"app.zip",root/"stable",STABLE)
+          PY
+      - name: Verify official runtime archives then extract only CPU backends
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 2 https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-x64.tar.gz -o native.tgz
+          echo '9dfd06783e12d2d03db426fa77497f380acea847b8b3ce1c24b9d6b11b401e9b  native.tgz' | sha256sum -c -
+          tar -xzf native.tgz
+          mkdir ollama-0.12.11 ollama-0.15.6
+          curl -fsSL --retry 2 https://github.com/ollama/ollama/releases/download/v0.12.11/ollama-linux-amd64.tgz -o early.tgz
+          echo 'fb140ea4243706d0087b0108418ee5c6f74edcebf5f14e2f289b8e36bd303d0f  early.tgz' | sha256sum -c -
+          tar -xzf early.tgz -C ollama-0.12.11 --wildcards --no-anchored 'bin/ollama' 'lib/ollama/libggml-cpu*' 'lib/ollama/libggml-base*'
+          rm early.tgz
+          curl -fsSL --retry 2 https://github.com/ollama/ollama/releases/download/v0.15.6/ollama-linux-amd64.tar.zst -o engine.tar.zst
+          echo '273a4ee80c7837c586922b0814350acbd893014e1be8f139503b5178f0111453  engine.tar.zst' | sha256sum -c -
+          tar --zstd -xf engine.tar.zst -C ollama-0.15.6 --wildcards --no-anchored 'bin/ollama' 'lib/ollama/libggml-cpu*' 'lib/ollama/libggml-base*'
+          rm engine.tar.zst
+      - name: Provision a single Qwen manifest and shared GGUF in private storage
+        run: |
+          set -euo pipefail
+          export OLLAMA_HOST=127.0.0.1:19365 OLLAMA_MODELS="$RUNNER_TEMP/models"
+          export OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=1 OLLAMA_VULKAN=0 HOME="$RUNNER_TEMP"
+          tool="$RUNNER_TEMP/ollama-0.15.6/bin/ollama"
+          "$tool" serve > "$RUNNER_TEMP/acquire.log" 2>&1 &
+          owned=$!
+          trap 'kill "$owned" 2>/dev/null || true' EXIT
+          bash qa/096/wait_cpu.sh
+          kill -0 "$owned"
+          "$tool" pull qwen3:4b-instruct-2507-q4_K_M > "$RUNNER_TEMP/pull.log" 2>&1 || { tail -c 400 "$RUNNER_TEMP/pull.log"; exit 1; }
+          kill "$owned"
+          wait "$owned" || true
+          trap - EXIT
+      - name: Run each arm once with an isolated backend and no owner profile
+        run: |
+          set -euo pipefail
+          order=(early bridge stable R2)
+          if (( GROUP )); then order=(R2 stable bridge early); fi
+          failed=0
+          for arm in "${order[@]}"; do
+            if ! python -IB qa/experience/legacy.py "$RUNNER_TEMP" "$arm" "$GROUP" "results/$arm.jsonl"; then
+              failed=1
+              echo "$arm incomplete" >>results/failures.txt
+              if pgrep -x 'ollama|llama-server' >/dev/null; then break; fi
+            fi
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-${{ matrix.group }}
+          path: results/
+          if-no-files-found: error
