@@ -14,6 +14,7 @@ import mia_rc_native as native
 from qa.foundation.models import resident
 from qa.rc096.examine import DesktopSession, query
 from qa.architecture.backend_pair import sha
+from qa.selection import gemma
 from qa.selection.fetch import HERE, PINS, verify
 
 FROZEN = "91da30d25cb5154ecca812e7076a7873b1e11529"
@@ -49,6 +50,8 @@ class Comparison(native.NativeModel):
             if result.status != 200:
                 raise ValueError("Template rendering failed")
             text = json.loads(result.read(1 << 20))["prompt"]
+        if self.tag == "gemma":
+            text = gemma.checked(self, messages, text)
         if not text or messages[-1]["content"].strip() not in text:
             raise ValueError("Missing question")
         if self.tag == "q35" and ("<|im_start|>assistant" not in text or
@@ -116,7 +119,7 @@ def run(tag, binary, path, panel, blocks, output, mode="A"):
                   diagnostics=server.diagnostics(), kib=sample(server))
             if status != "ready":
                 raise RuntimeError(status)
-            template=resident(server)
+            template=gemma.verify(server) if tag=="gemma" else resident(server)
             write(f,phase="template", **template)
             for block in blocks:
                 with closing(DesktopSession(Path(tmp)/f"session-{block}.sqlite", model=server,
