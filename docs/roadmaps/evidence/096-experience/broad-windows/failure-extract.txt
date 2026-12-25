@@ -1,0 +1,13 @@
+GitHub Actions job 159773135919, selected assertion and error lines
+2026-12-24T23:33:37.5310749Z Traceback (most recent call last):
+2026-12-24T23:33:37.5320834Z   File "D:\a\Mia\Mia\qa\foundation\window_load.py", line 71, in run
+2026-12-24T23:33:37.5321175Z     assert approved.SOURCE not in art.sheets
+2026-12-24T23:33:37.5321689Z AssertionError
+2026-12-24T23:42:37.6295933Z Traceback (most recent call last):
+2026-12-24T23:42:37.6303229Z   File "D:\a\Mia\Mia\qa\foundation\window_load.py", line 71, in run
+2026-12-24T23:42:37.6305328Z     assert approved.SOURCE not in art.sheets
+2026-12-24T23:42:37.6306308Z AssertionError
+2026-12-24T23:51:58.9047053Z Traceback (most recent call last):
+2026-12-24T23:51:58.9054343Z     assert not failed, failed
+2026-12-24T23:51:58.9055161Z AssertionError: ['lab-default', 'lab-preload']
+2026-12-24T23:51:59.0329388Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,15 @@
+GitHub Actions job 159784436212, selected assertion and error lines
+2026-12-24T23:57:23.9637827Z Traceback (most recent call last):
+2026-12-24T23:57:23.9647327Z   File "D:\a\Mia\Mia\qa\foundation\window_load.py", line 217, in run
+2026-12-24T23:57:23.9653937Z   File "D:\a\Mia\Mia\qa\foundation\window_load.py", line 108, in observe
+2026-12-24T23:57:23.9654301Z     assert direction == "right"
+2026-12-24T23:57:23.9655328Z AssertionError
+2026-12-24T23:57:27.7836069Z Traceback (most recent call last):
+2026-12-24T23:57:27.7840498Z   File "D:\a\Mia\Mia\qa\foundation\window_load.py", line 217, in run
+2026-12-24T23:57:27.7854484Z   File "D:\a\Mia\Mia\qa\foundation\window_load.py", line 108, in observe
+2026-12-24T23:57:27.7855982Z     assert direction == "right"
+2026-12-24T23:57:27.7856845Z AssertionError
+2026-12-24T23:57:46.9274957Z Traceback (most recent call last):
+2026-12-24T23:57:46.9280691Z     assert not failed, failed
+2026-12-24T23:57:46.9281198Z AssertionError: ['lab-default', 'lab-preload']
+2026-12-24T23:57:47.0225791Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,111 @@
+{
+  "checkpoint": "1908c04d9419cc88a967282d9fc89939e7c60bea",
+  "phase": "worker",
+  "turns": [
+    {
+      "prompt": "What causes leaves to change color in autumn?",
+      "answer": "Leaves change color in autumn because trees stop producing chlorophyll, the pigment that gives leaves their green color. As chlorophyll breaks down, other pigments like carotenoids (yellow and orange) and anthocyanins (red) become visible. This process is triggered by shorter days and cooler temperatures.",
+      "seconds": 5.563000000000017,
+      "first_text_s": 0.973,
+      "tokens": 65,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11353001984,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 17046089728,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 1,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 1,
+        "native_startup_s": 3.046
+      }
+    },
+    {
+      "prompt": "What makes the sky look blue?",
+      "answer": "The sky looks blue because molecules in the atmosphere scatter blue light more than other colors of light. This scattering is called Rayleigh scattering, and it makes blue light spread out in all directions, so we see the sky as blue during the day.",
+      "seconds": 3.7339999999999804,
+      "first_text_s": 0.312,
+      "tokens": 50,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11353370624,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 17046974464,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 1,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 3,
+        "native_startup_s": 3.046
+      }
+    },
+    {
+      "prompt": "How do bees help a garden?",
+      "answer": "Bees help gardens by pollinating flowers. As they move from flower to flower, they carry pollen from the male part of a flower to the female part, which helps plants grow and produce fruits and seeds. Without bees, many garden plants would not reproduce as well.",
+      "seconds": 9.0,
+      "first_text_s": 5.138,
+      "tokens": 55,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11353411584,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 17061773312,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 2,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 4,
+        "native_startup_s": 3.078
+      }
+    }
+  ],
+  "last_check": {
+    "prompt": "How do bees help a garden?",
+    "answer": "Bees help gardens by pollinating flowers. As they move from flower to flower, they carry pollen from the male part of a flower to the female part, which helps plants grow and produce fruits and seeds. Without bees, many garden plants would not reproduce as well.",
+    "status": "responded",
+    "rejection": null,
+    "decoded": 55,
+    "owned": true
+  },
+  "cancel_seconds": 0.047000000000025466,
+  "profile_isolation": true,
+  "recovered_owned_process": true,
+  "shutdown": true
+}

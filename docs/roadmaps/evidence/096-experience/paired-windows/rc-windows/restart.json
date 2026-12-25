@@ -1,0 +1,50 @@
+{
+  "checkpoint": "1908c04d9419cc88a967282d9fc89939e7c60bea",
+  "phase": "restart",
+  "turns": [
+    {
+      "prompt": "What can I see through a telescope at night?",
+      "answer": "You can see stars, planets like Jupiter and Saturn, the Moon, and sometimes nebulae or galaxies—depending on light pollution and your telescope's power.",
+      "seconds": 3.2029999999999745,
+      "first_text_s": 0.951,
+      "tokens": 33,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11337322496,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 16916226048,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 1,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 1,
+        "native_startup_s": 3.062
+      }
+    }
+  ],
+  "last_check": {
+    "prompt": "What can I see through a telescope at night?",
+    "answer": "You can see stars, planets like Jupiter and Saturn, the Moon, and sometimes nebulae or galaxies—depending on light pollution and your telescope's power.",
+    "status": "responded",
+    "rejection": null,
+    "decoded": 33,
+    "owned": true
+  },
+  "persisted_after_restart": true,
+  "offline_python_guard": true,
+  "offline_asr_load": true,
+  "soak_passed": true,
+  "shutdown": true
+}
