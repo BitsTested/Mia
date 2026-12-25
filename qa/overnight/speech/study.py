@@ -1,4 +1,4 @@
-"""One-factor experiments on a pristine 4d8aaa9 worktree. Synthetic data only.
+"""One-factor experiments on a pristine 4d8aaa9 worktree. Synthetic inputs or optional public read recordings.
 
 No microphone, training, transcript repair or actual speaker playback.
 Each timing arm gets its own temporary home. Real inference only in pipeline().
@@ -209,7 +209,7 @@ def render(root,source):
         ("en", "My friend says the library might close today. We still need to confirm the actual opening hours before we go."),
         ("es", "La excursión será el martes de la semana que viene. Podemos llamar a los demás para recordarles que deben traer sus botas."),
     ]
-    # One cold start and a balanced warm-up, then reverse the order of the
+    # One cold start, then reverse the order of the
     # repeated texts every other pair. Measure() clears replay between turns.
     first = lab.CASES[0]
     lab.CASES = (first, *(("Dora",lang,text) for lang,text in cases for _ in range(2)),lab.CASES[-1])
@@ -228,7 +228,14 @@ def render(root,source):
             row = orig(session,name,lang,text)
             assert len(row["clips"]) == (2 if treatment else 1)
         return dict(arm=arm,id=1+(i-1)//2,**row)
-    with patch.object(lab,"measure",trial):
+    # Some CI hosts expose no cgroup limit files. Record that absence while
+    # retaining the original measurement and all voice-integrity checks.
+    read = Path.read_text
+    def metric(path, *args, **kwargs):
+        if path in (Path("/sys/fs/cgroup/cpu.max"), Path("/sys/fs/cgroup/memory.max")) and not path.exists():
+            return "unavailable"
+        return read(path, *args, **kwargs)
+    with patch.object(Path, "read_text", metric), patch.object(lab, "measure", trial):
         lab.run(root)
 
 
