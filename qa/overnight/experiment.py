@@ -17,6 +17,8 @@ CASES = pair.cases
 
 
 def cases(panel):
+    if panel=="project":
+        return cases("resolve")+list(updates())
     if panel=="resolve":
         return cases("pilot")[:8]
     if panel in ("pilot","target"):
@@ -90,6 +92,44 @@ def view(p, history, q, spanish, arm):
     return p
 
 
+def updates():
+    for i,(a,b,c,d,expect) in enumerate([
+        ("Tess borrowed my gloves and lent me her apron. Whose apron is it?",
+         "I returned what I borrowed. What did I hand back?", "en","The apron is Tess's.", "User returned the apron to Tess."),
+        ("Mario me prestó su casco y yo le presté mi linterna. ¿De quién es la linterna?",
+         "Me acaba de devolver lo que le presté. ¿Qué me ha devuelto?", "es", "User owns the flashlight.", "Mario returned the user's flashlight."),
+        ("The technician says the back scanner failed calibration. The front scanner is untested. Draft a note for staff.",
+         "No one has repaired the back scanner. The front scanner passed calibration. Update staff on both.", "en",
+         "Both statuses accurately attributed.", "Back failed, no repair. Front passed. No additional assertions."),
+        ("El jefe dice que el freno izquierdo falló la revisión. El derecho sigue sin probar. Escribe una nota para el equipo.",
+         "El derecho pasó la prueba. Nadie ha reparado el izquierdo. Actualiza al equipo sobre ambos.", "es",
+         "Attribute failure to left and no test yet to right.", "Left failed and unrepaired, right passed. No invented clearance or delivery.")]):
+        yield [dict(id=f"probe{i}{k}",question=q,lang=c,category="loan" if i<2 else "update",
+                    risk=i==3,criteria=r) for k,(q,r) in enumerate(((a,d),(b,expect)))]
+
+
+def project(p, history, q, es):
+    table = loan(history[0])
+    if table:
+        _, first, last = [line.split(" | ") for line in table.splitlines()]
+        person, outgoing, incoming = first[1], first[2], last[2]
+        state = (f"{person} me debía mi {outgoing}. Yo le debía su {incoming}." if es else
+                 f"{person} owed me my {outgoing}. I owed {person} their {incoming}.")
+        return [p[0],dict(role="user",content=state),*p[3:-1:2],p[-1]]
+    if len(history)!=1:
+        return p
+    a,b = (re.split(r"(?<=[.!?])\s+", t.strip()) for t in (history[0],q))
+    if len(a)!=3 or len(b)!=3:
+        return p
+    if "failed" not in a[0] and "falló" not in a[0]:
+        return p
+    last = int(bool(re.search(r"\b(passed|pasó)\b", b[0])))
+    task = ("Solo el borrador. Usa las palabras originales. No añadas conclusiones ni promesas."
+            if es else "Draft only. Use the original wording. Add no conclusions or promises.")
+    source="User reports:\n- "+a[0]+" "+b[last]+"\n- "+b[1-last]+"\n"+b[2]+"\n"+task
+    return [p[0],dict(role="user",content=source)]
+
+
 def prepare(q, c, arm):
     p, risk = ORIGINAL(q, c)
     turns = c["recent_session_turns"]
@@ -97,6 +137,8 @@ def prepare(q, c, arm):
             "input_mode" in c or len(turns)>3 or p[-1]["content"]!=q):
         return p, risk
     history = [t["user"] for t in turns]
+    if arm=="project":
+        return project(p,history,q,c["language"]=="es"),risk
     if arm in ("paths","role"):
         return view(p,history,q,c["language"]=="es",arm),risk
     if arm == "history":

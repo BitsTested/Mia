@@ -22,6 +22,8 @@ def joined(root, panel):
     with patch.object(review, "FROZEN", BASE), patch.object(review, "cases", cases):
         rows = list(review.joined(root, panel))
     arms = {"A", "history", "subjects", "chronology"} if panel == "pilot" else {"A","candidate"}
+    if panel=="project":
+        arms={"A","project"}
     if panel=="resolve":
         arms={"A","paths","role"}
     assert {r["arm"] for r in rows} == arms
