@@ -1,0 +1,48 @@
+name: MIA 0.9.6 isolated hardware diagnostic rehearsal
+on:
+  push:
+    branches: [mia/096-overnight-recovery]
+    paths: ['.github/workflows/096-overnight-device.yml', 'qa/overnight/device/**']
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-overnight-recovery'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      SOURCE: 4d8aaa94226628d249ae29a1da7a623b6a5fb76d
+      DEVICE_LAB_MODE: hosted
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Assemble and verify an isolated archive from a pinned application
+        run: |
+          git fetch --depth=1 --no-tags origin $env:SOURCE
+          if ($LASTEXITCODE) { exit 1 }
+          python qa/overnight/device/build.py D:/lab $env:SOURCE
+          if ($LASTEXITCODE) { exit 1 }
+          python -m zipfile -e D:/lab/MIA-096-Hardware.zip D:/lab
+      - name: Rehearse provisioning, six desktop inferences and synthetic Dora and Whisper
+        run: |
+          & 'D:/lab/MIA-096-Hardware/Start Hardware Check.cmd'
+      - name: Reopen from isolated storage and verify second six-turn CPU run
+        run: |
+          & 'D:/lab/MIA-096-Hardware/Start Hardware Check.cmd'
+          if ($LASTEXITCODE) { exit 1 }
+          python qa/overnight/device/check_ci.py D:/lab/MIA-096-Hardware/reports $env:SOURCE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: overnight-device-metrics
+          path: |
+            D:/lab/archive.json
+            D:/lab/MIA-096-Hardware/reports/measurements-*.json
+          if-no-files-found: error

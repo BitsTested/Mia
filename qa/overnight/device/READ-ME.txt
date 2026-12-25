@@ -1,0 +1,33 @@
+MIA 0.9.6   |   Local hardware check only
+
+Wait for separate Director authorization. This is an engineering diagnostic.
+It does not install or update MIA. It cannot qualify conversation for release.
+
+Use an existing 64-bit Python 3.12 installation. Close regular MIA. Extract the
+whole ZIP in a short, empty local folder outside MIA and cloud sync. Keep the
+original folder name. Double-click Start Hardware Check.cmd. First preparation
+needs internet and 7 GiB free for separate test files. Approve the downloads
+only for this check. After preparation, disconnect for offline checks.
+
+1. On battery, run CPU check. Watch the existing walking animation. Repeat on
+   external power. Do not change the Windows power profile. Low memory can
+   prevent a launch. Export that result instead of changing any system setting.
+2. Select each Mic button only when ready to record. Say the displayed greeting
+   after the cue. Check or edit the transcript, then OK or Cancel. No free text
+   goes to the language model. Test speaker and tap Heard now when sound starts.
+   This is your reaction time and audio latency combined, not a speaker sensor.
+3. Stop during a CPU run. Wait for Stopped and run again. When idle, use normal
+   sleep, wake the device and select Run after waking. This labels a fresh CPU
+   run after a manual wake. It does not detect sleep or test suspended inference.
+4. Select Export report before closing. Reopen offline and repeat the CPU check.
+   Export again. Inspect the local reports folder. Nothing uploads automatically.
+   Reports omit names, recordings, text, conversation and hardware identifiers.
+5. Close the window. Remove only the extracted MIA-096-Hardware folder when
+   finished. Keep any wanted reports separately. No production rollback needed.
+
+The check uses fixed harmless questions, a synthetic profile, an isolated CPU
+runner and separate microphone and speaker tests. Generated answers are neither
+shown nor spoken. The Vulkan check only enumerates devices and records minimum
+memory conditions. This CPU package cannot admit a Vulkan run. Unknown layer
+counts and GPU activity are left blank. Panel timing is separate from desktop
+startup. A successful check establishes neither accuracy nor physical acceptance.
