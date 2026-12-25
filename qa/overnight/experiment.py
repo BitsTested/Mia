@@ -26,6 +26,8 @@ def cases(panel):
     if panel == "pilot":
         return (CASES("exchange") + [CASES("updates")[2]] + CASES("followup") +
                 [CASES("new")[2], CASES("extend")[3], CASES("updates")[1], CASES("updates")[0]])
+    if panel == "stress":
+        return json.loads(Path(__file__).with_name("stress.json").read_bytes())
     if panel == "transfer":
         return json.loads(Path(__file__).with_name("holdout.json").read_bytes())
     if panel == "controls":
