@@ -27,6 +27,8 @@ jobs:
         run: |
           git fetch --depth=1 --no-tags origin $env:SOURCE
           if ($LASTEXITCODE) { exit 1 }
+          python -I -B qa/overnight/device/test_device.py -v
+          if ($LASTEXITCODE) { exit 1 }
           python qa/overnight/device/build.py D:/lab $env:SOURCE
           if ($LASTEXITCODE) { exit 1 }
           python -m zipfile -e D:/lab/MIA-096-Hardware.zip D:/lab

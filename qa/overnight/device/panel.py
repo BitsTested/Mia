@@ -49,9 +49,11 @@ def cpu(report, stop, send, resume):
         send("status", "Checking CPU memory and starting the model…")
         started = now()
         state = model.ensure_ready()
+        # Public startup status deliberately groups several failure reasons.
+        denied = model.diagnostics()["failure"] == "memory_exhausted"
         report.add("engine", seconds=now()-started, engine_ready=state == "ready",
-                   memory_denied=state == "memory_exhausted", **memory())
-        if state == "memory_exhausted":
+                   memory_denied=denied, **memory())
+        if denied:
             raise MemoryError
         if state != "ready" or not model.owned():
             raise RuntimeError("Startup failed")
@@ -69,6 +71,7 @@ def cpu(report, stop, send, resume):
                 if stop.is_set():
                     return
                 send("status", f"CPU check {index} of {len(PROMPTS)}…")
+                initial_cpu = process_sample(child)["runner_cpu_s"]
                 before = model.diagnostics()["requests"]
                 started = now()
                 answer = session.respond(prompt, lambda *_: None)
@@ -82,7 +85,15 @@ def cpu(report, stop, send, resume):
                                and not answer["inference_failure"] and not m.get("output_rejection")
                                and m.get("eval_count", 0) > 0)
                 decode_s = m.get("eval_duration", 0)/1e9
+                # model_for rechecks the complete pinned CPU bundle and model before launch.
+                # Verify effective module paths, CPU work and generation separately from -ngl.
+                final_cpu = sample.get("runner_cpu_s")
+                delta = None if None in (initial_cpu, final_cpu) else final_cpu-initial_cpu
+                cpu_only = bool(success and sample.get("mapped_from_bundle")
+                                and sample.get("cpu_backend_loaded") and not sample["gpu_backend_loaded"]
+                                and delta is not None and delta > 0)
                 report.add("turn", **settings, **memory(), **sample, index=index, seconds=elapsed,
+                           cpu_only_evidence=cpu_only, turn_cpu_s=delta,
                            first_internal_s=m.get("http_first_text_seconds"),
                            decode_tokens=m.get("eval_count"), input_tokens=m.get("prompt_eval_count"),
                            cached_tokens=m.get("cache_n"), decode_s=decode_s,
@@ -147,7 +158,7 @@ def audio(report, stop, send, action, synthetic):
         send("review", (phrase, transcript.text))
 
 
-def run(folder, source, hosted, launch_start, first_launch):
+def run(folder, source, hosted, launch_start, panel_start, first_launch, storage):
     report = Report(source, hosted)
     out = folder/"reports"
     window = tk.Tk()
@@ -199,7 +210,9 @@ def run(folder, source, hosted, launch_start, first_launch):
         sprite.timing_phase = action
         sprite.frame_timings.clear()
         sprite.ui_timings.clear()
-        sprite.start("right")
+        drawing = now()
+        if sprite.start("right"):
+            report.add("frame", action=jobs.index(action), first_draw_s=now()-drawing)
         Thread(target=work, args=(action,)).start()
 
     def cancel():
@@ -313,11 +326,13 @@ def run(folder, source, hosted, launch_start, first_launch):
     window.protocol("WM_DELETE_WINDOW", close)
     window.bind("<Escape>", lambda _: cancel())
     def first_frame():
-        report.add("panel", seconds=now()-launch_start, first_launch=first_launch,
+        report.add("panel", seconds=now()-panel_start, total_launch_s=now()-launch_start,
+                   first_launch=first_launch, storage_bytes=storage, viewable=bool(window.winfo_viewable()),
                    offline_policy=True, **memory())
         poll()
         if hosted:
             window.after(100, advance)
+    window.wait_visibility()
     window.after_idle(first_frame)
     window.mainloop()
     if failed and hosted:

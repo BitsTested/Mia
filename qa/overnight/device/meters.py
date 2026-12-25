@@ -3,18 +3,19 @@ import ctypes as c
 from ctypes import wintypes
 import json
 import math
+from pathlib import Path
 import re
 import time
 
-EVENTS = frozenset("panel hardware engine turn frame english spanish heard playback result".split())
+EVENTS = frozenset("setup panel hardware engine turn frame english spanish heard playback result".split())
 FIELDS = frozenset("""
 battery_percent external_power ram_bytes available_ram_bytes available_commit_bytes
 ally_z2a logical_threads vulkan_devices integrated_amd_devices minimum_gpu_headroom
 gpu_admitted gpu_requested gpu_layers_observed gpu_compute_percent gpu_backend_loaded
-cpu_backend_loaded runner_cpu_s rss_bytes peak_bytes seconds first_internal_s decode_tokens
+cpu_backend_loaded mapped_from_bundle cpu_only_evidence turn_cpu_s runner_cpu_s rss_bytes peak_bytes seconds first_internal_s decode_tokens
 input_tokens cached_tokens decode_s decode_tps starts requests owned success stopped
 engine_ready memory_denied index frames max_frame_ms p95_frame_ms late_frames
-max_poll_ms p95_poll_ms approved_sprites load_s synthetic exact selected_language_match
+max_poll_ms p95_poll_ms approved_sprites storage_bytes total_launch_s viewable first_draw_s load_s synthetic exact selected_language_match
 capture_s recognition_s synthesis_s from_play_request_s from_wave_ready_s
 after_resume offline_policy first_launch action stopped_s threads context
 """.split())
@@ -62,6 +63,17 @@ def gpu_headroom(reading):
             and free >= BoundedLayerTrial._cap(2) + (10 if ac else 14) * GIB // 4)
 
 
+def backend_identity(paths, binary):
+    """Require the verified server and all loaded ggml modules in its private folder."""
+    names = {path.name.lower() for path in paths}
+    bundled = binary in paths and all(path.parent == binary.parent for path in paths
+                                     if path.name.lower().startswith("ggml"))
+    cpu = any(n.startswith("ggml-cpu") for n in names)
+    gpu = any(n.startswith(("ggml-vulkan", "ggml-cuda", "ggml-hip", "ggml-sycl",
+                            "ggml-kompute", "ggml-opencl")) for n in names)
+    return cpu, gpu, bundled
+
+
 def process_sample(child):
     """Read counters and mapped backends only for the authenticated child."""
     class Memory(c.Structure):
@@ -75,18 +87,18 @@ def process_sample(child):
     timed = api.GetProcessTimes(handle, *(c.byref(times, 8*i) for i in range(4)))
     modules = (c.c_void_p * 512)()
     size = wintypes.DWORD()
-    cpu = gpu = None
+    cpu = gpu = bundled = None
     if (api.K32EnumProcessModules(handle, modules, c.sizeof(modules), c.byref(size))
             and 0 < size.value <= c.sizeof(modules)):
-        names = set()
+        paths = set()
         for item in modules[:size.value // c.sizeof(c.c_void_p)]:
             name = c.create_unicode_buffer(1024)
-            if not api.K32GetModuleBaseNameW(handle, c.c_void_p(item), name, len(name)):
+            length = api.K32GetModuleFileNameExW(handle, c.c_void_p(item), name, len(name))
+            if not 0 < length < len(name):
                 break
-            names.add(name.value.lower())
+            paths.add(Path(name.value))
         else:
-            cpu = any(n.startswith("ggml-cpu") for n in names)
-            gpu = any(n.startswith(("ggml-vulkan", "ggml-cuda", "ggml-hip")) for n in names)
-    return dict(cpu_backend_loaded=cpu, gpu_backend_loaded=gpu, gpu_layers_observed=None,
+            cpu, gpu, bundled = backend_identity(paths, Path(child.args[0]))
+    return dict(mapped_from_bundle=bundled, cpu_backend_loaded=cpu, gpu_backend_loaded=gpu, gpu_layers_observed=None,
                 gpu_compute_percent=None, runner_cpu_s=(times[2]+times[3])/1e7 if timed else None,
                 rss_bytes=mem.working if measured else None, peak_bytes=mem.peak if measured else None)

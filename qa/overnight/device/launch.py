@@ -3,7 +3,6 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
-import shutil
 import stat
 import subprocess
 import sys
@@ -72,10 +71,13 @@ def isolate(home, pin):
         marker.write_text(pin, encoding="ascii")
     elif local(marker).read_text(encoding="ascii") != pin:
         raise ValueError("Use a new empty extraction")
+    storage_bytes = 0
     for directory, folders, files in os.walk(home, onerror=raise_error):
         for name in folders + files:
             p = Path(directory)/name
             info = p.lstat()
+            if stat.S_ISREG(info.st_mode):
+                storage_bytes += info.st_size
             cache = home/".mia"/"speech-models"
             if (stat.S_ISLNK(info.st_mode) and p.is_relative_to(cache)
                     and p.is_file() and p.resolve(strict=True).is_relative_to(cache)
@@ -101,13 +103,26 @@ def isolate(home, pin):
     if Path.home() != home:
         raise ValueError("Synthetic home unavailable")
     os.chdir(home)
+    return storage_bytes
 
 
 def raise_error(error):
     raise error
 
 
-def prepare(ci):
+def guard_setup_memory(source, ci):
+    from mia_acceleration import GIB, memory_headroom
+    from meters import memory, Report
+    reading = memory()
+    if (memory_headroom(reading) or 0) < 2 * GIB:
+        report = Report(source, ci)
+        report.add("setup", memory_denied=True, **reading)
+        report.save(ROOT/"reports")
+        print("Memory reserve too low. A local measurement was saved in reports.", flush=True)
+        raise MemoryError
+
+
+def prepare(ci, source):
     import mia_installation as setup
     import mia_rc_migrate as native
     from mia_dependency_download import download
@@ -130,6 +145,7 @@ def prepare(ci):
                 "to the test folder? Allow 7 GiB free. Future checks work offline. "
                 "No microphone access during setup."):
             return None
+    guard_setup_memory(source, ci)
     cancel = Event()
     setup._check_space(HOME, 7 * 1024**3)
     print("Preparing private Qwen copy. Keep this window open.", flush=True)
@@ -144,9 +160,11 @@ def prepare(ci):
             stage.rename(HOME/"bin")
     native._verify_bundle(HOME/"bin"/native.SERVER)
     print("Preparing speech recognition and the approved Dora voice.", flush=True)
+    guard_setup_memory(source, ci)
     if prepare_installation_speech(LIB, HOME, cancel) != "managed":
         raise ValueError("Unexpected speech interpreter")
     from mia_neural_voice import prepare as install_voice, ready as voice_ready
+    guard_setup_memory(source, ci)
     install_voice("Dora", lambda s: print(s, flush=True))
     if not voice_ready("Dora"):
         raise ValueError("Dora setup failed")
@@ -161,6 +179,7 @@ def offline(event, args):
 
 
 def main():
+    launch_start = perf_counter()
     if sys.platform != "win32" or not sys.flags.isolated or not sys.flags.dont_write_bytecode:
         raise ValueError("Use the included Windows launcher")
     source = verify(ROOT, PIN)
@@ -169,23 +188,23 @@ def main():
           os.getenv("GITHUB_REF") == "refs/heads/mia/096-overnight-recovery")
     if os.getenv("GITHUB_ACTIONS") == "true" and not ci:
         raise ValueError("Unexpected test runner")
-    isolate(HOME, PIN)
+    storage = isolate(HOME, PIN)
     sys.path[:0] = [str(LIB), str(ROOT)]
-    if len(sys.argv) == 4 and sys.argv[1] == "--panel" and (HOME/"prepared").read_text() == PIN:
+    if len(sys.argv) == 5 and sys.argv[1] == "--panel" and (HOME/"prepared").read_text() == PIN:
         sys.addaudithook(offline)
         os.environ.update(HF_HUB_OFFLINE="1", PIP_NO_INDEX="1")
         from panel import run
-        run(ROOT, source, ci, float(sys.argv[2]), sys.argv[3] == "initial")
+        run(ROOT, source, ci, float(sys.argv[2]), float(sys.argv[3]), sys.argv[4] == "initial", storage)
         return
     if sys.argv[1:]:
         raise ValueError("Open the launcher without parameters")
     from mia_update import desktop_lock
     with desktop_lock():
         origin = "reuse" if (HOME/"prepared").exists() else "initial"
-        python = prepare(ci)
+        python = prepare(ci, source)
         if python is not None:
             subprocess.run([python, "-I", "-B", ROOT/"launch.py", "--panel",
-                            str(perf_counter()), origin], check=True)
+                            str(launch_start), str(perf_counter()), origin], check=True)
 
 
 if __name__ == "__main__":

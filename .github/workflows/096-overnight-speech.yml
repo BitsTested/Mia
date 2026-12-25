@@ -14,7 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         # Use [acoustic, speech] to repeat the original full screening.
-        task: [pause, render]
+        # [pause, render] runs the paired follow-up. This pass collects only read speech.
+        task: [read]
     env:
       CONTROL: 4d8aaa94226628d249ae29a1da7a623b6a5fb76d
       PYTHONDONTWRITEBYTECODE: '1'
@@ -34,12 +35,12 @@ jobs:
           test "$(git -C "$RUNNER_TEMP/control" rev-parse HEAD)" = "$CONTROL"
           python -m pip install --disable-pip-version-check faster-whisper==1.2.1 ctranslate2==4.9.4 numpy==2.3.5 scipy==1.17.0 kokoro-onnx==0.6.1 piper-tts==1.3.0 onnxruntime==1.32.0 espeakng-loader==0.2.4
       - name: Provision only pinned acoustic assets and optional Venezuelan read clips
-        if: matrix.task == 'acoustic' || matrix.task == 'pause'
+        if: matrix.task == 'acoustic' || matrix.task == 'pause' || matrix.task == 'read'
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/control"
           python -m qa.experience.speech_probe "$RUNNER_TEMP" download
-          if [[ "${{ matrix.task }}" == pause ]] || command -v ffmpeg; then
+          if [[ "${{ matrix.task }}" == read ]] || { [[ "${{ matrix.task }}" == acoustic ]] && command -v ffmpeg; }; then
             if timeout 120 python -m qa.rc096.venezuelan_review "$RUNNER_TEMP/ve" --fetch; then
               mv "$RUNNER_TEMP/ve" "$RUNNER_TEMP/slr75"
             fi
@@ -49,7 +50,9 @@ jobs:
           fi
           cd "$GITHUB_WORKSPACE"
           export TMPDIR="$RUNNER_TEMP" HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-          if [[ "${{ matrix.task }}" == pause ]]; then
+          if [[ "${{ matrix.task }}" == read ]]; then
+            python -I qa/overnight/speech/pause.py "$RUNNER_TEMP" --read >results/read.jsonl
+          elif [[ "${{ matrix.task }}" == pause ]]; then
             python -I qa/overnight/speech/pause.py "$RUNNER_TEMP" >results/pause.jsonl
           else
             python -I qa/overnight/speech/study.py acoustic "$RUNNER_TEMP" >results/acoustic.jsonl

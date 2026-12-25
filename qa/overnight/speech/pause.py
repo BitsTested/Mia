@@ -28,8 +28,7 @@ PHRASES = (
 
 
 def clips(root):
-    from qa.rc096.venezuelan_review import IDS
-    from faster_whisper.audio import decode_audio
+
     import numpy as np
     from qa.cognitive.pipeline import synth
     for i, case in enumerate(PHRASES):
@@ -39,6 +38,12 @@ def clips(root):
             yield i, ("en" if first==0 else "es")+("-en" if second==1 else "-es"), case[first]+" "+case[second], pcm
 
 
+def read_clips(root):
+    from qa.rc096.venezuelan_review import IDS
+    from scipy.io.wavfile import read
+    from scipy.signal import resample_poly
+    from math import gcd
+    import numpy as np
     # Read speech is a monolingual control. Exclude no clips if an archive
     # was obtained. Keep derived excerpts under the cited source licence.
     folder = root/"slr75"
@@ -46,10 +51,16 @@ def clips(root):
         refs = json.loads((folder/"texts.json").read_bytes())
         assert set(refs) == set(IDS)
         for name in IDS:
-            yield name,"es-VE",refs[name],decode_audio(str(folder/(name+".wav")),sampling_rate=16000)
+            rate,pcm = read(folder/(name+".wav"))
+            assert pcm.dtype == np.int16 and pcm.ndim in (1,2)
+            pcm = pcm.astype("f")/32768.0
+            if pcm.ndim == 2:
+                pcm = pcm.mean(axis=1)
+            factor = gcd(rate,16000)
+            yield name, "es-VE", refs[name], resample_poly(pcm,16000//factor,rate//factor).astype("f")
 
 
-def run(root):
+def run(root, read_only):
     from qa.rc096.venezuelan_review import SOURCE, asr, digest, offline, review
     from qa.experience.speech import emit
     import mia_voice as voice
@@ -78,7 +89,7 @@ def run(root):
          model=asr.SHA, head=os.getenv("GITHUB_SHA"), job=os.getenv("GITHUB_RUN_ID"),
          cpu=next(l.strip() for l in Path("/proc/cpuinfo").read_text().splitlines() if "model name" in l),
          threads=voice.recognition_cpu_threads(),
-         slr75=SOURCE if (root/"slr75/texts.json").exists() else None)
+         slr75=SOURCE if read_only else None)
     decode = speech._segments
     def instrument(model,audio,language,**kw):
         parts, meta = decode(model,audio,language,**kw)
@@ -86,11 +97,16 @@ def run(root):
         return parts,meta
     with closing(DesktopSession(Path.home()/"review.db",model=SimpleNamespace(native_rc=True,answer_calls=0),
                                 speech=speech,review_first=True)) as session:
-        for index,(case,languages,ref,pcm) in enumerate(clips(root)):
+        if read_only:
+            assert (root/"slr75/texts.json").is_file()
+        stream = read_clips(root) if read_only else clips(root)
+        for index,(case,languages,ref,pcm) in enumerate(stream):
             split = voice._clause_break(pcm)
             arms = [("original",speech.transcribe),("all_pauses",MethodType(changed.LocalSpeech.transcribe,speech))]
             if not split:
                 arms.pop()  # Identical path without a qualifying pause.
+            if read_only:
+                arms.append(("explicit_es",speech.transcribe))
             if (index + index//4)%2:
                 arms.reverse()
             for arm,method in arms:
@@ -98,7 +114,7 @@ def run(root):
                 with patch.object(speech,"_segments",instrument),patch.object(speech,"transcribe",method):
                     wall,cpu = perf_counter(), process_time()
                     try:
-                        result = review(session,pcm,ref,"auto")
+                        result = review(session,pcm,ref,"es" if arm=="explicit_es" else "auto")
                     except ValueError as exc:
                         if not str(exc).startswith("Speech was too uncertain.") or session.pending is not None:
                             raise
@@ -117,4 +133,4 @@ if __name__=="__main__":
         os.environ["HOME"]=tmp
         os.chdir(root/"control")
         sys.path.insert(0,str(root/"control"))
-        run(root)
+        run(root, "--read" in sys.argv[2:])
