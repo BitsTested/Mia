@@ -1,3 +1,11 @@
+# MIA 0.9.6 · Measured conversation and responsiveness
+
+**HOLD.** Resume on [mia/096-experience-recovery](https://github.com/BitsTested/Mia/tree/mia/096-experience-recovery) at [QA 51cac09](https://github.com/BitsTested/Mia/commit/51cac09baac2c022256046f53231c6a9c52004b3). The [frozen application](https://github.com/BitsTested/Mia/commit/4d8aaa94226628d249ae29a1da7a623b6a5fb76d) is `4d8aaa94226628d249ae29a1da7a623b6a5fb76d`. Read the [management handoff](096_EXPERIENCE_HANDOFF.md), [validation](096_EXPERIENCE_VALIDATION.md), [speech study](096_EXPERIENCE_SPEECH.md) and [evidence](evidence/096-experience/).
+
+Two blinded readers found improvements in reporting. Both still identified a critical omission about a previously failed lift. Ordinary answers and exact speech recognition did not improve on the repeated controls. Preserve the fast single Qwen3 runner. Investigate the retention of a failed condition after an update about a different subject. Do not repeat the rejected broad prompt, role, forced reporting or speech changes. The independent 48 and 300 gates remain unopened. Stable stays v0.9.5. No production merge, publication, installation, diagnostic distribution or playtest.
+
+---
+
 # MIA 0.9.6 · Model selection and hybrid intelligence · 24 December 2026
 
 **HOLD.** Resume [model selection](https://github.com/BitsTested/Mia/tree/mia/096-model-selection) at QA `867371131bf1bd815fade51870381c1252dee0de`. The application remains `91da30d25cb5154ecca812e7076a7873b1e11529`. [Management handoff](096_MODEL_SELECTION_HANDOFF.md) · [Validation](096_MODEL_SELECTION_VALIDATION.md) · [Reproduction](evidence/096-model-selection/README.md). Qwen3 A and B earned 10/24 each on the larger development panel. Every arm lost critical conditions. Retain one Qwen3 runner and continue the freeze. Read the Windows and speech results before another change. The fresh exam stays sealed. No installation, playtest, publication or production merge. Stable is v0.9.5.
