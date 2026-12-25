@@ -45,6 +45,7 @@ jobs:
           git worktree add --detach ../frozen 4d8aaa94226628d249ae29a1da7a623b6a5fb76d
           mkdir -p ../frozen/qa/overnight/
           cp qa/overnight/experiment.py ../frozen/qa/overnight/
+          cp qa/experience/followup.json ../frozen/qa/experience/
           arms=(A history chronology subjects)
           block="$PART,$((PART+4)),$((PART+8))"
           for ((i=0;i<${#arms[@]};i++)); do
