@@ -84,8 +84,15 @@ class CaptureTests(TestCase):
 
     def test_forced_retry_rejects_runaway_repetition_without_editing_a_real_draft(self):
         repeated = "No, " * 36 + "no."
-        for text, seconds, reject in ((repeated, 2, True), ("Wait! " * 50, 3, True),
-                                      (repeated, 10, False), ("No, no, no, yo no dije eso.", 1, False)):
+        phrase = "Come on, " * 74 + "come"
+        for text, seconds, reject in (
+            (repeated, 2, True), ("Wait! " * 50, 3, True), (phrase, 3, True),
+            ("Mira el reloj. " * 16, 2, True), ("We are almost there. " * 12, 3, True),
+            (repeated, 10, False), ("No, no, no, yo no dije eso.", 1, False),
+            ("Come on, come on!", 1, False), (("No vayas. " * 12).rstrip(), 1, False),
+            (("Don't go. " * 18).rstrip(), 3, False), (phrase + " back at nine.", 3, False),
+            ("No llames a Juan. " * 10 + "No llames a Ana.", 3, False),
+        ):
             with self.subTest(seconds=seconds, text=text), TemporaryDirectory() as folder:
                 speech = voice.LocalSpeech()
                 speech.model = Mock()

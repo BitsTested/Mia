@@ -620,14 +620,15 @@ class LocalSpeech:
         skipped = supported_only and language == "auto" and info.language not in ("en", "es")
         transcript = summarize_segments(() if skipped else segments, info, forced_retry=retry)
         if retry:
-            # A failed language detection can produce hundreds of copies
-            # of one word on a short recording. Reject only an extreme
-            # single-word loop relative to the original 16 kHz capture.
+            # A forced retry can hallucinate a short phrase until the token
+            # limit, sometimes ending mid-phrase. Reject only an exact loop
+            # across the entire draft at an implausible rate for 16 kHz PCM.
             # Never trim repetitions or silently modify a negation.
             samples = getattr(audio, "size", None)
             tokens = transcript_words(transcript.text)
             if (type(samples) is int and samples > 0 and len(tokens) > 24
-                    and len(tokens) * 16000 > 12 * samples and len(set(tokens)) == 1):
+                    and len(tokens) * 16000 > 12 * samples
+                    and any(tokens[period:] == tokens[:-period] for period in range(1, 5))):
                 raise ValueError("Speech was too uncertain. Please repeat or select English/Spanish in Settings.")
         if skipped:
             transcript.retry_language = _supported_retry_language(getattr(info, "all_language_probs", None))
