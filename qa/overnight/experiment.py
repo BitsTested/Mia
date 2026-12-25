@@ -21,7 +21,9 @@ def cases(panel):
         return cases("resolve")+list(updates())
     if panel=="resolve":
         return cases("pilot")[:8]
-    if panel in ("pilot","target"):
+    if panel=="target":
+        return cases("pilot") + list(updates())
+    if panel == "pilot":
         return (CASES("exchange") + [CASES("updates")[2]] + CASES("followup") +
                 [CASES("new")[2], CASES("extend")[3], CASES("updates")[1], CASES("updates")[0]])
     if panel == "transfer":

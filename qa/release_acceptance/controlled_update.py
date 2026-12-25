@@ -315,7 +315,7 @@ def launch(kit, work, *, automatic=False, model_cache=None):
         if not (version == "0.9.5" and sys.platform == "win32" and __debug__
                 and os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted"
                 and os.getenv("GITHUB_REPOSITORY") == "BitsTested/Mia"
-                and os.getenv("GITHUB_REF") in ("refs/heads/mia/096-rc-recovery","refs/heads/mia/096-foundation-rebuild","refs/heads/mia/096-final-qualification","refs/heads/mia/096-conversation-final-recovery", "refs/heads/mia/096-experience-recovery")
+                and os.getenv("GITHUB_REF") in ("refs/heads/mia/096-rc-recovery","refs/heads/mia/096-foundation-rebuild","refs/heads/mia/096-final-qualification","refs/heads/mia/096-conversation-final-recovery", "refs/heads/mia/096-experience-recovery", "refs/heads/mia/096-overnight-recovery")
                 and work.parent.resolve() == Path(os.environ["RUNNER_TEMP"]).resolve()):
             raise RuntimeError("Provisioned rehearsal requires disposable Windows CI.")
         env["MIA_096_RC_STAGE"] = "1"

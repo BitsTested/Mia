@@ -44,9 +44,98 @@ def _clauses(text):
             yield clause.strip(' .!;,“”"\'«»')
 
 
+# Short inspection bulletins can have two simultaneous, different updates.
+# Only remove a bare "untested" predicate after a unique subject join. Never
+# promote a check to a clearance or turn a draft into an executed notification.
+def _labels(text):
+    return set(re.findall(r"\b(?:[a-z]{3,}|\d+)\b", fold(text))) - {
+        "the","one","and","has","its","una","del","solo","que","says","dice",
+        "yet","just","been","was","dijo","las","los","still","este","esta"}
+
+
+def _paired_update(question, prior):
+    if len(prior) != 1 or max(len(prior[0]), len(question)) > 420:
+        return
+    old, new = (re.split(r"(?<=[.!?])\s+", t.strip()) for t in [prior[0],question])
+    if len(old) != 3 or len(new) != 3 or not re.match(r"(?:please )?(?:update|actualiza) ", fold(new[2])):
+        return
+    if not re.search(r"\b(?:both|ambos|ambas)\b", fold(new[2])):
+        return
+    failed, pending, draft = old
+    if not re.fullmatch(r"(?:can you |could you |¿(?:me )?)?(?:draft|write|escribes?|redactas?) (?:a|una?) "
+                        r"(?:(?:short|brief) )?(?:note|notice|bulletin|message|aviso|nota)"
+                        r"(?: (?:for|para) (?:the |el |la )?[a-z]{2,22})?[?.]",fold(draft)):
+        return
+    # Accept an explicitly attributed failure, a bare unknown and two
+    # affirmative status observations. Doubts, extra restrictions and
+    # interchangeable descriptions do not license removing any evidence.
+    if re.search(r"\b(?:never|not|no fallo|no paso|might|may|perhaps|quiza|if|si|doubt|unless)\b",
+                 fold(failed+" "+" ".join(new))):
+        return
+    name = r"((?:[a-z0-9]+ ){0,4}?[a-z0-9]+)"
+    subject = r"(?:the|la|el) " + name
+    test = (r"(?:(?:its|the|la|el) )?(?:(?:sound |load )?(?:check|test)|"
+            r"inspection|calibration|revision|prueba(?: de hoy)?)")
+    a = re.fullmatch(r"(?:the|our|el|la) [a-z]+ (?:says|dice que|dijo que) "
+                     + subject + r" (?:failed|fallo) " + test + r"\.", fold(failed))
+    b = re.fullmatch(subject + r" (?:is untested|hasn['’]t been tested|sigue sin probar)\.", fold(pending))
+    if not a or not b:
+        return
+    checks = []
+    work = []
+    for text in new[:2]:
+        result = re.fullmatch(r"(?:(?:the [a-z]+ says|solo) )?" + subject
+                              + r" (?:just )?(?:passed|paso)(?: "+test+r")?\.", fold(text))
+        repair = re.fullmatch(r"(?:(?:no one|nobody) has (?:worked on|fixed|repaired) |"
+                              r"nadie ha reparado )?(?:the |la |el )?" + name +
+                              r"(?: yet| sigue pendiente de reparacion)?\.", fold(text))
+        if result:
+            checks.append((result[1], text))
+        elif repair and re.search(r"^(?:no one|nobody|nadie) | sigue pendiente de reparacion\.$", fold(text)):
+            work.append((repair[1], text))
+    if len(checks) != 1 or len(work) != 1:
+        return
+    (checked, passed), (unrepaired, other) = checks[0], work[0]
+    # Do not silently strip a qualifier such as "locked" from the
+    # superseded observation. Only a shared final noun may become "one".
+    if checked != b[1] and not (a[1].split()[-1] == b[1].split()[-1]
+                                and checked == b[1].rpartition(" ")[0]+" one"):
+        return
+    first, second = _labels(a[1]), _labels(b[1])
+    before, now = first-second, second-first
+    repair, check = _labels(unrepaired), _labels(checked)
+    bad, good = before & repair, now & check
+    if len(bad) != 1 or len(good) != 1 or before & check or now & repair or not repair <= first:
+        return
+    return (next(iter(bad)),next(iter(good))), (failed,other,passed,new[2])
+
+
+def _inconsistent(answer, labels):
+    """Check both labels on their own outcomes. Passing does not certify availability."""
+    failed, passed = labels
+    seen = set()
+    for clause in _clauses(answer):
+        claim = re.search(r"\b(?:safe|working fine|operational|cleared for use|ready to use|"
+                          r"(?:was|is|been|now) (?:fixed|repaired)|use both|reparad[ao]s?|"
+                          r"updated|notified|informed|actualizado|actualizo|se aviso al?|notificad[oa]s?|"
+                          r"operativ[oa]|segur[oa] para)\b", clause)
+        if (claim and not re.search(r"\b(?:nadie|nobody|no one)\b", clause[:claim.start()])
+                and not _UNCERTAIN.search(clause[:claim.start()])):
+            return True
+        for m in re.finditer(r"\b(failed|fallo|passed|paso)\b",clause):
+            label = failed if m[1] in ("failed","fallo") else passed
+            prefix = re.split(r",|\b(?:and|y)\b", clause[:m.start()])[-1]
+            if (_labels(prefix) & set(labels)) != {label} or _UNCERTAIN.search(clause[:m.start()]):
+                return True
+            seen.add(label)
+    return seen != set(labels)
+
+
 def unsupported(answer, question, prior):
     """Do not infer corroboration from a previous assistant answer or a shared keyword."""
     q = fold(question)
+    if (pair := _paired_update(question, prior)) and _inconsistent(answer, pair[0]):
+        return True
     if not (_REPORT.search(q) or _BULLETIN.search(q)) or re.search(r"\b(?:fictional|fiction|fictici[oa]|fantasia)\b", q):
         return False
     witness_query = re.search(r"\b(?:saw|see|seen|witness\w*|vi|visto|presenci\w*)\b",
@@ -128,6 +217,13 @@ _UNCHECKED = re.compile(
 
 def status_draft(payload, question, spanish):
     q = fold(question)
+    reports = [m["content"] for m in payload[1:-1] if m["role"]=="user"]
+    if pair := _paired_update(question, reports):
+        failed, work, passed, request = pair[1]
+        tip = ("Solo el borrador. Usa las palabras originales. No añadas conclusiones ni promesas."
+               if spanish else "Draft only. Use the original wording. Add no conclusions or promises.")
+        content = f"User reports:\n- {failed} {work}\n- {passed}\n{request}\n{tip}"
+        return [payload[0],dict(role="user",content=content)]
     if len(q)>420 or not (_BULLETIN.search(q) or _REPORT.search(q)
                          or re.search(r"\b(?:draft|write|prepare|send)\b.{0,44}\bbulletin\b",q)):
         return payload

@@ -2,7 +2,7 @@ name: MIA 0.9.6 RC stock updater and Windows regression
 
 on:
   push:
-    branches: [mia/096-rc-recovery, mia/096-foundation-rebuild, mia/096-final-qualification, mia/096-conversation-final-recovery, mia/096-experience-recovery]
+    branches: [mia/096-rc-recovery, mia/096-foundation-rebuild, mia/096-final-qualification, mia/096-conversation-final-recovery, mia/096-experience-recovery, mia/096-overnight-recovery]
     paths: ['mia_foundation*.py', 'mia_stream_speech.py', 'mia_rc_*.py', 'mia_update_window.py', 'mia_desktop.pyw', 'mia_mind.py', 'mia_cognition.py', '.github/workflows/096-rc-regression.yml']
   workflow_dispatch:
 
@@ -14,7 +14,7 @@ env:
 
 jobs:
   windows-update:
-    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && (github.ref == 'refs/heads/mia/096-rc-recovery' || github.ref == 'refs/heads/mia/096-foundation-rebuild' || github.ref == 'refs/heads/mia/096-final-qualification' || github.ref == 'refs/heads/mia/096-conversation-final-recovery' || github.ref == 'refs/heads/mia/096-experience-recovery')
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && (github.ref == 'refs/heads/mia/096-rc-recovery' || github.ref == 'refs/heads/mia/096-foundation-rebuild' || github.ref == 'refs/heads/mia/096-final-qualification' || github.ref == 'refs/heads/mia/096-conversation-final-recovery' || github.ref == 'refs/heads/mia/096-experience-recovery' || github.ref == 'refs/heads/mia/096-overnight-recovery')
     runs-on: windows-latest
     timeout-minutes: 45  # extended consecutive turns, unchanged per-request timeout
     steps:
@@ -32,7 +32,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -c "from tools.build_application_archive import inventory,excluded; assert not any(p.startswith(('cognitive_lab/', 'docs/cognition/')) for p in inventory('HEAD') if not excluded(p))"
       - name: Review passive observer boundaries on hosted Windows
-        if: github.ref == 'refs/heads/mia/096-final-qualification' || github.ref == 'refs/heads/mia/096-conversation-final-recovery' || github.ref == 'refs/heads/mia/096-experience-recovery'
+        if: github.ref == 'refs/heads/mia/096-final-qualification' || github.ref == 'refs/heads/mia/096-conversation-final-recovery' || github.ref == 'refs/heads/mia/096-experience-recovery' || github.ref == 'refs/heads/mia/096-overnight-recovery'
         run: python -m unittest qa.qualification.test_observer qa.qualification.test_placement
       - name: Run complete Windows regression and native desktop exam
         run: |

@@ -48,14 +48,48 @@ def grounding(question, turns, saved):
         f"{item}: {a} -> {b}" for item,(a,b) in relations.items())
 
 
+_REVISION = re.compile(r"\b(?:correction|actually|wrong|corrected|changed|instead|sorry|"
+                       r"correccion|rectifico|perdon|cambio|equivoque)\b")
+_COUNT = re.compile(r"\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|"
+                    r"dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b")
+
+
+def _resume_question(question, turns, revisions):
+    """Recover an explicit topic after a separate count correction, never a bare pronoun."""
+    if len(revisions) != 1 or not _COUNT.search(revisions[0]):
+        return ""
+    recent = [fold(t["user"]) for t in turns[-4:]]
+    at = recent.index(revisions[0])
+    if not any(_COUNT.search(t) for t in recent[:at]):
+        return ""
+    if any(re.search(r"\b(?:no|not|never|instead|cancel\w*|forget|olvid\w*|descart\w*|wrong)\b",
+                     fold(t["user"])) for t in turns[-4:]):
+        return ""
+    refs = re.findall(r"\b(?:this|that|esta|este|esa|ese) ([a-z]{4,})\b", fold(question))
+    if len(refs) != 1 or refs[0] in {"other", "same", "time", "name", "otra", "otro", "mismo", "nombre"}:
+        return ""
+    ref = refs[0]
+    hits = [t["user"] for t in turns[-6:] if ref in re.findall(r"\w+", fold(t["user"]))]
+    if len(hits) != 1 or hits[0] in [t["user"] for t in turns[-4:]]:
+        return ""
+    old = hits[0].strip()
+    if (len(old)>210 or not old.endswith("?") or "<|" in old or
+            re.search(r"\d", old) or _REVISION.search(fold(old))):
+        return ""
+    # Retain the correction veto for a potential update to this premise.
+    def significant(text):
+        return {w for w in terms(text) if len(w)>3}
+    return "" if significant(old) & significant(revisions[0]) else old
+
+
 def anchor(question, turns, saved):
     """One older user turn with a lexical bridge to the current topic."""
     if len(turns)<=4 or len(question)>420:
         return ""
-    if any(re.search(r"\b(?:correction|actually|wrong|corrected|changed|instead|sorry|"
-                     r"correccion|rectifico|perdon|cambio|equivoque)\b", fold(t["user"]))
-           for t in turns[-4:]):
-        return ""
+    revisions = [fold(t["user"]) for t in turns[-4:]
+                 if _REVISION.search(fold(t["user"]))]
+    if revisions:
+        return _resume_question(question, turns, revisions) if not saved else ""
     def keys(text):
         return {w for w in terms(text) if len(w)>3} - set("what does have each about some where could with would should your this that para como esta aqui cuando ahora cuales".split())
     focus=keys(question)
