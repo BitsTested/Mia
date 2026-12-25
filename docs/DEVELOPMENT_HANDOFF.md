@@ -1,3 +1,11 @@
+# MIA 0.9.6 · Overnight recovery · 25 December 2026 UTC
+
+**HOLD.** Continue on [mia/096-overnight-recovery](https://github.com/BitsTested/Mia/tree/mia/096-overnight-recovery) at [evidence f34b0b1](https://github.com/BitsTested/Mia/commit/f34b0b1fa11a40890cdc6ea33d19235c4ec8682f). The [frozen application](https://github.com/BitsTested/Mia/commit/5e81243bf9a697a7c3e0e8f2573789fb031f4c99) is `5e81243bf9a697a7c3e0e8f2573789fb031f4c99`. Read the [decision](roadmaps/096_OVERNIGHT_HANDOFF.md), [validation](roadmaps/096_OVERNIGHT_VALIDATION.md), [voice report](roadmaps/096_OVERNIGHT_SPEECH.md) and [isolated diagnostic](roadmaps/096_OVERNIGHT_DEVICE.md).
+
+The 41-turn targeted review improved from 20 to 25 strict. The reserved 24 stayed at 15 with two critical issues. Windows completed all 30 consecutive turns with 2.72 s median and 22 strict. Preserve the frozen runner and previous research. Focus the next comparison on preserving restrictions across paraphrases and changes of speaker. No further broad prompt or architecture changes. Do not open qualification, distribute diagnostics, request playtesting, install, merge or publish. Public stable remains v0.9.5.
+
+---
+
 # MIA 0.9.6 · Measured conversation and responsiveness
 
 **HOLD.** Resume on [mia/096-experience-recovery](https://github.com/BitsTested/Mia/tree/mia/096-experience-recovery) at [QA 51cac09](https://github.com/BitsTested/Mia/commit/51cac09baac2c022256046f53231c6a9c52004b3). The [frozen application](https://github.com/BitsTested/Mia/commit/4d8aaa94226628d249ae29a1da7a623b6a5fb76d) is `4d8aaa94226628d249ae29a1da7a623b6a5fb76d`. Read the [management handoff](roadmaps/096_EXPERIENCE_HANDOFF.md), [validation](roadmaps/096_EXPERIENCE_VALIDATION.md), [speech study](roadmaps/096_EXPERIENCE_SPEECH.md) and [evidence](roadmaps/evidence/096-experience/).
