@@ -17,7 +17,9 @@ CASES = pair.cases
 
 
 def cases(panel):
-    if panel == "pilot":
+    if panel=="resolve":
+        return cases("pilot")[:8]
+    if panel in ("pilot","target"):
         return (CASES("exchange") + [CASES("updates")[2]] + CASES("followup") +
                 [CASES("new")[2], CASES("extend")[3], CASES("updates")[1], CASES("updates")[0]])
     if panel == "transfer":
@@ -65,6 +67,29 @@ def loan(source):
     return ""
 
 
+def view(p, history, q, spanish, arm):
+    # Compare a return path (event) with a static inventory (role).
+    table = loan(history[0])
+    if table:
+        _, first, last = [line.split(" | ") for line in table.splitlines()]
+        person, outgoing, incoming = first[1], first[2], last[2]
+        note = (f"Return directions: {person} returns {outgoing} to the user; "
+                f"the user returns {incoming} to {person}.")
+        if arm == "role":
+            note = (f"Borrowed by {person}: {outgoing} (belongs to user). "
+                    f"Borrowed by user: {incoming} (belongs to {person}).")
+        return [p[0],*p[1:-1:2],dict(role="user",content=q+"\n"+note)]
+    if len(history)==1 and (paired:=aligned(history[0],q)):
+        request = ("Solo borrador. Una línea por elemento. Conserva los fallos pendientes. "
+                   "No supongas seguridad ni envío." if spanish else
+                   "Draft only. One line per item. Retain unresolved failures. "
+                   "Do not imply safety or delivery.")
+        if arm=="paths":
+            return [p[0], dict(role="user",content=paired+"\n"+request)]
+        return [p[0], p[1], dict(role="user",content=q+"\n"+request)]
+    return p
+
+
 def prepare(q, c, arm):
     p, risk = ORIGINAL(q, c)
     turns = c["recent_session_turns"]
@@ -72,6 +97,8 @@ def prepare(q, c, arm):
             "input_mode" in c or len(turns)>3 or p[-1]["content"]!=q):
         return p, risk
     history = [t["user"] for t in turns]
+    if arm in ("paths","role"):
+        return view(p,history,q,c["language"]=="es",arm),risk
     if arm == "history":
         return [x for x in p if x["role"] != "assistant"], risk
     if arm == "subjects":
