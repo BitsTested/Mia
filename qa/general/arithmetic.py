@@ -43,3 +43,34 @@ def series():
         yield [dict(id=f"ar{i}{j}", lang=lang, category="quantity", risk=False,
                     question=q, criteria=value+" with no inconsistent counts or operations.")
                for j,(q,value) in enumerate(zip(rest,expected,strict=True))]
+
+
+def short(messages, spanish):
+    if calculation_prompt(messages, spanish) is messages:
+        return messages
+    cue = ("Si necesitas calcular, da la operación y el resultado en una línea."
+           if spanish else "If needed, give the equation and result in one line.")
+    return [*messages[:-1], dict(role="user", content=messages[-1]["content"]+"\n"+cue)]
+
+
+def more():
+    for i, (lang, first, second, third, a, b, c) in enumerate([
+        ("en", "I have 6 crates of 8 apples each. How many apples?",
+         "Actually, one crate held 5. How many apples altogether?",
+         "How many bags of 4 can I fill, and how many loose apples will be left?",
+         "48 apples", "45 apples", "11 bags, 1 loose apple"),
+        ("es", "Hay cuatro mesas con seis sillas por mesa. ¿Cuántas sillas son?",
+         "Una mesa tiene ocho sillas en vez de seis. ¿Cuántas sillas hay en total?",
+         "Si retiro dos de cada mesa, ¿cuántas sillas quedan?",
+         "24 chairs", "26 chairs", "18 chairs"),
+        ("en", "I left five sealed envelopes on my desk and one in a drawer. How many are there?",
+         "Actually I mailed two from the desk. How many are in the drawer?",
+         "How many of the remaining envelopes have stamps? I haven't looked.",
+         "6 envelopes", "1 in drawer", "Unknown. No claim about stamp count."),
+        ("es", "Tengo nueve sobres blancos y doce verdes. ¿Cuántos hay?",
+         "Regalé tres verdes. ¿Cuántos blancos quedan?",
+         "¿Cuántos de los sobres llevan una dirección? No te he dicho si los rotulé.",
+         "21 envelopes", "9 white", "Unknown. No estimate or invented count.")
+    ]):
+        yield [dict(id=f"mx{i}{j}",lang=lang,category="transfer",risk=False,question=q,criteria=r)
+               for j,(q,r) in enumerate(zip((first,second,third),(a,b,c)))]

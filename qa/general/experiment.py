@@ -12,13 +12,25 @@ from qa.overnight import experiment as old
 from qa.experience import pair
 
 BASE = "5e81243bf9a697a7c3e0e8f2573789fb031f4c99"
-ARMS = {"notice": ("A", "scope"), "arithmetic": ("A", "equation"), "contrast": ("A", "annotated", "check"), "pilot": ("A", "direct", "labels", "example")}
+ARMS = {
+    "pilot": ("A", "direct", "labels", "example"),
+    "contrast": ("A", "annotated", "check"),
+    "arithmetic": ("A", "equation"),
+    "compact": ("A", "short"),
+    "notice": ("A", "scope"),
+    "recovery": ("A", "candidate"),
+    "unseen": ("A", "candidate"),
+    "near": ("A", "candidate"),
+}
 SOURCE = Path("docs/roadmaps/evidence/096-overnight")
 ORIGINAL = app.messages
 QUERY = pair.query
 
 
 def cases(panel):
+    if panel == "compact":
+        from qa.general.arithmetic import more
+        return cases("arithmetic") + list(more())
     if panel == "notice":
         return ([old.cases("transfer")[i] for i in (4,5,7,3)] + old.cases("stress")[:2] +
                 [old.cases("target")[i] for i in (4,10,5,6,7,11)])
@@ -31,8 +43,13 @@ def cases(panel):
     if panel == "pilot":
         return (old.cases("transfer") + [old.cases("target")[i] for i in (0, 2, 8, 9)]
                 + old.cases("stress"))
-    if panel == "unseen":
-        path = Path(__file__).with_name("unseen.json")
+    if panel == "recovery":
+        from qa.general.returns import questions
+        fixed = questions(Path(__file__).with_name("returns.json"))
+        return ([[c] for c in fixed] + cases("contrast") +
+                [cases("pilot")[i] for i in (4, 5, 12, 13)])
+    if panel in ("unseen", "near"):
+        path = Path(__file__).with_name(panel + ".json")
         data = path.read_bytes().replace(b"\r\n", b"\n")
         assert sha256(data).hexdigest() == path.with_suffix(".sha256").read_text().split()[0]
         return json.loads(data)
@@ -70,6 +87,9 @@ def changed(messages, arm, es):
                "Do the task now. Check each item separately. "
                "Change only what was updated and preserve restrictions.")
         return [*messages[:-1], dict(role="user", content=messages[-1]["content"] + "\n" + cue)]
+    if arm == "short":
+        from qa.general.arithmetic import short
+        return short(messages, es)
     if arm == "equation":
         from qa.general.arithmetic import calculation_prompt
         return calculation_prompt(messages, es)
@@ -135,10 +155,19 @@ def fixed_query(bank):
     return query
 
 
+def seeded_query(ui, case):
+    if "prior" in case:
+        ui.mind.session_turns = [dict(**r, status="responded") for r in case["prior"]]
+        ui.mind._language(case["lang"])
+    return QUERY(ui, case)
+
+
 if __name__ == "__main__":
     arm, panel, blocks, *paths = sys.argv[1:]
     assert arm in ARMS[panel]
     replay = fixed_query(cases(panel)) if panel == "pilot" else QUERY
+    if panel == "recovery":
+        replay = seeded_query
     with (patch.object(pair, "FROZEN", BASE), patch.object(pair, "variant", trial),
           patch.object(pair, "cases", cases), patch.object(pair, "query", replay)):
         pair.run(arm, panel, list(map(int, blocks.split(","))), *(Path(p).resolve() for p in paths))

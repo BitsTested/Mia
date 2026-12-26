@@ -19,6 +19,7 @@ def joined(folder, panel):
     assert not list(folder.glob("*/failures.txt"))
     history = {}
     source = {}
+    bank = cases(panel)
     pending = {}
     for r in rows:
         prior = history.setdefault((r["arm"], r["block"]), [])
@@ -42,6 +43,9 @@ def joined(folder, panel):
             if r["turn"] == "output_rejected":
                 pending[key] = case["user"]
             prior[:] = [dict(user=m["user"], reply=m["mia"]) for m in r["fixed_history"]]
+        fixture = bank[r["block"]][r["position"]]
+        if "prior" in fixture:
+            prior[:] = [dict(user=m["user"], reply=m["mia"]) for m in fixture["prior"]]
         r["card"] = dict(prior=prior.copy(), question=case["user"], saved=case.get("save"),
                          language=r["lang"], criteria=r["criteria"], risk=r["risk"], answer=r["output"],
                          withheld=r["turn"] == "output_rejected", error=r["failure"],
