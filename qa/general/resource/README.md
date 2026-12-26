@@ -32,3 +32,9 @@ python -B -m unittest qa.general.resource.test_resource
 python -B -m unittest discover -s tests -p 'test_rc_native.py'
 python -B -m qa.general.resource.report "$EXTRACTED" "$APP_CHECKPOINT"
 ```
+
+## Recovering the hosted report
+
+[Run 51892072139](https://github.com/BitsTested/Mia/actions/runs/51892072139) **failed** while reading the completed sessions. The original artifact retains an empty summary and one colored ONNX Runtime PCI discovery warning on line three of each session log. The first parser expected a JSON record at every line and raised a decoding error.
+
+Run the report command above directly against the unchanged logs with application `5e81243bf9a697a7c3e0e8f2573789fb031f4c99`. Save the output separately. The reader now recognizes that complete warning on line three only, with a timestamp and matching virtual-device identifiers. It records the filename, line and SHA-256 of the warning bytes excluding the line terminator. Other malformed lines still fail. The reader also requires exact stage order and one fresh plus four resident admission checks in each session. No conversation, inference or audio generation is repeated by the report. A recovered summary leaves the historical job failed.

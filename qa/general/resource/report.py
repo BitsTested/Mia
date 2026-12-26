@@ -1,12 +1,34 @@
 """Recompute transport, paired latency and resource statistics. No automatic semantic grade."""
+from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import sys
 
-from qa.foundation.report import distribution, lines
+from qa.foundation.report import distribution
 from qa.general.resource.study import SESSIONS
 
 MIB = 1 << 20
+# The hosted systemd pipe included this one native device-probe warning
+# between setup and the first turn. Keep a digest and position for audit.
+PCI_WARNING = re.compile(
+    rb"\x1b\[0;93m\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{9} "
+    rb"\[W:onnxruntime:Default, device_discovery\.cc:95 GetPciBusId\] "
+    rb'Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/'
+    rb'([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})" because filename "\1" '
+    + re.escape(b"did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+\x1b[m")
+)
+
+
+def read_log(path):
+    rows, warnings = [], []
+    for index, line in enumerate(path.read_bytes().splitlines(), 1):
+        if index == 3 and PCI_WARNING.fullmatch(line):
+            warnings.append(dict(file=path.name, line=index, kind="onnxruntime GetPciBusId",
+                                 line_sha256=sha256(line).hexdigest()))
+        else:
+            rows.append(json.loads(line))
+    return rows, warnings
 
 
 def phase_deltas(phase):
@@ -19,7 +41,11 @@ def phase_deltas(phase):
 
 
 def session(path, arm, block, pin):
-    data = lines(path)
+    data, warnings = read_log(path)
+    stages = ["limits", "setup"] + ["turn"] * len(SESSIONS[block])
+    if arm == "walk":
+        stages.append("animation")
+    assert [r["stage"] for r in data] == stages + ["admission", "meter"]
     headers = {r["stage"]: r for r in data if r["stage"] != "turn"}
     h, limits, meter = (headers[k] for k in ("setup", "limits", "meter"))
     assert (h["source"], h["arm"], h["block"]) == (pin, arm, block)
@@ -28,7 +54,8 @@ def session(path, arm, block, pin):
     assert limits["memory_max"] == 8 << 30 and not limits["swap_max"]
     assert not any(meter["events"][k] for k in ("max", "oom", "oom_kill"))
     checks = headers["admission"]["checks"]
-    assert checks and not checks[0]["resident"] and all(c["accepted"] for c in checks)
+    assert [c["resident"] for c in checks] == [False] + [True] * len(SESSIONS[block])
+    assert all(c["accepted"] for c in checks)
     for c in checks:
         assert min(c["host_free"], c["group_free"]) >= (1.8 if c["resident"] else 4.6) * (1 << 30)
     rows = [r for r in data if r["stage"] == "turn"]
@@ -47,7 +74,7 @@ def session(path, arm, block, pin):
         for name, phase in p.items():
             r.update({name + "_" + k: v for k, v in phase_deltas(phase).items()})
     samples = meter["samples"]
-    result = dict(host=h["cpu"], allowed_cpus=limits["cpus"], cpu_max=limits["cpu_max"],
+    result = dict(warnings=warnings, host=h["cpu"], allowed_cpus=limits["cpus"], cpu_max=limits["cpu_max"],
                   asr_init_s=h["asr_init_s"], startup_s=h["config"]["startup_s"],
                   group_peak_mib=meter["end"]["peak"] / MIB, sample_count=len(samples),
                   sampled_pss_peak_mib=max(r["pss"] for r in samples) / MIB,

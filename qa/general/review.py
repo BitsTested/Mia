@@ -19,6 +19,7 @@ def joined(folder, panel):
     assert not list(folder.glob("*/failures.txt"))
     history = {}
     source = {}
+    pending = {}
     for r in rows:
         prior = history.setdefault((r["arm"], r["block"]), [])
         assert r["position"] == len(prior)
@@ -29,7 +30,17 @@ def joined(folder, panel):
             assert source.setdefault(r["id"], original) == original
             prompt = r["request"]["messages"]
             expected = original if r["arm"] == "A" else changed(original, r["arm"], r["language"] == "es")
-            assert prompt == expected, (r["arm"], r["id"], prompt, expected)
+            # An earlier length rejection survives in the pending queue even
+            # when replacing displayed history. Flag and retain those trials.
+            r["mismatched"] = prompt != expected
+            key = r["arm"], r["block"]
+            if r["mismatched"]:
+                assert r["arm"] == "direct" and key in pending
+                assert prompt == [*expected[:-1], dict(role="user",content=pending[key]),expected[-1]]
+                print("Non-equivalent after rejection", r["arm"], r["id"])
+            pending.pop(key, None)
+            if r["turn"] == "output_rejected":
+                pending[key] = case["user"]
             prior[:] = [dict(user=m["user"], reply=m["mia"]) for m in r["fixed_history"]]
         r["card"] = dict(prior=prior.copy(), question=case["user"], saved=case.get("save"),
                          language=r["lang"], criteria=r["criteria"], risk=r["risk"], answer=r["output"],

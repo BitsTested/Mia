@@ -28,3 +28,31 @@ class ResourceTest(unittest.TestCase):
                          dict(wall_s=2, cpu_s=7, mean_busy_cpus=3.5, throttle_s=0.125))
         with self.assertRaises(AssertionError):
             report.phase_deltas(dict(start=bounds["end"], end=bounds["start"]))
+
+    def test_only_exact_pci_probe_warning_at_expected_line(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        warning = (b'\x1b[0;93m2026-12-26 03:44:48.869843360 '
+                   b'[W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] '
+                   b'Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/'
+                   b'00000000-0000-0000-0000-000000000000" because filename "00000000-0000-0000-0000-000000000000" '
+                   b'did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+\x1b[m')
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "session.jsonl"
+            prefix = b'{"stage":"limits"}\n{"stage":"setup"}\n'
+            suffix = b'{"stage":"turn"}\n'
+            path.write_bytes(prefix + suffix)
+            clean, no_warnings = report.read_log(path)
+            self.assertEqual(no_warnings, [])
+            path.write_bytes(prefix + warning + b"\n" + suffix)
+            observed, warnings = report.read_log(path)
+            self.assertEqual(observed, clean)
+            self.assertEqual([w["line"] for w in warnings], [3])
+            for bad in (warning + b" additional output", warning + b"\n" + warning, b"{",
+                        warning.replace(b"GetPciBusId", b"Other"), warning + b"\n{",
+                        warning.replace(b"0000", b"1111", 1), suffix + warning):
+                path.write_bytes(prefix + bad + b"\n" + suffix)
+                with self.assertRaises(json.JSONDecodeError):
+                    report.read_log(path)
