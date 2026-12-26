@@ -1,0 +1,73 @@
+name: MIA 0.9.6 generalization final
+on:
+  push:
+    branches: [mia/096-cognitive-generalization]
+    paths: ['.github/workflows/096-general-final.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-cognitive-generalization'
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate archive and every extracted CPU runtime file
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 5e81243bf9a697a7c3e0e8f2573789fb031f4c99
+          mkdir results lab
+          curl -fsSL --retry 2 https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-win-cpu-x64.zip -o lab/cpu.zip
+          python -c 'from pathlib import Path; from threading import Event; from mia_rc_migrate import _extract; _extract(Path("lab/cpu.zip").resolve(),Path("lab/bin").resolve(),Event())'
+      - name: Compare all arms on the same disposable worker
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          python -m qa.selection.fetch q3 lab
+          failed=0
+          root=$PWD
+          git worktree add --detach ../frozen 5e81243bf9a697a7c3e0e8f2573789fb031f4c99
+          mkdir -p ../frozen/qa/general ../frozen/docs/roadmaps/evidence/096-overnight
+          cp qa/general/*.{py,json,sha256} ../frozen/qa/general/
+          cp qa/overnight/{experiment.py,stress.json} ../frozen/qa/overnight/
+          cp docs/roadmaps/evidence/096-overnight/{target,transfer,stress}.zip ../frozen/docs/roadmaps/evidence/096-overnight/
+          arms=(A candidate)
+          for panel in recovery near unseen; do
+            mkdir -p "$root/results/$panel-$PART"
+            block="$PART,$((PART+4))"
+            if [[ "$panel" == recovery ]]; then
+              block="$block,$((PART+8)),$((PART+12)),$((PART+16)),$((PART+20))"
+            fi
+            for ((i=0;i<2;i++)); do
+              arm=${arms[$(((PART+i)%2))]}
+              cd "$root"
+              if [[ "$arm" != candidate ]]; then cd ../frozen; fi
+              if ! python -m qa.general.experiment "$arm" "$panel" "$block" "$root/lab/bin/llama-server.exe" "$root/lab/q3.gguf" "$root/results/$panel-$PART/$arm.jsonl"; then
+                echo "$arm failed" >>"$root/results/$panel-$PART/failures.txt"
+                failed=1
+              fi
+            done
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-${{ matrix.part }}
+          path: results/
+          if-no-files-found: error

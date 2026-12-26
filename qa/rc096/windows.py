@@ -13,7 +13,7 @@ from threading import Event
 from time import monotonic, sleep
 
 ROOT = Path(__file__).resolve().parents[2]
-QUALIFICATION = ("refs/heads/mia/096-final-qualification", "refs/heads/mia/096-conversation-final-recovery", "refs/heads/mia/096-experience-recovery", "refs/heads/mia/096-overnight-recovery")
+QUALIFICATION = ("refs/heads/mia/096-final-qualification", "refs/heads/mia/096-conversation-final-recovery", "refs/heads/mia/096-experience-recovery", "refs/heads/mia/096-overnight-recovery", "refs/heads/mia/096-cognitive-generalization")
 SOAK_REFS = ("refs/heads/mia/096-foundation-rebuild", *QUALIFICATION)
 LAB = os.getenv("GITHUB_REF") in QUALIFICATION and os.getenv("MIA_096_WINDOW_LAB") == "1"
 

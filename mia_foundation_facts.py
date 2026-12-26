@@ -54,16 +54,80 @@ _COUNT = re.compile(r"\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|"
                     r"dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b")
 
 
+_WITHDRAW = re.compile(r"\b(?:never|instead|cancel\w*|forget|olvid\w*|descart\w*|wrong)\b")
+_RETURN = re.compile(r"\b(?:back to|return(?:ing)? to|volv(?:amos|iendo) a(?:l)?|retom(?:emos|ando))\b")
+
+
+def _named_question(question, turns, correction):
+    """Reconnect a named subject across a distinct, evidenced quantity edit."""
+    from mia_foundation_relay import _REPORT, _BULLETIN
+    q = fold(question)
+    if _REPORT.search(q) or _BULLETIN.search(q):
+        return ""
+    if _WITHDRAW.search(q) or _REVISION.search(q):
+        return ""
+
+    def labels(text):
+        return {w for w in terms(text) if len(w) >= 4 and not _COUNT.fullmatch(w)}
+
+    def phrases(text):
+        words = [w for w in re.findall(r"\w+", fold(text)) if len(w) >= 4]
+        keys = labels(text)
+        return {(a,b) for a,b in zip(words, words[1:]) if a != b and {a,b} <= keys}
+
+    # Match the topic in the premise, rather than generic wording shared
+    # by two requests. Ambiguous older mentions do not qualify.
+    prior = [t["user"].strip() for t in turns[-6:]]
+    focus = phrases(question)
+    hits = [i for i, text in enumerate(prior) if phrases(text) & focus]
+    if len(hits) != 1 or hits[0] >= len(prior)-4:
+        return ""
+    start = hits[0]
+    old = prior[start]
+    premise = re.split(r"[.!?¿]", old, 1)[0]
+    if (len(old) > 210 or not old.endswith("?") or "<|" in old or not phrases(premise) & focus
+            or _COUNT.search(fold(old)) or _REVISION.search(fold(old))):
+        return ""
+
+    later = [fold(t) for t in prior[start+1:]]
+    edit = later.index(correction.strip())
+    # Require the quantity to modify the same named subject as in a
+    # preceding count, not a date, time or an unrelated correction.
+    if not edit or labels(old) & labels(correction):
+        return ""
+    counted = later[edit-1]
+    if not _COUNT.search(counted) or not labels(counted) & labels(correction):
+        return ""
+    if any(_WITHDRAW.search(t) or (_REVISION.search(t) and i != edit)
+           for i,t in enumerate(later)):
+        return ""
+    # A negative imperative may refer to the old topic by pronoun.
+    if any(re.search(r"\b(?:do not|don't|don’t|no longer)\b|(?:^|[.!?]\s+)no\b", t)
+           for t in later):
+        return ""
+    if len(later) > 4:
+        # Never bridge across an omitted statement. Only a short count
+        # question may accompany the restored premise in the user window.
+        if edit != 1 or not counted.endswith("?") or len(counted) > 180 or "<|" in counted:
+            return ""
+        return old + "\n" + prior[start+1]
+    return old
+
+
 def _resume_question(question, turns, revisions):
     """Recover an explicit topic after a separate count correction, never a bare pronoun."""
     if len(revisions) != 1 or not _COUNT.search(revisions[0]):
         return ""
     recent = [fold(t["user"]) for t in turns[-4:]]
     at = recent.index(revisions[0])
-    if not any(_COUNT.search(t) for t in recent[:at]):
+    if any(_WITHDRAW.search(t) for t in recent):
         return ""
-    if any(re.search(r"\b(?:no|not|never|instead|cancel\w*|forget|olvid\w*|descart\w*|wrong)\b",
-                     fold(t["user"])) for t in turns[-4:]):
+    if _RETURN.search(fold(question)):
+        restored = _named_question(question, turns, revisions[0])
+        if restored:
+            return restored
+    if not any(_COUNT.search(t) for t in recent[:at]) or any(
+            re.search(r"\b(?:no|not)\b", t) for t in recent):
         return ""
     refs = re.findall(r"\b(?:this|that|esta|este|esa|ese) ([a-z]{4,})\b", fold(question))
     if len(refs) != 1 or refs[0] in {"other", "same", "time", "name", "otra", "otro", "mismo", "nombre"}:
