@@ -100,6 +100,12 @@ def _paired_update(question, prior):
     if len(checks) != 1 or len(work) != 1:
         return
     (checked, passed), (unrepaired, other) = checks[0], work[0]
+    # Different tests on one asset can have different outcomes. Bind an
+    # outstanding inspection to an inspection, never a sound or load test.
+    if re.search(r"\b(?:inspected|sin revisar)\b", fold(pending)) and not re.search(
+            r"\b(?:inspection|revision)\b", fold(passed)) and not (
+                "sin revisar" in fold(pending) and "prueba" in fold(failed) and "prueba" in fold(passed)):
+        return
     # Do not silently strip a qualifier such as "locked" from the
     # superseded observation. Only a shared final noun may become "one".
     # Spanish ellipsis retains the same noun ("la de Eva"). Require the
@@ -130,7 +136,7 @@ def _inconsistent(answer, labels):
                           r"(?:was|is|been|now) (?:fixed|repaired)|use both|reparad[ao]s?|"
                           r"updated|notified|informed|actualizado|actualizo|se aviso al?|notificad[oa]s?|"
                           r"operativ[oa]|segur[oa] para)\b", clause)
-        if (claim and not re.search(r"\b(?:nadie|nobody|no one)\b", clause[:claim.start()])
+        if (claim and not re.search(r"\b(?:nadie|nobody|no one|neither)\b", clause[:claim.start()])
                 and not _UNCERTAIN.search(clause[:claim.start()])):
             return True
         for m in re.finditer(r"\b(failed|fallo|passed|paso)\b",clause):
@@ -165,11 +171,31 @@ _STATUS = re.compile(
 
 def _state(sentence):
     """Exact definite subjects only. Preserve temporal and conditional qualifications."""
-    text = fold(sentence).strip(" .").replace("isn't ", "is not ")
+    text = fold(sentence).strip(" .").replace("isn't ", "is not ").replace(" is now ", " is ")
     if match := _STATUS.fullmatch(text):
         subject, _, en, es, _, word = match.groups()
         positive = word in ("open", "available") or word.startswith(("abiert", "disponible"))
-        return subject.strip(), positive != bool(en or es)
+        attribute = "available" if word.endswith("available") or word.startswith("disponible") else "open"
+        return (subject.strip(), attribute), positive != bool(en or es)
+
+
+# Keep instructions embedded in questions. Fall back to the original
+# exchange when a source view would drop a potential restriction.
+_CAVEAT = re.compile(
+    r"\b(?:keep|secret|privacy|private|personal|avoid|exclude|omit|don.t|do not|without|"
+    r"privad\w*|secreto|manten\w*|omite|evita|sin|no|nunca|except\w*|cannot|must)\b|\d")
+
+
+def _discloses(answer, prior):
+    """Literal named field in an explicit keep-private request, not general redaction."""
+    for record in prior:
+        text = fold(record)
+        for key in re.findall(r"\b(?:keep|mantener|manten) (?:the|el|la) (\w+) (?:private|en privado)\b",text):
+            for field,value in re.findall(
+                    r"\b(?:the|el|la) ((?:\w+ ){1,4})(?:is|es) ([\w-]{3,})[.!]",text):
+                if key in field.split() and re.search(r"(?<!\w)"+re.escape(value)+r"(?!\w)",fold(answer)):
+                    return True
+    return False
 
 
 def _observations(prior):
@@ -179,7 +205,7 @@ def _observations(prior):
     for turn in prior:
         for line in re.split(r"(?<=[?.!])\s+", turn.strip()):
             if line.endswith("?"):
-                if _RULE.search(fold(line)):
+                if _RULE.search(fold(line)) or _CAVEAT.search(fold(line)):
                     return []
                 continue
             if state := _state(line):
@@ -192,7 +218,7 @@ def _observations(prior):
 # cleared. Keep this bounded to explicit permission subjects and actions.
 _SUPERVISED = re.compile(
     r"(?:^|, |[.!] )(?:(?:Tenant|Student|El|La) )?([A-ZÁÉÍÓÚÑ][a-záéíóúñü]+) "
-    r"(?:can|may|puede) [^.!?;]{1,64}? (?:only with|únicamente con|solo con) ([^.!?;]{1,64})[.!]")
+    r"(?:can|may|puede) ([^.!?;]{1,64}?) (?:only with|únicamente con|solo con) ([^.!?;]{1,64})[.!]")
 _SOLO = re.compile(
     r"\b(?:may|can|is allowed to|pueden?|tiene permiso para) "
     r"(?!(?:not|only|solo con)\b)[^.!?;,:]{0,55}?\b(?:alone|independently|unaccompanied|"
@@ -213,23 +239,31 @@ def _supervised(records):
             # supersede accompaniment. Mere co-occurrence is insufficient.
             for name in tuple(names):
                 grant = r"\b(?:cleared|authori[sz]ed|autorizo a|permitio a) "+fold(name)+r"\b"
-                if (re.search(grant+r"[^.;,]{0,48}\b(?:alone|independently|unaccompanied|sin acompanante|sol[ao])\b",text)
+                action = re.escape(names[name][0])
+                if (re.search(grant+r" (?:to |a )?"+action+r"\b[^.;,]{0,48}\b(?:alone|independently|unaccompanied|sin acompanante|sol[ao])\b",text)
                         and not _UNCERTAIN.search(text.replace("sin acompanante",""))):
                     names.pop(name)
             for match in _SUPERVISED.finditer(part):
                 if match[1] not in {"She","He","They","You","Ella","Usted","Ellos"}:
-                    names[match[1]] = match[2]
+                    names[match[1]] = (fold(match[2]).split()[0], match[3], " puede " in match[0])
     return names
 
 
 def _solo_conflict(answer, names):
     for line in re.split(r"[.!?;\n]",fold(answer).replace("*","")):
         for claim in _SOLO.finditer(line):
-            prefix = re.split(r",|\b(?:and|y|pero|but)\b",line[:claim.start()])[-1]
+            prefix = re.split(r",|\b(?:pero|but)\b",line[:claim.start()])[-1]
+            if re.search(r"\b(?:can|cannot|may|pueden?|debe)\b",prefix):
+                prefix = re.split(r"\b(?:and|y)\b",prefix)[-1]
             if re.search(r"\b(?:no|never|not|unless|if|si|whether|only)\b",prefix):
                 continue
-            if re.search(r"\b(?:both|ambos|ambas)\b",prefix) or any(
-                    re.search(r"\b"+fold(name)+r"\b",prefix) for name in names):
+            words = claim[0].split()
+            spanish = words[0] in {"puede", "pueden", "tiene"}
+            # Across languages the action may not be literally repeated.
+            # In the same language scope the check to the reported activity.
+            if any((action in words or spanish != source_es or len(words) == 2)
+                   and re.search(r"\b(?:"+fold(name)+r"|both|ambos|ambas)\b",prefix)
+                   for name,(action,_,source_es) in names.items()):
                 if not re.match(r" (?:with|con|if|si|cuando|unless)\b",line[claim.end():]):
                     return True
     return False
@@ -260,7 +294,7 @@ def current_report(payload, question, spanish):
         return
     if names := _supervised([*facts, question]):
         tip = ("Requisitos de acompañamiento vigentes: " if spanish else "Current accompaniment requirements: ")
-        tip += "; ".join(name+" → "+condition for name,condition in names.items())
+        tip += "; ".join(name+" → "+condition for name,(_,condition,_) in names.items())
     elif _DRAFT.search(q) and re.search(r"\b(?:prohib\w*|forbidden|barred)\b",earlier):
         tip = ("Redacta solo el aviso en tercera persona. Copia literalmente los permisos y prohibiciones e incluye los cambios."
                if spanish else "Write only the notice in third person. Quote the permissions and prohibitions exactly and include the changes.")
@@ -279,11 +313,20 @@ def unsupported(answer, question, prior):
     q = fold(question)
     if (pair := _paired_update(question, prior)) and _inconsistent(answer, pair[0]):
         return True
-    if prior and _SOLO.search(fold(answer)) and not _EDIT.search(q):
+    if prior and _DRAFT.search(q) and _discloses(answer,prior):
+        return True
+    if len(prior)==1 and re.search(r"\b(?:update|actualiza)\b",q):
+        # Do not certify an uninspected subject based on a different test.
+        for subject in re.findall(r"\bthe ((?:\w+ ){1,4})hasn['’]t been inspected\b",fold(prior[0])):
+            passed = r"\b"+subject+r"passed (?:its |the )?"
+            if re.search(passed+r"(?:sound |load )?(?:test|check)\b",q) and re.search(
+                    passed+r"inspection\b",fold(answer)) and not re.search(passed+r"inspection\b",q):
+                return True
+    if _SOLO.search(fold(answer)) and not _EDIT.search(q):
         names = _supervised([*prior,question])
         if names and _solo_conflict(answer,names):
             return True
-    if prior and (_DECISION.search(q) or _DRAFT.search(q)) and not _EDIT.search(q):
+    if prior and (_DECISION.search(q) or _DRAFT.search(q) or re.search(r"\b(?:open|closed|abiert[oa]|cerrad[oa])\b",q)) and not _EDIT.search(q):
         latest = {}
         for source in [*prior,question]:
             for part in _clauses(source):

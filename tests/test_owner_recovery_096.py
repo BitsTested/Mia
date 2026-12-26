@@ -88,3 +88,30 @@ class CurrentReports(TestCase):
         self.assertEqual(prior, [m["content"] for m in view[1:-1]])
         self.assertIn("old answer", str(prompt("What totals did you suggest?",prior)[0]))
         self.assertIn("old answer", str(prompt("List the final counts.",prior[:1])[0]))
+
+    def test_restricted_details_in_question_and_inspection_scope(self):
+        for lang,prior,q,wrong in [
+            ("en","The shop is closed. The entry code is 9135. Could you keep the code private?",
+             "Write a note to visitors.", "The shop is closed. The code is 9135."),
+            ("es","La sala está cerrada. La clave única es SECRETA. ¿Puedes mantener la clave en privado?",
+             "Redacta una nota para visitantes.", "La sala está cerrada. La clave es SECRETA.")]:
+            messages,_ = prompt(q,[prior],language=lang)
+            self.assertIn(prior.split(". ")[-1],str(messages))
+            self.assertTrue(unsupported(wrong,q,[prior]))
+            self.assertFalse(unsupported(prior.split(".")[0]+".",q,[prior]))
+        prior = ["The gate keeper says the east lift failed its load test. "
+                 "The west lift hasn't been inspected. Draft a notice."]
+        change = "The west lift passed its sound check. Nobody has fixed the east lift. Update both."
+        self.assertIn("hasn't been inspected", str(prompt(change,prior)[0]))
+        self.assertTrue(unsupported("The east lift failed. The west lift passed inspection.",change,prior))
+        self.assertFalse(unsupported("East failed. West passed the sound check. Neither is cleared for use.",change,prior))
+
+    def test_distinct_action_and_joint_subjects(self):
+        h = ["Joy can enter the pool only with a parent.", "The desk authorized Joy to buy a towel alone."]
+        self.assertTrue(unsupported("Joy and Ray can enter alone.", "Who may enter?", h))
+        self.assertTrue(unsupported("Joy can enter alone.",h[0]+" Who may enter?",[]))
+        self.assertFalse(unsupported("Joy can buy a towel alone.", "Who may buy a towel?",h))
+        self.assertFalse(unsupported("Ray can enter alone.", "Who may enter?",h))
+        self.assertFalse(unsupported("The park is open. The park is unavailable.", "Write a note.",
+                                     ["The park is open. The park is unavailable."]))
+        self.assertTrue(unsupported("The park is now open.", "Is the park open?",["The park is closed today."]))
