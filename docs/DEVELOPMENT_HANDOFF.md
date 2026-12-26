@@ -1,3 +1,13 @@
+# MIA 0.9.6 · Owner qualification · 26 December 2026 UTC
+
+**HOLD.** [Owner decision](roadmaps/096_OWNER_HANDOFF.md) · [Validation](roadmaps/096_OWNER_VALIDATION.md) · [Incident register](roadmaps/evidence/096-finish/INCIDENTS.md) · [Frozen 1334918](https://github.com/BitsTested/Mia/commit/13349187ac4e0a5757806f1570e6f9748136666e) · [mia/096-owner-recovery](https://github.com/BitsTested/Mia/tree/mia/096-owner-recovery)
+
+Both fresh exams ran. Two blinded readings yielded 12 and 11 of 48, then 86 and 84 of 300. Critical errors include an invented child pickup. Hosted Windows preserved the matched speed, installed and rolled back through the stock 0.9.5 updater in isolation. Publication was conditional and remains blocked by the cognitive results. No 0.9.6 release, live discovery or physical test.
+
+Do not promote the generic permission-note rewrite. Preserve qualified subcomponents for review in 0.9.6 and keep the exposed tests out of future independent exams. The following entries record earlier checkpoints.
+
+---
+
 # MIA 0.9.6 · Cognitive generalization · 26 December 2026 UTC
 
 **HOLD.** Continue on [mia/096-cognitive-generalization](https://github.com/BitsTested/Mia/tree/mia/096-cognitive-generalization). [Frozen application 8ec2574](https://github.com/BitsTested/Mia/commit/8ec25749f8f8d422976b9e70523c6b7f7295baad) · [evidence 867f997](https://github.com/BitsTested/Mia/commit/867f997ce45c08cdc2bcc7726c3b4ef5b44dbeba). Read the [decision](roadmaps/096_GENERALIZATION_HANDOFF.md), [validation](roadmaps/096_GENERALIZATION_VALIDATION.md) and [training assessment](roadmaps/096_GENERALIZATION_TUNING.md). Preserve the [separate diagnostic hold](roadmaps/096_OVERNIGHT_DEVICE.md).
