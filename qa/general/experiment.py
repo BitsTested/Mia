@@ -12,13 +12,16 @@ from qa.overnight import experiment as old
 from qa.experience import pair
 
 BASE = "5e81243bf9a697a7c3e0e8f2573789fb031f4c99"
-ARMS = {"arithmetic": ("A", "equation"), "contrast": ("A", "annotated", "check"), "pilot": ("A", "direct", "labels", "example")}
+ARMS = {"notice": ("A", "scope"), "arithmetic": ("A", "equation"), "contrast": ("A", "annotated", "check"), "pilot": ("A", "direct", "labels", "example")}
 SOURCE = Path("docs/roadmaps/evidence/096-overnight")
 ORIGINAL = app.messages
 QUERY = pair.query
 
 
 def cases(panel):
+    if panel == "notice":
+        return ([old.cases("transfer")[i] for i in (4,5,7,3)] + old.cases("stress")[:2] +
+                [old.cases("target")[i] for i in (4,10,5,6,7,11)])
     if panel == "arithmetic":
         from qa.general.arithmetic import series
         return [cases("pilot")[i] for i in (10, 11, 2, 14)] + list(series())
@@ -70,6 +73,13 @@ def changed(messages, arm, es):
     if arm == "equation":
         from qa.general.arithmetic import calculation_prompt
         return calculation_prompt(messages, es)
+    if arm == "scope":
+        cue = ("Da la respuesta o redacta el texto directamente. Para cada persona o cosa, "
+               "indica qué sigue vigente y qué falta. No prometas cambios."
+               if es else
+               "Answer or draft directly. For each person or item, state what still applies "
+               "and what is pending. Promise no changes.")
+        return [*messages[:-1],dict(role="user",content=messages[-1]["content"]+"\n"+cue)]
     if arm == "labels":
         # Label sources in a compact quoted transcript. Keep ALL prior words,
         # including assistant mistakes and creative material needed for callbacks.
