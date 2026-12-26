@@ -12,13 +12,16 @@ from qa.overnight import experiment as old
 from qa.experience import pair
 
 BASE = "5e81243bf9a697a7c3e0e8f2573789fb031f4c99"
-ARMS = {"pilot": ("A", "direct", "labels", "example")}
+ARMS = {"contrast": ("A", "annotated", "check"), "pilot": ("A", "direct", "labels", "example")}
 SOURCE = Path("docs/roadmaps/evidence/096-overnight")
 ORIGINAL = app.messages
 QUERY = pair.query
 
 
 def cases(panel):
+    if panel == "contrast":
+        from qa.general.contrast import bank
+        return bank()
     if panel == "pilot":
         return (old.cases("transfer") + [old.cases("target")[i] for i in (0, 2, 8, 9)]
                 + old.cases("stress"))
@@ -54,6 +57,13 @@ def changed(messages, arm, es):
         return [dict(role="system", content=system[len(app.PREFIX):].strip()), *messages[1:]]
     if len(messages) <= 2:
         return messages
+    if arm == "check":
+        cue = ("Haz lo pedido ahora. Comprueba cada dato por separado. "
+               "Cambia solo lo que se actualizó y respeta las restricciones."
+               if es else
+               "Do the task now. Check each item separately. "
+               "Change only what was updated and preserve restrictions.")
+        return [*messages[:-1], dict(role="user", content=messages[-1]["content"] + "\n" + cue)]
     if arm == "labels":
         # Label sources in a compact quoted transcript. Keep ALL prior words,
         # including assistant mistakes and creative material needed for callbacks.
