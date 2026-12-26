@@ -1,0 +1,118 @@
+"""Disposable Windows comparison. No changes to the installed application."""
+from contextlib import contextmanager
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+from unittest.mock import patch
+from zipfile import ZipFile
+
+import mia_foundation as app
+from qa.overnight import experiment as old
+from qa.experience import pair
+
+BASE = "5e81243bf9a697a7c3e0e8f2573789fb031f4c99"
+ARMS = {"pilot": ("A", "direct", "labels", "example")}
+SOURCE = Path("docs/roadmaps/evidence/096-overnight")
+ORIGINAL = app.messages
+QUERY = pair.query
+
+
+def cases(panel):
+    if panel == "pilot":
+        return (old.cases("transfer") + [old.cases("target")[i] for i in (0, 2, 8, 9)]
+                + old.cases("stress"))
+    if panel == "unseen":
+        path = Path(__file__).with_name("unseen.json")
+        data = path.read_bytes().replace(b"\r\n", b"\n")
+        assert sha256(data).hexdigest() == path.with_suffix(".sha256").read_text().split()[0]
+        return json.loads(data)
+    raise ValueError(panel)
+
+
+def records():
+    result = {}
+    for name in ("transfer", "target", "stress"):
+        with ZipFile(SOURCE / (name + ".zip")) as archive:
+            for path in archive.namelist():
+                if not path.endswith("/candidate.jsonl"):
+                    continue
+                head, _, *rows, last = map(json.loads, archive.read(path).splitlines())
+                source = "5c396092dcdf7955ab6771fd2e6245fbbd88be9d" if name == "stress" else BASE
+                assert head["application"] == source and last["retired"]
+                for row in rows:
+                    assert row["id"] not in result and row["calls"] == 1 and not row["failure"]
+                    result[row["id"]] = row
+    return result
+
+
+def changed(messages, arm, es):
+    if arm == "direct":
+        # Preserve language, retrieved evidence and any safety guidance.
+        system = messages[0]["content"]
+        assert system.startswith(app.PREFIX)
+        return [dict(role="system", content=system[len(app.PREFIX):].strip()), *messages[1:]]
+    if len(messages) <= 2:
+        return messages
+    if arm == "labels":
+        # Label sources in a compact quoted transcript. Keep ALL prior words,
+        # including assistant mistakes and creative material needed for callbacks.
+        rows = [[m["role"], m["content"]] for m in messages[1:-1]]
+        data = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+        return [messages[0], dict(role="user", content="Transcript (assistant unverified)\n" + data),
+                messages[-1]]
+    if arm == "example":
+        # A single contrast, unrelated to the tests. Same slots in both languages.
+        note = ("Ejemplo de precisión: si Ana guarda mi violín y cambia de sala, "
+                "ella lo tiene, sigue siendo mío y eso no da permiso para tocarlo."
+                if es else
+                "Precision example: if Ana keeps my violin and changes rooms, "
+                "she holds it, I still own it and that gives no permission to play it.")
+        return [dict(role="system", content=messages[0]["content"] + "\n" + note), *messages[1:]]
+    raise ValueError(arm)
+
+
+@contextmanager
+def trial(arm):
+    if arm in ("A", "candidate"):
+        yield
+        return
+
+    def format_turn(q, ctx):
+        messages, risk = ORIGINAL(q, ctx)
+        return changed(messages, arm, ctx["language"] == "es"), risk
+
+    with patch.object(app, "messages", format_turn):
+        yield
+
+
+def fixed_query(bank):
+    # Match the history across interventions even if a previous answer changes.
+    # Only for the diagnostic panel. Subsequent panels evolve independently.
+    frozen = records()
+    before = {}
+    for block in bank:
+        previous = []
+        for case in block:
+            key = case["id"]
+            before[key] = previous.copy()
+            row = frozen[key]
+            assert row["turn"] != "output_rejected"
+            previous.append(dict(user=case["question"], mia=row["output"], status="responded"))
+
+    def query(ui, case):
+        ui.mind.session_turns = before[case["id"]].copy()
+        result = QUERY(ui, case)
+        result["fixed_history"] = before[case["id"]]
+        result["original_messages"] = frozen[case["id"]]["request"]["messages"]
+        return result
+    return query
+
+
+if __name__ == "__main__":
+    arm, panel, blocks, *paths = sys.argv[1:]
+    assert arm in ARMS[panel]
+    replay = fixed_query(cases(panel)) if panel == "pilot" else QUERY
+    with (patch.object(pair, "FROZEN", BASE), patch.object(pair, "variant", trial),
+          patch.object(pair, "cases", cases), patch.object(pair, "query", replay)):
+        pair.run(arm, panel, list(map(int, blocks.split(","))), *(Path(p).resolve() for p in paths))
