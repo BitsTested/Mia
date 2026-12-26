@@ -1,3 +1,11 @@
+# MIA 0.9.6 · Cognitive generalization · 26 December 2026 UTC
+
+**HOLD.** Continue on [mia/096-cognitive-generalization](https://github.com/BitsTested/Mia/tree/mia/096-cognitive-generalization). [Frozen application 8ec2574](https://github.com/BitsTested/Mia/commit/8ec25749f8f8d422976b9e70523c6b7f7295baad) · [evidence 867f997](https://github.com/BitsTested/Mia/commit/867f997ce45c08cdc2bcc7726c3b4ef5b44dbeba). Read the [decision](roadmaps/096_GENERALIZATION_HANDOFF.md), [validation](roadmaps/096_GENERALIZATION_VALIDATION.md) and [training assessment](roadmaps/096_GENERALIZATION_TUNING.md). Preserve the [separate diagnostic hold](roadmaps/096_OVERNIGHT_DEVICE.md).
+
+Two more correct topic returns in 34 matched turns, four critical omissions or fabrications in both arms. After an earlier assistant mistake, only one of six follow-ups passed. Check prior statements against user evidence without breaking requests for earlier wording. Avoid generic prompt additions, retraining on benchmarks, and premature physical or release testing. The 39/48 and 240/300 gates remain unopened. No general playtest, diagnostic distribution or publication authorization.
+
+---
+
 # MIA 0.9.6 · Overnight recovery · 25 December 2026 UTC
 
 **HOLD.** Continue on [mia/096-overnight-recovery](https://github.com/BitsTested/Mia/tree/mia/096-overnight-recovery) at [evidence f34b0b1](https://github.com/BitsTested/Mia/commit/f34b0b1fa11a40890cdc6ea33d19235c4ec8682f). The [frozen application](https://github.com/BitsTested/Mia/commit/5e81243bf9a697a7c3e0e8f2573789fb031f4c99) is `5e81243bf9a697a7c3e0e8f2573789fb031f4c99`. Read the [decision](roadmaps/096_OVERNIGHT_HANDOFF.md), [validation](roadmaps/096_OVERNIGHT_VALIDATION.md), [voice report](roadmaps/096_OVERNIGHT_SPEECH.md) and [isolated diagnostic](roadmaps/096_OVERNIGHT_DEVICE.md).
