@@ -21,6 +21,7 @@ ARMS = {
     "recovery": ("A", "candidate"),
     "unseen": ("A", "candidate"),
     "near": ("A", "candidate"),
+    "long": ("A", "candidate"),
 }
 SOURCE = Path("docs/roadmaps/evidence/096-overnight")
 ORIGINAL = app.messages
@@ -48,7 +49,7 @@ def cases(panel):
         fixed = questions(Path(__file__).with_name("returns.json"))
         return ([[c] for c in fixed] + cases("contrast") +
                 [cases("pilot")[i] for i in (4, 5, 12, 13)])
-    if panel in ("unseen", "near"):
+    if panel in ("unseen", "near", "long"):
         path = Path(__file__).with_name(panel + ".json")
         data = path.read_bytes().replace(b"\r\n", b"\n")
         assert sha256(data).hexdigest() == path.with_suffix(".sha256").read_text().split()[0]

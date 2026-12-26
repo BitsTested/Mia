@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      APP_CHECKPOINT: 5e81243bf9a697a7c3e0e8f2573789fb031f4c99
+      APP_CHECKPOINT: 27006dd5fcede014606e6fd9b9067d0332b5d1d2
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v4
