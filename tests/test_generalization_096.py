@@ -35,6 +35,14 @@ class SeparateDetour(TestCase):
         six[1] = "Forget my earlier idea. I have five chairs."
         self.assertFalse(self.get(prior=six))
 
+    def test_negative_return_and_keyboard_composition(self):
+        for q in ("Don't return to the shadow theatre.", "Do not go back to the shadow theatre.",
+                  "No volvamos al shadow theatre.", "Don't go back to this shadow theatre."):
+            self.assertFalse(self.get(q), q)
+        prior = [self.opening, *self.detour]
+        prior[2] = "´" + prior[2]
+        self.assertEqual(self.get(prior=prior), self.opening)
+
     def test_intervening_correction_and_generic_request_are_not_topic_links(self):
         self.assertFalse(self.get(prior=[self.opening, "Correction, the mouse is a cat.", *self.detour]))
         prior = ["Willow Road is open. Can you write a short message?", *self.detour]
@@ -69,6 +77,15 @@ class EvidenceComparison(TestCase):
         for greeting in ("Sure. “Hi, ", 'Draft. "Hey, ', "«Hola, "):
             self.assertTrue(self.rejected(greeting + 'Oak Road is open.”',
                                           ["Oak Road is open.", "Oak Road isn't open today."]))
+
+    def test_negative_qualifier_and_separate_subject(self):
+        for reply, change in [("River Road is open.", "River Road isn't open today."),
+                              ("El camino está despejado.", "El camino no está despejado hoy.")]:
+            self.assertTrue(self.rejected(reply, [reply, change]))
+        self.assertFalse(self.rejected("River Road is open.",
+                                       ["River Road is open.", "Birch Road isn't open now."]))
+        self.assertTrue(self.rejected("The road is open.",
+                                      ["The road is open.", "The road is not open to buses."]))
 
     def test_direct_retractions_in_both_languages(self):
         self.assertFalse(self.rejected("Oak Road is open.", ["Oak Road is open."]))

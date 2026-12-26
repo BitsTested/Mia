@@ -58,7 +58,7 @@ _WITHDRAW = re.compile(r"\b(?:never|instead|cancel\w*|forget|olvid\w*|descart\w*
 _RETURN = re.compile(r"\b(?:back to|return(?:ing)? to|volv(?:amos|iendo) a(?:l)?|retom(?:emos|ando))\b")
 
 
-def _named_question(question, turns, correction):
+def _named_question(question, turns, correction_offset):
     """Reconnect a named subject across a distinct, evidenced quantity edit."""
     from mia_foundation_relay import _REPORT, _BULLETIN
     q = fold(question)
@@ -90,7 +90,10 @@ def _named_question(question, turns, correction):
         return ""
 
     later = [fold(t) for t in prior[start+1:]]
-    edit = later.index(correction.strip())
+    # Position in the visible four stays fixed even if folding an accent
+    # introduces whitespace or two turns have the same normalized text.
+    edit = len(later) - 4 + correction_offset
+    correction = later[edit]
     # Require the quantity to modify the same named subject as in a
     # preceding count, not a date, time or an unrelated correction.
     if not edit or labels(old) & labels(correction):
@@ -122,8 +125,11 @@ def _resume_question(question, turns, revisions):
     at = recent.index(revisions[0])
     if any(_WITHDRAW.search(t) for t in recent):
         return ""
-    if _RETURN.search(fold(question)):
-        restored = _named_question(question, turns, revisions[0])
+    q = fold(question).replace("’", "'")
+    if _WITHDRAW.search(q) or re.search(r"\b(?:no|not|nunca)\b|n't\b", q):
+        return ""
+    if _RETURN.search(q):
+        restored = _named_question(question, turns, at)
         if restored:
             return restored
     if not any(_COUNT.search(t) for t in recent[:at]) or any(

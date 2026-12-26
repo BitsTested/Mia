@@ -22,6 +22,7 @@ ARMS = {
     "unseen": ("A", "candidate"),
     "near": ("A", "candidate"),
     "long": ("A", "candidate"),
+    "checks": ("A", "candidate"),
 }
 SOURCE = Path("docs/roadmaps/evidence/096-overnight")
 ORIGINAL = app.messages
@@ -44,6 +45,9 @@ def cases(panel):
     if panel == "pilot":
         return (old.cases("transfer") + [old.cases("target")[i] for i in (0, 2, 8, 9)]
                 + old.cases("stress"))
+    if panel == "checks":
+        from qa.general.checks import changes
+        return cases("recovery")[:12] + list(changes()) + cases("recovery")[-4:]
     if panel == "recovery":
         from qa.general.returns import questions
         fixed = questions(Path(__file__).with_name("returns.json"))
@@ -167,7 +171,7 @@ if __name__ == "__main__":
     arm, panel, blocks, *paths = sys.argv[1:]
     assert arm in ARMS[panel]
     replay = fixed_query(cases(panel)) if panel == "pilot" else QUERY
-    if panel == "recovery":
+    if panel in ("recovery", "checks"):
         replay = seeded_query
     with (patch.object(pair, "FROZEN", BASE), patch.object(pair, "variant", trial),
           patch.object(pair, "cases", cases), patch.object(pair, "query", replay)):

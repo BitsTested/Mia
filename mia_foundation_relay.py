@@ -166,11 +166,15 @@ def unsupported(answer, question, prior):
                     re.search(r"\b(?:bridge|road|path|route|crossing|puente|ruta|camino)\b.{0,24}"
                               r"\b(?:closed|unsafe|blocked|blocked off|cerrad[oa]|peligros[ao])\b",c)):
                 reports.clear()
-            # A direct negation withdraws the corresponding verbatim fact.
+            # A later denial of the same subject and predicate invalidates
+            # even a broader assertion ("not open today" vs "open"). Never
+            # use the inverse to license a new claim or erase another subject.
             denied = re.sub(r"\b(is|was|are|were|has|have)(?: not|n't) ", r"\1 ", c)
             denied = re.sub(r"\bno (esta|estaba|estan|estaban|es|son) ", r"\1 ", denied)
             if denied != c:
-                reports.discard(denied)
+                reports = {fact for fact in reports
+                           if not ((denied + " ").startswith(fact + " ") or
+                                   (fact + " ").startswith(denied + " "))}
             if not _UNCERTAIN.search(c) or (witness_query and asserted(c)):
                 reports.add(c)
     return any(c not in reports for c in claims)
