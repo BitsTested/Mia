@@ -1,0 +1,71 @@
+name: MIA 0.9.6 owner qualification on frozen application
+on:
+  push:
+    branches: [mia/096-owner-recovery]
+    paths: ['.github/workflows/096-owner-exam.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-owner-recovery'
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate archive and every extracted CPU runtime file
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 8ec25749f8f8d422976b9e70523c6b7f7295baad
+          mkdir results lab
+          curl -fsSL --retry 2 https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-win-cpu-x64.zip -o lab/cpu.zip
+          python -c 'from pathlib import Path; from threading import Event; from mia_rc_migrate import _extract; _extract(Path("lab/cpu.zip").resolve(),Path("lab/bin").resolve(),Event())'
+      - name: Compare all arms on the same disposable worker
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          python -m qa.selection.fetch q3 lab
+          failed=0
+          root=$PWD
+          git worktree add --detach ../frozen 8ec25749f8f8d422976b9e70523c6b7f7295baad
+          cp -r qa/finish ../frozen/qa/
+          mkdir -p ../frozen/docs/roadmaps/evidence/096-generalization
+          cp docs/roadmaps/evidence/096-generalization/anchor.zip ../frozen/docs/roadmaps/evidence/096-generalization/
+          arms=(A candidate)
+          # Preserve a single machine and weights per block. Each
+          # new arm starts only after the prior runner has fully shut down.
+          for panel in checks source screen exam; do
+            dir="$root/results/$panel-$PART"
+            mkdir -p "$dir"
+            for ((i=0;i<2;i++)); do
+              arm=${arms[$(((PART+i)%2))]}
+              cd "$root"
+              if [[ "$arm" != candidate ]]; then cd ../frozen; fi
+              if ! python -m qa.finish.exam "$panel" "$arm" "$PART" 12 "$root/lab/bin/llama-server.exe" "$root/lab/q3.gguf" "$dir/$arm.jsonl"; then
+                echo "$arm failed" >>"$dir/failures.txt"
+                failed=1
+              fi
+            done
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paired-${{ matrix.part }}
+          path: results/
+          if-no-files-found: error

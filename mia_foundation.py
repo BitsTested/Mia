@@ -12,7 +12,7 @@ from mia_context import everyday_check_in, rank_records, terms
 from mia_foundation_safety import guidance, reject
 from mia_foundation_facts import anchor, grounding
 import mia_foundation_incidents as incidents
-from mia_foundation_relay import factual_request, status_draft, unsupported
+from mia_foundation_relay import current_report, factual_request, status_draft, unsupported
 from mia_foundation_numbers import check as calculation
 from mia_inference_http import StreamBudget
 from mia_output_contract import OutputContractError, rejection_reason
@@ -153,6 +153,8 @@ def messages(question, context):
         hint = calculation(question)
         if hint:
             payload[-1]["content"] += ("\nCálculo: " if spanish else "\nCalculation note: ") + hint
+        elif current := current_report(payload, question, spanish):
+            payload = current
         else:
             draft = factual_request(payload, question, turns, spanish)
             payload = status_draft(payload, question, spanish) if draft is payload else draft
@@ -195,7 +197,7 @@ def answer(model, message, context):
     if not failure:
         # The report view may include an older observation. Never support a
         # claim with an unrelated record or an earlier assistant answer.
-        report_view = prompts[-1]["content"].startswith("User reports:\n")
+        report_view = prompts[-1]["content"].startswith(("User reports:\n", "Facts:\n", "Datos:\n"))
         visible = prior if report_view or risk else [m["content"] for m in prompts[1:-1]
                                                      if m["role"] == "user"]
         if unsupported(text, message, visible):
