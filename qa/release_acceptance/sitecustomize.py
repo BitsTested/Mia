@@ -52,10 +52,20 @@ def enable(base):
     def controlled_opener(*handlers):
         return build(ControlledDelivery(), *handlers)
 
-    http.build_opener = controlled_opener
-    http.install_opener(controlled_opener())
-
     work = Path(os.environ["MIA_CONTROLLED_WORK"])
+    if os.environ.get("RC096_LIVE") == "1":
+        # Do not install any HTTP handlers. Record only four exact public URLs,
+        # never request headers or the signed URLs used for redirects.
+        endpoints = {url: part for url, part in zip((*metadata, *downloads),
+                     ("feed", "commit", "bridge", "archive"), strict=True)}
+        def observe(event, args):
+            if event == "urllib.Request" and args[0] in endpoints:
+                (work / ("live-" + endpoints[args[0]] + ".txt")).write_text(args[0], encoding="ascii")
+        sys.addaudithook(observe)
+    else:
+        http.build_opener = controlled_opener
+        http.install_opener(controlled_opener())
+
     app = work / "app"
     if (tag == "v0.9.6" and Path(sys.argv[0]).resolve() == (app / "mia_desktop.pyw").resolve()
             and (app / "mia_diagnostics.py").is_file()  # skip the minimal bridge
@@ -148,6 +158,10 @@ def automate(work, meta):
             mia_installation.installation_status = lambda *args, **kwargs: (None, None)
 
     def approve(title, detail, **options):
+        if title == "MIA 0.9.6 experimental alpha":
+            assert "llama.cpp" in detail and options["default"] == "no"
+            record("consented-native" if chain else "declined-native")
+            return chain
         if title == "Update MIA" and f"Install MIA v{candidate}?" in detail:
             record("confirmed-upgrade")
             return True

@@ -1,0 +1,70 @@
+name: MIA 0.9.6 Windows owner delivery verification
+
+on:
+  push:
+    branches: [mia/096-owner-recovery]
+    paths: ['.github/workflows/096-owner-bridge.yml']
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: '1'
+  RC096_OWNER: '1'
+  FROZEN_SOURCE: '13349187ac4e0a5757806f1570e6f9748136666e'
+
+jobs:
+  windows-owner:
+    strategy:
+      fail-fast: false
+      matrix:
+        chain: ['1', '0']
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-owner-recovery'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch the frozen source and three exact legacy fingerprints
+        run: git fetch --depth=1 --no-tags origin $env:FROZEN_SOURCE 14fe24cec741d90cbcc8287147a38636b91f7b3c b9e1085335d754237551a5ffa9ed3f9b9e3e7649 9129c163d2aec57cd92edac249072d43327178de
+      - name: Regression and desktop smoke
+        if: matrix.chain == '0'
+        run: |
+          python -m unittest discover -s tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/core.test.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python evaluate_desktop.py
+      - name: Reproduce the owner bridge and pin the published 0.9.5 starting point
+        run: |
+          python tools/build_application_archive.py $env:FROZEN_SOURCE review-application
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/1ef6/build_legacy_delivery.py review-application review-application
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/release_acceptance/controlled_update.py --upgrade-095 --make-kit review-application review-kit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise Check updates and rollback with synthetic profiles
+        env:
+          RC096_CI_CHAIN: ${{ matrix.chain }}
+        run: |
+          & .\review-kit\Start-Controlled-Update.cmd --automate --work "$env:RUNNER_TEMP\rc-chain"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $proof = Get-Content -Raw "$env:RUNNER_TEMP\rc-chain\controlled-ui.json" | ConvertFrom-Json
+          if ($proof.source -ne $env:FROZEN_SOURCE -or !$proof.stock_check_updates_clicked_and_confirmed -or !$proof.original_source_verified_after_restore) { throw "Missing end-to-end update evidence" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: owner-096-windows-update-${{ matrix.chain }}
+          path: |
+            review-application/package-report.json
+            review-application/legacy-delivery.json
+            ${{ runner.temp }}/rc-chain/controlled-ui.json
+            ${{ runner.temp }}/rc-chain/native-window.json
+            ${{ runner.temp }}/rc-chain/diagnostics/*.json
+            ${{ runner.temp }}/rc-chain/launcher.log
+            ${{ runner.temp }}/rc-chain/ui-error.txt
+          if-no-files-found: error

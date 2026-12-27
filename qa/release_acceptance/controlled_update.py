@@ -318,7 +318,8 @@ def launch(kit, work, *, automatic=False, model_cache=None):
                 and os.getenv("GITHUB_REF") in ("refs/heads/mia/096-rc-recovery","refs/heads/mia/096-foundation-rebuild","refs/heads/mia/096-final-qualification","refs/heads/mia/096-conversation-final-recovery", "refs/heads/mia/096-experience-recovery", "refs/heads/mia/096-overnight-recovery", "refs/heads/mia/096-cognitive-generalization", "refs/heads/mia/096-owner-recovery")
                 and work.parent.resolve() == Path(os.environ["RUNNER_TEMP"]).resolve()):
             raise RuntimeError("Provisioned rehearsal requires disposable Windows CI.")
-        env["MIA_096_RC_STAGE"] = "1"
+        if os.environ.get("RC096_OWNER") != "1":
+            env["MIA_096_RC_STAGE"] = "1"
     if automatic:
         env["MIA_CONTROLLED_AUTOMATE"] = "1"
     if new_session:
@@ -383,6 +384,14 @@ def launch(kit, work, *, automatic=False, model_cache=None):
         record = json.loads((work / "native-window.json").read_bytes())
         assert record["runtime"]["runtime_verified_owned"] and record["runtime"]["native_requests"] == 1
         assert record["runtime"]["engine"] == "llama.cpp-b13171" and record["ack"] and record["answer"]
+    live = os.environ.get("RC096_LIVE") == "1"
+    owner = os.environ.get("RC096_OWNER") == "1"
+    if owner:
+        assert (work / ("consented-native" if chain else "declined-native")).is_file()
+    if live:
+        assert chain and owner
+        for part in ("feed", "commit", "bridge", "archive"):
+            assert (work / f"live-{part}.txt").is_file(), part
     (work / "controlled-ui.json").write_text(json.dumps({
         "source":meta["source"], "baseline":meta["baseline"], "baseline_version":version, "bridge":meta["bridge"],
         "target_version":meta["target_version"], "published_baseline_sha256":meta["baseline_sha256"],
@@ -394,7 +403,8 @@ def launch(kit, work, *, automatic=False, model_cache=None):
         "candidate_sprite_bytes_verified":True, "model_fixture_and_local_file_preserved":True,
         "real_preflight_imports_verified":real_preflight,
         "candidate_diagnostic_checkpoint_verified":auto_export,
-        "delivery":"controlled release and archives",
+        "delivery":"public GitHub release and downloads" if live else "controlled release and archives",
+        "owner_engine_prompt":("yes" if chain else "no") if owner else None,
         "runtime_and_audio":("provisioned native engine, simulated consent, no physical audio" if chain
                              else "outside this automated GUI fixture"),
     },indent=2)+"\n",encoding="utf-8")

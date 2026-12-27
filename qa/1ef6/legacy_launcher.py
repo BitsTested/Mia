@@ -159,6 +159,37 @@ def switch_to_canonical(root, progress, cancel, commit, *, acquire=fetch, config
             raise
 
 
+def offer_native(ask, parent):
+    """Consent belongs to this one update, never to later desktop launches."""
+    if (os.name != "nt" or DELIVERY.get("version") != "0.9.6"
+            or os.environ.get("MIA_096_RC_STAGE") == "1"):
+        return False
+    return ask("MIA 0.9.6 experimental alpha",
+               "MIA can invent facts or give unsafe answers. Do not rely on it for important decisions.\n\n"
+               "Download and test the verified llama.cpp CPU engine (26 MB) with your local Qwen model? "
+               "This backs up profiles and keeps Ollama available. Setup may take several minutes.\n\n"
+               "Choose Yes for the faster experimental engine or No to keep your current setup.",
+               parent=parent, default="no")
+
+
+def prepare_native(app):
+    """Use the verified speech interpreter and the frozen installer's transaction."""
+    from mia_installation import installation_status
+    from mia_start import environment_python, installation_voice_dir
+    commit, state = installation_status(app)
+    if commit != DELIVERY["projection_commit"] or not state:
+        raise RuntimeError("The verified application and speech setup are required.")
+    python = environment_python(installation_voice_dir(Path.home(), state["speech"])).with_name("pythonw.exe")
+    code = ("import sys; sys.path.insert(0,sys.argv[1]); "
+            "from mia_rc_host import prepare_review; prepare_review()")
+    try:
+        subprocess.run([str(python), "-I", "-B", "-c", code, str(app)],
+                       cwd=app, timeout=420, check=True)
+    except subprocess.SubprocessError as exc:
+        raise RuntimeError("Native setup was cancelled or could not be verified. "
+                           "To keep the previous engine, choose No at the engine prompt on your next update.") from exc
+
+
 def main():
     import tkinter as tk
     from tkinter import ttk, messagebox
@@ -184,6 +215,8 @@ def main():
     button.pack()
     root.protocol("WM_DELETE_WINDOW",request_cancel)
 
+    native = offer_native(messagebox.askyesno, root)
+
     def commit():
         with guard:
             if cancelled.is_set():
@@ -200,6 +233,8 @@ def main():
                 cancelled, commit)
             from mia_update_window import reopen_checked
             try:
+                if native:
+                    prepare_native(app_path)
                 reopen_checked(app_path)
             except (OSError,RuntimeError,ValueError) as error:
                 with desktop_lock(), update_lock(app_path,"application.lock"), update_lock(app_path) as control:

@@ -53,6 +53,8 @@ def create(delivery, directory):
                 candidates.append(fingerprint(archive(previous),previous))
         text = (ROOT / "qa/1ef6/legacy_launcher.py").read_text(encoding="utf8")
         values = {key: report[key] for key in ("archive_bytes", "archive_sha256", "projection_commit", "projection_tree")}
+        if version == "0.9.6":
+            values["version"] = version
         launcher = text.replace("DELIVERY = None", "DELIVERY = " + repr(values)).replace(
             "KNOWN = None", "KNOWN = " + repr(candidates)).replace("ASSET = None", "ASSET = " + repr(asset))
         oid = git("hash-object","-w","--stdin",input=launcher.encode()).decode().strip()
