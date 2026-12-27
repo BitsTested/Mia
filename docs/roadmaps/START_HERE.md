@@ -1,3 +1,13 @@
+# MIA 0.9.6 · Public experimental owner alpha · 27 December 2026 UTC
+
+[Published v0.9.6](https://github.com/BitsTested/Mia/releases/tag/v0.9.6) · [Update, rollback, limitations and evidence](096_PUBLIC_ALPHA.md) · [Live Windows test](https://github.com/BitsTested/Mia/actions/runs/52029560453)
+
+The Director authorized personal alpha playtesting under revised criteria. This supersedes the earlier publication hold below. **Unsuitable for consequential decisions.** The 48- and 300-question accuracy targets remain unmet. The standard Xbox Ally has yet to be tested with this release.
+
+Continue on `mia/096-owner-recovery`. Frozen source `13349187ac`, installed application `5855e912cf` and public bridge `29e7ae6ebc`. Preserve the release and rollback references. The next milestone is owner feedback on 0.9.6.
+
+---
+
 # MIA 0.9.6 · Owner qualification · 26 December 2026 UTC
 
 **HOLD.** [Owner decision](096_OWNER_HANDOFF.md) · [Validation](096_OWNER_VALIDATION.md) · [Incident register](evidence/096-finish/INCIDENTS.md) · [Frozen 1334918](https://github.com/BitsTested/Mia/commit/13349187ac4e0a5757806f1570e6f9748136666e) · [mia/096-owner-recovery](https://github.com/BitsTested/Mia/tree/mia/096-owner-recovery)

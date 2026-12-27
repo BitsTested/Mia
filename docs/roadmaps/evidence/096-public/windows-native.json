@@ -1,0 +1,71 @@
+{
+  "archive_sha256": "32ab958405de3fb5920fc276a18fe331833fb6cc71206d98786624a54c1b079a",
+  "controlled-ui.json": {
+    "source": "13349187ac4e0a5757806f1570e6f9748136666e",
+    "baseline": "63d6689026f9d22a801f4577c9eb5434d526970f",
+    "baseline_version": "0.9.5",
+    "bridge": "29e7ae6ebc59567f13226190bcae697a872fff67",
+    "target_version": "0.9.6",
+    "published_baseline_sha256": "44d67a87a81d4390614567e491d750c8c5bdf68ab9e02b742dc2b6bf14e54ae6",
+    "profile_memory_isolation_verified": true,
+    "unchanged_095_sprite_files": 50,
+    "canonical": "5855e912cf433bed1b17484b923ec40930bd2cbe",
+    "system": "win32",
+    "stock_check_updates_clicked_and_confirmed": true,
+    "new_window_reopened": true,
+    "stock_restore_confirmed": true,
+    "old_window_reopened": true,
+    "original_source_verified_after_restore": true,
+    "two_profiles_and_preferences_verified": true,
+    "candidate_sprite_bytes_verified": true,
+    "model_fixture_and_local_file_preserved": true,
+    "real_preflight_imports_verified": true,
+    "candidate_diagnostic_checkpoint_verified": true,
+    "delivery": "controlled release and archives",
+    "owner_engine_prompt": "yes",
+    "runtime_and_audio": "provisioned native engine, simulated consent, no physical audio"
+  },
+  "legacy-delivery.json": {
+    "bridge": "29e7ae6ebc59567f13226190bcae697a872fff67",
+    "bridge_tree": "9c7057d963dc51a9a932f8ff7d9ce53870b72345",
+    "bridge_zip_sha256": "0d8f9194ffb03f701e4ee0909f9d3bf7788b06407d888eecd6bfddef99dc4333",
+    "bridge_bytes": 137721,
+    "canonical": "5855e912cf433bed1b17484b923ec40930bd2cbe",
+    "version": "0.9.6",
+    "legacy_baselines": [
+      "9129c163d2aec57cd92edac249072d43327178de",
+      "14fe24cec741d90cbcc8287147a38636b91f7b3c",
+      "166e76b04c12f9d3785f19a7c97682256c936b9f"
+    ]
+  },
+  "native-window.json": {
+    "ack": true,
+    "question": "¿Por qué flota el hielo en el agua?",
+    "answer": "Porque el hielo es menos denso que el agua líquida, y eso hace que flote. Cuando el agua se congela, sus moléculas se ordenan en una estructura que la hace más voluminosa, por eso pesa menos por unidad de volumen.",
+    "runtime": {
+      "engine": "llama.cpp-b13171",
+      "runtime_verified_owned": true,
+      "requested_vulkan": false,
+      "available_ram_bytes": 11363840000,
+      "os_visible_ram_bytes": 17174360064,
+      "installed_ram_bytes": 17179869184,
+      "available_commit_bytes": 17000980480,
+      "external_power": true,
+      "battery_percent": null,
+      "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "runner_generation": 1,
+      "runner_threads": 4,
+      "runner_batch": 512,
+      "kv_cache_type": "f16",
+      "resident_models_count": 1,
+      "backend": "cpu",
+      "allocation": {
+        "placement": "cpu",
+        "context_length": 2048
+      },
+      "native_requests": 1,
+      "native_startup_s": 5.187
+    },
+    "first_visible_s": 9.93886619999995
+  }
+}
