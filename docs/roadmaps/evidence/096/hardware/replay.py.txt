@@ -1,0 +1,48 @@
+"""Run from repository root with PYTHONPATH=.:tests python <script>."""
+from collections import Counter
+from hashlib import sha256
+from pathlib import Path
+from types import SimpleNamespace
+import json
+from subprocess import check_output
+
+from test_ally_096 import HOST,INVENTORY,LONG,SHORT,GIB,CPU_FALLBACK,cold,large_runner
+
+counters=json.loads(Path("docs/roadmaps/evidence/095-ally-correction/physical-counters.json").read_text())
+versions=['d53717296b456734664fc4b4b40e536d349d085f','b630d3249595339dc8cf01d2c338c3c4039338bb','candidate']
+def simulate(revision):
+    src=Path("mia_acceleration.py").read_bytes() if revision=="candidate" else check_output(['git','show',revision+':mia_acceleration.py'])
+    ns={}
+    exec(compile(src,'mia_acceleration.py','exec'),ns)
+    def use(report):
+        return ns['AllyRequestPolicy'](HOST, lambda:(report,INVENTORY), lambda r:None)
+    out={'policy_module_sha256':sha256(src).hexdigest(),'reported_memory_replay':[],'mixed_gpu':[], 'optional_matrix':[]}
+    for turn in counters['turns']:
+        resource=turn['resource_samples']
+        report=cold()|dict(available_ram_bytes=resource['available_ram_before'],external_power=resource['external_power'],
+                        available_commit_bytes=resource['available_commit_before'])
+        if resource.get('resident_context_before'):
+            report.update(large_runner(0))
+            report['allocation'].update(context_length=resource['resident_context_before'],model_bytes=resource['resident_bytes_before'])
+        out['reported_memory_replay'].append({'free':report['available_ram_bytes'],'commit':report['available_commit_bytes'],
+                'resident':report['allocation'].get('context_length'), 'short':use(report).before_payload(CPU_FALLBACK,SHORT),
+                'long':use(report).before_payload(CPU_FALLBACK,LONG)})
+    for power,frame,limit in ((True,37,4),(False,16,5)):
+        report=cold()|dict(external_power=power)
+        policy=use(report)
+        opts=policy.before_payload(CPU_FALLBACK,LONG)
+        assert opts['num_gpu']==frame
+        report.update(large_runner(frame), available_ram_bytes=limit*GIB,available_commit_bytes=limit*GIB)
+        policy.after(True)
+        first=policy.before_payload(CPU_FALLBACK, SHORT)
+        out['mixed_gpu'].append({'power_ac':power,'resident':opts,'free_ram_and_commit_gib':limit,'next_short':first,
+                                 'would_reconfigure':first!=opts})
+    for ac,free,commit in ((True,8,8),(True,8,7),(True,8,2),(True,6,6),(False,7,7),(False,8,2)):
+        report=cold()|dict(external_power=ac,available_ram_bytes=free*GIB,available_commit_bytes=commit*GIB)
+        out['optional_matrix'].append(dict(ac=ac,free_ram_gib=free,commit_gib=commit,
+                                      short=use(report).before_payload(CPU_FALLBACK,SHORT)))
+    pressure=cold()|large_runner(0)|dict(external_power=False,available_ram_bytes=1875775488)
+    out['next_short_after_8192_cpu_under_critical_pressure']=use(pressure).before_payload(CPU_FALLBACK,SHORT)
+    return out
+result={'scope':'Deterministic allocation policy replay only. Fixed short and long test payloads, no model calls. Free/commit pre-request counters from the physical export in the first replay. All other runner states synthetic. No timing, successful loading, GPU activity or physical performance is inferred. Matrix lists automatic options, not manual comparison presets.', 'versions':{v:simulate(v) for v in versions}}
+print(json.dumps(result,ensure_ascii=False,indent=2))

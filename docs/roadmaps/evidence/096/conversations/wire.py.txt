@@ -1,0 +1,28 @@
+"""Replay prompt construction ONLY with archived synthetic responses, no inference."""
+import json,sys,os
+from pathlib import Path
+from unittest.mock import patch
+from io import BytesIO
+from tempfile import TemporaryDirectory
+from contextlib import closing
+from mia_desktop_session import DesktopSession
+from mia_mind import LocalModel, DEFAULT_MODEL
+out={}
+for file in sorted(Path(os.environ["M"]).glob("graded/*/candidate.json")):
+ bank=json.loads(file.read_text())
+ model=LocalModel(DEFAULT_MODEL,ordinary_prompt=True,stream=True)
+ with TemporaryDirectory() as td,closing(DesktopSession(Path(td)/'trial.db',model=model,speech=object())) as ui:
+    quiet=lambda *_:None
+    for f in ("My full name is Izzy S. Jones.","My favorite music is jazz.","My favorite color is red.","I have a cat named Vega.","I work in a library.","I have a blue bike."):
+        ui.respond("/remember "+f,quiet)
+    for i,row in enumerate(bank["rows"]):
+        if not i or (bank["group"]<10 and i%4==0):ui.mind.clear_context()
+        ui.configure(row["language"],False,None)
+        chat=BytesIO(json.dumps(dict(message=dict(content=row['answer']),done=True,done_reason='stop')).encode()+b'\n')
+        with patch.object(model,"_connect",return_value=chat) as wire:
+            ans=ui.respond(row["prompt"],quiet)
+        if wire.called:
+            x=json.loads(wire.call_args.args[0].data)
+            out[row['id']]=x["messages"]
+        else:out[row['id']]=None
+print(json.dumps(out))

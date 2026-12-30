@@ -1,0 +1,490 @@
+{
+  "mode": "continuity",
+  "source": "cfdbfedbd9b5b95c27ff8996d631d9b0b30e71ba",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "en",
+      "question": "Hey Mia, how are you doing?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "Hey there! I'm doing great, thanks for asking. I love chatting with people like you—always fun to hear your thoughts and stories! 😊",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 20.354,
+      "metrics": {
+        "http_first_text_seconds": 16.571,
+        "prompt_eval_count": 69,
+        "prompt_eval_duration": 6232884820,
+        "eval_count": 32,
+        "eval_duration": 3759775927,
+        "load_duration": 10248825045,
+        "total_duration": 20337990898,
+        "context_scope": "social_check_in",
+        "route_reason": "social_check_in"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 547,
+      "content_sha256": "7fe6f797a03e803f373c9c9e7445bd928dba09993fa81c5b251e53dbc41ed59b",
+      "cache": [
+        [
+          69,
+          0,
+          69
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "I have twenty minutes before my train. What snack could I make?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "A simple banana oat bar would work well—just slice a banana, mix it with a handful of oats and a spoonful of almond butter, and press it into a small mold or a lined dish. It’s quick, nutritious, and keeps well for a few minutes. If you don’t have a mold, just eat it right away.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 16.683,
+      "metrics": {
+        "http_first_text_seconds": 7.324,
+        "prompt_eval_count": 88,
+        "prompt_eval_duration": 7133937341,
+        "eval_count": 70,
+        "eval_duration": 9313635480,
+        "load_duration": 173046487,
+        "total_duration": 16668793056,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 662,
+      "content_sha256": "af10daf207ea541c739d49427cc113d6b4eb6d6cc72cfa75de6e4d8193953887",
+      "cache": [
+        [
+          88,
+          3,
+          85
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Correction: I have five minutes, no stove, and only yogurt and oats. What fits?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "No problem—just mix a spoonful of yogurt with a tablespoon of oats and a few drops of water or juice. Stir well and eat it right away. It’s creamy, quick, and ready in under a minute.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 7.917,
+      "metrics": {
+        "http_first_text_seconds": 2.298,
+        "prompt_eval_count": 186,
+        "prompt_eval_duration": 2100622570,
+        "eval_count": 46,
+        "eval_duration": 5587537536,
+        "load_duration": 174765340,
+        "total_duration": 7899237233,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1106,
+      "content_sha256": "32a257afbae4f395dab3c94afb451e47dc22847edd2ce67a2124c0d6c56dc57b",
+      "cache": [
+        [
+          186,
+          157,
+          29
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si tampoco tengo cuchara?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Entonces, usa la parte de la cuchara de un tenedor o el borde de un plato para mezclarlo. Si no tienes nada, puedes usar el mango de una cuchara de cocina o incluso el borde de un vaso. Solo aprieta un poco el yogurt y las avenas con los dedos. Está listo en cinco minutos.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 22.274,
+      "metrics": {
+        "http_first_text_seconds": 13.083,
+        "prompt_eval_count": 260,
+        "prompt_eval_duration": 12903916040,
+        "eval_count": 80,
+        "eval_duration": 9151425518,
+        "load_duration": 164463471,
+        "total_duration": 22261932683,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1448,
+      "content_sha256": "1c6d74e4d1ba19e9731b4c20260beb629af2a4e043fdbfc3a7b21022f9798740",
+      "cache": [
+        [
+          260,
+          59,
+          201
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Por qué se enfría más rápido el café en un plato que en una taza?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Porque el plato tiene más superficie expuesta al aire que la taza, y el café en contacto directo con el aire pierde calor más rápido por convección y evaporación. Además, el plato suele estar más frío que la taza, lo que acelera el enfriamiento por conducción.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 10.321,
+      "metrics": {
+        "http_first_text_seconds": 1.792,
+        "prompt_eval_count": 100,
+        "prompt_eval_duration": 1627724340,
+        "eval_count": 71,
+        "eval_duration": 8495882184,
+        "load_duration": 150957441,
+        "total_duration": 10308778849,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 721,
+      "content_sha256": "ce704df03c5288e13cb44a023bb23ddeef547ede88e27c906510ce890547f4d4",
+      "cache": [
+        [
+          100,
+          74,
+          26
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si ambos están tapados?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Si ambos están tapados, el café se enfría más rápido en el plato porque la tapa no cubre completamente la superficie, y el plato sigue teniendo más área expuesta al aire que la taza. Aunque el tapado reduce la evaporación, la diferencia de superficie sigue siendo clave.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 9.911,
+      "metrics": {
+        "http_first_text_seconds": 1.457,
+        "prompt_eval_count": 188,
+        "prompt_eval_duration": 1307895271,
+        "eval_count": 68,
+        "eval_duration": 8416925709,
+        "load_duration": 138248390,
+        "total_duration": 9901753690,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1138,
+      "content_sha256": "2d7a062d3777e2825c17a5e4688f0d01c6bb743a2120fbf75abbb18a36cc223b",
+      "cache": [
+        [
+          188,
+          170,
+          18
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Can you tell the color of a bicycle without seeing it?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "The local AI didn’t finish this reply in time. You can try again.",
+      "outcome": "timeout",
+      "calls": 1,
+      "failure": "timeout",
+      "seconds": 180.033,
+      "metrics": {
+        "context_scope": "unchanged",
+        "route_reason": "matched_evidence"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 10826,
+      "content_sha256": "4e63073b1d7ededdbc24f57e8807b869b4b2782b82d60b6ce0747001af225935",
+      "cache": [
+        [
+          2070,
+          5,
+          2065
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Cómo se llama mi dentista?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "No sé quién es tu dentista, porque no lo he escuchado ni visto. Puedes preguntárselo directamente o revisar tu lista de servicios médicos.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 54.797,
+      "metrics": {
+        "http_first_text_seconds": 48.511,
+        "prompt_eval_count": 273,
+        "prompt_eval_duration": 25469272551,
+        "eval_count": 40,
+        "eval_duration": 6232021023,
+        "load_duration": 323718574,
+        "total_duration": 54755494229,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1556,
+      "content_sha256": "44ed1bea98d300596f19f4023132104ddcda9d3f12991e42321f94f84b549f6c",
+      "cache": [
+        [
+          273,
+          5,
+          268
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "What makes a shadow longer at sunset?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "At sunset, shadows get longer because the sun is lower in the sky, so its rays hit the ground at a more shallow angle. This means objects block more of the light, stretching the shadow farther from the object. The longer the sun is below the horizon, the longer the shadows become.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 12.297,
+      "metrics": {
+        "http_first_text_seconds": 2.593,
+        "prompt_eval_count": 82,
+        "prompt_eval_duration": 2312930571,
+        "eval_count": 60,
+        "eval_duration": 9661877928,
+        "load_duration": 259358008,
+        "total_duration": 12281642307,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 636,
+      "content_sha256": "b9142b81cfb8d28f4fede1a0677fb053d737f9ebcfe46a3179906cd54fe9febe",
+      "cache": [
+        [
+          82,
+          59,
+          23
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Explain what changes if a lamp is directly overhead and the floor is level.",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "If a lamp is directly overhead and the floor is level, the shadow of an object will be shorter and more focused, because the light comes straight down. This creates a sharp, compact shadow with no tilt or stretch, unlike when light comes from an angle. The shadow will be directly below the object and won’t extend sideways.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 13.346,
+      "metrics": {
+        "http_first_text_seconds": 2.858,
+        "prompt_eval_count": 167,
+        "prompt_eval_duration": 2655647053,
+        "eval_count": 67,
+        "eval_duration": 10454483122,
+        "load_duration": 165719330,
+        "total_duration": 13310420156,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 512,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1063,
+      "content_sha256": "4d19efd153c99ed97487a8973fcd9930a256dd2ae8ba2db9ebda7967f8643773",
+      "cache": [
+        [
+          167,
+          141,
+          26
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

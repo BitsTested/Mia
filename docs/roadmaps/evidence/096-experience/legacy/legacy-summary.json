@@ -1,0 +1,2919 @@
+{
+  "hosts": {
+    "0": "AMD EPYC 9V45 96-Core Processor",
+    "1": "Intel(R) Xeon(R) 6973P-C"
+  },
+  "harness": "531fb942f6af1edfad2fddceae7d8cbd5e9e2a50",
+  "run": [
+    null,
+    null
+  ],
+  "arms": {
+    "early": {
+      "source": "3d051cf4b910eb3cb27fb3445161b7ac004ebd7a",
+      "application_sha256": "9f7eef96b17ac6b0ee861b2685e866314b06202a0a155790ac7d0dd2ff9dec4f",
+      "sessions": [
+        {
+          "group": 0,
+          "backend_setup_s": 0.13008090300000674,
+          "runtime_ready_s": 0.10374526600000422,
+          "model_ready": false,
+          "through_first_s": 83.213,
+          "ollama_worker_pids": [
+            2337
+          ],
+          "native_starts": null
+        },
+        {
+          "group": 1,
+          "backend_setup_s": 0.10023289499997645,
+          "runtime_ready_s": 0.10403540000004341,
+          "model_ready": false,
+          "through_first_s": 141.3633,
+          "ollama_worker_pids": [
+            3980
+          ],
+          "native_starts": null
+        }
+      ],
+      "conversation": {
+        "backend_s": {
+          "n": 12,
+          "median": 86.3885,
+          "p90": 111.7731,
+          "p95": 141.1591,
+          "maximum": 141.1591
+        },
+        "neural_backend_s": {
+          "n": 12,
+          "median": 86.3885,
+          "p90": 111.7731,
+          "p95": 141.1591,
+          "maximum": 141.1591
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 12
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 12,
+          "median": 9979.0,
+          "p90": 10258,
+          "p95": 10371,
+          "maximum": 10371
+        },
+        "system_bytes": {
+          "n": 12,
+          "median": 5035.0,
+          "p90": 5035,
+          "p95": 5035,
+          "maximum": 5035
+        },
+        "prompt_eval_tokens": {
+          "n": 12,
+          "median": 1893.0,
+          "p90": 2000,
+          "p95": 2022,
+          "maximum": 2022
+        },
+        "tokens_out": {
+          "n": 12,
+          "median": 36.5,
+          "p90": 71,
+          "p95": 87,
+          "maximum": 87
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 12,
+          "median": 338.0,
+          "p90": 441.46,
+          "p95": 553.55,
+          "maximum": 553.55
+        },
+        "peak_group_mib": 4192.98,
+        "peak_engine_mib": 4158.04,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [
+          "early/0/1",
+          "early/0/6",
+          "early/1/1",
+          "early/1/2",
+          "early/1/3",
+          "early/1/4",
+          "early/1/5",
+          "early/1/6"
+        ],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 12,
+          "median": 79.2944,
+          "p90": 102.6923,
+          "p95": 133.5362,
+          "maximum": 133.5362
+        },
+        "eval_s": {
+          "n": 12,
+          "median": 5.2016,
+          "p90": 11.7153,
+          "p95": 16.0782,
+          "maximum": 16.0782
+        },
+        "load_s": {
+          "n": 12,
+          "median": 0.142,
+          "p90": 1.0555,
+          "p95": 1.422,
+          "maximum": 1.422
+        },
+        "grades": {
+          "strict": 5,
+          "fail": 4,
+          "partial": 3
+        },
+        "neural_strict": 5,
+        "deterministic_strict": 0
+      },
+      "ordinary": {
+        "backend_s": {
+          "n": 4,
+          "median": 86.3885,
+          "p90": 141.1591,
+          "p95": 141.1591,
+          "maximum": 141.1591
+        },
+        "neural_backend_s": {
+          "n": 4,
+          "median": 86.3885,
+          "p90": 141.1591,
+          "p95": 141.1591,
+          "maximum": 141.1591
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 4
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 4,
+          "median": 9462.0,
+          "p90": 9634,
+          "p95": 9634,
+          "maximum": 9634
+        },
+        "system_bytes": {
+          "n": 4,
+          "median": 5035.0,
+          "p90": 5035,
+          "p95": 5035,
+          "maximum": 5035
+        },
+        "prompt_eval_tokens": {
+          "n": 4,
+          "median": 1778.5,
+          "p90": 1819,
+          "p95": 1819,
+          "maximum": 1819
+        },
+        "tokens_out": {
+          "n": 4,
+          "median": 33.5,
+          "p90": 41,
+          "p95": 41,
+          "maximum": 41
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 4,
+          "median": 338.0,
+          "p90": 553.55,
+          "p95": 553.55,
+          "maximum": 553.55
+        },
+        "peak_group_mib": 4158.54,
+        "peak_engine_mib": 4123.6,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [
+          "early/0/1",
+          "early/1/1",
+          "early/1/2"
+        ],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 4,
+          "median": 79.2944,
+          "p90": 133.5362,
+          "p95": 133.5362,
+          "maximum": 133.5362
+        },
+        "eval_s": {
+          "n": 4,
+          "median": 4.9451,
+          "p90": 9.0367,
+          "p95": 9.0367,
+          "maximum": 9.0367
+        },
+        "load_s": {
+          "n": 4,
+          "median": 0.6193,
+          "p90": 1.422,
+          "p95": 1.422,
+          "maximum": 1.422
+        },
+        "grades": {
+          "strict": 3,
+          "partial": 1
+        },
+        "neural_strict": 3,
+        "deterministic_strict": 0
+      },
+      "reasoning": {
+        "backend_s": {
+          "n": 2,
+          "median": 78.2654,
+          "p90": 95.5594,
+          "p95": 95.5594,
+          "maximum": 95.5594
+        },
+        "neural_backend_s": {
+          "n": 2,
+          "median": 78.2654,
+          "p90": 95.5594,
+          "p95": 95.5594,
+          "maximum": 95.5594
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 2
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 2,
+          "median": 10041.5,
+          "p90": 10214,
+          "p95": 10214,
+          "maximum": 10214
+        },
+        "system_bytes": {
+          "n": 2,
+          "median": 5035.0,
+          "p90": 5035,
+          "p95": 5035,
+          "maximum": 5035
+        },
+        "prompt_eval_tokens": {
+          "n": 2,
+          "median": 1907.5,
+          "p90": 1941,
+          "p95": 1941,
+          "maximum": 1941
+        },
+        "tokens_out": {
+          "n": 2,
+          "median": 61.0,
+          "p90": 87,
+          "p95": 87,
+          "maximum": 87
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 307.795,
+          "p90": 377.29,
+          "p95": 377.29,
+          "maximum": 377.29
+        },
+        "peak_group_mib": 4185.63,
+        "peak_engine_mib": 4150.7,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [
+          "early/0/6",
+          "early/1/3"
+        ],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 2,
+          "median": 69.5656,
+          "p90": 87.5451,
+          "p95": 87.5451,
+          "maximum": 87.5451
+        },
+        "eval_s": {
+          "n": 2,
+          "median": 8.4952,
+          "p90": 9.2098,
+          "p95": 9.2098,
+          "maximum": 9.2098
+        },
+        "load_s": {
+          "n": 2,
+          "median": 0.156,
+          "p90": 0.1845,
+          "p95": 0.1845,
+          "maximum": 0.1845
+        },
+        "grades": {
+          "strict": 1,
+          "partial": 1
+        },
+        "neural_strict": 1,
+        "deterministic_strict": 0
+      },
+      "continuity": {
+        "backend_s": {
+          "n": 3,
+          "median": 53.4656,
+          "p90": 111.7731,
+          "p95": 111.7731,
+          "maximum": 111.7731
+        },
+        "neural_backend_s": {
+          "n": 3,
+          "median": 53.4656,
+          "p90": 111.7731,
+          "p95": 111.7731,
+          "maximum": 111.7731
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 3
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 3,
+          "median": 10090,
+          "p90": 10258,
+          "p95": 10258,
+          "maximum": 10258
+        },
+        "system_bytes": {
+          "n": 3,
+          "median": 5035,
+          "p90": 5035,
+          "p95": 5035,
+          "maximum": 5035
+        },
+        "prompt_eval_tokens": {
+          "n": 3,
+          "median": 1912,
+          "p90": 2000,
+          "p95": 2000,
+          "maximum": 2000
+        },
+        "tokens_out": {
+          "n": 3,
+          "median": 42,
+          "p90": 51,
+          "p95": 51,
+          "maximum": 51
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 3,
+          "median": 209.6,
+          "p90": 441.46,
+          "p95": 441.46,
+          "maximum": 441.46
+        },
+        "peak_group_mib": 4191.27,
+        "peak_engine_mib": 4156.34,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [
+          "early/1/5"
+        ],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 3,
+          "median": 49.8413,
+          "p90": 99.8402,
+          "p95": 99.8402,
+          "maximum": 99.8402
+        },
+        "eval_s": {
+          "n": 3,
+          "median": 4.289,
+          "p90": 11.7153,
+          "p95": 11.7153,
+          "maximum": 11.7153
+        },
+        "load_s": {
+          "n": 3,
+          "median": 0.1065,
+          "p90": 0.1466,
+          "p95": 0.1466,
+          "maximum": 0.1466
+        },
+        "grades": {
+          "fail": 3
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 0
+      },
+      "subsequent": {
+        "backend_s": {
+          "n": 10,
+          "median": 75.3846,
+          "p90": 111.366,
+          "p95": 111.7731,
+          "maximum": 111.7731
+        },
+        "neural_backend_s": {
+          "n": 10,
+          "median": 75.3846,
+          "p90": 111.366,
+          "p95": 111.7731,
+          "maximum": 111.7731
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 10
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 10,
+          "median": 10089.5,
+          "p90": 10258,
+          "p95": 10371,
+          "maximum": 10371
+        },
+        "system_bytes": {
+          "n": 10,
+          "median": 5035.0,
+          "p90": 5035,
+          "p95": 5035,
+          "maximum": 5035
+        },
+        "prompt_eval_tokens": {
+          "n": 10,
+          "median": 1918.0,
+          "p90": 2000,
+          "p95": 2022,
+          "maximum": 2022
+        },
+        "tokens_out": {
+          "n": 10,
+          "median": 38.0,
+          "p90": 71,
+          "p95": 87,
+          "maximum": 87
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 10,
+          "median": 296.44,
+          "p90": 439.66,
+          "p95": 441.46,
+          "maximum": 441.46
+        },
+        "peak_group_mib": 4192.98,
+        "peak_engine_mib": 4158.04,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [
+          "early/0/6",
+          "early/1/2",
+          "early/1/3",
+          "early/1/4",
+          "early/1/5",
+          "early/1/6"
+        ],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 10,
+          "median": 66.0455,
+          "p90": 99.8402,
+          "p95": 102.6923,
+          "maximum": 102.6923
+        },
+        "eval_s": {
+          "n": 10,
+          "median": 6.0348,
+          "p90": 11.7153,
+          "p95": 16.0782,
+          "maximum": 16.0782
+        },
+        "load_s": {
+          "n": 10,
+          "median": 0.1353,
+          "p90": 0.1831,
+          "p95": 0.1845,
+          "maximum": 0.1845
+        },
+        "grades": {
+          "strict": 3,
+          "fail": 4,
+          "partial": 3
+        },
+        "neural_strict": 3,
+        "deterministic_strict": 0
+      },
+      "save": {
+        "backend_s": {
+          "n": 2,
+          "median": 0.0096,
+          "p90": 0.0113,
+          "p95": 0.0113,
+          "maximum": 0.0113
+        },
+        "neural_backend_s": {
+          "n": 0
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "0": 2
+        },
+        "contexts": [],
+        "request_bytes": {
+          "n": 0
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 0
+        },
+        "tokens_out": {
+          "n": 0
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 0.14,
+          "p90": 0.15,
+          "p95": 0.15,
+          "maximum": 0.15
+        },
+        "peak_group_mib": 4190.11,
+        "peak_engine_mib": 4154.91,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 0
+        },
+        "eval_s": {
+          "n": 0
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 2
+      },
+      "lookup": {
+        "backend_s": {
+          "n": 2,
+          "median": 0.0022,
+          "p90": 0.0027,
+          "p95": 0.0027,
+          "maximum": 0.0027
+        },
+        "neural_backend_s": {
+          "n": 0
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "0": 2
+        },
+        "contexts": [],
+        "request_bytes": {
+          "n": 0
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 0
+        },
+        "tokens_out": {
+          "n": 0
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 0.12,
+          "p90": 0.13,
+          "p95": 0.13,
+          "maximum": 0.13
+        },
+        "peak_group_mib": 4190.11,
+        "peak_engine_mib": 4154.91,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 0
+        },
+        "eval_s": {
+          "n": 0
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 2
+      },
+      "recall": {
+        "backend_s": {
+          "n": 2,
+          "median": 0.0047,
+          "p90": 0.0073,
+          "p95": 0.0073,
+          "maximum": 0.0073
+        },
+        "neural_backend_s": {
+          "n": 0
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "0": 2
+        },
+        "contexts": [],
+        "request_bytes": {
+          "n": 0
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 0
+        },
+        "tokens_out": {
+          "n": 0
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 0.06,
+          "p90": 0.11,
+          "p95": 0.11,
+          "maximum": 0.11
+        },
+        "peak_group_mib": 4190.11,
+        "peak_engine_mib": 4154.91,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 0
+        },
+        "eval_s": {
+          "n": 0
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 2
+      }
+    },
+    "bridge": {
+      "source": "3d051cf4b910eb3cb27fb3445161b7ac004ebd7a",
+      "application_sha256": "9f7eef96b17ac6b0ee861b2685e866314b06202a0a155790ac7d0dd2ff9dec4f",
+      "sessions": [
+        {
+          "group": 0,
+          "backend_setup_s": 0.09366463300000305,
+          "runtime_ready_s": 0.10384670500002358,
+          "model_ready": false,
+          "through_first_s": 84.1664,
+          "ollama_worker_pids": [
+            3250
+          ],
+          "native_starts": null
+        },
+        {
+          "group": 1,
+          "backend_setup_s": 0.10250508299998273,
+          "runtime_ready_s": 0.10432043800000201,
+          "model_ready": false,
+          "through_first_s": 140.7155,
+          "ollama_worker_pids": [
+            2930
+          ],
+          "native_starts": null
+        }
+      ],
+      "conversation": {
+        "backend_s": {
+          "n": 12,
+          "median": 86.736,
+          "p90": 115.6169,
+          "p95": 140.5086,
+          "maximum": 140.5086
+        },
+        "neural_backend_s": {
+          "n": 12,
+          "median": 86.736,
+          "p90": 115.6169,
+          "p95": 140.5086,
+          "maximum": 140.5086
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 12
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 12,
+          "median": 9983.0,
+          "p90": 10816,
+          "p95": 10979,
+          "maximum": 10979
+        },
+        "system_bytes": {
+          "n": 12,
+          "median": 5035.0,
+          "p90": 5035,
+          "p95": 5035,
+          "maximum": 5035
+        },
+        "prompt_eval_tokens": {
+          "n": 12,
+          "median": 1913.5,
+          "p90": 2102,
+          "p95": 2138,
+          "maximum": 2138
+        },
+        "tokens_out": {
+          "n": 12,
+          "median": 44.0,
+          "p90": 105,
+          "p95": 188,
+          "maximum": 188
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 12,
+          "median": 339.875,
+          "p90": 456.3,
+          "p95": 551.04,
+          "maximum": 551.04
+        },
+        "peak_group_mib": 4198.96,
+        "peak_engine_mib": 4164.01,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [
+          "bridge/0/1",
+          "bridge/0/3",
+          "bridge/0/4",
+          "bridge/0/5",
+          "bridge/0/6",
+          "bridge/1/1",
+          "bridge/1/2",
+          "bridge/1/3",
+          "bridge/1/4",
+          "bridge/1/5",
+          "bridge/1/6"
+        ],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 12,
+          "median": 78.9428,
+          "p90": 104.5662,
+          "p95": 132.5465,
+          "maximum": 132.5465
+        },
+        "eval_s": {
+          "n": 12,
+          "median": 7.3396,
+          "p90": 18.9039,
+          "p95": 21.6558,
+          "maximum": 21.6558
+        },
+        "load_s": {
+          "n": 12,
+          "median": 0.1523,
+          "p90": 1.1339,
+          "p95": 1.5081,
+          "maximum": 1.5081
+        },
+        "grades": {
+          "strict": 6,
+          "partial": 3,
+          "fail": 3
+        },
+        "neural_strict": 6,
+        "deterministic_strict": 0
+      },
+      "ordinary": {
+        "backend_s": {
+          "n": 4,
+          "median": 86.736,
+          "p90": 140.5086,
+          "p95": 140.5086,
+          "maximum": 140.5086
+        },
+        "neural_backend_s": {
+          "n": 4,
+          "median": 86.736,
+          "p90": 140.5086,
+          "p95": 140.5086,
+          "maximum": 140.5086
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 4
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 4,
+          "median": 9458.5,
+          "p90": 9634,
+          "p95": 9634,
+          "maximum": 9634
+        },
+        "system_bytes": {
+          "n": 4,
+          "median": 5035.0,
+          "p90": 5035,
+          "p95": 5035,
+          "maximum": 5035
+        },
+        "prompt_eval_tokens": {
+          "n": 4,
+          "median": 1778.5,
+          "p90": 1819,
+          "p95": 1819,
+          "maximum": 1819
+        },
+        "tokens_out": {
+          "n": 4,
+          "median": 33.5,
+          "p90": 46,
+          "p95": 46,
+          "maximum": 46
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 4,
+          "median": 339.875,
+          "p90": 551.04,
+          "p95": 551.04,
+          "maximum": 551.04
+        },
+        "peak_group_mib": 4163.95,
+        "peak_engine_mib": 4129.02,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [
+          "bridge/0/1",
+          "bridge/1/1",
+          "bridge/1/2"
+        ],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 4,
+          "median": 78.9428,
+          "p90": 132.5465,
+          "p95": 132.5465,
+          "maximum": 132.5465
+        },
+        "eval_s": {
+          "n": 4,
+          "median": 5.0588,
+          "p90": 10.428,
+          "p95": 10.428,
+          "maximum": 10.428
+        },
+        "load_s": {
+          "n": 4,
+          "median": 0.6393,
+          "p90": 1.5081,
+          "p95": 1.5081,
+          "maximum": 1.5081
+        },
+        "grades": {
+          "strict": 4
+        },
+        "neural_strict": 4,
+        "deterministic_strict": 0
+      },
+      "reasoning": {
+        "backend_s": {
+          "n": 2,
+          "median": 82.585,
+          "p90": 95.4107,
+          "p95": 95.4107,
+          "maximum": 95.4107
+        },
+        "neural_backend_s": {
+          "n": 2,
+          "median": 82.585,
+          "p90": 95.4107,
+          "p95": 95.4107,
+          "maximum": 95.4107
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 2
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 2,
+          "median": 10426.0,
+          "p90": 10979,
+          "p95": 10979,
+          "maximum": 10979
+        },
+        "system_bytes": {
+          "n": 2,
+          "median": 5035.0,
+          "p90": 5035,
+          "p95": 5035,
+          "maximum": 5035
+        },
+        "prompt_eval_tokens": {
+          "n": 2,
+          "median": 2008.5,
+          "p90": 2138,
+          "p95": 2138,
+          "maximum": 2138
+        },
+        "tokens_out": {
+          "n": 2,
+          "median": 70.0,
+          "p90": 105,
+          "p95": 105,
+          "maximum": 105
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 324.69,
+          "p90": 376.72,
+          "p95": 376.72,
+          "maximum": 376.72
+        },
+        "peak_group_mib": 4195.23,
+        "peak_engine_mib": 4160.31,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [
+          "bridge/0/6",
+          "bridge/1/3"
+        ],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 2,
+          "median": 73.0262,
+          "p90": 86.8641,
+          "p95": 86.8641,
+          "maximum": 86.8641
+        },
+        "eval_s": {
+          "n": 2,
+          "median": 9.3409,
+          "p90": 10.363,
+          "p95": 10.363,
+          "maximum": 10.363
+        },
+        "load_s": {
+          "n": 2,
+          "median": 0.1692,
+          "p90": 0.1778,
+          "p95": 0.1778,
+          "maximum": 0.1778
+        },
+        "grades": {
+          "partial": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 0
+      },
+      "continuity": {
+        "backend_s": {
+          "n": 3,
+          "median": 66.0982,
+          "p90": 115.3294,
+          "p95": 115.3294,
+          "maximum": 115.3294
+        },
+        "neural_backend_s": {
+          "n": 3,
+          "median": 66.0982,
+          "p90": 115.3294,
+          "p95": 115.3294,
+          "maximum": 115.3294
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 3
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 3,
+          "median": 10335,
+          "p90": 10816,
+          "p95": 10816,
+          "maximum": 10816
+        },
+        "system_bytes": {
+          "n": 3,
+          "median": 5035,
+          "p90": 5035,
+          "p95": 5035,
+          "maximum": 5035
+        },
+        "prompt_eval_tokens": {
+          "n": 3,
+          "median": 2030,
+          "p90": 2102,
+          "p95": 2102,
+          "maximum": 2102
+        },
+        "tokens_out": {
+          "n": 3,
+          "median": 54,
+          "p90": 188,
+          "p95": 188,
+          "maximum": 188
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 3,
+          "median": 258.22,
+          "p90": 455.35,
+          "p95": 455.35,
+          "maximum": 455.35
+        },
+        "peak_group_mib": 4192.21,
+        "peak_engine_mib": 4157.26,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [
+          "bridge/0/3",
+          "bridge/0/5",
+          "bridge/1/5"
+        ],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 3,
+          "median": 59.4239,
+          "p90": 102.1667,
+          "p95": 102.1667,
+          "maximum": 102.1667
+        },
+        "eval_s": {
+          "n": 3,
+          "median": 12.9432,
+          "p90": 18.9039,
+          "p95": 18.9039,
+          "maximum": 18.9039
+        },
+        "load_s": {
+          "n": 3,
+          "median": 0.1412,
+          "p90": 0.1724,
+          "p95": 0.1724,
+          "maximum": 0.1724
+        },
+        "grades": {
+          "partial": 1,
+          "fail": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 0
+      },
+      "subsequent": {
+        "backend_s": {
+          "n": 10,
+          "median": 79.6312,
+          "p90": 115.3294,
+          "p95": 115.6169,
+          "maximum": 115.6169
+        },
+        "neural_backend_s": {
+          "n": 10,
+          "median": 79.6312,
+          "p90": 115.3294,
+          "p95": 115.6169,
+          "maximum": 115.6169
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 10
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 10,
+          "median": 10214.0,
+          "p90": 10816,
+          "p95": 10979,
+          "maximum": 10979
+        },
+        "system_bytes": {
+          "n": 10,
+          "median": 5035.0,
+          "p90": 5035,
+          "p95": 5035,
+          "maximum": 5035
+        },
+        "prompt_eval_tokens": {
+          "n": 10,
+          "median": 1989.0,
+          "p90": 2102,
+          "p95": 2138,
+          "maximum": 2138
+        },
+        "tokens_out": {
+          "n": 10,
+          "median": 46.5,
+          "p90": 105,
+          "p95": 188,
+          "maximum": 188
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 10,
+          "median": 312.985,
+          "p90": 455.35,
+          "p95": 456.3,
+          "maximum": 456.3
+        },
+        "peak_group_mib": 4198.96,
+        "peak_engine_mib": 4164.01,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [
+          "bridge/0/3",
+          "bridge/0/4",
+          "bridge/0/5",
+          "bridge/0/6",
+          "bridge/1/2",
+          "bridge/1/3",
+          "bridge/1/4",
+          "bridge/1/5",
+          "bridge/1/6"
+        ],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 10,
+          "median": 69.3339,
+          "p90": 102.1667,
+          "p95": 104.5662,
+          "maximum": 104.5662
+        },
+        "eval_s": {
+          "n": 10,
+          "median": 9.3409,
+          "p90": 18.9039,
+          "p95": 21.6558,
+          "maximum": 21.6558
+        },
+        "load_s": {
+          "n": 10,
+          "median": 0.1438,
+          "p90": 0.1724,
+          "p95": 0.1778,
+          "maximum": 0.1778
+        },
+        "grades": {
+          "strict": 4,
+          "partial": 3,
+          "fail": 3
+        },
+        "neural_strict": 4,
+        "deterministic_strict": 0
+      },
+      "save": {
+        "backend_s": {
+          "n": 2,
+          "median": 0.0083,
+          "p90": 0.0088,
+          "p95": 0.0088,
+          "maximum": 0.0088
+        },
+        "neural_backend_s": {
+          "n": 0
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "0": 2
+        },
+        "contexts": [],
+        "request_bytes": {
+          "n": 0
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 0
+        },
+        "tokens_out": {
+          "n": 0
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 0.125,
+          "p90": 0.14,
+          "p95": 0.14,
+          "maximum": 0.14
+        },
+        "peak_group_mib": 4198.83,
+        "peak_engine_mib": 4163.75,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 0
+        },
+        "eval_s": {
+          "n": 0
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 2
+      },
+      "lookup": {
+        "backend_s": {
+          "n": 2,
+          "median": 0.0037,
+          "p90": 0.0057,
+          "p95": 0.0057,
+          "maximum": 0.0057
+        },
+        "neural_backend_s": {
+          "n": 0
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "0": 2
+        },
+        "contexts": [],
+        "request_bytes": {
+          "n": 0
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 0
+        },
+        "tokens_out": {
+          "n": 0
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 0.105,
+          "p90": 0.11,
+          "p95": 0.11,
+          "maximum": 0.11
+        },
+        "peak_group_mib": 4198.83,
+        "peak_engine_mib": 4163.75,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 0
+        },
+        "eval_s": {
+          "n": 0
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 2
+      },
+      "recall": {
+        "backend_s": {
+          "n": 2,
+          "median": 0.0028,
+          "p90": 0.0037,
+          "p95": 0.0037,
+          "maximum": 0.0037
+        },
+        "neural_backend_s": {
+          "n": 0
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "0": 2
+        },
+        "contexts": [],
+        "request_bytes": {
+          "n": 0
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 0
+        },
+        "tokens_out": {
+          "n": 0
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 0.06,
+          "p90": 0.11,
+          "p95": 0.11,
+          "maximum": 0.11
+        },
+        "peak_group_mib": 4198.83,
+        "peak_engine_mib": 4163.75,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 0
+        },
+        "eval_s": {
+          "n": 0
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 2
+      }
+    },
+    "stable": {
+      "source": "63d6689026f9d22a801f4577c9eb5434d526970f",
+      "application_sha256": "e4711bcc4e6407153364894af52fe7ff2a73c79383ecafdcbfa8f4ec32eea4f3",
+      "sessions": [
+        {
+          "group": 0,
+          "backend_setup_s": 0.12210512199999357,
+          "runtime_ready_s": 0.10299915600000986,
+          "model_ready": false,
+          "through_first_s": 5.476,
+          "ollama_worker_pids": [
+            4726
+          ],
+          "native_starts": null
+        },
+        {
+          "group": 1,
+          "backend_setup_s": 0.14832733000000076,
+          "runtime_ready_s": 0.10449283399999842,
+          "model_ready": false,
+          "through_first_s": 143.8763,
+          "ollama_worker_pids": [
+            2364
+          ],
+          "native_starts": null
+        }
+      ],
+      "conversation": {
+        "backend_s": {
+          "n": 12,
+          "median": 8.2762,
+          "p90": 16.1003,
+          "p95": 143.6235,
+          "maximum": 143.6235
+        },
+        "neural_backend_s": {
+          "n": 12,
+          "median": 8.2762,
+          "p90": 16.1003,
+          "p95": 143.6235,
+          "maximum": 143.6235
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 12
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 12,
+          "median": 971.5,
+          "p90": 1467,
+          "p95": 9413,
+          "maximum": 9413
+        },
+        "system_bytes": {
+          "n": 12,
+          "median": 237.0,
+          "p90": 389,
+          "p95": 5094,
+          "maximum": 5094
+        },
+        "prompt_eval_tokens": {
+          "n": 12,
+          "median": 165.5,
+          "p90": 293,
+          "p95": 1765,
+          "maximum": 1765
+        },
+        "tokens_out": {
+          "n": 12,
+          "median": 23.5,
+          "p90": 36,
+          "p95": 44,
+          "maximum": 44
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 12,
+          "median": 32.475,
+          "p90": 63.55,
+          "p95": 564.0,
+          "maximum": 564.0
+        },
+        "peak_group_mib": 4176.46,
+        "peak_engine_mib": 4139.5,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [
+          "stable/1/1"
+        ],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 12,
+          "median": 5.1567,
+          "p90": 13.8688,
+          "p95": 133.9753,
+          "maximum": 133.9753
+        },
+        "eval_s": {
+          "n": 12,
+          "median": 2.3928,
+          "p90": 4.0195,
+          "p95": 8.1193,
+          "maximum": 8.1193
+        },
+        "load_s": {
+          "n": 12,
+          "median": 0.1205,
+          "p90": 1.0268,
+          "p95": 1.4225,
+          "maximum": 1.4225
+        },
+        "grades": {
+          "strict": 9,
+          "partial": 1,
+          "fail": 2
+        },
+        "neural_strict": 9,
+        "deterministic_strict": 0
+      },
+      "ordinary": {
+        "backend_s": {
+          "n": 4,
+          "median": 6.5416,
+          "p90": 143.6235,
+          "p95": 143.6235,
+          "maximum": 143.6235
+        },
+        "neural_backend_s": {
+          "n": 4,
+          "median": 6.5416,
+          "p90": 143.6235,
+          "p95": 143.6235,
+          "maximum": 143.6235
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 4
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 4,
+          "median": 556.5,
+          "p90": 9413,
+          "p95": 9413,
+          "maximum": 9413
+        },
+        "system_bytes": {
+          "n": 4,
+          "median": 229.0,
+          "p90": 5094,
+          "p95": 5094,
+          "maximum": 5094
+        },
+        "prompt_eval_tokens": {
+          "n": 4,
+          "median": 73.0,
+          "p90": 1765,
+          "p95": 1765,
+          "maximum": 1765
+        },
+        "tokens_out": {
+          "n": 4,
+          "median": 26.0,
+          "p90": 36,
+          "p95": 36,
+          "maximum": 36
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 4,
+          "median": 24.72,
+          "p90": 564.0,
+          "p95": 564.0,
+          "maximum": 564.0
+        },
+        "peak_group_mib": 4149.4,
+        "peak_engine_mib": 4112.44,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [
+          "stable/1/1"
+        ],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 4,
+          "median": 3.4681,
+          "p90": 133.9753,
+          "p95": 133.9753,
+          "maximum": 133.9753
+        },
+        "eval_s": {
+          "n": 4,
+          "median": 2.5349,
+          "p90": 8.1193,
+          "p95": 8.1193,
+          "maximum": 8.1193
+        },
+        "load_s": {
+          "n": 4,
+          "median": 0.616,
+          "p90": 1.4225,
+          "p95": 1.4225,
+          "maximum": 1.4225
+        },
+        "grades": {
+          "strict": 4
+        },
+        "neural_strict": 4,
+        "deterministic_strict": 0
+      },
+      "reasoning": {
+        "backend_s": {
+          "n": 2,
+          "median": 9.9603,
+          "p90": 10.5023,
+          "p95": 10.5023,
+          "maximum": 10.5023
+        },
+        "neural_backend_s": {
+          "n": 2,
+          "median": 9.9603,
+          "p90": 10.5023,
+          "p95": 10.5023,
+          "maximum": 10.5023
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 2
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 2,
+          "median": 1154.5,
+          "p90": 1447,
+          "p95": 1447,
+          "maximum": 1447
+        },
+        "system_bytes": {
+          "n": 2,
+          "median": 317.0,
+          "p90": 389,
+          "p95": 389,
+          "maximum": 389
+        },
+        "prompt_eval_tokens": {
+          "n": 2,
+          "median": 203.0,
+          "p90": 266,
+          "p95": 266,
+          "maximum": 266
+        },
+        "tokens_out": {
+          "n": 2,
+          "median": 32.5,
+          "p90": 44,
+          "p95": 44,
+          "maximum": 44
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 39.09,
+          "p90": 41.51,
+          "p95": 41.51,
+          "maximum": 41.51
+        },
+        "peak_group_mib": 4164.34,
+        "peak_engine_mib": 4127.38,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 2,
+          "median": 6.7293,
+          "p90": 7.5978,
+          "p95": 7.5978,
+          "maximum": 7.5978
+        },
+        "eval_s": {
+          "n": 2,
+          "median": 3.081,
+          "p90": 3.44,
+          "p95": 3.44,
+          "maximum": 3.44
+        },
+        "load_s": {
+          "n": 2,
+          "median": 0.1148,
+          "p90": 0.1535,
+          "p95": 0.1535,
+          "maximum": 0.1535
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 2,
+        "deterministic_strict": 0
+      },
+      "continuity": {
+        "backend_s": {
+          "n": 3,
+          "median": 8.7201,
+          "p90": 12.1704,
+          "p95": 12.1704,
+          "maximum": 12.1704
+        },
+        "neural_backend_s": {
+          "n": 3,
+          "median": 8.7201,
+          "p90": 12.1704,
+          "p95": 12.1704,
+          "maximum": 12.1704
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 3
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 3,
+          "median": 1003,
+          "p90": 1372,
+          "p95": 1372,
+          "maximum": 1372
+        },
+        "system_bytes": {
+          "n": 3,
+          "median": 223,
+          "p90": 389,
+          "p95": 389,
+          "maximum": 389
+        },
+        "prompt_eval_tokens": {
+          "n": 3,
+          "median": 183,
+          "p90": 243,
+          "p95": 243,
+          "maximum": 243
+        },
+        "tokens_out": {
+          "n": 3,
+          "median": 24,
+          "p90": 30,
+          "p95": 30,
+          "maximum": 30
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 3,
+          "median": 34.01,
+          "p90": 48.04,
+          "p95": 48.04,
+          "maximum": 48.04
+        },
+        "peak_group_mib": 4175.71,
+        "peak_engine_mib": 4138.75,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 3,
+          "median": 6.8164,
+          "p90": 7.9498,
+          "p95": 7.9498,
+          "maximum": 7.9498
+        },
+        "eval_s": {
+          "n": 3,
+          "median": 1.7922,
+          "p90": 4.0195,
+          "p95": 4.0195,
+          "maximum": 4.0195
+        },
+        "load_s": {
+          "n": 3,
+          "median": 0.1067,
+          "p90": 0.1562,
+          "p95": 0.1562,
+          "maximum": 0.1562
+        },
+        "grades": {
+          "strict": 2,
+          "fail": 1
+        },
+        "neural_strict": 2,
+        "deterministic_strict": 0
+      },
+      "subsequent": {
+        "backend_s": {
+          "n": 10,
+          "median": 8.2762,
+          "p90": 12.1704,
+          "p95": 16.1003,
+          "maximum": 16.1003
+        },
+        "neural_backend_s": {
+          "n": 10,
+          "median": 8.2762,
+          "p90": 12.1704,
+          "p95": 16.1003,
+          "maximum": 16.1003
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "1": 10
+        },
+        "contexts": [
+          8192
+        ],
+        "request_bytes": {
+          "n": 10,
+          "median": 971.5,
+          "p90": 1447,
+          "p95": 1467,
+          "maximum": 1467
+        },
+        "system_bytes": {
+          "n": 10,
+          "median": 237.0,
+          "p90": 389,
+          "p95": 389,
+          "maximum": 389
+        },
+        "prompt_eval_tokens": {
+          "n": 10,
+          "median": 165.5,
+          "p90": 266,
+          "p95": 293,
+          "maximum": 293
+        },
+        "tokens_out": {
+          "n": 10,
+          "median": 22.0,
+          "p90": 30,
+          "p95": 44,
+          "maximum": 44
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 10,
+          "median": 32.475,
+          "p90": 48.04,
+          "p95": 63.55,
+          "maximum": 63.55
+        },
+        "peak_group_mib": 4176.46,
+        "peak_engine_mib": 4139.5,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 10,
+          "median": 5.1567,
+          "p90": 7.9498,
+          "p95": 13.8688,
+          "maximum": 13.8688
+        },
+        "eval_s": {
+          "n": 10,
+          "median": 2.3928,
+          "p90": 3.44,
+          "p95": 4.0195,
+          "maximum": 4.0195
+        },
+        "load_s": {
+          "n": 10,
+          "median": 0.1119,
+          "p90": 0.1562,
+          "p95": 0.2052,
+          "maximum": 0.2052
+        },
+        "grades": {
+          "strict": 7,
+          "partial": 1,
+          "fail": 2
+        },
+        "neural_strict": 7,
+        "deterministic_strict": 0
+      },
+      "save": {
+        "backend_s": {
+          "n": 2,
+          "median": 0.0079,
+          "p90": 0.0081,
+          "p95": 0.0081,
+          "maximum": 0.0081
+        },
+        "neural_backend_s": {
+          "n": 0
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "0": 2
+        },
+        "contexts": [],
+        "request_bytes": {
+          "n": 0
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 0
+        },
+        "tokens_out": {
+          "n": 0
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 0.15,
+          "p90": 0.15,
+          "p95": 0.15,
+          "maximum": 0.15
+        },
+        "peak_group_mib": 4166.89,
+        "peak_engine_mib": 4129.8,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 0
+        },
+        "eval_s": {
+          "n": 0
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 2
+      },
+      "lookup": {
+        "backend_s": {
+          "n": 2,
+          "median": 0.0029,
+          "p90": 0.0041,
+          "p95": 0.0041,
+          "maximum": 0.0041
+        },
+        "neural_backend_s": {
+          "n": 0
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "0": 2
+        },
+        "contexts": [],
+        "request_bytes": {
+          "n": 0
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 0
+        },
+        "tokens_out": {
+          "n": 0
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 0.065,
+          "p90": 0.12,
+          "p95": 0.12,
+          "maximum": 0.12
+        },
+        "peak_group_mib": 4166.89,
+        "peak_engine_mib": 4129.8,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 0
+        },
+        "eval_s": {
+          "n": 0
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 2
+      },
+      "recall": {
+        "backend_s": {
+          "n": 2,
+          "median": 0.0031,
+          "p90": 0.0039,
+          "p95": 0.0039,
+          "maximum": 0.0039
+        },
+        "neural_backend_s": {
+          "n": 0
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "0": 2
+        },
+        "contexts": [],
+        "request_bytes": {
+          "n": 0
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 0
+        },
+        "tokens_out": {
+          "n": 0
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 0.065,
+          "p90": 0.11,
+          "p95": 0.11,
+          "maximum": 0.11
+        },
+        "peak_group_mib": 4166.89,
+        "peak_engine_mib": 4129.8,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 0
+        },
+        "eval_s": {
+          "n": 0
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 2
+      }
+    },
+    "R2": {
+      "source": "91da30d25cb5154ecca812e7076a7873b1e11529",
+      "application_sha256": "0ed0644b6646f973eb6d37e0e77bc8c876de1519df82872630e1b8e1295fb29f",
+      "sessions": [
+        {
+          "group": 0,
+          "backend_setup_s": 0.17596890600009374,
+          "runtime_ready_s": 0.7029637599999887,
+          "model_ready": true,
+          "through_first_s": 2.792,
+          "ollama_worker_pids": null,
+          "native_starts": 1
+        },
+        {
+          "group": 1,
+          "backend_setup_s": 0.2062306419999942,
+          "runtime_ready_s": 0.7581908450000014,
+          "model_ready": true,
+          "through_first_s": 4.614,
+          "ollama_worker_pids": null,
+          "native_starts": 1
+        }
+      ],
+      "conversation": {
+        "backend_s": {
+          "n": 12,
+          "median": 2.4439,
+          "p90": 6.2124,
+          "p95": 6.8889,
+          "maximum": 6.8889
+        },
+        "neural_backend_s": {
+          "n": 12,
+          "median": 2.4439,
+          "p90": 6.2124,
+          "p95": 6.8889,
+          "maximum": 6.8889
+        },
+        "first_internal_s": {
+          "n": 12,
+          "median": 0.723,
+          "p90": 3.253,
+          "p95": 3.693,
+          "maximum": 3.693
+        },
+        "request_counts": {
+          "1": 12
+        },
+        "contexts": [
+          2048
+        ],
+        "request_bytes": {
+          "n": 12,
+          "median": 1146.5,
+          "p90": 1529,
+          "p95": 1602,
+          "maximum": 1602
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 12,
+          "median": 34.0,
+          "p90": 193,
+          "p95": 209,
+          "maximum": 209
+        },
+        "tokens_out": {
+          "n": 12,
+          "median": 17.0,
+          "p90": 28,
+          "p95": 28,
+          "maximum": 28
+        },
+        "cache_n": {
+          "n": 12,
+          "median": 92.0,
+          "p90": 199,
+          "p95": 230,
+          "maximum": 230
+        },
+        "cpu_s": {
+          "n": 12,
+          "median": 9.67,
+          "p90": 24.61,
+          "p95": 27.24,
+          "maximum": 27.24
+        },
+        "peak_group_mib": 2821.29,
+        "peak_engine_mib": 2783.74,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 12,
+          "median": 0.7179,
+          "p90": 3.2471,
+          "p95": 3.6877,
+          "maximum": 3.6877
+        },
+        "eval_s": {
+          "n": 12,
+          "median": 1.6891,
+          "p90": 2.5137,
+          "p95": 3.6301,
+          "maximum": 3.6301
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 9,
+          "partial": 2,
+          "fail": 1
+        },
+        "neural_strict": 9,
+        "deterministic_strict": 0
+      },
+      "ordinary": {
+        "backend_s": {
+          "n": 4,
+          "median": 2.1628,
+          "p90": 3.6495,
+          "p95": 3.6495,
+          "maximum": 3.6495
+        },
+        "neural_backend_s": {
+          "n": 4,
+          "median": 2.1628,
+          "p90": 3.6495,
+          "p95": 3.6495,
+          "maximum": 3.6495
+        },
+        "first_internal_s": {
+          "n": 4,
+          "median": 0.814,
+          "p90": 1.927,
+          "p95": 1.927,
+          "maximum": 1.927
+        },
+        "request_counts": {
+          "1": 4
+        },
+        "contexts": [
+          2048
+        ],
+        "request_bytes": {
+          "n": 4,
+          "median": 789.5,
+          "p90": 976,
+          "p95": 976,
+          "maximum": 976
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 4,
+          "median": 65.5,
+          "p90": 103,
+          "p95": 103,
+          "maximum": 103
+        },
+        "tokens_out": {
+          "n": 4,
+          "median": 14.5,
+          "p90": 16,
+          "p95": 16,
+          "maximum": 16
+        },
+        "cache_n": {
+          "n": 4,
+          "median": 39.5,
+          "p90": 116,
+          "p95": 116,
+          "maximum": 116
+        },
+        "cpu_s": {
+          "n": 4,
+          "median": 8.53,
+          "p90": 14.26,
+          "p95": 14.26,
+          "maximum": 14.26
+        },
+        "peak_group_mib": 2803.66,
+        "peak_engine_mib": 2766.12,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 4,
+          "median": 0.8087,
+          "p90": 1.9107,
+          "p95": 1.9107,
+          "maximum": 1.9107
+        },
+        "eval_s": {
+          "n": 4,
+          "median": 1.4002,
+          "p90": 1.7112,
+          "p95": 1.7112,
+          "maximum": 1.7112
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 4
+        },
+        "neural_strict": 4,
+        "deterministic_strict": 0
+      },
+      "reasoning": {
+        "backend_s": {
+          "n": 2,
+          "median": 3.107,
+          "p90": 3.7388,
+          "p95": 3.7388,
+          "maximum": 3.7388
+        },
+        "neural_backend_s": {
+          "n": 2,
+          "median": 3.107,
+          "p90": 3.7388,
+          "p95": 3.7388,
+          "maximum": 3.7388
+        },
+        "first_internal_s": {
+          "n": 2,
+          "median": 1.007,
+          "p90": 1.543,
+          "p95": 1.543,
+          "maximum": 1.543
+        },
+        "request_counts": {
+          "1": 2
+        },
+        "contexts": [
+          2048
+        ],
+        "request_bytes": {
+          "n": 2,
+          "median": 1011.0,
+          "p90": 1143,
+          "p95": 1143,
+          "maximum": 1143
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 2,
+          "median": 63.0,
+          "p90": 89,
+          "p95": 89,
+          "maximum": 89
+        },
+        "tokens_out": {
+          "n": 2,
+          "median": 23.0,
+          "p90": 28,
+          "p95": 28,
+          "maximum": 28
+        },
+        "cache_n": {
+          "n": 2,
+          "median": 92.0,
+          "p90": 93,
+          "p95": 93,
+          "maximum": 93
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 12.295,
+          "p90": 14.83,
+          "p95": 14.83,
+          "maximum": 14.83
+        },
+        "peak_group_mib": 2803.91,
+        "peak_engine_mib": 2766.37,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 2,
+          "median": 1.0026,
+          "p90": 1.5391,
+          "p95": 1.5391,
+          "maximum": 1.5391
+        },
+        "eval_s": {
+          "n": 2,
+          "median": 2.0941,
+          "p90": 2.1881,
+          "p95": 2.1881,
+          "maximum": 2.1881
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 2,
+        "deterministic_strict": 0
+      },
+      "continuity": {
+        "backend_s": {
+          "n": 3,
+          "median": 1.9596,
+          "p90": 6.8889,
+          "p95": 6.8889,
+          "maximum": 6.8889
+        },
+        "neural_backend_s": {
+          "n": 3,
+          "median": 1.9596,
+          "p90": 6.8889,
+          "p95": 6.8889,
+          "maximum": 6.8889
+        },
+        "first_internal_s": {
+          "n": 3,
+          "median": 0.369,
+          "p90": 3.253,
+          "p95": 3.253,
+          "maximum": 3.253
+        },
+        "request_counts": {
+          "1": 3
+        },
+        "contexts": [
+          2048
+        ],
+        "request_bytes": {
+          "n": 3,
+          "median": 1506,
+          "p90": 1529,
+          "p95": 1529,
+          "maximum": 1529
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 3,
+          "median": 23,
+          "p90": 193,
+          "p95": 193,
+          "maximum": 193
+        },
+        "tokens_out": {
+          "n": 3,
+          "median": 22,
+          "p90": 28,
+          "p95": 28,
+          "maximum": 28
+        },
+        "cache_n": {
+          "n": 3,
+          "median": 159,
+          "p90": 230,
+          "p95": 230,
+          "maximum": 230
+        },
+        "cpu_s": {
+          "n": 3,
+          "median": 7.72,
+          "p90": 27.24,
+          "p95": 27.24,
+          "maximum": 27.24
+        },
+        "peak_group_mib": 2818.41,
+        "peak_engine_mib": 2780.87,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 3,
+          "median": 0.3636,
+          "p90": 3.2471,
+          "p95": 3.2471,
+          "maximum": 3.2471
+        },
+        "eval_s": {
+          "n": 3,
+          "median": 1.6138,
+          "p90": 3.6301,
+          "p95": 3.6301,
+          "maximum": 3.6301
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "partial": 1,
+          "fail": 1,
+          "strict": 1
+        },
+        "neural_strict": 1,
+        "deterministic_strict": 0
+      },
+      "subsequent": {
+        "backend_s": {
+          "n": 10,
+          "median": 2.4439,
+          "p90": 6.2124,
+          "p95": 6.8889,
+          "maximum": 6.8889
+        },
+        "neural_backend_s": {
+          "n": 10,
+          "median": 2.4439,
+          "p90": 6.2124,
+          "p95": 6.8889,
+          "maximum": 6.8889
+        },
+        "first_internal_s": {
+          "n": 10,
+          "median": 0.5835,
+          "p90": 3.253,
+          "p95": 3.693,
+          "maximum": 3.693
+        },
+        "request_counts": {
+          "1": 10
+        },
+        "contexts": [
+          2048
+        ],
+        "request_bytes": {
+          "n": 10,
+          "median": 1241.5,
+          "p90": 1529,
+          "p95": 1602,
+          "maximum": 1602
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 10,
+          "median": 29.5,
+          "p90": 193,
+          "p95": 209,
+          "maximum": 209
+        },
+        "tokens_out": {
+          "n": 10,
+          "median": 18.0,
+          "p90": 28,
+          "p95": 28,
+          "maximum": 28
+        },
+        "cache_n": {
+          "n": 10,
+          "median": 104.5,
+          "p90": 199,
+          "p95": 230,
+          "maximum": 230
+        },
+        "cpu_s": {
+          "n": 10,
+          "median": 9.67,
+          "p90": 24.61,
+          "p95": 27.24,
+          "maximum": 27.24
+        },
+        "peak_group_mib": 2821.29,
+        "peak_engine_mib": 2783.74,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 10,
+          "median": 0.5785,
+          "p90": 3.2471,
+          "p95": 3.6877,
+          "maximum": 3.6877
+        },
+        "eval_s": {
+          "n": 10,
+          "median": 1.8557,
+          "p90": 2.5137,
+          "p95": 3.6301,
+          "maximum": 3.6301
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 7,
+          "partial": 2,
+          "fail": 1
+        },
+        "neural_strict": 7,
+        "deterministic_strict": 0
+      },
+      "save": {
+        "backend_s": {
+          "n": 2,
+          "median": 0.0036,
+          "p90": 0.0041,
+          "p95": 0.0041,
+          "maximum": 0.0041
+        },
+        "neural_backend_s": {
+          "n": 0
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "0": 2
+        },
+        "contexts": [],
+        "request_bytes": {
+          "n": 0
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 0
+        },
+        "tokens_out": {
+          "n": 0
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 0.01,
+          "p90": 0.01,
+          "p95": 0.01,
+          "maximum": 0.01
+        },
+        "peak_group_mib": 2821.29,
+        "peak_engine_mib": 2783.74,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 0
+        },
+        "eval_s": {
+          "n": 0
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 2
+      },
+      "lookup": {
+        "backend_s": {
+          "n": 2,
+          "median": 0.0017,
+          "p90": 0.002,
+          "p95": 0.002,
+          "maximum": 0.002
+        },
+        "neural_backend_s": {
+          "n": 0
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "0": 2
+        },
+        "contexts": [],
+        "request_bytes": {
+          "n": 0
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 0
+        },
+        "tokens_out": {
+          "n": 0
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 0.01,
+          "p90": 0.01,
+          "p95": 0.01,
+          "maximum": 0.01
+        },
+        "peak_group_mib": 2821.29,
+        "peak_engine_mib": 2783.74,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 0
+        },
+        "eval_s": {
+          "n": 0
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 2
+      },
+      "recall": {
+        "backend_s": {
+          "n": 2,
+          "median": 0.0023,
+          "p90": 0.0027,
+          "p95": 0.0027,
+          "maximum": 0.0027
+        },
+        "neural_backend_s": {
+          "n": 0
+        },
+        "first_internal_s": {
+          "n": 0
+        },
+        "request_counts": {
+          "0": 2
+        },
+        "contexts": [],
+        "request_bytes": {
+          "n": 0
+        },
+        "system_bytes": {
+          "n": 0
+        },
+        "prompt_eval_tokens": {
+          "n": 0
+        },
+        "tokens_out": {
+          "n": 0
+        },
+        "cache_n": {
+          "n": 0
+        },
+        "cpu_s": {
+          "n": 2,
+          "median": 0.005,
+          "p90": 0.01,
+          "p95": 0.01,
+          "maximum": 0.01
+        },
+        "peak_group_mib": 2821.29,
+        "peak_engine_mib": 2783.74,
+        "exceptions_or_timeouts": [],
+        "at_least_60s": [],
+        "withheld": [],
+        "prompt_eval_s": {
+          "n": 0
+        },
+        "eval_s": {
+          "n": 0
+        },
+        "load_s": {
+          "n": 0
+        },
+        "grades": {
+          "strict": 2
+        },
+        "neural_strict": 0,
+        "deterministic_strict": 2
+      }
+    }
+  },
+  "compared": "R2",
+  "change_vs": {
+    "early": {
+      "ordinary": {
+        "median_pct": -97.5,
+        "p95_pct": -97.4,
+        "peak_engine_mib": -1357.48,
+        "additional_failures": 0,
+        "neural_strict_delta": 1
+      },
+      "continuity": {
+        "median_pct": -96.3,
+        "p95_pct": -93.8,
+        "peak_engine_mib": -1375.47,
+        "additional_failures": 0,
+        "neural_strict_delta": 1
+      },
+      "reasoning": {
+        "median_pct": -96.0,
+        "p95_pct": -96.1,
+        "peak_engine_mib": -1384.33,
+        "additional_failures": 0,
+        "neural_strict_delta": 1
+      },
+      "subsequent": {
+        "median_pct": -96.8,
+        "p95_pct": -93.8,
+        "peak_engine_mib": -1374.3,
+        "additional_failures": 0,
+        "neural_strict_delta": 4
+      },
+      "conversation": {
+        "median_pct": -97.2,
+        "p95_pct": -95.1,
+        "peak_engine_mib": -1374.3,
+        "additional_failures": 0,
+        "neural_strict_delta": 4
+      }
+    },
+    "bridge": {
+      "ordinary": {
+        "median_pct": -97.5,
+        "p95_pct": -97.4,
+        "peak_engine_mib": -1362.9,
+        "additional_failures": 0,
+        "neural_strict_delta": 0
+      },
+      "continuity": {
+        "median_pct": -97.0,
+        "p95_pct": -94.0,
+        "peak_engine_mib": -1376.39,
+        "additional_failures": 0,
+        "neural_strict_delta": 1
+      },
+      "reasoning": {
+        "median_pct": -96.2,
+        "p95_pct": -96.1,
+        "peak_engine_mib": -1393.94,
+        "additional_failures": 0,
+        "neural_strict_delta": 2
+      },
+      "subsequent": {
+        "median_pct": -96.9,
+        "p95_pct": -94.0,
+        "peak_engine_mib": -1380.27,
+        "additional_failures": 0,
+        "neural_strict_delta": 3
+      },
+      "conversation": {
+        "median_pct": -97.2,
+        "p95_pct": -95.1,
+        "peak_engine_mib": -1380.27,
+        "additional_failures": 0,
+        "neural_strict_delta": 3
+      }
+    },
+    "stable": {
+      "ordinary": {
+        "median_pct": -66.9,
+        "p95_pct": -97.5,
+        "peak_engine_mib": -1346.32,
+        "additional_failures": 0,
+        "neural_strict_delta": 0
+      },
+      "continuity": {
+        "median_pct": -77.5,
+        "p95_pct": -43.4,
+        "peak_engine_mib": -1357.88,
+        "additional_failures": 0,
+        "neural_strict_delta": -1
+      },
+      "reasoning": {
+        "median_pct": -68.8,
+        "p95_pct": -64.4,
+        "peak_engine_mib": -1361.01,
+        "additional_failures": 0,
+        "neural_strict_delta": 0
+      },
+      "subsequent": {
+        "median_pct": -70.5,
+        "p95_pct": -57.2,
+        "peak_engine_mib": -1355.76,
+        "additional_failures": 0,
+        "neural_strict_delta": 0
+      },
+      "conversation": {
+        "median_pct": -70.5,
+        "p95_pct": -95.2,
+        "peak_engine_mib": -1355.76,
+        "additional_failures": 0,
+        "neural_strict_delta": 0
+      }
+    }
+  }
+}

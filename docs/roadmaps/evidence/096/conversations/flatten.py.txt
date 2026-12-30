@@ -1,0 +1,31 @@
+import os,json,zipfile,pathlib,hashlib
+root=pathlib.Path(os.environ["M"])
+src=(root/'qasha').read_text().strip()
+rows=[]
+bank=json.loads(pathlib.Path('qa/096/dialogues.json').read_text())
+for f in sorted((root/'artifacts').glob('paired-*.zip')):
+    index=int(f.stem.split('-')[-1])
+    with zipfile.ZipFile(f) as z:
+        assert z.testzip() is None
+        files=z.namelist()
+        if not all(v+'.json' in files for v in ('stock','candidate')):
+            print('Missing results', index,files)
+            continue
+        docs={k:json.loads(z.read(k+'.json')) for k in ('stock','candidate')}
+        for k,d in docs.items():
+            assert d['version']=={'stock':'0.9.5','candidate':'0.9.6'}[k]
+            assert len(d['rows'])==12 and d['group']==index
+            assert d['source']==(src if k=='candidate' else '63d6689026f9d22a801f4577c9eb5434d526970f')
+            assert [row['prompt'] for row in d['rows']]==[i[1] for i in bank[index]]
+        assert docs['stock']['host_cpu']==docs['candidate']['host_cpu']
+        out=root/'graded'/str(index)
+        out.mkdir(parents=True,exist_ok=True)
+        for arm,d in docs.items():
+            (out/(arm+'.json')).write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
+        (out/'coverage.txt').write_text('\n'.join(f"{r['id']} {r['category']} {r['prompt']} ({r['criterion']})\n095 {r['seconds']}s {r['outcome']} {r['answer']}\n096 {s['seconds']}s {s['outcome']} {s['answer']}\n" for r,s in zip(docs['stock']['rows'],docs['candidate']['rows'])))
+        trace=z.read('runner.txt').decode()
+        import re
+        samples=[list(map(int,v)) for v in re.findall(r'loading cache slot.*?prompt=(\d+) used=(\d+) remaining=(\d+)',trace)]
+        (out/'counts.json').write_text(json.dumps(dict(archive=hashlib.sha256(f.read_bytes()).hexdigest(),runner_starts=trace.count('llama runner started'),cache_prompt_used_remaining=samples),indent=2)+'\n')
+        rows.append(index)
+print('Verified pairs',sorted(rows))

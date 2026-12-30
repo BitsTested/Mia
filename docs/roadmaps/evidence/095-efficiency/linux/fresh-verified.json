@@ -1,0 +1,401 @@
+{
+  "mode": "continuity",
+  "source": "4dcce571ae508c9ecae470feed5c1192f85b580e",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "en",
+      "question": "Mia, what's the difference between mist and fog?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "Mist and fog are both tiny water droplets suspended in air, but mist is typically lighter and appears near the ground, especially in early morning or after rain. Fog is denser and fills a larger volume of air, often reducing visibility over a wider area.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 15.523,
+      "metrics": {
+        "http_first_text_seconds": 8.755,
+        "prompt_eval_count": 70,
+        "prompt_eval_duration": 4066504434,
+        "eval_count": 54,
+        "eval_duration": 6734787545,
+        "load_duration": 4620663547,
+        "total_duration": 15509996302,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 562,
+      "content_sha256": "8a70df4148ca1424dc1ddf2e4898c2b472db70dda1b7df3c425c4ae70de4fd04",
+      "cache": [
+        [
+          70,
+          0,
+          70
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si las gotas se congelan?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Si las gotas se congelan, se convierten en hielo y ya no están en forma de vapor ni humedad líquida. Esto puede ocurrir en temperaturas muy bajas, como en invierno o en lugares fríos.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 14.624,
+      "metrics": {
+        "http_first_text_seconds": 8.327,
+        "prompt_eval_count": 172,
+        "prompt_eval_duration": 8116679462,
+        "eval_count": 56,
+        "eval_duration": 6278328839,
+        "load_duration": 193596183,
+        "total_duration": 14616070984,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1049,
+      "content_sha256": "1b3be83c72746f904c74fee0cebfa9e5d0f6dbdc5251baaee7365a832bdaed67",
+      "cache": [
+        [
+          172,
+          43,
+          129
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "Mia, solo tengo diez minutos. ¿Qué puedo dibujar?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Puedes dibujar un sol con rayos, un árbol con hojas, o una casa con techo. Si tienes papel y lápiz, ya está listo.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 10.385,
+      "metrics": {
+        "http_first_text_seconds": 5.809,
+        "prompt_eval_count": 142,
+        "prompt_eval_duration": 5627529472,
+        "eval_count": 41,
+        "eval_duration": 4552792994,
+        "load_duration": 168493589,
+        "total_duration": 10372950579,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 883,
+      "content_sha256": "c6c69c3d0e29ab9e9c01f3b0682acaa05bf2f21abafb375898eacf5193a793aa",
+      "cache": [
+        [
+          142,
+          53,
+          89
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Actually, I have only two minutes and a blue pencil. What fits?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "With two minutes and a blue pencil, you can draw a simple line of mist rising from a puddle—quick, clear, and fits the time and tools.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 16.099,
+      "metrics": {
+        "http_first_text_seconds": 10.827,
+        "prompt_eval_count": 164,
+        "prompt_eval_duration": 10611386853,
+        "eval_count": 34,
+        "eval_duration": 5235694785,
+        "load_duration": 201957720,
+        "total_duration": 16079507252,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1026,
+      "content_sha256": "b4a2463d3036f23cb5a19a8df74411a8a18cc27815fce489d42e161399198b63",
+      "cache": [
+        [
+          164,
+          43,
+          121
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si tampoco tengo papel?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Entonces dibujas con el aire, como una brisa que pasa por una ventana.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 16.407,
+      "metrics": {
+        "http_first_text_seconds": 13.473,
+        "prompt_eval_count": 208,
+        "prompt_eval_duration": 13324646172,
+        "eval_count": 20,
+        "eval_duration": 2915853872,
+        "load_duration": 135957004,
+        "total_duration": 16398101294,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1179,
+      "content_sha256": "51a51bff3c0c7d3b791ad87398a411dc0d45129d43a7f3cf862b686618e32970",
+      "cache": [
+        [
+          208,
+          43,
+          165
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "What color is my sister's coat?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "I don't know what color your sister's coat is. I can't answer that.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 10.25,
+      "metrics": {
+        "http_first_text_seconds": 7.569,
+        "prompt_eval_count": 140,
+        "prompt_eval_duration": 7353332733,
+        "eval_count": 19,
+        "eval_duration": 2674188606,
+        "load_duration": 197233486,
+        "total_duration": 10244309373,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 900,
+      "content_sha256": "10e8c1443e94e81393a8038152fb5942b9640fbe9b7730273d2741a1f454e69d",
+      "cache": [
+        [
+          140,
+          43,
+          97
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Why does a puddle dry even on cool days, Mia?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "A puddle dries on cool days because water molecules slowly evaporate, even at low temperatures. This happens when molecules at the surface gain enough energy to escape into the air, and it's always happening, just slower on cool days.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 8.187,
+      "metrics": {
+        "http_first_text_seconds": 2.136,
+        "prompt_eval_count": 71,
+        "prompt_eval_duration": 1946731575,
+        "eval_count": 49,
+        "eval_duration": 6017780875,
+        "load_duration": 185506205,
+        "total_duration": 8180306611,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 559,
+      "content_sha256": "7fe81c7f4b29777367ff55ee13017a747589ea0150b9d72a40f0c0fb2a25ff1b",
+      "cache": [
+        [
+          71,
+          47,
+          24
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si casi no hay viento?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Aunque casi no haya viento, el agua sigue evaporándose porque las moléculas del agua en la superficie ganan energía y se escapan al aire. Esto ocurre lentamente, incluso sin viento, porque el calor del ambiente siempre está moviendo algunas moléculas.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 16.863,
+      "metrics": {
+        "http_first_text_seconds": 9.277,
+        "prompt_eval_count": 166,
+        "prompt_eval_duration": 9089101387,
+        "eval_count": 62,
+        "eval_duration": 7552727711,
+        "load_duration": 182732425,
+        "total_duration": 16858033823,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1023,
+      "content_sha256": "c0417bbe7488c56d1116f0dce4dd2e580f1f409e69d0a58965d0ee38668ac874",
+      "cache": [
+        [
+          166,
+          43,
+          123
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

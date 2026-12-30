@@ -1,0 +1,15 @@
+time=2026-12-13T15:40:41.332Z level=INFO source=types.go:60 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="9.7 GiB" available="9.2 GiB"
+load_backend: loaded CPU backend from /tmp/mia-1ef3-ollama/lib/ollama/libggml-cpu-icelake.so
+time=2026-12-13T15:41:13.491Z level=DEBUG source=sched.go:529 msg="finished setting up" runner.name=registry.ollama.ai/library/qwen3:4b-instruct-2507-q4_K_M runner.size="3.8 GiB" runner.vram="0 B" runner.parallel=1 runner.pid=744 runner.model=/tmp/mia-1ef3-model/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9 runner.num_ctx=8192
+time=2026-12-13T15:41:13.535Z level=DEBUG source=cache.go:142 msg="loading cache slot" id=0 cache=0 prompt=50 used=0 remaining=50
+[GIN] 2026/12/13 - 15:41:17 | 200 | 16.599312024s |       127.0.0.1 | POST     "/api/chat"
+time=2026-12-13T15:41:17.605Z level=DEBUG source=cache.go:142 msg="loading cache slot" id=0 cache=51 prompt=277 used=31 remaining=246
+[GIN] 2026/12/13 - 15:41:36 | 200 | 18.724534786s |       127.0.0.1 | POST     "/api/chat"
+time=2026-12-13T15:41:36.244Z level=DEBUG source=cache.go:142 msg="loading cache slot" id=0 cache=294 prompt=52 used=31 remaining=21
+[GIN] 2026/12/13 - 15:41:37 | 200 |   1.54369994s |       127.0.0.1 | POST     "/api/chat"
+time=2026-12-13T15:41:37.788Z level=DEBUG source=cache.go:142 msg="loading cache slot" id=0 cache=54 prompt=283 used=31 remaining=252
+[GIN] 2026/12/13 - 15:41:55 | 200 | 17.963105564s |       127.0.0.1 | POST     "/api/chat"
+time=2026-12-13T15:41:55.773Z level=DEBUG source=cache.go:142 msg="loading cache slot" id=0 cache=302 prompt=42 used=31 remaining=11
+[GIN] 2026/12/13 - 15:41:56 | 200 |  1.092008984s |       127.0.0.1 | POST     "/api/chat"
+time=2026-12-13T15:41:56.845Z level=DEBUG source=cache.go:142 msg="loading cache slot" id=0 cache=44 prompt=277 used=34 remaining=243
+[GIN] 2026/12/13 - 15:42:13 | 200 | 16.383350781s |       127.0.0.1 | POST     "/api/chat"

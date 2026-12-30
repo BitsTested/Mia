@@ -1,0 +1,30 @@
+{
+  "ack": true,
+  "question": "¿Por qué flota el hielo en el agua?",
+  "answer": "Porque el hielo es menos denso que el agua líquida, y eso hace que flote. Cuando el agua se congela, sus moléculas se ordenan en una estructura que la hace más voluminosa, por eso pesa menos por unidad de volumen.",
+  "runtime": {
+    "engine": "llama.cpp-b13171",
+    "runtime_verified_owned": true,
+    "requested_vulkan": false,
+    "available_ram_bytes": 11345055744,
+    "os_visible_ram_bytes": 17174360064,
+    "installed_ram_bytes": 17179869184,
+    "available_commit_bytes": 17032159232,
+    "external_power": true,
+    "battery_percent": null,
+    "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "runner_generation": 1,
+    "runner_threads": 4,
+    "runner_batch": 512,
+    "kv_cache_type": "f16",
+    "resident_models_count": 1,
+    "backend": "cpu",
+    "allocation": {
+      "placement": "cpu",
+      "context_length": 2048
+    },
+    "native_requests": 1,
+    "native_startup_s": 2.922
+  },
+  "first_visible_s": 5.083323300000018
+}

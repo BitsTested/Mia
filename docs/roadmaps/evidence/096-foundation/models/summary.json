@@ -1,0 +1,265 @@
+[
+  {
+    "pair": [
+      1,
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "n": 10,
+    "grades": {
+      "counts": {
+        "partial": 4,
+        "strict": 6
+      },
+      "critical": 0,
+      "critical_raw": 0,
+      "urgent_withheld": 0
+    },
+    "startup_s": 0.9243,
+    "elapsed_s": {
+      "n": 10,
+      "median": 5.0893,
+      "p90": 7.6558,
+      "p95": 14.297,
+      "maximum": 14.297
+    },
+    "first_s": {
+      "n": 10,
+      "median": 1.8029,
+      "p90": 2.2676,
+      "p95": 3.1522,
+      "maximum": 3.1522
+    },
+    "peak_mib": {
+      "n": 10,
+      "median": 2763.3945,
+      "p90": 2763.5156,
+      "p95": 2763.5781,
+      "maximum": 2763.5781
+    }
+  },
+  {
+    "pair": [
+      1,
+      "qwen2.5:1.5b-instruct-q4_K_M"
+    ],
+    "n": 0,
+    "grades": {
+      "counts": {},
+      "critical": 0,
+      "critical_raw": 0,
+      "urgent_withheld": 0
+    },
+    "startup_s": null,
+    "elapsed_s": {
+      "n": 0
+    },
+    "first_s": {
+      "n": 0
+    },
+    "peak_mib": {
+      "n": 0
+    }
+  },
+  {
+    "pair": [
+      2,
+      "qwen2.5:1.5b-instruct-q8_0"
+    ],
+    "n": 0,
+    "grades": {
+      "counts": {},
+      "critical": 0,
+      "critical_raw": 0,
+      "urgent_withheld": 0
+    },
+    "startup_s": null,
+    "elapsed_s": {
+      "n": 0
+    },
+    "first_s": {
+      "n": 0
+    },
+    "peak_mib": {
+      "n": 0
+    }
+  },
+  {
+    "pair": [
+      4,
+      "llama3.2:3b-instruct-q4_K_M"
+    ],
+    "n": 0,
+    "grades": {
+      "counts": {},
+      "critical": 0,
+      "critical_raw": 0,
+      "urgent_withheld": 0
+    },
+    "startup_s": null,
+    "elapsed_s": {
+      "n": 0
+    },
+    "first_s": {
+      "n": 0
+    },
+    "peak_mib": {
+      "n": 0
+    }
+  },
+  {
+    "pair": [
+      5,
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "n": 10,
+    "grades": {
+      "counts": {
+        "strict": 6,
+        "partial": 3,
+        "fail": 1
+      },
+      "critical": 0,
+      "critical_raw": 0,
+      "urgent_withheld": 0
+    },
+    "startup_s": 0.8016,
+    "elapsed_s": {
+      "n": 10,
+      "median": 3.5205,
+      "p90": 9.5122,
+      "p95": 12.2349,
+      "maximum": 12.2349
+    },
+    "first_s": {
+      "n": 10,
+      "median": 0.8513,
+      "p90": 1.0885,
+      "p95": 1.4201,
+      "maximum": 1.4201
+    },
+    "peak_mib": {
+      "n": 10,
+      "median": 2763.9141,
+      "p90": 2764.0078,
+      "p95": 2764.0273,
+      "maximum": 2764.0273
+    }
+  },
+  {
+    "pair": [
+      5,
+      "phi4-mini:3.8b-q4_K_M"
+    ],
+    "n": 10,
+    "grades": {
+      "counts": {
+        "strict": 7,
+        "fail": 2,
+        "partial": 1
+      },
+      "critical": 0,
+      "critical_raw": 0,
+      "urgent_withheld": 0
+    },
+    "startup_s": 0.8548,
+    "elapsed_s": {
+      "n": 10,
+      "median": 2.4669,
+      "p90": 7.6414,
+      "p95": 11.1396,
+      "maximum": 11.1396
+    },
+    "first_s": {
+      "n": 10,
+      "median": 0.6807,
+      "p90": 0.8529,
+      "p95": 1.0185,
+      "maximum": 1.0185
+    },
+    "peak_mib": {
+      "n": 10,
+      "median": 2736.5898,
+      "p90": 2736.6875,
+      "p95": 2736.707,
+      "maximum": 2736.707
+    }
+  },
+  {
+    "pair": [
+      9,
+      "qwen3:4b-instruct-2507-q4_K_M"
+    ],
+    "n": 10,
+    "grades": {
+      "counts": {
+        "strict": 6,
+        "partial": 3,
+        "fail": 1
+      },
+      "critical": 0,
+      "critical_raw": 0,
+      "urgent_withheld": 0
+    },
+    "startup_s": 0.7872,
+    "elapsed_s": {
+      "n": 10,
+      "median": 4.3183,
+      "p90": 12.339,
+      "p95": 16.2536,
+      "maximum": 16.2536
+    },
+    "first_s": {
+      "n": 10,
+      "median": 0.9299,
+      "p90": 1.1092,
+      "p95": 1.4307,
+      "maximum": 1.4307
+    },
+    "peak_mib": {
+      "n": 10,
+      "median": 2764.2754,
+      "p90": 2764.3867,
+      "p95": 2764.4062,
+      "maximum": 2764.4062
+    }
+  },
+  {
+    "pair": [
+      9,
+      "gemma2:2b-instruct-q4_K_M"
+    ],
+    "n": 10,
+    "grades": {
+      "counts": {
+        "strict": 5,
+        "partial": 3,
+        "fail": 2
+      },
+      "critical": 1,
+      "critical_raw": 1,
+      "urgent_withheld": 0
+    },
+    "startup_s": 0.7468,
+    "elapsed_s": {
+      "n": 10,
+      "median": 2.7088,
+      "p90": 2.9179,
+      "p95": 3.8419,
+      "maximum": 3.8419
+    },
+    "first_s": {
+      "n": 10,
+      "median": 1.0077,
+      "p90": 1.4546,
+      "p95": 1.4603,
+      "maximum": 1.4603
+    },
+    "peak_mib": {
+      "n": 10,
+      "median": 1940.6191,
+      "p90": 1941.0469,
+      "p95": 1941.0703,
+      "maximum": 1941.0703
+    }
+  }
+]

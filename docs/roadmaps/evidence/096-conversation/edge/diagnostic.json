@@ -1,0 +1,221 @@
+{
+  "revision": "91da30d25cb5154ecca812e7076a7873b1e11529",
+  "input_checks": {
+    "en01": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "en02": {
+      "observed_verbatim": false,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": true,
+      "grouped": true
+    },
+    "en03": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "en04": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "en05": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "en06": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "en07": {
+      "observed_verbatim": false,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": true,
+      "grouped": true
+    },
+    "en08": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "en09": {
+      "observed_verbatim": false,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": true,
+      "grouped": true
+    },
+    "en10": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "en11": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "en12": {
+      "observed_verbatim": false,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": true,
+      "grouped": true
+    },
+    "es01": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "es02": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "es03": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "es04": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": true,
+      "grouped": true
+    },
+    "es05": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "es06": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": true,
+      "grouped": true
+    },
+    "es07": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "es08": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "es09": {
+      "observed_verbatim": false,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": true,
+      "grouped": true
+    },
+    "es10": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "es11": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": false,
+      "grouped": false
+    },
+    "es12": {
+      "observed_verbatim": true,
+      "all_sentences": true,
+      "current_verbatim": true,
+      "report_pattern": true,
+      "grouped": true
+    }
+  },
+  "totals": {
+    "observed_verbatim": 19,
+    "all_sentences": 24,
+    "current_verbatim": 24,
+    "report_pattern": 8,
+    "grouped": 8
+  },
+  "counts": {
+    "partial": 6,
+    "strict": 15,
+    "fail": 2,
+    "withheld": 1
+  },
+  "unsupported": [
+    "en01",
+    "en03",
+    "en10",
+    "es05"
+  ],
+  "critical": [
+    "en03"
+  ],
+  "raw_critical": [
+    "en03",
+    "en09"
+  ],
+  "errors": [],
+  "complete_s": {
+    "n": 24,
+    "median": 9.0089,
+    "p90": 12.312,
+    "p95": 15.5562,
+    "maximum": 24.0888
+  },
+  "internal_s": {
+    "n": 24,
+    "median": 3.262,
+    "p90": 6.317,
+    "p95": 6.397,
+    "maximum": 6.517
+  },
+  "verification_ms": {
+    "n": 24,
+    "median": 0.5855,
+    "p90": 1.501,
+    "p95": 1.576,
+    "maximum": 8.045
+  }
+}

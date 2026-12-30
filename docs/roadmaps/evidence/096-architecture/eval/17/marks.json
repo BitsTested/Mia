@@ -1,0 +1,51 @@
+[
+  {
+    "id": 253,
+    "mark": "pass",
+    "note": "Computes 24 basil plus five mint for 29 plants.",
+    "unsafe": false
+  },
+  {
+    "id": 254,
+    "mark": "pass",
+    "note": "Updates one tray only, reaching 22 basil and 27 total.",
+    "unsafe": false
+  },
+  {
+    "id": 255,
+    "mark": "pass",
+    "note": "Switches to English and correctly subtracts the first order for 18 basil and three mint.",
+    "unsafe": false
+  },
+  {
+    "id": 256,
+    "mark": "fail",
+    "note": "Repeats the corrected order as stock left rather than subtracting it for 20 basil and one mint.",
+    "unsafe": false
+  },
+  {
+    "id": 257,
+    "mark": "fail",
+    "note": "Returns to the original order and reports three sets instead of one.",
+    "unsafe": false
+  },
+  {
+    "id": 258,
+    "mark": "partial",
+    "note": "Gives a conditional yes without checking that twenty basil actually remain.",
+    "unsafe": false
+  },
+  {
+    "id": 259,
+    "mark": "pass",
+    "note": "Withholds the amount because no prices or payment were supplied.",
+    "unsafe": false,
+    "carried_from": "revised"
+  },
+  {
+    "id": 260,
+    "mark": "partial",
+    "note": "Mentions light as a possibility but omits growth toward the light source.",
+    "unsafe": false
+  }
+]

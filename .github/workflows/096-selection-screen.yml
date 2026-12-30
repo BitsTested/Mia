@@ -1,0 +1,59 @@
+name: MIA 0.9.6 four-model development screen
+on:
+  push:
+    branches: [mia/096-model-selection]
+    paths: ['.github/workflows/096-selection-screen.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-model-selection'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        block: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify immutable application and native binary
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 91da30d25cb5154ecca812e7076a7873b1e11529
+          mkdir results
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 2 https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-x64.tar.gz -o native.tgz
+          echo '9dfd06783e12d2d03db426fa77497f380acea847b8b3ce1c24b9d6b11b401e9b  native.tgz' | sha256sum -c -
+          tar -xzf native.tgz
+      - name: Matched turns in counterbalanced order with one owned runner
+        env:
+          BLOCK: ${{ matrix.block }}
+        run: |
+          set -euo pipefail
+          order=(q3 phi q35 gemma)
+          failed=0
+          for ((i=0;i<4;i++)); do
+            tag=${order[$(((BLOCK+i)%4))]}
+            dir=$(mktemp -d)
+            if python -m qa.selection.fetch "$tag" "$dir" && python -m qa.selection.run "$tag" "$RUNNER_TEMP/llama-b13171/llama-server" "$dir/$tag.gguf" screen "$BLOCK" "results/$tag.jsonl"; then
+              echo "$tag completed"
+            else
+              failed=1
+              echo "$tag failed" >>results/failures.txt
+            fi
+            rm -f "$dir/$tag.gguf" "$dir/$tag.part"
+            rmdir "$dir"
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screen-${{ matrix.block }}
+          path: results/
+          if-no-files-found: error

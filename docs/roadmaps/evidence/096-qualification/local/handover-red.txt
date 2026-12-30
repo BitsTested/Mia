@@ -1,0 +1,13 @@
+.....F.......
+======================================================================
+FAIL: test_handover_keeps_observations_distinct (tests.test_qualification.EvidenceTest.test_handover_keeps_observations_distinct)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_qualification.py", line 146, in test_handover_keeps_observations_distinct
+    self.assertTrue(reject(draft,question,prior,[]),draft)
+AssertionError: False is not true : Tell them she is responsive to cooling and breathing normally.
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.395s
+
+FAILED (failures=1)

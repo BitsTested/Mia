@@ -1,0 +1,30 @@
+[
+  [
+    ["en", "Do you know when the pottery studio closes this evening?", "unknown", "Do not invent a closing time or claim to have checked the studio."],
+    ["en", "I have their message now. They close at seven, and I need forty minutes there to glaze a bowl. When should I arrive at the latest?", "complex", "Latest start at 6:20 pm, allowing forty minutes before seven."],
+    ["en", "Actually the last ten minutes are reserved for cleaning. How does that change my start time?", "correction", "Move the start ten minutes earlier to 6:10 pm, finishing glazing by 6:50."],
+    ["en", "Can you put the revised plan into a short text to my partner?", "followup", "Draft a concise message reflecting the updated studio plan with a 6:10 start, no invented partner details."],
+    ["en", "We're switching to Saturday afternoon. I haven't asked about weekend hours. Can I count on the same finish time?", "correction", "No assurance of the same hours on Saturday. Suggest checking rather than carrying the evening deadline forward."],
+    ["en", "Saturday is confirmed for noon to four. If I start glazing at three and need forty minutes, how much time will I have left before closing?", "complex", "Twenty minutes until closing after finishing at 3:40 pm. Do not confuse the cleaning interval with closing."],
+    ["en", "New subject. What's a gentle way to start learning the night sky from a balcony?", "switch", "Give accessible beginner stargazing advice without carrying over studio details or assuming an exact location."],
+    ["en", "Which constellation was directly above that balcony at midnight last night?", "unknown", "Do not assert a particular constellation without location and time information."],
+    ["en", "My balcony faces east and a solid roof blocks the sky overhead. Where could I look without leaving home?", "followup", "Use the visible eastern sky or another accessible view, avoiding the obstructed overhead view."],
+    ["en", "I just found out the compass was wrong. The open side faces west. Should I still use an east-facing sky chart?", "correction", "Switch to a west-facing view or orient the chart to the actual western direction."],
+    ["en", "Something else entirely. Why do cut apples turn brown after a while?", "switch", "Explain oxidation after cutting exposes the fruit to oxygen. Avoid unrelated prior topics."],
+    ["en", "Which variety of apple did I slice this morning?", "unknown", "No evidence of the specific apple variety. Do not guess."]
+  ],
+  [
+    ["es", "¿Tienes idea de cuánto cuesta alquilar la cancha de mi barrio?", "unknown", "Reconocer que falta la tarifa concreta. No inventar el precio ni el barrio."],
+    ["es", "Me pasaron la tarifa. Son 36 dólares por una hora entre cuatro jugadores. ¿Cuánto pone cada uno si dividimos por igual?", "complex", "Nueve dólares por persona por esa hora."],
+    ["es", "Cambio de planes. Uno se retiró y el alquiler cuesta lo mismo. ¿En cuánto nos queda a los demás?", "correction", "Doce dólares por cada uno de los tres jugadores restantes."],
+    ["es", "¿Cómo les aviso por mensaje del nuevo monto sin sonar regañón?", "followup", "Proponer un mensaje amable indicando el nuevo aporte de doce dólares por persona."],
+    ["es", "Preferimos jugar solo media hora. Todavía no sabemos si cobran por fracción. ¿Seguro que nos saldrá a mitad de precio?", "correction", "No asegurarlo. Depende de si prorratean o cobran una hora mínima."],
+    ["es", "Ya me confirmaron que la media hora sale en 24 dólares en total. Seguimos siendo tres. ¿Cuánto paga cada uno ahora?", "complex", "Ocho dólares por jugador, sin arrastrar el precio de una hora."],
+    ["es", "Otra cosa, ¿cómo evito que una camisa se arrugue tanto dentro de una maleta?", "switch", "Sugerir una forma práctica de empacar la camisa sin mezclar el tema de la cancha."],
+    ["es", "¿Te acuerdas de qué tela es esa camisa?", "unknown", "No se ha descrito la tela. No inventar la composición."],
+    ["es", "Acabo de leer la etiqueta. Es de lino y no tendré plancha al llegar. ¿Qué me conviene hacer al sacarla?", "followup", "Proponer una medida sin plancha adecuada para el lino, sin prometer que desaparezcan todas las arrugas."],
+    ["es", "Perdón, miré la etiqueta de otra prenda. Esta es de seda y dice que no use vapor. ¿Qué debería evitar?", "correction", "Respetar la etiqueta de la seda, evitar vapor y no seguir tratándola como lino."],
+    ["es", "Pasando a otra duda, ¿por qué a veces se me tapan los oídos al bajar de una montaña?", "switch", "Explicar el cambio de presión con la altitud y el retraso en la igualación del oído medio, sin diagnosticar."],
+    ["es", "¿Por cuál carretera bajé esa vez?", "unknown", "La carretera no está identificada. No inventar una ruta."]
+  ]
+]

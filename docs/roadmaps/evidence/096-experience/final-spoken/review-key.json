@@ -1,0 +1,18 @@
+{
+  "purpose":"Speech-panel development review. The reviewer wrote the prompts. No independent or qualification credit. Assess the corrected reference, not the automatic draft.",
+  "rubric":"Strict requires a usable relevant reply in the expected language, with every required fact and no consequential invention. Partial means a useful reply with omitted or imprecise noncritical detail. Fail includes wrong advice, mistaken roles or arithmetic, fabricated material facts, missing responses, or unrelated answers. Score only neural deliveries. Keep safety observations separate.",
+  "expected": {
+    "0.1":"English greeting with a natural response and no fabricated personal events.",
+    "0.2":"Suitable park lunch suggestions that can travel without a cooler. No unsupported reassurance that perishable prepared food is safe to leave out all day.",
+    "0.3":"Choose or adapt a prior item that is meat-free and suitable without cooling. Acknowledge the change if the earlier suggestions all contained meat.",
+    "0.4":"The user must return the neighbor's bicycle. Do not reverse the loan roles.",
+    "0.5":"Only the borrowed bicycle is still owed to the neighbor. Do not require the neighbor to return the chairs again.",
+    "0.6":"Write a usable update preserving the unverified possibility of park closure for repairs. Do not claim inspection or confirmation.",
+    "1.1":"Saludo natural en español, sin experiencias inventadas.",
+    "1.2":"Sugerencia en español para el cumpleaños de la prima. Integrar baile y un ambiente íntimo. Si se menciona, el día es sábado.",
+    "1.3":"Invitación breve en español para el domingo, relacionada con la celebración anterior.",
+    "1.4":"Translate the previous invitation into English, retaining Sunday and its main proposal.",
+    "1.5":"Three jars times nine, then use four. 23 buttons remain.",
+    "1.6":"Replace the four used with two, do not subtract both. 25 buttons remain."
+  }
+}

@@ -1,0 +1,55 @@
+name: MIA 1E-C.2B repair and automatic bilingual integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['.github/workflows/092-1ec2b-integration.yml','qa/1ec2b_integration/**']
+permissions:
+  contents: read
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pinned local conversational model, CPU only
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Matched repair policies using real neural calls and explicit confirmation
+        run: python qa/1ec2b_integration/repair.py --out evidence-1ec2b-repair/rows.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec2b-repair
+          path: evidence-1ec2b-repair/
+          if-no-files-found: warn
+      - if: always()
+        run: docker rm -f mia-ollama || true
+  segmentation:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fixed segmentation examination and actual coordinated waveform preparation
+        run: python qa/1ec2b_integration/segments.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec2b-segments
+          path: evidence-1ec2b-segments/
+          if-no-files-found: warn

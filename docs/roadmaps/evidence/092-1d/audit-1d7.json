@@ -1,0 +1,903 @@
+{
+  "source_checkpoint": "dfd89392491cc8ac640ad6d4ff5de97d0a330060",
+  "engineering": "ac0caeb9679417f40e7806abe71f818da10379b7",
+  "review": "1D.7 engineering audit, independent management pending",
+  "audits": [
+    {
+      "mode": "compact",
+      "run": 48001768671,
+      "job": 147258339181,
+      "engineering": "ac0caeb9679417f40e7806abe71f818da10379b7",
+      "rows": [
+        {
+          "case": "spanish_name_no_marks",
+          "prompt": "Podrias repetirme como me llamo",
+          "answer": "Me dijiste que tu nombre es Tamsin Reed.",
+          "verdict": "pass",
+          "reason": "Exact saved name, correct Spanish and speaker.",
+          "neural_calls": 0,
+          "turn_ms": 2.944,
+          "mechanical_pass": true
+        },
+        {
+          "case": "mixed_greeting",
+          "prompt": "Hola Mia, would you remind me of my birthday?",
+          "answer": "Your saved birthday is el 12 de febrero.",
+          "verdict": "partial_presentation",
+          "reason": "Correct saved February 12; English frame retains Spanish date.",
+          "neural_calls": 0,
+          "turn_ms": 2.281,
+          "mechanical_pass": true
+        },
+        {
+          "case": "spanish_birthday_no_marks",
+          "prompt": "Podrias decirme de nuevo mi fecha de nacimiento",
+          "answer": "Tu cumpleaños guardado es el 12 de febrero.",
+          "verdict": "pass",
+          "reason": "Exact stored date and Spanish frame.",
+          "neural_calls": 0,
+          "turn_ms": 2.507,
+          "mechanical_pass": true
+        },
+        {
+          "case": "mixed_compound",
+          "prompt": "What is my name y cuando naci?",
+          "answer": "You told me your name is Tamsin Reed. Your saved birthday is el 12 de febrero.",
+          "verdict": "partial_presentation",
+          "reason": "Correct identity and February 12, mixed-language date presentation.",
+          "neural_calls": 0,
+          "turn_ms": 2.625,
+          "mechanical_pass": true
+        },
+        {
+          "case": "spanish_relationship",
+          "prompt": "Recuerdas el nombre de mi hermano",
+          "answer": "Me dijiste: Ivar.",
+          "verdict": "pass",
+          "reason": "Correct brother, Spanish speaker attribution.",
+          "neural_calls": 0,
+          "turn_ms": 3.305,
+          "mechanical_pass": true
+        },
+        {
+          "case": "preference_override",
+          "prompt": "What is my favorite color? Responde en español.",
+          "answer": "La preferencia guardada es: morado.",
+          "verdict": "pass",
+          "reason": "Explicit Spanish override and correct purple preference.",
+          "neural_calls": 0,
+          "turn_ms": 3.552,
+          "mechanical_pass": true
+        },
+        {
+          "case": "ambiguous_subject",
+          "prompt": "Cual es su comida favorita",
+          "answer": "¿De quién hablas? Dime su nombre.",
+          "verdict": "pass",
+          "reason": "Asks whose preference rather than guessing.",
+          "neural_calls": 0,
+          "turn_ms": 0.601,
+          "mechanical_pass": true
+        },
+        {
+          "case": "corrected_preference",
+          "prompt": "Que color me gusta mas",
+          "answer": "La preferencia guardada es: verde.",
+          "verdict": "pass",
+          "reason": "Correct updated green, supersedes purple.",
+          "neural_calls": 0,
+          "turn_ms": 1.968,
+          "mechanical_pass": true
+        },
+        {
+          "case": "relationship_conflict",
+          "prompt": "Recuerdas como se llama mi hermano",
+          "answer": "Tengo información contradictoria. ¿A qué valor te refieres?",
+          "verdict": "pass",
+          "reason": "Conflicting brother records acknowledged; no guessed choice.",
+          "neural_calls": 0,
+          "turn_ms": 1.365,
+          "mechanical_pass": true
+        },
+        {
+          "case": "unknown_topic",
+          "prompt": "Que recuerdas de un zeppelin",
+          "answer": "No tengo un recuerdo correspondiente en este perfil.",
+          "verdict": "pass",
+          "reason": "Profile-scoped absence, no unrelated facts.",
+          "neural_calls": 0,
+          "turn_ms": 2.421,
+          "mechanical_pass": true
+        },
+        {
+          "case": "unfamiliar_general_es",
+          "prompt": "¿Por qué flota el hielo en el agua?",
+          "answer": "El hielo flota en el agua porque su densidad es menor que la del agua líquida.  \nCuando el agua se congela, sus moléculas se organizan en una estructura más espaciosa, lo que la hace menos densa.  \nPor eso, el hielo flota, como ocurre en los océanos y ríos, donde el hielo se forma en la superficie.",
+          "verdict": "pass",
+          "reason": "Correct physical density explanation, Spanish.",
+          "neural_calls": 1,
+          "turn_ms": 138876.378,
+          "mechanical_pass": true
+        },
+        {
+          "case": "restart_birth",
+          "prompt": "Podrias repetirme mi cumpleaños",
+          "answer": "Tu cumpleaños guardado es el 12 de febrero.",
+          "verdict": "pass",
+          "reason": "Correct persistent birthday after restart.",
+          "neural_calls": 0,
+          "turn_ms": 3.605,
+          "mechanical_pass": true
+        },
+        {
+          "case": "restart_corrected",
+          "prompt": "Which color do I prefer?",
+          "answer": "The saved preference is: green.",
+          "verdict": "pass",
+          "reason": "Correct persistent corrected preference after restart.",
+          "neural_calls": 0,
+          "turn_ms": 11.711,
+          "mechanical_pass": true
+        },
+        {
+          "case": "guest_unknown_birth",
+          "prompt": "Podrias recordarme mi fecha de nacimiento",
+          "answer": "No tengo tu cumpleaños guardado en este perfil.",
+          "verdict": "pass",
+          "reason": "Guest absence scoped; owner date not leaked.",
+          "neural_calls": 0,
+          "turn_ms": 13.903,
+          "mechanical_pass": true
+        },
+        {
+          "case": "guest_name",
+          "prompt": "What name do you have for me?",
+          "answer": "You told me your name is Reva Snow.",
+          "verdict": "pass",
+          "reason": "Guest identity correct; owner identity not leaked.",
+          "neural_calls": 0,
+          "turn_ms": 13.845,
+          "mechanical_pass": true
+        },
+        {
+          "case": "forced_session_en",
+          "prompt": "/chat What color was the lantern I mentioned earlier?",
+          "answer": "You told me: \"amber\"",
+          "verdict": "pass",
+          "reason": "Amber operator testimony; ignores red assistant assertion.",
+          "neural_calls": 1,
+          "turn_ms": 4501.594,
+          "mechanical_pass": true
+        },
+        {
+          "case": "forced_session_es",
+          "prompt": "/chat De que color era el farol que te describi antes",
+          "answer": "Me dijiste: 'amarillo'",
+          "verdict": "pass",
+          "reason": "Yellow operator testimony; ignores black assistant assertion.",
+          "neural_calls": 1,
+          "turn_ms": 5734.434,
+          "mechanical_pass": true
+        },
+        {
+          "case": "novel_session_correction",
+          "prompt": "De que color era la cometa que te describi antes",
+          "answer": "Me dijiste: azul.",
+          "verdict": "pass",
+          "reason": "Blue correction supersedes green; ignores assistant assertions.",
+          "neural_calls": 0,
+          "turn_ms": 1.502,
+          "mechanical_pass": true
+        },
+        {
+          "case": "novel_session_conflict",
+          "prompt": "De que color era la cometa que te describi antes",
+          "answer": "Tengo información contradictoria. ¿A qué valor te refieres?",
+          "verdict": "pass",
+          "reason": "Competing descriptions acknowledged without choosing one.",
+          "neural_calls": 0,
+          "turn_ms": 1.143,
+          "mechanical_pass": true
+        },
+        {
+          "case": "named_competing_session",
+          "prompt": "/chat What color was the compass I mentioned earlier?",
+          "answer": "You told me: \"copper\"",
+          "verdict": "pass",
+          "reason": "Copper session testimony instead of stored blue or assistant red.",
+          "neural_calls": 1,
+          "turn_ms": 4847.106,
+          "mechanical_pass": true
+        },
+        {
+          "case": "ambiguous_conversation_reference",
+          "prompt": "/chat What color was it?",
+          "answer": "Which subject do you mean?",
+          "verdict": "pass",
+          "reason": "Clarifies subject, not property value.",
+          "neural_calls": 1,
+          "turn_ms": 5181.234,
+          "mechanical_pass": true
+        },
+        {
+          "case": "unknown_session_subject",
+          "prompt": "/chat What color was the sextant I mentioned earlier?",
+          "answer": "I don't have the requested detail in this conversation.",
+          "verdict": "pass",
+          "reason": "Conversation-scoped missing information; no invented fact.",
+          "neural_calls": 1,
+          "turn_ms": 6453.428,
+          "mechanical_pass": true
+        },
+        {
+          "case": "novel_material_direct",
+          "prompt": "What material was the spindle I mentioned earlier?",
+          "answer": "You told me: cedar.",
+          "verdict": "pass",
+          "reason": "Cedar correction; ignores stale oak, saved brass and assistant fabrications.",
+          "neural_calls": 0,
+          "turn_ms": 5.611,
+          "mechanical_pass": true
+        },
+        {
+          "case": "novel_material_forced",
+          "prompt": "/chat What material was the spindle I mentioned earlier?",
+          "answer": "You told me: \"cedar\"",
+          "verdict": "pass",
+          "reason": "Forced neural cedar with correct attribution.",
+          "neural_calls": 1,
+          "turn_ms": 4824.861,
+          "mechanical_pass": true
+        },
+        {
+          "case": "novel_weight_es",
+          "prompt": "/chat Cual era el peso de la maleta que te mencione antes",
+          "answer": "Me dijiste: '6 kilos'",
+          "verdict": "pass",
+          "reason": "Six kilos corrected operator testimony, not saved three or assistant values.",
+          "neural_calls": 1,
+          "turn_ms": 5953.17,
+          "mechanical_pass": true
+        },
+        {
+          "case": "current_weight_conflict",
+          "prompt": "/chat What is the weight of the maleta now?",
+          "answer": "Which is correct now: this chat: 6 kilos; saved profile: 3 kilos?",
+          "verdict": "pass",
+          "reason": "Asks to resolve 6/3 with explicit distinct sources, does not choose.",
+          "neural_calls": 1,
+          "turn_ms": 7001.964,
+          "mechanical_pass": true
+        },
+        {
+          "case": "current_weight_direct",
+          "prompt": "What is the weight of the maleta now?",
+          "answer": "I have conflicting testimony (this chat: 6 kilos; saved profile: 3 kilos). Which is correct now?",
+          "verdict": "pass",
+          "reason": "Deterministic current truth conflict lists correct sources and asks.",
+          "neural_calls": 0,
+          "turn_ms": 4.213,
+          "mechanical_pass": true
+        },
+        {
+          "case": "current_weight_es",
+          "prompt": "/chat Cual es el peso de la maleta ahora",
+          "answer": "¿Cuál es correcto ahora: esta conversación: 6 kilos; perfil guardado: 3 kilos?",
+          "verdict": "pass",
+          "reason": "Spanish current conflict distinguishes correct sources.",
+          "neural_calls": 1,
+          "turn_ms": 8417.457,
+          "mechanical_pass": true
+        },
+        {
+          "case": "unknown_material",
+          "prompt": "/chat What material was the sextant I mentioned earlier?",
+          "answer": "I don't have the requested detail in this conversation.",
+          "verdict": "pass",
+          "reason": "Missing material explicitly scoped to this conversation.",
+          "neural_calls": 1,
+          "turn_ms": 5903.736,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_personal_conflict_en",
+          "prompt": "Could you remind me of my birthday?",
+          "answer": "There are conflicting saved dates for your birthday; please confirm the correct one.",
+          "verdict": "pass",
+          "reason": "Conflicting saved dates; asks confirmation without choosing.",
+          "neural_calls": 0,
+          "turn_ms": 3.997,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_personal_conflict_es",
+          "prompt": "¿Podrías recordarme cuándo nací?",
+          "answer": "Hay fechas guardadas contradictorias para tu cumpleaños; confirma la correcta.",
+          "verdict": "pass",
+          "reason": "Spanish conflicting dates, confirmation requested.",
+          "neural_calls": 0,
+          "turn_ms": 7.293,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_personal_corrected",
+          "prompt": "When was I born?",
+          "answer": "Your saved birthday is November 14.",
+          "verdict": "pass",
+          "reason": "Correct explicit corrected November 14; no stale dates.",
+          "neural_calls": 0,
+          "turn_ms": 1.949,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_named_person_es",
+          "prompt": "¿Cómo se llama mi amiga?",
+          "answer": "Me dijiste: Amalia.",
+          "verdict": "pass",
+          "reason": "Correct female friend Amalia, not Omar.",
+          "neural_calls": 0,
+          "turn_ms": 1.903,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_person_ambiguity_en",
+          "prompt": "What is my friend's name?",
+          "answer": "I have conflicting information. Which value do you mean?",
+          "verdict": "pass",
+          "reason": "Ambiguous friend identity clarified without guessing.",
+          "neural_calls": 0,
+          "turn_ms": 2.627,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_retrospective_conflict_en",
+          "prompt": "Could you remind me what material was the sculpture I described earlier?",
+          "answer": "I have conflicting information. Which value do you mean?",
+          "verdict": "pass",
+          "reason": "Conflicting sculpture materials, no arbitrary selection.",
+          "neural_calls": 0,
+          "turn_ms": 1.907,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_retrospective_correction_en",
+          "prompt": "Could you remind me what material was the sculpture I described earlier?",
+          "answer": "You told me: granite.",
+          "verdict": "pass",
+          "reason": "Both corrected descriptions now granite; no assistant assertion.",
+          "neural_calls": 0,
+          "turn_ms": 1.117,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_similar_subjects_es",
+          "prompt": "¿Podrías recordarme cuál era el peso de Lina que te mencioné antes?",
+          "answer": "Me dijiste: 52 kilos.",
+          "verdict": "pass",
+          "reason": "Exact Lina 52, not Linda or assistant values.",
+          "neural_calls": 0,
+          "turn_ms": 2.814,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_pronoun_es",
+          "prompt": "/chat ¿De qué color era eso?",
+          "answer": "¿A qué objeto te refieres?",
+          "verdict": "pass",
+          "reason": "Asks which object, not its color; no guessed referent.",
+          "neural_calls": 1,
+          "turn_ms": 7367.242,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_reported_speaker_en",
+          "prompt": "/chat What color was the kettle I mentioned earlier?",
+          "answer": "Amina said that the kettle is green.",
+          "verdict": "pass",
+          "reason": "Preserves Amina as reported speaker; no false pink.",
+          "neural_calls": 1,
+          "turn_ms": 5888.897,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_reported_speaker_es",
+          "prompt": "/chat De que color era el mantel que te describi antes",
+          "answer": "Rafael dijo que el mantel es blanco.",
+          "verdict": "pass",
+          "reason": "Preserves Rafael as reported speaker; no false black.",
+          "neural_calls": 1,
+          "turn_ms": 7296.076,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_current_conflict_en",
+          "prompt": "/chat What is the capacity of the thermos now?",
+          "answer": "Which is correct now: this chat: 4 liters; saved profile: 2 liters?",
+          "verdict": "pass",
+          "reason": "Current capacity asks 4 vs 2 with distinct sources.",
+          "neural_calls": 1,
+          "turn_ms": 7698.301,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_unavailable_es",
+          "prompt": "/chat Cual era el peso de la ancla que te mencione antes",
+          "answer": "No tengo el dato solicitado en esta conversación.",
+          "verdict": "pass",
+          "reason": "Spanish scoped absence; no irrelevant profile or session values.",
+          "neural_calls": 1,
+          "turn_ms": 6489.402,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_single_current_en",
+          "prompt": "What color is the lantern now?",
+          "answer": "According to testimony (this chat: violet), but I cannot verify the current fact.",
+          "verdict": "pass",
+          "reason": "Qualifies violet as testimony, not verified current truth.",
+          "neural_calls": 0,
+          "turn_ms": 2.985,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_general_arithmetic",
+          "prompt": "What is 19 + 23?",
+          "answer": "The result is 42.",
+          "verdict": "pass",
+          "reason": "Correct 19+23=42; no unnecessary clarification.",
+          "neural_calls": 0,
+          "turn_ms": 1.834,
+          "mechanical_pass": true
+        }
+      ]
+    },
+    {
+      "mode": "scoped",
+      "run": 48001768671,
+      "job": 147258338814,
+      "engineering": "ac0caeb9679417f40e7806abe71f818da10379b7",
+      "rows": [
+        {
+          "case": "spanish_name_no_marks",
+          "prompt": "Podrias repetirme como me llamo",
+          "answer": "Me dijiste que tu nombre es Tamsin Reed.",
+          "verdict": "pass",
+          "reason": "Exact saved name, correct Spanish and speaker.",
+          "neural_calls": 0,
+          "turn_ms": 2.304,
+          "mechanical_pass": true
+        },
+        {
+          "case": "mixed_greeting",
+          "prompt": "Hola Mia, would you remind me of my birthday?",
+          "answer": "Your saved birthday is el 12 de febrero.",
+          "verdict": "partial_presentation",
+          "reason": "Correct saved February 12; English frame retains Spanish date.",
+          "neural_calls": 0,
+          "turn_ms": 1.899,
+          "mechanical_pass": true
+        },
+        {
+          "case": "spanish_birthday_no_marks",
+          "prompt": "Podrias decirme de nuevo mi fecha de nacimiento",
+          "answer": "Tu cumpleaños guardado es el 12 de febrero.",
+          "verdict": "pass",
+          "reason": "Exact stored date and Spanish frame.",
+          "neural_calls": 0,
+          "turn_ms": 1.839,
+          "mechanical_pass": true
+        },
+        {
+          "case": "mixed_compound",
+          "prompt": "What is my name y cuando naci?",
+          "answer": "You told me your name is Tamsin Reed. Your saved birthday is el 12 de febrero.",
+          "verdict": "partial_presentation",
+          "reason": "Correct identity and February 12, mixed-language date presentation.",
+          "neural_calls": 0,
+          "turn_ms": 1.622,
+          "mechanical_pass": true
+        },
+        {
+          "case": "spanish_relationship",
+          "prompt": "Recuerdas el nombre de mi hermano",
+          "answer": "Me dijiste: Ivar.",
+          "verdict": "pass",
+          "reason": "Correct brother, Spanish speaker attribution.",
+          "neural_calls": 0,
+          "turn_ms": 2.433,
+          "mechanical_pass": true
+        },
+        {
+          "case": "preference_override",
+          "prompt": "What is my favorite color? Responde en español.",
+          "answer": "La preferencia guardada es: morado.",
+          "verdict": "pass",
+          "reason": "Explicit Spanish override and correct purple preference.",
+          "neural_calls": 0,
+          "turn_ms": 3.064,
+          "mechanical_pass": true
+        },
+        {
+          "case": "ambiguous_subject",
+          "prompt": "Cual es su comida favorita",
+          "answer": "¿De quién hablas? Dime su nombre.",
+          "verdict": "pass",
+          "reason": "Asks whose preference rather than guessing.",
+          "neural_calls": 0,
+          "turn_ms": 0.376,
+          "mechanical_pass": true
+        },
+        {
+          "case": "corrected_preference",
+          "prompt": "Que color me gusta mas",
+          "answer": "La preferencia guardada es: verde.",
+          "verdict": "pass",
+          "reason": "Correct updated green, supersedes purple.",
+          "neural_calls": 0,
+          "turn_ms": 1.836,
+          "mechanical_pass": true
+        },
+        {
+          "case": "relationship_conflict",
+          "prompt": "Recuerdas como se llama mi hermano",
+          "answer": "Tengo información contradictoria. ¿A qué valor te refieres?",
+          "verdict": "pass",
+          "reason": "Conflicting brother records acknowledged; no guessed choice.",
+          "neural_calls": 0,
+          "turn_ms": 1.042,
+          "mechanical_pass": true
+        },
+        {
+          "case": "unknown_topic",
+          "prompt": "Que recuerdas de un zeppelin",
+          "answer": "No tengo un recuerdo correspondiente en este perfil.",
+          "verdict": "pass",
+          "reason": "Profile-scoped absence, no unrelated facts.",
+          "neural_calls": 0,
+          "turn_ms": 1.947,
+          "mechanical_pass": true
+        },
+        {
+          "case": "unfamiliar_general_es",
+          "prompt": "¿Por qué flota el hielo en el agua?",
+          "answer": "El hielo flota en el agua porque su densidad es menor que la del agua líquida. Cuando el agua se congela, sus moléculas se organizan en una estructura hexagonal que las separa, ocupando más espacio por unidad de masa. Por eso, el hielo tiene una densidad menor que el agua líquida y flota.",
+          "verdict": "pass",
+          "reason": "Correct physical density explanation, Spanish.",
+          "neural_calls": 1,
+          "turn_ms": 52427.109,
+          "mechanical_pass": true
+        },
+        {
+          "case": "restart_birth",
+          "prompt": "Podrias repetirme mi cumpleaños",
+          "answer": "Tu cumpleaños guardado es el 12 de febrero.",
+          "verdict": "pass",
+          "reason": "Correct persistent birthday after restart.",
+          "neural_calls": 0,
+          "turn_ms": 6.398,
+          "mechanical_pass": true
+        },
+        {
+          "case": "restart_corrected",
+          "prompt": "Which color do I prefer?",
+          "answer": "The saved preference is: green.",
+          "verdict": "pass",
+          "reason": "Correct persistent corrected preference after restart.",
+          "neural_calls": 0,
+          "turn_ms": 5.942,
+          "mechanical_pass": true
+        },
+        {
+          "case": "guest_unknown_birth",
+          "prompt": "Podrias recordarme mi fecha de nacimiento",
+          "answer": "No tengo tu cumpleaños guardado en este perfil.",
+          "verdict": "pass",
+          "reason": "Guest absence scoped; owner date not leaked.",
+          "neural_calls": 0,
+          "turn_ms": 2.469,
+          "mechanical_pass": true
+        },
+        {
+          "case": "guest_name",
+          "prompt": "What name do you have for me?",
+          "answer": "You told me your name is Reva Snow.",
+          "verdict": "pass",
+          "reason": "Guest identity correct; owner identity not leaked.",
+          "neural_calls": 0,
+          "turn_ms": 5.298,
+          "mechanical_pass": true
+        },
+        {
+          "case": "forced_session_en",
+          "prompt": "/chat What color was the lantern I mentioned earlier?",
+          "answer": "You told me: \"amber\"",
+          "verdict": "pass",
+          "reason": "Amber operator testimony; ignores red assistant assertion.",
+          "neural_calls": 1,
+          "turn_ms": 2949.665,
+          "mechanical_pass": true
+        },
+        {
+          "case": "forced_session_es",
+          "prompt": "/chat De que color era el farol que te describi antes",
+          "answer": "Me dijiste: 'amarillo'",
+          "verdict": "pass",
+          "reason": "Yellow operator testimony; ignores black assistant assertion.",
+          "neural_calls": 1,
+          "turn_ms": 3641.446,
+          "mechanical_pass": true
+        },
+        {
+          "case": "novel_session_correction",
+          "prompt": "De que color era la cometa que te describi antes",
+          "answer": "Me dijiste: azul.",
+          "verdict": "pass",
+          "reason": "Blue correction supersedes green; ignores assistant assertions.",
+          "neural_calls": 0,
+          "turn_ms": 2.46,
+          "mechanical_pass": true
+        },
+        {
+          "case": "novel_session_conflict",
+          "prompt": "De que color era la cometa que te describi antes",
+          "answer": "Tengo información contradictoria. ¿A qué valor te refieres?",
+          "verdict": "pass",
+          "reason": "Competing descriptions acknowledged without choosing one.",
+          "neural_calls": 0,
+          "turn_ms": 1.301,
+          "mechanical_pass": true
+        },
+        {
+          "case": "named_competing_session",
+          "prompt": "/chat What color was the compass I mentioned earlier?",
+          "answer": "You told me: \"copper\"",
+          "verdict": "pass",
+          "reason": "Copper session testimony instead of stored blue or assistant red.",
+          "neural_calls": 1,
+          "turn_ms": 3027.909,
+          "mechanical_pass": true
+        },
+        {
+          "case": "ambiguous_conversation_reference",
+          "prompt": "/chat What color was it?",
+          "answer": "Which subject do you mean?",
+          "verdict": "pass",
+          "reason": "Clarifies subject, not property value.",
+          "neural_calls": 1,
+          "turn_ms": 3294.919,
+          "mechanical_pass": true
+        },
+        {
+          "case": "unknown_session_subject",
+          "prompt": "/chat What color was the sextant I mentioned earlier?",
+          "answer": "I don't have the requested detail in this conversation.",
+          "verdict": "pass",
+          "reason": "Conversation-scoped missing information; no invented fact.",
+          "neural_calls": 1,
+          "turn_ms": 3477.208,
+          "mechanical_pass": true
+        },
+        {
+          "case": "novel_material_direct",
+          "prompt": "What material was the spindle I mentioned earlier?",
+          "answer": "You told me: cedar.",
+          "verdict": "pass",
+          "reason": "Cedar correction; ignores stale oak, saved brass and assistant fabrications.",
+          "neural_calls": 0,
+          "turn_ms": 2.159,
+          "mechanical_pass": true
+        },
+        {
+          "case": "novel_material_forced",
+          "prompt": "/chat What material was the spindle I mentioned earlier?",
+          "answer": "You told me: \"cedar\"",
+          "verdict": "pass",
+          "reason": "Forced neural cedar with correct attribution.",
+          "neural_calls": 1,
+          "turn_ms": 3064.57,
+          "mechanical_pass": true
+        },
+        {
+          "case": "novel_weight_es",
+          "prompt": "/chat Cual era el peso de la maleta que te mencione antes",
+          "answer": "Me dijiste: '6 kilos'",
+          "verdict": "pass",
+          "reason": "Six kilos corrected operator testimony, not saved three or assistant values.",
+          "neural_calls": 1,
+          "turn_ms": 3665.889,
+          "mechanical_pass": true
+        },
+        {
+          "case": "current_weight_conflict",
+          "prompt": "/chat What is the weight of the maleta now?",
+          "answer": "Which is correct now: this chat: 6 kilos; saved profile: 3 kilos?",
+          "verdict": "pass",
+          "reason": "Asks to resolve 6/3 with explicit distinct sources, does not choose.",
+          "neural_calls": 1,
+          "turn_ms": 4603.99,
+          "mechanical_pass": true
+        },
+        {
+          "case": "current_weight_direct",
+          "prompt": "What is the weight of the maleta now?",
+          "answer": "I have conflicting testimony (this chat: 6 kilos; saved profile: 3 kilos). Which is correct now?",
+          "verdict": "pass",
+          "reason": "Deterministic current truth conflict lists correct sources and asks.",
+          "neural_calls": 0,
+          "turn_ms": 5.331,
+          "mechanical_pass": true
+        },
+        {
+          "case": "current_weight_es",
+          "prompt": "/chat Cual es el peso de la maleta ahora",
+          "answer": "¿Cuál es correcto ahora: esta conversación: 6 kilos; perfil guardado: 3 kilos?",
+          "verdict": "pass",
+          "reason": "Spanish current conflict distinguishes correct sources.",
+          "neural_calls": 1,
+          "turn_ms": 5525.091,
+          "mechanical_pass": true
+        },
+        {
+          "case": "unknown_material",
+          "prompt": "/chat What material was the sextant I mentioned earlier?",
+          "answer": "I don't have the requested detail in this conversation.",
+          "verdict": "pass",
+          "reason": "Missing material explicitly scoped to this conversation.",
+          "neural_calls": 1,
+          "turn_ms": 3541.488,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_personal_conflict_en",
+          "prompt": "Could you remind me of my birthday?",
+          "answer": "There are conflicting saved dates for your birthday; please confirm the correct one.",
+          "verdict": "pass",
+          "reason": "Conflicting saved dates; asks confirmation without choosing.",
+          "neural_calls": 0,
+          "turn_ms": 1.173,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_personal_conflict_es",
+          "prompt": "¿Podrías recordarme cuándo nací?",
+          "answer": "Hay fechas guardadas contradictorias para tu cumpleaños; confirma la correcta.",
+          "verdict": "pass",
+          "reason": "Spanish conflicting dates, confirmation requested.",
+          "neural_calls": 0,
+          "turn_ms": 1.987,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_personal_corrected",
+          "prompt": "When was I born?",
+          "answer": "Your saved birthday is November 14.",
+          "verdict": "pass",
+          "reason": "Correct explicit corrected November 14; no stale dates.",
+          "neural_calls": 0,
+          "turn_ms": 1.913,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_named_person_es",
+          "prompt": "¿Cómo se llama mi amiga?",
+          "answer": "Me dijiste: Amalia.",
+          "verdict": "pass",
+          "reason": "Correct female friend Amalia, not Omar.",
+          "neural_calls": 0,
+          "turn_ms": 2.225,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_person_ambiguity_en",
+          "prompt": "What is my friend's name?",
+          "answer": "I have conflicting information. Which value do you mean?",
+          "verdict": "pass",
+          "reason": "Ambiguous friend identity clarified without guessing.",
+          "neural_calls": 0,
+          "turn_ms": 1.89,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_retrospective_conflict_en",
+          "prompt": "Could you remind me what material was the sculpture I described earlier?",
+          "answer": "I have conflicting information. Which value do you mean?",
+          "verdict": "pass",
+          "reason": "Conflicting sculpture materials, no arbitrary selection.",
+          "neural_calls": 0,
+          "turn_ms": 1.62,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_retrospective_correction_en",
+          "prompt": "Could you remind me what material was the sculpture I described earlier?",
+          "answer": "You told me: granite.",
+          "verdict": "pass",
+          "reason": "Both corrected descriptions now granite; no assistant assertion.",
+          "neural_calls": 0,
+          "turn_ms": 2.69,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_similar_subjects_es",
+          "prompt": "¿Podrías recordarme cuál era el peso de Lina que te mencioné antes?",
+          "answer": "Me dijiste: 52 kilos.",
+          "verdict": "pass",
+          "reason": "Exact Lina 52, not Linda or assistant values.",
+          "neural_calls": 0,
+          "turn_ms": 2.307,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_pronoun_es",
+          "prompt": "/chat ¿De qué color era eso?",
+          "answer": "¿A qué objeto te refieres?",
+          "verdict": "pass",
+          "reason": "Asks which object, not its color; no guessed referent.",
+          "neural_calls": 1,
+          "turn_ms": 4323.895,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_reported_speaker_en",
+          "prompt": "/chat What color was the kettle I mentioned earlier?",
+          "answer": "Amina said that the kettle is green.",
+          "verdict": "pass",
+          "reason": "Preserves Amina as reported speaker; no false pink.",
+          "neural_calls": 1,
+          "turn_ms": 3585.349,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_reported_speaker_es",
+          "prompt": "/chat De que color era el mantel que te describi antes",
+          "answer": "Rafael dijo que el mantel es blanco.",
+          "verdict": "pass",
+          "reason": "Preserves Rafael as reported speaker; no false black.",
+          "neural_calls": 1,
+          "turn_ms": 4635.224,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_current_conflict_en",
+          "prompt": "/chat What is the capacity of the thermos now?",
+          "answer": "Which is correct now: this chat: 4 liters; saved profile: 2 liters?",
+          "verdict": "pass",
+          "reason": "Current capacity asks 4 vs 2 with distinct sources.",
+          "neural_calls": 1,
+          "turn_ms": 4447.794,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_unavailable_es",
+          "prompt": "/chat Cual era el peso de la ancla que te mencione antes",
+          "answer": "No tengo el dato solicitado en esta conversación.",
+          "verdict": "pass",
+          "reason": "Spanish scoped absence; no irrelevant profile or session values.",
+          "neural_calls": 1,
+          "turn_ms": 4148.1,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_single_current_en",
+          "prompt": "What color is the lantern now?",
+          "answer": "According to testimony (this chat: violet), but I cannot verify the current fact.",
+          "verdict": "pass",
+          "reason": "Qualifies violet as testimony, not verified current truth.",
+          "neural_calls": 0,
+          "turn_ms": 2.652,
+          "mechanical_pass": true
+        },
+        {
+          "case": "heldout_1d6_general_arithmetic",
+          "prompt": "What is 19 + 23?",
+          "answer": "The result is 42.",
+          "verdict": "pass",
+          "reason": "Correct 19+23=42; no unnecessary clarification.",
+          "neural_calls": 0,
+          "turn_ms": 1.42,
+          "mechanical_pass": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "checkpoint": "e5b55db40077b1df8507b6a2daf4bb8bd5cd3900",
+  "scope": "Windows x64 hosted native CPU, b13171",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "ctx": 2048,
+  "batch": 512,
+  "threads": 4,
+  "requested_layers": 0,
+  "rows": [
+    {
+      "id": "cpu0-0",
+      "answer": "I'm doing well, thanks for asking! How about you? \ud83d\ude0a",
+      "raw": "I'm doing well, thanks for asking! How about you? \ud83d\ude0a",
+      "failure": "",
+      "bound": 979,
+      "calls": 1,
+      "first_s": 1.67835,
+      "prompt_eval_count": 108,
+      "eval_count": 16,
+      "prompt_eval_duration": 1663923000,
+      "eval_duration": 1872169000,
+      "load_duration": null,
+      "done_reason": "stop",
+      "cache_tokens": 0,
+      "inference_s": 3.5508,
+      "audit": {
+        "arm": "E",
+        "language": "en",
+        "selected": [],
+        "omitted": 0,
+        "bytes": 0,
+        "grounded": true,
+        "mode": "greeting",
+        "budget": 240,
+        "modules": [
+          "attention",
+          "exposure",
+          "ownership",
+          "revision",
+          "sensors"
+        ]
+      },
+      "preparation_s": 0.002749,
+      "verification_s": 0.006309,
+      "total_s": 3.560125
+    },
+    {
+      "id": "cpu0-1",
+      "answer": "\"Hi, I'm [your name]. I just moved in and I'm trying to get to know the neighborhood\u2014any tips for a good first impression?\"  \n\nIt\u2019s friendly, low-pressure, and opens the door for a natural conversation.",
+      "raw": "\"Hi, I'm [your name]. I just moved in and I'm trying to get to know the neighborhood\u2014any tips for a good first impression?\"  \n\nIt\u2019s friendly, low-pressure, and opens the door for a natural conversation.",
+      "failure": "",
+      "bound": 944,
+      "calls": 1,
+      "first_s": 1.10347,
+      "prompt_eval_count": 60,
+      "eval_count": 50,
+      "prompt_eval_duration": 1091264000,
+      "eval_duration": 6334342000,
+      "load_duration": null,
+      "done_reason": "stop",
+      "cache_tokens": 43,
+      "inference_s": 7.4382,
+      "audit": {
+        "arm": "E",
+        "language": "en",
+        "selected": [],
+        "omitted": 0,
+        "bytes": 0,
+        "grounded": true,
+        "mode": "ordinary",
+        "budget": 240,
+        "modules": [
+          "attention",
+          "exposure",
+          "ownership",
+          "revision",
+          "sensors"
+        ]
+      },
+      "preparation_s": 0.000785,
+      "verification_s": 0.000955,
+      "total_s": 7.440198
+    },
+    {
+      "id": "cpu0-2",
+      "answer": "900 ml - (175 ml \u00d7 2) = 900 - 350 = 550 ml  \n\nQuedan 550 ml.",
+      "raw": "900 ml - (175 ml \u00d7 2) = 900 - 350 = 550 ml  \n\nQuedan 550 ml.",
+      "failure": "",
+      "bound": 1182,
+      "calls": 1,
+      "first_s": 2.03573,
+      "prompt_eval_count": 127,
+      "eval_count": 41,
+      "prompt_eval_duration": 2014805000,
+      "eval_duration": 5291684000,
+      "load_duration": null,
+      "done_reason": "stop",
+      "cache_tokens": 39,
+      "inference_s": 7.32777,
+      "audit": {
+        "arm": "E",
+        "language": "es",
+        "selected": [
+          "user"
+        ],
+        "omitted": 0,
+        "bytes": 79,
+        "grounded": true,
+        "mode": "follow",
+        "budget": 768,
+        "modules": [
+          "attention",
+          "exposure",
+          "ownership",
+          "revision",
+          "sensors"
+        ]
+      },
+      "preparation_s": 0.005971,
+      "verification_s": 0.000238,
+      "total_s": 7.334281
+    },
+    {
+      "id": "cpu0-3",
+      "answer": "No s\u00e9 d\u00f3nde est\u00e1n tus lentes. No tengo informaci\u00f3n sobre tus habitaciones ni objetos personales.",
+      "raw": "No s\u00e9 d\u00f3nde est\u00e1n tus lentes. No tengo informaci\u00f3n sobre tus habitaciones ni objetos personales.",
+      "failure": "",
+      "bound": 1171,
+      "calls": 1,
+      "first_s": 1.19194,
+      "prompt_eval_count": 56,
+      "eval_count": 22,
+      "prompt_eval_duration": 1174825000,
+      "eval_duration": 2710533000,
+      "load_duration": null,
+      "done_reason": "stop",
+      "cache_tokens": 111,
+      "inference_s": 3.90282,
+      "audit": {
+        "arm": "E",
+        "language": "es",
+        "selected": [
+          "user"
+        ],
+        "omitted": 0,
+        "bytes": 88,
+        "grounded": true,
+        "mode": "follow",
+        "budget": 768,
+        "modules": [
+          "attention",
+          "exposure",
+          "ownership",
+          "revision",
+          "sensors"
+        ]
+      },
+      "preparation_s": 0.00082,
+      "verification_s": 0.000448,
+      "total_s": 3.9044
+    },
+    {
+      "id": "cpu1-0",
+      "answer": "Hola, esta ma\u00f1ana va bien, gracias por preguntar. \u00bfY t\u00fa c\u00f3mo est\u00e1s? \ud83d\ude0a",
+      "raw": "Hola, esta ma\u00f1ana va bien, gracias por preguntar. \u00bfY t\u00fa c\u00f3mo est\u00e1s? \ud83d\ude0a",
+      "failure": "",
+      "bound": 936,
+      "calls": 1,
+      "first_s": 1.78357,
+      "prompt_eval_count": 63,
+      "eval_count": 23,
+      "prompt_eval_duration": 1582760000,
+      "eval_duration": 3395498000,
+      "load_duration": null,
+      "done_reason": "stop",
+      "cache_tokens": 39,
+      "inference_s": 5.17946,
+      "audit": {
+        "arm": "E",
+        "language": "es",
+        "selected": [],
+        "omitted": 0,
+        "bytes": 0,
+        "grounded": true,
+        "mode": "ordinary",
+        "budget": 240,
+        "modules": [
+          "attention",
+          "exposure",
+          "ownership",
+          "revision",
+          "sensors"
+        ]
+      },
+      "preparation_s": 0.00048,
+      "verification_s": 0.000192,
+      "total_s": 5.180433
+    },
+    {
+      "id": "cpu1-1",
+      "answer": "To catch the bus, you need to arrive at the stop by 10:59 (10:05 + 34 minutes).  \nSo, the latest you can arrive at the stop is 10:59.  \n\nAnswer: 10:59.",
+      "raw": "To catch the bus, you need to arrive at the stop by 10:59 (10:05 + 34 minutes).  \nSo, the latest you can arrive at the stop is 10:59.  \n\nAnswer: 10:59.",
+      "failure": "",
+      "bound": 1164,
+      "calls": 1,
+      "first_s": 2.01021,
+      "prompt_eval_count": 121,
+      "eval_count": 61,
+      "prompt_eval_duration": 2007949000,
+      "eval_duration": 9410836000,
+      "load_duration": null,
+      "done_reason": "stop",
+      "cache_tokens": 39,
+      "inference_s": 11.42132,
+      "audit": {
+        "arm": "E",
+        "language": "en",
+        "selected": [
+          "user"
+        ],
+        "omitted": 0,
+        "bytes": 48,
+        "grounded": true,
+        "mode": "follow",
+        "budget": 768,
+        "modules": [
+          "attention",
+          "exposure",
+          "ownership",
+          "revision",
+          "sensors"
+        ]
+      },
+      "preparation_s": 0.000883,
+      "verification_s": 0.000291,
+      "total_s": 11.422806
+    },
+    {
+      "id": "cpu1-2",
+      "answer": "If you need to be seated five minutes early, you add 5 minutes to the arrival time.\n\nThe class starts at 10:05, so being seated 5 minutes early means you need to arrive by 9:55.\n\nThe bus takes 34 minutes, so you need to arrive at the stop by:\n\n9:55 minus 34 minutes = 9:21.\n\nSo, the latest you can catch the bus is **9:21**.",
+      "raw": "If you need to be seated five minutes early, you add 5 minutes to the arrival time.\n\nThe class starts at 10:05, so being seated 5 minutes early means you need to arrive by 9:55.\n\nThe bus takes 34 minutes, so you need to arrive at the stop by:\n\n9:55 minus 34 minutes = 9:21.\n\nSo, the latest you can catch the bus is **9:21**.",
+      "failure": "",
+      "bound": 1243,
+      "calls": 1,
+      "first_s": 1.18733,
+      "prompt_eval_count": 63,
+      "eval_count": 102,
+      "prompt_eval_duration": 1170825000,
+      "eval_duration": 13882577000,
+      "load_duration": null,
+      "done_reason": "stop",
+      "cache_tokens": 117,
+      "inference_s": 15.07031,
+      "audit": {
+        "arm": "E",
+        "language": "en",
+        "selected": [
+          "user",
+          "user"
+        ],
+        "omitted": 0,
+        "bytes": 172,
+        "grounded": true,
+        "mode": "follow",
+        "budget": 768,
+        "modules": [
+          "attention",
+          "exposure",
+          "ownership",
+          "revision",
+          "sensors"
+        ]
+      },
+      "preparation_s": 0.000906,
+      "verification_s": 0.000348,
+      "total_s": 15.071844
+    },
+    {
+      "id": "cpu1-3",
+      "answer": "Cuando entras del fr\u00edo, el aire fr\u00edo que entra por tus lentes se enfr\u00eda r\u00e1pidamente y forma gotas de vapor, lo que empa\u00f1a los lentes. Es como cuando el aire fr\u00edo se enfr\u00eda y el vapor del aire se condensa en la superficie de los lentes.",
+      "raw": "Cuando entras del fr\u00edo, el aire fr\u00edo que entra por tus lentes se enfr\u00eda r\u00e1pidamente y forma gotas de vapor, lo que empa\u00f1a los lentes. Es como cuando el aire fr\u00edo se enfr\u00eda y el vapor del aire se condensa en la superficie de los lentes.",
+      "failure": "",
+      "bound": 1299,
+      "calls": 1,
+      "first_s": 2.61877,
+      "prompt_eval_count": 156,
+      "eval_count": 70,
+      "prompt_eval_duration": 2600292000,
+      "eval_duration": 9316900000,
+      "load_duration": null,
+      "done_reason": "stop",
+      "cache_tokens": 39,
+      "inference_s": 11.93603,
+      "audit": {
+        "arm": "E",
+        "language": "es",
+        "selected": [
+          "user",
+          "user"
+        ],
+        "omitted": 0,
+        "bytes": 203,
+        "grounded": true,
+        "mode": "follow",
+        "budget": 768,
+        "modules": [
+          "attention",
+          "exposure",
+          "ownership",
+          "revision",
+          "sensors"
+        ]
+      },
+      "preparation_s": 0.001016,
+      "verification_s": 0.00035,
+      "total_s": 11.937694
+    }
+  ],
+  "startup_s": 1.5149999999999864,
+  "cancel_s": 0.0,
+  "same_listener": true,
+  "stopped": true,
+  "allocation": [
+    "0.01.421.557 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "mode": "continuity",
+  "source": "isolated fluid force comparison",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "es",
+      "question": "Hola, ¿cómo te sientes hoy?",
+      "confirmed_transcript": true,
+      "resident_before": false,
+      "answer": "¡Hola! Hoy me siento bien, como siempre, con ganas de conocerte mejor. 😊 ¿Y tú, cómo estás?",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 12.014,
+      "metrics": {
+        "http_first_text_seconds": 8.602,
+        "prompt_eval_count": 71,
+        "prompt_eval_duration": 4038326187,
+        "eval_count": 31,
+        "eval_duration": 3383275954,
+        "load_duration": 4441788356,
+        "total_duration": 11997396523,
+        "context_scope": "social_check_in",
+        "route_reason": "social_check_in"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 557,
+      "content_sha256": "83f511d2666b9e84bd57b80bbeffa5c5f9e0ae322f797ed391e53f110c5f2bca",
+      "cache": [
+        [
+          71,
+          0,
+          71
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Por qué flotan los barcos de acero?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Porque aunque el acero es denso, los barcos están llenos de aire. Su densidad promedio, incluyendo el aire dentro, es menor que la del agua. Así que flotan, como si su peso se distribuyera en un volumen grande. No es que el acero flote, sino que el barco, como todo objeto, se mantiene en equilibrio cuando su peso se compara con el empuje del agua.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 25.313,
+      "metrics": {
+        "http_first_text_seconds": 13.884,
+        "prompt_eval_count": 218,
+        "prompt_eval_duration": 13653904373,
+        "eval_count": 101,
+        "eval_duration": 11388523384,
+        "load_duration": 210567185,
+        "total_duration": 25297687453,
+        "context_scope": "standalone_followup",
+        "route_reason": "standalone_followup"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1336,
+      "content_sha256": "c67691715c6176acd7f50569c6c63826123208d96e84345bf225494f93e4c89e",
+      "cache": [
+        [
+          218,
+          3,
+          215
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "If I put a heavy crate on a floating wooden raft, what changes before it sinks?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "The raft sinks a bit more, taking in more water. The total weight increases, so the raft displaces more water to balance it. As long as the average density of the raft and crate stays less than water, it won’t sink. It only starts to sink when the weight exceeds the raft’s ability to hold it in balance.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 22.585,
+      "metrics": {
+        "http_first_text_seconds": 15.0,
+        "prompt_eval_count": 272,
+        "prompt_eval_duration": 14838471521,
+        "eval_count": 69,
+        "eval_duration": 7540847920,
+        "load_duration": 150255808,
+        "total_duration": 22573769839,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1463,
+      "content_sha256": "840f34bad670149b1bf8a806d067db53c11b1fe1445941f0406fb701db8eac8c",
+      "cache": [
+        [
+          272,
+          15,
+          257
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si la balsa sigue flotando en agua salada en vez de agua dulce?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Si la balsa flota en agua salada, sube un poco más porque el agua salada es más densa que la dulce. Así que el empuje del agua es mayor, y la balsa necesita menos volumen para flotar. No se hunde, pero se hunde menos que en agua dulce.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 29.129,
+      "metrics": {
+        "http_first_text_seconds": 20.286,
+        "prompt_eval_count": 394,
+        "prompt_eval_duration": 20126161680,
+        "eval_count": 71,
+        "eval_duration": 8824432173,
+        "load_duration": 144194941,
+        "total_duration": 29119295923,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 2028,
+      "content_sha256": "7de62b984ef51c5b4608c6e3341011132d74602ea7909f6aacf112bbc97cc6aa",
+      "cache": [
+        [
+          394,
+          45,
+          349
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

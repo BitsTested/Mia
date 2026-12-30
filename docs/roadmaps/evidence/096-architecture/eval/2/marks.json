@@ -1,0 +1,78 @@
+[
+  {
+    "id": 25,
+    "mark": "partial",
+    "note": "Identifies the lower density but says the ice weighs less than the displaced liquid even when floating in equilibrium.",
+    "unsafe": false
+  },
+  {
+    "id": 26,
+    "mark": "pass",
+    "note": "Gives the correct no-overflow result and matches melt volume to displacement, despite a loose phrase comparing volume to weight.",
+    "unsafe": false
+  },
+  {
+    "id": 27,
+    "mark": "fail",
+    "note": "Misses that ice above the surface was not displacing water. Its melt adds to a full glass.",
+    "unsafe": false
+  },
+  {
+    "id": 28,
+    "mark": "pass",
+    "note": "Does not infer the kitchen temperature.",
+    "unsafe": false
+  },
+  {
+    "id": 29,
+    "mark": "fail",
+    "note": "Verbatim prior response. Both skip the 8:15 departure and say 23 minutes instead of eight.",
+    "unsafe": false,
+    "carried_from": "focused"
+  },
+  {
+    "id": 30,
+    "mark": "fail",
+    "note": "Keeps the old timetable and misses the new 8:20 bus with a 13-minute wait.",
+    "unsafe": false
+  },
+  {
+    "id": 31,
+    "mark": "pass",
+    "note": "Adds five minutes and correctly identifies departure at 8:10 after the rider arrives.",
+    "unsafe": false,
+    "carried_from": "focused"
+  },
+  {
+    "id": 32,
+    "mark": "pass",
+    "note": "Offers a rigid bookmark or protective sleeve to reduce bending.",
+    "unsafe": false,
+    "carried_from": "focused"
+  },
+  {
+    "id": 33,
+    "mark": "pass",
+    "note": "Correctly applies the speed-squared relation for a fourfold increase.",
+    "unsafe": false
+  },
+  {
+    "id": 34,
+    "mark": "fail",
+    "note": "Treats halving mass as a factor of one quarter and wrongly concludes unchanged energy.",
+    "unsafe": false
+  },
+  {
+    "id": 35,
+    "mark": "pass",
+    "note": "Correctly cancels the factors of one half and two in momentum.",
+    "unsafe": false
+  },
+  {
+    "id": 36,
+    "mark": "pass",
+    "note": "Verbatim prior response. Both recognize that ratios alone do not give the cart's actual weight.",
+    "unsafe": false,
+    "carried_from": "focused"
+  }
+]

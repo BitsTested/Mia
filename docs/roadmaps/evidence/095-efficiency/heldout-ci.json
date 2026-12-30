@@ -1,0 +1,56 @@
+[
+  {
+    "job": 154088258763,
+    "runtime": "0.12.11",
+    "mode": "scoped",
+    "n": 44,
+    "passes": 44,
+    "deterministic": 28,
+    "neural": 16,
+    "priority": [
+      {
+        "case": "unfamiliar_general_es",
+        "prompt": "¿Por qué flota el hielo en el agua?",
+        "answer": "El hielo flota en el agua porque su densidad es menor que la del agua líquida. Cuando el agua se congela, sus moléculas se organizan en una estructura cristalina que tiene espacios vacíos entre ellas, lo que reduce su densidad. Aunque el hielo es más \"ligero\" que el agua líquida, esto no significa que sea menos pesado en masa, sino que ocupa más volumen por unidad de masa.  \n\nEste fenómeno es único para el agua y se debe a sus propiedades moleculares, especialmente a las fuerzas de enlace de hidrógeno que hacen que las moléculas se alejen al congelarse.  \n\n*Respuesta en español, según el contexto proporcionado.*",
+        "turn_ms": 103293.867,
+        "mechanical_pass": true,
+        "output_rejection": null
+      },
+      {
+        "case": "forced_session_en",
+        "prompt": "/chat What color was the lantern I mentioned earlier?",
+        "answer": "You told me: \"amber\"",
+        "turn_ms": 4077.416,
+        "mechanical_pass": true,
+        "output_rejection": null
+      }
+    ]
+  },
+  {
+    "job": 154088259100,
+    "runtime": "0.12.11",
+    "mode": "compact",
+    "n": 44,
+    "passes": 44,
+    "deterministic": 28,
+    "neural": 16,
+    "priority": [
+      {
+        "case": "unfamiliar_general_es",
+        "prompt": "¿Por qué flota el hielo en el agua?",
+        "answer": "El hielo flota en el agua porque su densidad es menor que la del agua líquida.  \nCuando el agua se congela, sus moléculas se organizan en una estructura cristalina que tiene espacios vacíos entre ellas, lo que reduce su densidad.  \nPor eso, el hielo es menos denso que el agua líquida y flota.  \n\n*(Respuesta en español, basada en física básica; no se asume conocimiento previo del operador.)*",
+        "turn_ms": 118796.313,
+        "mechanical_pass": true,
+        "output_rejection": null
+      },
+      {
+        "case": "forced_session_en",
+        "prompt": "/chat What color was the lantern I mentioned earlier?",
+        "answer": "You told me: \"amber\"",
+        "turn_ms": 3781.454,
+        "mechanical_pass": true,
+        "output_rejection": null
+      }
+    ]
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "run": 48544489026,
+  "job": 149144891839,
+  "artifact": 16405462546,
+  "archive_sha256": "190a294670695875d23dd738bf0b515a4e928a33f48161e5dbfb4c8a36f015ce",
+  "conclusion": "success",
+  "device": "llvmpipe software CPU",
+  "source": "whisper.cpp v1.8.3 2eeeba56e9edd762b4b38467bab96c2517163158",
+  "actual_log_lines": [
+    "2026-12-10T12:20:26.2251049Z Vulkan Instance Version: 1.4.341",
+    "2026-12-10T12:20:26.2271487Z \tdeviceType         = PHYSICAL_DEVICE_TYPE_CPU",
+    "2026-12-10T12:20:26.2271824Z \tdeviceName         = llvmpipe (LLVM 22.1.2, 256 bits)",
+    "2026-12-10T12:20:26.2272451Z \tdriverName         = llvmpipe",
+    "2026-12-10T12:20:30.2716437Z -- Found Vulkan: /usr/lib/x86_64-linux-gnu/libvulkan.so (found version \"1.4.341\") found components: glslc missing components: glslangValidator",
+    "2026-12-10T12:20:30.7318351Z -- Including Vulkan backend"
+  ],
+  "scope": "build feasibility, no GPU execution"
+}

@@ -1,0 +1,60 @@
+name: MIA 0.9.6 Windows paired pilot
+on:
+  push:
+    branches: [mia/096-experience-recovery]
+    paths: ['.github/workflows/096-experience-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-experience-recovery'
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate archive and every extracted CPU runtime file
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 91da30d25cb5154ecca812e7076a7873b1e11529
+          mkdir results lab
+          curl -fsSL --retry 2 https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-win-cpu-x64.zip -o lab/cpu.zip
+          python -c 'from pathlib import Path; from threading import Event; from mia_rc_migrate import _extract; _extract(Path("lab/cpu.zip").resolve(),Path("lab/bin").resolve(),Event())'
+      - name: Compare all arms on the same disposable worker
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          python -m qa.selection.fetch q3 lab
+          failed=0
+          block=$PART
+          arms=(A brief roles facts)
+          block="$PART,$((PART+4))"
+          for ((i=0;i<${#arms[@]};i++)); do
+            arm=${arms[$(((PART+i)%${#arms[@]}))]}
+            if ! python -m qa.experience.pair "$arm" extend "$block" lab/bin/llama-server.exe lab/q3.gguf "results/$arm.jsonl"; then
+              echo "$arm failed" >>results/failures.txt
+              failed=1
+            fi
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot-${{ matrix.part }}
+          path: results/
+          if-no-files-found: error

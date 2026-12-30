@@ -1,0 +1,14 @@
+{
+  "run": 48497374903,
+  "job": 148982891088,
+  "conclusion": "failure",
+  "root_cause": "curl exit28 after 300s limit during 517000277-byte SLR75 female ZIP transfer, three attempts; last received286311946 bytes. Dependencies installed; model setup and recognition never reached; no artifact. No demonstrated license denial, corpus parser error or ASR failure.",
+  "actual_log_lines": [
+    "2026-12-10T07:39:10.4158855Z Successfully installed anyio-4.16.0 av-19.0.2 cffi-2.1.1 click-8.5.1 ctranslate2-4.9.2 faster-whisper-1.2.1 filelock-4.4.2 flatbuffers-25.12.19 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.2 httpcore2-2.18.1 httpx2-2.18.1 huggingface-hub-2.6.0 idna-3.21 numpy-2.5.5 onnxruntime-1.32.0 packaging-26.4 protobuf-7.37.0 pycparser-3.12 pyyaml-6.0.4 scipy-1.18.1 sounddevice-0.5.6 tokenizers-0.23.3 tqdm-4.70.1 truststore-0.10.5 typing-extensions-4.16.0",
+    "2026-12-10T07:54:15.4261508Z Traceback (most recent call last):",
+    "2026-12-10T07:54:15.4408609Z     raise CalledProcessError(retcode, process.args,",
+    "2026-12-10T07:54:15.4410034Z subprocess.CalledProcessError: Command '['curl', '--fail', '--location', '--retry', '2', '--max-time', '300', 'https://openslr.trmal.net/resources/75/es_ve_female.zip', '-o', 'evidence-1ec2-human/corpus/es_ve_female.zip']' returned non-zero exit status 28.",
+    "2026-12-10T07:54:15.7664923Z ##[warning]No files were found with the provided path: evidence-1ec2-human/corpus/corpus.json"
+  ],
+  "source": "original terminal job logs"
+}

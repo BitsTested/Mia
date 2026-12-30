@@ -1,0 +1,95 @@
+{
+  "mode": "app",
+  "source": "3420b71195d8641e48f2614b73b7011b9e91acf1",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "Intel64 Family 6 Model 207 Stepping 2, GenuineIntel",
+  "quota": null,
+  "cpus": 4,
+  "system": "Windows",
+  "rows": [
+    {
+      "language": "en",
+      "question": "Why does a towel dry faster in a breeze?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "A towel dries faster in a breeze because the wind removes the layer of moist air that forms on its surface. When a towel is wet, water evaporates from its surface into the surrounding air. If the air around it is still, it becomes saturated with moisture, slowing down evaporation. A breeze moves this humid air away, replacing it with drier air, which allows more water to evaporate quickly. This is a physical process driven by air movement and humidity differences.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 25.865,
+      "metrics": {
+        "http_first_text_seconds": 17.421,
+        "prompt_eval_count": 159,
+        "prompt_eval_duration": 10855497000,
+        "eval_count": 97,
+        "eval_duration": 12749192500,
+        "load_duration": 1790322600,
+        "total_duration": 25516486600,
+        "context_scope": "fresh_standalone"
+      },
+      "options": {
+        "num_ctx": 8192,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1012,
+      "content_sha256": "fe1adfaa29c7bf108a1eec59d039dfeb38452eaceacfc2a33bf61f9fdb9a40a7",
+      "cache": [],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Por qué se empaña un espejo después de una ducha?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Porque el aire dentro de la habitación, al estar caliente y húmedo tras la ducha, tiene una temperatura superior a la del espejo. Cuando el aire frío del espejo se encuentra con el vapor de agua del aire caliente, este se enfría y su humedad se reduce hasta que alcanza el punto de rocío, que es la temperatura a la que el vapor de agua se convierte en gotas líquidas. Así, el agua se condensa en el espejo.\n\nLa clave es que el aire húmedo de la ducha tiene una alta humedad relativa, y al tocar el espejo frío, el vapor de agua se enfría y se vuelve líquido. Esto ocurre porque el punto de rocío del aire (la temperatura a la que se forma condensación) es mayor que la temperatura del espejo.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 33.18,
+      "metrics": {
+        "http_first_text_seconds": 10.305,
+        "prompt_eval_count": 232,
+        "prompt_eval_duration": 6812922300,
+        "eval_count": 192,
+        "eval_duration": 25865475800,
+        "load_duration": 113407700,
+        "total_duration": 32973741400,
+        "context_scope": "fresh_standalone"
+      },
+      "options": {
+        "num_ctx": 8192,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1424,
+      "content_sha256": "fece50246bea8a1f8076d42facc69a8d322847851e8f568181062f05dd971b41",
+      "cache": [],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ]
+    }
+  ]
+}

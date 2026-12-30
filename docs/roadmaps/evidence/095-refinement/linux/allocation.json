@@ -1,0 +1,118 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "version": "0.15.6",
+  "purpose": "one-token allocation only",
+  "arms": {
+    "alternating": [
+      {
+        "requested": 4096,
+        "resident": 4096,
+        "seconds": 8.9331,
+        "bytes": 3497206784,
+        "vram": 0,
+        "load_ns": 8500854664,
+        "prompt_tokens": 3,
+        "output_tokens": 1,
+        "offload": [
+          "offloaded 0/37 layers to GPU"
+        ],
+        "runner_starts": 1
+      },
+      {
+        "requested": 2048,
+        "resident": 2048,
+        "seconds": 2.7091,
+        "bytes": 3193119744,
+        "vram": 0,
+        "load_ns": 2302546992,
+        "prompt_tokens": 3,
+        "output_tokens": 1,
+        "offload": [
+          "offloaded 0/37 layers to GPU"
+        ],
+        "runner_starts": 1
+      },
+      {
+        "requested": 4096,
+        "resident": 4096,
+        "seconds": 3.3289,
+        "bytes": 3497206784,
+        "vram": 0,
+        "load_ns": 2789810503,
+        "prompt_tokens": 3,
+        "output_tokens": 1,
+        "offload": [
+          "offloaded 0/37 layers to GPU"
+        ],
+        "runner_starts": 1
+      },
+      {
+        "requested": 2048,
+        "resident": 2048,
+        "seconds": 2.422,
+        "bytes": 3193119744,
+        "vram": 0,
+        "load_ns": 1969345315,
+        "prompt_tokens": 3,
+        "output_tokens": 1,
+        "offload": [
+          "offloaded 0/37 layers to GPU"
+        ],
+        "runner_starts": 1
+      }
+    ],
+    "stable": [
+      {
+        "requested": 4096,
+        "resident": 4096,
+        "seconds": 3.0135,
+        "bytes": 3497206784,
+        "vram": 0,
+        "load_ns": 2629443875,
+        "prompt_tokens": 3,
+        "output_tokens": 1,
+        "offload": [
+          "offloaded 0/37 layers to GPU"
+        ],
+        "runner_starts": 1
+      },
+      {
+        "requested": 4096,
+        "resident": 4096,
+        "seconds": 0.4175,
+        "bytes": 3497206784,
+        "vram": 0,
+        "load_ns": 269781734,
+        "prompt_tokens": 3,
+        "output_tokens": 1,
+        "offload": [],
+        "runner_starts": 0
+      },
+      {
+        "requested": 4096,
+        "resident": 4096,
+        "seconds": 0.4101,
+        "bytes": 3497206784,
+        "vram": 0,
+        "load_ns": 245298859,
+        "prompt_tokens": 3,
+        "output_tokens": 1,
+        "offload": [],
+        "runner_starts": 0
+      },
+      {
+        "requested": 4096,
+        "resident": 4096,
+        "seconds": 0.3379,
+        "bytes": 3497206784,
+        "vram": 0,
+        "load_ns": 221723578,
+        "prompt_tokens": 3,
+        "output_tokens": 1,
+        "offload": [],
+        "runner_starts": 0
+      }
+    ]
+  }
+}

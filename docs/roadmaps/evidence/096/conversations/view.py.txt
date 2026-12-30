@@ -1,0 +1,44 @@
+"""Build an offline, escaped, side-by-side model answer index from the reviewed evidence."""
+import json,html
+from pathlib import Path
+def esc(text):
+    return html.escape(text).replace("\n", "&#10;")
+d=Path('docs/roadmaps/evidence/096')
+target=d/'conversations'/'MIA-096-reply-review.html'
+parts=['''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIA 0.9.6 · Reply review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f6f6f2;color:#202832;font:16px/1.52 system-ui,sans-serif;padding:0 20px 5em}header{padding:36px 0 8px}h1{margin:.25em 0;letter-spacing:-.045em;font-size:clamp(2rem,5vw,3rem)}header p{max-width:76ch}small,aside{color:#4a5666}strong{font-weight:650}section{padding:20px;margin:16px 0 0;background:white;border:1px solid #d8dfdf;border-radius:12px}h3{margin:.4em 0;line-height:1.35}main{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:16px;border-top:1px solid #d7dddd;padding:14px 0}article{min-width:0}article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.5em 0}b{font-size:14px;border-radius:5px;padding:2px 7px;margin-left:6px}b.pass{background:#d6f0e4;color:#06563d}b.partial{background:#fce6bc;color:#7a4305}b.fail{background:#fddfdf;color:#912332}nav{position:sticky;top:0;display:flex;gap:8px;padding:12px 0;flex-wrap:wrap;background:#f6f6f2;align-items:center;box-shadow:0 1px #d7dddd}select,input{font:inherit;background:white;color:#202832;padding:.42em;border:1px solid #778790;border-radius:6px;max-width:100%}input{width:205px;min-width:110px;flex:1}aside{font-size:15px}label,output{font-size:14px}output{min-width:5rem;font-weight:bold}details{padding:.5em 0}summary{cursor:pointer}
+@media(max-width:690px){body{padding:0 10px 40px}main{grid-template-columns:1fr;gap:12px}section{padding:14px}select,input{font-size:14px}nav{position:static}}
+</style><header><small>MIA &nbsp; / &nbsp; 0.9.6 &nbsp; / &nbsp; MANAGEMENT REVIEW</small><h1>What MIA actually said</h1>
+<p>Matched CPU runs from the released 0.9.5 app and the recovery branch. Times cover submission through the complete answer or failure. No speech time or physical Ally result is included. Scores are engineering judgments, with both responses visible.</p>
+<details><summary>How to read the comparisons</summary><p>First round covers 144 distinct genuine model requests per build. Follow-up revisits 60 questions in the five affected groups after the last changes. Fresh probes add 24 previously unseen prompts. The two rounds used different GitHub machines. Compare within rows. Recall covers separate offline SQLite lookups in milliseconds. A routing miss means the test blocked an unexpected model request. Unanswered attempts and partial responses are retained. Use the build-specific evidence for additional endurance, Windows and voice results.</p></details></header>
+<nav><select id="phase" aria-label="Round"><option value="">Every round</option><option>Fresh</option><option>Follow-up</option><option>First</option><option>Recall</option></select>
+<select id="rating" aria-label="Candidate result"><option value="">All results</option><option value="pass">Pass</option><option value="partial">Partial</option><option value="fail">Fail</option><option value="worse">Regressed</option><option value="better">Improved</option><option value="slow">Either ≥60 s</option></select>
+<select id="locale" aria-label="Language"><option value="">EN + ES</option><option value="en">EN</option><option value="es">ES</option></select>
+<input id="search" aria-label="Search" placeholder="Search questions and replies"><output id="total"></output></nav>''']
+def card(phase,number,lang,category,prompt,criterion,note,pair):
+    order=['fail','partial','pass']
+    status='worse' if order.index(pair[0][0])>order.index(pair[1][0]) else 'better' if order.index(pair[0][0])<order.index(pair[1][0]) else 'equal'
+    slow='slow' if any(v[2] is not None and v[2]>=60 and phase!='Recall' for v in pair) else 'fast'
+    parts.append(f'<section data-p="{phase}" data-r="{pair[1][0]} {status} {slow}" data-l="{lang}"><small>{phase} · #{number} &nbsp; / &nbsp; {lang.upper()} &nbsp; / &nbsp; {esc(category)} </small><h3>{esc(prompt)}</h3><aside>{esc(criterion)}</aside><main>')
+    for label,(mark,answer,t) in zip(('0.9.5','0.9.6'),pair):
+        elapsed='Route miss' if t is None else ('%.3f ms'%t if phase=='Recall' else '%.3f s'%t)
+        parts.append(f'<article><strong>{label} · {elapsed}</strong><b class="{mark}">{mark}</b><p>{esc(answer)}</p></article>')
+    parts.append(f'</main><aside>{esc(note)}</aside></section>')
+def read(p):return json.loads(p.read_text(encoding='utf-8'))
+for phase,groups in [('Fresh',[12,13]),('Follow-up',[0,1,8,10,11]),('First',range(12))]:
+    for n in groups:
+        q=d/'conversations'/('round1' if phase=='First' else 'review')/str(n)
+        for a,b,c in zip(read(q/'stock.json')['rows'],read(q/'candidate.json')['rows'],read(q/'marks.json'),strict=True):
+            assert a['id']==b['id']==c['id']
+            card(phase,a['id'],b['language'],a['category'],a['prompt'],a['criterion'],c['note'],[(c[t],v['answer'],v['seconds']) for t,v in [('stock',a),('candidate',b)]])
+for a,b in zip(*[read(d/'recall'/('recall'+v+'.json'))['rows'] for v in ['095','096']],strict=True):
+    card('Recall',a['id'],a['language'],'SQLite · profile '+str(b['profile']),a['prompt'],'Criterion — '+a['criterion'],'Deterministic recall test, synthetic profiles. Model fallback was intercepted.', [('pass' if r['result']=='pass' else 'fail',r['answer'],r['ms']) for r in [a,b]])
+parts.append('''<script>
+const get=id=>document.getElementById(id), rows=[...document.querySelectorAll("section")];
+function filterRows(){let count=0; const text=get("search").value.trim().toLowerCase();for(const r of rows){let f=r.dataset;r.hidden=!!((get("phase").value && f.p!==get("phase").value)||(get("locale").value && f.l!==get("locale").value)||!f.r.includes(get("rating").value)||!r.textContent.toLowerCase().includes(text));if(!r.hidden)count++}get("total").textContent=count+" / "+rows.length}
+document.querySelector("nav").addEventListener("input",filterRows);filterRows();
+</script></html>''')
+target.write_text('\n'.join(parts), encoding='utf-8')
+assert target.read_text(encoding='utf-8').count('<section ')==288

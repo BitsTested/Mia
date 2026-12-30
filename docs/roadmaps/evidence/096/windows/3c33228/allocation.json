@@ -1,0 +1,472 @@
+{
+  "comparison": "isolated hosted CPU, equal prompts, cold load then warm follow-up",
+  "runtime": "0.15.6",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "flash_and_q8_requested": false,
+  "flash_off_requested": false,
+  "synthetic_literal_probes": false,
+  "raw_allocation_probes": true,
+  "profiles": [
+    {
+      "name": "cpu4-8192",
+      "requests": {
+        "num_ctx": 8192,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 1.32,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 999691700,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 136298700,
+            "eval_count": 1,
+            "total_duration": 1317968500
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:28:09.6324532Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 0.385,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 99025300,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 151588800,
+            "eval_count": 1,
+            "total_duration": 383116100
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:28:09.6324532Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:28:10.0185787Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [],
+        "offloaded_layers": [],
+        "kv_cache": [],
+        "flash_attention": [],
+        "runner_threads": []
+      }
+    },
+    {
+      "name": "cpu8-8192",
+      "requests": {
+        "num_ctx": 8192,
+        "num_thread": 8,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 79.22,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 919540000,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 41546080700,
+            "eval_count": 1,
+            "total_duration": 42476734100
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:28:52.7112584Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 66.64,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 384389200,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 36705367400,
+            "eval_count": 1,
+            "total_duration": 37091296400
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:28:52.7112584Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:30:06.6423837Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [],
+        "offloaded_layers": [],
+        "kv_cache": [],
+        "flash_attention": [],
+        "runner_threads": []
+      }
+    },
+    {
+      "name": "cpu-auto-8192",
+      "requests": {
+        "num_ctx": 8192,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 1.129,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 918287800,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 192308600,
+            "eval_count": 1,
+            "total_duration": 1128248100
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:30:43.4922913Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 0.264,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 111568400,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 136325100,
+            "eval_count": 1,
+            "total_duration": 248799700
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:30:43.4922913Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4105380864,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4105380864,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:30:43.7976494Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [],
+        "offloaded_layers": [],
+        "kv_cache": [],
+        "flash_attention": [],
+        "runner_threads": []
+      }
+    },
+    {
+      "name": "cpu4-4096",
+      "requests": {
+        "num_ctx": 4096,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 1.096,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 863688900,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 116950900,
+            "eval_count": 1,
+            "total_duration": 992421800
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 3497206784,
+            "gpu_bytes": 0,
+            "cpu_bytes": 3497206784,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 4096,
+            "expires_at": "2026-12-23T02:30:45.115119Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 0.365,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 96303000,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 128449900,
+            "eval_count": 1,
+            "total_duration": 363475800
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 3497206784,
+            "gpu_bytes": 0,
+            "cpu_bytes": 3497206784,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 4096,
+            "expires_at": "2026-12-23T02:30:45.115119Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 3497206784,
+            "gpu_bytes": 0,
+            "cpu_bytes": 3497206784,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 4096,
+            "expires_at": "2026-12-23T02:30:45.4925152Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [],
+        "offloaded_layers": [],
+        "kv_cache": [],
+        "flash_attention": [],
+        "runner_threads": []
+      }
+    },
+    {
+      "name": "cpu4-2048",
+      "requests": {
+        "num_ctx": 2048,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 512
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 1.041,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 808640300,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 112818500,
+            "eval_count": 1,
+            "total_duration": 1039221200
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 3193119744,
+            "gpu_bytes": 0,
+            "cpu_bytes": 3193119744,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 2048,
+            "expires_at": "2026-12-23T02:30:46.7538361Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 0.237,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 98672400,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 135997000,
+            "eval_count": 1,
+            "total_duration": 235813200
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 3193119744,
+            "gpu_bytes": 0,
+            "cpu_bytes": 3193119744,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 2048,
+            "expires_at": "2026-12-23T02:30:46.7538361Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 3193119744,
+            "gpu_bytes": 0,
+            "cpu_bytes": 3193119744,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 2048,
+            "expires_at": "2026-12-23T02:30:47.0969631Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [],
+        "offloaded_layers": [],
+        "kv_cache": [],
+        "flash_attention": [],
+        "runner_threads": []
+      }
+    },
+    {
+      "name": "cpu4-batch256",
+      "requests": {
+        "num_ctx": 8192,
+        "num_thread": 4,
+        "num_gpu": 0,
+        "num_batch": 256
+      },
+      "turns": [
+        {
+          "trial": "cold",
+          "prompt": "Number:",
+          "wall_seconds": 1.165,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 899254500,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 136501000,
+            "eval_count": 1,
+            "total_duration": 1151810200
+          },
+          "before": {
+            "placement": "not_loaded"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4061864960,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4061864960,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:30:48.4739207Z"
+          }
+        },
+        {
+          "trial": "warm",
+          "prompt": "Letter:",
+          "wall_seconds": 0.274,
+          "outcome": "completed",
+          "metrics": {
+            "load_duration": 90994400,
+            "prompt_eval_count": 2,
+            "prompt_eval_duration": 141701400,
+            "eval_count": 1,
+            "total_duration": 233866400
+          },
+          "before": {
+            "placement": "cpu",
+            "model_bytes": 4061864960,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4061864960,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:30:48.4739207Z"
+          },
+          "after": {
+            "placement": "cpu",
+            "model_bytes": 4061864960,
+            "gpu_bytes": 0,
+            "cpu_bytes": 4061864960,
+            "gpu_memory_percent": 0.0,
+            "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+            "context_length": 8192,
+            "expires_at": "2026-12-23T02:30:48.8316213Z"
+          }
+        }
+      ],
+      "runner_evidence": {
+        "cpu_library": [],
+        "offloaded_layers": [],
+        "kv_cache": [],
+        "flash_attention": [],
+        "runner_threads": []
+      }
+    }
+  ]
+}

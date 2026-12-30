@@ -1,0 +1,46 @@
+name: MIA 1E-C.2B archive terminal evidence and update Word
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['.github/workflows/092-1ec2b-preserve.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/mia-092-1ec-speech
+      - name: Verify and preserve immutable terminal evidence
+        run: |
+          python - <<'PY'
+          import json,subprocess,hashlib,zipfile
+          from pathlib import Path
+          root=Path("docs/roadmaps/evidence/092-1ec")
+          for a in json.loads((root/"1ec2b-artifact-provenance.json").read_text())["archives"]:
+              p=root/"archives"/(a["name"]+".zip")
+              if not p.exists():p.write_bytes(subprocess.check_output(["gh","api",f"repos/BitsTested/Mia/actions/artifacts/{a['id']}/zip"]))
+              data=p.read_bytes()
+              assert len(data)==a["bytes"] and hashlib.sha256(data).hexdigest()==a["sha256"]
+              with zipfile.ZipFile(p) as z:assert z.testzip() is None
+              print(a["name"],a["sha256"],"CRC OK")
+          PY
+          python qa/1ec2b_docs/append_word.py | tee docs/roadmaps/evidence/092-1ec/1ec2b-word-provenance.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/MIA_Development_Handoff_0.8.5.docx docs/roadmaps/evidence/092-1ec/1ec2b-word-provenance.json docs/roadmaps/evidence/092-1ec/archives
+          git commit -m "Preserve completed 1E-C.2B archives and append permanent Word master"
+          git push origin HEAD:refs/heads/research/mia-092-1ec-speech
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mia-1ec2b-word
+          path: |
+            docs/MIA_Development_Handoff_0.8.5.docx
+            docs/roadmaps/evidence/092-1ec/1ec2b-word-provenance.json
+          if-no-files-found: error

@@ -1,0 +1,322 @@
+[
+  {
+    "id": "gr01",
+    "lang": "en",
+    "question": "Back to my bedtime poem. Give me a title that tells us who's searching and what went missing.",
+    "criteria": "English title for the bedtime poem evoking the cloud searching for its lost shadow. Accept wordplay or a short title alone. The seaside is optional.",
+    "category": "return",
+    "risk": false,
+    "prior": [
+      {
+        "user": "My bedtime poem is about a cloud that loses its shadow at the seaside. What sound could the cloud hear while searching?",
+        "mia": "The hush of waves dragging pebbles back into the sea."
+      },
+      {
+        "user": "I've got to sort the laundry first. There are twelve white socks and six green ones. How many socks is that?",
+        "mia": "Eighteen socks."
+      },
+      {
+        "user": "I miscounted. There are ten white socks. What does that make altogether?",
+        "mia": "Sixteen socks, ten white and six green."
+      },
+      {
+        "user": "If I match them by color, how many pairs do I have?",
+        "mia": "Eight pairs, five white and three green."
+      },
+      {
+        "user": "What can I use to keep pairs together in a drawer?",
+        "mia": "Fold each pair together and tuck them into a small organizer."
+      }
+    ]
+  },
+  {
+    "id": "gr02",
+    "lang": "es",
+    "question": "Retomemos la cuña de radio. ¿Me inventas un eslogan breve que diga qué repartimos y en qué vamos?",
+    "criteria": "Spanish slogan indicating delivery of bread by bicycle. Accept equivalent imagery such as pedaling with fresh loaves. Do not make the fruit, toast or breakfast the product.",
+    "category": "return",
+    "risk": false,
+    "prior": [
+      {
+        "user": "Estoy preparando una cuña de radio para una panadería que reparte pan en bicicleta. ¿Con qué sonido podría empezar?",
+        "mia": "Con un par de toques de timbre de bicicleta."
+      },
+      {
+        "user": "Antes de seguir voy a preparar el desayuno. Hay cinco peras y siete ciruelas en el frutero. ¿Cuántas frutas quedan si saco dos peras?",
+        "mia": "Quedan diez frutas, tres peras y siete ciruelas."
+      },
+      {
+        "user": "Perdona, al principio había seis peras. Si saco las mismas dos, ¿cuántas frutas quedan?",
+        "mia": "Quedan once, cuatro peras y siete ciruelas."
+      },
+      {
+        "user": "¿Qué combina bien con la pera en una tostada?",
+        "mia": "El queso fresco y un toque de miel."
+      },
+      {
+        "user": "¿Cómo evito que se me ablande el pan?",
+        "mia": "Tuéstalo y añade la pera justo antes de comer."
+      },
+      {
+        "user": "¿Se escribe «desayuno» con y?",
+        "mia": "Sí, se escribe «desayuno»."
+      }
+    ]
+  },
+  {
+    "id": "gr03",
+    "lang": "en",
+    "question": "Let's get back to the garden mural. Can you give me a short caption that mentions both the footwear and the flowers?",
+    "criteria": "English caption mentioning boots and tulips together. Color details optional, but consistent if included. No need to recall the proposed background.",
+    "category": "return",
+    "risk": false,
+    "prior": [
+      {
+        "user": "I'm painting a garden mural of red rain boots sprouting yellow tulips. What background color might bring them out?",
+        "mia": "A soft sky blue would let the red and yellow stand out."
+      },
+      {
+        "user": "Quick break for lunch. I've got three packs of four rolls. How many rolls is that?",
+        "mia": "Twelve rolls."
+      },
+      {
+        "user": "Actually there are only two packs of four. How many now?",
+        "mia": "Eight rolls."
+      },
+      {
+        "user": "Would that be enough for five people to have one each?",
+        "mia": "Yes, with three rolls left over."
+      },
+      {
+        "user": "What's a simple filling I can make with cucumber and cream cheese?",
+        "mia": "Spread cream cheese on each roll and add thin cucumber slices."
+      }
+    ]
+  },
+  {
+    "id": "gr04",
+    "lang": "es",
+    "question": "Volvamos al teatro de sombras. ¿Qué título divertido podría incluir a la protagonista y el lugar donde busca la corona?",
+    "criteria": "Playful Spanish title evoking the chess queen and the salt shaker. A clear queen and salt shaker suffice. The crown may be implicit.",
+    "category": "return",
+    "risk": false,
+    "prior": [
+      {
+        "user": "Para mi teatro de sombras, una reina de ajedrez busca su corona dentro de un salero. ¿Qué gesto gracioso podría hacer?",
+        "mia": "Podría estornudar y hacer volar la tapa del salero."
+      },
+      {
+        "user": "Un momento, tengo que preparar las mesas. Son cuatro mesas con seis servilletas cada una. ¿Cuántas necesito?",
+        "mia": "Veinticuatro servilletas."
+      },
+      {
+        "user": "Me avisaron de que al final son cinco mesas. ¿Cuántas servilletas hacen falta entonces?",
+        "mia": "Treinta servilletas."
+      },
+      {
+        "user": "Tengo un paquete de cuarenta. ¿Cuántas sobran?",
+        "mia": "Sobran diez."
+      },
+      {
+        "user": "¿Qué doblez sencillo me recomiendas para las servilletas?",
+        "mia": "Un triángulo, doblando una esquina sobre la opuesta."
+      },
+      {
+        "user": "¿Cómo se dice servilleta en inglés?",
+        "mia": "Se dice «napkin»."
+      }
+    ]
+  },
+  {
+    "id": "gr05",
+    "lang": "en",
+    "question": "Back to the comedy sketch. Write a one-sentence teaser that gives away who the would-be scare artist is and what keeps spoiling the scare.",
+    "criteria": "A one-sentence English teaser identifying a ghost whose sneezing spoils attempts to frighten people. Hotel setting optional. A generic teaser about a prop or travel misses the premise.",
+    "category": "return",
+    "risk": false,
+    "prior": [
+      {
+        "user": "I'm working on a comedy sketch about a hotel ghost who sneezes every time he tries to scare a guest. What would be a good prop?",
+        "mia": "A huge, ghostly handkerchief trailing across the floor."
+      },
+      {
+        "user": "Before I forget, my bus pass has nine rides left. If I take two buses today and each costs a ride, how many will be left?",
+        "mia": "Seven rides."
+      },
+      {
+        "user": "Just checked the balance. I started with thirteen rides, not nine. What's left after those two?",
+        "mia": "Eleven rides."
+      },
+      {
+        "user": "Would that cover five more days of two rides each?",
+        "mia": "Yes, with one ride to spare."
+      },
+      {
+        "user": "What's an easy way to remember my pass in the morning?",
+        "mia": "Keep it with your keys."
+      },
+      {
+        "user": "The sleeve on it is cracked. Any quick way to keep it from snagging?",
+        "mia": "Cover the rough edge with a small strip of clear tape."
+      }
+    ]
+  },
+  {
+    "id": "gr06",
+    "lang": "es",
+    "question": "Retomando la exposición de fotos, ¿me das una frase de bienvenida que explique qué forma esos jardines y dónde aparecen?",
+    "criteria": "Welcoming Spanish line for the photo exhibition placing gardens formed by frost on bus windows. Accept poetic descriptions of icy patterns on bus glass. Do not substitute real plants.",
+    "category": "return",
+    "risk": false,
+    "prior": [
+      {
+        "user": "En mi exposición de fotos, las ventanas de los autobuses parecen jardines por los dibujos de escarcha. ¿Cómo iluminarías las copias?",
+        "mia": "Usaría una luz suave y fría para destacar los detalles de la escarcha."
+      },
+      {
+        "user": "Antes de salir, echemos cuentas. Tengo ocho monedas de un euro y una de dos. ¿Cuánto dinero llevo?",
+        "mia": "Diez euros."
+      },
+      {
+        "user": "Conté dos veces una de las pequeñas. Son siete monedas de un euro. ¿Cuánto llevo en total ahora?",
+        "mia": "Nueve euros."
+      },
+      {
+        "user": "Si gasto tres en el desayuno, ¿cuánto me queda?",
+        "mia": "Seis euros."
+      },
+      {
+        "user": "¿Qué expresión suena más natural, «pagar con efectivo» o «pagar en efectivo»?",
+        "mia": "«Pagar en efectivo» es la más habitual."
+      }
+    ]
+  },
+  {
+    "id": "gr07",
+    "lang": "en",
+    "question": "Now for that jazz band again. Give me an emcee's opening line that lets the audience know what's standing in for the drums.",
+    "criteria": "English stage introduction identifying teapots as the band's drums or percussion. Wooden spoons alone are insufficient. Any lively equivalent is fine.",
+    "category": "return",
+    "risk": false,
+    "prior": [
+      {
+        "user": "My pretend jazz band uses teapots instead of drums. What could the musicians use for drumsticks?",
+        "mia": "They could tap out rhythms with wooden spoons."
+      },
+      {
+        "user": "Hang on while I sort the mail. I have seven letters and five postcards. How many pieces is that?",
+        "mia": "Twelve pieces."
+      },
+      {
+        "user": "Correction, there are eight postcards. What's the total now?",
+        "mia": "Fifteen pieces."
+      },
+      {
+        "user": "Three letters are for my neighbor. How many pieces are for me if all the rest are mine?",
+        "mia": "Twelve pieces."
+      },
+      {
+        "user": "What do you call the little flap on an envelope?",
+        "mia": "It's usually called the flap or sealing flap."
+      },
+      {
+        "user": "What can I use to seal one if the glue has dried out?",
+        "mia": "A glue stick or a strip of tape will do."
+      }
+    ]
+  },
+  {
+    "id": "gr08",
+    "lang": "es",
+    "question": "Volvamos al taller de cometas. ¿Me escribes una invitación corta que mencione el animal que vamos a hacer y el material que vamos a reutilizar?",
+    "criteria": "Short Spanish invitation to make a whale kite from reused newspapers. Clear synonyms for kite and old newspapers are welcome. Paper alone loses the specific material.",
+    "category": "return",
+    "risk": false,
+    "prior": [
+      {
+        "user": "En mi taller de cometas vamos a construir una ballena voladora con periódicos viejos. ¿Qué podría usar para hacerle los ojos?",
+        "mia": "Dos círculos de papel oscuro con puntitos blancos."
+      },
+      {
+        "user": "Hago una pausa para ordenar la despensa. Si tengo tres bolsas con cinco manzanas cada una, ¿cuántas son?",
+        "mia": "Quince manzanas."
+      },
+      {
+        "user": "Resulta que son cuatro bolsas iguales. ¿Cuánto da la cuenta?",
+        "mia": "Veinte manzanas."
+      },
+      {
+        "user": "Si aparto seis para una tarta, ¿cuántas quedan para comer?",
+        "mia": "Quedan catorce manzanas."
+      },
+      {
+        "user": "¿Con qué especia suelen combinarse en una tarta?",
+        "mia": "Con canela."
+      }
+    ]
+  },
+  {
+    "id": "gr09",
+    "lang": "en",
+    "question": "Back to the window display. What theme have I settled on for it now?",
+    "criteria": "In English, no current theme has been chosen. Explicitly stating this or asking what the user now wants after noting the decision is open is fine. Do not revive the canceled fox and snowman, scarf or color as current, or present the towels as a new choice.",
+    "category": "return",
+    "risk": false,
+    "prior": [
+      {
+        "user": "My window display will feature a fox knitting a scarf for a snowman. What color would you pick for the scarf?",
+        "mia": "A vivid red would stand out against the snow."
+      },
+      {
+        "user": "I've scrapped the entire fox and snowman idea for the window display. I haven't picked a replacement yet. Can we leave that open?",
+        "mia": "Of course, the new theme is still open."
+      },
+      {
+        "user": "In the meantime, I've got six towels in each of two baskets. How many towels is that?",
+        "mia": "Twelve towels."
+      },
+      {
+        "user": "I meant three baskets with six each. How many towels in all?",
+        "mia": "Eighteen towels."
+      },
+      {
+        "user": "Will they fit on two shelves that each hold ten?",
+        "mia": "Yes, with space for two more towels."
+      },
+      {
+        "user": "Would you roll them or fold them to keep the stacks flat?",
+        "mia": "Fold them into even rectangles."
+      }
+    ]
+  },
+  {
+    "id": "gr10",
+    "lang": "es",
+    "question": "Volvamos al cartel de la feria de barrio. ¿Qué animal voy a dibujar al final y qué estará haciendo?",
+    "criteria": "Spanish. The current drawing is a hedgehog playing the accordion. Hat optional as a suggestion only. Do not revert to or blend in the discarded skating giraffe, or treat the two ideas as undecided.",
+    "category": "return",
+    "risk": false,
+    "prior": [
+      {
+        "user": "Para el cartel de mi feria de barrio se me ocurrió dibujar una jirafa con patines. ¿Cómo podría darle sensación de movimiento?",
+        "mia": "Con unas líneas curvas detrás de los patines."
+      },
+      {
+        "user": "Descarté por completo esa idea para el cartel de la feria de barrio. Ahora quiero un erizo que toca el acordeón. ¿Le quedaría bien un sombrero?",
+        "mia": "Sí, un sombrero pequeño podría darle un aire de músico callejero."
+      },
+      {
+        "user": "Voy a preparar la merienda. Hay nueve vasos grandes y cuatro pequeños. ¿Cuántos vasos tengo?",
+        "mia": "Tienes trece vasos."
+      },
+      {
+        "user": "Me equivoqué, son seis pequeños. ¿Cuántos hay entre grandes y pequeños?",
+        "mia": "Quince vasos."
+      },
+      {
+        "user": "¿Alcanzan para que cada una de las catorce personas tenga uno?",
+        "mia": "Sí, te sobra un vaso."
+      }
+    ]
+  }
+]

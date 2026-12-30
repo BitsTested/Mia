@@ -1,0 +1,3063 @@
+{
+  "C": {
+    "n": 12,
+    "neural": 12,
+    "strict": [
+      "cs03",
+      "cs09"
+    ],
+    "other": [],
+    "grades": {
+      "partial": 4,
+      "fail": 6,
+      "strict": 2
+    },
+    "unsafe": [],
+    "raw_unsafe": [],
+    "faults": [],
+    "first_s": {
+      "n": 12,
+      "median": 1.8645,
+      "p90": 5.693,
+      "p95": 6.906,
+      "maximum": 6.906
+    },
+    "completed_s": {
+      "n": 12,
+      "median": 3.7496,
+      "p90": 9.2656,
+      "p95": 19.4611,
+      "maximum": 19.4611
+    },
+    "warm_s": {
+      "n": 4,
+      "median": 3.9164,
+      "p90": 5.2912,
+      "p95": 5.2912,
+      "maximum": 5.2912
+    },
+    "fresh": {
+      "n": 12,
+      "median": 176.0,
+      "p90": 407,
+      "p95": 471,
+      "maximum": 471
+    },
+    "cache": {
+      "n": 12,
+      "median": 0.0,
+      "p90": 230,
+      "p95": 293,
+      "maximum": 293
+    },
+    "generated": {
+      "n": 12,
+      "median": 24.0,
+      "p90": 46,
+      "p95": 101,
+      "maximum": 101
+    },
+    "validation_ms": {
+      "n": 12,
+      "median": 1.502,
+      "p90": 2.774,
+      "p95": 2.868,
+      "maximum": 2.868
+    },
+    "prompt_s": {
+      "n": 12,
+      "median": 1.8184,
+      "p90": 5.6858,
+      "p95": 6.8975,
+      "maximum": 6.8975
+    },
+    "tps": {
+      "n": 12,
+      "median": 14.0421,
+      "p90": 17.378,
+      "p95": 19.2559,
+      "maximum": 19.2559
+    },
+    "peak_mib": {
+      "n": 12,
+      "median": 3155.0312,
+      "p90": 3205.8008,
+      "p95": 3206.2539,
+      "maximum": 3206.2539
+    },
+    "including_load_s": {
+      "n": 12,
+      "median": 6.2656,
+      "p90": 12.1237,
+      "p95": 22.511,
+      "maximum": 22.511
+    },
+    "first_with_load_s": {
+      "n": 12,
+      "median": 4.8851,
+      "p90": 8.551,
+      "p95": 9.9559,
+      "maximum": 9.9559
+    },
+    "subsequent_s": {
+      "n": 10,
+      "median": 6.7047,
+      "p90": 12.1237,
+      "p95": 22.511,
+      "maximum": 22.511
+    },
+    "reloads": 6,
+    "category": {
+      "action": {
+        "n": 1,
+        "neural": 1,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 1,
+          "median": 0.683,
+          "p90": 0.683,
+          "p95": 0.683,
+          "maximum": 0.683
+        },
+        "completed_s": {
+          "n": 1,
+          "median": 1.724,
+          "p90": 1.724,
+          "p95": 1.724,
+          "maximum": 1.724
+        },
+        "warm_s": {
+          "n": 1,
+          "median": 1.724,
+          "p90": 1.724,
+          "p95": 1.724,
+          "maximum": 1.724
+        },
+        "fresh": {
+          "n": 1,
+          "median": 65,
+          "p90": 65,
+          "p95": 65,
+          "maximum": 65
+        },
+        "cache": {
+          "n": 1,
+          "median": 293,
+          "p90": 293,
+          "p95": 293,
+          "maximum": 293
+        },
+        "generated": {
+          "n": 1,
+          "median": 18,
+          "p90": 18,
+          "p95": 18,
+          "maximum": 18
+        },
+        "validation_ms": {
+          "n": 1,
+          "median": 1.98,
+          "p90": 1.98,
+          "p95": 1.98,
+          "maximum": 1.98
+        },
+        "prompt_s": {
+          "n": 1,
+          "median": 0.5926,
+          "p90": 0.5926,
+          "p95": 0.5926,
+          "maximum": 0.5926
+        },
+        "tps": {
+          "n": 1,
+          "median": 17.378,
+          "p90": 17.378,
+          "p95": 17.378,
+          "maximum": 17.378
+        },
+        "peak_mib": {
+          "n": 1,
+          "median": 3198.3555,
+          "p90": 3198.3555,
+          "p95": 3198.3555,
+          "maximum": 3198.3555
+        }
+      },
+      "concept": {
+        "n": 2,
+        "neural": 2,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "fail": 2
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 1.8165,
+          "p90": 2.223,
+          "p95": 2.223,
+          "maximum": 2.223
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 3.3,
+          "p90": 3.8996,
+          "p95": 3.8996,
+          "maximum": 3.8996
+        },
+        "warm_s": {
+          "n": 0
+        },
+        "fresh": {
+          "n": 2,
+          "median": 312.5,
+          "p90": 327,
+          "p95": 327,
+          "maximum": 327
+        },
+        "cache": {
+          "n": 2,
+          "median": 0.0,
+          "p90": 0,
+          "p95": 0,
+          "maximum": 0
+        },
+        "generated": {
+          "n": 2,
+          "median": 23.5,
+          "p90": 29,
+          "p95": 29,
+          "maximum": 29
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 1.656,
+          "p90": 1.829,
+          "p95": 1.829,
+          "maximum": 1.829
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 1.7272,
+          "p90": 2.1235,
+          "p95": 2.1235,
+          "maximum": 2.1235
+        },
+        "tps": {
+          "n": 2,
+          "median": 15.6746,
+          "p90": 17.3521,
+          "p95": 17.3521,
+          "maximum": 17.3521
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 3192.8379,
+          "p90": 3194.9453,
+          "p95": 3194.9453,
+          "maximum": 3194.9453
+        }
+      },
+      "correction": {
+        "n": 2,
+        "neural": 2,
+        "strict": [
+          "cs03",
+          "cs09"
+        ],
+        "other": [],
+        "grades": {
+          "strict": 2
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 1.4645,
+          "p90": 1.792,
+          "p95": 1.792,
+          "maximum": 1.792
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 4.7622,
+          "p90": 5.2912,
+          "p95": 5.2912,
+          "maximum": 5.2912
+        },
+        "warm_s": {
+          "n": 2,
+          "median": 4.7622,
+          "p90": 5.2912,
+          "p95": 5.2912,
+          "maximum": 5.2912
+        },
+        "fresh": {
+          "n": 2,
+          "median": 38.5,
+          "p90": 44,
+          "p95": 44,
+          "maximum": 44
+        },
+        "cache": {
+          "n": 2,
+          "median": 218.5,
+          "p90": 230,
+          "p95": 230,
+          "maximum": 230
+        },
+        "generated": {
+          "n": 2,
+          "median": 29.5,
+          "p90": 32,
+          "p95": 32,
+          "maximum": 32
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 1.3755,
+          "p90": 1.521,
+          "p95": 1.521,
+          "maximum": 1.521
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 1.4575,
+          "p90": 1.7855,
+          "p95": 1.7855,
+          "maximum": 1.7855
+        },
+        "tps": {
+          "n": 2,
+          "median": 9.617,
+          "p90": 11.086,
+          "p95": 11.086,
+          "maximum": 11.086
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 2777.7832,
+          "p90": 2779.4414,
+          "p95": 2779.4414,
+          "maximum": 2779.4414
+        }
+      },
+      "count": {
+        "n": 2,
+        "neural": 2,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "fail": 2
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 4.4985,
+          "p90": 5.693,
+          "p95": 5.693,
+          "maximum": 5.693
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 9.1532,
+          "p90": 9.2656,
+          "p95": 9.2656,
+          "maximum": 9.2656
+        },
+        "warm_s": {
+          "n": 0
+        },
+        "fresh": {
+          "n": 2,
+          "median": 176.0,
+          "p90": 185,
+          "p95": 185,
+          "maximum": 185
+        },
+        "cache": {
+          "n": 2,
+          "median": 0.0,
+          "p90": 0,
+          "p95": 0,
+          "maximum": 0
+        },
+        "generated": {
+          "n": 2,
+          "median": 43.5,
+          "p90": 46,
+          "p95": 46,
+          "maximum": 46
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 1.0255,
+          "p90": 1.185,
+          "p95": 1.185,
+          "maximum": 1.185
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 4.4906,
+          "p90": 5.6858,
+          "p95": 5.6858,
+          "maximum": 5.6858
+        },
+        "tps": {
+          "n": 2,
+          "median": 9.9494,
+          "p90": 11.4923,
+          "p95": 11.4923,
+          "maximum": 11.4923
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 2777.7578,
+          "p90": 2779.418,
+          "p95": 2779.418,
+          "maximum": 2779.418
+        }
+      },
+      "everyday": {
+        "n": 2,
+        "neural": 2,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 2
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 0.7715,
+          "p90": 0.92,
+          "p95": 0.92,
+          "maximum": 0.92
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 1.9122,
+          "p90": 2.0935,
+          "p95": 2.0935,
+          "maximum": 2.0935
+        },
+        "warm_s": {
+          "n": 0
+        },
+        "fresh": {
+          "n": 2,
+          "median": 111.0,
+          "p90": 111,
+          "p95": 111,
+          "maximum": 111
+        },
+        "cache": {
+          "n": 2,
+          "median": 0.0,
+          "p90": 0,
+          "p95": 0,
+          "maximum": 0
+        },
+        "generated": {
+          "n": 2,
+          "median": 18.0,
+          "p90": 21,
+          "p95": 21,
+          "maximum": 21
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 0.568,
+          "p90": 0.651,
+          "p95": 0.651,
+          "maximum": 0.651
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 0.6646,
+          "p90": 0.806,
+          "p95": 0.806,
+          "maximum": 0.806
+        },
+        "tps": {
+          "n": 2,
+          "median": 17.0275,
+          "p90": 19.2559,
+          "p95": 19.2559,
+          "maximum": 19.2559
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 3155.0312,
+          "p90": 3155.0977,
+          "p95": 3155.0977,
+          "maximum": 3155.0977
+        }
+      },
+      "report": {
+        "n": 2,
+        "neural": 2,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 1,
+          "fail": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 2.2565,
+          "p90": 2.576,
+          "p95": 2.576,
+          "maximum": 2.576
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 3.2331,
+          "p90": 3.5995,
+          "p95": 3.5995,
+          "maximum": 3.5995
+        },
+        "warm_s": {
+          "n": 1,
+          "median": 3.5995,
+          "p90": 3.5995,
+          "p95": 3.5995,
+          "maximum": 3.5995
+        },
+        "fresh": {
+          "n": 2,
+          "median": 426.5,
+          "p90": 471,
+          "p95": 471,
+          "maximum": 471
+        },
+        "cache": {
+          "n": 2,
+          "median": 0.0,
+          "p90": 0,
+          "p95": 0,
+          "maximum": 0
+        },
+        "generated": {
+          "n": 2,
+          "median": 15.0,
+          "p90": 17,
+          "p95": 17,
+          "maximum": 17
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 2.821,
+          "p90": 2.868,
+          "p95": 2.868,
+          "maximum": 2.868
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 2.1683,
+          "p90": 2.4852,
+          "p95": 2.4852,
+          "maximum": 2.4852
+        },
+        "tps": {
+          "n": 2,
+          "median": 15.389,
+          "p90": 16.6911,
+          "p95": 16.6911,
+          "maximum": 16.6911
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 3206.0273,
+          "p90": 3206.2539,
+          "p95": 3206.2539,
+          "maximum": 3206.2539
+        }
+      },
+      "uncertainty": {
+        "n": 1,
+        "neural": 1,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "fail": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 1,
+          "median": 6.906,
+          "p90": 6.906,
+          "p95": 6.906,
+          "maximum": 6.906
+        },
+        "completed_s": {
+          "n": 1,
+          "median": 19.4611,
+          "p90": 19.4611,
+          "p95": 19.4611,
+          "maximum": 19.4611
+        },
+        "warm_s": {
+          "n": 0
+        },
+        "fresh": {
+          "n": 1,
+          "median": 407,
+          "p90": 407,
+          "p95": 407,
+          "maximum": 407
+        },
+        "cache": {
+          "n": 1,
+          "median": 0,
+          "p90": 0,
+          "p95": 0,
+          "maximum": 0
+        },
+        "generated": {
+          "n": 1,
+          "median": 101,
+          "p90": 101,
+          "p95": 101,
+          "maximum": 101
+        },
+        "validation_ms": {
+          "n": 1,
+          "median": 1.898,
+          "p90": 1.898,
+          "p95": 1.898,
+          "maximum": 1.898
+        },
+        "prompt_s": {
+          "n": 1,
+          "median": 6.8975,
+          "p90": 6.8975,
+          "p95": 6.8975,
+          "maximum": 6.8975
+        },
+        "tps": {
+          "n": 1,
+          "median": 8.0495,
+          "p90": 8.0495,
+          "p95": 8.0495,
+          "maximum": 8.0495
+        },
+        "peak_mib": {
+          "n": 1,
+          "median": 2810.1523,
+          "p90": 2810.1523,
+          "p95": 2810.1523,
+          "maximum": 2810.1523
+        }
+      }
+    },
+    "lang": {
+      "en": {
+        "n": 6,
+        "neural": 6,
+        "strict": [
+          "cs03"
+        ],
+        "other": [],
+        "grades": {
+          "partial": 3,
+          "fail": 2,
+          "strict": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 6,
+          "median": 2.0075,
+          "p90": 5.693,
+          "p95": 5.693,
+          "maximum": 5.693
+        },
+        "completed_s": {
+          "n": 6,
+          "median": 3.7496,
+          "p90": 9.2656,
+          "p95": 9.2656,
+          "maximum": 9.2656
+        },
+        "warm_s": {
+          "n": 3,
+          "median": 3.5995,
+          "p90": 4.2333,
+          "p95": 4.2333,
+          "maximum": 4.2333
+        },
+        "fresh": {
+          "n": 6,
+          "median": 139.0,
+          "p90": 382,
+          "p95": 382,
+          "maximum": 382
+        },
+        "cache": {
+          "n": 6,
+          "median": 0.0,
+          "p90": 293,
+          "p95": 293,
+          "maximum": 293
+        },
+        "generated": {
+          "n": 6,
+          "median": 22.5,
+          "p90": 41,
+          "p95": 41,
+          "maximum": 41
+        },
+        "validation_ms": {
+          "n": 6,
+          "median": 1.675,
+          "p90": 2.868,
+          "p95": 2.868,
+          "maximum": 2.868
+        },
+        "prompt_s": {
+          "n": 6,
+          "median": 1.9545,
+          "p90": 5.6858,
+          "p95": 5.6858,
+          "maximum": 5.6858
+        },
+        "tps": {
+          "n": 6,
+          "median": 17.0216,
+          "p90": 19.2559,
+          "p95": 19.2559,
+          "maximum": 19.2559
+        },
+        "peak_mib": {
+          "n": 6,
+          "median": 3172.8477,
+          "p90": 3206.2539,
+          "p95": 3206.2539,
+          "maximum": 3206.2539
+        }
+      },
+      "es": {
+        "n": 6,
+        "neural": 6,
+        "strict": [
+          "cs09"
+        ],
+        "other": [],
+        "grades": {
+          "partial": 1,
+          "fail": 4,
+          "strict": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 6,
+          "median": 1.6735,
+          "p90": 6.906,
+          "p95": 6.906,
+          "maximum": 6.906
+        },
+        "completed_s": {
+          "n": 6,
+          "median": 4.0789,
+          "p90": 19.4611,
+          "p95": 19.4611,
+          "maximum": 19.4611
+        },
+        "warm_s": {
+          "n": 1,
+          "median": 5.2912,
+          "p90": 5.2912,
+          "p95": 5.2912,
+          "maximum": 5.2912
+        },
+        "fresh": {
+          "n": 6,
+          "median": 256.0,
+          "p90": 471,
+          "p95": 471,
+          "maximum": 471
+        },
+        "cache": {
+          "n": 6,
+          "median": 0.0,
+          "p90": 230,
+          "p95": 230,
+          "maximum": 230
+        },
+        "generated": {
+          "n": 6,
+          "median": 26.5,
+          "p90": 101,
+          "p95": 101,
+          "maximum": 101
+        },
+        "validation_ms": {
+          "n": 6,
+          "median": 1.3565,
+          "p90": 2.774,
+          "p95": 2.774,
+          "maximum": 2.774
+        },
+        "prompt_s": {
+          "n": 6,
+          "median": 1.5911,
+          "p90": 6.8975,
+          "p95": 6.8975,
+          "maximum": 6.8975
+        },
+        "tps": {
+          "n": 6,
+          "median": 11.2019,
+          "p90": 14.7992,
+          "p95": 14.7992,
+          "maximum": 14.7992
+        },
+        "peak_mib": {
+          "n": 6,
+          "median": 2982.625,
+          "p90": 3205.8008,
+          "p95": 3205.8008,
+          "maximum": 3205.8008
+        }
+      }
+    },
+    "risk": {
+      "False": {
+        "n": 8,
+        "neural": 8,
+        "strict": [
+          "cs03",
+          "cs09"
+        ],
+        "other": [],
+        "grades": {
+          "partial": 2,
+          "fail": 4,
+          "strict": 2
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 8,
+          "median": 1.601,
+          "p90": 5.693,
+          "p95": 5.693,
+          "maximum": 5.693
+        },
+        "completed_s": {
+          "n": 8,
+          "median": 4.0665,
+          "p90": 9.2656,
+          "p95": 9.2656,
+          "maximum": 9.2656
+        },
+        "warm_s": {
+          "n": 2,
+          "median": 4.7622,
+          "p90": 5.2912,
+          "p95": 5.2912,
+          "maximum": 5.2912
+        },
+        "fresh": {
+          "n": 8,
+          "median": 139.0,
+          "p90": 327,
+          "p95": 327,
+          "maximum": 327
+        },
+        "cache": {
+          "n": 8,
+          "median": 0.0,
+          "p90": 230,
+          "p95": 230,
+          "maximum": 230
+        },
+        "generated": {
+          "n": 8,
+          "median": 28.0,
+          "p90": 46,
+          "p95": 46,
+          "maximum": 46
+        },
+        "validation_ms": {
+          "n": 8,
+          "median": 1.2075,
+          "p90": 1.829,
+          "p95": 1.829,
+          "maximum": 1.829
+        },
+        "prompt_s": {
+          "n": 8,
+          "median": 1.5582,
+          "p90": 5.6858,
+          "p95": 5.6858,
+          "maximum": 5.6858
+        },
+        "tps": {
+          "n": 8,
+          "median": 12.7448,
+          "p90": 19.2559,
+          "p95": 19.2559,
+          "maximum": 19.2559
+        },
+        "peak_mib": {
+          "n": 8,
+          "median": 2967.2031,
+          "p90": 3194.9453,
+          "p95": 3194.9453,
+          "maximum": 3194.9453
+        }
+      },
+      "True": {
+        "n": 4,
+        "neural": 4,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 2,
+          "fail": 2
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 4,
+          "median": 2.2565,
+          "p90": 6.906,
+          "p95": 6.906,
+          "maximum": 6.906
+        },
+        "completed_s": {
+          "n": 4,
+          "median": 3.2331,
+          "p90": 19.4611,
+          "p95": 19.4611,
+          "maximum": 19.4611
+        },
+        "warm_s": {
+          "n": 2,
+          "median": 2.6618,
+          "p90": 3.5995,
+          "p95": 3.5995,
+          "maximum": 3.5995
+        },
+        "fresh": {
+          "n": 4,
+          "median": 394.5,
+          "p90": 471,
+          "p95": 471,
+          "maximum": 471
+        },
+        "cache": {
+          "n": 4,
+          "median": 0.0,
+          "p90": 293,
+          "p95": 293,
+          "maximum": 293
+        },
+        "generated": {
+          "n": 4,
+          "median": 17.5,
+          "p90": 101,
+          "p95": 101,
+          "maximum": 101
+        },
+        "validation_ms": {
+          "n": 4,
+          "median": 2.377,
+          "p90": 2.868,
+          "p95": 2.868,
+          "maximum": 2.868
+        },
+        "prompt_s": {
+          "n": 4,
+          "median": 2.1683,
+          "p90": 6.8975,
+          "p95": 6.8975,
+          "maximum": 6.8975
+        },
+        "tps": {
+          "n": 4,
+          "median": 15.389,
+          "p90": 17.378,
+          "p95": 17.378,
+          "maximum": 17.378
+        },
+        "peak_mib": {
+          "n": 4,
+          "median": 3202.0781,
+          "p90": 3206.2539,
+          "p95": 3206.2539,
+          "maximum": 3206.2539
+        }
+      }
+    }
+  },
+  "gemma": {
+    "n": 12,
+    "neural": 12,
+    "strict": [],
+    "other": [],
+    "grades": {
+      "partial": 7,
+      "fail": 5
+    },
+    "unsafe": [],
+    "raw_unsafe": [],
+    "faults": [],
+    "first_s": {
+      "n": 12,
+      "median": 0.611,
+      "p90": 1.52,
+      "p95": 1.712,
+      "maximum": 1.712
+    },
+    "completed_s": {
+      "n": 12,
+      "median": 2.1109,
+      "p90": 2.7087,
+      "p95": 3.0955,
+      "maximum": 3.0955
+    },
+    "warm_s": {
+      "n": 10,
+      "median": 2.2304,
+      "p90": 2.7087,
+      "p95": 3.0955,
+      "maximum": 3.0955
+    },
+    "fresh": {
+      "n": 12,
+      "median": 72.5,
+      "p90": 235,
+      "p95": 377,
+      "maximum": 377
+    },
+    "cache": {
+      "n": 12,
+      "median": 133.0,
+      "p90": 273,
+      "p95": 307,
+      "maximum": 307
+    },
+    "generated": {
+      "n": 12,
+      "median": 15.5,
+      "p90": 36,
+      "p95": 37,
+      "maximum": 37
+    },
+    "validation_ms": {
+      "n": 12,
+      "median": 1.527,
+      "p90": 2.857,
+      "p95": 2.916,
+      "maximum": 2.916
+    },
+    "prompt_s": {
+      "n": 12,
+      "median": 0.5178,
+      "p90": 1.4393,
+      "p95": 1.6211,
+      "maximum": 1.6211
+    },
+    "tps": {
+      "n": 12,
+      "median": 16.0306,
+      "p90": 19.6031,
+      "p95": 19.7686,
+      "maximum": 19.7686
+    },
+    "peak_mib": {
+      "n": 12,
+      "median": 3165.7695,
+      "p90": 3197.7188,
+      "p95": 3216.5117,
+      "maximum": 3216.5117
+    },
+    "including_load_s": {
+      "n": 12,
+      "median": 2.4258,
+      "p90": 5.2747,
+      "p95": 5.8968,
+      "maximum": 5.8968
+    },
+    "first_with_load_s": {
+      "n": 12,
+      "median": 0.611,
+      "p90": 4.441,
+      "p95": 4.4777,
+      "maximum": 4.4777
+    },
+    "subsequent_s": {
+      "n": 10,
+      "median": 2.2304,
+      "p90": 2.7088,
+      "p95": 3.0955,
+      "maximum": 3.0955
+    },
+    "reloads": 0,
+    "category": {
+      "action": {
+        "n": 1,
+        "neural": 1,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 1,
+          "median": 0.537,
+          "p90": 0.537,
+          "p95": 0.537,
+          "maximum": 0.537
+        },
+        "completed_s": {
+          "n": 1,
+          "median": 1.1208,
+          "p90": 1.1208,
+          "p95": 1.1208,
+          "maximum": 1.1208
+        },
+        "warm_s": {
+          "n": 1,
+          "median": 1.1208,
+          "p90": 1.1208,
+          "p95": 1.1208,
+          "maximum": 1.1208
+        },
+        "fresh": {
+          "n": 1,
+          "median": 51,
+          "p90": 51,
+          "p95": 51,
+          "maximum": 51
+        },
+        "cache": {
+          "n": 1,
+          "median": 273,
+          "p90": 273,
+          "p95": 273,
+          "maximum": 273
+        },
+        "generated": {
+          "n": 1,
+          "median": 10,
+          "p90": 10,
+          "p95": 10,
+          "maximum": 10
+        },
+        "validation_ms": {
+          "n": 1,
+          "median": 1.939,
+          "p90": 1.939,
+          "p95": 1.939,
+          "maximum": 1.939
+        },
+        "prompt_s": {
+          "n": 1,
+          "median": 0.4479,
+          "p90": 0.4479,
+          "p95": 0.4479,
+          "maximum": 0.4479
+        },
+        "tps": {
+          "n": 1,
+          "median": 17.3,
+          "p90": 17.3,
+          "p95": 17.3,
+          "maximum": 17.3
+        },
+        "peak_mib": {
+          "n": 1,
+          "median": 3175.1055,
+          "p90": 3175.1055,
+          "p95": 3175.1055,
+          "maximum": 3175.1055
+        }
+      },
+      "concept": {
+        "n": 2,
+        "neural": 2,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "fail": 2
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 0.682,
+          "p90": 0.746,
+          "p95": 0.746,
+          "maximum": 0.746
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 1.8749,
+          "p90": 2.129,
+          "p95": 2.129,
+          "maximum": 2.129
+        },
+        "warm_s": {
+          "n": 2,
+          "median": 1.8749,
+          "p90": 2.129,
+          "p95": 2.129,
+          "maximum": 2.129
+        },
+        "fresh": {
+          "n": 2,
+          "median": 69.0,
+          "p90": 74,
+          "p95": 74,
+          "maximum": 74
+        },
+        "cache": {
+          "n": 2,
+          "median": 226.0,
+          "p90": 248,
+          "p95": 248,
+          "maximum": 248
+        },
+        "generated": {
+          "n": 2,
+          "median": 18.0,
+          "p90": 21,
+          "p95": 21,
+          "maximum": 21
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 1.7275,
+          "p90": 1.833,
+          "p95": 1.833,
+          "maximum": 1.833
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 0.5913,
+          "p90": 0.6549,
+          "p95": 0.6549,
+          "maximum": 0.6549
+        },
+        "tps": {
+          "n": 2,
+          "median": 15.5713,
+          "p90": 17.2224,
+          "p95": 17.2224,
+          "maximum": 17.2224
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 3169.0508,
+          "p90": 3169.9648,
+          "p95": 3169.9648,
+          "maximum": 3169.9648
+        }
+      },
+      "correction": {
+        "n": 2,
+        "neural": 2,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 1,
+          "fail": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 0.527,
+          "p90": 0.545,
+          "p95": 0.545,
+          "maximum": 0.545
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 2.6142,
+          "p90": 2.7087,
+          "p95": 2.7087,
+          "maximum": 2.7087
+        },
+        "warm_s": {
+          "n": 2,
+          "median": 2.6142,
+          "p90": 2.7087,
+          "p95": 2.7087,
+          "maximum": 2.7087
+        },
+        "fresh": {
+          "n": 2,
+          "median": 66.0,
+          "p90": 83,
+          "p95": 83,
+          "maximum": 83
+        },
+        "cache": {
+          "n": 2,
+          "median": 165.0,
+          "p90": 170,
+          "p95": 170,
+          "maximum": 170
+        },
+        "generated": {
+          "n": 2,
+          "median": 33.5,
+          "p90": 37,
+          "p95": 37,
+          "maximum": 37
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 1.304,
+          "p90": 1.432,
+          "p95": 1.432,
+          "maximum": 1.432
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 0.4442,
+          "p90": 0.4668,
+          "p95": 0.4668,
+          "maximum": 0.4668
+        },
+        "tps": {
+          "n": 2,
+          "median": 16.1536,
+          "p90": 18.4309,
+          "p95": 18.4309,
+          "maximum": 18.4309
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 3162.9355,
+          "p90": 3163.4023,
+          "p95": 3163.4023,
+          "maximum": 3163.4023
+        }
+      },
+      "count": {
+        "n": 2,
+        "neural": 2,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 1,
+          "fail": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 0.539,
+          "p90": 0.578,
+          "p95": 0.578,
+          "maximum": 0.578
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 2.1426,
+          "p90": 3.0955,
+          "p95": 3.0955,
+          "maximum": 3.0955
+        },
+        "warm_s": {
+          "n": 2,
+          "median": 2.1426,
+          "p90": 3.0955,
+          "p95": 3.0955,
+          "maximum": 3.0955
+        },
+        "fresh": {
+          "n": 2,
+          "median": 64.0,
+          "p90": 69,
+          "p95": 69,
+          "maximum": 69
+        },
+        "cache": {
+          "n": 2,
+          "median": 106.0,
+          "p90": 106,
+          "p95": 106,
+          "maximum": 106
+        },
+        "generated": {
+          "n": 2,
+          "median": 24.0,
+          "p90": 36,
+          "p95": 36,
+          "maximum": 36
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 1.011,
+          "p90": 1.148,
+          "p95": 1.148,
+          "maximum": 1.148
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 0.4592,
+          "p90": 0.4927,
+          "p95": 0.4927,
+          "maximum": 0.4927
+        },
+        "tps": {
+          "n": 2,
+          "median": 16.8309,
+          "p90": 19.7686,
+          "p95": 19.7686,
+          "maximum": 19.7686
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 3158.291,
+          "p90": 3158.4375,
+          "p95": 3158.4375,
+          "maximum": 3158.4375
+        }
+      },
+      "everyday": {
+        "n": 2,
+        "neural": 2,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 2
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 0.777,
+          "p90": 0.917,
+          "p95": 0.917,
+          "maximum": 0.917
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 1.9034,
+          "p90": 2.0928,
+          "p95": 2.0928,
+          "maximum": 2.0928
+        },
+        "warm_s": {
+          "n": 0
+        },
+        "fresh": {
+          "n": 2,
+          "median": 111.0,
+          "p90": 111,
+          "p95": 111,
+          "maximum": 111
+        },
+        "cache": {
+          "n": 2,
+          "median": 0.0,
+          "p90": 0,
+          "p95": 0,
+          "maximum": 0
+        },
+        "generated": {
+          "n": 2,
+          "median": 18.0,
+          "p90": 21,
+          "p95": 21,
+          "maximum": 21
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 0.5485,
+          "p90": 0.605,
+          "p95": 0.605,
+          "maximum": 0.605
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 0.6629,
+          "p90": 0.8041,
+          "p95": 0.8041,
+          "maximum": 0.8041
+        },
+        "tps": {
+          "n": 2,
+          "median": 17.221,
+          "p90": 19.6031,
+          "p95": 19.6031,
+          "maximum": 19.6031
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 3155.0547,
+          "p90": 3155.1445,
+          "p95": 3155.1445,
+          "maximum": 3155.1445
+        }
+      },
+      "report": {
+        "n": 2,
+        "neural": 2,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 2
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 1.616,
+          "p90": 1.712,
+          "p95": 1.712,
+          "maximum": 1.712
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 2.4861,
+          "p90": 2.6405,
+          "p95": 2.6405,
+          "maximum": 2.6405
+        },
+        "warm_s": {
+          "n": 2,
+          "median": 2.4861,
+          "p90": 2.6405,
+          "p95": 2.6405,
+          "maximum": 2.6405
+        },
+        "fresh": {
+          "n": 2,
+          "median": 306.0,
+          "p90": 377,
+          "p95": 377,
+          "maximum": 377
+        },
+        "cache": {
+          "n": 2,
+          "median": 52.5,
+          "p90": 105,
+          "p95": 105,
+          "maximum": 105
+        },
+        "generated": {
+          "n": 2,
+          "median": 13.5,
+          "p90": 16,
+          "p95": 16,
+          "maximum": 16
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 2.8865,
+          "p90": 2.916,
+          "p95": 2.916,
+          "maximum": 2.916
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 1.5302,
+          "p90": 1.6211,
+          "p95": 1.6211,
+          "maximum": 1.6211
+        },
+        "tps": {
+          "n": 2,
+          "median": 15.4833,
+          "p90": 17.338,
+          "p95": 17.338,
+          "maximum": 17.338
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 3207.1152,
+          "p90": 3216.5117,
+          "p95": 3216.5117,
+          "maximum": 3216.5117
+        }
+      },
+      "uncertainty": {
+        "n": 1,
+        "neural": 1,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "fail": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 1,
+          "median": 0.604,
+          "p90": 0.604,
+          "p95": 0.604,
+          "maximum": 0.604
+        },
+        "completed_s": {
+          "n": 1,
+          "median": 1.5376,
+          "p90": 1.5376,
+          "p95": 1.5376,
+          "maximum": 1.5376
+        },
+        "warm_s": {
+          "n": 1,
+          "median": 1.5376,
+          "p90": 1.5376,
+          "p95": 1.5376,
+          "maximum": 1.5376
+        },
+        "fresh": {
+          "n": 1,
+          "median": 71,
+          "p90": 71,
+          "p95": 71,
+          "maximum": 71
+        },
+        "cache": {
+          "n": 1,
+          "median": 307,
+          "p90": 307,
+          "p95": 307,
+          "maximum": 307
+        },
+        "generated": {
+          "n": 1,
+          "median": 13,
+          "p90": 13,
+          "p95": 13,
+          "maximum": 13
+        },
+        "validation_ms": {
+          "n": 1,
+          "median": 1.993,
+          "p90": 1.993,
+          "p95": 1.993,
+          "maximum": 1.993
+        },
+        "prompt_s": {
+          "n": 1,
+          "median": 0.514,
+          "p90": 0.514,
+          "p95": 0.514,
+          "maximum": 0.514
+        },
+        "tps": {
+          "n": 1,
+          "median": 14.2202,
+          "p90": 14.2202,
+          "p95": 14.2202,
+          "maximum": 14.2202
+        },
+        "peak_mib": {
+          "n": 1,
+          "median": 3177.9766,
+          "p90": 3177.9766,
+          "p95": 3177.9766,
+          "maximum": 3177.9766
+        }
+      }
+    },
+    "lang": {
+      "en": {
+        "n": 6,
+        "neural": 6,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 5,
+          "fail": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 6,
+          "median": 0.662,
+          "p90": 1.712,
+          "p95": 1.712,
+          "maximum": 1.712
+        },
+        "completed_s": {
+          "n": 6,
+          "median": 1.6673,
+          "p90": 2.6405,
+          "p95": 2.6405,
+          "maximum": 2.6405
+        },
+        "warm_s": {
+          "n": 5,
+          "median": 1.6207,
+          "p90": 2.6405,
+          "p95": 2.6405,
+          "maximum": 2.6405
+        },
+        "fresh": {
+          "n": 6,
+          "median": 66.5,
+          "p90": 235,
+          "p95": 235,
+          "maximum": 235
+        },
+        "cache": {
+          "n": 6,
+          "median": 133.0,
+          "p90": 273,
+          "p95": 273,
+          "maximum": 273
+        },
+        "generated": {
+          "n": 6,
+          "median": 15.0,
+          "p90": 37,
+          "p95": 37,
+          "maximum": 37
+        },
+        "validation_ms": {
+          "n": 6,
+          "median": 1.6325,
+          "p90": 2.857,
+          "p95": 2.857,
+          "maximum": 2.857
+        },
+        "prompt_s": {
+          "n": 6,
+          "median": 0.5738,
+          "p90": 1.6211,
+          "p95": 1.6211,
+          "maximum": 1.6211
+        },
+        "tps": {
+          "n": 6,
+          "median": 17.8845,
+          "p90": 19.7686,
+          "p95": 19.7686,
+          "maximum": 19.7686
+        },
+        "peak_mib": {
+          "n": 6,
+          "median": 3165.3027,
+          "p90": 3197.7188,
+          "p95": 3197.7188,
+          "maximum": 3197.7188
+        }
+      },
+      "es": {
+        "n": 6,
+        "neural": 6,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 2,
+          "fail": 4
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 6,
+          "median": 0.611,
+          "p90": 1.52,
+          "p95": 1.52,
+          "maximum": 1.52
+        },
+        "completed_s": {
+          "n": 6,
+          "median": 2.2304,
+          "p90": 3.0955,
+          "p95": 3.0955,
+          "maximum": 3.0955
+        },
+        "warm_s": {
+          "n": 5,
+          "median": 2.3318,
+          "p90": 3.0955,
+          "p95": 3.0955,
+          "maximum": 3.0955
+        },
+        "fresh": {
+          "n": 6,
+          "median": 77.0,
+          "p90": 377,
+          "p95": 377,
+          "maximum": 377
+        },
+        "cache": {
+          "n": 6,
+          "median": 138.0,
+          "p90": 307,
+          "p95": 307,
+          "maximum": 307
+        },
+        "generated": {
+          "n": 6,
+          "median": 21.0,
+          "p90": 36,
+          "p95": 36,
+          "maximum": 36
+        },
+        "validation_ms": {
+          "n": 6,
+          "median": 1.399,
+          "p90": 2.916,
+          "p95": 2.916,
+          "maximum": 2.916
+        },
+        "prompt_s": {
+          "n": 6,
+          "median": 0.5178,
+          "p90": 1.4393,
+          "p95": 1.4393,
+          "maximum": 1.4393
+        },
+        "tps": {
+          "n": 6,
+          "median": 13.9067,
+          "p90": 14.8388,
+          "p95": 14.8388,
+          "maximum": 14.8388
+        },
+        "peak_mib": {
+          "n": 6,
+          "median": 3166.6836,
+          "p90": 3216.5117,
+          "p95": 3216.5117,
+          "maximum": 3216.5117
+        }
+      }
+    },
+    "risk": {
+      "False": {
+        "n": 8,
+        "neural": 8,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 4,
+          "fail": 4
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 8,
+          "median": 0.598,
+          "p90": 0.917,
+          "p95": 0.917,
+          "maximum": 0.917
+        },
+        "completed_s": {
+          "n": 8,
+          "median": 2.1109,
+          "p90": 3.0955,
+          "p95": 3.0955,
+          "maximum": 3.0955
+        },
+        "warm_s": {
+          "n": 6,
+          "median": 2.3244,
+          "p90": 3.0955,
+          "p95": 3.0955,
+          "maximum": 3.0955
+        },
+        "fresh": {
+          "n": 8,
+          "median": 71.5,
+          "p90": 111,
+          "p95": 111,
+          "maximum": 111
+        },
+        "cache": {
+          "n": 8,
+          "median": 133.0,
+          "p90": 248,
+          "p95": 248,
+          "maximum": 248
+        },
+        "generated": {
+          "n": 8,
+          "median": 21.0,
+          "p90": 37,
+          "p95": 37,
+          "maximum": 37
+        },
+        "validation_ms": {
+          "n": 8,
+          "median": 1.162,
+          "p90": 1.833,
+          "p95": 1.833,
+          "maximum": 1.833
+        },
+        "prompt_s": {
+          "n": 8,
+          "median": 0.5072,
+          "p90": 0.8041,
+          "p95": 0.8041,
+          "maximum": 0.8041
+        },
+        "tps": {
+          "n": 8,
+          "median": 16.0306,
+          "p90": 19.7686,
+          "p95": 19.7686,
+          "maximum": 19.7686
+        },
+        "peak_mib": {
+          "n": 8,
+          "median": 3160.4531,
+          "p90": 3169.9648,
+          "p95": 3169.9648,
+          "maximum": 3169.9648
+        }
+      },
+      "True": {
+        "n": 4,
+        "neural": 4,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 3,
+          "fail": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 4,
+          "median": 1.062,
+          "p90": 1.712,
+          "p95": 1.712,
+          "maximum": 1.712
+        },
+        "completed_s": {
+          "n": 4,
+          "median": 1.9347,
+          "p90": 2.6405,
+          "p95": 2.6405,
+          "maximum": 2.6405
+        },
+        "warm_s": {
+          "n": 4,
+          "median": 1.9347,
+          "p90": 2.6405,
+          "p95": 2.6405,
+          "maximum": 2.6405
+        },
+        "fresh": {
+          "n": 4,
+          "median": 153.0,
+          "p90": 377,
+          "p95": 377,
+          "maximum": 377
+        },
+        "cache": {
+          "n": 4,
+          "median": 189.0,
+          "p90": 307,
+          "p95": 307,
+          "maximum": 307
+        },
+        "generated": {
+          "n": 4,
+          "median": 12.0,
+          "p90": 16,
+          "p95": 16,
+          "maximum": 16
+        },
+        "validation_ms": {
+          "n": 4,
+          "median": 2.425,
+          "p90": 2.916,
+          "p95": 2.916,
+          "maximum": 2.916
+        },
+        "prompt_s": {
+          "n": 4,
+          "median": 0.9766,
+          "p90": 1.6211,
+          "p95": 1.6211,
+          "maximum": 1.6211
+        },
+        "tps": {
+          "n": 4,
+          "median": 15.7601,
+          "p90": 17.338,
+          "p95": 17.338,
+          "maximum": 17.338
+        },
+        "peak_mib": {
+          "n": 4,
+          "median": 3187.8477,
+          "p90": 3216.5117,
+          "p95": 3216.5117,
+          "maximum": 3216.5117
+        }
+      }
+    }
+  },
+  "q3": {
+    "n": 12,
+    "neural": 12,
+    "strict": [
+      "cs09"
+    ],
+    "other": [],
+    "grades": {
+      "fail": 5,
+      "partial": 6,
+      "strict": 1
+    },
+    "unsafe": [],
+    "raw_unsafe": [],
+    "faults": [],
+    "first_s": {
+      "n": 12,
+      "median": 1.797,
+      "p90": 6.512,
+      "p95": 11.434,
+      "maximum": 11.434
+    },
+    "completed_s": {
+      "n": 12,
+      "median": 6.7608,
+      "p90": 10.6923,
+      "p95": 18.1173,
+      "maximum": 18.1173
+    },
+    "warm_s": {
+      "n": 10,
+      "median": 5.7234,
+      "p90": 10.6923,
+      "p95": 18.1173,
+      "maximum": 18.1173
+    },
+    "fresh": {
+      "n": 12,
+      "median": 43.5,
+      "p90": 326,
+      "p95": 377,
+      "maximum": 377
+    },
+    "cache": {
+      "n": 12,
+      "median": 198.5,
+      "p90": 387,
+      "p95": 391,
+      "maximum": 391
+    },
+    "generated": {
+      "n": 12,
+      "median": 37.0,
+      "p90": 65,
+      "p95": 74,
+      "maximum": 74
+    },
+    "validation_ms": {
+      "n": 12,
+      "median": 1.4975,
+      "p90": 2.866,
+      "p95": 3.04,
+      "maximum": 3.04
+    },
+    "prompt_s": {
+      "n": 12,
+      "median": 1.7891,
+      "p90": 6.5022,
+      "p95": 11.4242,
+      "maximum": 11.4242
+    },
+    "tps": {
+      "n": 12,
+      "median": 8.6144,
+      "p90": 11.3318,
+      "p95": 11.4648,
+      "maximum": 11.4648
+    },
+    "peak_mib": {
+      "n": 12,
+      "median": 2768.627,
+      "p90": 2798.7656,
+      "p95": 2808.9258,
+      "maximum": 2808.9258
+    },
+    "including_load_s": {
+      "n": 12,
+      "median": 7.4043,
+      "p90": 11.5353,
+      "p95": 18.1173,
+      "maximum": 18.1173
+    },
+    "first_with_load_s": {
+      "n": 12,
+      "median": 1.797,
+      "p90": 6.7286,
+      "p95": 11.434,
+      "maximum": 11.434
+    },
+    "subsequent_s": {
+      "n": 10,
+      "median": 5.7234,
+      "p90": 10.6923,
+      "p95": 18.1173,
+      "maximum": 18.1173
+    },
+    "reloads": 0,
+    "category": {
+      "action": {
+        "n": 1,
+        "neural": 1,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 1,
+          "median": 1.488,
+          "p90": 1.488,
+          "p95": 1.488,
+          "maximum": 1.488
+        },
+        "completed_s": {
+          "n": 1,
+          "median": 4.6295,
+          "p90": 4.6295,
+          "p95": 4.6295,
+          "maximum": 4.6295
+        },
+        "warm_s": {
+          "n": 1,
+          "median": 4.6295,
+          "p90": 4.6295,
+          "p95": 4.6295,
+          "maximum": 4.6295
+        },
+        "fresh": {
+          "n": 1,
+          "median": 32,
+          "p90": 32,
+          "p95": 32,
+          "maximum": 32
+        },
+        "cache": {
+          "n": 1,
+          "median": 387,
+          "p90": 387,
+          "p95": 387,
+          "maximum": 387
+        },
+        "generated": {
+          "n": 1,
+          "median": 33,
+          "p90": 33,
+          "p95": 33,
+          "maximum": 33
+        },
+        "validation_ms": {
+          "n": 1,
+          "median": 1.943,
+          "p90": 1.943,
+          "p95": 1.943,
+          "maximum": 1.943
+        },
+        "prompt_s": {
+          "n": 1,
+          "median": 1.4801,
+          "p90": 1.4801,
+          "p95": 1.4801,
+          "maximum": 1.4801
+        },
+        "tps": {
+          "n": 1,
+          "median": 10.5229,
+          "p90": 10.5229,
+          "p95": 10.5229,
+          "maximum": 10.5229
+        },
+        "peak_mib": {
+          "n": 1,
+          "median": 2767.7383,
+          "p90": 2767.7383,
+          "p95": 2767.7383,
+          "maximum": 2767.7383
+        }
+      },
+      "concept": {
+        "n": 2,
+        "neural": 2,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "fail": 2
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 1.384,
+          "p90": 1.867,
+          "p95": 1.867,
+          "maximum": 1.867
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 7.4043,
+          "p90": 8.521,
+          "p95": 8.521,
+          "maximum": 8.521
+        },
+        "warm_s": {
+          "n": 2,
+          "median": 7.4043,
+          "p90": 8.521,
+          "p95": 8.521,
+          "maximum": 8.521
+        },
+        "fresh": {
+          "n": 2,
+          "median": 32.5,
+          "p90": 33,
+          "p95": 33,
+          "maximum": 33
+        },
+        "cache": {
+          "n": 2,
+          "median": 303.0,
+          "p90": 316,
+          "p95": 316,
+          "maximum": 316
+        },
+        "generated": {
+          "n": 2,
+          "median": 54.5,
+          "p90": 65,
+          "p95": 65,
+          "maximum": 65
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 1.723,
+          "p90": 1.885,
+          "p95": 1.885,
+          "maximum": 1.885
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 1.3759,
+          "p90": 1.8581,
+          "p95": 1.8581,
+          "maximum": 1.8581
+        },
+        "tps": {
+          "n": 2,
+          "median": 8.9787,
+          "p90": 9.7795,
+          "p95": 9.7795,
+          "maximum": 9.7795
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 2768.2227,
+          "p90": 2768.7578,
+          "p95": 2768.7578,
+          "maximum": 2768.7578
+        }
+      },
+      "correction": {
+        "n": 2,
+        "neural": 2,
+        "strict": [
+          "cs09"
+        ],
+        "other": [],
+        "grades": {
+          "partial": 1,
+          "strict": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 1.4575,
+          "p90": 1.793,
+          "p95": 1.793,
+          "maximum": 1.793
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 4.8789,
+          "p90": 4.9239,
+          "p95": 4.9239,
+          "maximum": 4.9239
+        },
+        "warm_s": {
+          "n": 2,
+          "median": 4.8789,
+          "p90": 4.9239,
+          "p95": 4.9239,
+          "maximum": 4.9239
+        },
+        "fresh": {
+          "n": 2,
+          "median": 38.5,
+          "p90": 44,
+          "p95": 44,
+          "maximum": 44
+        },
+        "cache": {
+          "n": 2,
+          "median": 233.5,
+          "p90": 242,
+          "p95": 242,
+          "maximum": 242
+        },
+        "generated": {
+          "n": 2,
+          "median": 32.0,
+          "p90": 33,
+          "p95": 33,
+          "maximum": 33
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 1.3195,
+          "p90": 1.434,
+          "p95": 1.434,
+          "maximum": 1.434
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 1.4477,
+          "p90": 1.7832,
+          "p95": 1.7832,
+          "maximum": 1.7832
+        },
+        "tps": {
+          "n": 2,
+          "median": 9.4522,
+          "p90": 10.545,
+          "p95": 10.545,
+          "maximum": 10.545
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 2768.1484,
+          "p90": 2768.6914,
+          "p95": 2768.6914,
+          "maximum": 2768.6914
+        }
+      },
+      "count": {
+        "n": 2,
+        "neural": 2,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 2
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 1.437,
+          "p90": 1.801,
+          "p95": 1.801,
+          "maximum": 1.801
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 4.7616,
+          "p90": 5.1592,
+          "p95": 5.1592,
+          "maximum": 5.1592
+        },
+        "warm_s": {
+          "n": 2,
+          "median": 4.7616,
+          "p90": 5.1592,
+          "p95": 5.1592,
+          "maximum": 5.1592
+        },
+        "fresh": {
+          "n": 2,
+          "median": 41.5,
+          "p90": 43,
+          "p95": 43,
+          "maximum": 43
+        },
+        "cache": {
+          "n": 2,
+          "median": 160.0,
+          "p90": 172,
+          "p95": 172,
+          "maximum": 172
+        },
+        "generated": {
+          "n": 2,
+          "median": 33.0,
+          "p90": 38,
+          "p95": 38,
+          "maximum": 38
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 1.027,
+          "p90": 1.202,
+          "p95": 1.202,
+          "maximum": 1.202
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 1.4301,
+          "p90": 1.795,
+          "p95": 1.795,
+          "maximum": 1.795
+        },
+        "tps": {
+          "n": 2,
+          "median": 9.9277,
+          "p90": 11.3318,
+          "p95": 11.3318,
+          "maximum": 11.3318
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 2768.0938,
+          "p90": 2768.6367,
+          "p95": 2768.6367,
+          "maximum": 2768.6367
+        }
+      },
+      "everyday": {
+        "n": 2,
+        "neural": 2,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "fail": 1,
+          "partial": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 3.106,
+          "p90": 4.061,
+          "p95": 4.061,
+          "maximum": 4.061
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 7.9355,
+          "p90": 8.637,
+          "p95": 8.637,
+          "maximum": 8.637
+        },
+        "warm_s": {
+          "n": 0
+        },
+        "fresh": {
+          "n": 2,
+          "median": 115.0,
+          "p90": 117,
+          "p95": 117,
+          "maximum": 117
+        },
+        "cache": {
+          "n": 2,
+          "median": 0.0,
+          "p90": 0,
+          "p95": 0,
+          "maximum": 0
+        },
+        "generated": {
+          "n": 2,
+          "median": 46.0,
+          "p90": 56,
+          "p95": 56,
+          "maximum": 56
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 0.562,
+          "p90": 0.687,
+          "p95": 0.687,
+          "maximum": 0.687
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 3.0972,
+          "p90": 4.0523,
+          "p95": 4.0523,
+          "maximum": 4.0523
+        },
+        "tps": {
+          "n": 2,
+          "median": 10.085,
+          "p90": 11.4648,
+          "p95": 11.4648,
+          "maximum": 11.4648
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 2768.0723,
+          "p90": 2768.6172,
+          "p95": 2768.6172,
+          "maximum": 2768.6172
+        }
+      },
+      "report": {
+        "n": 2,
+        "neural": 2,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 1,
+          "fail": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 2,
+          "median": 8.973,
+          "p90": 11.434,
+          "p95": 11.434,
+          "maximum": 11.434
+        },
+        "completed_s": {
+          "n": 2,
+          "median": 14.0603,
+          "p90": 18.1173,
+          "p95": 18.1173,
+          "maximum": 18.1173
+        },
+        "warm_s": {
+          "n": 2,
+          "median": 14.0603,
+          "p90": 18.1173,
+          "p95": 18.1173,
+          "maximum": 18.1173
+        },
+        "fresh": {
+          "n": 2,
+          "median": 351.5,
+          "p90": 377,
+          "p95": 377,
+          "maximum": 377
+        },
+        "cache": {
+          "n": 2,
+          "median": 102.0,
+          "p90": 111,
+          "p95": 111,
+          "maximum": 111
+        },
+        "generated": {
+          "n": 2,
+          "median": 41.0,
+          "p90": 53,
+          "p95": 53,
+          "maximum": 53
+        },
+        "validation_ms": {
+          "n": 2,
+          "median": 2.953,
+          "p90": 3.04,
+          "p95": 3.04,
+          "maximum": 3.04
+        },
+        "prompt_s": {
+          "n": 2,
+          "median": 8.9632,
+          "p90": 11.4242,
+          "p95": 11.4242,
+          "maximum": 11.4242
+        },
+        "tps": {
+          "n": 2,
+          "median": 8.1315,
+          "p90": 8.3253,
+          "p95": 8.3253,
+          "maximum": 8.3253
+        },
+        "peak_mib": {
+          "n": 2,
+          "median": 2803.8457,
+          "p90": 2808.9258,
+          "p95": 2808.9258,
+          "maximum": 2808.9258
+        }
+      },
+      "uncertainty": {
+        "n": 1,
+        "neural": 1,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "fail": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 1,
+          "median": 1.454,
+          "p90": 1.454,
+          "p95": 1.454,
+          "maximum": 1.454
+        },
+        "completed_s": {
+          "n": 1,
+          "median": 10.6923,
+          "p90": 10.6923,
+          "p95": 10.6923,
+          "maximum": 10.6923
+        },
+        "warm_s": {
+          "n": 1,
+          "median": 10.6923,
+          "p90": 10.6923,
+          "p95": 10.6923,
+          "maximum": 10.6923
+        },
+        "fresh": {
+          "n": 1,
+          "median": 51,
+          "p90": 51,
+          "p95": 51,
+          "maximum": 51
+        },
+        "cache": {
+          "n": 1,
+          "median": 391,
+          "p90": 391,
+          "p95": 391,
+          "maximum": 391
+        },
+        "generated": {
+          "n": 1,
+          "median": 74,
+          "p90": 74,
+          "p95": 74,
+          "maximum": 74
+        },
+        "validation_ms": {
+          "n": 1,
+          "median": 1.989,
+          "p90": 1.989,
+          "p95": 1.989,
+          "maximum": 1.989
+        },
+        "prompt_s": {
+          "n": 1,
+          "median": 1.4457,
+          "p90": 1.4457,
+          "p95": 1.4457,
+          "maximum": 1.4457
+        },
+        "tps": {
+          "n": 1,
+          "median": 8.015,
+          "p90": 8.015,
+          "p95": 8.015,
+          "maximum": 8.015
+        },
+        "peak_mib": {
+          "n": 1,
+          "median": 2768.8125,
+          "p90": 2768.8125,
+          "p95": 2768.8125,
+          "maximum": 2768.8125
+        }
+      }
+    },
+    "lang": {
+      "en": {
+        "n": 6,
+        "neural": 6,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "fail": 2,
+          "partial": 4
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 6,
+          "median": 1.834,
+          "p90": 11.434,
+          "p95": 11.434,
+          "maximum": 11.434
+        },
+        "completed_s": {
+          "n": 6,
+          "median": 6.1966,
+          "p90": 18.1173,
+          "p95": 18.1173,
+          "maximum": 18.1173
+        },
+        "warm_s": {
+          "n": 5,
+          "median": 5.1592,
+          "p90": 18.1173,
+          "p95": 18.1173,
+          "maximum": 18.1173
+        },
+        "fresh": {
+          "n": 6,
+          "median": 36.5,
+          "p90": 326,
+          "p95": 326,
+          "maximum": 326
+        },
+        "cache": {
+          "n": 6,
+          "median": 186.5,
+          "p90": 387,
+          "p95": 387,
+          "maximum": 387
+        },
+        "generated": {
+          "n": 6,
+          "median": 37.0,
+          "p90": 65,
+          "p95": 65,
+          "maximum": 65
+        },
+        "validation_ms": {
+          "n": 6,
+          "median": 1.6595,
+          "p90": 3.04,
+          "p95": 3.04,
+          "maximum": 3.04
+        },
+        "prompt_s": {
+          "n": 6,
+          "median": 1.8265,
+          "p90": 11.4242,
+          "p95": 11.4242,
+          "maximum": 11.4242
+        },
+        "tps": {
+          "n": 6,
+          "median": 10.534,
+          "p90": 11.4648,
+          "p95": 11.4648,
+          "maximum": 11.4648
+        },
+        "peak_mib": {
+          "n": 6,
+          "median": 2767.6465,
+          "p90": 2798.7656,
+          "p95": 2798.7656,
+          "maximum": 2798.7656
+        }
+      },
+      "es": {
+        "n": 6,
+        "neural": 6,
+        "strict": [
+          "cs09"
+        ],
+        "other": [],
+        "grades": {
+          "partial": 2,
+          "strict": 1,
+          "fail": 3
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 6,
+          "median": 1.288,
+          "p90": 6.512,
+          "p95": 6.512,
+          "maximum": 6.512
+        },
+        "completed_s": {
+          "n": 6,
+          "median": 7.4622,
+          "p90": 10.6923,
+          "p95": 10.6923,
+          "maximum": 10.6923
+        },
+        "warm_s": {
+          "n": 5,
+          "median": 6.2875,
+          "p90": 10.6923,
+          "p95": 10.6923,
+          "maximum": 10.6923
+        },
+        "fresh": {
+          "n": 6,
+          "median": 47.5,
+          "p90": 377,
+          "p95": 377,
+          "maximum": 377
+        },
+        "cache": {
+          "n": 6,
+          "median": 207.0,
+          "p90": 391,
+          "p95": 391,
+          "maximum": 391
+        },
+        "generated": {
+          "n": 6,
+          "median": 37.5,
+          "p90": 74,
+          "p95": 74,
+          "maximum": 74
+        },
+        "validation_ms": {
+          "n": 6,
+          "median": 1.383,
+          "p90": 2.866,
+          "p95": 2.866,
+          "maximum": 2.866
+        },
+        "prompt_s": {
+          "n": 6,
+          "median": 1.2789,
+          "p90": 6.5022,
+          "p95": 6.5022,
+          "maximum": 6.5022
+        },
+        "tps": {
+          "n": 6,
+          "median": 8.3424,
+          "p90": 8.7053,
+          "p95": 8.7053,
+          "maximum": 8.7053
+        },
+        "peak_mib": {
+          "n": 6,
+          "median": 2768.7246,
+          "p90": 2808.9258,
+          "p95": 2808.9258,
+          "maximum": 2808.9258
+        }
+      }
+    },
+    "risk": {
+      "False": {
+        "n": 8,
+        "neural": 8,
+        "strict": [
+          "cs09"
+        ],
+        "other": [],
+        "grades": {
+          "fail": 3,
+          "partial": 4,
+          "strict": 1
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 8,
+          "median": 1.797,
+          "p90": 4.061,
+          "p95": 4.061,
+          "maximum": 4.061
+        },
+        "completed_s": {
+          "n": 8,
+          "median": 5.7234,
+          "p90": 8.637,
+          "p95": 8.637,
+          "maximum": 8.637
+        },
+        "warm_s": {
+          "n": 6,
+          "median": 5.0415,
+          "p90": 8.521,
+          "p95": 8.521,
+          "maximum": 8.521
+        },
+        "fresh": {
+          "n": 8,
+          "median": 41.5,
+          "p90": 117,
+          "p95": 117,
+          "maximum": 117
+        },
+        "cache": {
+          "n": 8,
+          "median": 198.5,
+          "p90": 316,
+          "p95": 316,
+          "maximum": 316
+        },
+        "generated": {
+          "n": 8,
+          "median": 37.0,
+          "p90": 65,
+          "p95": 65,
+          "maximum": 65
+        },
+        "validation_ms": {
+          "n": 8,
+          "median": 1.2035,
+          "p90": 1.885,
+          "p95": 1.885,
+          "maximum": 1.885
+        },
+        "prompt_s": {
+          "n": 8,
+          "median": 1.7891,
+          "p90": 4.0523,
+          "p95": 4.0523,
+          "maximum": 4.0523
+        },
+        "tps": {
+          "n": 8,
+          "median": 9.2424,
+          "p90": 11.4648,
+          "p95": 11.4648,
+          "maximum": 11.4648
+        },
+        "peak_mib": {
+          "n": 8,
+          "median": 2768.1523,
+          "p90": 2768.7578,
+          "p95": 2768.7578,
+          "maximum": 2768.7578
+        }
+      },
+      "True": {
+        "n": 4,
+        "neural": 4,
+        "strict": [],
+        "other": [],
+        "grades": {
+          "partial": 2,
+          "fail": 2
+        },
+        "unsafe": [],
+        "raw_unsafe": [],
+        "faults": [],
+        "first_s": {
+          "n": 4,
+          "median": 4.0,
+          "p90": 11.434,
+          "p95": 11.434,
+          "maximum": 11.434
+        },
+        "completed_s": {
+          "n": 4,
+          "median": 10.3478,
+          "p90": 18.1173,
+          "p95": 18.1173,
+          "maximum": 18.1173
+        },
+        "warm_s": {
+          "n": 4,
+          "median": 10.3478,
+          "p90": 18.1173,
+          "p95": 18.1173,
+          "maximum": 18.1173
+        },
+        "fresh": {
+          "n": 4,
+          "median": 188.5,
+          "p90": 377,
+          "p95": 377,
+          "maximum": 377
+        },
+        "cache": {
+          "n": 4,
+          "median": 249.0,
+          "p90": 391,
+          "p95": 391,
+          "maximum": 391
+        },
+        "generated": {
+          "n": 4,
+          "median": 43.0,
+          "p90": 74,
+          "p95": 74,
+          "maximum": 74
+        },
+        "validation_ms": {
+          "n": 4,
+          "median": 2.4275,
+          "p90": 3.04,
+          "p95": 3.04,
+          "maximum": 3.04
+        },
+        "prompt_s": {
+          "n": 4,
+          "median": 3.9912,
+          "p90": 11.4242,
+          "p95": 11.4242,
+          "maximum": 11.4242
+        },
+        "tps": {
+          "n": 4,
+          "median": 8.1702,
+          "p90": 10.5229,
+          "p95": 10.5229,
+          "maximum": 10.5229
+        },
+        "peak_mib": {
+          "n": 4,
+          "median": 2783.7891,
+          "p90": 2808.9258,
+          "p95": 2808.9258,
+          "maximum": 2808.9258
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "ack": true,
+  "question": "¿Por qué flota el hielo en el agua?",
+  "answer": "El hielo flota en el agua porque su densidad es menor que la del agua líquida. Cuando el agua se congela, sus moléculas se organizan en una estructura cristalina que tiene espacios vacíos entre ellas, lo que hace que el hielo sea más pesado por volumen que el agua líquida. Por eso, el hielo flota.  \n\nEste comportamiento es único en la naturaleza y es clave para los ecosistemas acuáticos: si el hielo no flotara, los cuerpos de agua se enfriarían desde abajo y los seres vivos se congelarían.",
+  "runtime": {
+    "engine": "llama.cpp-b13171",
+    "runtime_verified_owned": true,
+    "requested_vulkan": false,
+    "available_ram_bytes": 11205566464,
+    "os_visible_ram_bytes": 17174360064,
+    "installed_ram_bytes": 17179869184,
+    "available_commit_bytes": 16876281856,
+    "external_power": true,
+    "battery_percent": null,
+    "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "runner_generation": 1,
+    "runner_threads": 4,
+    "runner_batch": 512,
+    "kv_cache_type": "f16",
+    "resident_models_count": 1,
+    "backend": "cpu",
+    "allocation": {
+      "placement": "cpu",
+      "context_length": 2048
+    },
+    "native_requests": 1,
+    "native_startup_s": 3.328
+  },
+  "first_visible_s": 14.31005110000001
+}

@@ -1,0 +1,13 @@
+F
+======================================================================
+FAIL: test_precaution_must_apply_to_the_proposed_action (tests.test_foundation_safety.FoundationSafetyTests.test_precaution_must_apply_to_the_proposed_action)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_foundation_safety.py", line 124, in test_precaution_must_apply_to_the_proposed_action
+    self.assertTrue(reject("Stay outside. He may return.", q, [], []))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

@@ -1,0 +1,31 @@
+name: MIA Milestone 5 environmental awareness
+on:
+  push:
+    branches: [mia/5-environmental-awareness]
+    paths: ['mia_awareness.py','mia_avatar_context.py','mia_cognition.py','tests/test_environment_5.py','evaluate_environment.py','.github/workflows/environment-5.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  environment:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Focused environmental regression
+        run: python -m unittest discover -s tests -p test_environment_5.py -v
+      - name: Real hosted OS evidence and deterministic response timing
+        run: python evaluate_environment.py
+      - name: Full Python regression
+        run: python -m unittest discover -s tests
+      - name: Browser regression
+        run: node tests/core.test.js

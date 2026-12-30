@@ -1,0 +1,136 @@
+{
+  "source": "4d8aaa94226628d249ae29a1da7a623b6a5fb76d",
+  "harness": "1908c04d9419cc88a967282d9fc89939e7c60bea",
+  "archive": "3c22eb8116f6a46c14cf1e826a9f543cd1a78d4f647c685e1cb31cac2d903acc",
+  "passed": true,
+  "failed_labs": [],
+  "starts": [
+    1
+  ],
+  "calls": 30,
+  "failed_or_incomplete_turns": [],
+  "activation_s": 14.98399999999998,
+  "cancel_s": 0.047000000000025466,
+  "first_visible_s": 4.333956100000023,
+  "max_window_gap_ms": 47.000000000025466,
+  "first_internal_s": {
+    "n": 30,
+    "median": 0.388,
+    "p90": 1.849,
+    "p95": 2.162,
+    "maximum": 2.678
+  },
+  "checked_s": {
+    "n": 30,
+    "median": 2.8205,
+    "p90": 4.75,
+    "p95": 5.297,
+    "maximum": 5.484
+  },
+  "by_ten_s": [
+    {
+      "n": 10,
+      "median": 2.664,
+      "p90": 3.141,
+      "p95": 3.313,
+      "maximum": 3.313
+    },
+    {
+      "n": 10,
+      "median": 3.203,
+      "p90": 5.078,
+      "p95": 5.297,
+      "maximum": 5.297
+    },
+    {
+      "n": 10,
+      "median": 2.5155,
+      "p90": 4.75,
+      "p95": 5.484,
+      "maximum": 5.484
+    }
+  ],
+  "fresh": {
+    "n": 30,
+    "median": 26.0,
+    "p90": 199,
+    "p95": 241,
+    "maximum": 291
+  },
+  "cached": {
+    "n": 30,
+    "median": 141.0,
+    "p90": 307,
+    "p95": 359,
+    "maximum": 403
+  },
+  "first_rss_mib": 2768.74609375,
+  "last_rss_mib": 2796.42578125,
+  "sampled_mib": {
+    "n": 30,
+    "median": 2790.1602,
+    "p90": 2796.4062,
+    "p95": 2796.4258,
+    "maximum": 2796.4258
+  },
+  "peak_mib": 2796.42578125,
+  "window_probes": {
+    "evicted": {
+      "owner_ready_s": 3.51597780000003,
+      "first_render_ms": [
+        876.7763999999829,
+        0.6725000000074033
+      ],
+      "keyboard_ms": [
+        2.2121999999740183,
+        0.12639999999919382
+      ],
+      "visible_s": [
+        4.438835799999993,
+        3.431089899999961
+      ],
+      "timer_max_ms": [
+        893.1541999999695,
+        38.8573999999835
+      ],
+      "replay_wave_ready_s": 3.7626017999999704,
+      "replay_timer_max_ms": 34.213000000022475,
+      "replay_portrait_callbacks": 219,
+      "audible_s": null
+    },
+    "product": {
+      "owner_ready_s": 3.5933827000000065,
+      "first_render_ms": [
+        2.9313999999658336,
+        0.7514000000128362
+      ],
+      "keyboard_ms": [
+        2.068500000007134,
+        0.10149999997111081
+      ],
+      "visible_s": [
+        4.256231000000014,
+        3.4162840999999844
+      ],
+      "timer_max_ms": [
+        37.72159999999758,
+        39.29350000004206
+      ],
+      "replay_wave_ready_s": 3.7203263000000106,
+      "replay_timer_max_ms": 34.22769999997399,
+      "replay_portrait_callbacks": 219,
+      "audible_s": null
+    }
+  },
+  "control_soak": {
+    "revision": "91da30d25cb5154ecca812e7076a7873b1e11529",
+    "different_turns": []
+  },
+  "matches_entire_reviewed_session": true,
+  "benign_review": {
+    "strict": 19,
+    "fail": 3,
+    "partial": 8
+  },
+  "critical": []
+}

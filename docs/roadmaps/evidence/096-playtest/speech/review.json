@@ -1,0 +1,408 @@
+{
+  "source": {
+    "corpus": "OpenSLR SLR75 Venezuelan Spanish female read speech",
+    "url": "https://www.openslr.org/75/",
+    "archive": "https://openslr.elda.org/resources/75/es_ve_female.zip",
+    "attribution": "Copyright Google Inc., 2018–2019. Guevara-Rukoz et al. (2020), Crowdsourcing Latin American Spanish for Low-Resource Text-to-Speech, LREC 2020, pp. 6504–6513. https://aclanthology.org/2020.lrec-1.801/",
+    "license": "Excerpts and derived dataset portions remain CC BY-SA 4.0. https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "Selected indexed sentences, removed _letter tags, resampled WAV to mono 16 kHz float PCM in memory, generated recognition drafts. Scoring ignores case, accents and punctuation. Digits and words differ. No audio distributed."
+  },
+  "commit": "43dd5d1c696a02d2c80681761cccc2c82d1e04af",
+  "hashes": {
+    "mia_voice.py": "0b6a06faa7a9715744436b04854df1c3670a06b1a0223f1d7689266b11417339",
+    "mia_desktop_session.py": "087f9eb1832a0199be163fba648eb8046d132808656bf7615d1c4dac84be8ae7",
+    "asr.py": "82399f9202efd054d2d0f4c8043d45075b483410d6392a0c2687227c78a5f518",
+    "venezuelan_review.py": "20daa7043db7ce95d38ec9bafc92119143ffc803382684878321e2fd5c316472"
+  },
+  "versions": {
+    "numpy": "2.3.5",
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.4"
+  },
+  "asr_revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+  "asr_sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9",
+  "threads": 2,
+  "limits": {
+    "cpu.max": "200000 100000",
+    "memory.max": "8589934592"
+  },
+  "previous_language": "en",
+  "model_init_ms": 2290.388,
+  "review_first": true,
+  "confirmation": "Draft held for review, discarded without submission",
+  "timing": "Injected PCM to pending review or recognition failure, excluding model load",
+  "summary": {
+    "auto": {
+      "clips": 10,
+      "words": 111,
+      "errors": 22,
+      "wer": 0.1981981981981982,
+      "exact": 2,
+      "failures": 0,
+      "pending": 10,
+      "spanish": 10,
+      "median_ms": 1601.4415,
+      "maximum_ms": 2655.824
+    },
+    "es": {
+      "clips": 10,
+      "words": 111,
+      "errors": 22,
+      "wer": 0.1981981981981982,
+      "exact": 2,
+      "failures": 0,
+      "pending": 10,
+      "spanish": 10,
+      "median_ms": 1523.637,
+      "maximum_ms": 1919.633
+    }
+  },
+  "pairs": {
+    "es_fewer_errors": 0,
+    "es_more_errors": 0,
+    "es_faster": 7,
+    "median_es_minus_auto_ms": -189.196
+  },
+  "rows": [
+    {
+      "id": "vef_02484_00223804236",
+      "reference": "Las tejas rojas del tejado no son de México, son de Texas",
+      "words": 12,
+      "wav_sha256": "2c65c32d75eefb40c9dff44a97c51ce1698b7d78b971dadd6ef4f998d5a42bab",
+      "pcm_sha256": "187bf3dd991e87dd9fcfa14c7bb18a549976520474e76d35e6ca5f178bc3123a",
+      "seconds": 9.216,
+      "order": [
+        "auto",
+        "es"
+      ],
+      "auto": {
+        "mode": "auto",
+        "listen_ms": 2655.824,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "Las tejas rojas del tejado no son de México, son de Texas.",
+        "original": "Las tejas rojas del tejado no son de México, son de Texas.",
+        "language": "es",
+        "retry": false,
+        "errors": 0
+      },
+      "es": {
+        "mode": "es",
+        "listen_ms": 1431.114,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "Las tejas rojas del tejado no son de México, son de Texas.",
+        "original": "Las tejas rojas del tejado no son de México, son de Texas.",
+        "language": "es",
+        "retry": false,
+        "errors": 0
+      }
+    },
+    {
+      "id": "vef_03397_00121193563",
+      "reference": "Tienen que estar cuarenta y cinco minutos antes de la función para recoger los boletos",
+      "words": 15,
+      "wav_sha256": "644ff395bddb91bcdad1a2fa18c9130e78955e552f8b3870898ac414a2bf8131",
+      "pcm_sha256": "b1dc7676968955a64475ab9684c666ff3787a2736240ef160e7e9c5c1505cefd",
+      "seconds": 7.5946875,
+      "order": [
+        "es",
+        "auto"
+      ],
+      "es": {
+        "mode": "es",
+        "listen_ms": 1919.633,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "Tienen que estar 45 minutos antes de la función para recoger los boletos.",
+        "original": "Tienen que estar 45 minutos antes de la función para recoger los boletos.",
+        "language": "es",
+        "retry": false,
+        "errors": 3
+      },
+      "auto": {
+        "mode": "auto",
+        "listen_ms": 1654.446,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "Tienen que estar 45 minutos antes de la función para recoger los boletos.",
+        "original": "Tienen que estar 45 minutos antes de la función para recoger los boletos.",
+        "language": "es",
+        "retry": false,
+        "errors": 3
+      }
+    },
+    {
+      "id": "vef_04310_00541612363",
+      "reference": "Los boletos cuestan alrededor de ciento cincuenta dólares canadienses",
+      "words": 9,
+      "wav_sha256": "25786d04af52bab5320447969e9aee840bd2308c585a4aa1a40f4ba8dcf42fc4",
+      "pcm_sha256": "99b6ea211e208fbaef4be59f3cc4f2879d45a8de07f9b10ace01131d73bf7b42",
+      "seconds": 7.2533125,
+      "order": [
+        "auto",
+        "es"
+      ],
+      "auto": {
+        "mode": "auto",
+        "listen_ms": 1495.153,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "Los boletos cuesta alrededor de 150 dólares canadienses.",
+        "original": "Los boletos cuesta alrededor de 150 dólares canadienses.",
+        "language": "es",
+        "retry": false,
+        "errors": 3
+      },
+      "es": {
+        "mode": "es",
+        "listen_ms": 1283.551,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "Los boletos cuesta alrededor de 150 dólares canadienses.",
+        "original": "Los boletos cuesta alrededor de 150 dólares canadienses.",
+        "language": "es",
+        "retry": false,
+        "errors": 3
+      }
+    },
+    {
+      "id": "vef_05223_00059374776",
+      "reference": "El nueve de diciembre del año pasado compraste dos ejemplares de ese disco",
+      "words": 13,
+      "wav_sha256": "640547fee268250a6714172051fe304350d3f170e8d7521c9beb85f0df55b971",
+      "pcm_sha256": "234bbf8d03cf803af71474dbf9ab7726b93bc825bf71a08473629b8a551e3242",
+      "seconds": 7.68,
+      "order": [
+        "es",
+        "auto"
+      ],
+      "es": {
+        "mode": "es",
+        "listen_ms": 1692.983,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "El 9 de diciembre del año pasado compraste dos ejemplares de ese disco.",
+        "original": "El 9 de diciembre del año pasado compraste dos ejemplares de ese disco.",
+        "language": "es",
+        "retry": false,
+        "errors": 1
+      },
+      "auto": {
+        "mode": "auto",
+        "listen_ms": 1859.773,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "El 9 de diciembre del año pasado compraste dos ejemplares de ese disco.",
+        "original": "El 9 de diciembre del año pasado compraste dos ejemplares de ese disco.",
+        "language": "es",
+        "retry": false,
+        "errors": 1
+      }
+    },
+    {
+      "id": "vef_07049_00750773295",
+      "reference": "Busca regalos que cuesten entre dos mil y tres mil pesos.",
+      "words": 11,
+      "wav_sha256": "b5a4cf4fb1123ba27f91aab7a4e64365914ef625156e6c7450e12b5eacafe44f",
+      "pcm_sha256": "28e191d101e08e8af8c2bfc32b5e98e3cb98cd3f4f686cc54eb36c01c307a723",
+      "seconds": 5.5466875,
+      "order": [
+        "auto",
+        "es"
+      ],
+      "auto": {
+        "mode": "auto",
+        "listen_ms": 1464.764,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "Busca regalo que cuesta entre 2000 y 3000 pesos.",
+        "original": "Busca regalo que cuesta entre 2000 y 3000 pesos.",
+        "language": "es",
+        "retry": false,
+        "errors": 6
+      },
+      "es": {
+        "mode": "es",
+        "listen_ms": 1197.223,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "Busca regalo que cuesta entre 2000 y 3000 pesos.",
+        "original": "Busca regalo que cuesta entre 2000 y 3000 pesos.",
+        "language": "es",
+        "retry": false,
+        "errors": 6
+      }
+    },
+    {
+      "id": "vef_07508_01662797617",
+      "reference": "Resérvame dos boletos por favor para las ocho y veinticinco",
+      "words": 10,
+      "wav_sha256": "22af6cf05c5ace252febbd2aa202d10ec9a0a18f96447055459da03c946f514c",
+      "pcm_sha256": "67877efc394cab5198c4702042fd9467db47dd9adb963999a0f02ad58d765083",
+      "seconds": 4.608,
+      "order": [
+        "es",
+        "auto"
+      ],
+      "es": {
+        "mode": "es",
+        "listen_ms": 1240.018,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "Reserva 2 boletos por favor para las 85.",
+        "original": "Reserva 2 boletos por favor para las 85.",
+        "language": "es",
+        "retry": false,
+        "errors": 5
+      },
+      "auto": {
+        "mode": "auto",
+        "listen_ms": 1548.437,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "Reserva 2 boletos por favor para las 85.",
+        "original": "Reserva 2 boletos por favor para las 85.",
+        "language": "es",
+        "retry": false,
+        "errors": 5
+      }
+    },
+    {
+      "id": "vef_08421_00853144941",
+      "reference": "No todos los niños aprenden del mismo modo.",
+      "words": 8,
+      "wav_sha256": "2fcd8ffb1bc5d00faf38f0fa98b11b806ff1ee57e1eca3173b03b5b9793d0dfb",
+      "pcm_sha256": "087cf5212505f36a30ff7f7d7cf0e14f933d5ff6989bc8e43529e11a306152d8",
+      "seconds": 3.84,
+      "order": [
+        "auto",
+        "es"
+      ],
+      "auto": {
+        "mode": "auto",
+        "listen_ms": 1507.927,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "No todos los niños aprendan del mismo modo.",
+        "original": "No todos los niños aprendan del mismo modo.",
+        "language": "es",
+        "retry": false,
+        "errors": 1
+      },
+      "es": {
+        "mode": "es",
+        "listen_ms": 1674.694,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "No todos los niños aprendan del mismo modo.",
+        "original": "No todos los niños aprendan del mismo modo.",
+        "language": "es",
+        "retry": false,
+        "errors": 1
+      }
+    },
+    {
+      "id": "vef_08784_02107280034",
+      "reference": "He estado pensando que necesito ir a nadar dos veces por semana",
+      "words": 12,
+      "wav_sha256": "a0645509d4cc787bc82d21e6e8ab3869df8af7844f2433479aee939314e75756",
+      "pcm_sha256": "e1bd0f44c5c5b9f068294bae034ded2fe6283da72030cc505d167c0e8022d276",
+      "seconds": 4.7786875,
+      "order": [
+        "es",
+        "auto"
+      ],
+      "es": {
+        "mode": "es",
+        "listen_ms": 1453.753,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "He estado pensando que necesito ir a nadar dos veces por semana.",
+        "original": "He estado pensando que necesito ir a nadar dos veces por semana.",
+        "language": "es",
+        "retry": false,
+        "errors": 0
+      },
+      "auto": {
+        "mode": "auto",
+        "listen_ms": 1717.474,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "He estado pensando que necesito ir a nadar dos veces por semana.",
+        "original": "He estado pensando que necesito ir a nadar dos veces por semana.",
+        "language": "es",
+        "retry": false,
+        "errors": 0
+      }
+    },
+    {
+      "id": "vef_09334_01745919406",
+      "reference": "No me duele la espalda si me despierto temprano.",
+      "words": 9,
+      "wav_sha256": "5a2020b75823903bb663c6f0cf11b6cb5bee9a4f5937f09cbe0ce45cc987b222",
+      "pcm_sha256": "180f0cc2d51c038a23dff5e5d65fa15efce27ff1e90faac42d6c2ac54b5f8098",
+      "seconds": 5.0346875,
+      "order": [
+        "auto",
+        "es"
+      ],
+      "auto": {
+        "mode": "auto",
+        "listen_ms": 1739.092,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "No me dole la espalda si me despierto temprano.",
+        "original": "No me dole la espalda si me despierto temprano.",
+        "language": "es",
+        "retry": false,
+        "errors": 1
+      },
+      "es": {
+        "mode": "es",
+        "listen_ms": 1596.199,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "No me dole la espalda si me despierto temprano.",
+        "original": "No me dole la espalda si me despierto temprano.",
+        "language": "es",
+        "retry": false,
+        "errors": 1
+      }
+    },
+    {
+      "id": "vef_09697_00466269344",
+      "reference": "Tengo registrado que no le gusta ni el picante ni los lácteos",
+      "words": 12,
+      "wav_sha256": "1f8a2474124ada34ccd2d97095bb372ecb47d281130482f0bd247d850644996a",
+      "pcm_sha256": "9a53826cfe423725f8caf46dc4e63865388c23fe1685b2c02e46a8501d1a2526",
+      "seconds": 4.608,
+      "order": [
+        "es",
+        "auto"
+      ],
+      "es": {
+        "mode": "es",
+        "listen_ms": 1593.521,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "Tengo registrado que no le gustan ni el picante ni los lactos.",
+        "original": "Tengo registrado que no le gustan ni el picante ni los lactos.",
+        "language": "es",
+        "retry": false,
+        "errors": 2
+      },
+      "auto": {
+        "mode": "auto",
+        "listen_ms": 1318.484,
+        "recognition_failed": false,
+        "pending_review": true,
+        "draft": "Tengo registrado que no le gustan ni el picante ni los lactos.",
+        "original": "Tengo registrado que no le gustan ni el picante ni los lactos.",
+        "language": "es",
+        "retry": false,
+        "errors": 2
+      }
+    }
+  ]
+}

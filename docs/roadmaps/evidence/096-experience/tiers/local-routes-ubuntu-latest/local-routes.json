@@ -1,0 +1,47 @@
+{
+  "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "setup_neural_calls": 0,
+  "results": [
+    {
+      "name": "identity",
+      "repeats": 25,
+      "correct": true,
+      "neural_calls": 0,
+      "median_ms": 0.848,
+      "p95_ms": 0.932,
+      "max_ms": 1.494,
+      "under_500ms_all": true
+    },
+    {
+      "name": "birthday",
+      "repeats": 25,
+      "correct": true,
+      "neural_calls": 0,
+      "median_ms": 0.866,
+      "p95_ms": 1.025,
+      "max_ms": 1.041,
+      "under_500ms_all": true
+    },
+    {
+      "name": "identity_spanish",
+      "repeats": 25,
+      "correct": true,
+      "neural_calls": 0,
+      "median_ms": 0.819,
+      "p95_ms": 1.078,
+      "max_ms": 1.441,
+      "under_500ms_all": true
+    },
+    {
+      "name": "memory",
+      "repeats": 25,
+      "correct": true,
+      "neural_calls": 0,
+      "median_ms": 1.182,
+      "p95_ms": 1.461,
+      "max_ms": 6.473,
+      "under_500ms_all": true
+    }
+  ],
+  "note": "Integrated text routing including SQLite, excluding startup, ASR, UI and TTS. Synthetic OS proxy is not Ally hardware."
+}

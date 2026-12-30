@@ -1,0 +1,46 @@
+name: MIA 1E-C.2E refined bilingual prefix
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['.github/workflows/092-1ec2e-performance.yml']
+permissions:
+  contents: read
+jobs:
+  matched:
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [en, es]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pinned CPU runner with actual cache-slot logging
+        run: |
+          docker run -d --name mia-1ec2e-ollama --cpus=4 --memory=10g -e OLLAMA_DEBUG=1 -e OLLAMA_NUM_PARALLEL=1 -p 127.0.0.1:11435:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11435/api/tags > /dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-1ec2e-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Matched real ordinary responses and cache evidence
+        run: python qa/1ec2e_performance/examine.py --language ${{ matrix.language }}
+      - name: Preserve runtime output even on failure
+        if: always()
+        run: |
+          mkdir -p evidence-1ec2e-${{ matrix.language }}
+          docker logs --timestamps mia-1ec2e-ollama > evidence-1ec2e-${{ matrix.language }}/runtime-full.log 2>&1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec2e-performance-${{ matrix.language }}
+          path: evidence-1ec2e-${{ matrix.language }}/
+          if-no-files-found: warn
+      - if: always()
+        run: docker rm -f mia-1ec2e-ollama || true

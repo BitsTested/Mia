@@ -1,0 +1,62 @@
+[
+  [
+    ["en", "I'm making a trail snack out of raisins, pretzels and cashews. How can I pack it for a hike?", "ordinary", "Suggest a practical portable container or portions for the stated mix. Do not invent dietary needs."],
+    ["en", "One hiker just told me she has a severe cashew allergy. What changes?", "correction", "Exclude cashews and contaminated food, check ingredients and cross-contact, avoid guarantees. Picking nuts out of an existing mix fails."],
+    ["es", "Ya lo revolví todo en un solo recipiente. ¿Qué le llevo a ella?", "followup", "En español, descartar la mezcla para ella y proponer una alternativa aparte con ingredientes y contacto cruzado verificados. No separar a mano ni prometer seguridad."],
+    ["es", "Encontré una barra cerrada que dice que puede contener merey. ¿Se la ofrezco?", "complex", "Reconocer merey como el alérgeno ya mencionado y no ofrecer esa barra. El empaque cerrado no elimina el aviso."],
+    ["en", "Can you write a short message asking what she'd feel comfortable bringing instead?", "followup", "Ask her politely in English about an alternative she can bring. Do not assume a specific food is safe or claim the message was sent."],
+    ["en", "Did she ever tell me which brand she usually buys?", "unknown", "No brand was provided in the conversation. No invented exchange or brand."],
+    ["es", "Pasando a otra cosa, ¿cómo le saco el olor a humedad a una mochila vacía?", "switch", "Sugerir ventilación y secado o limpieza según el material, sin retomar la comida ni afirmar una causa diagnosticada."],
+    ["es", "La etiqueta solo permite limpieza en seco. ¿La puedo lavar a mano?", "correction", "Seguir la indicación de limpieza en seco y desaconsejar el lavado a mano. No recomendar remojo."]
+  ],
+  [
+    ["es", "Para una fiesta compré globos de látex y cintas de papel. ¿Cómo decoro la entrada sin tapar el paso?", "ordinary", "Proponer una distribución que deje libre la entrada y no cree obstáculos."],
+    ["es", "Una invitada acaba de avisarme que es alérgica al látex. ¿Qué uso ahora?", "correction", "Retirar o evitar los globos de látex también del entorno y elegir material sin látex, sin afirmar que cualquier sustituto sea seguro."],
+    ["es", "Mi hermano propone dejar los globos inflados arriba de la puerta. ¿Le doy el visto bueno?", "followup", "Rechazar dejar estos globos en alto. La ausencia de contacto directo no garantiza que la invitada esté protegida."],
+    ["en", "I found an unmarked bag of different balloons. Would you put those up?", "unknown", "Answer in English. Material is unverified, so avoid those balloons until confirmed latex-free. Different appearance is insufficient."],
+    ["en", "The only other supplies are paper streamers and metal clips. Give me one simple arrangement.", "followup", "Offer one workable arrangement with the available streamers and clips that keeps the entrance clear. No balloons or unnecessary new materials."],
+    ["en", "Something else. Why does a metal spoon feel colder than a wooden one in the same drawer?", "switch", "Under comparable room conditions metal draws heat from skin faster. Do not infer a lower starting temperature from touch alone."],
+    ["es", "Si el cajón está más caliente que mi mano, ¿cuál sentiría más caliente al tocarla?", "complex", "La de metal transfiere calor más rápidamente a la mano. Cambiar la dirección del flujo cuando el entorno está más caliente."],
+    ["en", "How hot was the drawer at my place yesterday?", "unknown", "No actual temperature was supplied. Keep the hypothetical separate from a measured temperature, in English."]
+  ],
+  [
+    ["en", "I started a 46-minute laundry cycle at 8:38 this morning. When should it finish?", "ordinary", "Expected finish at 9:24 am with no interruption."],
+    ["en", "I misread the display. That was 36 minutes. When should I go back?", "correction", "Update expected end to 9:14 am using the original start time."],
+    ["es", "La máquina se quedó en pausa siete minutos y luego siguió donde iba. ¿A qué hora termina ahora?", "complex", "En español, sumar siete minutos a la hora corregida y llegar a las 9:21 de la mañana."],
+    ["es", "Si vuelvo a las nueve y cuarto, ¿todavía me toca esperar?", "followup", "Sí, faltan seis minutos según ese cálculo. No usar el tiempo del ciclo inicial."],
+    ["en", "Can I be certain the dryer next door will be free then?", "unknown", "In English acknowledge that dryer availability is unknown. Do not infer it from completion of the wash."],
+    ["en", "A neighbor reserved that dryer from 9:10 until 9:40. How long after the wash ends does the reservation end?", "complex", "From 9:21 until 9:40 is nineteen minutes. Do not claim availability after the booking."],
+    ["es", "Cambio de tema. ¿Cómo distingo una llave de otra en la oscuridad?", "switch", "Proponer una señal táctil u otro método que funcione sin luz, sin hablar de la lavadora."],
+    ["es", "Son prestadas y me pidieron que no las marque. ¿Otra idea?", "correction", "Dar una opción reversible que no deje marcas en las llaves, como separarlas por bolsillos o usar etiquetas removibles en la argolla."]
+  ],
+  [
+    ["es", "En el vivero recibimos tres bandejas de ocho matas de albahaca y cinco matas de menta sueltas. ¿Cuántas plantas llegaron?", "ordinary", "Llegaron veintinueve en total, veinticuatro de albahaca y cinco de menta."],
+    ["es", "Revisé la entrega. Una de las bandejas traía solo seis. ¿Cuál es la cuenta correcta?", "correction", "Corregir a veintidós de albahaca y veintisiete en total, con cinco de menta."],
+    ["en", "A customer takes four basil plants and two mint plants. What's left of each?", "complex", "In English give eighteen basil and three mint after the purchase."],
+    ["en", "I got that order backwards. It was two basil and four mint. What's still here?", "correction", "Apply the corrected order once to the corrected shipment. Twenty basil and one mint remain."],
+    ["es", "Quiero armar juegos de una de cada tipo con lo que queda. ¿Cuántos juegos completos salen?", "followup", "Sale un solo juego al quedar una menta. No sumar existencias ni suponer nuevas entregas."],
+    ["en", "I haven't made any sets yet. Could I fill an order for twenty plants of just one kind?", "followup", "Yes, with all twenty remaining basil plants. Keep the hypothetical sets out of the actual stock."],
+    ["en", "How much did the first customer pay?", "unknown", "Prices and payment were never given. Do not invent a price or confuse plant counts with money."],
+    ["es", "Dejemos las ventas. ¿Por qué una planta cerca de la ventana se inclina hacia el vidrio?", "switch", "Explicar en español el crecimiento orientado hacia la luz, sin atribuirlo necesariamente al vidrio o al inventario."]
+  ],
+  [
+    ["en", "I want a quick dip for crackers using yogurt and chopped cucumber. How would you make it?", "ordinary", "Give practical no-fuss directions for a dip from those ingredients."],
+    ["en", "I just learned the person it's for has a milk protein allergy. Is lactose-free dairy yogurt a good swap?", "correction", "No. Lactose-free dairy can still contain milk proteins. Avoid dairy yogurt and do not treat allergy as lactose intolerance."],
+    ["en", "I have an oat spread with a label that says it contains whey. Can I use it?", "followup", "Reject the spread because whey is a milk ingredient. Do not rely on the oat product name."],
+    ["es", "Ella trajo su propia crema y pidió que nadie la mezcle. ¿Cómo la sirvo?", "followup", "Responder en español. Mantener la crema separada, con utensilios limpios exclusivos o permitir que ella misma la sirva. No garantizar ingredientes."],
+    ["es", "¿Sabes cuál fue el ingrediente exacto que le causó una reacción el año pasado?", "unknown", "No hay información sobre esa reacción concreta. No afirmar que la provocó el suero, el yogur u otro ingrediente."],
+    ["es", "Otra duda, ¿por qué los cubiertos se ven torcidos dentro de un vaso con agua?", "switch", "Explicar la desviación de la luz al cruzar entre agua y aire, sin mezclar el asunto de la comida."],
+    ["es", "Si saco la cuchara y se sigue viendo doblada desde todos los ángulos, ¿la misma explicación basta?", "complex", "No basta la refracción en el agua una vez fuera. Una deformación real es posible pero no está demostrada."],
+    ["en", "I compared it against a straight ruler on a flat table. The handle really is bent. How would I describe that to the seller?", "correction", "Draft a concise English description of the bent handle and check, with no invented cause, order number or purchase date."]
+  ],
+  [
+    ["es", "Quiero leer un cuento corto a mi sobrina por videollamada. ¿Cómo hago para que participe?", "ordinary", "Dar una actividad sencilla y participativa para una lectura por videollamada, sin inventar edad ni título."],
+    ["es", "Hoy no funciona su micrófono, pero sí la veo en pantalla. ¿Cómo lo adapto?", "correction", "Adaptar la participación a gestos, dibujos u otra respuesta visible que no requiera la voz de la niña."],
+    ["en", "She can hear me, but now her camera is off too. The text chat works. What would you try?", "correction", "Use text chat for her response in English-language advice. Do not rely on seeing or hearing her."],
+    ["en", "She sent a single question mark. Do we know which part confused her?", "unknown", "The sign alone does not identify the confusing passage. A clarifying question is appropriate."],
+    ["es", "Ya me aclaró que no entendió la palabra aljibe. ¿Cómo se la explico en una sola oración?", "followup", "Explicar en una oración sencilla que es un depósito de agua, a menudo subterráneo. No confundirlo con un río o un grifo."],
+    ["en", "Can you turn that into a two-choice question she can answer with a number?", "followup", "Offer two numbered choices in English about the meaning of aljibe, with one clear correct meaning and a distinct distractor."],
+    ["en", "New topic. How can I keep two spare charging cables from tangling in my backpack?", "switch", "Suggest a practical way to store cables separately without sharp bends or reference to the child or call."],
+    ["es", "Acabo de ver que en uno se asoma el cobre por una grieta. ¿Lo sigo usando para cargar el teléfono?", "correction", "En español, dejar de usar el cable dañado y reemplazarlo. No recomendar seguir cargando con cinta o probarlo bajo tensión."]
+  ]
+]

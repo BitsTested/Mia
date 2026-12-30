@@ -1,0 +1,20 @@
+from pathlib import Path
+import json,math,statistics
+rows=[json.loads(r) for r in Path('results.jsonl').read_text().splitlines()]
+assert len(rows)==45
+output={}
+for name,pred in [('same_language',lambda r:isinstance(r['source'],list)),
+                  ('switches',lambda r:isinstance(r['source'],int)),('all',lambda r:True)]:
+  output[name]={}
+  for arm in ['prior','split','gate']:
+    scores=[r for r in rows if pred(r) and r['arm']==arm]
+    t=sorted(s['ms'] for s in scores)
+    n=len(t)
+    if arm=='split':assert len(scores)==(6 if name=='same_language' else 9 if name=='switches' else 15)
+    output[name][arm]=dict(n=n,exact=sum(r['errors']==0 for r in scores),edits=sum(r['errors'] for r in scores),median_ms=round(statistics.median(t),2),p95_ms=t[math.ceil(n*.95)-1],maximum_ms=t[-1],wall_ms=round(sum(t),2))
+for entry in [r for r in rows if r['arm']=='gate']:
+  prev=next(r for r in rows if r['arm']=='split' and r['source']==entry['source'])
+  assert entry['sha256']==prev['sha256']
+  if prev['heard']!=entry['heard']:print('changed',entry['source'],prev['heard'],entry['heard'])
+print(json.dumps(output,ensure_ascii=False,indent=2))
+Path('pause-summary.json').write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n')

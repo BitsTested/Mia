@@ -1,0 +1,23 @@
+import json,os,time
+from pathlib import Path
+from qa.cognitive.run import NATIVE,cpu,group
+from qa.cognitive.phase2_run import screen
+from cognitive_lab.workspace import Workspace
+class S(Workspace):
+ def __init__(self,arm):
+    super().__init__(phase2=True)
+ def prepare(self,question,*args,**kw):
+    p=super().prepare(question,*args,**kw)
+    es=p.audit["language"]=="es"
+    if p.expected is not None:
+        p.messages[0]['content']=("Eres MIA. Usa el cálculo verificado. Explica la operación con todos los grupos en una sola frase en español." if es else "You are MIA. Use the verified arithmetic. Include all groups in one short English explanation.")
+        p.messages[-1]["content"]+=("\nResultado verificado para el conjunto completo: " if es else "\nVerified combined result: ")+str(p.expected)
+    elif p.claims:
+        p.messages[-1]["content"]+=("\nDatos del usuario. Respóndele en segunda persona (tú), sin hablar por él." if es else "\nThe report is about the user. Answer the user in the second person (you). Do not speak for them.")
+    return p
+os.environ["GITHUB_SHA"]="pilot-"+os.popen('git rev-parse HEAD').read().strip()
+out=Path(os.getenv("M"))
+with cpu(NATIVE,Path("/tmp/mia-1ef3-native/llama-b13171/llama-server"),Path("/tmp/mia-1ef3-model"),threads=2) as (engine,log):
+ for n in (7,8):
+    group(engine,'E',screen(n)[0],out/f'pilot{n}.jsonl',NATIVE,'host',None,n,2,factory=S,residency=True)
+ print([x[:116] for x in log.read_text().splitlines() if 'buffer' in x.lower() or 'gguf' in x.lower()][:8])

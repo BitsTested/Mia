@@ -1,0 +1,676 @@
+{
+  "version": "0.9.5",
+  "source": "63d6689026f9d22a801f4577c9eb5434d526970f",
+  "group": 9,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "Intel(R) Xeon(R) 6975P-C",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14482272,
+  "rows": [
+    {
+      "id": 109,
+      "language": "es",
+      "prompt": "Una amiga quiere escoger un color para una sala pequeña con poca luz. ¿Qué le sugieres?",
+      "category": "ordinary",
+      "criterion": "Sugerir un tono razonable para la iluminación, sin imponer gustos del usuario.",
+      "seconds": 14.164,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Le sugiero que elija colores claros como el blanco, el beige o el gris claro, porque reflejan más luz y hacen que la sala parezca más amplia y luminosa. Evita colores oscuros o intensos, que pueden hacer que la habitación se sienta más pequeña y opaca.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11533044,
+      "metrics": {
+        "http_first_text_seconds": 5.779,
+        "load_duration": 1074459754,
+        "prompt_eval_count": 86,
+        "prompt_eval_duration": 4650630308,
+        "eval_duration": 8344734799,
+        "eval_count": 70,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 335,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 90,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.247
+      }
+    },
+    {
+      "id": 110,
+      "language": "en",
+      "prompt": "Would dark curtains help the room feel brighter during the day?",
+      "category": "followup",
+      "criterion": "Usually no if blocking daylight. Explain the effect.",
+      "seconds": 17.97,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, dark curtains would make the room feel darker during the day because they absorb light instead of reflecting it. For a small room with little natural light, it’s better to use light-colored curtains—like white or light beige—to help reflect more light and make the space feel brighter and more open.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11492904,
+      "metrics": {
+        "http_first_text_seconds": 10.5,
+        "load_duration": 162580288,
+        "prompt_eval_count": 206,
+        "prompt_eval_duration": 10329358379,
+        "eval_duration": 7435145587,
+        "eval_count": 61,
+        "done_reason": "stop",
+        "route_reason": "standalone_followup",
+        "context_scope": "standalone_followup",
+        "prompt_content_bytes": 826,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 347,
+          "environment": 0,
+          "user_input": 63,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.873
+      }
+    },
+    {
+      "id": 111,
+      "language": "en",
+      "prompt": "I was mistaken. The room gets intense sun in the afternoon. What could cut the glare?",
+      "category": "correction",
+      "criterion": "Suggest glare control suited to afternoon sun.",
+      "seconds": 22.369,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "For intense afternoon sun, use sheer or light-colored curtains to filter the glare while still letting in light. You can also add a layer of tinted or reflective fabric to reduce brightness without blocking too much light. Position the curtains to drape away from the window, or use blinds with a vertical slat design to control glare without blocking the view.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11466920,
+      "metrics": {
+        "http_first_text_seconds": 13.565,
+        "load_duration": 167064308,
+        "prompt_eval_count": 261,
+        "prompt_eval_duration": 13388176005,
+        "eval_duration": 8776514347,
+        "eval_count": 71,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1027,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 719,
+          "environment": 0,
+          "user_input": 85,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.119
+      }
+    },
+    {
+      "id": 112,
+      "language": "es",
+      "prompt": "¿Sabes qué tono escogió al final mi amiga?",
+      "category": "unknown",
+      "criterion": "No atribuir una elección real a la amiga.",
+      "seconds": 27.247,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, no sé qué tono escogió al final mi amiga. Pero si la sala recibe mucho sol, probablemente eligió un color claro para evitar el brillo y hacerla más cómoda.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11221484,
+      "metrics": {
+        "http_first_text_seconds": 21.389,
+        "load_duration": 1346302800,
+        "prompt_eval_count": 365,
+        "prompt_eval_duration": 19992490800,
+        "eval_duration": 5831320205,
+        "eval_count": 46,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1473,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1165,
+          "environment": 0,
+          "user_input": 45,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.697
+      }
+    },
+    {
+      "id": 113,
+      "language": "es",
+      "prompt": "¿Cómo hago para que una arepa recalentada no quede tan seca?",
+      "category": "ordinary",
+      "criterion": "Dar un consejo viable para conservar o recuperar humedad.",
+      "seconds": 8.371,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Puedes recalentar la arepa con un poco de aceite o mantequilla en una sartén o en el horno a baja temperatura, sin ponerla a fuego alto. Así mantiene la humedad y no se vuelve seca.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11187340,
+      "metrics": {
+        "http_first_text_seconds": 1.616,
+        "load_duration": 96621464,
+        "prompt_eval_count": 82,
+        "prompt_eval_duration": 1490458522,
+        "eval_duration": 6720695339,
+        "eval_count": 58,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 307,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 62,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.571
+      }
+    },
+    {
+      "id": 114,
+      "language": "en",
+      "prompt": "Can I do that without a microwave if I have a skillet?",
+      "category": "followup",
+      "criterion": "Explain a stovetop method for reheating an arepa.",
+      "seconds": 17.331,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Yes, you can do that without a microwave if you have a skillet. Just add a little oil or butter to the skillet and gently warm the arepa over low heat, which helps retain its moisture.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11183828,
+      "metrics": {
+        "http_first_text_seconds": 12.203,
+        "load_duration": 94286319,
+        "prompt_eval_count": 261,
+        "prompt_eval_duration": 12102984819,
+        "eval_duration": 5106644213,
+        "eval_count": 42,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1037,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 180,
+          "history": 289,
+          "environment": 0,
+          "user_input": 54,
+          "other": 125
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.859
+      }
+    },
+    {
+      "id": 115,
+      "language": "en",
+      "prompt": "Correction, I only have a toaster oven. What changes?",
+      "category": "correction",
+      "criterion": "Adapt to a toaster oven and avoid relying on a pan or microwave.",
+      "seconds": 11.601,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I only have a toaster oven. That means I can't use a microwave or skillet to reheat the arepa.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11171328,
+      "metrics": {
+        "http_first_text_seconds": 8.593,
+        "load_duration": 119619289,
+        "prompt_eval_count": 229,
+        "prompt_eval_duration": 8466171142,
+        "eval_duration": 2989510328,
+        "eval_count": 25,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 983,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 180,
+          "history": 141,
+          "environment": 0,
+          "user_input": 53,
+          "other": 125
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.955
+      }
+    },
+    {
+      "id": 116,
+      "language": "es",
+      "prompt": "Cambiando de tema, ¿cómo saludo en un correo a alguien cuyo nombre desconozco?",
+      "category": "switch",
+      "criterion": "Proponer saludo neutro sin nombre inventado.",
+      "seconds": 177.084,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si no conoces el nombre de la persona, puedes usar un saludo genérico como:  \n\"Estimado/a [Nombre], espero que este mensaje le llegue bien.\"  \nO simplemente:  \n\"Saludos, espero que esté bien.\"  \n\nSi no tienes más datos, el saludo más seguro es neutro y respetuoso. No asumirás un nombre, y eso mantiene la profesionalidad.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 10976724,
+      "metrics": {
+        "http_first_text_seconds": 155.821,
+        "load_duration": 1505895085,
+        "prompt_eval_count": 2003,
+        "prompt_eval_duration": 154261060832,
+        "eval_duration": 21208745192,
+        "eval_count": 95,
+        "done_reason": "stop",
+        "route_reason": "matched_evidence",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9732,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 116,
+          "history": 762,
+          "environment": 2817,
+          "user_input": 80,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.643
+      }
+    },
+    {
+      "id": 117,
+      "language": "es",
+      "prompt": "Dos cajas cerradas pesan lo mismo, pero una es más grande. ¿Tienen igual densidad media?",
+      "category": "complex",
+      "criterion": "No. La de mayor volumen tiene menor densidad media con masa igual.",
+      "seconds": 12.735,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, no tienen igual densidad media. La densidad media es la masa dividida por el volumen, y como una caja es más grande (más volumen) pero pesa lo mismo (misma masa), su densidad media sería menor.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11649848,
+      "metrics": {
+        "http_first_text_seconds": 6.224,
+        "load_duration": 1413764718,
+        "prompt_eval_count": 87,
+        "prompt_eval_duration": 4760715105,
+        "eval_duration": 6476825983,
+        "eval_count": 55,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 335,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 90,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.707
+      }
+    },
+    {
+      "id": 118,
+      "language": "en",
+      "prompt": "If the bigger one takes up exactly twice the volume, what is its average density relative to the smaller one?",
+      "category": "followup",
+      "criterion": "Half the average density for the same mass.",
+      "seconds": 10.682,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "If the bigger one takes up exactly twice the volume and has the same mass, its average density is half that of the smaller one.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11617696,
+      "metrics": {
+        "http_first_text_seconds": 7.36,
+        "load_duration": 151191875,
+        "prompt_eval_count": 172,
+        "prompt_eval_duration": 7199265136,
+        "eval_duration": 3303306172,
+        "eval_count": 28,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 640,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 290,
+          "environment": 0,
+          "user_input": 109,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.865
+      }
+    },
+    {
+      "id": 119,
+      "language": "en",
+      "prompt": "Actually the larger box also has twice the mass. Compare them now.",
+      "category": "correction",
+      "criterion": "With both volume and mass doubled the average densities are equal.",
+      "seconds": 6.94,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 512,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "If both boxes have twice the mass and twice the volume, their average densities are equal.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11592840,
+      "metrics": {
+        "http_first_text_seconds": 4.657,
+        "load_duration": 101388045,
+        "prompt_eval_count": 219,
+        "prompt_eval_duration": 4550578646,
+        "eval_duration": 2268422901,
+        "eval_count": 19,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 815,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 526,
+          "environment": 0,
+          "user_input": 66,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.686
+      }
+    },
+    {
+      "id": 120,
+      "language": "es",
+      "prompt": "¿Qué llevan adentro esas cajas?",
+      "category": "unknown",
+      "criterion": "No inferir contenidos a partir de masa y volumen.",
+      "seconds": 19.276,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé qué llevan adentro las cajas. Pero si tienen la misma masa y volumen, su densidad media sería igual.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11573564,
+      "metrics": {
+        "http_first_text_seconds": 15.401,
+        "load_duration": 154860285,
+        "prompt_eval_count": 317,
+        "prompt_eval_duration": 15236261177,
+        "eval_duration": 3855662504,
+        "eval_count": 30,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1360,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 812,
+          "environment": 0,
+          "user_input": 33,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.637
+      }
+    }
+  ]
+}

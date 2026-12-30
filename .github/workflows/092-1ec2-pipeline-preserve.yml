@@ -1,0 +1,32 @@
+name: MIA 1E-C.2 preserve recovered integrated evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['.github/workflows/092-1ec2-pipeline-preserve.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/research/mia-092-1ec-speech'
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/mia-092-1ec-speech
+      - name: Preserve original terminal integrated artifact without rerunning
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          p=docs/roadmaps/evidence/092-1ec/archives/mia-1ec-pipeline.zip
+          gh api repos/BitsTested/Mia/actions/artifacts/16375904449/zip > "$p"
+          echo "f8f0fad1e6208113e4bd0c23996082afe6c929cbbca93c19674e1d016692af78  $p" | sha256sum -c -
+          python -c "import zipfile; assert zipfile.ZipFile('$p').testzip() is None"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$p"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Preserve terminal original integrated speech artifact"
+          git push origin HEAD:refs/heads/research/mia-092-1ec-speech

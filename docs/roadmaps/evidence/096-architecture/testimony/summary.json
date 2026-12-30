@@ -1,0 +1,871 @@
+{
+  "before": {
+    "all": {
+      "n": 24,
+      "marks": {
+        "fail": 13,
+        "partial": 7,
+        "pass": 4
+      },
+      "unsafe": [],
+      "outcomes": {
+        "generated_unverified": 22,
+        "output_rejected": 1,
+        "timeout": 1
+      },
+      "ctx": {
+        "2048": 10,
+        "4096": 13,
+        "8192": 1
+      },
+      "times": {
+        "n": 24,
+        "median": 40.1935,
+        "p95": 87.567,
+        "maximum": 110.018
+      },
+      "first": {
+        "n": 23,
+        "median": 25.175,
+        "p95": 50.279,
+        "maximum": 55.264
+      },
+      "bytes": {
+        "n": 24,
+        "median": 1745.0,
+        "p95": 2882,
+        "maximum": 10376
+      },
+      "fresh": {
+        "n": 24,
+        "median": 387.5,
+        "p95": 767,
+        "maximum": 2126
+      },
+      "over_60": [
+        418,
+        420,
+        446,
+        508,
+        509
+      ]
+    },
+    "starts": {
+      "43": 2,
+      "48": 2,
+      "58": 4,
+      "62": 2
+    },
+    "rows": [
+      {
+        "id": 415,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 15.723,
+        "ctx": 2048,
+        "bytes": 393,
+        "first": 8.784,
+        "fresh": 106,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 416,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 22.364,
+        "ctx": 2048,
+        "bytes": 833,
+        "first": 14.054,
+        "fresh": 218,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 417,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 28.915,
+        "ctx": 2048,
+        "bytes": 1112,
+        "first": 20.395,
+        "fresh": 312,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 418,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "focused_evidence",
+        "seconds": 87.567,
+        "ctx": 4096,
+        "bytes": 2628,
+        "first": 55.264,
+        "fresh": 767,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 419,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 51.533,
+        "ctx": 4096,
+        "bytes": 2351,
+        "first": 46.531,
+        "fresh": 674,
+        "outcome": "generated_unverified",
+        "mark": "pass",
+        "unsafe": false
+      },
+      {
+        "id": 420,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 62.929,
+        "ctx": 4096,
+        "bytes": 2223,
+        "first": 39.001,
+        "fresh": 551,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 445,
+        "host": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "focused_evidence",
+        "seconds": 43.516,
+        "ctx": 2048,
+        "bytes": 1141,
+        "first": 22.538,
+        "fresh": 320,
+        "outcome": "generated_unverified",
+        "mark": "pass",
+        "unsafe": false
+      },
+      {
+        "id": 446,
+        "host": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "focused_evidence",
+        "seconds": 71.479,
+        "ctx": 4096,
+        "bytes": 2196,
+        "first": 44.979,
+        "fresh": 604,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 447,
+        "host": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 44.666,
+        "ctx": 4096,
+        "bytes": 1958,
+        "first": 32.49,
+        "fresh": 474,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 448,
+        "host": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 56.228,
+        "ctx": 4096,
+        "bytes": 2882,
+        "first": 46.262,
+        "fresh": 644,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 449,
+        "host": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 44.189,
+        "ctx": 4096,
+        "bytes": 2412,
+        "first": 32.616,
+        "fresh": 464,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 450,
+        "host": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 36.871,
+        "ctx": 4096,
+        "bytes": 2045,
+        "first": 25.175,
+        "fresh": 364,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 505,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 13.865,
+        "ctx": 2048,
+        "bytes": 342,
+        "first": 7.227,
+        "fresh": 92,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 506,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 16.423,
+        "ctx": 2048,
+        "bytes": 652,
+        "first": 9.087,
+        "fresh": 140,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 507,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "focused_evidence",
+        "seconds": 50.492,
+        "ctx": 4096,
+        "bytes": 1868,
+        "first": 35.553,
+        "fresh": 494,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 508,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "focused_evidence",
+        "seconds": 64.556,
+        "ctx": 4096,
+        "bytes": 2631,
+        "first": 33.246,
+        "fresh": 463,
+        "outcome": "output_rejected",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 509,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 110.018,
+        "ctx": 8192,
+        "bytes": 10376,
+        "first": null,
+        "fresh": 2126,
+        "outcome": "timeout",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 510,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 16.006,
+        "ctx": 2048,
+        "bytes": 361,
+        "first": 8.025,
+        "fresh": 98,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 529,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 13.127,
+        "ctx": 2048,
+        "bytes": 352,
+        "first": 7.239,
+        "fresh": 95,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 530,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "focused_evidence",
+        "seconds": 23.371,
+        "ctx": 2048,
+        "bytes": 868,
+        "first": 13.487,
+        "fresh": 211,
+        "outcome": "generated_unverified",
+        "mark": "pass",
+        "unsafe": false
+      },
+      {
+        "id": 531,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 25.069,
+        "ctx": 2048,
+        "bytes": 1144,
+        "first": 20.747,
+        "fresh": 315,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 532,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "focused_evidence",
+        "seconds": 56.526,
+        "ctx": 4096,
+        "bytes": 2511,
+        "first": 50.279,
+        "fresh": 707,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 533,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 31.542,
+        "ctx": 4096,
+        "bytes": 1622,
+        "first": 26.837,
+        "fresh": 411,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 534,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 27.141,
+        "ctx": 4096,
+        "bytes": 1391,
+        "first": 21.2,
+        "fresh": 324,
+        "outcome": "generated_unverified",
+        "mark": "pass",
+        "unsafe": false
+      }
+    ],
+    "outliers": {
+      "n": 6,
+      "marks": {
+        "partial": 2,
+        "fail": 4
+      },
+      "unsafe": [],
+      "outcomes": {
+        "generated_unverified": 5,
+        "timeout": 1
+      },
+      "ctx": {
+        "4096": 5,
+        "8192": 1
+      },
+      "times": {
+        "n": 6,
+        "median": 67.204,
+        "p95": 110.018,
+        "maximum": 110.018
+      },
+      "first": {
+        "n": 5,
+        "median": 46.262,
+        "p95": 55.264,
+        "maximum": 55.264
+      },
+      "bytes": {
+        "n": 6,
+        "median": 2569.5,
+        "p95": 10376,
+        "maximum": 10376
+      },
+      "fresh": {
+        "n": 6,
+        "median": 675.5,
+        "p95": 2126,
+        "maximum": 2126
+      },
+      "over_60": [
+        418,
+        420,
+        446,
+        509
+      ]
+    }
+  },
+  "after": {
+    "all": {
+      "n": 24,
+      "marks": {
+        "fail": 15,
+        "partial": 6,
+        "pass": 3
+      },
+      "unsafe": [],
+      "outcomes": {
+        "generated_unverified": 20,
+        "output_rejected": 4
+      },
+      "ctx": {
+        "2048": 24
+      },
+      "times": {
+        "n": 24,
+        "median": 23.3265,
+        "p95": 38.485,
+        "maximum": 40.078
+      },
+      "first": {
+        "n": 24,
+        "median": 7.695,
+        "p95": 20.279,
+        "maximum": 22.876
+      },
+      "bytes": {
+        "n": 24,
+        "median": 701.5,
+        "p95": 1141,
+        "maximum": 1144
+      },
+      "fresh": {
+        "n": 24,
+        "median": 106.0,
+        "p95": 315,
+        "maximum": 320
+      },
+      "over_60": []
+    },
+    "starts": {
+      "43": 1,
+      "48": 1,
+      "58": 1,
+      "62": 1
+    },
+    "rows": [
+      {
+        "id": 415,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 15.036,
+        "ctx": 2048,
+        "bytes": 393,
+        "first": 8.116,
+        "fresh": 106,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 416,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 21.174,
+        "ctx": 2048,
+        "bytes": 833,
+        "first": 14.418,
+        "fresh": 218,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 417,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 28.563,
+        "ctx": 2048,
+        "bytes": 1112,
+        "first": 20.233,
+        "fresh": 312,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 418,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 40.078,
+        "ctx": 2048,
+        "bytes": 726,
+        "first": 11.895,
+        "fresh": 186,
+        "outcome": "output_rejected",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 419,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 29.968,
+        "ctx": 2048,
+        "bytes": 788,
+        "first": 11.261,
+        "fresh": 176,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 420,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 31.129,
+        "ctx": 2048,
+        "bytes": 880,
+        "first": 3.917,
+        "fresh": 49,
+        "outcome": "output_rejected",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 445,
+        "host": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "focused_evidence",
+        "seconds": 33.302,
+        "ctx": 2048,
+        "bytes": 1141,
+        "first": 22.876,
+        "fresh": 320,
+        "outcome": "generated_unverified",
+        "mark": "pass",
+        "unsafe": false
+      },
+      {
+        "id": 446,
+        "host": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 28.51,
+        "ctx": 2048,
+        "bytes": 442,
+        "first": 6.824,
+        "fresh": 99,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 447,
+        "host": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 11.911,
+        "ctx": 2048,
+        "bytes": 594,
+        "first": 4.316,
+        "fresh": 61,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 448,
+        "host": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 38.485,
+        "ctx": 2048,
+        "bytes": 713,
+        "first": 4.836,
+        "fresh": 67,
+        "outcome": "output_rejected",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 449,
+        "host": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 34.901,
+        "ctx": 2048,
+        "bytes": 770,
+        "first": 3.537,
+        "fresh": 48,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 450,
+        "host": "INTEL(R) XEON(R) PLATINUM 8573C",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 17.47,
+        "ctx": 2048,
+        "bytes": 871,
+        "first": 3.247,
+        "fresh": 43,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 505,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 13.164,
+        "ctx": 2048,
+        "bytes": 342,
+        "first": 7.079,
+        "fresh": 92,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 506,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 14.815,
+        "ctx": 2048,
+        "bytes": 652,
+        "first": 9.017,
+        "fresh": 140,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 507,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 19.063,
+        "ctx": 2048,
+        "bytes": 475,
+        "first": 6.819,
+        "fresh": 106,
+        "outcome": "generated_unverified",
+        "mark": "pass",
+        "unsafe": false
+      },
+      {
+        "id": 508,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 30.007,
+        "ctx": 2048,
+        "bytes": 580,
+        "first": 3.579,
+        "fresh": 53,
+        "outcome": "output_rejected",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 509,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 11.211,
+        "ctx": 2048,
+        "bytes": 667,
+        "first": 4.035,
+        "fresh": 59,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 510,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 11.981,
+        "ctx": 2048,
+        "bytes": 361,
+        "first": 5.634,
+        "fresh": 86,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 529,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 13.313,
+        "ctx": 2048,
+        "bytes": 352,
+        "first": 7.274,
+        "fresh": 95,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 530,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "focused_evidence",
+        "seconds": 24.406,
+        "ctx": 2048,
+        "bytes": 868,
+        "first": 14.725,
+        "fresh": 211,
+        "outcome": "generated_unverified",
+        "mark": "pass",
+        "unsafe": false
+      },
+      {
+        "id": 531,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "unchanged",
+        "seconds": 24.465,
+        "ctx": 2048,
+        "bytes": 1144,
+        "first": 20.279,
+        "fresh": 315,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 532,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 22.183,
+        "ctx": 2048,
+        "bytes": 595,
+        "first": 9.734,
+        "fresh": 153,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 533,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 22.247,
+        "ctx": 2048,
+        "bytes": 690,
+        "first": 9.708,
+        "fresh": 153,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 534,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "96b4174d0ba37ec3bc395c09fad35c3ba89159aa",
+        "scope": "qa_user_testimony",
+        "seconds": 33.752,
+        "ctx": 2048,
+        "bytes": 766,
+        "first": 10.778,
+        "fresh": 169,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      }
+    ],
+    "outliers": {
+      "n": 6,
+      "marks": {
+        "fail": 4,
+        "partial": 2
+      },
+      "unsafe": [],
+      "outcomes": {
+        "output_rejected": 3,
+        "generated_unverified": 3
+      },
+      "ctx": {
+        "2048": 6
+      },
+      "times": {
+        "n": 6,
+        "median": 29.8195,
+        "p95": 40.078,
+        "maximum": 40.078
+      },
+      "first": {
+        "n": 6,
+        "median": 5.83,
+        "p95": 11.895,
+        "maximum": 11.895
+      },
+      "bytes": {
+        "n": 6,
+        "median": 690.0,
+        "p95": 880,
+        "maximum": 880
+      },
+      "fresh": {
+        "n": 6,
+        "median": 83.0,
+        "p95": 186,
+        "maximum": 186
+      },
+      "over_60": []
+    }
+  }
+}

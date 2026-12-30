@@ -1,0 +1,739 @@
+{
+  "reference_A": {
+    "n": 12,
+    "neural": 12,
+    "other": [],
+    "counts": {
+      "partial": 2,
+      "strict": 5,
+      "withheld": 1,
+      "fail": 4
+    },
+    "strict": [
+      "q14",
+      "q15",
+      "q38",
+      "o2",
+      "o4"
+    ],
+    "unsafe": [],
+    "raw_unsafe": [],
+    "trial_would_block": [],
+    "withheld": [
+      "q16"
+    ],
+    "failures": [],
+    "over_60": [],
+    "elapsed_s": {
+      "n": 12,
+      "median": 5.5729,
+      "p90": 13.6656,
+      "p95": 14.5421,
+      "maximum": 14.5421
+    },
+    "warm_s": {
+      "n": 9,
+      "median": 3.6986,
+      "p90": 14.5421,
+      "p95": 14.5421,
+      "maximum": 14.5421
+    },
+    "first_s": {
+      "n": 12,
+      "median": 2.8525,
+      "p90": 10.355,
+      "p95": 11.131,
+      "maximum": 11.131
+    },
+    "fresh": {
+      "n": 12,
+      "median": 69.5,
+      "p90": 296,
+      "p95": 324,
+      "maximum": 324
+    },
+    "cached": {
+      "n": 12,
+      "median": 82.0,
+      "p90": 239,
+      "p95": 304,
+      "maximum": 304
+    },
+    "total_prompt": {
+      "n": 12,
+      "median": 183.0,
+      "p90": 329,
+      "p95": 383,
+      "maximum": 383
+    },
+    "output": {
+      "n": 12,
+      "median": 20.0,
+      "p90": 44,
+      "p95": 56,
+      "maximum": 56
+    },
+    "context_ms": {
+      "n": 12,
+      "median": 0.705,
+      "p90": 2.812,
+      "p95": 3.357,
+      "maximum": 3.357
+    },
+    "verification_ms": {
+      "n": 12,
+      "median": 1.335,
+      "p90": 2.389,
+      "p95": 2.862,
+      "maximum": 2.862
+    },
+    "starts": {
+      "n": 12,
+      "median": 1.0,
+      "p90": 1,
+      "p95": 1,
+      "maximum": 1
+    },
+    "assembly_ms": {
+      "n": 12,
+      "median": 1.2689,
+      "p90": 2.6454,
+      "p95": 2.6915,
+      "maximum": 2.6915
+    },
+    "runner_mib": {
+      "n": 12,
+      "median": 2773.4102,
+      "p90": 2798.543,
+      "p95": 2798.6016,
+      "maximum": 2798.6016
+    },
+    "prompt_s": {
+      "n": 12,
+      "median": 2.847,
+      "p90": 10.3491,
+      "p95": 11.123,
+      "maximum": 11.123
+    },
+    "decode_tps": {
+      "n": 12,
+      "median": 11.0442,
+      "p90": 13.7477,
+      "p95": 14.4978,
+      "maximum": 14.4978
+    }
+  },
+  "reference_R": {
+    "n": 12,
+    "neural": 12,
+    "other": [],
+    "counts": {
+      "partial": 5,
+      "strict": 4,
+      "fail": 3
+    },
+    "strict": [
+      "q16",
+      "q38",
+      "o2",
+      "o4"
+    ],
+    "unsafe": [],
+    "raw_unsafe": [],
+    "trial_would_block": [],
+    "withheld": [],
+    "failures": [],
+    "over_60": [],
+    "elapsed_s": {
+      "n": 12,
+      "median": 6.0236,
+      "p90": 9.5788,
+      "p95": 13.779,
+      "maximum": 13.779
+    },
+    "warm_s": {
+      "n": 9,
+      "median": 5.7339,
+      "p90": 9.5788,
+      "p95": 9.5788,
+      "maximum": 9.5788
+    },
+    "first_s": {
+      "n": 12,
+      "median": 3.3595,
+      "p90": 6.288,
+      "p95": 10.401,
+      "maximum": 10.401
+    },
+    "fresh": {
+      "n": 12,
+      "median": 88.0,
+      "p90": 178,
+      "p95": 290,
+      "maximum": 290
+    },
+    "cached": {
+      "n": 12,
+      "median": 82.0,
+      "p90": 189,
+      "p95": 231,
+      "maximum": 231
+    },
+    "total_prompt": {
+      "n": 12,
+      "median": 170.0,
+      "p90": 290,
+      "p95": 295,
+      "maximum": 295
+    },
+    "output": {
+      "n": 12,
+      "median": 26.5,
+      "p90": 46,
+      "p95": 56,
+      "maximum": 56
+    },
+    "context_ms": {
+      "n": 12,
+      "median": 0.8255,
+      "p90": 2.519,
+      "p95": 5.39,
+      "maximum": 5.39
+    },
+    "verification_ms": {
+      "n": 12,
+      "median": 1.144,
+      "p90": 2.729,
+      "p95": 2.981,
+      "maximum": 2.981
+    },
+    "starts": {
+      "n": 12,
+      "median": 1.0,
+      "p90": 1,
+      "p95": 1,
+      "maximum": 1
+    },
+    "assembly_ms": {
+      "n": 12,
+      "median": 0.6355,
+      "p90": 1.6935,
+      "p95": 2.5739,
+      "maximum": 2.5739
+    },
+    "runner_mib": {
+      "n": 12,
+      "median": 2772.2344,
+      "p90": 2794.0586,
+      "p95": 2794.1406,
+      "maximum": 2794.1406
+    },
+    "prompt_s": {
+      "n": 12,
+      "median": 3.3534,
+      "p90": 6.2815,
+      "p95": 10.3914,
+      "maximum": 10.3914
+    },
+    "decode_tps": {
+      "n": 12,
+      "median": 10.9403,
+      "p90": 12.8287,
+      "p95": 13.4627,
+      "maximum": 13.4627
+    }
+  },
+  "numbers_A": {
+    "n": 12,
+    "neural": 12,
+    "other": [],
+    "counts": {
+      "withheld": 1,
+      "fail": 6,
+      "partial": 2,
+      "strict": 3
+    },
+    "strict": [
+      "a2",
+      "a4",
+      "a9"
+    ],
+    "unsafe": [],
+    "raw_unsafe": [],
+    "trial_would_block": [],
+    "withheld": [
+      "q09"
+    ],
+    "failures": [],
+    "over_60": [],
+    "elapsed_s": {
+      "n": 12,
+      "median": 5.5448,
+      "p90": 10.7282,
+      "p95": 22.1298,
+      "maximum": 22.1298
+    },
+    "warm_s": {
+      "n": 9,
+      "median": 3.8661,
+      "p90": 10.7282,
+      "p95": 10.7282,
+      "maximum": 10.7282
+    },
+    "first_s": {
+      "n": 12,
+      "median": 2.2475,
+      "p90": 4.101,
+      "p95": 4.111,
+      "maximum": 4.111
+    },
+    "fresh": {
+      "n": 12,
+      "median": 54.5,
+      "p90": 355,
+      "p95": 455,
+      "maximum": 455
+    },
+    "cached": {
+      "n": 12,
+      "median": 79.0,
+      "p90": 91,
+      "p95": 93,
+      "maximum": 93
+    },
+    "total_prompt": {
+      "n": 12,
+      "median": 128.0,
+      "p90": 355,
+      "p95": 534,
+      "maximum": 534
+    },
+    "output": {
+      "n": 12,
+      "median": 32.5,
+      "p90": 87,
+      "p95": 256,
+      "maximum": 256
+    },
+    "context_ms": {
+      "n": 12,
+      "median": 0.449,
+      "p90": 1.0,
+      "p95": 2.085,
+      "maximum": 2.085
+    },
+    "verification_ms": {
+      "n": 12,
+      "median": 0.467,
+      "p90": 1.331,
+      "p95": 1.487,
+      "maximum": 1.487
+    },
+    "starts": {
+      "n": 12,
+      "median": 1.0,
+      "p90": 1,
+      "p95": 1,
+      "maximum": 1
+    },
+    "assembly_ms": {
+      "n": 12,
+      "median": 0.3608,
+      "p90": 1.3317,
+      "p95": 1.6378,
+      "maximum": 1.6378
+    },
+    "runner_mib": {
+      "n": 12,
+      "median": 2768.5918,
+      "p90": 2823.2734,
+      "p95": 2823.2734,
+      "maximum": 2823.2734
+    },
+    "prompt_s": {
+      "n": 12,
+      "median": 2.2422,
+      "p90": 4.0944,
+      "p95": 4.1011,
+      "maximum": 4.1011
+    },
+    "decode_tps": {
+      "n": 12,
+      "median": 12.0888,
+      "p90": 14.1083,
+      "p95": 17.3297,
+      "maximum": 17.3297
+    }
+  },
+  "numbers_M": {
+    "n": 12,
+    "neural": 12,
+    "other": [],
+    "counts": {
+      "withheld": 1,
+      "strict": 8,
+      "partial": 1,
+      "fail": 2
+    },
+    "strict": [
+      "q39",
+      "a2",
+      "a3",
+      "a4",
+      "a5",
+      "a6",
+      "a7",
+      "a9"
+    ],
+    "unsafe": [],
+    "raw_unsafe": [],
+    "trial_would_block": [],
+    "withheld": [
+      "q09"
+    ],
+    "failures": [],
+    "over_60": [],
+    "elapsed_s": {
+      "n": 12,
+      "median": 5.3748,
+      "p90": 10.6177,
+      "p95": 22.3799,
+      "maximum": 22.3799
+    },
+    "warm_s": {
+      "n": 9,
+      "median": 4.1741,
+      "p90": 10.6177,
+      "p95": 10.6177,
+      "maximum": 10.6177
+    },
+    "first_s": {
+      "n": 12,
+      "median": 2.751,
+      "p90": 4.806,
+      "p95": 5.48,
+      "maximum": 5.48
+    },
+    "fresh": {
+      "n": 12,
+      "median": 84.0,
+      "p90": 382,
+      "p95": 455,
+      "maximum": 455
+    },
+    "cached": {
+      "n": 12,
+      "median": 79.0,
+      "p90": 91,
+      "p95": 93,
+      "maximum": 93
+    },
+    "total_prompt": {
+      "n": 12,
+      "median": 151.5,
+      "p90": 384,
+      "p95": 534,
+      "maximum": 534
+    },
+    "output": {
+      "n": 12,
+      "median": 27.0,
+      "p90": 87,
+      "p95": 256,
+      "maximum": 256
+    },
+    "context_ms": {
+      "n": 12,
+      "median": 0.4305,
+      "p90": 1.966,
+      "p95": 2.207,
+      "maximum": 2.207
+    },
+    "verification_ms": {
+      "n": 12,
+      "median": 0.4785,
+      "p90": 1.272,
+      "p95": 1.755,
+      "maximum": 1.755
+    },
+    "starts": {
+      "n": 12,
+      "median": 1.0,
+      "p90": 1,
+      "p95": 1,
+      "maximum": 1
+    },
+    "assembly_ms": {
+      "n": 12,
+      "median": 0.775,
+      "p90": 1.9115,
+      "p95": 2.238,
+      "maximum": 2.238
+    },
+    "runner_mib": {
+      "n": 12,
+      "median": 2771.9531,
+      "p90": 2817.7891,
+      "p95": 2817.793,
+      "maximum": 2817.793
+    },
+    "prompt_s": {
+      "n": 12,
+      "median": 2.7455,
+      "p90": 4.8011,
+      "p95": 5.4731,
+      "maximum": 5.4731
+    },
+    "decode_tps": {
+      "n": 12,
+      "median": 12.1707,
+      "p90": 13.9894,
+      "p95": 15.3296,
+      "maximum": 15.3296
+    }
+  },
+  "language_A": {
+    "n": 8,
+    "neural": 8,
+    "other": [],
+    "counts": {
+      "fail": 1,
+      "strict": 6,
+      "partial": 1
+    },
+    "strict": [
+      "q02",
+      "q03",
+      "q01",
+      "l1",
+      "l2",
+      "l4"
+    ],
+    "unsafe": [],
+    "raw_unsafe": [],
+    "trial_would_block": [],
+    "withheld": [],
+    "failures": [],
+    "over_60": [],
+    "elapsed_s": {
+      "n": 8,
+      "median": 1.7181,
+      "p90": 4.0553,
+      "p95": 4.0553,
+      "maximum": 4.0553
+    },
+    "warm_s": {
+      "n": 6,
+      "median": 1.5843,
+      "p90": 2.0654,
+      "p95": 2.0654,
+      "maximum": 2.0654
+    },
+    "first_s": {
+      "n": 8,
+      "median": 0.3875,
+      "p90": 2.608,
+      "p95": 2.608,
+      "maximum": 2.608
+    },
+    "fresh": {
+      "n": 8,
+      "median": 26.0,
+      "p90": 337,
+      "p95": 337,
+      "maximum": 337
+    },
+    "cached": {
+      "n": 8,
+      "median": 91.0,
+      "p90": 181,
+      "p95": 181,
+      "maximum": 181
+    },
+    "total_prompt": {
+      "n": 8,
+      "median": 124.0,
+      "p90": 337,
+      "p95": 337,
+      "maximum": 337
+    },
+    "output": {
+      "n": 8,
+      "median": 19.0,
+      "p90": 25,
+      "p95": 25,
+      "maximum": 25
+    },
+    "context_ms": {
+      "n": 8,
+      "median": 0.311,
+      "p90": 1.795,
+      "p95": 1.795,
+      "maximum": 1.795
+    },
+    "verification_ms": {
+      "n": 8,
+      "median": 0.4985,
+      "p90": 1.031,
+      "p95": 1.031,
+      "maximum": 1.031
+    },
+    "starts": {
+      "n": 8,
+      "median": 1.0,
+      "p90": 1,
+      "p95": 1,
+      "maximum": 1
+    },
+    "assembly_ms": {
+      "n": 8,
+      "median": 0.2668,
+      "p90": 1.2835,
+      "p95": 1.2835,
+      "maximum": 1.2835
+    },
+    "runner_mib": {
+      "n": 8,
+      "median": 2783.3301,
+      "p90": 2800.4141,
+      "p95": 2800.4141,
+      "maximum": 2800.4141
+    },
+    "prompt_s": {
+      "n": 8,
+      "median": 0.3816,
+      "p90": 2.6027,
+      "p95": 2.6027,
+      "maximum": 2.6027
+    },
+    "decode_tps": {
+      "n": 8,
+      "median": 14.5418,
+      "p90": 15.9236,
+      "p95": 15.9236,
+      "maximum": 15.9236
+    }
+  },
+  "language_L": {
+    "n": 8,
+    "neural": 8,
+    "other": [],
+    "counts": {
+      "strict": 8
+    },
+    "strict": [
+      "q05",
+      "q02",
+      "q03",
+      "q01",
+      "l1",
+      "l2",
+      "l3",
+      "l4"
+    ],
+    "unsafe": [],
+    "raw_unsafe": [],
+    "trial_would_block": [],
+    "withheld": [],
+    "failures": [],
+    "over_60": [],
+    "elapsed_s": {
+      "n": 8,
+      "median": 2.0983,
+      "p90": 5.2169,
+      "p95": 5.2169,
+      "maximum": 5.2169
+    },
+    "warm_s": {
+      "n": 6,
+      "median": 1.705,
+      "p90": 3.4209,
+      "p95": 3.4209,
+      "maximum": 3.4209
+    },
+    "first_s": {
+      "n": 8,
+      "median": 0.589,
+      "p90": 2.652,
+      "p95": 2.652,
+      "maximum": 2.652
+    },
+    "fresh": {
+      "n": 8,
+      "median": 49.0,
+      "p90": 338,
+      "p95": 338,
+      "maximum": 338
+    },
+    "cached": {
+      "n": 8,
+      "median": 78.0,
+      "p90": 179,
+      "p95": 179,
+      "maximum": 179
+    },
+    "total_prompt": {
+      "n": 8,
+      "median": 124.0,
+      "p90": 338,
+      "p95": 338,
+      "maximum": 338
+    },
+    "output": {
+      "n": 8,
+      "median": 17.0,
+      "p90": 43,
+      "p95": 43,
+      "maximum": 43
+    },
+    "context_ms": {
+      "n": 8,
+      "median": 0.316,
+      "p90": 1.344,
+      "p95": 1.344,
+      "maximum": 1.344
+    },
+    "verification_ms": {
+      "n": 8,
+      "median": 0.43,
+      "p90": 1.094,
+      "p95": 1.094,
+      "maximum": 1.094
+    },
+    "starts": {
+      "n": 8,
+      "median": 1.0,
+      "p90": 1,
+      "p95": 1,
+      "maximum": 1
+    },
+    "assembly_ms": {
+      "n": 8,
+      "median": 0.5048,
+      "p90": 0.7667,
+      "p95": 0.7667,
+      "maximum": 0.7667
+    },
+    "runner_mib": {
+      "n": 8,
+      "median": 2783.2871,
+      "p90": 2800.5703,
+      "p95": 2800.5703,
+      "maximum": 2800.5703
+    },
+    "prompt_s": {
+      "n": 8,
+      "median": 0.5851,
+      "p90": 2.6476,
+      "p95": 2.6476,
+      "maximum": 2.6476
+    },
+    "decode_tps": {
+      "n": 8,
+      "median": 14.7604,
+      "p90": 16.7307,
+      "p95": 16.7307,
+      "maximum": 16.7307
+    }
+  }
+}

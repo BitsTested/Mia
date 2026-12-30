@@ -1,0 +1,305 @@
+{
+  "mode": "continuity",
+  "source": "cdc440a6da18d085b875eccd27807036372b2c8d",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "en",
+      "question": "I have fifteen minutes before a call. What could I do to relax?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "Take a slow walk around the block or just outside your door—fresh air and movement help calm your mind. If you're near a window, sit quietly and watch the sky or trees; even a few minutes of focused observation can ease tension. Breathe deeply: inhale for four counts, hold for four, exhale for six. That’s enough to reset your body before the call.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 24.766,
+      "metrics": {
+        "http_first_text_seconds": 11.694,
+        "prompt_eval_count": 89,
+        "prompt_eval_duration": 8202587052,
+        "eval_count": 81,
+        "eval_duration": 13014959595,
+        "load_duration": 3384297313,
+        "total_duration": 24744896005,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 662,
+      "content_sha256": "19aa2b0bdf2ca447a39e25792d4e4f75b233b80afff5f14c875b72f554c59664",
+      "cache": [
+        [
+          89,
+          0,
+          89
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Correction, the call starts in two minutes and I must stay at my desk. What fits now?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Breathe slowly—inhale for four counts, hold for four, exhale for six—just three times. That’s enough to steady your nerves. Keep your hands still, eyes focused on your desk, and gently remind yourself: you’re prepared, and this call is just one part of your day.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 14.009,
+      "metrics": {
+        "http_first_text_seconds": 3.059,
+        "prompt_eval_count": 199,
+        "prompt_eval_duration": 2803481901,
+        "eval_count": 64,
+        "eval_duration": 10912306867,
+        "load_duration": 239444526,
+        "total_duration": 13995761421,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1177,
+      "content_sha256": "3fe544b12f4f12e3e984d2639f49b9ec01fe3da84971083bc305c05eaf30db47",
+      "cache": [
+        [
+          199,
+          169,
+          30
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si no quiero cerrar los ojos?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Perfecto, no necesitas cerrar los ojos. Simplemente respira profundamente por la nariz, mantén el aire unos segundos y exhala por la boca. Hazlo tres veces, sin prisa. Mantén la mirada fija en tu pantalla o en un punto fijo de tu escritorio, y eso ya basta para calmar tu mente.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 41.997,
+      "metrics": {
+        "http_first_text_seconds": 26.854,
+        "prompt_eval_count": 292,
+        "prompt_eval_duration": 26482157310,
+        "eval_count": 79,
+        "eval_duration": 15067765750,
+        "load_duration": 295166147,
+        "total_duration": 41942578532,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1612,
+      "content_sha256": "7eb1d1f4daf270b6e23f4c19cd1ed9538ba75d4a1c9b03e6eee791ac8309f059",
+      "cache": [
+        [
+          292,
+          59,
+          233
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Qué provoca las gotas en la parte de afuera de una botella fría?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Las gotas que aparecen en la parte exterior de una botella fría son causadas por el vapor de agua del aire que al tocar la superficie fría de la botella se enfría y se condensa. Es como cuando el aire húmedo se enfría y forma gotas pequeñas, como en el exterior de un vaso de agua fría.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 12.458,
+      "metrics": {
+        "http_first_text_seconds": 1.86,
+        "prompt_eval_count": 100,
+        "prompt_eval_duration": 1670596978,
+        "eval_count": 82,
+        "eval_duration": 10562401231,
+        "load_duration": 167457916,
+        "total_duration": 12441694153,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 705,
+      "content_sha256": "0f6399656eedfec39004b61931c08cc38fa4100aceb6e8871b9657dfe65a5df3",
+      "cache": [
+        [
+          100,
+          74,
+          26
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si el aire está muy seco?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Si el aire está muy seco, menos vapor de agua hay para condensarse, así que las gotas en la botella serían muy pocas o casi no aparecerían. Es decir, en lugares secos, como en climas áridos o con aire filtrado, la botella quedaría más seca y menos probable que se formen gotas.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 12.896,
+      "metrics": {
+        "http_first_text_seconds": 1.915,
+        "prompt_eval_count": 201,
+        "prompt_eval_duration": 1736676301,
+        "eval_count": 80,
+        "eval_duration": 10916596703,
+        "load_duration": 164083407,
+        "total_duration": 12882514143,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1135,
+      "content_sha256": "b62b39d8f00f6d98f08e14e49239a774f6d2e08480411b9ba7abe0a96ce46ef1",
+      "cache": [
+        [
+          201,
+          181,
+          20
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Did I tell you which station my cousin uses?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "No, you didn't tell me which station your cousin uses. I only respond to what you ask, so I don't assume or guess. Let me know if you'd like to share that detail.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 25.839,
+      "metrics": {
+        "http_first_text_seconds": 19.326,
+        "prompt_eval_count": 299,
+        "prompt_eval_duration": 19091975977,
+        "eval_count": 42,
+        "eval_duration": 6475394581,
+        "load_duration": 205896890,
+        "total_duration": 25811390569,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1555,
+      "content_sha256": "d424c3d2532a5d85b839705c1c0fe328d1a68bb709bd2df1712c26a29acf77ed",
+      "cache": [
+        [
+          299,
+          59,
+          240
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

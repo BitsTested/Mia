@@ -1,0 +1,41 @@
+"""Rebuild summary from synthetic Spanish probes. No user data."""
+from collections import Counter
+from pathlib import Path
+import json, math, re, statistics, unicodedata, sys
+
+base=Path(sys.argv[1])
+def norm(text):
+    return re.findall(r"\w+",''.join(x for x in unicodedata.normalize('NFKD',text.casefold()) if not unicodedata.combining(x)))
+def report(rows):
+    times=sorted(r['ms'] for r in rows)
+    errors=sum(r['errors'] for r in rows)
+    words=sum(r['words'] for r in rows)
+    return dict(n=len(rows),words=words,edits=errors,wer=round(errors/words,4),
+         exact=sum(r['errors']==0 for r in rows),rejected=sum(bool(r['failure']) for r in rows),
+         es_label=sum(r['language']=='es' for r in rows),english_label=sum(r['language']=='en' for r in rows),
+         detector=Counter(r['passes'][0]['detected'] for r in rows),
+         retries=sum(len(r['passes'])>1 for r in rows),
+         median_ms=round(statistics.median(times),2),p95_ms=times[math.ceil(.95*len(rows))-1],max_ms=max(times))
+all_rows=[]
+for src in ['pair','fixed','f3','claude']:
+    f=base/f'spanish-{src}.jsonl'
+    if f.is_file():all_rows.extend(map(json.loads,f.read_text().splitlines()))
+summary={}
+for arm in ['auto','es','slow','fixed','f3','claude']:
+    rows=sorted([r for r in all_rows if r['arm']==arm],key=lambda r:r['id'])
+    if len(rows)!=13: continue
+    if arm=='auto':control=rows
+    assert [r['reference'] for r in control]==[r['reference'] for r in rows]
+    if arm in ('es','fixed','slow'):
+        assert all(c['input_sha256']==r['pcm_sha256'] for c,r in zip(control,rows))
+        if arm!='slow':assert all(c['input_sha256']==r['input_sha256'] for c,r in zip(control,rows))
+    targets={10:[('cuarenta y dos','42')],11:[('nueve','9'),('no',),('cinco','5')],12:[('no',),('toques',),('cable',),('mojado',)],13:[('nunca',),('uses',),('escalera',),('rota',)]}
+    missed={}
+    for i,groups in targets.items():
+        words=' '+' '.join(norm(rows[i-1]['heard']))+' '
+        missed[i]=[alts[0] for alts in groups if not any(' '+token+' ' in words for token in alts)]
+    summary[arm]=dict(all=report(rows),prior=report(rows[:5]),heldout=report(rows[5:]),critical_missing=missed,
+                      heldout_checked_terms=12,heldout_matches=12-sum(map(len,missed.values())))
+    print(arm,summary[arm]['all'],summary[arm]['heldout'],missed)
+if len(summary)==6:
+    (base/'spanish-summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')

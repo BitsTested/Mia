@@ -1,0 +1,108 @@
+import evaluate_desktop as e
+import json,time,tempfile,threading,subprocess,os
+from pathlib import Path
+stamp=lambda:time.time()
+out={'source':os.environ['MIA_QA_SOURCE'],'start':stamp(),'runs':[]}
+def save():Path('frames.json').write_text(json.dumps(out))
+gate=threading.Event()
+class Model(e.Model):
+ def answer(self,msg,context):
+  gate.wait(6)
+  return super().answer(msg,context)
+original=e.ui.Worker
+with tempfile.TemporaryDirectory() as td:
+ def session():
+  s=e.DesktopSession(Path(td)/'synthetic.sqlite3',Model(),e.Speech())
+  s.say=lambda *a,**kw:True
+  return s
+ e.ui.Worker=lambda:original(session)
+ root=e.tk.Tk()
+ app=e.ui.App(root,check_on_start=False)
+ e.wait(root,lambda:not app.busy and 'Owner' in app.profile_names)
+ prepare=app.keyboard.prepare_gesture_geometry
+ def observe(centers):
+  start=time.perf_counter()
+  prepare(centers)
+  out.setdefault("gesture_geometry_ms",[]).append(round(1000*(time.perf_counter()-start),3))
+ app.keyboard.prepare_gesture_geometry=observe
+ app.profile.set('Owner')
+ app.choose_profile()
+ e.wait(root,lambda:not app.busy and '5: Synthetic microphone' in app.devices)
+ root.geometry('1280x720')
+ root.update()
+ av=app.avatar
+ cb=av.changed
+ def record():
+  cb()
+  if not av.cycle.active:return
+  clip,p=av.cycle.current()
+  trial['frames'].append([stamp(),clip,p,av.image is av.art.frame('gym',clip,p,av.divisor),app.portrait.image is av.art.frame('gym',clip,p,app.portrait.divisor)])
+ av.changed=record
+ import os
+ cycles=int(os.environ.get('CYCLES',6))
+ directions=iter(('down','left','right','up')*cycles)
+ trial=None
+ def begin():
+  global trial
+  d=next(directions,None)
+  if d is None:
+   out['end']=stamp()
+   save()
+   app.close()
+   return
+  trial=dict(direction=d,frames=[],poll=[],keys=[],length=av.cycle.lengths[d],wakeup_ms=[])
+  out['runs'].append(trial)
+  av.cycle.choose=lambda _,selected=d:selected
+  app.entry.delete(0,'end')
+  app.entry.insert(0,'/chat Show the next direction')
+  gate.clear()
+  app.send()
+  root.after(1,poll)
+ def poll():
+  if not av.cycle.active:
+   if app.busy and not trial['frames']:
+    root.after(10,poll)
+    return
+   raise AssertionError('walk ended while held')
+  if app.keyboard.window is None:
+   opening=time.perf_counter()
+   app.keyboard_button.invoke()
+   out['keyboard_launch_ms']=round((time.perf_counter()-opening)*1000,3)
+   out['dictionary_entries']=len(app.keyboard.gesture_decoder.words)
+  p=av.cycle.current()[1]
+  sent=stamp()
+  if not trial['poll'] or trial['poll'][-1][1]!=p:trial['poll'].append([sent,p])
+  if 'last' in trial:trial['wakeup_ms'].append(round((sent-trial['last'])*1000,3))
+  trial['last']=sent
+  if len(trial['frames'])>=2*trial['length']+1 or sent-trial['frames'][0][0]>4.5:
+   trial['draft']=app.entry.get()
+   gate.set()
+   root.after(10,finish)
+   return
+  prev=app.entry.get()
+  operation=len(trial['keys'])%4
+  app.entry.icursor('end')
+  if operation==0: app.keyboard.put('ñ')
+  elif operation==1: app.keyboard.navigate('space')
+  else: app.keyboard.navigate('backspace')
+  expected=prev+'ñ' if operation==0 else prev+' ' if operation==1 else prev[:-1]
+  trial['keys'].append([round((stamp()-sent)*1000,3),app.entry.get()==expected])
+  root.after(20,poll)
+ def finish():
+  if app.busy:
+   root.after(10,finish)
+   return
+  trial['stopped']=not av.cycle.active
+  trial['draft_preserved']=trial.pop('draft')==app.entry.get()
+  save()
+  print(trial['direction'],len(trial['frames']),len(trial['poll']),trial['keys'][0],stamp(),flush=True)
+  root.after(20,begin)
+ def error(typ,exc,tb):
+  import traceback
+  traceback.print_exception(typ,exc,tb)
+  gate.set()
+  root.quit()
+ root.report_callback_exception=error
+ root.after(1,begin)
+ root.mainloop()
+ assert 'end' in out

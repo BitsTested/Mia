@@ -1,0 +1,6 @@
+time=2026-12-23T05:32:20.866Z level=INFO source=sched.go:463 msg="system memory" total="8.0 GiB" free="3.0 GiB" free_swap="0 B"
+time=2026-12-23T05:32:20.976Z level=INFO source=sched.go:490 msg="Load failed" model=PINNED error="model requires more system memory (3.0 GiB) than is available (3.0 GiB)"
+[GIN] 2026/12/23 - 05:32:20 | 500 |  314.262077ms |       127.0.0.1 | POST     "/api/chat"
+time=2026-12-23T05:32:22.479Z level=INFO source=sched.go:463 msg="system memory" total="8.0 GiB" free="3.0 GiB" free_swap="0 B"
+time=2026-12-23T05:32:22.621Z level=INFO source=sched.go:490 msg="Load failed" model=PINNED error="model requires more system memory (3.0 GiB) than is available (3.0 GiB)"
+[GIN] 2026/12/23 - 05:32:22 | 500 |  348.598781ms |       127.0.0.1 | POST     "/api/chat"

@@ -1,0 +1,72 @@
+name: MIA 1E-C.2 recognition accuracy comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['.github/workflows/092-1ec2-asr.yml','qa/1ec2_asr/**']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5
+          python qa/1ec2_asr/compare.py frozen --output evidence-1ec2/corpus
+          python qa/1ec2_asr/compare.py prepare
+      - name: Run matched models in separate processes
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          python qa/1ec2_asr/compare.py run --model base --corpus evidence-1ec2/corpus --output evidence-1ec2/base
+          python qa/1ec2_asr/compare.py run --model small --corpus evidence-1ec2/corpus --output evidence-1ec2/small
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec2-synthetic
+          path: evidence-1ec2/
+          if-no-files-found: warn
+  human-venezuelan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5
+          python qa/1ec2_asr/compare.py human --output evidence-1ec2-human/corpus
+          python qa/1ec2_asr/compare.py prepare
+      - name: Compare on same public Venezuelan volunteer clips
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          python qa/1ec2_asr/compare.py run --model small --corpus evidence-1ec2-human/corpus --output evidence-1ec2-human/small
+          python qa/1ec2_asr/compare.py run --model base --corpus evidence-1ec2-human/corpus --output evidence-1ec2-human/base
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec2-human-ve
+          path: |
+            evidence-1ec2-human/corpus/corpus.json
+            evidence-1ec2-human/corpus/LICENSE
+            evidence-1ec2-human/corpus/audio/
+            evidence-1ec2-human/base/
+            evidence-1ec2-human/small/
+          if-no-files-found: warn

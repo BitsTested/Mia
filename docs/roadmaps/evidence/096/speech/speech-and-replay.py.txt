@@ -1,0 +1,52 @@
+from pathlib import Path
+import sys, json, os, time, resource, hashlib, math, wave, io
+from statistics import median
+from unittest.mock import patch
+from threading import Event
+import mia_neural_voice as voice, voice_before
+D=Path(os.environ['TMPDIR'])
+def save():
+ (D/'tts-results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+report={'scope':'Hosted CPU two threads, original pinned Dora and Claude files. Real warm renderer and generated audio. A synthetic playback sink verifies actual PCM and mouth cues. No audible playback. Replayed at 1.5 and 2 times speed with identical source bytes. Existing voice quality and accent ungraded.', 'rows':[]}
+renderer=voice.WarmVoiceRenderer()
+out=[]
+def sink(pcm,stop=None):
+ out.append(pcm)
+ return True
+try:
+ for v,l,msg in [('Dora','en','Please check the top shelf.'),('Dora','es','El tren sale antes del mediodía.'),('Claude','es','La ventana está junto a la mesa.')]:
+    measured={}
+    t=time.perf_counter()
+    with patch.object(voice,'linux_player',return_value='test'):
+      prep=voice.prepare_neural(msg,v,l,renderer=renderer,regional=True,timings=measured,diagnostic=print)
+    ready=round((time.perf_counter()-t)*1000,3)
+    assert prep is not None
+    with wave.open(io.BytesIO(prep['audio'])) as w:
+        duration=w.getnframes()/w.getframerate()
+    print(v,l,measured,ready,duration,flush=True)
+    row=dict(voice=v,language=l,text=msg,metrics=measured,ready_ms=ready,duration_s=duration,sha256=hashlib.sha256(prep['audio']).hexdigest(),playback=[])
+    for rate in (1.5,2.0):
+        results=[]
+        for mode,mod in [('corrective',voice_before),('candidate',voice)]:
+            cache={}
+            with patch.object(mod,'play_audio',side_effect=sink):
+                for trial in range(3):
+                    stop=Event()
+                    times=[]
+                    frames=[]
+                    started=time.perf_counter()
+                    assert mod.play_prepared(prep,stop=stop,rate=rate,emit=frames.append,on_ready=lambda:times.append(round((time.perf_counter()-started)*1000,4)),cache=cache)
+                    assert frames==[{'wave_visemes':voice.wave_visemes(out[-1])}]
+                    sig=hashlib.sha256(out[-1]).hexdigest()
+                    results.append(sig)
+                    row['playback'].append(dict(mode=mode,rate=rate,trial=trial,ready_ms=times[0],sha256=sig))
+                length=len(out)
+                assert mod.play_prepared(prep,stop=stop,rate=rate,on_ready=stop.set,cache=cache)
+                assert len(out)==length
+        assert len(set(results))==1
+    report['rows'].append(row)
+    save()
+finally:
+ renderer.close()
+report['peak_child_kib']=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+save()

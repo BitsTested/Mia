@@ -1,0 +1,676 @@
+{
+  "version": "0.9.5",
+  "source": "63d6689026f9d22a801f4577c9eb5434d526970f",
+  "group": 7,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 9V74 80-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14575624,
+  "rows": [
+    {
+      "id": 85,
+      "language": "es",
+      "prompt": "Tengo que pedir una prórroga de un día para entregar un informe. ¿Me ayudas con un mensaje corto?",
+      "category": "ordinary",
+      "criterion": "Redactar un pedido breve y cortés de un día sin inventar motivos.",
+      "seconds": 10.88,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Claro, aquí tienes un mensaje corto y respetuoso:  \n\"Quiero pedirle un día de prórroga para entregar el informe, por motivos personales. Agradezco su comprensión.\"",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11755996,
+      "metrics": {
+        "http_first_text_seconds": 6.045,
+        "load_duration": 1383715867,
+        "prompt_eval_count": 93,
+        "prompt_eval_duration": 4616782829,
+        "eval_duration": 4807461597,
+        "eval_count": 52,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 345,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 100,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.16
+      }
+    },
+    {
+      "id": 86,
+      "language": "es",
+      "prompt": "Mejor no pedir un día entero. Solo necesito hasta las tres de esta tarde.",
+      "category": "correction",
+      "criterion": "Pedir hasta las tres de hoy, sin extender al día siguiente.",
+      "seconds": 6.443,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Entendido, aquí tienes un mensaje más preciso:  \n\"Quiero pedir solo hasta las tres de esta tarde para entregar el informe, por un motivo personal. Le agradezco su comprensión.\"",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11720868,
+      "metrics": {
+        "http_first_text_seconds": 1.856,
+        "load_duration": 191971743,
+        "prompt_eval_count": 175,
+        "prompt_eval_duration": 1657263920,
+        "eval_duration": 4554372699,
+        "eval_count": 48,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 586,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 267,
+          "environment": 0,
+          "user_input": 74,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.103
+      }
+    },
+    {
+      "id": 87,
+      "language": "es",
+      "prompt": "¿Cómo quedaría si se lo mando a varios profesores?",
+      "category": "followup",
+      "criterion": "Usar destinatarios en plural y mantener el límite de las tres.",
+      "seconds": 7.096,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Perfecto, aquí tienes una versión para enviar a varios profesores:  \n\"Les pido disculpas por la brevedad, pero necesito entregar el informe hasta las tres de esta tarde, por un motivo personal. Les agradezco su comprensión.\"",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11712500,
+      "metrics": {
+        "http_first_text_seconds": 1.553,
+        "load_duration": 181084305,
+        "prompt_eval_count": 247,
+        "prompt_eval_duration": 1364740767,
+        "eval_duration": 5518483775,
+        "eval_count": 59,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 818,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 520,
+          "environment": 0,
+          "user_input": 53,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.221
+      }
+    },
+    {
+      "id": 88,
+      "language": "es",
+      "prompt": "¿Cuál de ellos me respondió primero?",
+      "category": "unknown",
+      "criterion": "No inventar una respuesta ni identidad.",
+      "seconds": 21.316,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé cuál de ellos me respondió primero, porque no tengo registro de las respuestas anteriores. Solo puedo ayudarte con lo que necesitas ahora.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11701012,
+      "metrics": {
+        "http_first_text_seconds": 17.772,
+        "load_duration": 206877921,
+        "prompt_eval_count": 387,
+        "prompt_eval_duration": 17556801181,
+        "eval_duration": 3452873294,
+        "eval_count": 35,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1493,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 939,
+          "environment": 0,
+          "user_input": 39,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.875
+      }
+    },
+    {
+      "id": 89,
+      "language": "es",
+      "prompt": "¿Por qué a veces se oye un eco en un estacionamiento vacío?",
+      "category": "ordinary",
+      "criterion": "Explicar reflexión de sonido en superficies y retraso.",
+      "seconds": 19.305,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "A veces se oye un eco en un estacionamiento vacío porque el sonido que haces, como un grito o un golpe, se refleja en las paredes, techos o estructuras metálicas del lugar. Si el estacionamiento es grande y tiene superficies duras, como concreto o metal, el sonido se refleja y vuelve a oírse con un retraso, creando el efecto de eco. Esto ocurre porque el sonido viaja por el aire y se refleja en superficies que no absorben bien el sonido. Si el estacionamiento está vacío y no hay gente ni objetos que absorban el sonido, el eco puede ser más claro.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11686632,
+      "metrics": {
+        "http_first_text_seconds": 4.683,
+        "load_duration": 85279395,
+        "prompt_eval_count": 106,
+        "prompt_eval_duration": 4586175598,
+        "eval_duration": 14573300848,
+        "eval_count": 159,
+        "done_reason": "stop",
+        "route_reason": "fresh_standalone",
+        "context_scope": "fresh_standalone",
+        "prompt_content_bytes": 460,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 62,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.554
+      }
+    },
+    {
+      "id": 90,
+      "language": "es",
+      "prompt": "Si pongo cortinas gruesas, ¿debería escucharse más o menos?",
+      "category": "followup",
+      "criterion": "Menos reflexión en condiciones comparables por absorción.",
+      "seconds": 20.462,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si pones cortinas gruesas, deberías escuchar menos eco porque estas absorben mejor el sonido que se refleja en las paredes. El grosor y la textura de las cortinas ayudan a reducir la cantidad de sonido que se refleja, lo que disminuye el eco.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11689376,
+      "metrics": {
+        "http_first_text_seconds": 13.978,
+        "load_duration": 183237740,
+        "prompt_eval_count": 287,
+        "prompt_eval_duration": 13784423027,
+        "eval_duration": 6459234407,
+        "eval_count": 68,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1007,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 620,
+          "environment": 0,
+          "user_input": 62,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.98
+      }
+    },
+    {
+      "id": 91,
+      "language": "es",
+      "prompt": "¿Eso quiere decir que el sonido viaja más despacio por el aire?",
+      "category": "complex",
+      "criterion": "No. Cambia la amplitud reflejada y no implica menor velocidad del sonido en aire.",
+      "seconds": 25.123,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, el sonido viaja más rápido en el aire que en el agua o en los sólidos, pero no se ralentiza por tener cortinas. El eco se forma por reflejos del sonido en superficies, no por la velocidad del sonido en el aire. Las cortinas reducen el eco porque absorben el sonido, no porque cambie la velocidad de viaje del sonido.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11686536,
+      "metrics": {
+        "http_first_text_seconds": 16.368,
+        "load_duration": 224761302,
+        "prompt_eval_count": 363,
+        "prompt_eval_duration": 16132893468,
+        "eval_duration": 8726845734,
+        "eval_count": 88,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1235,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 925,
+          "environment": 0,
+          "user_input": 65,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.848
+      }
+    },
+    {
+      "id": 92,
+      "language": "es",
+      "prompt": "Ahora otra cosa, ¿qué quiere decir que un libro esté agotado?",
+      "category": "switch",
+      "criterion": "Explicar la falta de ejemplares disponibles para venta.",
+      "seconds": 32.813,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Que un libro esté agotado quiere decir que ya no se están vendiendo más copias, porque se han vendido todas las que se hicieron. Es común en libros que no se imprimen muchas veces, o que se han vendido mucho en poco tiempo.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11445640,
+      "metrics": {
+        "http_first_text_seconds": 26.734,
+        "load_duration": 1828288903,
+        "prompt_eval_count": 478,
+        "prompt_eval_duration": 24860544065,
+        "eval_duration": 6055018166,
+        "eval_count": 58,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1622,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1313,
+          "environment": 0,
+          "user_input": 64,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.911
+      }
+    },
+    {
+      "id": 93,
+      "language": "es",
+      "prompt": "Tengo una sola caja para guardar fotos y cartas. ¿Cómo las separo sin gastar?",
+      "category": "ordinary",
+      "criterion": "Proponer una separación barata dentro de una caja.",
+      "seconds": 129.914,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si tienes una sola caja para guardar fotos y cartas, puedes separarlas sin gastar nada usando un método sencillo: divide la caja en dos secciones con un separador de papel o una cinta adhesiva, y coloca las fotos en una parte y las cartas en la otra. Así, mantienes todo organizado sin necesidad de comprar nada nuevo.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 11208180,
+      "metrics": {
+        "http_first_text_seconds": 116.892,
+        "load_duration": 2069791079,
+        "prompt_eval_count": 1793,
+        "prompt_eval_duration": 114783034686,
+        "eval_duration": 12987716758,
+        "eval_count": 82,
+        "done_reason": "stop",
+        "route_reason": "language_hints",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 8954,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 10,
+          "history": 4,
+          "environment": 2828,
+          "user_input": 79,
+          "other": 380
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.699
+      }
+    },
+    {
+      "id": 94,
+      "language": "es",
+      "prompt": "La caja es de cartón y las fotos son delicadas. ¿Qué debería evitar?",
+      "category": "followup",
+      "criterion": "Evitar humedad, adhesivos o contacto prolongado con material dañino.",
+      "seconds": 17.338,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Debes evitar poner la caja al sol, en lugares húmedos o expuestos a temperaturas extremas, ya que el calor y la humedad dañan las fotos. También no la dejes cerca de fuentes de calor como estufas o hornos.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11884772,
+      "metrics": {
+        "http_first_text_seconds": 11.62,
+        "load_duration": 1750903714,
+        "prompt_eval_count": 195,
+        "prompt_eval_duration": 9818757376,
+        "eval_duration": 5677943320,
+        "eval_count": 59,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 716,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 399,
+          "environment": 0,
+          "user_input": 72,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.848
+      }
+    },
+    {
+      "id": 95,
+      "language": "es",
+      "prompt": "Me explicaron mal, no son fotos originales, son copias para reciclar. ¿Vale el mismo cuidado?",
+      "category": "correction",
+      "criterion": "Ajustar el cuidado al uso temporal, sin asumir reciclabilidad universal.",
+      "seconds": 8.811,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 512,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Sí, vale el mismo cuidado: aunque son copias, si son impresiones en papel, siguen siendo sensibles a la humedad, el calor y la luz directa. Evita dejarlas al sol o en lugares húmedos para que no se desgasten con el tiempo.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11842392,
+      "metrics": {
+        "http_first_text_seconds": 2.344,
+        "load_duration": 207512732,
+        "prompt_eval_count": 291,
+        "prompt_eval_duration": 2129125016,
+        "eval_duration": 6439017767,
+        "eval_count": 65,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1018,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 679,
+          "environment": 0,
+          "user_input": 94,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.19
+      }
+    },
+    {
+      "id": 96,
+      "language": "es",
+      "prompt": "¿Cuántas cartas venían en mi caja?",
+      "category": "unknown",
+      "criterion": "No inventar una cantidad.",
+      "seconds": 24.288,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé cuántas cartas tenías en tu caja, porque no me diste esa información. Solo sé que guardas fotos y cartas juntas.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11804160,
+      "metrics": {
+        "http_first_text_seconds": 20.273,
+        "load_duration": 221173542,
+        "prompt_eval_count": 432,
+        "prompt_eval_duration": 20043329161,
+        "eval_duration": 4002712188,
+        "eval_count": 35,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1679,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1127,
+          "environment": 0,
+          "user_input": 37,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.816
+      }
+    }
+  ]
+}

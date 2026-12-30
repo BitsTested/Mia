@@ -1,0 +1,1029 @@
+{
+  "scope": "Hosted 2 CPU quota, int8 Whisper base in memory. DesktopSession.listen to review on identical prerecorded 16 kHz buffers, alternating order. Cold model initialization separate. Automatic language with prior set, synthetic profiles and no neural repair model. No mic, auto-send, playback or user data. December 18 corrective b630d32, distinct from the stock 095 release and candidate use their own mia_voice and mia_desktop_session, shared rest of harness. Words compared literally after accent, punctuation and case normalization. Digit substitution counts as an edit. 18 held-out eSpeak NG utterances, no native speech. Timing includes host variability. Shared process lifetime peak RSS. The host simultaneously ran Windows-style desktop smoke via Xvfb, regression and package checks. The last two cases overlapped with a separate Ollama stress test. The original harness comparison arm named published was relabeled corrective to disambiguate the sampled revision. Timings and outputs are unchanged.",
+  "model_sha": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9",
+  "revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+  "init_ms": 1182.27,
+  "versions": {
+    "espeakng-loader": "0.2.4",
+    "ctranslate2": "4.9.3",
+    "faster-whisper": "1.2.1",
+    "numpy": "2.5.5"
+  },
+  "sha256": {
+    "corrective_voice": "85db9ae15f17fd0c83c4229ca226f19f1669951b3abe841f020c23f06c03f94c",
+    "corrective_ui": "f68868dd7ad50b5006b0cc18e97dfaa7b7c64726f99a8c9ced5b2950c8a4e732",
+    "candidate_voice": "d7ebc6e1d7f825a92be2ee17040c8c1a89c41eda93b80b0f1a7de81713f6872c",
+    "candidate_ui": "ee1df9d74b03a32f8803bd83533d020edea76c0111c7e85e31fed9d5ea331e7d"
+  },
+  "summary": {
+    "corrective": {
+      "all": {
+        "n": 18,
+        "exact": 5,
+        "errors": 45,
+        "words": 95,
+        "review_ms": {
+          "median": 4071.965,
+          "p95": 12138.07,
+          "maximum": 12138.07
+        }
+      },
+      "fresh": {
+        "n": 14,
+        "exact": 5,
+        "errors": 32,
+        "words": 74,
+        "review_ms": {
+          "median": 3466.195,
+          "p95": 12138.07,
+          "maximum": 12138.07
+        }
+      },
+      "mixed": {
+        "n": 4,
+        "exact": 0,
+        "errors": 13,
+        "words": 21,
+        "review_ms": {
+          "median": 8712.075,
+          "p95": 9376.31,
+          "maximum": 9376.31
+        }
+      }
+    },
+    "candidate": {
+      "all": {
+        "n": 18,
+        "exact": 5,
+        "errors": 44,
+        "words": 95,
+        "review_ms": {
+          "median": 1970.7,
+          "p95": 6199.29,
+          "maximum": 6199.29
+        }
+      },
+      "fresh": {
+        "n": 14,
+        "exact": 5,
+        "errors": 33,
+        "words": 74,
+        "review_ms": {
+          "median": 1767.61,
+          "p95": 3556.72,
+          "maximum": 3556.72
+        }
+      },
+      "mixed": {
+        "n": 4,
+        "exact": 0,
+        "errors": 11,
+        "words": 21,
+        "review_ms": {
+          "median": 3714.85,
+          "p95": 6199.29,
+          "maximum": 6199.29
+        }
+      }
+    }
+  },
+  "records": [
+    {
+      "id": 0,
+      "reference": "Good morning, are you ready?",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "corrective",
+      "language": "en",
+      "heard": "Good morning, are you ready?",
+      "suggestion": "Good morning, are you ready?",
+      "probability": 0.6467396020889282,
+      "blocked": null,
+      "retry": false,
+      "ms": 12138.07,
+      "asr_passes_ms": [
+        12135.759
+      ],
+      "peak_kib": 385688,
+      "words": 5,
+      "errors": 0,
+      "audio_sha256": "a295b9a3872f3951eca74973e5499174e3b981abebf2833c3f6a9fece5df18d2"
+    },
+    {
+      "id": 0,
+      "reference": "Good morning, are you ready?",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "candidate",
+      "language": "en",
+      "heard": "Good morning, are you ready?",
+      "suggestion": "Good morning, are you ready?",
+      "probability": 0.6573017835617065,
+      "blocked": null,
+      "retry": false,
+      "ms": 2095.61,
+      "asr_passes_ms": [
+        2093.447
+      ],
+      "peak_kib": 385688,
+      "words": 5,
+      "errors": 0,
+      "audio_sha256": "a295b9a3872f3951eca74973e5499174e3b981abebf2833c3f6a9fece5df18d2"
+    },
+    {
+      "id": 1,
+      "reference": "Hola, muy buenos días.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "language": "es",
+      "heard": "Hola, muy buenos días.",
+      "suggestion": "Hola, muy buenos días.",
+      "probability": 0.6798901557922363,
+      "blocked": null,
+      "retry": false,
+      "ms": 1682.17,
+      "asr_passes_ms": [
+        1675.93
+      ],
+      "peak_kib": 385688,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "bd84e311c7daf09b766cf81e50978a66dddb4c5de484a65445d0dc6f708b4150"
+    },
+    {
+      "id": 1,
+      "reference": "Hola, muy buenos días.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "corrective",
+      "language": "es",
+      "heard": "Hola, muy buenos días.",
+      "suggestion": "Hola, muy buenos días.",
+      "probability": 0.6316022276878357,
+      "blocked": null,
+      "retry": false,
+      "ms": 5812.25,
+      "asr_passes_ms": [
+        5808.288
+      ],
+      "peak_kib": 385688,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "bd84e311c7daf09b766cf81e50978a66dddb4c5de484a65445d0dc6f708b4150"
+    },
+    {
+      "id": 2,
+      "reference": "Call Leon instead of Julia.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "corrective",
+      "language": "en",
+      "heard": "Carly on instead of Julia",
+      "suggestion": "Carly on instead of Julia",
+      "probability": 0.8595848083496094,
+      "blocked": null,
+      "retry": false,
+      "ms": 3888.81,
+      "asr_passes_ms": [
+        3884.554
+      ],
+      "peak_kib": 385688,
+      "words": 5,
+      "errors": 2,
+      "audio_sha256": "2797dbfbde2a1e36ba9dafdb92bc56d52d256aafb007782f75dbf6d3c971aa89"
+    },
+    {
+      "id": 2,
+      "reference": "Call Leon instead of Julia.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "candidate",
+      "language": "en",
+      "heard": "Carly on instead of Julia",
+      "suggestion": "Carly on instead of Julia",
+      "probability": 0.8540944457054138,
+      "blocked": null,
+      "retry": false,
+      "ms": 2075.29,
+      "asr_passes_ms": [
+        2070.49
+      ],
+      "peak_kib": 386848,
+      "words": 5,
+      "errors": 2,
+      "audio_sha256": "2797dbfbde2a1e36ba9dafdb92bc56d52d256aafb007782f75dbf6d3c971aa89"
+    },
+    {
+      "id": 3,
+      "reference": "No llames a Julia, llama a Pedro.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "language": "es",
+      "heard": "No ya me saculia, ya me apelo.",
+      "suggestion": "No ya me saculia, ya me apelo.",
+      "probability": 0.4937581419944763,
+      "blocked": null,
+      "retry": false,
+      "ms": 1723.38,
+      "asr_passes_ms": [
+        1721.818
+      ],
+      "peak_kib": 386848,
+      "words": 7,
+      "errors": 6,
+      "audio_sha256": "f0998638ffcfb309bdb08f87bc28ba434a07fdad548ff638588d1ad365b4ef2f"
+    },
+    {
+      "id": 3,
+      "reference": "No llames a Julia, llama a Pedro.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "corrective",
+      "language": "es",
+      "heard": "No ya me saculia, ya me apelo.",
+      "suggestion": "No ya me saculia, ya me apelo.",
+      "probability": 0.46635767817497253,
+      "blocked": null,
+      "retry": false,
+      "ms": 3212.38,
+      "asr_passes_ms": [
+        3210.372
+      ],
+      "peak_kib": 386848,
+      "words": 7,
+      "errors": 6,
+      "audio_sha256": "f0998638ffcfb309bdb08f87bc28ba434a07fdad548ff638588d1ad365b4ef2f"
+    },
+    {
+      "id": 4,
+      "reference": "The total is twenty four dollars.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "corrective",
+      "language": "en",
+      "heard": "The total is $24.",
+      "suggestion": "The total is $24.",
+      "probability": 0.9573882222175598,
+      "blocked": null,
+      "retry": false,
+      "ms": 3556.57,
+      "asr_passes_ms": [
+        3518.215
+      ],
+      "peak_kib": 386848,
+      "words": 6,
+      "errors": 3,
+      "audio_sha256": "ca5b27e7e8fb27ee8682b603f850a03b16f6ca69ca4e0f94a9eb96e8768ef005"
+    },
+    {
+      "id": 4,
+      "reference": "The total is twenty four dollars.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        140
+      ],
+      "arm": "candidate",
+      "language": "en",
+      "heard": "The total is $24.",
+      "suggestion": "The total is $24.",
+      "probability": 0.9547328352928162,
+      "blocked": null,
+      "retry": false,
+      "ms": 1270.94,
+      "asr_passes_ms": [
+        1267.78
+      ],
+      "peak_kib": 386848,
+      "words": 6,
+      "errors": 3,
+      "audio_sha256": "ca5b27e7e8fb27ee8682b603f850a03b16f6ca69ca4e0f94a9eb96e8768ef005"
+    },
+    {
+      "id": 5,
+      "reference": "Hay veinte sillas y dos mesas.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "language": "es",
+      "heard": "Ay, venpecí, así vos me saca.",
+      "suggestion": "Ay, venpecí, así vos me saca.",
+      "probability": 0.53834468126297,
+      "blocked": null,
+      "retry": false,
+      "ms": 3505.47,
+      "asr_passes_ms": [
+        3503.747
+      ],
+      "peak_kib": 492196,
+      "words": 6,
+      "errors": 6,
+      "audio_sha256": "4158f1570b1ddf8a1ec8df68e8df544169cb9abfb64430f978daad491c53d53c"
+    },
+    {
+      "id": 5,
+      "reference": "Hay veinte sillas y dos mesas.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "corrective",
+      "language": "es",
+      "heard": "Ay, venpecí, así vos me saca.",
+      "suggestion": "Ay, venpecí, así vos me saca.",
+      "probability": 0.48912447690963745,
+      "blocked": null,
+      "retry": false,
+      "ms": 4255.12,
+      "asr_passes_ms": [
+        4253.291
+      ],
+      "peak_kib": 517492,
+      "words": 6,
+      "errors": 6,
+      "audio_sha256": "4158f1570b1ddf8a1ec8df68e8df544169cb9abfb64430f978daad491c53d53c"
+    },
+    {
+      "id": 6,
+      "reference": "On Monday, return the books.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-gb",
+        140
+      ],
+      "arm": "corrective",
+      "language": "en",
+      "heard": "On Monday, return the books.",
+      "suggestion": "On Monday, return the books.",
+      "probability": 0.5331034064292908,
+      "blocked": null,
+      "retry": false,
+      "ms": 2565.41,
+      "asr_passes_ms": [
+        2563.539
+      ],
+      "peak_kib": 517500,
+      "words": 5,
+      "errors": 0,
+      "audio_sha256": "8f454bcf6f759e77e301b81e1a352b1633a0063008d303808638d46d7c10767e"
+    },
+    {
+      "id": 6,
+      "reference": "On Monday, return the books.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-gb",
+        140
+      ],
+      "arm": "candidate",
+      "language": "en",
+      "heard": "On Monday, return the books.",
+      "suggestion": "On Monday, return the books.",
+      "probability": 0.5143666863441467,
+      "blocked": null,
+      "retry": false,
+      "ms": 1425.33,
+      "asr_passes_ms": [
+        1423.093
+      ],
+      "peak_kib": 517500,
+      "words": 5,
+      "errors": 0,
+      "audio_sha256": "8f454bcf6f759e77e301b81e1a352b1633a0063008d303808638d46d7c10767e"
+    },
+    {
+      "id": 7,
+      "reference": "La fecha correcta es el once de mayo.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "candidate",
+      "language": "es",
+      "heard": "La fecha como está ese lonce de mayo.",
+      "suggestion": "La fecha como está ese lonce de mayo.",
+      "probability": 0.6254009008407593,
+      "blocked": null,
+      "retry": false,
+      "ms": 1811.84,
+      "asr_passes_ms": [
+        1808.353
+      ],
+      "peak_kib": 517756,
+      "words": 8,
+      "errors": 4,
+      "audio_sha256": "5bf5c035dfef3e5e9e5774568be192a83777c37cef95f92bbd59e9cfe93db9db"
+    },
+    {
+      "id": 7,
+      "reference": "La fecha correcta es el once de mayo.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        140
+      ],
+      "arm": "corrective",
+      "language": "es",
+      "heard": "La fecha como está ese lonce de mayo.",
+      "suggestion": "La fecha como está ese lonce de mayo.",
+      "probability": 0.6276488900184631,
+      "blocked": null,
+      "retry": false,
+      "ms": 3118.07,
+      "asr_passes_ms": [
+        3114.659
+      ],
+      "peak_kib": 517764,
+      "words": 8,
+      "errors": 4,
+      "audio_sha256": "5bf5c035dfef3e5e9e5774568be192a83777c37cef95f92bbd59e9cfe93db9db"
+    },
+    {
+      "id": 8,
+      "reference": "Please do not send that.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        165
+      ],
+      "arm": "corrective",
+      "language": "en",
+      "heard": "Please do not end that.",
+      "suggestion": "Please do not end that.",
+      "probability": 0.8510280251502991,
+      "blocked": null,
+      "retry": false,
+      "ms": 2102.63,
+      "asr_passes_ms": [
+        2101.294
+      ],
+      "peak_kib": 517764,
+      "words": 5,
+      "errors": 1,
+      "audio_sha256": "4596bce980cbce3c135471aaa1f391df427e3c9cabfa8e0f4e8e77a5bf8a13bb"
+    },
+    {
+      "id": 8,
+      "reference": "Please do not send that.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        165
+      ],
+      "arm": "candidate",
+      "language": "en",
+      "heard": "Please do not end that.",
+      "suggestion": "Please do not end that.",
+      "probability": 0.8290132284164429,
+      "blocked": null,
+      "retry": false,
+      "ms": 1540.04,
+      "asr_passes_ms": [
+        1536.883
+      ],
+      "peak_kib": 517768,
+      "words": 5,
+      "errors": 1,
+      "audio_sha256": "4596bce980cbce3c135471aaa1f391df427e3c9cabfa8e0f4e8e77a5bf8a13bb"
+    },
+    {
+      "id": 9,
+      "reference": "No borres el mensaje anterior.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        165
+      ],
+      "arm": "candidate",
+      "language": "es",
+      "heard": "No vos es el mensaje anterior.",
+      "suggestion": "No vos es el mensaje anterior.",
+      "probability": 0.6278460025787354,
+      "blocked": null,
+      "retry": false,
+      "ms": 2924.65,
+      "asr_passes_ms": [
+        2922.618
+      ],
+      "peak_kib": 517768,
+      "words": 5,
+      "errors": 2,
+      "audio_sha256": "7c4d00a4cae2c24355cffcfdeeb8f91fa8fff2e0832866bb710483d1b56fdd66"
+    },
+    {
+      "id": 9,
+      "reference": "No borres el mensaje anterior.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        165
+      ],
+      "arm": "corrective",
+      "language": "es",
+      "heard": "No vos es el mensaje anterior.",
+      "suggestion": "No vos es el mensaje anterior.",
+      "probability": 0.6080930829048157,
+      "blocked": null,
+      "retry": false,
+      "ms": 4490.48,
+      "asr_passes_ms": [
+        4483.3
+      ],
+      "peak_kib": 517776,
+      "words": 5,
+      "errors": 2,
+      "audio_sha256": "7c4d00a4cae2c24355cffcfdeeb8f91fa8fff2e0832866bb710483d1b56fdd66"
+    },
+    {
+      "id": 10,
+      "reference": "I told Maya to leave at six.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        165
+      ],
+      "arm": "corrective",
+      "language": "en",
+      "heard": "I told my utterly met six",
+      "suggestion": "I told my utterly met six",
+      "probability": 0.8102834224700928,
+      "blocked": null,
+      "retry": false,
+      "ms": 3375.82,
+      "asr_passes_ms": [
+        3369.363
+      ],
+      "peak_kib": 517780,
+      "words": 7,
+      "errors": 4,
+      "audio_sha256": "0b67092d902e66791bcf5a64ff2a3f4e1886bd1dfb51707eb1284844edf54563"
+    },
+    {
+      "id": 10,
+      "reference": "I told Maya to leave at six.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        165
+      ],
+      "arm": "candidate",
+      "language": "en",
+      "heard": "I told my utterly met six",
+      "suggestion": "I told my utterly met six",
+      "probability": 0.7900936007499695,
+      "blocked": null,
+      "retry": false,
+      "ms": 2206.52,
+      "asr_passes_ms": [
+        2203.864
+      ],
+      "peak_kib": 517780,
+      "words": 7,
+      "errors": 4,
+      "audio_sha256": "0b67092d902e66791bcf5a64ff2a3f4e1886bd1dfb51707eb1284844edf54563"
+    },
+    {
+      "id": 11,
+      "reference": "Carolina quiere ocho vasos.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        165
+      ],
+      "arm": "candidate",
+      "language": "es",
+      "heard": "Calía, ¿quién es? ¡Oh, chauvasos!",
+      "suggestion": "Calía, ¿quién es? ¡Oh, chauvasos!",
+      "probability": 0.6933377385139465,
+      "blocked": null,
+      "retry": false,
+      "ms": 3556.72,
+      "asr_passes_ms": [
+        3518.37
+      ],
+      "peak_kib": 517780,
+      "words": 4,
+      "errors": 5,
+      "audio_sha256": "17156c3d3c221db33ff6c84590b53671327e6673f3963b951eb5ef6e96469c03"
+    },
+    {
+      "id": 11,
+      "reference": "Carolina quiere ocho vasos.",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es",
+        165
+      ],
+      "arm": "corrective",
+      "language": "es",
+      "heard": "Calía, ¿quién ha hecho vasos?",
+      "suggestion": "Calía, ¿quién ha hecho vasos?",
+      "probability": 0.7320159673690796,
+      "blocked": null,
+      "retry": false,
+      "ms": 4312.07,
+      "asr_passes_ms": [
+        4309.913
+      ],
+      "peak_kib": 517780,
+      "words": 4,
+      "errors": 4,
+      "audio_sha256": "17156c3d3c221db33ff6c84590b53671327e6673f3963b951eb5ef6e96469c03"
+    },
+    {
+      "id": 12,
+      "reference": "¿Cómo andas, chamo?",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es-419",
+        165
+      ],
+      "arm": "corrective",
+      "language": "es",
+      "heard": "Como andas, chamo",
+      "suggestion": "Como andas, chamo",
+      "probability": 0.2193961888551712,
+      "blocked": null,
+      "retry": false,
+      "ms": 3328.62,
+      "asr_passes_ms": [
+        3324.409
+      ],
+      "peak_kib": 517784,
+      "words": 3,
+      "errors": 0,
+      "audio_sha256": "9a7fcc5243a3b2edbedab35e648eb417b802ef4543cb0e0d12791f03dfd6cf5f"
+    },
+    {
+      "id": 12,
+      "reference": "¿Cómo andas, chamo?",
+      "lang": "es",
+      "prior": "en",
+      "group": "fresh",
+      "source": [
+        "es-419",
+        165
+      ],
+      "arm": "candidate",
+      "language": "es",
+      "heard": "Como andas, chamo",
+      "suggestion": "Como andas, chamo",
+      "probability": 0.28315502405166626,
+      "blocked": null,
+      "retry": false,
+      "ms": 1559.66,
+      "asr_passes_ms": [
+        1557.597
+      ],
+      "peak_kib": 517784,
+      "words": 3,
+      "errors": 0,
+      "audio_sha256": "9a7fcc5243a3b2edbedab35e648eb417b802ef4543cb0e0d12791f03dfd6cf5f"
+    },
+    {
+      "id": 13,
+      "reference": "Please say that again.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        165
+      ],
+      "arm": "candidate",
+      "language": "en",
+      "heard": "Please say that again.",
+      "suggestion": "Please say that again.",
+      "probability": 0.6683768033981323,
+      "blocked": null,
+      "retry": false,
+      "ms": 1520.27,
+      "asr_passes_ms": [
+        1518.16
+      ],
+      "peak_kib": 517788,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "916774de89852127034b4372ef20960f6b0b64291255a95c9f13c57591a3bdda"
+    },
+    {
+      "id": 13,
+      "reference": "Please say that again.",
+      "lang": "en",
+      "prior": "es",
+      "group": "fresh",
+      "source": [
+        "en-us",
+        165
+      ],
+      "arm": "corrective",
+      "language": "en",
+      "heard": "Please say that again.",
+      "suggestion": "Please say that again.",
+      "probability": 0.6719099879264832,
+      "blocked": null,
+      "retry": false,
+      "ms": 3330.7,
+      "asr_passes_ms": [
+        3327.263
+      ],
+      "peak_kib": 517788,
+      "words": 4,
+      "errors": 0,
+      "audio_sha256": "916774de89852127034b4372ef20960f6b0b64291255a95c9f13c57591a3bdda"
+    },
+    {
+      "id": 14,
+      "reference": "Is it raining? Gracias, amiga.",
+      "lang": null,
+      "prior": "es",
+      "group": "mixed",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "corrective",
+      "language": null,
+      "heard": "",
+      "suggestion": null,
+      "probability": null,
+      "blocked": "No supported speech recognized. Try again or select English/Spanish in Settings.",
+      "retry": null,
+      "ms": 9376.31,
+      "asr_passes_ms": [
+        9375.372
+      ],
+      "peak_kib": 517792,
+      "words": 5,
+      "errors": 5,
+      "audio_sha256": "7ece629e58779dc77068dfa449d4429761c4e74d74e81dda5ac22424e6607f61"
+    },
+    {
+      "id": 14,
+      "reference": "Is it raining? Gracias, amiga.",
+      "lang": null,
+      "prior": "es",
+      "group": "mixed",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "candidate",
+      "language": "es",
+      "heard": "¿El atreling? Gracias, amiga.",
+      "suggestion": "¿El atreling? Gracias, amiga.",
+      "probability": 0.0,
+      "blocked": null,
+      "retry": true,
+      "ms": 2127.53,
+      "asr_passes_ms": [
+        1601.572,
+        523.944
+      ],
+      "peak_kib": 517804,
+      "words": 5,
+      "errors": 3,
+      "audio_sha256": "7ece629e58779dc77068dfa449d4429761c4e74d74e81dda5ac22424e6607f61"
+    },
+    {
+      "id": 15,
+      "reference": "¿Tienes tiempo? See you later.",
+      "lang": null,
+      "prior": "en",
+      "group": "mixed",
+      "source": [
+        "es",
+        "en-us"
+      ],
+      "arm": "candidate",
+      "language": "en",
+      "heard": "The NSTM pop. See you later.",
+      "suggestion": "The NSTM pop. See you later.",
+      "probability": 0.5251372456550598,
+      "blocked": null,
+      "retry": false,
+      "ms": 1866.11,
+      "asr_passes_ms": [
+        1863.831
+      ],
+      "peak_kib": 517804,
+      "words": 5,
+      "errors": 3,
+      "audio_sha256": "ff690dbff1b3fefecff72367afd2d2f61cf6886c6bb09609326bcc8764830b4f"
+    },
+    {
+      "id": 15,
+      "reference": "¿Tienes tiempo? See you later.",
+      "lang": null,
+      "prior": "en",
+      "group": "mixed",
+      "source": [
+        "es",
+        "en-us"
+      ],
+      "arm": "corrective",
+      "language": "en",
+      "heard": "The NSTM pop. See you later.",
+      "suggestion": "The NSTM pop. See you later.",
+      "probability": 0.5239421129226685,
+      "blocked": null,
+      "retry": false,
+      "ms": 7676.7,
+      "asr_passes_ms": [
+        7674.619
+      ],
+      "peak_kib": 517872,
+      "words": 5,
+      "errors": 3,
+      "audio_sha256": "ff690dbff1b3fefecff72367afd2d2f61cf6886c6bb09609326bcc8764830b4f"
+    },
+    {
+      "id": 16,
+      "reference": "Do not call. No llames.",
+      "lang": null,
+      "prior": "es",
+      "group": "mixed",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "corrective",
+      "language": "en",
+      "heard": "Do not call. No, I miss.",
+      "suggestion": "Do not call. No, I miss.",
+      "probability": 0.38278982043266296,
+      "blocked": null,
+      "retry": false,
+      "ms": 9141.57,
+      "asr_passes_ms": [
+        9103.127
+      ],
+      "peak_kib": 517872,
+      "words": 5,
+      "errors": 2,
+      "audio_sha256": "a245bcb2d9b4c9bbf73ae53b66a75fc0f80371a6d5b85a25dfc4d670c636aab1"
+    },
+    {
+      "id": 16,
+      "reference": "Do not call. No llames.",
+      "lang": null,
+      "prior": "es",
+      "group": "mixed",
+      "source": [
+        "en-us",
+        "es"
+      ],
+      "arm": "candidate",
+      "language": "en",
+      "heard": "Do not call. No, I miss.",
+      "suggestion": "Do not call. No, I miss.",
+      "probability": 0.35850995779037476,
+      "blocked": null,
+      "retry": false,
+      "ms": 6199.29,
+      "asr_passes_ms": [
+        6191.595
+      ],
+      "peak_kib": 517872,
+      "words": 5,
+      "errors": 2,
+      "audio_sha256": "a245bcb2d9b4c9bbf73ae53b66a75fc0f80371a6d5b85a25dfc4d670c636aab1"
+    },
+    {
+      "id": 17,
+      "reference": "Voy a casa. Can you wait?",
+      "lang": null,
+      "prior": "en",
+      "group": "mixed",
+      "source": [
+        "es",
+        "en-us"
+      ],
+      "arm": "candidate",
+      "language": "en",
+      "heard": "boy kasa can you wait",
+      "suggestion": "boy kasa can you wait",
+      "probability": 0.7396338582038879,
+      "blocked": null,
+      "retry": false,
+      "ms": 5302.17,
+      "asr_passes_ms": [
+        5280.974
+      ],
+      "peak_kib": 517872,
+      "words": 6,
+      "errors": 3,
+      "audio_sha256": "9f01438e26cde3a431d2b2abb70a4bb6f31443442f4c2f235a89ce26484c0988"
+    },
+    {
+      "id": 17,
+      "reference": "Voy a casa. Can you wait?",
+      "lang": null,
+      "prior": "en",
+      "group": "mixed",
+      "source": [
+        "es",
+        "en-us"
+      ],
+      "arm": "corrective",
+      "language": "en",
+      "heard": "boy kasa can you wait",
+      "suggestion": "boy kasa can you wait",
+      "probability": 0.7392508387565613,
+      "blocked": null,
+      "retry": false,
+      "ms": 8282.58,
+      "asr_passes_ms": [
+        8277.87
+      ],
+      "peak_kib": 517872,
+      "words": 6,
+      "errors": 3,
+      "audio_sha256": "9f01438e26cde3a431d2b2abb70a4bb6f31443442f4c2f235a89ce26484c0988"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+name: MIA 0.9.6 slowest conversation scope comparison
+on:
+  push:
+    branches: [research/mia-096-offline-architecture]
+    paths: ['.github/workflows/096-testimony.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        group: ["43","48","58","62"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Start pinned isolated CPU runtime
+        run: |
+          docker run -d --name eval096 --cpus=4 --memory=9g -p 127.0.0.1:19365:11434 -e OLLAMA_DEBUG=1 -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_NO_CLOUD=1 ollama/ollama:0.15.6@sha256:5f7a20da9b4d42d1909b4693f90942135bcabc335ee42d529c0d143c44a92311
+          bash qa/096/wait_cpu.sh
+          docker exec eval096 ollama pull qwen3:4b-instruct-2507-q4_K_M >pull.log 2>&1 || (tail -c 300 pull.log && exit 1)
+      - name: Record each selected arm once with an unloaded first turn
+        env:
+          GROUP_ID: ${{ matrix.group }}
+        run: |
+          mkdir results
+          arms=(before after)
+          if [[ $GROUP_ID == 43 || $GROUP_ID == 62 ]]; then arms=(after before); fi
+          for arm in "${arms[@]}"; do
+            start=$(date -u +%Y-%m-%dT%H:%M:%S.%NZ)
+            script=qa/096/paired.py
+            if [[ $arm == after ]]; then script=qa/architecture/testimony.py; fi
+            python3 "$script" . "$GROUP_ID" "$GITHUB_SHA" "results/$arm.json"
+            docker logs --since "$start" eval096 2>&1 | grep -E 'loading cache slot|offloaded .+ layers|starting runner' | cut -c1-180 > "results/$arm-runner.txt"
+            if [[ $arm == "${arms[0]}" ]]; then
+              docker restart eval096
+              bash qa/096/wait_cpu.sh
+            fi
+          done
+      - name: Stop isolated runtime
+        if: always()
+        run: docker rm -f eval096
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: testimony-${{ matrix.group }}
+          path: results/

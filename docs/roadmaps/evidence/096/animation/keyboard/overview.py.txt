@@ -1,0 +1,29 @@
+"""Aggregate ordered UI callbacks, first-keyboard timing and draft edits for both arms."""
+from collections import defaultdict
+from math import ceil
+from statistics import median
+from pathlib import Path
+from datetime import datetime,timezone
+def utc(t):return datetime.fromtimestamp(t,timezone.utc).isoformat(timespec='milliseconds')
+import json
+def stats(values):
+ ordered=sorted(values)
+ return dict(n=len(values),median=round(median(values),3),p95=round(ordered[ceil(len(values)*.95)-1],3),max=round(ordered[-1],3))
+result=dict(method="Independent fresh Tk 1280x720 MIA App runs under Xvfb, same synthetic profile and delayed local backend as the earlier display probe. Muted synthetic speech. One down-left-right-up sequence each, at least two loops per direction. First keyboard invoke during initial animation. Native UI button invoke and gesture geometry timed separately. Key latency excludes opening time and represents programmatic keyboard operations only. Milliseconds, nearest-rank p95. No physical touch, controller or display validation.",limitation="The separate 20-turn endurance job started at 02:14:22 UTC. Trial 5 began before this and overlapped from 02:14:22. Trial 6 began afterwards. Report these separately from trials 1 to 4. A small sample with scheduler variation, including a slower candidate launch in the second paired comparison.",order=[],matched={},overlap={})
+raw=defaultdict(list)
+for file in sorted(Path('.').glob('run-*/frames.json')):
+ data=json.loads(file.read_text())
+ summary=json.loads(file.with_name('summary.json').read_text())
+ sha=data['source']
+ scope='matched' if len(result['order'])<4 else 'overlap'
+ result['order'].append(dict(source=sha[:7],scope=scope,start=utc(data['start']),first_frame=utc(data['runs'][0]['frames'][0][0]),end=utc(data['end'])))
+ raw[scope,sha].append((data,summary))
+for (scope,sha),runs in raw.items():
+ timings=[[a['keyboard_launch_ms'],a['gesture_geometry_ms'][0],round((a['runs'][0]['frames'][1][0]-a['runs'][0]['frames'][0][0])*1000,3)] for a,b in runs]
+ totals={key:sum(b['summary'][key] for a,b in runs) for key in runs[0][1]['summary']}
+ all_rows=[row for a,b in runs for row in a['runs']]
+ frames=[(v[0]-u[0])*1000 for row in all_rows for u,v in zip(row['frames'],row['frames'][1:])]
+ info=dict(keyboard_invoke_ms=[t[0] for t in timings],geometry_init_ms=[t[1] for t in timings],first_frame_gap_ms=[t[2] for t in timings],dictionary_entries=[a['dictionary_entries'] for a,b in runs],frame_gap_ms=stats(frames),key_edit_ms=stats([key[0] for row in all_rows for key in row['keys']]),poll_gap_ms=stats([t for row in all_rows for t in row['wakeup_ms']]),totals=totals)
+ result[scope][sha]=info
+print(json.dumps(result,indent=2))
+Path('keyboard.json').write_text(json.dumps(result,indent=2)+'\n')

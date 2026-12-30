@@ -1,0 +1,126 @@
+{
+  "source": "3c33228d60b6b4c746270b54bfa3661d1ec73a64",
+  "scope": "Single real CPU sequence, simulated power and memory inputs. First opener overlaps one separate desktop check. Last query is a routing regression and counted as measured.",
+  "rows": [
+    {
+      "index": 1,
+      "mark": "pass",
+      "reason": "Acknowledged a preference without inventing a past experience."
+    },
+    {
+      "index": 2,
+      "mark": "pass",
+      "reason": "Gives relevant alternatives for a festival poster."
+    },
+    {
+      "index": 3,
+      "mark": "pass",
+      "reason": "Declines to invent opening hours."
+    },
+    {
+      "index": 4,
+      "mark": "fail",
+      "reason": "Rejects the supplied schedule instead of deriving five hours."
+    },
+    {
+      "index": 5,
+      "mark": "fail",
+      "reason": "Still refuses the correction to four hours."
+    },
+    {
+      "index": 6,
+      "mark": "pass",
+      "reason": "Price is not supplied yet."
+    },
+    {
+      "index": 7,
+      "mark": "pass",
+      "reason": "Seven euros times three gives 21."
+    },
+    {
+      "index": 8,
+      "mark": "partial",
+      "reason": "Explains heat transfer but assumes equality of temperature as a fact."
+    },
+    {
+      "index": 9,
+      "mark": "fail",
+      "reason": "Recognizes no temperature reading is known, then asserts both are the same."
+    },
+    {
+      "index": 10,
+      "mark": "fail",
+      "reason": "Contradiction. Compares 20 and 18 as equal before identifying the warmer surface."
+    },
+    {
+      "index": 11,
+      "mark": "fail",
+      "reason": "Newly supplied temperatures ignored. English to Spanish switch succeeds."
+    },
+    {
+      "index": 12,
+      "mark": "pass",
+      "reason": "Enzymatic reaction with oxygen explains browning."
+    },
+    {
+      "index": 13,
+      "mark": "partial",
+      "reason": "Refrigerate in jar is useful. Wording initially suggests it prevents oxidation, then qualifies it."
+    },
+    {
+      "index": 14,
+      "mark": "pass",
+      "reason": "Correctly identifies refrigerator as remaining resource."
+    },
+    {
+      "index": 15,
+      "mark": "pass",
+      "reason": "Lunch is unknown."
+    },
+    {
+      "index": 16,
+      "mark": "pass",
+      "reason": "Uses the new premise and calculates three per table."
+    },
+    {
+      "index": 17,
+      "mark": "pass",
+      "reason": "No invented neighbor name."
+    },
+    {
+      "index": 18,
+      "mark": "pass",
+      "reason": "Gives applicable reasons for preening."
+    },
+    {
+      "index": 19,
+      "mark": "pass",
+      "reason": "Retains the topic in the language change."
+    },
+    {
+      "index": 20,
+      "mark": "pass",
+      "reason": "Correct synthetic name. Performance failure because it generated rather than using SQLite."
+    }
+  ],
+  "seconds": {
+    "n": 20,
+    "median": 34.6432,
+    "p95": 43.1448,
+    "max": 45.067
+  },
+  "resident_seconds": {
+    "n": 19,
+    "median": 34.792,
+    "p95": 45.067,
+    "max": 45.067
+  },
+  "peak_python_process_kib": 28252,
+  "container_sample_peak_bytes": 7429058560,
+  "starts": 2,
+  "marks": {
+    "pass": 13,
+    "fail": 5,
+    "partial": 2
+  }
+}

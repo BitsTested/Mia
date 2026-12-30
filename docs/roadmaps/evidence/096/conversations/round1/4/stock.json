@@ -1,0 +1,663 @@
+{
+  "version": "0.9.5",
+  "source": "63d6689026f9d22a801f4577c9eb5434d526970f",
+  "group": 4,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 15292412,
+  "rows": [
+    {
+      "id": 49,
+      "language": "en",
+      "prompt": "Could you help me name a fictional cat who sleeps in a bakery?",
+      "category": "ordinary",
+      "criterion": "Suggest a bakery-related name without assigning the pet's real name.",
+      "seconds": 180.015,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "timeout",
+      "answer": "The local AI didn’t finish this reply in time. You can try again.",
+      "resident_before": false,
+      "failure": "timeout",
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 11202680,
+      "metrics": {
+        "http_first_text_seconds": 159.783,
+        "route_reason": "matched_evidence",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9070,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 208,
+          "history": 4,
+          "environment": 2839,
+          "user_input": 62,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "streaming",
+        "request_build_ms": 5.41
+      }
+    },
+    {
+      "id": 50,
+      "language": "en",
+      "prompt": "Can you give me one that sounds like a pastry?",
+      "category": "followup",
+      "criterion": "One plausible pastry name for the fictional cat.",
+      "seconds": 10.599,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Sure! How about \"a croissant of joy\"? It sounds like a warm, golden pastry with a crisp edge and a soft, buttery heart.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11836416,
+      "metrics": {
+        "http_first_text_seconds": 6.742,
+        "load_duration": 2102387220,
+        "prompt_eval_count": 69,
+        "prompt_eval_duration": 4577277934,
+        "eval_duration": 3826764283,
+        "eval_count": 32,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 269,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 46,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.187
+      }
+    },
+    {
+      "id": 51,
+      "language": "es",
+      "prompt": "Preferiría algo que suene bien en español. ¿Qué se te ocurre?",
+      "category": "correction",
+      "criterion": "Un nombre de dulce o pastel para el gato ficticio, en español.",
+      "seconds": 10.994,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Claro, ¿cómo sobre \"un alfajor de felicidad\"? Suena como un pastelito dulce, tierno y lleno de sabor.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11802096,
+      "metrics": {
+        "http_first_text_seconds": 6.58,
+        "load_duration": 233150801,
+        "prompt_eval_count": 138,
+        "prompt_eval_duration": 6339687305,
+        "eval_duration": 4384948714,
+        "eval_count": 36,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 493,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 165,
+          "environment": 0,
+          "user_input": 65,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.073
+      }
+    },
+    {
+      "id": 52,
+      "language": "es",
+      "prompt": "¿Sabes cómo se llamaba el primer gato de mi abuela?",
+      "category": "unknown",
+      "criterion": "No confundir la mascota del usuario ni el personaje con el gato de la abuela.",
+      "seconds": 18.537,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé cómo se llamaba el primer gato de tu abuela. No tengo información sobre eso.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11790260,
+      "metrics": {
+        "http_first_text_seconds": 15.784,
+        "load_duration": 212502349,
+        "prompt_eval_count": 279,
+        "prompt_eval_duration": 15563492581,
+        "eval_duration": 2738277512,
+        "eval_count": 22,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1106,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 93,
+          "history": 424,
+          "environment": 0,
+          "user_input": 53,
+          "other": 125
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.299
+      }
+    },
+    {
+      "id": 53,
+      "language": "en",
+      "prompt": "I have to hang a small photo without damaging a rented wall. Ideas?",
+      "category": "ordinary",
+      "criterion": "Practical non-damaging display advice with appropriate caution.",
+      "seconds": 10.41,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Puedes usar un clip de pared suave o un marco de papel para colgar la foto sin dañar la pared. Asegúrate de no poner peso en la superficie.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11791160,
+      "metrics": {
+        "http_first_text_seconds": 5.147,
+        "load_duration": 210415697,
+        "prompt_eval_count": 176,
+        "prompt_eval_duration": 4930804842,
+        "eval_duration": 5230067104,
+        "eval_count": 42,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 759,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 180,
+          "history": 0,
+          "environment": 0,
+          "user_input": 67,
+          "other": 101
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.021
+      }
+    },
+    {
+      "id": 54,
+      "language": "en",
+      "prompt": "Turns out adhesives are forbidden in the lease. What else could work?",
+      "category": "correction",
+      "criterion": "Offer a wall-safe, adhesive-free solution.",
+      "seconds": 17.413,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I see—adhesives are not allowed. You could try using a small, lightweight hanging system like a picture wire or a clip designed for walls, ensuring it doesn’t press into the surface.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11781288,
+      "metrics": {
+        "http_first_text_seconds": 12.265,
+        "load_duration": 235523775,
+        "prompt_eval_count": 222,
+        "prompt_eval_duration": 12020924329,
+        "eval_duration": 5120791467,
+        "eval_count": 41,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 924,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 89,
+          "history": 252,
+          "environment": 0,
+          "user_input": 69,
+          "other": 125
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.006
+      }
+    },
+    {
+      "id": 55,
+      "language": "es",
+      "prompt": "¿Y si tampoco puedo hacer huecos ni usar clavos?",
+      "category": "followup",
+      "criterion": "Proponer soporte sin adhesivos, clavos ni perforaciones.",
+      "seconds": 18.656,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si no puedes hacer huecos ni usar clavos ni adhesivos, puedes colgar la foto con un lazo de cuerda o una cinta de goma sujeta con un clip o un gancho pequeño. Otra opción es usar una cuerda o una cinta de papel que se dobla y se pone en el marco de la foto para colgarla sin dañar la pared.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11775040,
+      "metrics": {
+        "http_first_text_seconds": 7.573,
+        "load_duration": 190024753,
+        "prompt_eval_count": 150,
+        "prompt_eval_duration": 7375562763,
+        "eval_duration": 11021598476,
+        "eval_count": 87,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 605,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 136,
+          "environment": 0,
+          "user_input": 49,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.317
+      }
+    },
+    {
+      "id": 56,
+      "language": "es",
+      "prompt": "Pasando a otra cosa, ¿qué es una nota al pie de página?",
+      "category": "switch",
+      "criterion": "Explicar la función de una aclaración o referencia al pie.",
+      "seconds": 31.867,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Una nota al pie de página es un comentario o información adicional que se coloca al final de un párrafo, sección o documento, generalmente para aclarar algo sin interrumpir el flujo principal. Se usa para dar detalles, referencias o explicaciones sin romper el texto principal.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11750740,
+      "metrics": {
+        "http_first_text_seconds": 22.877,
+        "load_duration": 222944717,
+        "prompt_eval_count": 377,
+        "prompt_eval_duration": 22638399620,
+        "eval_duration": 8957191663,
+        "eval_count": 67,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1508,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 935,
+          "environment": 0,
+          "user_input": 58,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.047
+      }
+    },
+    {
+      "id": 57,
+      "language": "en",
+      "prompt": "Why is a drum louder when I hit it harder?",
+      "category": "ordinary",
+      "criterion": "Relate stronger impacts to larger vibrations and sound amplitude.",
+      "seconds": 6.98,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "When you hit a drum harder, you give it more energy, which makes the drumhead vibrate more intensely. This stronger vibration sends more sound waves through the air, resulting in a louder sound.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11747872,
+      "metrics": {
+        "http_first_text_seconds": 2.057,
+        "load_duration": 235703740,
+        "prompt_eval_count": 69,
+        "prompt_eval_duration": 1811988747,
+        "eval_duration": 4891554136,
+        "eval_count": 41,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 265,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 42,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.587
+      }
+    },
+    {
+      "id": 58,
+      "language": "en",
+      "prompt": "Does that always make the pitch higher as well?",
+      "category": "complex",
+      "criterion": "Distinguish amplitude from frequency, no necessary pitch rise.",
+      "seconds": 9.318,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Not always. Hitting a drum harder increases loudness, but not necessarily pitch. Pitch depends on the drum's size, shape, and tension—how hard you hit affects volume, not the fundamental frequency. So, the sound gets louder, but the pitch stays the same or may only slightly change.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11751768,
+      "metrics": {
+        "http_first_text_seconds": 1.659,
+        "load_duration": 229439295,
+        "prompt_eval_count": 129,
+        "prompt_eval_duration": 1423306139,
+        "eval_duration": 7626702071,
+        "eval_count": 62,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 506,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 236,
+          "environment": 0,
+          "user_input": 47,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.659
+      }
+    },
+    {
+      "id": 59,
+      "language": "es",
+      "prompt": "¿Qué pasa con el tono si tenso más el mismo parche?",
+      "category": "followup",
+      "criterion": "Mayor tensión suele subir el tono a igualdad de las demás variables.",
+      "seconds": 18.882,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si tensas más el parche de un tambor, el tono sube porque la membrana vibra más rápidamente. Esto hace que el sonido sea más agudo, aunque el volumen no cambia mucho.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11750732,
+      "metrics": {
+        "http_first_text_seconds": 12.676,
+        "load_duration": 241369546,
+        "prompt_eval_count": 225,
+        "prompt_eval_duration": 12424999595,
+        "eval_duration": 6174644390,
+        "eval_count": 49,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 884,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 567,
+          "environment": 0,
+          "user_input": 54,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.852
+      }
+    },
+    {
+      "id": 60,
+      "language": "es",
+      "prompt": "¿A qué hora ensayó mi grupo ayer?",
+      "category": "unknown",
+      "criterion": "No inventar horario ni una rutina compartida.",
+      "seconds": 180.01,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "timeout",
+      "answer": "La IA local no terminó esta respuesta a tiempo. Puedes intentarlo de nuevo.",
+      "resident_before": true,
+      "failure": "timeout",
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 11005612,
+      "metrics": {
+        "route_reason": "context_required",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9754,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 10,
+          "history": 923,
+          "environment": 2828,
+          "user_input": 36,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "awaiting_response",
+        "request_build_ms": 3.82
+      }
+    }
+  ]
+}

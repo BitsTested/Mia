@@ -1,0 +1,218 @@
+[
+  {
+    "case": "clean_english",
+    "language": "en",
+    "expected": "The blue garden has three flowers.",
+    "transcript": "The blue garden has free flowers.",
+    "matched": [
+      "blue",
+      "flower",
+      "garden"
+    ],
+    "uncertain": [
+      "The",
+      "has",
+      "free"
+    ],
+    "latency_ms": 923.573,
+    "audio_seconds": 2.467,
+    "prompt_echoes": [],
+    "exploratory": false,
+    "pass": true
+  },
+  {
+    "case": "clean_spanish",
+    "language": "es",
+    "expected": "El jardín azul tiene tres flores.",
+    "transcript": "el jardín azul tiene plus flores.",
+    "matched": [
+      "blue",
+      "flower",
+      "garden"
+    ],
+    "uncertain": [
+      "el",
+      "jardín",
+      "azul",
+      "plus",
+      "flores."
+    ],
+    "latency_ms": 2484.112,
+    "audio_seconds": 2.777,
+    "prompt_echoes": [],
+    "exploratory": false,
+    "pass": true
+  },
+  {
+    "case": "quiet_english",
+    "language": "en",
+    "expected": "The blue garden has three flowers.",
+    "transcript": "The blue garden has three flowers.",
+    "matched": [
+      "blue",
+      "flower",
+      "garden"
+    ],
+    "uncertain": [
+      "The",
+      "has",
+      "three"
+    ],
+    "latency_ms": 1401.314,
+    "audio_seconds": 2.467,
+    "prompt_echoes": [],
+    "exploratory": false,
+    "pass": true
+  },
+  {
+    "case": "spanish_background_noise",
+    "language": "es",
+    "expected": "El jardín azul tiene tres flores.",
+    "transcript": "El jardín a Ullty en el presplores.",
+    "matched": [
+      "garden"
+    ],
+    "uncertain": [
+      "El",
+      "jardín",
+      "a",
+      "Ullty",
+      "en",
+      "presplores."
+    ],
+    "latency_ms": 4511.788,
+    "audio_seconds": 2.777,
+    "prompt_echoes": [],
+    "exploratory": false,
+    "pass": false
+  },
+  {
+    "case": "interrupted_english",
+    "language": "en",
+    "expected": "The blue garden has three flowers.",
+    "transcript": "The blue garden, the free flowers.",
+    "matched": [
+      "blue",
+      "flower",
+      "garden"
+    ],
+    "uncertain": [
+      "The",
+      "free"
+    ],
+    "latency_ms": 1451.441,
+    "audio_seconds": 3.595,
+    "prompt_echoes": [],
+    "exploratory": false,
+    "pass": true
+  },
+  {
+    "case": "short_spanish",
+    "language": "es",
+    "expected": "Hola, buenos días.",
+    "transcript": "o las puenas nijas.",
+    "matched": [],
+    "uncertain": [
+      "o",
+      "las",
+      "puenas",
+      "nijas."
+    ],
+    "latency_ms": 2896.385,
+    "audio_seconds": 1.856,
+    "prompt_echoes": [],
+    "exploratory": false,
+    "pass": false
+  },
+  {
+    "case": "longer_british_english",
+    "language": "en",
+    "expected": "Please do not send twelve messages. Save the summary for Thursday morning.",
+    "transcript": "Please do not send 12 messages. Save the summary for Thursday morning.",
+    "matched": [
+      "messages",
+      "send",
+      "summary"
+    ],
+    "uncertain": [
+      "Please"
+    ],
+    "latency_ms": 1521.627,
+    "audio_seconds": 5.516,
+    "prompt_echoes": [],
+    "exploratory": false,
+    "pass": true
+  },
+  {
+    "case": "mixed_language",
+    "language": "en",
+    "expected": "Please open the window. Y después cierra la puerta.",
+    "transcript": "Please open the window. It is Westier Alapuerta.",
+    "matched": [
+      "window"
+    ],
+    "uncertain": [
+      "Please",
+      "It",
+      "Westier",
+      "Alapuerta."
+    ],
+    "latency_ms": 1562.911,
+    "audio_seconds": 4.409,
+    "prompt_echoes": [],
+    "exploratory": true,
+    "pass": false
+  },
+  {
+    "case": "philly_colloquial_synthetic",
+    "language": "en",
+    "expected": "That jawn is nice, but you are drawlin.",
+    "transcript": "That's all his eyes, but you are drawn in.",
+    "matched": [],
+    "uncertain": [
+      "That's",
+      "drawn"
+    ],
+    "latency_ms": 1480.143,
+    "audio_seconds": 2.897,
+    "prompt_echoes": [],
+    "exploratory": true,
+    "pass": false
+  },
+  {
+    "case": "venezuelan_vocab_synthetic",
+    "language": "ja",
+    "expected": "Epa pana, eso está chévere.",
+    "transcript": "y papá, eso está bien.",
+    "matched": [],
+    "uncertain": [
+      "y",
+      "eso",
+      "está",
+      "bien."
+    ],
+    "latency_ms": 1477.4,
+    "audio_seconds": 2.467,
+    "prompt_echoes": [],
+    "exploratory": true,
+    "pass": false
+  },
+  {
+    "case": "regional_code_switch_synthetic",
+    "language": "es",
+    "expected": "Epa pana, no quiero that jawn.",
+    "transcript": "Y papá, no quiero. Adjol.",
+    "matched": [
+      "quiero"
+    ],
+    "uncertain": [
+      "Y",
+      "Adjol."
+    ],
+    "latency_ms": 1494.675,
+    "audio_seconds": 3.279,
+    "prompt_echoes": [],
+    "exploratory": true,
+    "pass": false
+  }
+]

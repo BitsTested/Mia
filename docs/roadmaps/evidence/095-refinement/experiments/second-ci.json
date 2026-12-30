@@ -1,0 +1,418 @@
+[
+  {
+    "id": 49904018665,
+    "head_sha": "2abef243e7320837bf8206bb73fbab1626922819",
+    "status": "completed",
+    "conclusion": "failure",
+    "name": "MIA 0.9.2 scoped prompt matched evaluation",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49904018665",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:02:14Z",
+    "updated_at": "2026-12-16T21:02:30Z",
+    "jobs": [
+      {
+        "name": "matched-novel",
+        "id": 153798694153,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018665/job/153798694153",
+        "errors": [
+          "Start isolated pinned Ollama CPU proxy"
+        ]
+      },
+      {
+        "name": "original-suite-scoped",
+        "id": 153798694663,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018665/job/153798694663",
+        "errors": [
+          "Start isolated pinned Ollama CPU proxy"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 49904018714,
+    "head_sha": "2abef243e7320837bf8206bb73fbab1626922819",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA 0.9.5 recovery acceptance",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49904018714",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:02:14Z",
+    "updated_at": "2026-12-16T21:27:45Z",
+    "jobs": [
+      {
+        "name": "windows-update",
+        "id": 153798693858,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018714/job/153798693858",
+        "errors": []
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 17049655723,
+        "name": "mia-095-controlled-ally-kit",
+        "expires_at": "2027-03-16T21:02:14Z",
+        "size_in_bytes": 49537865,
+        "digest": "sha256:9dbf274c9c849505366a4b4d66c23aeb212ccb39474a8bf700d8fc5eec44a307"
+      },
+      {
+        "id": 17049023271,
+        "name": "mia-095-windows-runtime",
+        "expires_at": "2027-03-16T21:02:14Z",
+        "size_in_bytes": 17613,
+        "digest": "sha256:f66a40975ea5707c0097e6f167bc62c32e90ed3705a05b610a64ee6160b0d13b"
+      },
+      {
+        "id": 17048951388,
+        "name": "mia-095-windows-recovery-evidence",
+        "expires_at": "2027-03-16T21:02:14Z",
+        "size_in_bytes": 56946,
+        "digest": "sha256:d60fa0b9d1b591e837124dcc114f34ea0e25b91ed98608061077abc079caf481"
+      }
+    ]
+  },
+  {
+    "id": 49904018666,
+    "head_sha": "2abef243e7320837bf8206bb73fbab1626922819",
+    "status": "completed",
+    "conclusion": "failure",
+    "name": "MIA 1D.6 original and independent held-out conflict validation",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49904018666",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:02:14Z",
+    "updated_at": "2026-12-16T21:02:29Z",
+    "jobs": [
+      {
+        "name": "compact",
+        "id": 153798694123,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018666/job/153798694123",
+        "errors": [
+          "Start isolated pinned CPU runtime"
+        ]
+      },
+      {
+        "name": "scoped",
+        "id": 153798694784,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018666/job/153798694784",
+        "errors": [
+          "Start isolated pinned CPU runtime"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 49904018676,
+    "head_sha": "2abef243e7320837bf8206bb73fbab1626922819",
+    "status": "completed",
+    "conclusion": "failure",
+    "name": "MIA 4B.1 language and provenance",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49904018676",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:02:14Z",
+    "updated_at": "2026-12-16T21:02:27Z",
+    "jobs": [
+      {
+        "name": "lean / legacy",
+        "id": 153798694118,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018676/job/153798694118",
+        "errors": [
+          "Start pinned local model"
+        ]
+      },
+      {
+        "name": "full / legacy",
+        "id": 153798694670,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018676/job/153798694670",
+        "errors": [
+          "Start pinned local model"
+        ]
+      },
+      {
+        "name": "compact / native",
+        "id": 153798694675,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018676/job/153798694675",
+        "errors": [
+          "Start pinned local model"
+        ]
+      },
+      {
+        "name": "lean / native",
+        "id": 153798694755,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018676/job/153798694755",
+        "errors": [
+          "Start pinned local model"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 49904018592,
+    "head_sha": "2abef243e7320837bf8206bb73fbab1626922819",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA cognitive tests",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49904018592",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:02:14Z",
+    "updated_at": "2026-12-16T21:02:55Z",
+    "jobs": [
+      {
+        "name": "cognitive-tests",
+        "id": 153798694707,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018592/job/153798694707",
+        "errors": []
+      }
+    ]
+  },
+  {
+    "id": 49904018753,
+    "head_sha": "2abef243e7320837bf8206bb73fbab1626922819",
+    "status": "completed",
+    "conclusion": "success",
+    "name": "MIA desktop smoke test",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49904018753",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:02:14Z",
+    "updated_at": "2026-12-16T21:07:53Z",
+    "jobs": [
+      {
+        "name": "windows",
+        "id": 153798694472,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018753/job/153798694472",
+        "errors": []
+      },
+      {
+        "name": "desktop",
+        "id": 153798694941,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018753/job/153798694941",
+        "errors": []
+      },
+      {
+        "name": "managed-runtime",
+        "id": 153798698807,
+        "conclusion": "skipped",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018753/job/153798698807",
+        "errors": []
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 17049645633,
+        "name": "mia-animation-cell-audit",
+        "expires_at": "2027-03-16T21:02:14Z",
+        "size_in_bytes": 11405370,
+        "digest": "sha256:f9f0be0dcb097781ff5dc5f4abfd21da449509ded392780db9352bd7438838d8"
+      },
+      {
+        "id": 17049475444,
+        "name": "mia-application-package-report",
+        "expires_at": "2027-03-16T21:02:14Z",
+        "size_in_bytes": 55646,
+        "digest": "sha256:e03fbf2d9f2dea6bbadd0026a3461c69abb81b2744d94ef07b75a5ae85cdcf70"
+      },
+      {
+        "id": 17048147287,
+        "name": "mia-desktop-test-screenshots",
+        "expires_at": "2026-12-30T21:04:06Z",
+        "size_in_bytes": 1225495,
+        "digest": "sha256:ee179913ceeba454ada45949fb495433bc138742bc5777ae8a6ddcff95c9d920"
+      }
+    ]
+  },
+  {
+    "id": 49904019802,
+    "head_sha": "2abef243e7320837bf8206bb73fbab1626922819",
+    "status": "completed",
+    "conclusion": "failure",
+    "name": "MIA handheld cognitive tiers",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49904019802",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:02:14Z",
+    "updated_at": "2026-12-16T21:09:42Z",
+    "jobs": [
+      {
+        "name": "Ally Z2 A OS proxy / Python 3.12",
+        "id": 153798696400,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904019802/job/153798696400",
+        "errors": []
+      },
+      {
+        "name": "Four-core CPU proxy — compact-baseline",
+        "id": 153798696822,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904019802/job/153798696822",
+        "errors": [
+          "Start pinned local Ollama with a four-CPU quota"
+        ]
+      },
+      {
+        "name": "Steam Deck OS proxy / Python 3.12",
+        "id": 153798696920,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904019802/job/153798696920",
+        "errors": []
+      },
+      {
+        "name": "Four-core CPU proxy — full-baseline",
+        "id": 153798697013,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904019802/job/153798697013",
+        "errors": [
+          "Start pinned local Ollama with a four-CPU quota"
+        ]
+      },
+      {
+        "name": "Four-core CPU proxy — compact-context",
+        "id": 153798697054,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904019802/job/153798697054",
+        "errors": [
+          "Start pinned local Ollama with a four-CPU quota"
+        ]
+      },
+      {
+        "name": "Four-core CPU proxy — lean-native",
+        "id": 153798697169,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904019802/job/153798697169",
+        "errors": [
+          "Start pinned local Ollama with a four-CPU quota"
+        ]
+      },
+      {
+        "name": "Four-core CPU proxy — lean-legacy",
+        "id": 153798697224,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904019802/job/153798697224",
+        "errors": [
+          "Start pinned local Ollama with a four-CPU quota"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 49904018671,
+    "head_sha": "2abef243e7320837bf8206bb73fbab1626922819",
+    "status": "completed",
+    "conclusion": "failure",
+    "name": "MIA live language baseline",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49904018671",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:02:14Z",
+    "updated_at": "2026-12-16T21:02:27Z",
+    "jobs": [
+      {
+        "name": "baseline",
+        "id": 153798694261,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018671/job/153798694261",
+        "errors": [
+          "Start Ollama locally",
+          "Run extended neurocontext benchmark"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 49904018718,
+    "head_sha": "2abef243e7320837bf8206bb73fbab1626922819",
+    "status": "completed",
+    "conclusion": "failure",
+    "name": "MIA live speech baseline",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49904018718",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:02:14Z",
+    "updated_at": "2026-12-16T21:03:13Z",
+    "jobs": [
+      {
+        "name": "speech",
+        "id": 153798694188,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018718/job/153798694188",
+        "errors": [
+          "Run local transcription on synthetic bilingual audio"
+        ]
+      }
+    ],
+    "artifacts": []
+  },
+  {
+    "id": 49904018687,
+    "head_sha": "2abef243e7320837bf8206bb73fbab1626922819",
+    "status": "completed",
+    "conclusion": "failure",
+    "name": "MIA memory stress and real recall",
+    "html_url": "https://github.com/BitsTested/Mia/actions/runs/49904018687",
+    "run_attempt": 1,
+    "created_at": "2026-12-16T21:02:14Z",
+    "updated_at": "2026-12-16T21:05:31Z",
+    "jobs": [
+      {
+        "name": "stress",
+        "id": 153798694848,
+        "conclusion": "success",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018687/job/153798694848",
+        "errors": []
+      },
+      {
+        "name": "Live recall — compact",
+        "id": 153798695489,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018687/job/153798695489",
+        "errors": [
+          "Start local model server and load selected model",
+          "Additional live grounding quality (independent score)",
+          "Independent held-out live reasoning"
+        ]
+      },
+      {
+        "name": "Live recall — lean",
+        "id": 153798695583,
+        "conclusion": "failure",
+        "status": "completed",
+        "url": "https://github.com/BitsTested/Mia/actions/runs/49904018687/job/153798695583",
+        "errors": [
+          "Start local model server and load selected model",
+          "Additional live grounding quality (independent score)",
+          "Independent held-out live reasoning"
+        ]
+      }
+    ]
+  }
+]

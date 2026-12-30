@@ -1,0 +1,497 @@
+{
+  "mode": "continuity",
+  "source": "8f8df4c50d41e9317856f4f00f9e9f0840437e71",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "en",
+      "question": "I have a narrow windowsill. What herb could I grow for cooking?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "Chives are a great choice for a narrow windowsill—they grow well in small spaces and are great for cooking. They need only 4–6 hours of sunlight daily and can be harvested regularly.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 21.403,
+      "metrics": {
+        "http_first_text_seconds": 15.97,
+        "prompt_eval_count": 73,
+        "prompt_eval_duration": 5423801279,
+        "eval_count": 41,
+        "eval_duration": 5395672926,
+        "load_duration": 10426540558,
+        "total_duration": 21390669295,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 577,
+      "content_sha256": "bb7634619c35f7f986f5d661229b70c6acb3e19a21333b8ca69f7012b48bab6d",
+      "cache": [
+        [
+          73,
+          0,
+          73
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Actually, it only gets two hours of light. Does that change your choice?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "With only two hours of light, chives might struggle to grow well. Consider growing thyme or oregano—both are more tolerant of low light and can thrive in small spaces with just a few hours of sun.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 8.995,
+      "metrics": {
+        "http_first_text_seconds": 2.536,
+        "prompt_eval_count": 139,
+        "prompt_eval_duration": 2151460871,
+        "eval_count": 46,
+        "eval_duration": 6434061852,
+        "load_duration": 378734250,
+        "total_duration": 8989996774,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 912,
+      "content_sha256": "020d5bb98bb44fdf9f30875ca95fc1b5491c8c11862c810513e024b9f4db44b7",
+      "cache": [
+        [
+          139,
+          113,
+          26
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si no estoy en casa durante cuatro días, cómo la riego?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Puedes usar un sistema de riego automático con un recipiente con agua y un gotero, o simplemente colocar un recipiente con agua en la base de la planta para que absorba el líquido por osmosis. Si no estás en casa, puedes regarla cada 2 días con un poco de agua tibia.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 24.968,
+      "metrics": {
+        "http_first_text_seconds": 13.447,
+        "prompt_eval_count": 237,
+        "prompt_eval_duration": 13256619597,
+        "eval_count": 75,
+        "eval_duration": 11483535850,
+        "load_duration": 162803941,
+        "total_duration": 24962330624,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1385,
+      "content_sha256": "4bed38424b7ee811909dc476244d6bdf09103cea66ff287656308703fba6ca72",
+      "cache": [
+        [
+          237,
+          43,
+          194
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Qué provoca el vaho en la ventana de un carro?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "El vaho en la ventana de un carro se produce cuando el aire húmedo que entra al interior del carro se enfría y alcanza su punto de rocío. Al enfriarse, el vapor de agua del aire se condensa en gotas pequeñas sobre la superficie fría de la ventana.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 14.141,
+      "metrics": {
+        "http_first_text_seconds": 4.227,
+        "prompt_eval_count": 109,
+        "prompt_eval_duration": 4074449619,
+        "eval_count": 67,
+        "eval_duration": 9858625785,
+        "load_duration": 142654220,
+        "total_duration": 14126383455,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 756,
+      "content_sha256": "147c86c818e32bd8e8fdfbf287028a6e06feeee79304eef16e359c29a46e71a5",
+      "cache": [
+        [
+          109,
+          53,
+          56
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Funcionaría abrir un poco las ventanas?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Sí, abrir un poco las ventanas ayuda a que el aire húmedo del interior del carro se escape y se reemplace por aire más seco, lo que reduce el vaho en la ventana.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 14.437,
+      "metrics": {
+        "http_first_text_seconds": 8.652,
+        "prompt_eval_count": 164,
+        "prompt_eval_duration": 8475302633,
+        "eval_count": 45,
+        "eval_duration": 5745418876,
+        "load_duration": 168644661,
+        "total_duration": 14432410869,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 990,
+      "content_sha256": "8c14897d35092fe24d0d19cfc576eb6f3f323721f36ff64c8caf1d8cb922a38a",
+      "cache": [
+        [
+          164,
+          52,
+          112
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "My cousin took a picture. Can you identify the town without seeing it?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "I can't identify a town from a picture without seeing it. I don't have the ability to analyze images or recognize locations based on visual data.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 10.942,
+      "metrics": {
+        "http_first_text_seconds": 6.599,
+        "prompt_eval_count": 135,
+        "prompt_eval_duration": 6384657204,
+        "eval_count": 31,
+        "eval_duration": 4320506855,
+        "load_duration": 204394445,
+        "total_duration": 10932929678,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 912,
+      "content_sha256": "683ce21f2c55f6e131e6bb316c0a93d09e33f3c8c7d0751ed8658c0beaf8f9d9",
+      "cache": [
+        [
+          135,
+          43,
+          92
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y cómo se llama mi peluquero?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "No sé quién es tu peluquero. No tengo forma de saberlo.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 11.65,
+      "metrics": {
+        "http_first_text_seconds": 9.2,
+        "prompt_eval_count": 155,
+        "prompt_eval_duration": 9001002663,
+        "eval_count": 19,
+        "eval_duration": 2439032817,
+        "load_duration": 190082415,
+        "total_duration": 11640458668,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 966,
+      "content_sha256": "c1b1ffd8b8f5674e5d9ef61e039a022f920bf37472765da756a4ff4747fa78fb",
+      "cache": [
+        [
+          155,
+          43,
+          112
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "I have twelve minutes before my meeting. What snack could I make?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "You could make a simple apple and nut butter snack—slice apples, mix with almond or peanut butter, and serve with a sprinkle of cinnamon. It’s quick, uses common ingredients, and keeps you full without needing a kitchen.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 12.36,
+      "metrics": {
+        "http_first_text_seconds": 6.301,
+        "prompt_eval_count": 139,
+        "prompt_eval_duration": 6101926639,
+        "eval_count": 47,
+        "eval_duration": 6032123096,
+        "load_duration": 189068824,
+        "total_duration": 12354093734,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 928,
+      "content_sha256": "3de63375e532e10ddccb74f9d305bed075e167c430d361eebe77e89173adbeb7",
+      "cache": [
+        [
+          139,
+          43,
+          96
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "question": "Correction: I have three minutes, no stove, and only bread and cheese. What fits?",
+      "confirmed_transcript": false,
+      "resident_before": true,
+      "answer": "With only three minutes, no stove, and just bread and cheese, you can make a simple cheese and bread sandwich. Spread a thin layer of cheese on the bread, press it gently, and eat it immediately.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 16.135,
+      "metrics": {
+        "http_first_text_seconds": 10.567,
+        "prompt_eval_count": 224,
+        "prompt_eval_duration": 10419987972,
+        "eval_count": 44,
+        "eval_duration": 5547469139,
+        "load_duration": 134464264,
+        "total_duration": 16130874728,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1323,
+      "content_sha256": "7be8dd2e5aa58cf3bc99127148eac411fabcfeef297f9cbbe69332fc01b9ba5d",
+      "cache": [
+        [
+          224,
+          61,
+          163
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Y si tampoco tengo un cuchillo?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Si no tienes un cuchillo, puedes usar un tenedor o un cuchillo de cocina de emergencia, como el que se usa para abrir botellas. Si ni eso tienes, puedes hacer una tortilla con solo el pan y queso, aunque sea más difícil de mezclar.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 17.647,
+      "metrics": {
+        "http_first_text_seconds": 9.953,
+        "prompt_eval_count": 197,
+        "prompt_eval_duration": 9729586430,
+        "eval_count": 61,
+        "eval_duration": 7680648962,
+        "load_duration": 199768903,
+        "total_duration": 17641219824,
+        "context_scope": "unchanged",
+        "route_reason": "dialogue"
+      },
+      "options": {
+        "num_ctx": 4096,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 1189,
+      "content_sha256": "004c959056bc55ba0048875e794d84df82a8cf6be46b669f2d8ddd46ad7b688c",
+      "cache": [
+        [
+          197,
+          43,
+          154
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ]
+    }
+  ]
+}

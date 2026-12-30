@@ -1,0 +1,116 @@
+{
+  "mode": "app",
+  "source": "14fe24cec741d90cbcc8287147a38636b91f7b3c",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "quota": "200000 100000",
+  "cpus": 3,
+  "system": "Linux",
+  "rows": [
+    {
+      "language": "en",
+      "question": "How are you?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "My learning objective is to improve my knowledge and reasoning. I have 0 tracked gap categories. We can study a new topic or run /study.",
+      "outcome": "ok",
+      "calls": 0,
+      "failure": null,
+      "seconds": 0.011,
+      "metrics": {},
+      "cache": [],
+      "runner": [],
+      "allocation": []
+    },
+    {
+      "language": "en",
+      "question": "Why does a towel dry faster in a breeze?",
+      "confirmed_transcript": false,
+      "resident_before": false,
+      "answer": "The local language model is unavailable. My saved state remains intact.",
+      "outcome": "model_unavailable",
+      "calls": 1,
+      "failure": null,
+      "seconds": 180.141,
+      "metrics": {},
+      "options": {
+        "num_ctx": 8192,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 9330,
+      "content_sha256": "f936b2a19d482b780e36cb099e96f0acf9e1a115b41156133c5db3b1cba91e4f",
+      "cache": [
+        [
+          1732,
+          0,
+          1732
+        ]
+      ],
+      "runner": [
+        "Threads:2",
+        "libggml-cpu-icelake.so",
+        "offloaded 0/37 layers to GPU"
+      ],
+      "allocation": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ]
+    },
+    {
+      "language": "es",
+      "question": "¿Por qué se empaña un espejo después de una ducha?",
+      "confirmed_transcript": true,
+      "resident_before": true,
+      "answer": "Cuando se ducha, el agua caliente y el vapor que se forma en el ambiente hacen que el aire alrededor del espejo se enfríe rápidamente. Este enfriamiento provoca que el vapor de agua del aire se condense en gotas pequeñas sobre la superficie del espejo, lo que da la apariencia de empañamiento. Es un fenómeno físico común llamado condensación.",
+      "outcome": "generated_unverified",
+      "calls": 1,
+      "failure": null,
+      "seconds": 129.298,
+      "metrics": {
+        "http_first_text_seconds": 110.533,
+        "prompt_eval_count": 1758,
+        "prompt_eval_duration": 98188184969,
+        "eval_count": 95,
+        "eval_duration": 18741032827,
+        "load_duration": 315293933,
+        "total_duration": 129272898015
+      },
+      "options": {
+        "num_ctx": 8192,
+        "num_thread": 2,
+        "num_gpu": 0,
+        "num_batch": 512,
+        "num_predict": 256,
+        "temperature": 0.2,
+        "seed": 42
+      },
+      "payload_bytes": 9455,
+      "content_sha256": "c0eb7723a2231fa0fda884a6ae3ade38876402ea6051b039d6c31c9a18a5ace5",
+      "cache": [
+        [
+          1758,
+          910,
+          848
+        ]
+      ],
+      "runner": [],
+      "allocation": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ]
+    }
+  ]
+}

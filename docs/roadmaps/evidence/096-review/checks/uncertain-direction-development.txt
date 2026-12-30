@@ -1,0 +1,15 @@
+....................Preparing a private copy of the verified Qwen files for this rehearsal...
+Preparing a private copy of the verified Qwen files for this rehearsal...
+..................................F............
+======================================================================
+FAIL: test_only_affirmative_orientation_becomes_current_evidence (test_turn_facts_096.RevisedEvidence.test_only_affirmative_orientation_becomes_current_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_turn_facts_096.py", line 186, in test_only_affirmative_orientation_becomes_current_evidence
+    self.assertNotIn("direction", turn_facts("Correction. " + phrase, old) or {})
+AssertionError: 'direction' unexpectedly found in {'mode': 'orientation', 'statements': ['The monument faces the woods.'], 'checks': [], 'direction': 'east'}
+
+----------------------------------------------------------------------
+Ran 67 tests in 0.764s
+
+FAILED (failures=1)

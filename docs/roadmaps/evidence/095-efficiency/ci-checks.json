@@ -1,0 +1,86 @@
+[
+  {
+    "job": 154088259059,
+    "lines": [
+      "Ran 697 tests in 22.447s",
+      "OK (skipped=1)",
+      "Ran 697 tests in 19.907s",
+      "OK (skipped=1)",
+      "Mia cognitive core: 11 checks passed."
+    ]
+  },
+  {
+    "job": 154088257823,
+    "lines": [
+      "Ran 697 tests in 214.069s",
+      "OK",
+      "Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.",
+      "Simulated monitor transitions preserved keyboard, conversation and draft.",
+      "Update button: discovery, decline, approved close dispatch and offline error passed.",
+      "Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.",
+      "Windowed rollback reopened the restored launcher with memory intact.",
+      "Native layout passed at 125% Tk scaling.",
+      "Native layout passed at 150% Tk scaling.",
+      "Original archive migration, memory retention and rollback passed."
+    ]
+  },
+  {
+    "job": 154088258092,
+    "lines": [
+      "Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.",
+      "Simulated monitor transitions preserved keyboard, conversation and draft.",
+      "Update button: discovery, decline, approved close dispatch and offline error passed.",
+      "Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.",
+      "Windowed rollback reopened the restored launcher with memory intact.",
+      "Native layout passed at 125% Tk scaling.",
+      "Native layout passed at 150% Tk scaling."
+    ]
+  },
+  {
+    "job": 154088258542,
+    "lines": [
+      "Ran 697 tests in 271.681s",
+      "OK",
+      "Ran 697 tests in 252.163s",
+      "OK",
+      "Mia cognitive core: 11 checks passed."
+    ]
+  },
+  {
+    "job": 154088257993,
+    "lines": [],
+    "named_checks": 35,
+    "passes": 35
+  },
+  {
+    "job": 154088258043,
+    "lines": [],
+    "named_checks": 35,
+    "passes": 35
+  },
+  {
+    "job": 154088257971,
+    "lines": [],
+    "named_checks": 16,
+    "passes": 16
+  },
+  {
+    "job": 154088258478,
+    "lines": [
+      "Ran 697 tests in 223.068s",
+      "OK",
+      "Voice installed and ready. No microphone recording has occurred.",
+      "Voice dependency installation failed. Typed mode remains available.",
+      "Voice installed and ready. No microphone recording has occurred.",
+      "Mia cognitive core: 11 checks passed.",
+      "Runtime baseline native menu/worker: success, timeout, busy, no late report, privacy, typed/reviewed voice and cancel passed.",
+      "Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.",
+      "Approved walking and the legacy atlas rendered at native size. Legacy exercises, mouth groups and four scales passed.",
+      "Update button: discovery, decline, approved close dispatch and offline error passed.",
+      "Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.",
+      "Native layout passed at 125% Tk scaling.",
+      "Native layout passed at 150% Tk scaling.",
+      "Voice installed and ready. No microphone recording has occurred."
+    ]
+  }
+]

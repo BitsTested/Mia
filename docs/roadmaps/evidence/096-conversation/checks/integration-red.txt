@@ -1,0 +1,35 @@
+..FFF...
+======================================================================
+FAIL: test_language_switch_without_punctuation (tests.test_conversation_recovery.IntegrationTests.test_language_switch_without_punctuation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_conversation_recovery.py", line 94, in test_language_switch_without_punctuation
+    self.assertEqual(prepare(mind,q)[0]["language"],lang)
+AssertionError: 'en' != 'es'
+- en
++ es
+
+
+======================================================================
+FAIL: test_no_unsupported_draft_in_history_or_speech (tests.test_conversation_recovery.IntegrationTests.test_no_unsupported_draft_in_history_or_speech)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_conversation_recovery.py", line 68, in test_no_unsupported_draft_in_history_or_speech
+    self.assertEqual(ui.ui.mind.turn_outcome,"output_rejected")
+AssertionError: 'generated_unverified' != 'output_rejected'
+- generated_unverified
++ output_rejected
+
+
+======================================================================
+FAIL: test_relay_respects_drafts_and_speakers (tests.test_conversation_recovery.IntegrationTests.test_relay_respects_drafts_and_speakers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/Mia/tests/test_conversation_recovery.py", line 80, in test_relay_respects_drafts_and_speakers
+    self.assertIn(sources[0],payload[-1]['content'])
+AssertionError: 'Sonia thinks she saw a warning sign. I did not see it.' not found in 'Write a brief update for my brother.'
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.404s
+
+FAILED (failures=3)

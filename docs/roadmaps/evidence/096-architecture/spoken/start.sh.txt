@@ -1,0 +1,24 @@
+set -euo pipefail
+export TMPDIR=/dev/shm/archspeech
+source "$TMPDIR/env"
+export OTHER=$TMPDIR PCM=$PRIOR HOME=$M/live/home MIA_REPO=$PWD APP=$(echo "$M"/live/Mia-*) PACKAGE=$M/local/app/application.zip
+export TMPDIR=$M/live/tmp PYTHONPATH="$APP:$PYTHONPATH"
+export OLLAMA_MODELS=/tmp/mia-1ef3-model OLLAMA_NO_CLOUD=1 OLLAMA_VULKAN=0 OLLAMA_NUM_PARALLEL=1 OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_DEBUG=1
+export OLLAMA_HOST=127.0.0.1:19574
+cd "$APP"
+python - <<'PY'
+import os,hashlib
+blob='85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9'
+with open(os.environ['OLLAMA_MODELS']+'/blobs/sha256-'+blob,'rb') as f:
+    assert hashlib.file_digest(f,'sha256').hexdigest()==blob
+    os.posix_fadvise(f.fileno(),0,0,os.POSIX_FADV_DONTNEED)
+PY
+setsid /tmp/mia-stream-boundary/ollama-0156/bin/ollama serve >"$M/live/runner.log" 2>&1 &
+pid=$!
+trap 'kill -TERM -- -"$pid" || :' EXIT
+for n in {1..25};do
+ kill -0 "$pid"
+ if curl -sSf "http://$OLLAMA_HOST/api/version" |grep -q 0.15.6;then break;fi
+ sleep .3
+done
+python "$M/live/session.py" 19574 10 37 36 21 > "$M/live/records.txt"

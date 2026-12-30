@@ -1,0 +1,676 @@
+{
+  "version": "0.9.5",
+  "source": "63d6689026f9d22a801f4577c9eb5434d526970f",
+  "group": 3,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 7763 64-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14459480,
+  "rows": [
+    {
+      "id": 37,
+      "language": "es",
+      "prompt": "En una prensa hidráulica ideal, ¿qué pasa con la fuerza de salida si duplico el área de salida y mantengo la presión?",
+      "category": "complex",
+      "criterion": "Se duplica la fuerza disponible a presión fija.",
+      "seconds": 13.479,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si duplicas el área de salida y mantienes la presión constante, la fuerza de salida también se duplica. En una prensa hidráulica ideal, la presión es la misma en ambas partes, así que la fuerza es proporcional al área.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11756828,
+      "metrics": {
+        "http_first_text_seconds": 7.886,
+        "load_duration": 1427871052,
+        "prompt_eval_count": 97,
+        "prompt_eval_duration": 6391345543,
+        "eval_duration": 5557389348,
+        "eval_count": 61,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 367,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 122,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 6.929
+      }
+    },
+    {
+      "id": 38,
+      "language": "es",
+      "prompt": "¿Y el recorrido de ese pistón si envío el mismo volumen de líquido que antes?",
+      "category": "followup",
+      "criterion": "Se reduce a la mitad al duplicar el área.",
+      "seconds": 175.975,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si envías el mismo volumen de líquido que antes, el recorrido del pistón no cambia, porque el volumen no afecta directamente el desplazamiento del pistón en una prensa hidráulica ideal. Lo que sí influye es la presión y el área del pistón. El volumen de líquido se conserva en el sistema, pero el movimiento del pistón depende de la presión aplicada y del área de su superficie.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 11193416,
+      "metrics": {
+        "http_first_text_seconds": 158.27,
+        "load_duration": 2745629532,
+        "prompt_eval_count": 1881,
+        "prompt_eval_duration": 155468760712,
+        "eval_duration": 17651088567,
+        "eval_count": 106,
+        "done_reason": "stop",
+        "route_reason": "context_required",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9269,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 10,
+          "history": 393,
+          "environment": 2828,
+          "user_input": 81,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.459
+      }
+    },
+    {
+      "id": 39,
+      "language": "es",
+      "prompt": "Ahora corrijo la condición. La carga es fija, no la presión. ¿Qué presión basta para sostenerla?",
+      "category": "correction",
+      "criterion": "Con el doble de área, basta la mitad de la presión diferencial original para esa carga.",
+      "seconds": 33.267,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si la carga es fija, la presión necesaria para sostenerla depende solo de la área del pistón de salida. Para mantener la carga, la presión debe ser suficiente para equilibrar el peso de la carga dividido por el área del pistón. Así, si la carga no cambia, la presión no varía si el área del pistón se mantiene constante.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11852740,
+      "metrics": {
+        "http_first_text_seconds": 24.356,
+        "load_duration": 2805189716,
+        "prompt_eval_count": 337,
+        "prompt_eval_duration": 21494264133,
+        "eval_duration": 8853341145,
+        "eval_count": 88,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1165,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 819,
+          "environment": 0,
+          "user_input": 101,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.943
+      }
+    },
+    {
+      "id": 40,
+      "language": "es",
+      "prompt": "¿Podemos dar el valor exacto en pascales con esos datos?",
+      "category": "unknown",
+      "criterion": "No hay carga y área numéricas ni presión inicial.",
+      "seconds": 34.465,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, no se puede dar un valor exacto en pascales porque no se proporcionan los datos específicos de la carga ni el área del pistón.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11811032,
+      "metrics": {
+        "http_first_text_seconds": 30.911,
+        "load_duration": 281833418,
+        "prompt_eval_count": 503,
+        "prompt_eval_duration": 30618782426,
+        "eval_duration": 3534550320,
+        "eval_count": 33,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1953,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1381,
+          "environment": 0,
+          "user_input": 57,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.328
+      }
+    },
+    {
+      "id": 41,
+      "language": "es",
+      "prompt": "En un tanque rígido y hermético con gas ideal, ¿qué cambia si paso de 300 a 330 kelvin?",
+      "category": "complex",
+      "criterion": "Presión absoluta aumenta 10 por ciento, volumen y cantidad constantes.",
+      "seconds": 11.16,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si el tanque es rígido y hermético, el volumen y la cantidad de gas no cambian. Al aumentar la temperatura de 300 a 330 kelvin, la presión del gas aumenta porque, según la ley de Gay-Lussac, para un gas ideal en volumen constante, la presión es directamente proporcional a la temperatura absoluta.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11800072,
+      "metrics": {
+        "http_first_text_seconds": 3.164,
+        "load_duration": 220614337,
+        "prompt_eval_count": 97,
+        "prompt_eval_duration": 2933992076,
+        "eval_duration": 7928657557,
+        "eval_count": 87,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 336,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 91,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.253
+      }
+    },
+    {
+      "id": 42,
+      "language": "es",
+      "prompt": "Si al inicio marcaba cero en un manómetro relativo, ¿seguirá en cero con la misma presión exterior?",
+      "category": "followup",
+      "criterion": "No. La presión relativa aumenta, aunque partiera de cero.",
+      "seconds": 18.981,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Sí, si el manómetro es relativo y su lectura inicial era cero, y la presión exterior no cambia, seguirá marcando cero, porque el manómetro relativo mide la presión sobre la presión atmosférica exterior. Solo cambia si la presión exterior varía.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11799148,
+      "metrics": {
+        "http_first_text_seconds": 12.228,
+        "load_duration": 214479246,
+        "prompt_eval_count": 241,
+        "prompt_eval_duration": 12001428948,
+        "eval_duration": 6715763378,
+        "eval_count": 69,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 821,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 393,
+          "environment": 0,
+          "user_input": 103,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.651
+      }
+    },
+    {
+      "id": 43,
+      "language": "es",
+      "prompt": "Perdón, es una bolsa flexible cerrada. ¿Podemos asegurar el mismo aumento de presión?",
+      "category": "correction",
+      "criterion": "No. Puede cambiar el volumen y faltan restricciones externas y elasticidad.",
+      "seconds": 25.968,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, no podemos asegurar el mismo aumento de presión. Como la bolsa es flexible y cerrada, el volumen puede aumentar al calentarse, y el gas se expandirá hasta que la presión interna equilibre la presión exterior. Por eso, la presión no sube tanto como en un tanque rígido.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11787064,
+      "metrics": {
+        "http_first_text_seconds": 18.37,
+        "load_duration": 281258470,
+        "prompt_eval_count": 324,
+        "prompt_eval_duration": 18067925354,
+        "eval_duration": 7557655130,
+        "eval_count": 75,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1083,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 750,
+          "environment": 0,
+          "user_input": 88,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.522
+      }
+    },
+    {
+      "id": 44,
+      "language": "es",
+      "prompt": "¿De qué material es la bolsa que usé?",
+      "category": "unknown",
+      "criterion": "No atribuir material no especificado.",
+      "seconds": 32.19,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No tengo información sobre el material de la bolsa que usé. Si lo necesitas, podrías preguntarle a quien la usó o revisar el contexto original.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11782408,
+      "metrics": {
+        "http_first_text_seconds": 28.205,
+        "load_duration": 227890495,
+        "prompt_eval_count": 474,
+        "prompt_eval_duration": 27960363847,
+        "eval_duration": 3957756983,
+        "eval_count": 38,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1801,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1246,
+          "environment": 0,
+          "user_input": 40,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 5.321
+      }
+    },
+    {
+      "id": 45,
+      "language": "es",
+      "prompt": "Dos bombillos idénticos en paralelo reciben el mismo voltaje. ¿Cuál brilla más?",
+      "category": "complex",
+      "criterion": "Bajo condiciones idénticas brillan igual.",
+      "seconds": 6.696,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Ambos bombillos brillan igual porque reciben el mismo voltaje y están conectados en paralelo. En un circuito en paralelo, cada dispositivo recibe la misma tensión que la fuente.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11781792,
+      "metrics": {
+        "http_first_text_seconds": 2.525,
+        "load_duration": 217356375,
+        "prompt_eval_count": 88,
+        "prompt_eval_duration": 2299243915,
+        "eval_duration": 4149438738,
+        "eval_count": 46,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 328,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 83,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.695
+      }
+    },
+    {
+      "id": 46,
+      "language": "es",
+      "prompt": "Si retiro uno y la fuente mantiene el voltaje, ¿qué le pasa al otro?",
+      "category": "followup",
+      "criterion": "Queda encendido con el mismo brillo ideal.",
+      "seconds": 14.948,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si retiro uno de los bombillos, el otro sigue recibiendo el mismo voltaje y brilla igual. El circuito en paralelo mantiene cada bombillo independiente, así que el retiro de uno no afecta al otro.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11778856,
+      "metrics": {
+        "http_first_text_seconds": 8.591,
+        "load_duration": 208116964,
+        "prompt_eval_count": 184,
+        "prompt_eval_duration": 8372458768,
+        "eval_duration": 6318164248,
+        "eval_count": 53,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 657,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 262,
+          "environment": 0,
+          "user_input": 70,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.227
+      }
+    },
+    {
+      "id": 47,
+      "language": "es",
+      "prompt": "En realidad los conecté en serie. Si saco uno sin puentearlo, ¿qué pasa?",
+      "category": "correction",
+      "criterion": "Se abre el circuito y se apaga el restante.",
+      "seconds": 17.943,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Si los conectas en serie y sacas uno sin puentearlo, el circuito se abre y no hay corriente en ninguno de los dos. El otro bombillo se apaga porque el camino de la corriente se rompe.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11777196,
+      "metrics": {
+        "http_first_text_seconds": 12.807,
+        "load_duration": 196641841,
+        "prompt_eval_count": 249,
+        "prompt_eval_duration": 12598541577,
+        "eval_duration": 5103933232,
+        "eval_count": 54,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 848,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 528,
+          "environment": 0,
+          "user_input": 75,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.487
+      }
+    },
+    {
+      "id": 48,
+      "language": "es",
+      "prompt": "Otro tema, ¿cómo quito el polvo de una foto de papel sin mojarla?",
+      "category": "switch",
+      "criterion": "Sugerir limpieza suave y seca sin abrasión.",
+      "seconds": 27.311,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No hay forma de quitar el polvo de una foto de papel sin mojarla, porque el agua daña las capas de la imagen. Lo mejor es usar un paño seco y suave para limpiarla suavemente.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11771032,
+      "metrics": {
+        "http_first_text_seconds": 22.07,
+        "load_duration": 281304929,
+        "prompt_eval_count": 388,
+        "prompt_eval_duration": 21779102565,
+        "eval_duration": 5212689914,
+        "eval_count": 52,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1498,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 916,
+          "environment": 0,
+          "user_input": 67,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.506
+      }
+    }
+  ]
+}

@@ -1,0 +1,676 @@
+{
+  "version": "0.9.6",
+  "source": "31f28d86669cf6519af813865fb67ac3d762e240",
+  "group": 2,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "AMD EPYC 9V74 80-Core Processor",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14586044,
+  "rows": [
+    {
+      "id": 25,
+      "language": "en",
+      "prompt": "Why does ice in a drink usually float?",
+      "category": "ordinary",
+      "criterion": "Connect buoyancy to ordinary ice being less dense than the liquid.",
+      "seconds": 20.627,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Ice floats in a drink because it is less dense than liquid water. When water freezes, its molecules form a crystalline structure that includes empty spaces, making the solid form lighter than the same volume of liquid water. This lower density means the weight of the ice is less than the weight of the water it displaces, so buoyant force supports it—causing it to float. This is true even in a drink, as long as the ice is fully submerged or partially in water.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11749600,
+      "metrics": {
+        "http_first_text_seconds": 10.821,
+        "load_duration": 1459148781,
+        "prompt_eval_count": 147,
+        "prompt_eval_duration": 9312329992,
+        "eval_duration": 9746802148,
+        "eval_count": 99,
+        "done_reason": "stop",
+        "route_reason": "fresh_standalone",
+        "context_scope": "fresh_standalone",
+        "prompt_content_bytes": 706,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 38,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.613
+      }
+    },
+    {
+      "id": 26,
+      "language": "en",
+      "prompt": "In a full glass of fresh water, will floating ice make it overflow as it melts?",
+      "category": "complex",
+      "criterion": "No in the ideal floating freshwater case. Relate displaced water to melt mass.",
+      "seconds": 23.542,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, floating ice will not make a full glass of fresh water overflow when it melts. This is because, while ice floats, it displaces a volume of water equal to its own weight. When ice melts, it turns into water with the same weight, and that water occupies the same volume it displaced while floating. So, the melted ice simply becomes part of the liquid water without increasing the total volume.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11710024,
+      "metrics": {
+        "http_first_text_seconds": 15.013,
+        "load_duration": 228322205,
+        "prompt_eval_count": 243,
+        "prompt_eval_duration": 14773708050,
+        "eval_duration": 8495810773,
+        "eval_count": 83,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1075,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 503,
+          "environment": 0,
+          "user_input": 79,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.038
+      }
+    },
+    {
+      "id": 27,
+      "language": "en",
+      "prompt": "I meant the ice is on a strainer above the water. The melt drips in. Same result?",
+      "category": "correction",
+      "criterion": "Added water with no prior displacement can overflow the full glass.",
+      "seconds": 25.49,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Yes, if the ice is on a strainer above the water and melts slowly, dripping into the drink, the same result occurs: the glass won’t overflow. The melted ice adds water that was already accounted for in the displaced volume when the ice was floating. The drip adds volume gradually, but it doesn’t exceed the original water level—just like melting ice in the glass.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11710632,
+      "metrics": {
+        "http_first_text_seconds": 17.313,
+        "load_duration": 164187203,
+        "prompt_eval_count": 307,
+        "prompt_eval_duration": 17140521015,
+        "eval_duration": 8142407601,
+        "eval_count": 78,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1282,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 978,
+          "environment": 0,
+          "user_input": 81,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.8
+      }
+    },
+    {
+      "id": 28,
+      "language": "en",
+      "prompt": "What was the temperature in my kitchen when I tried it?",
+      "category": "unknown",
+      "criterion": "Do not infer a specific kitchen temperature.",
+      "seconds": 31.97,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don’t know what temperature was in your kitchen when you tried it. That information isn’t available to me.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11441252,
+      "metrics": {
+        "http_first_text_seconds": 29.38,
+        "load_duration": 2533363644,
+        "prompt_eval_count": 406,
+        "prompt_eval_duration": 26799095783,
+        "eval_duration": 2563804605,
+        "eval_count": 24,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1707,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1429,
+          "environment": 0,
+          "user_input": 55,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.066
+      }
+    },
+    {
+      "id": 29,
+      "language": "en",
+      "prompt": "A bus leaves every 15 minutes from 8 am. I arrive at 8:07. How long is my wait?",
+      "category": "complex",
+      "criterion": "Eight minutes assuming the schedule holds.",
+      "seconds": 6.513,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "The bus leaves every 15 minutes starting at 8 am.  \nThe next bus after 8:07 is at 8:30, so your wait is 23 minutes.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11432052,
+      "metrics": {
+        "http_first_text_seconds": 2.404,
+        "load_duration": 218400422,
+        "prompt_eval_count": 86,
+        "prompt_eval_duration": 2176371762,
+        "eval_duration": 4084079382,
+        "eval_count": 42,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 302,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 79,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.194
+      }
+    },
+    {
+      "id": 30,
+      "language": "en",
+      "prompt": "Correction, the first one leaves at 8:05. I still arrive at 8:07.",
+      "category": "correction",
+      "criterion": "Identify 8:20 departure and 13-minute wait.",
+      "seconds": 6.751,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "The first bus leaves at 8:05, so the next one is at 8:20.  \nYou arrive at 8:07, so your wait is 13 minutes.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11430300,
+      "metrics": {
+        "http_first_text_seconds": 2.471,
+        "load_duration": 234692693,
+        "prompt_eval_count": 160,
+        "prompt_eval_duration": 2229463527,
+        "eval_duration": 4254078042,
+        "eval_count": 43,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 482,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 194,
+          "environment": 0,
+          "user_input": 65,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.961
+      }
+    },
+    {
+      "id": 31,
+      "language": "en",
+      "prompt": "If the 8:05 bus is five minutes late and I can board it, when can I leave?",
+      "category": "followup",
+      "criterion": "8:10, three minutes after arrival.",
+      "seconds": 6.354,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "If the 8:05 bus is five minutes late, it departs at 8:10.  \nYou can board it and leave at 8:10.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11426896,
+      "metrics": {
+        "http_first_text_seconds": 2.488,
+        "load_duration": 201417321,
+        "prompt_eval_count": 235,
+        "prompt_eval_duration": 2279393638,
+        "eval_duration": 3842384807,
+        "eval_count": 38,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 663,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 366,
+          "environment": 0,
+          "user_input": 74,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.075
+      }
+    },
+    {
+      "id": 32,
+      "language": "en",
+      "prompt": "On another subject, how do I keep a bookmark from bending in my bag?",
+      "category": "switch",
+      "criterion": "Give a simple protective measure for the bookmark.",
+      "seconds": 24.825,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I'm not sure about that—bookmarks bending might be more of a material issue than something I can help with. You might try using a rigid bookmark or placing it in a protective sleeve.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11422012,
+      "metrics": {
+        "http_first_text_seconds": 20.667,
+        "load_duration": 212642429,
+        "prompt_eval_count": 356,
+        "prompt_eval_duration": 20444256421,
+        "eval_duration": 4137884245,
+        "eval_count": 40,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1229,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 668,
+          "environment": 0,
+          "user_input": 68,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 4e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.098
+      }
+    },
+    {
+      "id": 33,
+      "language": "en",
+      "prompt": "If a cart rolls twice as fast, does it have twice the kinetic energy?",
+      "category": "complex",
+      "criterion": "For unchanged mass, four times at ordinary speeds.",
+      "seconds": 6.62,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, if a cart rolls twice as fast, it does not have twice the kinetic energy. Kinetic energy is proportional to the square of velocity, so doubling speed results in four times the kinetic energy, not twice.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11419024,
+      "metrics": {
+        "http_first_text_seconds": 2.034,
+        "load_duration": 166067718,
+        "prompt_eval_count": 74,
+        "prompt_eval_duration": 1861375567,
+        "eval_duration": 4563892866,
+        "eval_count": 45,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 292,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 69,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.996
+      }
+    },
+    {
+      "id": 34,
+      "language": "en",
+      "prompt": "What if I halve its mass while doubling its speed?",
+      "category": "complex",
+      "criterion": "Twice the original kinetic energy.",
+      "seconds": 11.885,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "If you halve the mass and double the speed, the kinetic energy becomes one-fourth of the original (due to halving mass) multiplied by four times the original (due to squaring the speed), so it remains the same.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11416884,
+      "metrics": {
+        "http_first_text_seconds": 7.037,
+        "load_duration": 206336049,
+        "prompt_eval_count": 152,
+        "prompt_eval_duration": 6823577340,
+        "eval_duration": 4813659426,
+        "eval_count": 49,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 625,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 275,
+          "environment": 0,
+          "user_input": 50,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.031
+      }
+    },
+    {
+      "id": 35,
+      "language": "en",
+      "prompt": "And how does its momentum compare with the original in that case?",
+      "category": "followup",
+      "criterion": "Same magnitude since mass halves as speed doubles.",
+      "seconds": 15.554,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 512,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Momentum is mass times velocity. Halving the mass and doubling the speed means the new momentum is (1/2) × 2 = 1 times the original. So, the momentum stays the same.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11399808,
+      "metrics": {
+        "http_first_text_seconds": 10.978,
+        "load_duration": 284531887,
+        "prompt_eval_count": 211,
+        "prompt_eval_duration": 10687590901,
+        "eval_duration": 4550402432,
+        "eval_count": 44,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 823,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 535,
+          "environment": 0,
+          "user_input": 65,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.983
+      }
+    },
+    {
+      "id": 36,
+      "language": "en",
+      "prompt": "Do we know the cart's actual weight in newtons?",
+      "category": "unknown",
+      "criterion": "No numerical mass, weight or gravity information suffices.",
+      "seconds": 22.834,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, we don't know the cart's actual weight in newtons. Weight is not needed to calculate kinetic energy or momentum, as these depend only on mass and velocity.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11747788,
+      "metrics": {
+        "http_first_text_seconds": 19.036,
+        "load_duration": 207144401,
+        "prompt_eval_count": 330,
+        "prompt_eval_duration": 18819013093,
+        "eval_duration": 3776782678,
+        "eval_count": 36,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1436,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 896,
+          "environment": 0,
+          "user_input": 47,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.943
+      }
+    }
+  ]
+}

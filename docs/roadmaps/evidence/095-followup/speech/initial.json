@@ -1,0 +1,716 @@
+[
+  {
+    "id": 0,
+    "language": "es",
+    "original": "Hola, buenos días.",
+    "noise": 0.0,
+    "lead": 0,
+    "observed": "Oga, ¡buenos lías!",
+    "detected": "es",
+    "uncertain": [
+      "Oga,",
+      "¡buenos",
+      "lías!"
+    ],
+    "elapsed_s": 4.05
+  },
+  {
+    "id": 0,
+    "language": "es",
+    "original": "Hola, buenos días.",
+    "noise": 0.0,
+    "lead": 200,
+    "observed": "¡Hola, buenos días!",
+    "detected": "es",
+    "uncertain": [
+      "¡Hola,",
+      "buenos"
+    ],
+    "elapsed_s": 1.28
+  },
+  {
+    "id": 0,
+    "language": "es",
+    "original": "Hola, buenos días.",
+    "noise": 0.0,
+    "lead": 350,
+    "observed": "Oga, hue nos miras.",
+    "detected": "es",
+    "uncertain": [
+      "Oga,",
+      "hue",
+      "nos",
+      "miras."
+    ],
+    "elapsed_s": 1.582
+  },
+  {
+    "id": 1,
+    "language": "es",
+    "original": "El jardín azul tiene tres flores.",
+    "noise": 0.013,
+    "lead": 0,
+    "observed": "el jardín a tutti en el presplores.",
+    "detected": "es",
+    "uncertain": [
+      "el",
+      "jardín",
+      "a",
+      "tutti",
+      "presplores."
+    ],
+    "elapsed_s": 3.492
+  },
+  {
+    "id": 1,
+    "language": "es",
+    "original": "El jardín azul tiene tres flores.",
+    "noise": 0.013,
+    "lead": 200,
+    "observed": "El jardín ha hagutiené presplores.",
+    "detected": "es",
+    "uncertain": [
+      "jardín",
+      "ha",
+      "hagutiené",
+      "presplores."
+    ],
+    "elapsed_s": 2.572
+  },
+  {
+    "id": 1,
+    "language": "es",
+    "original": "El jardín azul tiene tres flores.",
+    "noise": 0.013,
+    "lead": 350,
+    "observed": "El jardín azul tiene tres flores.",
+    "detected": "es",
+    "uncertain": [
+      "El",
+      "jardín",
+      "azul",
+      "tres",
+      "flores."
+    ],
+    "elapsed_s": 1.049
+  },
+  {
+    "id": 2,
+    "language": "es",
+    "original": "El jardín azul tiene tres flores.",
+    "noise": 0.0,
+    "lead": 0,
+    "observed": "el jardín azul tiene tres flores.",
+    "detected": "es",
+    "uncertain": [
+      "el",
+      "jardín",
+      "tres",
+      "flores."
+    ],
+    "elapsed_s": 1.098
+  },
+  {
+    "id": 2,
+    "language": "es",
+    "original": "El jardín azul tiene tres flores.",
+    "noise": 0.0,
+    "lead": 200,
+    "observed": "El jardín azul tiene tres flores.",
+    "detected": "es",
+    "uncertain": [
+      "jardín",
+      "tres",
+      "flores."
+    ],
+    "elapsed_s": 1.101
+  },
+  {
+    "id": 2,
+    "language": "es",
+    "original": "El jardín azul tiene tres flores.",
+    "noise": 0.0,
+    "lead": 350,
+    "observed": "El jardín azul tiene tres flores.",
+    "detected": "es",
+    "uncertain": [
+      "jardín",
+      "tres",
+      "flores."
+    ],
+    "elapsed_s": 1.331
+  },
+  {
+    "id": 3,
+    "language": "en-us",
+    "original": "The blue garden has three flowers.",
+    "noise": 0.0,
+    "lead": 0,
+    "observed": "The blue garden has free flowers.",
+    "detected": "en",
+    "uncertain": [
+      "The",
+      "free"
+    ],
+    "elapsed_s": 1.031
+  },
+  {
+    "id": 3,
+    "language": "en-us",
+    "original": "The blue garden has three flowers.",
+    "noise": 0.0,
+    "lead": 200,
+    "observed": "The blue garden has brief flowers.",
+    "detected": "en",
+    "uncertain": [
+      "The",
+      "has",
+      "brief",
+      "flowers."
+    ],
+    "elapsed_s": 1.244
+  },
+  {
+    "id": 3,
+    "language": "en-us",
+    "original": "The blue garden has three flowers.",
+    "noise": 0.0,
+    "lead": 350,
+    "observed": "The blue garden has three flowers.",
+    "detected": "en",
+    "uncertain": [
+      "The",
+      "has",
+      "three"
+    ],
+    "elapsed_s": 1.136
+  },
+  {
+    "id": 4,
+    "language": "es",
+    "original": "¿Me prestas tu cuaderno?",
+    "noise": 0.0,
+    "lead": 0,
+    "observed": "me prestas tu tome no",
+    "detected": "es",
+    "uncertain": [
+      "me",
+      "tu",
+      "tome",
+      "no"
+    ],
+    "elapsed_s": 1.075
+  },
+  {
+    "id": 4,
+    "language": "es",
+    "original": "¿Me prestas tu cuaderno?",
+    "noise": 0.0,
+    "lead": 200,
+    "observed": "Me prestas tu tome no",
+    "detected": "es",
+    "uncertain": [
+      "Me",
+      "tu",
+      "tome",
+      "no"
+    ],
+    "elapsed_s": 1.061
+  },
+  {
+    "id": 4,
+    "language": "es",
+    "original": "¿Me prestas tu cuaderno?",
+    "noise": 0.0,
+    "lead": 350,
+    "observed": "Me prestas tu cuaderno.",
+    "detected": "es",
+    "uncertain": [
+      "tu",
+      "cuaderno."
+    ],
+    "elapsed_s": 1.079
+  },
+  {
+    "id": 5,
+    "language": "en-us",
+    "original": "My name is Nina Vega.",
+    "noise": 0.0,
+    "lead": 0,
+    "observed": "My name is Niha Viga.",
+    "detected": "en",
+    "uncertain": [
+      "Niha",
+      "Viga."
+    ],
+    "elapsed_s": 1.218
+  },
+  {
+    "id": 5,
+    "language": "en-us",
+    "original": "My name is Nina Vega.",
+    "noise": 0.0,
+    "lead": 200,
+    "observed": "My name is Niha Viga",
+    "detected": "en",
+    "uncertain": [
+      "Niha",
+      "Viga"
+    ],
+    "elapsed_s": 1.107
+  },
+  {
+    "id": 5,
+    "language": "en-us",
+    "original": "My name is Nina Vega.",
+    "noise": 0.0,
+    "lead": 350,
+    "observed": "My name is Nina Vega.",
+    "detected": "en",
+    "uncertain": [
+      "Nina",
+      "Vega."
+    ],
+    "elapsed_s": 1.035
+  },
+  {
+    "id": 6,
+    "language": "es",
+    "original": "Nos vemos el cinco de mayo a las dos.",
+    "noise": 0.0,
+    "lead": 0,
+    "observed": "Nos vemos el tínco de mayo al asmoso.",
+    "detected": "es",
+    "uncertain": [
+      "Nos",
+      "tínco",
+      "al",
+      "asmoso."
+    ],
+    "elapsed_s": 1.047
+  },
+  {
+    "id": 6,
+    "language": "es",
+    "original": "Nos vemos el cinco de mayo a las dos.",
+    "noise": 0.0,
+    "lead": 200,
+    "observed": "Nos vemos el tínco de mayo al asmos",
+    "detected": "es",
+    "uncertain": [
+      "tínco",
+      "al",
+      "asmos"
+    ],
+    "elapsed_s": 1.07
+  },
+  {
+    "id": 6,
+    "language": "es",
+    "original": "Nos vemos el cinco de mayo a las dos.",
+    "noise": 0.0,
+    "lead": 350,
+    "observed": "Nos vemos el finco de mayo al asmoso.",
+    "detected": "es",
+    "uncertain": [
+      "finco",
+      "al"
+    ],
+    "elapsed_s": 1.052
+  },
+  {
+    "id": 7,
+    "language": "en-us",
+    "original": "Do not put ten cups here.",
+    "noise": 0.0,
+    "lead": 0,
+    "observed": "Do not put 10 cups here.",
+    "detected": "en",
+    "uncertain": [
+      "Do",
+      "10",
+      "cups"
+    ],
+    "elapsed_s": 1.005
+  },
+  {
+    "id": 7,
+    "language": "en-us",
+    "original": "Do not put ten cups here.",
+    "noise": 0.0,
+    "lead": 200,
+    "observed": "Do not put 10 cups here.",
+    "detected": "en",
+    "uncertain": [
+      "Do",
+      "10",
+      "cups",
+      "here."
+    ],
+    "elapsed_s": 1.051
+  },
+  {
+    "id": 7,
+    "language": "en-us",
+    "original": "Do not put ten cups here.",
+    "noise": 0.0,
+    "lead": 350,
+    "observed": "Do not put 10 cups here.",
+    "detected": "en",
+    "uncertain": [
+      "Do",
+      "10",
+      "cups",
+      "here."
+    ],
+    "elapsed_s": 1.026
+  },
+  {
+    "id": 8,
+    "language": "es",
+    "original": "No borres los mensajes.",
+    "noise": 0.011,
+    "lead": 0,
+    "observed": "el norrores los mensajes.",
+    "detected": "es",
+    "uncertain": [
+      "el",
+      "norrores"
+    ],
+    "elapsed_s": 1.03
+  },
+  {
+    "id": 8,
+    "language": "es",
+    "original": "No borres los mensajes.",
+    "noise": 0.011,
+    "lead": 200,
+    "observed": "Lord, what is los mensajes?",
+    "detected": "en",
+    "uncertain": [
+      "Lord,",
+      "what",
+      "los",
+      "mensajes?"
+    ],
+    "elapsed_s": 1.176
+  },
+  {
+    "id": 8,
+    "language": "es",
+    "original": "No borres los mensajes.",
+    "noise": 0.011,
+    "lead": 350,
+    "observed": "Not what is los mensajes.",
+    "detected": "en",
+    "uncertain": [
+      "Not",
+      "what",
+      "los"
+    ],
+    "elapsed_s": 1.17
+  },
+  {
+    "id": 9,
+    "language": "es",
+    "original": "¿Qué hora es?",
+    "noise": 0.0,
+    "lead": 0,
+    "observed": "Okay.",
+    "detected": "en",
+    "uncertain": [
+      "Okay."
+    ],
+    "elapsed_s": 0.985
+  },
+  {
+    "id": 9,
+    "language": "es",
+    "original": "¿Qué hora es?",
+    "noise": 0.0,
+    "lead": 200,
+    "observed": "Okay.",
+    "detected": "en",
+    "uncertain": [
+      "Okay."
+    ],
+    "elapsed_s": 1.07
+  },
+  {
+    "id": 9,
+    "language": "es",
+    "original": "¿Qué hora es?",
+    "noise": 0.0,
+    "lead": 350,
+    "observed": "Okay.",
+    "detected": "en",
+    "uncertain": [
+      "Okay."
+    ],
+    "elapsed_s": 1.01
+  },
+  {
+    "id": 10,
+    "language": "es",
+    "original": "Tengo cuatro llaves.",
+    "noise": 0.012,
+    "lead": 0,
+    "observed": "tengo 4 di aves",
+    "detected": "it",
+    "uncertain": [
+      "tengo",
+      "di",
+      "aves"
+    ],
+    "elapsed_s": 1.796
+  },
+  {
+    "id": 10,
+    "language": "es",
+    "original": "Tengo cuatro llaves.",
+    "noise": 0.012,
+    "lead": 200,
+    "observed": "tengo 4 di aves",
+    "detected": "it",
+    "uncertain": [
+      "tengo",
+      "di",
+      "aves"
+    ],
+    "elapsed_s": 1.043
+  },
+  {
+    "id": 10,
+    "language": "es",
+    "original": "Tengo cuatro llaves.",
+    "noise": 0.012,
+    "lead": 350,
+    "observed": "Tengo 4 guales",
+    "detected": "es",
+    "uncertain": [
+      "Tengo",
+      "guales"
+    ],
+    "elapsed_s": 1.192
+  },
+  {
+    "id": 11,
+    "language": "en-us",
+    "original": "Please do not open it.",
+    "noise": 0.012,
+    "lead": 0,
+    "observed": "Please do not open it.",
+    "detected": "en",
+    "uncertain": [
+      "Please"
+    ],
+    "elapsed_s": 1.712
+  },
+  {
+    "id": 11,
+    "language": "en-us",
+    "original": "Please do not open it.",
+    "noise": 0.012,
+    "lead": 200,
+    "observed": "Please do not open it.",
+    "detected": "en",
+    "uncertain": [
+      "Please"
+    ],
+    "elapsed_s": 1.241
+  },
+  {
+    "id": 11,
+    "language": "en-us",
+    "original": "Please do not open it.",
+    "noise": 0.012,
+    "lead": 350,
+    "observed": "Please do not open it.",
+    "detected": "en",
+    "uncertain": [
+      "Please"
+    ],
+    "elapsed_s": 1.08
+  },
+  {
+    "id": 12,
+    "language": "en-us",
+    "original": "Could you hold the door?",
+    "noise": 0.0,
+    "lead": 0,
+    "observed": "Cut you foals and darts!",
+    "detected": "en",
+    "uncertain": [
+      "Cut",
+      "you",
+      "foals",
+      "and",
+      "darts!"
+    ],
+    "elapsed_s": 3.509
+  },
+  {
+    "id": 12,
+    "language": "en-us",
+    "original": "Could you hold the door?",
+    "noise": 0.0,
+    "lead": 200,
+    "observed": "Don't you fold the door!",
+    "detected": "en",
+    "uncertain": [
+      "Don't",
+      "fold",
+      "the"
+    ],
+    "elapsed_s": 1.168
+  },
+  {
+    "id": 12,
+    "language": "en-us",
+    "original": "Could you hold the door?",
+    "noise": 0.0,
+    "lead": 350,
+    "observed": "Can you hold the door?",
+    "detected": "en",
+    "uncertain": [
+      "Can",
+      "hold"
+    ],
+    "elapsed_s": 1.065
+  },
+  {
+    "id": 13,
+    "language": "es",
+    "original": "Necesito dos tazas.",
+    "noise": 0.0,
+    "lead": 0,
+    "observed": "en el pecito mostrata.",
+    "detected": "es",
+    "uncertain": [
+      "en",
+      "el",
+      "pecito",
+      "mostrata."
+    ],
+    "elapsed_s": 2.174
+  },
+  {
+    "id": 13,
+    "language": "es",
+    "original": "Necesito dos tazas.",
+    "noise": 0.0,
+    "lead": 200,
+    "observed": "Necesito mostrata.",
+    "detected": "es",
+    "uncertain": [
+      "mostrata."
+    ],
+    "elapsed_s": 1.075
+  },
+  {
+    "id": 13,
+    "language": "es",
+    "original": "Necesito dos tazas.",
+    "noise": 0.0,
+    "lead": 350,
+    "observed": "necesito mostrata",
+    "detected": "es",
+    "uncertain": [
+      "necesito",
+      "mostrata"
+    ],
+    "elapsed_s": 1.061
+  },
+  {
+    "id": 14,
+    "language": "es",
+    "original": "Buenas noches.",
+    "noise": 0.0,
+    "lead": 0,
+    "observed": "Where are snorkeys?",
+    "detected": "en",
+    "uncertain": [
+      "Where",
+      "are",
+      "snorkeys?"
+    ],
+    "elapsed_s": 0.977
+  },
+  {
+    "id": 14,
+    "language": "es",
+    "original": "Buenas noches.",
+    "noise": 0.0,
+    "lead": 200,
+    "observed": "Where are snorches?",
+    "detected": "en",
+    "uncertain": [
+      "Where",
+      "are",
+      "snorches?"
+    ],
+    "elapsed_s": 1.053
+  },
+  {
+    "id": 14,
+    "language": "es",
+    "original": "Buenas noches.",
+    "noise": 0.0,
+    "lead": 350,
+    "observed": "¡Where are snorches!",
+    "detected": "es",
+    "uncertain": [
+      "¡Where",
+      "are"
+    ],
+    "elapsed_s": 1.007
+  },
+  {
+    "id": 15,
+    "language": "es",
+    "original": "¿Dónde está la llave?",
+    "noise": 0.016,
+    "lead": 0,
+    "observed": "donde está la fija de...",
+    "detected": "es",
+    "uncertain": [
+      "donde",
+      "está",
+      "fija",
+      "de..."
+    ],
+    "elapsed_s": 2.164
+  },
+  {
+    "id": 15,
+    "language": "es",
+    "original": "¿Dónde está la llave?",
+    "noise": 0.016,
+    "lead": 200,
+    "observed": "¿Condes a la piave?",
+    "detected": "es",
+    "uncertain": [
+      "¿Condes",
+      "a",
+      "piave?"
+    ],
+    "elapsed_s": 6.081
+  },
+  {
+    "id": 15,
+    "language": "es",
+    "original": "¿Dónde está la llave?",
+    "noise": 0.016,
+    "lead": 350,
+    "observed": "Conte esta la mía de...",
+    "detected": "ja",
+    "uncertain": [
+      "Conte",
+      "esta",
+      "la",
+      "mía",
+      "de..."
+    ],
+    "elapsed_s": 2.014
+  }
+]

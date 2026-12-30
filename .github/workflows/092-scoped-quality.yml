@@ -1,0 +1,42 @@
+name: MIA 1C historical live quality gates (scoped candidate)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/092-scoped-quality.yml'
+permissions:
+  contents: read
+jobs:
+  historical-quality:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: context-recall
+            command: 'python3 evaluate_context.py --prompt compact --scoped-candidate'
+          - suite: grounding
+            command: 'python3 evaluate_grounding_quality.py --prompt compact --scoped-candidate'
+          - suite: reasoning
+            command: 'python3 evaluate_reasoning_quality.py --prompt compact --layout native --scoped-candidate'
+          - suite: language-provenance
+            command: 'python3 evaluate_contextual_language_quality.py --prompt compact --layout native --scoped-candidate'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start isolated pinned Ollama CPU proxy
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Pull approved model into disposable hosted environment
+        run: docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Run unchanged historical grader with opt-in scoped candidate
+        run: ${{ matrix.command }}
+      - name: Clean up isolated server
+        if: always()
+        run: docker rm -f mia-ollama || true

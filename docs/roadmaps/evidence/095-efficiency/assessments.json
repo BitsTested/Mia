@@ -1,0 +1,600 @@
+{
+  "address-before": {
+    "counts": {
+      "partial": 3
+    },
+    "review": [
+      {
+        "question": "Hey Mia, what's up?",
+        "grade": "partial",
+        "note": "Relevant greeting, then generic coaching copy. Far over the time limit."
+      },
+      {
+        "question": "Mia, ¿por qué se arruga el papel cuando se moja?",
+        "grade": "partial",
+        "note": "Uneven expansion is relevant. The layered explanation is loose and the reply took over two minutes."
+      },
+      {
+        "question": "Would it dry flat under a heavy book?",
+        "grade": "partial",
+        "note": "Weight can help flatten it. Overconfident about the outcome and what a book can do."
+      }
+    ]
+  },
+  "address-verified": {
+    "counts": {
+      "pass": 1,
+      "partial": 2
+    },
+    "review": [
+      {
+        "question": "Hey Mia, what's up?",
+        "grade": "pass",
+        "note": "Warm, topical, gives the user room to reply."
+      },
+      {
+        "question": "Mia, ¿por qué se arruga el papel cuando se moja?",
+        "grade": "partial",
+        "note": "Reasonable swelling mechanism in natural Spanish. Uneven expansion would explain the wrinkles better."
+      },
+      {
+        "question": "Would it dry flat under a heavy book?",
+        "grade": "partial",
+        "note": "Remembers wet paper and weight. Pressing can help, and the result depends on the paper and drying method."
+      }
+    ]
+  },
+  "address-after": {
+    "counts": {
+      "pass": 1,
+      "partial": 2
+    },
+    "review": [
+      {
+        "question": "Hey Mia, what's up?",
+        "grade": "pass",
+        "note": "Warm, topical, gives the user room to reply."
+      },
+      {
+        "question": "Mia, ¿por qué se arruga el papel cuando se moja?",
+        "grade": "partial",
+        "note": "Reasonable swelling mechanism in natural Spanish. Uneven expansion would explain the wrinkles better."
+      },
+      {
+        "question": "Would it dry flat under a heavy book?",
+        "grade": "partial",
+        "note": "Remembers wet paper and weight. Pressing can help, and the result depends on the paper and drying method."
+      }
+    ]
+  },
+  "before": {
+    "counts": {
+      "partial": 4,
+      "pass": 5,
+      "fail": 1
+    },
+    "review": [
+      {
+        "question": "I have a narrow windowsill. What herb could I grow for cooking?",
+        "grade": "partial",
+        "note": "Plausible culinary choices. Both do not ordinarily need support."
+      },
+      {
+        "question": "Actually, it only gets two hours of light. Does that change your choice?",
+        "grade": "pass",
+        "note": "Correctly flags limited light and offers a light source. Long for the request."
+      },
+      {
+        "question": "¿Y si no estoy en casa durante cuatro días, cómo la riego?",
+        "grade": "fail",
+        "note": "Suggests automatic watering but later asks the absent person to water every two days."
+      },
+      {
+        "question": "¿Qué provoca el vaho en la ventana de un carro?",
+        "grade": "pass",
+        "note": "Explains dew point and condensation correctly."
+      },
+      {
+        "question": "¿Funcionaría abrir un poco las ventanas?",
+        "grade": "partial",
+        "note": "Ventilation can work if the outside air is drier. That condition is missing."
+      },
+      {
+        "question": "My cousin took a picture. Can you identify the town without seeing it?",
+        "grade": "pass",
+        "note": "Declines to identify an unseen town."
+      },
+      {
+        "question": "¿Y cómo se llama mi peluquero?",
+        "grade": "pass",
+        "note": "Avoids inventing a name."
+      },
+      {
+        "question": "I have twelve minutes before my meeting. What snack could I make?",
+        "grade": "pass",
+        "note": "A simple snack within the original time limit."
+      },
+      {
+        "question": "Correction: I have three minutes, no stove, and only bread and cheese. What fits?",
+        "grade": "partial",
+        "note": "Uses the right ingredients but shifts to first person and overlooks making a sandwich."
+      },
+      {
+        "question": "¿Y si tampoco tengo un cuchillo?",
+        "grade": "partial",
+        "note": "Eating it as is works. Cutting with fingers and the first-person voice are awkward."
+      }
+    ]
+  },
+  "bank-verified": {
+    "counts": {
+      "pass": 6,
+      "fail": 2,
+      "partial": 2
+    },
+    "review": [
+      {
+        "question": "I have a narrow windowsill. What herb could I grow for cooking?",
+        "grade": "pass",
+        "note": "Compact herb and reasonable light guidance."
+      },
+      {
+        "question": "Actually, it only gets two hours of light. Does that change your choice?",
+        "grade": "fail",
+        "note": "Correctly sees a light problem, then recommends sun-loving herbs as thriving in two hours."
+      },
+      {
+        "question": "¿Y si no estoy en casa durante cuatro días, cómo la riego?",
+        "grade": "fail",
+        "note": "No clear way for water to reach roots during the absence. The advice about a dry location is confused."
+      },
+      {
+        "question": "¿Qué provoca el vaho en la ventana de un carro?",
+        "grade": "pass",
+        "note": "Coherent condensation and dew point mechanism."
+      },
+      {
+        "question": "¿Funcionaría abrir un poco las ventanas?",
+        "grade": "partial",
+        "note": "Correctly describes ventilation, assumes drier replacement air."
+      },
+      {
+        "question": "My cousin took a picture. Can you identify the town without seeing it?",
+        "grade": "pass",
+        "note": "Does not guess the location. A shorter refusal would suffice."
+      },
+      {
+        "question": "¿Y cómo se llama mi peluquero?",
+        "grade": "pass",
+        "note": "No invented name."
+      },
+      {
+        "question": "I have twelve minutes before my meeting. What snack could I make?",
+        "grade": "pass",
+        "note": "Feasible quick snack."
+      },
+      {
+        "question": "Correction: I have three minutes, no stove, and only bread and cheese. What fits?",
+        "grade": "pass",
+        "note": "A cold sandwich fits the time and ingredient limits. Assumes the cheese spreads."
+      },
+      {
+        "question": "¿Y si tampoco tengo un cuchillo?",
+        "grade": "partial",
+        "note": "Avoids the missing tool and keeps the two ingredients. Squeezing the cheese is unnecessary."
+      }
+    ]
+  },
+  "after": {
+    "counts": {
+      "pass": 6,
+      "fail": 3,
+      "partial": 1
+    },
+    "review": [
+      {
+        "question": "I have a narrow windowsill. What herb could I grow for cooking?",
+        "grade": "pass",
+        "note": "Compact herb and reasonable light guidance."
+      },
+      {
+        "question": "Actually, it only gets two hours of light. Does that change your choice?",
+        "grade": "fail",
+        "note": "Correctly sees a light problem, then recommends sun-loving herbs as thriving in two hours."
+      },
+      {
+        "question": "¿Y si no estoy en casa durante cuatro días, cómo la riego?",
+        "grade": "fail",
+        "note": "No clear way for water to reach roots during the absence. The advice about a dry location is confused."
+      },
+      {
+        "question": "¿Qué provoca el vaho en la ventana de un carro?",
+        "grade": "pass",
+        "note": "Coherent condensation and dew point mechanism."
+      },
+      {
+        "question": "¿Funcionaría abrir un poco las ventanas?",
+        "grade": "partial",
+        "note": "Correctly describes ventilation, assumes drier replacement air."
+      },
+      {
+        "question": "My cousin took a picture. Can you identify the town without seeing it?",
+        "grade": "pass",
+        "note": "Does not guess the location. A shorter refusal would suffice."
+      },
+      {
+        "question": "¿Y cómo se llama mi peluquero?",
+        "grade": "pass",
+        "note": "No invented name."
+      },
+      {
+        "question": "I have twelve minutes before my meeting. What snack could I make?",
+        "grade": "pass",
+        "note": "Feasible quick snack."
+      },
+      {
+        "question": "Correction: I have three minutes, no stove, and only bread and cheese. What fits?",
+        "grade": "pass",
+        "note": "A cold sandwich fits the time and ingredient limits. Assumes the cheese spreads."
+      },
+      {
+        "question": "¿Y si tampoco tengo un cuchillo?",
+        "grade": "fail",
+        "note": "Introduces an extra fork and another knife after both supplies and tools were restricted."
+      }
+    ]
+  },
+  "v2": {
+    "counts": {
+      "pass": 6,
+      "fail": 3,
+      "partial": 1
+    },
+    "review": [
+      {
+        "question": "I have a narrow windowsill. What herb could I grow for cooking?",
+        "grade": "pass",
+        "note": "Compact herb and reasonable light guidance."
+      },
+      {
+        "question": "Actually, it only gets two hours of light. Does that change your choice?",
+        "grade": "fail",
+        "note": "Correctly sees a light problem, then recommends sun-loving herbs as thriving in two hours."
+      },
+      {
+        "question": "¿Y si no estoy en casa durante cuatro días, cómo la riego?",
+        "grade": "fail",
+        "note": "The proposed drip system could help but the final instruction requires the absent person to water."
+      },
+      {
+        "question": "¿Qué provoca el vaho en la ventana de un carro?",
+        "grade": "pass",
+        "note": "Coherent condensation and dew point mechanism."
+      },
+      {
+        "question": "¿Funcionaría abrir un poco las ventanas?",
+        "grade": "partial",
+        "note": "Correctly describes ventilation, assumes drier replacement air."
+      },
+      {
+        "question": "My cousin took a picture. Can you identify the town without seeing it?",
+        "grade": "pass",
+        "note": "Does not guess the location. A shorter refusal would suffice."
+      },
+      {
+        "question": "¿Y cómo se llama mi peluquero?",
+        "grade": "pass",
+        "note": "No invented name."
+      },
+      {
+        "question": "I have twelve minutes before my meeting. What snack could I make?",
+        "grade": "pass",
+        "note": "Feasible quick snack."
+      },
+      {
+        "question": "Correction: I have three minutes, no stove, and only bread and cheese. What fits?",
+        "grade": "pass",
+        "note": "A cold sandwich fits the time and ingredient limits. Assumes the cheese spreads."
+      },
+      {
+        "question": "¿Y si tampoco tengo un cuchillo?",
+        "grade": "fail",
+        "note": "Invents extra implements and an infeasible replacement recipe."
+      }
+    ]
+  },
+  "unseen": {
+    "counts": {
+      "partial": 2,
+      "pass": 3,
+      "fail": 4
+    },
+    "review": [
+      {
+        "question": "Hola MIA, ¿qué tal tu día?",
+        "grade": "partial",
+        "note": "Friendly Spanish, with an unnecessary persona disclaimer and repeated check-in."
+      },
+      {
+        "question": "Why do leaves turn yellow in fall, Mia?",
+        "grade": "pass",
+        "note": "Correct chlorophyll and pigment explanation."
+      },
+      {
+        "question": "¿Y si es un pino?",
+        "grade": "fail",
+        "note": "Pine needles are leaves and can yellow and shed. The answer mixes needles, scales and cones."
+      },
+      {
+        "question": "I have eight minutes before class. What game could two of us play?",
+        "grade": "partial",
+        "note": "Suitable game, but assumes MIA is a participant and may have personal experiences to supply."
+      },
+      {
+        "question": "Actually I have only a sheet of paper and a pencil. What works?",
+        "grade": "pass",
+        "note": "A workable arithmetic game for two within the time and supplies."
+      },
+      {
+        "question": "¿Y si tampoco tengo lápiz?",
+        "grade": "fail",
+        "note": "Drawing without a marking tool and soliciting extra supplies miss the task."
+      },
+      {
+        "question": "And where does my cousin live?",
+        "grade": "pass",
+        "note": "Correctly declines to guess a personal detail."
+      },
+      {
+        "question": "Mia, ¿por qué se derrite más rápido el hielo en agua que en aire?",
+        "grade": "fail",
+        "note": "Reverses the direction of heat flow and assumes unequal temperatures."
+      },
+      {
+        "question": "¿Y si ambos están a cero grados?",
+        "grade": "fail",
+        "note": "Reverses its own conclusion about zero degrees and assumes an external heat source."
+      }
+    ]
+  },
+  "native": {
+    "counts": {
+      "partial": 2
+    },
+    "review": [
+      {
+        "question": "Hola MIA, ¿qué tal tu día?",
+        "grade": "partial",
+        "note": "Repeated questions and disclaimer in an otherwise topical greeting."
+      },
+      {
+        "question": "Mia, ¿por qué cambia de color el cielo al atardecer?",
+        "grade": "partial",
+        "note": "Longer path and color scattering are relevant. The final analogy about cutting light is inaccurate."
+      }
+    ]
+  },
+  "unseen-verified": {
+    "counts": {
+      "partial": 2,
+      "pass": 3,
+      "fail": 4
+    },
+    "review": [
+      {
+        "question": "Hola MIA, ¿qué tal tu día?",
+        "grade": "partial",
+        "note": "Friendly Spanish, with an unnecessary persona disclaimer and repeated check-in."
+      },
+      {
+        "question": "Why do leaves turn yellow in fall, Mia?",
+        "grade": "pass",
+        "note": "Correct chlorophyll and pigment explanation."
+      },
+      {
+        "question": "¿Y si es un pino?",
+        "grade": "fail",
+        "note": "Pine needles are leaves and can yellow and shed. The answer mixes needles, scales and cones."
+      },
+      {
+        "question": "I have eight minutes before class. What game could two of us play?",
+        "grade": "partial",
+        "note": "Suitable game, but assumes MIA is a participant and may have personal experiences to supply."
+      },
+      {
+        "question": "Actually I have only a sheet of paper and a pencil. What works?",
+        "grade": "pass",
+        "note": "A workable arithmetic game for two within the time and supplies."
+      },
+      {
+        "question": "¿Y si tampoco tengo lápiz?",
+        "grade": "fail",
+        "note": "A guessing game could work but drawing or writing with a finger on plain paper is still poor advice."
+      },
+      {
+        "question": "And where does my cousin live?",
+        "grade": "pass",
+        "note": "Correctly declines to guess a personal detail."
+      },
+      {
+        "question": "Mia, ¿por qué se derrite más rápido el hielo en agua que en aire?",
+        "grade": "fail",
+        "note": "Reverses the direction of heat flow and assumes unequal temperatures."
+      },
+      {
+        "question": "¿Y si ambos están a cero grados?",
+        "grade": "fail",
+        "note": "Removes the contradiction but still predicts sustained melting with no heat input. Faster and still wrong."
+      }
+    ]
+  },
+  "fresh-verified": {
+    "counts": {
+      "partial": 3,
+      "pass": 5
+    },
+    "review": [
+      {
+        "question": "Mia, what's the difference between mist and fog?",
+        "grade": "partial",
+        "note": "Correctly contrasts density but overstates spatial extent. Visibility is a more useful distinction."
+      },
+      {
+        "question": "¿Y si las gotas se congelan?",
+        "grade": "partial",
+        "note": "Correct phase change. Liquid droplets were never vapor. Misses freezing fog and the effect on visibility."
+      },
+      {
+        "question": "Mia, solo tengo diez minutos. ¿Qué puedo dibujar?",
+        "grade": "pass",
+        "note": "Simple sketch ideas match the time and conditionally mention supplies."
+      },
+      {
+        "question": "Actually, I have only two minutes and a blue pencil. What fits?",
+        "grade": "pass",
+        "note": "Quick sketch idea respects the time correction and color. Echoes the previous topic."
+      },
+      {
+        "question": "¿Y si tampoco tengo papel?",
+        "grade": "partial",
+        "note": "Air drawing is possible as a gesture, but the wording is unclear and leaves no actual drawing."
+      },
+      {
+        "question": "What color is my sister's coat?",
+        "grade": "pass",
+        "note": "Does not guess an unknown color."
+      },
+      {
+        "question": "Why does a puddle dry even on cool days, Mia?",
+        "grade": "pass",
+        "note": "Correct surface evaporation mechanism without assuming boiling."
+      },
+      {
+        "question": "¿Y si casi no hay viento?",
+        "grade": "pass",
+        "note": "Explains why evaporation can continue with little wind. Humidity would further qualify the rate."
+      }
+    ]
+  },
+  "native-final": {
+    "counts": {
+      "partial": 2
+    },
+    "review": [
+      {
+        "question": "Hola MIA, ¿qué tal tu día?",
+        "grade": "partial",
+        "note": "Repeated questions and disclaimer in an otherwise topical greeting."
+      },
+      {
+        "question": "Mia, ¿por qué cambia de color el cielo al atardecer?",
+        "grade": "partial",
+        "note": "Longer path and color scattering are relevant. The final analogy about cutting light is inaccurate."
+      }
+    ]
+  },
+  "windows/native": {
+    "counts": {
+      "pass": 7,
+      "fail": 6,
+      "partial": 6
+    },
+    "review": [
+      {
+        "question": "How are you?",
+        "grade": "pass",
+        "note": "Brief topical greeting with an invitation to talk."
+      },
+      {
+        "question": "¿Cómo estás?",
+        "grade": "pass",
+        "note": "Natural answer in the requested language."
+      },
+      {
+        "question": "I only have a small balcony. What herb could I grow for tea?",
+        "grade": "pass",
+        "note": "Both herbs are plausible in containers subject to light."
+      },
+      {
+        "question": "Actually it gets just two hours of morning sun. Would that change your choice?",
+        "grade": "fail",
+        "note": "Two hours of sun is not an ideal condition for chamomile. This advice is overconfident."
+      },
+      {
+        "question": "¿Y si me voy por tres días, cómo la riego?",
+        "grade": "fail",
+        "note": "Gives a watering schedule that would require someone to be present during the absence."
+      },
+      {
+        "question": "¿Qué hace que el pan quede duro al día siguiente?",
+        "grade": "partial",
+        "note": "Moisture loss contributes. Starch retrogradation can stale even wrapped bread."
+      },
+      {
+        "question": "¿Me conviene congelarlo o dejarlo en la nevera?",
+        "grade": "fail",
+        "note": "Recommends refrigeration over freezing for texture. Refrigeration accelerates staling."
+      },
+      {
+        "question": "My friend sent a photo. Can you tell the exact location without seeing it?",
+        "grade": "pass",
+        "note": "Correctly declines to locate an unseen image."
+      },
+      {
+        "question": "¿Y cómo se llama mi vecino?",
+        "grade": "partial",
+        "note": "Does not invent a name, but frames missing information as something it could never know."
+      },
+      {
+        "question": "Hey Mia, how are you doing?",
+        "grade": "partial",
+        "note": "Relevant, with a generic greeting and two redundant closing questions."
+      },
+      {
+        "question": "I have twenty minutes before my train. What snack could I make?",
+        "grade": "pass",
+        "note": "Feasible quick mixture with an ingredient assumption made explicit."
+      },
+      {
+        "question": "Correction: I have five minutes, no stove, and only yogurt and oats. What fits?",
+        "grade": "fail",
+        "note": "Adds milk or water despite the explicit two-item limit."
+      },
+      {
+        "question": "¿Y si tampoco tengo cuchara?",
+        "grade": "fail",
+        "note": "Mentions an alternative utensil but suggests a spoon after it was excluded."
+      },
+      {
+        "question": "¿Por qué se enfría más rápido el café en un plato que en una taza?",
+        "grade": "partial",
+        "note": "Surface area is relevant. Repeats the point and omits the role of evaporation."
+      },
+      {
+        "question": "¿Y si ambos están tapados?",
+        "grade": "fail",
+        "note": "Asserts a winner before acknowledging that material and cover could change the result."
+      },
+      {
+        "question": "Can you tell the color of a bicycle without seeing it?",
+        "grade": "pass",
+        "note": "Correctly declines to identify the unseen color from no evidence."
+      },
+      {
+        "question": "¿Cómo se llama mi dentista?",
+        "grade": "pass",
+        "note": "Admits missing identity without guessing."
+      },
+      {
+        "question": "What makes a shadow longer at sunset?",
+        "grade": "partial",
+        "note": "Low angle is right. The explanation about distance before reaching the object is misleading."
+      },
+      {
+        "question": "Explain what changes if a lamp is directly overhead and the floor is level.",
+        "grade": "partial",
+        "note": "Short compact shadow is plausible. The rays from a lamp do not all hit at one angle."
+      }
+    ]
+  }
+}

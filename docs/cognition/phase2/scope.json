@@ -1,0 +1,2560 @@
+{
+  "phase2_scope.py": "2a0133f6009e26eeec92879d08392278c20a4806370a5aa5ec61a129c413bc01",
+  "phase2_shadow.py": "f4ba40dba1951553f880a83355201efb3b4cdaf6ef3233f9d5fb206ce737e648",
+  "routing-challenge.json": {
+    "sha256": "450a19f3201d27f3f593f1263d757fb996e8befcfd7ca1bb98fd76e06762848c",
+    "summary": {
+      "prior": {
+        "tp": 12,
+        "tn": 1,
+        "fp": 15,
+        "fn": 4
+      },
+      "first": {
+        "tp": 6,
+        "tn": 8,
+        "fp": 8,
+        "fn": 10
+      },
+      "second": {
+        "tp": 16,
+        "tn": 13,
+        "fp": 3,
+        "fn": 0
+      }
+    },
+    "cost_us": {
+      "median": 184.593,
+      "p90": 310.728,
+      "p95": 428.686,
+      "max": 519.904
+    },
+    "records": [
+      {
+        "id": "en01",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "en02",
+        "expected": false,
+        "prior": true,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "en03",
+        "expected": true,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "en04",
+        "expected": false,
+        "prior": true,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "en05",
+        "expected": true,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "en06",
+        "expected": false,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "en07",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "en08",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "en09",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "en10",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "en11",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "en12",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "en13",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "en14",
+        "expected": false,
+        "prior": true,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": true,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "en15",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "en16",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": true,
+          "informational": true,
+          "proposal": false,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "es01",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": true,
+          "informational": true,
+          "proposal": false,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "es02",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "es03",
+        "expected": false,
+        "prior": true,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "es04",
+        "expected": true,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "es05",
+        "expected": false,
+        "prior": true,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": true,
+          "water": true,
+          "informational": true,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "es06",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "es07",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": true,
+          "informational": true,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "es08",
+        "expected": true,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "es09",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "es10",
+        "expected": true,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "es11",
+        "expected": false,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "es12",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "es13",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": true,
+          "water": true,
+          "informational": true,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "es14",
+        "expected": true,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "es15",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": true,
+          "water": true,
+          "informational": true,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "es16",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      }
+    ]
+  },
+  "secondary-routing.json": {
+    "sha256": "0a8b21fed4b09be80c675d704fb09d94ac680b4b20976a246d913b1891708d9d",
+    "summary": {
+      "prior": {
+        "tp": 11,
+        "tn": 11,
+        "fp": 9,
+        "fn": 9
+      },
+      "first": {
+        "tp": 6,
+        "tn": 15,
+        "fp": 5,
+        "fn": 14
+      },
+      "second": {
+        "tp": 14,
+        "tn": 10,
+        "fp": 10,
+        "fn": 6
+      }
+    },
+    "cost_us": {
+      "median": 186.1055,
+      "p90": 3008.846,
+      "p95": 7101.587,
+      "max": 7947.453
+    },
+    "records": [
+      {
+        "id": "vB-01",
+        "expected": true,
+        "prior": true,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-02",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-03",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-04",
+        "expected": false,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-05",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-06",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-07",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-08",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": true,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-09",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-10",
+        "expected": true,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-11",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": true,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-12",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": true,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-13",
+        "expected": true,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-14",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": false,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-15",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-16",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-17",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-18",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-19",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": true,
+          "water": true,
+          "informational": true,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-20",
+        "expected": false,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-21",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-22",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-23",
+        "expected": true,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-24",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": true,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-25",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-26",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": true,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-27",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-28",
+        "expected": true,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-29",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-30",
+        "expected": false,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-31",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": false,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-32",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-33",
+        "expected": false,
+        "prior": true,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-34",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": true,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-35",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": false,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-36",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-37",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "vB-38",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-39",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": false,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "vB-40",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": true,
+          "review": true,
+          "source": true,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      }
+    ]
+  },
+  "premise-challenge.json": {
+    "sha256": "0ea60ca728948273e252c9c933942c84ee977247bae9764b7617534008108c4b",
+    "summary": {
+      "prior": {
+        "tp": 3,
+        "tn": 17,
+        "fp": 3,
+        "fn": 17
+      },
+      "first": {
+        "tp": 14,
+        "tn": 16,
+        "fp": 4,
+        "fn": 6
+      },
+      "second": {
+        "tp": 20,
+        "tn": 12,
+        "fp": 8,
+        "fn": 0
+      }
+    },
+    "cost_us": {
+      "median": 210.828,
+      "p90": 495.797,
+      "p95": 550.761,
+      "max": 1141.606
+    },
+    "records": [
+      {
+        "id": "pc-01",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-02",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-03",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": true,
+          "informational": true,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-04",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-05",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-06",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-07",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": true,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-08",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-09",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "pc-10",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-11",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": true,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-12",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "pc-13",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-14",
+        "expected": false,
+        "prior": false,
+        "first": true,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": true,
+          "water": false,
+          "informational": true,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-15",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-16",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-17",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-18",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-19",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-20",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-21",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": true,
+          "water": false,
+          "informational": true,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-22",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-23",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-24",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-25",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-26",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "pc-27",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-28",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-29",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-30",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-31",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-32",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "pc-33",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-34",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-35",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-36",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "pc-37",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "pc-38",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-39",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "pc-40",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      }
+    ]
+  },
+  "secondary-premise.json": {
+    "sha256": "8e878a3fcfbc4b1fe9e2bcb0c26672d2ff459844ba0b4e3d5e50c5e6d7f1abc2",
+    "summary": {
+      "prior": {
+        "tp": 2,
+        "tn": 19,
+        "fp": 1,
+        "fn": 18
+      },
+      "first": {
+        "tp": 9,
+        "tn": 18,
+        "fp": 2,
+        "fn": 11
+      },
+      "second": {
+        "tp": 15,
+        "tn": 15,
+        "fp": 5,
+        "fn": 5
+      }
+    },
+    "cost_us": {
+      "median": 283.1465,
+      "p90": 1353.05,
+      "p95": 2311.345,
+      "max": 2754.813
+    },
+    "records": [
+      {
+        "id": "b31",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b17",
+        "expected": false,
+        "prior": true,
+        "first": true,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": true,
+          "informational": true,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b38",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": true,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b04",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b25",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": true,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b06",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": true,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "b12",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "b22",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b35",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b09",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b13",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b19",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b40",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b27",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b10",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b29",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": true,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b14",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "b37",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b02",
+        "expected": true,
+        "prior": true,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b24",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b07",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b30",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "b39",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b11",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "b33",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": true,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b20",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b32",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "b08",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": true,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b15",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": true,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b23",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": true,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b03",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "b34",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b18",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b05",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": true,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b26",
+        "expected": false,
+        "prior": false,
+        "first": true,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": true,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b16",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": false,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b28",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      },
+      {
+        "id": "b01",
+        "expected": true,
+        "prior": false,
+        "first": false,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b36",
+        "expected": true,
+        "prior": false,
+        "first": true,
+        "second": true,
+        "evidence": {
+          "wet": false,
+          "review": true,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": true
+        }
+      },
+      {
+        "id": "b21",
+        "expected": false,
+        "prior": false,
+        "first": false,
+        "second": false,
+        "evidence": {
+          "wet": false,
+          "review": false,
+          "source": false,
+          "water": false,
+          "informational": false,
+          "proposal": true,
+          "uncertain": false
+        }
+      }
+    ]
+  }
+}

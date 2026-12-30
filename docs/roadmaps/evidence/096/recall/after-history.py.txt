@@ -1,0 +1,36 @@
+"""Pass root of final extracted app, endurance.json and an output path."""
+from contextlib import closing
+from pathlib import Path
+import json,sys,time,tempfile,statistics,math
+from unittest.mock import patch
+sys.path.insert(0,sys.argv[1])
+from mia_desktop_session import DesktopSession
+from mia_mind import LocalModel,DEFAULT_MODEL
+model=LocalModel(DEFAULT_MODEL,ordinary_prompt=True,stream=True)
+past=json.loads(Path(sys.argv[2]).read_text())
+ask=[past[-1]['prompt'],'¿Recuerdas el nombre completo que te di?', 'Could you repeat the full name I told you?', 'Hola Mia, ¿me podrías recordar mi nombre completo, por favor?','Can you tell me my full name?', '¿Puedes repetirme el nombre completo que te dije?']
+rows=[]
+names=['Izzy S. Jones','Miro Q. North']
+with tempfile.TemporaryDirectory() as d,patch.object(model,'_connect',side_effect=AssertionError('external call')) as net:
+    def op():return closing(DesktopSession(Path(d)/'example.db',model=model,speech=object()))
+    with op() as ui:
+        for k,name in enumerate(names):
+            if k: guest=ui.create_profile('Synthetic alternate')['active']
+            ui.respond('/remember My full name is '+name+'.',lambda _:None)
+    with op() as ui:
+        for i,p in enumerate(('owner',guest,'owner')):
+            ui.switch_profile(p)
+            for j,q in enumerate(ask):
+                ui.mind.clear_context()
+                for r in past[:-1]:
+                    ui.mind.remember_turn(r['prompt'],r['answer'])
+                start=time.perf_counter()
+                text=ui.respond(q,lambda _:None)['text']
+                elapsed=(time.perf_counter()-start)*1000
+                rows.append(dict(profile=i%2+1,prompt=q,answer=text,ms=round(elapsed,4),route=ui.mind.context_stats['route']))
+                assert names[i%2] in text and names[1-i%2] not in text and ui.mind.context_stats['route']=='direct_identity'
+    assert net.call_count==model.answer_calls==0
+v=sorted(r['ms'] for r in rows)
+out=dict(scope='Prompt routing after reconstructing 19 turns of archived synthetic history on each lookup. Real reopened profiles, no model calls or generated substitutions.',rows=rows,requests=net.call_count,median_ms=statistics.median(v),p95_ms=v[math.ceil(len(v)*.95)-1],max_ms=v[-1])
+Path(sys.argv[3]).write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
+print(out['median_ms'],out['p95_ms'],out['max_ms'],rows[0])

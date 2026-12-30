@@ -1,0 +1,29 @@
+"""Compare actual NumPy cue path and fallback on the same deterministic PCM."""
+import time, statistics, wave, os, io, json, hashlib
+from pathlib import Path
+import sys
+import numpy as np
+from unittest.mock import patch
+import mia_neural_voice as voice
+D=Path(os.environ['TMPDIR'])
+for rate,channels in [(24000,1),(22050,1),(48000,2)]:
+    buffer=io.BytesIO()
+    samples=np.random.default_rng(813).integers(-32768,32768,(rate*20+15)*channels,dtype='<i2')
+    for n in range(20):
+        samples[n*rate*channels:n*rate*channels+rate*channels//2]//=30 if n%2 else 100
+    with wave.open(buffer,'wb') as w:
+        w.setparams((channels,2,rate,0,'NONE',''))
+        w.writeframes(samples.tobytes())
+    payload=buffer.getvalue()
+    timings={'fallback':[],'vector':[]}
+    for i in range(9):
+        outputs=[]
+        for key in (['fallback','vector'] if i%2 else ['vector','fallback']):
+            with patch.dict(sys.modules,{'numpy':np if key=='vector' else None}):
+                t=time.perf_counter()
+                outputs.append(voice.wave_visemes(payload))
+                timings[key].append(round((time.perf_counter()-t)*1000,4))
+        assert outputs[0]==outputs[1]
+    result=dict(rate=rate,channels=channels,events=len(outputs[0]),pcm_digest=hashlib.sha256(payload).hexdigest(),milliseconds=timings,median_ms={k:statistics.median(v) for k,v in timings.items()})
+    print(result)
+    with (D/'cues.jsonl').open('a') as f:f.write(json.dumps(result)+'\n')

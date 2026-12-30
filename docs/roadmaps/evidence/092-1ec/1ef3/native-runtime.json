@@ -1,0 +1,32 @@
+{
+  "release_archive_sha256": "9dfd06783e12d2d03db426fa77497f380acea847b8b3ce1c24b9d6b11b401e9b",
+  "launch_arguments": [
+    "llama-server",
+    "-m",
+    "/tmp/mia-1ef3-model/blobs/sha256-85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
+    "--alias",
+    "pinned-qwen3",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "11593",
+    "-ngl",
+    "0",
+    "-t",
+    "2",
+    "-tb",
+    "2",
+    "-c",
+    "8192",
+    "-b",
+    "512",
+    "--parallel",
+    "1",
+    "-fa",
+    "on",
+    "--reasoning",
+    "off"
+  ],
+  "--version": "version: 1.1.1-dev (build 13171, commit 88405c1af)\nbuilt with GNU 11.4.0 for Linux x86_64",
+  "--list-devices": "Available devices:\n  (none)"
+}

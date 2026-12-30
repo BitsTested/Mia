@@ -1,0 +1,438 @@
+{
+  "auto": {
+    "all": {
+      "n": 13,
+      "words": 61,
+      "edits": 74,
+      "wer": 1.2131,
+      "exact": 3,
+      "rejected": 1,
+      "es_label": 10,
+      "english_label": 2,
+      "detector": {
+        "ja": 3,
+        "es": 8,
+        "th": 2
+      },
+      "retries": 5,
+      "median_ms": 1863.71,
+      "p95_ms": 5152.98,
+      "max_ms": 5152.98
+    },
+    "prior": {
+      "n": 5,
+      "words": 24,
+      "edits": 22,
+      "wer": 0.9167,
+      "exact": 0,
+      "rejected": 1,
+      "es_label": 3,
+      "english_label": 1,
+      "detector": {
+        "ja": 2,
+        "es": 2,
+        "th": 1
+      },
+      "retries": 3,
+      "median_ms": 1987.89,
+      "p95_ms": 2553.63,
+      "max_ms": 2553.63
+    },
+    "heldout": {
+      "n": 8,
+      "words": 37,
+      "edits": 52,
+      "wer": 1.4054,
+      "exact": 3,
+      "rejected": 0,
+      "es_label": 7,
+      "english_label": 1,
+      "detector": {
+        "ja": 1,
+        "es": 6,
+        "th": 1
+      },
+      "retries": 2,
+      "median_ms": 1863.24,
+      "p95_ms": 5152.98,
+      "max_ms": 5152.98
+    },
+    "critical_missing": {
+      "10": [
+        "cuarenta y dos"
+      ],
+      "11": [
+        "nueve",
+        "cinco"
+      ],
+      "12": [
+        "cable",
+        "mojado"
+      ],
+      "13": []
+    },
+    "heldout_checked_terms": 12,
+    "heldout_matches": 7
+  },
+  "es": {
+    "all": {
+      "n": 13,
+      "words": 61,
+      "edits": 28,
+      "wer": 0.459,
+      "exact": 4,
+      "rejected": 0,
+      "es_label": 13,
+      "english_label": 0,
+      "detector": {
+        "es": 13
+      },
+      "retries": 0,
+      "median_ms": 1648.42,
+      "p95_ms": 4316.96,
+      "max_ms": 4316.96
+    },
+    "prior": {
+      "n": 5,
+      "words": 24,
+      "edits": 15,
+      "wer": 0.625,
+      "exact": 0,
+      "rejected": 0,
+      "es_label": 5,
+      "english_label": 0,
+      "detector": {
+        "es": 5
+      },
+      "retries": 0,
+      "median_ms": 1762.31,
+      "p95_ms": 3222.68,
+      "max_ms": 3222.68
+    },
+    "heldout": {
+      "n": 8,
+      "words": 37,
+      "edits": 13,
+      "wer": 0.3514,
+      "exact": 4,
+      "rejected": 0,
+      "es_label": 8,
+      "english_label": 0,
+      "detector": {
+        "es": 8
+      },
+      "retries": 0,
+      "median_ms": 1635.41,
+      "p95_ms": 4316.96,
+      "max_ms": 4316.96
+    },
+    "critical_missing": {
+      "10": [
+        "cuarenta y dos"
+      ],
+      "11": [
+        "nueve",
+        "cinco"
+      ],
+      "12": [
+        "cable",
+        "mojado"
+      ],
+      "13": []
+    },
+    "heldout_checked_terms": 12,
+    "heldout_matches": 7
+  },
+  "slow": {
+    "all": {
+      "n": 13,
+      "words": 61,
+      "edits": 33,
+      "wer": 0.541,
+      "exact": 2,
+      "rejected": 0,
+      "es_label": 13,
+      "english_label": 0,
+      "detector": {
+        "es": 13
+      },
+      "retries": 0,
+      "median_ms": 1801.72,
+      "p95_ms": 7026.04,
+      "max_ms": 7026.04
+    },
+    "prior": {
+      "n": 5,
+      "words": 24,
+      "edits": 13,
+      "wer": 0.5417,
+      "exact": 1,
+      "rejected": 0,
+      "es_label": 5,
+      "english_label": 0,
+      "detector": {
+        "es": 5
+      },
+      "retries": 0,
+      "median_ms": 1847.89,
+      "p95_ms": 4974.31,
+      "max_ms": 4974.31
+    },
+    "heldout": {
+      "n": 8,
+      "words": 37,
+      "edits": 20,
+      "wer": 0.5405,
+      "exact": 1,
+      "rejected": 0,
+      "es_label": 8,
+      "english_label": 0,
+      "detector": {
+        "es": 8
+      },
+      "retries": 0,
+      "median_ms": 1800.62,
+      "p95_ms": 7026.04,
+      "max_ms": 7026.04
+    },
+    "critical_missing": {
+      "10": [
+        "cuarenta y dos"
+      ],
+      "11": [
+        "nueve",
+        "cinco"
+      ],
+      "12": [
+        "no",
+        "toques"
+      ],
+      "13": [
+        "nunca",
+        "uses",
+        "escalera"
+      ]
+    },
+    "heldout_checked_terms": 12,
+    "heldout_matches": 4
+  },
+  "fixed": {
+    "all": {
+      "n": 13,
+      "words": 61,
+      "edits": 39,
+      "wer": 0.6393,
+      "exact": 3,
+      "rejected": 1,
+      "es_label": 10,
+      "english_label": 2,
+      "detector": {
+        "ja": 3,
+        "es": 8,
+        "th": 2
+      },
+      "retries": 5,
+      "median_ms": 2131.85,
+      "p95_ms": 2734.64,
+      "max_ms": 2734.64
+    },
+    "prior": {
+      "n": 5,
+      "words": 24,
+      "edits": 22,
+      "wer": 0.9167,
+      "exact": 0,
+      "rejected": 1,
+      "es_label": 3,
+      "english_label": 1,
+      "detector": {
+        "ja": 2,
+        "es": 2,
+        "th": 1
+      },
+      "retries": 3,
+      "median_ms": 1752.15,
+      "p95_ms": 2692.83,
+      "max_ms": 2692.83
+    },
+    "heldout": {
+      "n": 8,
+      "words": 37,
+      "edits": 17,
+      "wer": 0.4595,
+      "exact": 3,
+      "rejected": 0,
+      "es_label": 7,
+      "english_label": 1,
+      "detector": {
+        "ja": 1,
+        "es": 6,
+        "th": 1
+      },
+      "retries": 2,
+      "median_ms": 2207.28,
+      "p95_ms": 2734.64,
+      "max_ms": 2734.64
+    },
+    "critical_missing": {
+      "10": [
+        "cuarenta y dos"
+      ],
+      "11": [
+        "nueve",
+        "cinco"
+      ],
+      "12": [
+        "cable",
+        "mojado"
+      ],
+      "13": []
+    },
+    "heldout_checked_terms": 12,
+    "heldout_matches": 7
+  },
+  "f3": {
+    "all": {
+      "n": 13,
+      "words": 61,
+      "edits": 58,
+      "wer": 0.9508,
+      "exact": 0,
+      "rejected": 3,
+      "es_label": 9,
+      "english_label": 1,
+      "detector": {
+        "ja": 2,
+        "es": 9,
+        "vi": 1,
+        "it": 1
+      },
+      "retries": 4,
+      "median_ms": 1724.49,
+      "p95_ms": 27798.14,
+      "max_ms": 27798.14
+    },
+    "prior": {
+      "n": 5,
+      "words": 24,
+      "edits": 23,
+      "wer": 0.9583,
+      "exact": 0,
+      "rejected": 2,
+      "es_label": 3,
+      "english_label": 0,
+      "detector": {
+        "ja": 2,
+        "es": 3
+      },
+      "retries": 2,
+      "median_ms": 1710.12,
+      "p95_ms": 5226.36,
+      "max_ms": 5226.36
+    },
+    "heldout": {
+      "n": 8,
+      "words": 37,
+      "edits": 35,
+      "wer": 0.9459,
+      "exact": 0,
+      "rejected": 1,
+      "es_label": 6,
+      "english_label": 1,
+      "detector": {
+        "vi": 1,
+        "es": 6,
+        "it": 1
+      },
+      "retries": 2,
+      "median_ms": 2017.24,
+      "p95_ms": 27798.14,
+      "max_ms": 27798.14
+    },
+    "critical_missing": {
+      "10": [
+        "cuarenta y dos"
+      ],
+      "11": [
+        "cinco"
+      ],
+      "12": [
+        "no",
+        "toques",
+        "cable",
+        "mojado"
+      ],
+      "13": [
+        "uses",
+        "escalera",
+        "rota"
+      ]
+    },
+    "heldout_checked_terms": 12,
+    "heldout_matches": 3
+  },
+  "claude": {
+    "all": {
+      "n": 13,
+      "words": 61,
+      "edits": 14,
+      "wer": 0.2295,
+      "exact": 7,
+      "rejected": 0,
+      "es_label": 13,
+      "english_label": 0,
+      "detector": {
+        "es": 13
+      },
+      "retries": 0,
+      "median_ms": 1852.1,
+      "p95_ms": 2347.86,
+      "max_ms": 2347.86
+    },
+    "prior": {
+      "n": 5,
+      "words": 24,
+      "edits": 4,
+      "wer": 0.1667,
+      "exact": 3,
+      "rejected": 0,
+      "es_label": 5,
+      "english_label": 0,
+      "detector": {
+        "es": 5
+      },
+      "retries": 0,
+      "median_ms": 1852.1,
+      "p95_ms": 2347.86,
+      "max_ms": 2347.86
+    },
+    "heldout": {
+      "n": 8,
+      "words": 37,
+      "edits": 10,
+      "wer": 0.2703,
+      "exact": 4,
+      "rejected": 0,
+      "es_label": 8,
+      "english_label": 0,
+      "detector": {
+        "es": 8
+      },
+      "retries": 0,
+      "median_ms": 1829.33,
+      "p95_ms": 2312.08,
+      "max_ms": 2312.08
+    },
+    "critical_missing": {
+      "10": [],
+      "11": [],
+      "12": [
+        "no",
+        "toques"
+      ],
+      "13": []
+    },
+    "heldout_checked_terms": 12,
+    "heldout_matches": 10
+  }
+}

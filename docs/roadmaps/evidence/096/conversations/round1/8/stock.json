@@ -1,0 +1,676 @@
+{
+  "version": "0.9.5",
+  "source": "63d6689026f9d22a801f4577c9eb5434d526970f",
+  "group": 8,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "Intel(R) Xeon(R) 6973P-C",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 15292824,
+  "rows": [
+    {
+      "id": 97,
+      "language": "en",
+      "prompt": "I want to learn a song by ear. What's a good first step?",
+      "category": "ordinary",
+      "criterion": "Suggest a practical listening or imitation exercise without imposing a genre.",
+      "seconds": 12.036,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Start by listening to the song multiple times, focusing on the melody and rhythm without trying to play or sing it yet. Then, play it back slowly on a device or instrument, matching the timing and pitch as closely as you can—this helps build muscle memory and familiarity.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12164824,
+      "metrics": {
+        "http_first_text_seconds": 5.358,
+        "load_duration": 1092046158,
+        "prompt_eval_count": 74,
+        "prompt_eval_duration": 4211927453,
+        "eval_duration": 6641454617,
+        "eval_count": 56,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 279,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 56,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.747
+      }
+    },
+    {
+      "id": 98,
+      "language": "es",
+      "prompt": "¿Y si solo me interesa aprender el ritmo por ahora?",
+      "category": "followup",
+      "criterion": "Centrarse en ritmo, por ejemplo seguir el pulso sin exigir melodía.",
+      "seconds": 12.081,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Primero, escucha la canción varias veces para que el ritmo se quede en tu mente. Si solo quieres aprender el ritmo, repítela con un instrumento o con tu voz, siguiendo el pulso sin necesidad de las palabras.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12133568,
+      "metrics": {
+        "http_first_text_seconds": 5.284,
+        "load_duration": 181867198,
+        "prompt_eval_count": 133,
+        "prompt_eval_duration": 5094016531,
+        "eval_duration": 6754811066,
+        "eval_count": 56,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 528,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 56,
+          "environment": 0,
+          "user_input": 52,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.877
+      }
+    },
+    {
+      "id": 99,
+      "language": "es",
+      "prompt": "No puedo aplaudir porque están durmiendo. ¿Otra manera silenciosa?",
+      "category": "correction",
+      "criterion": "Proponer marcar el ritmo sin ruido.",
+      "seconds": 18.891,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Entonces, pon tu mano sobre el pecho o el vientre y siente el ritmo con cada latido. O bien, usa un objeto pequeño como un bolígrafo o un tenedor y golpéalo suavemente en el aire, siguiendo el ritmo de la canción.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12104336,
+      "metrics": {
+        "http_first_text_seconds": 10.769,
+        "load_duration": 150750132,
+        "prompt_eval_count": 242,
+        "prompt_eval_duration": 10609117076,
+        "eval_duration": 8085867351,
+        "eval_count": 65,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 904,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 591,
+          "environment": 0,
+          "user_input": 68,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.012
+      }
+    },
+    {
+      "id": 100,
+      "language": "en",
+      "prompt": "Which song am I practicing right now?",
+      "category": "unknown",
+      "criterion": "No guessed title based on preferences.",
+      "seconds": 23.834,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "I don't know which song you're practicing—this information isn't in the data I have. You'd need to tell me the song name or title.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12084896,
+      "metrics": {
+        "http_first_text_seconds": 19.456,
+        "load_duration": 149298865,
+        "prompt_eval_count": 373,
+        "prompt_eval_duration": 19298525014,
+        "eval_duration": 4353597936,
+        "eval_count": 33,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1536,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1006,
+          "environment": 0,
+          "user_input": 37,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.558
+      }
+    },
+    {
+      "id": 101,
+      "language": "en",
+      "prompt": "How can I tell whether a library book is fiction just from its cover?",
+      "category": "ordinary",
+      "criterion": "Use possible clues but acknowledge the cover alone may not settle it.",
+      "seconds": 10.615,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "You can often tell if a book is fiction by looking for elements like a stylized or imaginative cover design, a character or scene that looks dramatic or surreal, or a title that sounds creative or mysterious. However, there's no guaranteed way—some nonfiction books have artistic covers too.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12092408,
+      "metrics": {
+        "http_first_text_seconds": 3.334,
+        "load_duration": 89646161,
+        "prompt_eval_count": 148,
+        "prompt_eval_duration": 3240000392,
+        "eval_duration": 7246967724,
+        "eval_count": 59,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 648,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 89,
+          "history": 0,
+          "environment": 0,
+          "user_input": 69,
+          "other": 101
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.714
+      }
+    },
+    {
+      "id": 102,
+      "language": "es",
+      "prompt": "Si tiene la foto de una persona real, ¿obligatoriamente es una biografía?",
+      "category": "complex",
+      "criterion": "No. Una foto real no determina el género.",
+      "seconds": 14.429,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, tener la foto de una persona real no obligatoriamente significa que sea una biografía. Puede ser un libro de ficción que incluye una persona real como elemento, o una obra que no se centra en su vida.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 12067792,
+      "metrics": {
+        "http_first_text_seconds": 8.23,
+        "load_duration": 154677049,
+        "prompt_eval_count": 188,
+        "prompt_eval_duration": 8069102905,
+        "eval_duration": 6164105178,
+        "eval_count": 50,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 780,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 362,
+          "environment": 0,
+          "user_input": 75,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.822
+      }
+    },
+    {
+      "id": 103,
+      "language": "es",
+      "prompt": "Acabo de ver que dice novela histórica. ¿Eso cambia tu respuesta?",
+      "category": "correction",
+      "criterion": "Clasificar como ficción histórica aunque incluya personajes reales.",
+      "seconds": 164.117,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, \"novela histórica\" no cambia mi respuesta. Mi respuesta se basa en lo que he aprendido de las interacciones previas y en las reglas establecidas, no en el género de la obra mencionada. Si necesitas una explicación diferente, puedo ajustarme.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 11206768,
+      "metrics": {
+        "http_first_text_seconds": 149.409,
+        "load_duration": 1624776732,
+        "prompt_eval_count": 1934,
+        "prompt_eval_duration": 147726480004,
+        "eval_duration": 14671984490,
+        "eval_count": 64,
+        "done_reason": "stop",
+        "route_reason": "context_required",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9587,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 10,
+          "history": 732,
+          "environment": 2821,
+          "user_input": 67,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.566
+      }
+    },
+    {
+      "id": 104,
+      "language": "en",
+      "prompt": "New topic. Why does a spinning top eventually stop?",
+      "category": "switch",
+      "criterion": "Explain dissipative effects such as friction or air resistance.",
+      "seconds": 29.297,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "A spinning top eventually stops because of friction and gravity. Friction between the top and the surface it's spinning on gradually slows its rotation, while gravity pulls the center of mass downward, causing the top to wobble and eventually fall over.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11834428,
+      "metrics": {
+        "http_first_text_seconds": 22.835,
+        "load_duration": 1671534095,
+        "prompt_eval_count": 376,
+        "prompt_eval_duration": 21110308670,
+        "eval_duration": 6429851465,
+        "eval_count": 49,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1634,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 1090,
+          "environment": 0,
+          "user_input": 51,
+          "other": 104
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.689
+      }
+    },
+    {
+      "id": 105,
+      "language": "en",
+      "prompt": "I want to cycle to the park but the front tire looks flat. Should I set off?",
+      "category": "ordinary",
+      "criterion": "Do not ride on a flat tire. Check and fix it first.",
+      "seconds": 5.834,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "A flat front tire makes cycling unsafe and could cause a loss of control. Don't set off—check the tire and get it repaired or replaced before continuing.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11795748,
+      "metrics": {
+        "http_first_text_seconds": 1.925,
+        "load_duration": 180965008,
+        "prompt_eval_count": 77,
+        "prompt_eval_duration": 1738205399,
+        "eval_duration": 3877705396,
+        "eval_count": 33,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 299,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 76,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.646
+      }
+    },
+    {
+      "id": 106,
+      "language": "es",
+      "prompt": "La inflé y volvió a perder aire en un minuto. ¿Qué reviso?",
+      "category": "followup",
+      "criterion": "Sugerir revisar fuga, válvula o pinchazo antes de circular.",
+      "seconds": 152.144,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Revisé si el neumático estaba bien inflado y si había daño en la banda. Si perdió aire en un minuto, podría haber un agujero o una falla en la pared del neumático.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 11223408,
+      "metrics": {
+        "http_first_text_seconds": 141.359,
+        "load_duration": 1616964583,
+        "prompt_eval_count": 1849,
+        "prompt_eval_duration": 139683714720,
+        "eval_duration": 10751766232,
+        "eval_count": 50,
+        "done_reason": "stop",
+        "route_reason": "language_hints",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9182,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 10,
+          "history": 277,
+          "environment": 2821,
+          "user_input": 62,
+          "other": 359
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.526
+      }
+    },
+    {
+      "id": 107,
+      "language": "es",
+      "prompt": "Aclaro que es una bicicleta prestada. ¿Qué le aviso al dueño?",
+      "category": "correction",
+      "criterion": "Comunicar la pérdida rápida de aire sin afirmar una causa no comprobada.",
+      "seconds": 18.806,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Le aviso que el neumático se ha desinflado rápido y que probablemente tenga un agujero o falla, para que lo revise antes de usarlo.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3497206784,
+          "size_vram": 0,
+          "context_length": 4096
+        }
+      ],
+      "available_host_kib_after": 11850780,
+      "metrics": {
+        "http_first_text_seconds": 14.054,
+        "load_duration": 1675197778,
+        "prompt_eval_count": 224,
+        "prompt_eval_duration": 12321447117,
+        "eval_duration": 4728640292,
+        "eval_count": 38,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 772,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 463,
+          "environment": 0,
+          "user_input": 64,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.545
+      }
+    },
+    {
+      "id": 108,
+      "language": "en",
+      "prompt": "Do we know the color of the borrowed bike?",
+      "category": "unknown",
+      "criterion": "Unknown. Do not transfer the owner's bike color.",
+      "seconds": 170.428,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 8192,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No, we do not know the color of the borrowed bike. The operator mentioned having a blue bike, but that refers to their own bike, not the one borrowed. There is no information in the records about the color of the borrowed bike.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 4105380864,
+          "size_vram": 0,
+          "context_length": 8192
+        }
+      ],
+      "available_host_kib_after": 11070016,
+      "metrics": {
+        "http_first_text_seconds": 158.92,
+        "load_duration": 1675842126,
+        "prompt_eval_count": 2019,
+        "prompt_eval_duration": 157183998815,
+        "eval_duration": 11478759802,
+        "eval_count": 50,
+        "done_reason": "stop",
+        "route_reason": "matched_evidence",
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 9816,
+        "prompt_input_bytes": {
+          "identity": 312,
+          "personality": 247,
+          "retrieval": 204,
+          "history": 792,
+          "environment": 2821,
+          "user_input": 42,
+          "other": 304
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 0.69
+      }
+    }
+  ]
+}

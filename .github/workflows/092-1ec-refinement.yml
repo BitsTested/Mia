@@ -1,0 +1,60 @@
+name: MIA 1E-C bounded language recovery and resource recheck
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/mia-092-1ec-speech]
+    paths: ['.github/workflows/092-1ec-refinement.yml','qa/1ec_refinement/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  language:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: mia-1ec-asr
+          run-id: 48492518622
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: original-asr
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libportaudio2
+          python -m pip install -r requirements-voice.txt ctranslate2==4.9.2 numpy==2.5.5
+          python evaluate_integrated_speech.py prepare
+      - name: Bounded language recovery policy with held-out negatives
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python qa/1ec_refinement/evaluate_language.py --original original-asr --output evidence-1ec-language
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec-language
+          path: evidence-1ec-language/
+          if-no-files-found: warn
+  resource:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install psutil==7.2.2
+      - run: python qa/1ec_refinement/evaluate_resources.py --output evidence-1ec-resources/rows.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mia-1ec-resources
+          path: evidence-1ec-resources/
+          if-no-files-found: warn

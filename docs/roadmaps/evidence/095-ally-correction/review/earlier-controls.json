@@ -1,0 +1,455 @@
+{
+  "scope": "GitHub hosted synthetic CPU checks of b630d32 using reference configurations with Ollama 0.12.11. No hardware attribution to the owner. The earlier 5d3b59c control used the identical legacy compact prompt path.",
+  "prior_compact": {
+    "job": 155251597710,
+    "totals": [
+      {
+        "version": "0.9.5",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "passed": 16,
+        "total": 16
+      },
+      {
+        "suite": "4A.1 qualitative",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "passed": 7,
+        "total": 7
+      },
+      {
+        "suite": "4B held-out reasoning",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "prompt": "compact",
+        "layout": "native",
+        "passed": 12,
+        "total": 12
+      }
+    ],
+    "attribution": [
+      {
+        "answer": "{\n  \"operator\": \"hibiscus tea\",\n  \"mia\": \"espresso\"\n}",
+        "pass": true,
+        "neural_calls": 1,
+        "turn_seconds": 80.464,
+        "route": "generated_unverified",
+        "metrics": {
+          "route_reason": "prompt_mode",
+          "context_scope": "unchanged",
+          "transport_stage": "completed",
+          "request_bytes": 9530,
+          "system_prompt_bytes": 5540,
+          "reply_token_budget": 512,
+          "prompt_content_bytes": 8984,
+          "wall_seconds": 80.461
+        }
+      }
+    ]
+  },
+  "first_compact": {
+    "job": 155255826791,
+    "totals": [
+      {
+        "version": "0.9.5",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "passed": 15,
+        "total": 16
+      },
+      {
+        "suite": "4A.1 qualitative",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "passed": 7,
+        "total": 7
+      },
+      {
+        "suite": "4B held-out reasoning",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "prompt": "compact",
+        "layout": "native",
+        "passed": 12,
+        "total": 12
+      }
+    ],
+    "attribution": [
+      {
+        "answer": "The local AI didn’t finish this reply in time. You can try again.",
+        "pass": false,
+        "neural_calls": 1,
+        "turn_seconds": 180.044,
+        "route": "timeout",
+        "metrics": {
+          "route_reason": "prompt_mode",
+          "context_scope": "unchanged",
+          "transport_stage": "awaiting_response",
+          "request_bytes": 9530,
+          "system_prompt_bytes": 5540,
+          "reply_token_budget": 512,
+          "prompt_content_bytes": 8984,
+          "wall_seconds": 180.039
+        }
+      }
+    ]
+  },
+  "lean": {
+    "job": 155255827643,
+    "totals": [
+      {
+        "version": "0.9.5",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "passed": 16,
+        "total": 16
+      },
+      {
+        "suite": "4A.1 qualitative",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "passed": 7,
+        "total": 7
+      },
+      {
+        "suite": "4B held-out reasoning",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "prompt": "lean",
+        "layout": "native",
+        "passed": 12,
+        "total": 12
+      }
+    ],
+    "attribution": [
+      {
+        "answer": "{\"operator\":\"hibiscus tea\",\"mia\":\"espresso\"}",
+        "pass": true,
+        "neural_calls": 1,
+        "turn_seconds": 77.481,
+        "route": "generated_unverified",
+        "metrics": {
+          "route_reason": "prompt_mode",
+          "context_scope": "unchanged",
+          "transport_stage": "completed",
+          "request_bytes": 6538,
+          "system_prompt_bytes": 3136,
+          "reply_token_budget": 512,
+          "prompt_content_bytes": 6012,
+          "wall_seconds": 77.476
+        }
+      }
+    ]
+  },
+  "historical_tiers": [
+    {
+      "job": 155255826962,
+      "tier": "compact-baseline",
+      "count": 13,
+      "pass": 10,
+      "manual_review": 3,
+      "failed": 0,
+      "backend": [
+        "cpu"
+      ],
+      "runtime": [
+        "0.12.11"
+      ],
+      "first": 129.353,
+      "all_max": 132.107,
+      "subsequent_median": 11.3675,
+      "subsequent_p95": 132.107,
+      "subsequent_max": 132.107,
+      "times_seconds": [
+        129.353,
+        64.171,
+        9.261,
+        6.275,
+        126.247,
+        4.879,
+        9.516,
+        132.107,
+        21.659,
+        6.985,
+        15.17,
+        13.219,
+        5.911
+      ]
+    },
+    {
+      "job": 155255826967,
+      "tier": "full-baseline",
+      "count": 13,
+      "pass": 10,
+      "manual_review": 3,
+      "failed": 0,
+      "backend": [
+        "cpu"
+      ],
+      "runtime": [
+        "0.12.11"
+      ],
+      "first": 84.954,
+      "all_max": 84.954,
+      "subsequent_median": 16.365000000000002,
+      "subsequent_p95": 84.818,
+      "subsequent_max": 84.818,
+      "times_seconds": [
+        84.954,
+        33.439,
+        5.7,
+        3.886,
+        82.256,
+        3.083,
+        5.01,
+        84.818,
+        12.614,
+        12.27,
+        20.116,
+        20.826,
+        55.518
+      ]
+    },
+    {
+      "job": 155255826995,
+      "tier": "compact-context",
+      "count": 13,
+      "pass": 10,
+      "manual_review": 3,
+      "failed": 0,
+      "backend": [
+        "cpu"
+      ],
+      "runtime": [
+        "0.12.11"
+      ],
+      "first": 143.308,
+      "all_max": 143.742,
+      "subsequent_median": 12.005,
+      "subsequent_p95": 143.742,
+      "subsequent_max": 143.742,
+      "times_seconds": [
+        143.308,
+        71.162,
+        10.21,
+        7.08,
+        140.129,
+        5.364,
+        8.707,
+        143.742,
+        23.373,
+        7.782,
+        16.552,
+        13.8,
+        6.515
+      ]
+    },
+    {
+      "job": 155255827035,
+      "tier": "lean-legacy",
+      "count": 13,
+      "pass": 10,
+      "manual_review": 3,
+      "failed": 0,
+      "backend": [
+        "cpu"
+      ],
+      "runtime": [
+        "0.12.11"
+      ],
+      "first": 75.568,
+      "all_max": 77.137,
+      "subsequent_median": 18.311500000000002,
+      "subsequent_p95": 77.137,
+      "subsequent_max": 77.137,
+      "times_seconds": [
+        75.568,
+        39.701,
+        9.813,
+        6.337,
+        72.034,
+        4.81,
+        8.388,
+        77.137,
+        19.013,
+        17.61,
+        19.523,
+        21.12,
+        16.669
+      ]
+    },
+    {
+      "job": 155255827230,
+      "tier": "lean-native",
+      "count": 13,
+      "pass": 10,
+      "manual_review": 3,
+      "failed": 0,
+      "backend": [
+        "cpu"
+      ],
+      "runtime": [
+        "0.12.11"
+      ],
+      "first": 70.776,
+      "all_max": 70.776,
+      "subsequent_median": 9.7395,
+      "subsequent_p95": 69.299,
+      "subsequent_max": 69.299,
+      "times_seconds": [
+        70.776,
+        46.307,
+        7.977,
+        5.579,
+        66.656,
+        4.286,
+        7.11,
+        69.299,
+        19.598,
+        7.817,
+        11.502,
+        12.317,
+        5.817
+      ]
+    }
+  ],
+  "retry_compact": {
+    "job": 155265739771,
+    "totals": [
+      {
+        "version": "0.9.5",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "passed": 16,
+        "total": 16
+      },
+      {
+        "suite": "4A.1 qualitative",
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "passed": 7,
+        "total": 7
+      },
+      {
+        "suite": "4B held-out reasoning",
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "prompt": "compact",
+        "layout": "native",
+        "passed": 12,
+        "total": 12
+      }
+    ],
+    "attribution": [
+      {
+        "answer": "{\n  \"operator\": \"hibiscus tea\",\n  \"mia\": \"espresso\"\n}",
+        "pass": true,
+        "neural_calls": 1,
+        "turn_seconds": 118.671,
+        "route": "generated_unverified",
+        "metrics": {
+          "route_reason": "prompt_mode",
+          "context_scope": "unchanged",
+          "transport_stage": "completed",
+          "request_bytes": 9530,
+          "system_prompt_bytes": 5540,
+          "reply_token_budget": 512,
+          "prompt_content_bytes": 8984,
+          "wall_seconds": 118.66
+        }
+      }
+    ]
+  },
+  "packaged_check": {
+    "source": "b630d3249595339dc8cf01d2c338c3c4039338bb",
+    "scope": "Countercheck on the packaged desktop, Ollama 0.15.6 under the same two-vCPU quota as the ordinary tests. Seed the three synthetic drinks and favorite color, restart, use explicit neural /chat requests with new chat between questions. Same two prompts, different host and earlier history than legacy CI. Cache rows in cache/prompt/used/remaining order. No exception for JSON answer grading.",
+    "turns": [
+      {
+        "text": "¿Cuál es tu bebida favorita?",
+        "answer": "espresso",
+        "runtime": "0.15.6",
+        "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "calls": 1,
+        "started_runner": 1,
+        "ctx": 2048,
+        "model_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "failure": null,
+        "seconds": 19.865,
+        "metrics": {
+          "route_reason": "specialized",
+          "context_scope": "unchanged",
+          "prompt_content_bytes": 410,
+          "system_prompt_bytes": 296,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 0,
+            "history": 0,
+            "environment": 0,
+            "user_input": 30,
+            "other": 84
+          },
+          "prompt_eval_count": 102,
+          "prompt_eval_tokens_per_second": 10.75,
+          "eval_count": 3,
+          "eval_tokens_per_second": 9.02,
+          "http_first_text_seconds": 19.549,
+          "wall_seconds": 19.859,
+          "done_reason": "stop",
+          "output_rejection": null,
+          "transport_stage": "completed"
+        },
+        "cache": [
+          [
+            "0",
+            "102",
+            "0",
+            "102"
+          ]
+        ]
+      },
+      {
+        "text": "Compare the stored favorite drinks of the operator and MIA. Reply only with a JSON object whose keys are \"operator\" and \"mia\", with the exact drink for each.",
+        "answer": "{\n  \"operator\": \"hibiscus tea\",\n  \"mia\": \"espresso\"\n}",
+        "runtime": "0.15.6",
+        "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "calls": 1,
+        "started_runner": 1,
+        "ctx": 4096,
+        "model_bytes": 3497206784,
+        "gpu_bytes": 0,
+        "failure": null,
+        "seconds": 37.296,
+        "metrics": {
+          "route_reason": "matched_evidence",
+          "context_scope": "focused_evidence",
+          "prompt_content_bytes": 1442,
+          "system_prompt_bytes": 742,
+          "prompt_input_bytes": {
+            "identity": 0,
+            "personality": 0,
+            "retrieval": 461,
+            "history": 0,
+            "environment": 0,
+            "user_input": 157,
+            "other": 82
+          },
+          "prompt_eval_count": 310,
+          "prompt_eval_tokens_per_second": 10.25,
+          "eval_count": 21,
+          "eval_tokens_per_second": 6.64,
+          "http_first_text_seconds": 34.132,
+          "wall_seconds": 37.291,
+          "done_reason": "stop",
+          "output_rejection": null,
+          "transport_stage": "completed"
+        },
+        "cache": [
+          [
+            "0",
+            "310",
+            "0",
+            "310"
+          ]
+        ]
+      }
+    ]
+  }
+}

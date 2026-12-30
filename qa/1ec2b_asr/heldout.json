@@ -1,0 +1,189 @@
+{
+  "scope": "Frozen before inference; synthetic independent new cases, no human claim or reference prompting.",
+  "cases": [
+    {
+      "id": "B01",
+      "expected_language": "en",
+      "group": "name",
+      "parts": [
+        [
+          "en-us",
+          "My name is Julian Whitaker, not William."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "My name is Julian Whitaker, not William.",
+      "corpus": "new_synthetic"
+    },
+    {
+      "id": "B02",
+      "expected_language": "es",
+      "group": "name",
+      "parts": [
+        [
+          "es-419",
+          "Mi apellido es Arismendi, no Mendoza."
+        ]
+      ],
+      "condition": "quiet",
+      "reference": "Mi apellido es Arismendi, no Mendoza.",
+      "corpus": "new_synthetic"
+    },
+    {
+      "id": "B03",
+      "expected_language": "en",
+      "group": "birthday",
+      "parts": [
+        [
+          "en-gb",
+          "My birthday is March twenty third, nineteen ninety four."
+        ]
+      ],
+      "condition": "noise",
+      "reference": "My birthday is March twenty third, nineteen ninety four.",
+      "corpus": "new_synthetic"
+    },
+    {
+      "id": "B04",
+      "expected_language": "es",
+      "group": "birthday",
+      "parts": [
+        [
+          "es-419",
+          "Nací el nueve de agosto de mil novecientos ochenta y ocho."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Nací el nueve de agosto de mil novecientos ochenta y ocho.",
+      "corpus": "new_synthetic"
+    },
+    {
+      "id": "B05",
+      "expected_language": "en",
+      "group": "number",
+      "parts": [
+        [
+          "en-us",
+          "The code is zero six zero three."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "The code is zero six zero three.",
+      "corpus": "new_synthetic"
+    },
+    {
+      "id": "B06",
+      "expected_language": "es",
+      "group": "number",
+      "parts": [
+        [
+          "es-419",
+          "Son cuatro coma veinticinco litros, no cuarenta y dos."
+        ]
+      ],
+      "condition": "quiet",
+      "reference": "Son cuatro coma veinticinco litros, no cuarenta y dos.",
+      "corpus": "new_synthetic"
+    },
+    {
+      "id": "B07",
+      "expected_language": "en",
+      "group": "negation",
+      "parts": [
+        [
+          "en-us",
+          "Do not erase seventeen files; save all of them."
+        ]
+      ],
+      "condition": "noise",
+      "reference": "Do not erase seventeen files; save all of them.",
+      "corpus": "new_synthetic"
+    },
+    {
+      "id": "B08",
+      "expected_language": "es",
+      "group": "negation",
+      "parts": [
+        [
+          "es-419",
+          "No cambies la fecha del lunes al martes."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "No cambies la fecha del lunes al martes.",
+      "corpus": "new_synthetic"
+    },
+    {
+      "id": "B09",
+      "expected_language": null,
+      "group": "mixed",
+      "parts": [
+        [
+          "en-us",
+          "Please keep the black bag,"
+        ],
+        [
+          "es-419",
+          "no la bolsa azul."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "Please keep the black bag, no la bolsa azul.",
+      "corpus": "new_synthetic"
+    },
+    {
+      "id": "B10",
+      "expected_language": null,
+      "group": "mixed",
+      "parts": [
+        [
+          "es-419",
+          "No cierres la ventana."
+        ],
+        [
+          "en-us",
+          "Leave it open until six."
+        ]
+      ],
+      "condition": "quiet",
+      "reference": "No cierres la ventana. Leave it open until six.",
+      "corpus": "new_synthetic"
+    },
+    {
+      "id": "B11",
+      "expected_language": null,
+      "group": "mixed",
+      "parts": [
+        [
+          "es-419",
+          "Mi hermano se llama Rafael,"
+        ],
+        [
+          "en-us",
+          "not Gabriel."
+        ]
+      ],
+      "condition": "noise",
+      "reference": "Mi hermano se llama Rafael, not Gabriel.",
+      "corpus": "new_synthetic"
+    },
+    {
+      "id": "B12",
+      "expected_language": null,
+      "group": "mixed",
+      "parts": [
+        [
+          "en-us",
+          "The code is zero nine two,"
+        ],
+        [
+          "es-419",
+          "no el cero dos nueve."
+        ]
+      ],
+      "condition": "clean",
+      "reference": "The code is zero nine two, no el cero dos nueve.",
+      "corpus": "new_synthetic"
+    }
+  ]
+}

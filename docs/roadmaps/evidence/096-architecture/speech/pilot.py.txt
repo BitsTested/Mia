@@ -1,0 +1,47 @@
+"""Exploratory check of wider bilingual detection on development data only."""
+from pathlib import Path
+import sys, os, numpy as np, hashlib, json, time
+import mia_voice as v, mia_desktop_session as ui
+from faster_whisper import WhisperModel
+sys.path.insert(0,'qa/1ef7')
+from asr import PIN,SHA,words,errors
+from evaluate_voice import reject_network
+from unittest.mock import patch
+d=Path(os.environ['TMPDIR'])
+p=Path(os.environ['PRIOR'])
+path=next(Path(os.environ['WHISPER_CACHE']).glob('models*/snapshots/'+PIN))
+assert hashlib.file_digest(open(path/'model.bin','rb'),'sha256').hexdigest()==SHA
+model=WhisperModel(str(path),device='cpu',compute_type='int8',cpu_threads=1,local_files_only=True)
+sys.addaudithook(reject_network)
+sp=v.LocalSpeech();sp.model=model
+session=ui.DesktopSession(d/'probe'/'probe.db',object(),sp,selective_repair=True)
+baseline=v.LocalSpeech._segments
+def score(*args,**kw):
+    segments,meta=baseline(*args,**kw)
+    scores.append(dict(top=meta.language,p=round(meta.language_probability,4),en_es={k:round(v,4) for k,v in meta.all_language_probs or [] if k in ('en','es')}))
+    if len(scores)==1 and .5<=meta.language_probability<.85:
+        meta.language_probability=.499
+    return segments,meta
+sp._segments=score
+for idx in [27,51,53,63,62,12,13,14,15,(37,15),(14,12),(14,49),(13,0)]:
+    base=d if isinstance(idx,int) and idx in range(12,16) else p
+    cases=json.loads((base/('clips.json' if base==d else 'cases.json')).read_text())
+    if isinstance(idx,tuple):
+        audio=np.concatenate((np.load(base/f'{idx[0]}.npy'),np.zeros(4480,dtype='f'),np.load(base/f'{idx[1]}.npy')))
+        ref=' '.join(cases[i]['reference'] for i in idx)
+        lang=cases[idx[0]]['prior']
+    else:
+        audio=np.load(base/f'{idx}.npy')
+        ref=cases[idx]['reference']
+        lang=cases[idx].get('prior') or ('en' if cases[idx]['lang']=='es' else 'es')
+    session.mind.language=lang
+    sp.record=lambda *a,**kw:audio
+    scores=[]
+    t=time.perf_counter()
+    try:heard=session.listen(lambda _:None)['original']
+    except ValueError:heard=''
+    session.discard()
+    record=dict(source=idx,ms=round((time.perf_counter()-t)*1000,2),reference=ref,heard=heard,gap=v._clause_break(audio),scores=scores,errors=errors(words(ref),words(heard)))
+    print(record,flush=True)
+    with (d/'pilot.jsonl').open('a') as f:f.write(json.dumps(record,ensure_ascii=False)+'\n')
+session.close()

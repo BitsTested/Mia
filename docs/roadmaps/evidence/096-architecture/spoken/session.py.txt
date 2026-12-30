@@ -1,0 +1,127 @@
+"""Prerecorded synthetic voice turns. Only confirm exact matching transcripts."""
+from pathlib import Path
+import sys, json, os, time, resource, hashlib, wave, io, urllib.request, importlib.metadata
+from unittest.mock import patch
+from threading import Event
+import mia_neural_voice as voice, mia_voice, mia_desktop_session, mia_mind
+from mia_mind import LocalModel, DEFAULT_MODEL
+import numpy as np
+
+source = '3a19c4f0d186879320569f65b4272bb6c6bc3fc2'
+package = 'a4787cd62edf69a1035748d408b5ab3a8627cd8cfd6fb2efb35f4973e2a6bd31'
+for module in (voice, mia_voice, mia_desktop_session, mia_mind):
+    assert Path(module.__file__).resolve().parent == Path(os.environ['APP']).resolve()
+assert hashlib.sha256(Path(os.environ['PACKAGE']).read_bytes()).hexdigest() == package
+D=Path(os.environ['TMPDIR'])
+out = D.parent/'results'/'endtoend.json'
+assert not out.exists()
+pcm = Path(os.environ['PCM'])
+sys.path.insert(0,os.environ['MIA_REPO']+'/qa/1ef7')
+from asr import PIN, SHA
+p=next(Path(os.environ['WHISPER_CACHE']).glob('models*/snapshots/'+PIN))
+assert hashlib.file_digest(open(p/'model.bin','rb'),'sha256').hexdigest()==SHA
+port=int(sys.argv[1])
+
+def local_only(event, args):
+    if event == 'socket.connect':
+        address=args[1]
+        if not (isinstance(address,tuple) and address[0]=='127.0.0.1' and address[1]==port):
+            raise PermissionError('External connection denied during synthetic examination')
+
+sys.addaudithook(local_only)
+
+def api(method):
+    return json.load(urllib.request.urlopen(f'http://127.0.0.1:{port}/api/{method}', timeout=4))
+
+def placement():
+    return [{k:v.get(k) for k in ('size','size_vram','context_length','digest')} for v in api('ps')['models']]
+
+class TestSpeech(mia_voice.LocalSpeech):
+    def load(self,download=False):
+        from faster_whisper import WhisperModel
+        self.model=WhisperModel(str(p),device='cpu',compute_type='int8',cpu_threads=2,local_files_only=True)
+        return self.model
+    def record(self,*args,**kw):
+        return self.audio
+
+version = api('version')['version']
+assert version=='0.15.6'
+d=next(v['digest'] for v in api('tags')['models'] if v['name']==DEFAULT_MODEL)
+assert d=='0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0'
+assert not placement()
+model=LocalModel(DEFAULT_MODEL,ordinary_prompt=True,stream=True,api_port=port,cpu_threads=2,context_size=2048,gpu_layers=0)
+model.cancel_event=Event()
+speech=TestSpeech()
+db = D/'pipe'/'m.db'
+assert not db.exists()
+session=mia_desktop_session.DesktopSession(db, model,speech, selective_repair=True)
+session.configure('auto',True,None)
+session.speech_stop=Event()
+other=Path(os.environ['OTHER'])
+cases=json.loads((pcm/'cases.json').read_text())
+cases[10]=json.loads((other/'clips.json').read_text())[10]
+import runpy,queue
+worker=object.__new__(runpy.run_path(str(Path(os.environ['APP'])/'mia_desktop.pyw'))['Worker'])
+worker.events=queue.Queue()
+
+report={'scope':'Hosted Linux CPU, 2 vCPU quota. Synthetic eSpeak NG 16 kHz inputs. Auto detection. Explicit harness confirmation only for exact reference matches. Real local Ollama and Dora WAV readiness. No live mic, human review delay or physical playback.',
+        'source':source,'package_sha256':package,'runtime':version,'model':DEFAULT_MODEL,'digest':d,
+        'asr_sha256':SHA,'asr_snapshot':PIN,'voice_assets':{n:voice.ASSET_INTEGRITY[n] for n,_ in voice.ASSETS['Dora']},
+        'libraries':{k:importlib.metadata.version(k) for k in ['faster-whisper','ctranslate2','kokoro-onnx','onnxruntime']},
+        'preferences':{k:session.preferences()[k] for k in ('language','voice','regional_voice','speech_rate')},
+        'configured':{'cpu_threads':2,'context':2048,'gpu_layers':0,'asr_threads':2},'turns':[]}
+def save():
+    out.write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n')
+try:
+    for cid in map(int,sys.argv[2:]):
+        row=cases[cid].copy()
+        row.pop('prior',None)
+        row['utc_start']=time.time()
+        speech.audio=np.load((other if cid==10 else pcm)/f'{cid}.npy',allow_pickle=False)
+        row['input_sha256']=hashlib.sha256(speech.audio.tobytes()).hexdigest()
+        row['input_seconds']=round(len(speech.audio)/16000,4)
+        row['resident_before']=placement()
+        sink=[]
+        report['turns'].append(row)
+        t=time.perf_counter()
+        def ms():
+            return round((time.perf_counter()-t)*1000,3)
+        review=session.listen(lambda _:None)
+        row['review_ms']=ms()
+        row['review']=review
+        row['confirmed']=bool(session.pending and review['language']==row['lang'] and
+                              review['original']==review['suggestion']==row['reference'])
+        if not row['confirmed']:
+            print('rejected',row,flush=True)
+            save()
+            continue
+        row['confirm_ms']=ms()
+        ans=session.confirm(review['suggestion'],lambda _:None)
+        row['answer']=ans['text']
+        row['text_ms']=ms()
+        row['language']=ans['language']
+        row['expected_speech']=ans['speak']
+        if ans['speak']:
+            def deliver(data,stop):
+                sink.append(data)
+                row['sink_ms']=ms()
+                return True
+            with patch.object(voice,'linux_player',return_value='test'),patch.object(voice,'play_audio',side_effect=deliver):
+                worker.play_reply(session,ans,None,None,lambda:row.update(ready_ms=ms()),coordinated=True,stop=session.speech_stop)
+        row.update(outcome=session.mind.turn_outcome,pipeline=dict(session.pipeline_timings),speech=dict(session.voice_timings),wav_count=len(sink))
+        if sink:
+            (out.parent / f'generated-{cid}.wav').write_bytes(sink[0])
+            with wave.open(io.BytesIO(sink[0]),"rb") as f:
+                row['wav_seconds']=round(f.getnframes()/f.getframerate(),4)
+                row['wav_bytes']=len(sink[0])
+                row['wav_sha256']=hashlib.sha256(sink[0]).hexdigest()
+        row['resident_after']=placement()
+        row['metrics']={k:model.last_metrics.get(k) for k in ('http_first_text_seconds','http_last_visible_text_seconds','response_validation_ms','engine_gate_wait_seconds','context_scope','wall_seconds','eval_duration','eval_count','prompt_eval_count','prompt_eval_duration','load_duration','system_prompt_bytes','prompt_content_bytes','request_build_ms')}
+        row['peak_self_kib']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        row['utc_stop']=time.time()
+        save()
+        print(row,flush=True)
+finally:
+    session.close()
+    report['voice_peak_kib']=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    save()

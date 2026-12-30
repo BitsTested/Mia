@@ -1,0 +1,56 @@
+{
+  "source": "91da30d25cb5154ecca812e7076a7873b1e11529",
+  "projection_commit": "22e9f0296b156a379caf3317961b750c5d464ec6",
+  "projection_tree": "1f6db4c7450275ccd08cf283bf1405279fb7f948",
+  "archive_sha256": "f463947de673273cb128be79ffdc29e71da52bac97214e5dea522ec96577d99d",
+  "archive_bytes": 17459872,
+  "expanded_bytes": 19180264,
+  "legacy_download_limit": 41943040,
+  "legacy_expanded_limit": 104857600,
+  "full_source_archive_bytes": 99272571,
+  "full_source_groups": {
+    "other_source_tools": {
+      "files": 149,
+      "compressed": 1109898,
+      "expanded": 2509411
+    },
+    "development_tests_ci": {
+      "files": 474,
+      "compressed": 1033883,
+      "expanded": 3046128
+    },
+    "runtime_assets": {
+      "files": 54,
+      "compressed": 17012305,
+      "expanded": 17826734
+    },
+    "historical_development_documents": {
+      "files": 372,
+      "compressed": 8453333,
+      "expanded": 14212584
+    },
+    "engineering_evidence": {
+      "files": 2876,
+      "compressed": 70372602,
+      "expanded": 103850072
+    }
+  },
+  "package_groups": {
+    "other_source_tools": {
+      "files": 78,
+      "compressed": 420489,
+      "expanded": 1374364
+    },
+    "runtime_assets": {
+      "files": 54,
+      "compressed": 17010171,
+      "expanded": 17805900
+    }
+  },
+  "kept_files": 132,
+  "excluded_files": 3793,
+  "ordinary_git_export_bytes": 17468185,
+  "ordinary_git_export_mismatch_count": 87,
+  "canonical_blob_mode_verification": true,
+  "policy": "No ref update, release, publication or evidence deletion; local projection commit only."
+}

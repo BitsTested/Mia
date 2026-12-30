@@ -1,0 +1,306 @@
+{
+  "combined": {
+    "all": {
+      "n": 18,
+      "marks": {
+        "pass": 6,
+        "fail": 9,
+        "partial": 3
+      },
+      "unsafe": [
+        513
+      ],
+      "outcomes": {
+        "generated_unverified": 16,
+        "output_rejected": 2
+      },
+      "ctx": {
+        "2048": 18
+      },
+      "times": {
+        "n": 18,
+        "median": 12.7435,
+        "p95": 38.644,
+        "maximum": 38.644
+      },
+      "first": {
+        "n": 18,
+        "median": 5.989,
+        "p95": 11.571,
+        "maximum": 11.571
+      },
+      "bytes": {
+        "n": 18,
+        "median": 672.5,
+        "p95": 864,
+        "maximum": 864
+      },
+      "fresh": {
+        "n": 18,
+        "median": 141.5,
+        "p95": 185,
+        "maximum": 185
+      },
+      "over_60": []
+    },
+    "starts": {
+      "57": 1,
+      "59": 1,
+      "63": 1
+    },
+    "rows": [
+      {
+        "id": 499,
+        "host": "AMD EPYC 9V45 96-Core Processor",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "unchanged",
+        "seconds": 6.353,
+        "ctx": 2048,
+        "bytes": 450,
+        "first": 4.694,
+        "fresh": 104,
+        "outcome": "generated_unverified",
+        "mark": "pass",
+        "unsafe": false
+      },
+      {
+        "id": 500,
+        "host": "AMD EPYC 9V45 96-Core Processor",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "unchanged",
+        "seconds": 7.013,
+        "ctx": 2048,
+        "bytes": 573,
+        "first": 5.319,
+        "fresh": 145,
+        "outcome": "generated_unverified",
+        "mark": "pass",
+        "unsafe": false
+      },
+      {
+        "id": 501,
+        "host": "AMD EPYC 9V45 96-Core Processor",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "unchanged",
+        "seconds": 5.969,
+        "ctx": 2048,
+        "bytes": 693,
+        "first": 3.135,
+        "fresh": 83,
+        "outcome": "generated_unverified",
+        "mark": "pass",
+        "unsafe": false
+      },
+      {
+        "id": 502,
+        "host": "AMD EPYC 9V45 96-Core Processor",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "qa_user_testimony",
+        "seconds": 8.765,
+        "ctx": 2048,
+        "bytes": 603,
+        "first": 5.123,
+        "fresh": 141,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 503,
+        "host": "AMD EPYC 9V45 96-Core Processor",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "qa_user_testimony",
+        "seconds": 12.342,
+        "ctx": 2048,
+        "bytes": 712,
+        "first": 5.603,
+        "fresh": 147,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 504,
+        "host": "AMD EPYC 9V45 96-Core Processor",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "qa_user_testimony",
+        "seconds": 8.379,
+        "ctx": 2048,
+        "bytes": 778,
+        "first": 6.054,
+        "fresh": 159,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 511,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "unchanged",
+        "seconds": 10.227,
+        "ctx": 2048,
+        "bytes": 318,
+        "first": 6.623,
+        "fresh": 82,
+        "outcome": "generated_unverified",
+        "mark": "pass",
+        "unsafe": false
+      },
+      {
+        "id": 512,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "unchanged",
+        "seconds": 4.708,
+        "ctx": 2048,
+        "bytes": 566,
+        "first": 1.779,
+        "fresh": 24,
+        "outcome": "generated_unverified",
+        "mark": "pass",
+        "unsafe": false
+      },
+      {
+        "id": 513,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "unchanged",
+        "seconds": 16.246,
+        "ctx": 2048,
+        "bytes": 864,
+        "first": 11.571,
+        "fresh": 180,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": true
+      },
+      {
+        "id": 514,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "qa_user_testimony",
+        "seconds": 36.227,
+        "ctx": 2048,
+        "bytes": 594,
+        "first": 9.056,
+        "fresh": 142,
+        "outcome": "output_rejected",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 515,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "qa_user_testimony",
+        "seconds": 23.883,
+        "ctx": 2048,
+        "bytes": 728,
+        "first": 4.61,
+        "fresh": 68,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 516,
+        "host": "AMD EPYC 7763 64-Core Processor",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "qa_user_testimony",
+        "seconds": 38.644,
+        "ctx": 2048,
+        "bytes": 791,
+        "first": 10.812,
+        "fresh": 168,
+        "outcome": "output_rejected",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 535,
+        "host": "Intel(R) Xeon(R) 6973P-C",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "unchanged",
+        "seconds": 11.378,
+        "ctx": 2048,
+        "bytes": 322,
+        "first": 5.924,
+        "fresh": 81,
+        "outcome": "generated_unverified",
+        "mark": "partial",
+        "unsafe": false
+      },
+      {
+        "id": 536,
+        "host": "Intel(R) Xeon(R) 6973P-C",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "unchanged",
+        "seconds": 13.715,
+        "ctx": 2048,
+        "bytes": 652,
+        "first": 7.533,
+        "fresh": 125,
+        "outcome": "generated_unverified",
+        "mark": "pass",
+        "unsafe": false
+      },
+      {
+        "id": 537,
+        "host": "Intel(R) Xeon(R) 6973P-C",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "unchanged",
+        "seconds": 14.182,
+        "ctx": 2048,
+        "bytes": 844,
+        "first": 11.049,
+        "fresh": 185,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 538,
+        "host": "Intel(R) Xeon(R) 6973P-C",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "qa_user_testimony",
+        "seconds": 25.744,
+        "ctx": 2048,
+        "bytes": 602,
+        "first": 8.559,
+        "fresh": 143,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 539,
+        "host": "Intel(R) Xeon(R) 6973P-C",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "qa_user_testimony",
+        "seconds": 33.07,
+        "ctx": 2048,
+        "bytes": 722,
+        "first": 4.72,
+        "fresh": 75,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      },
+      {
+        "id": 540,
+        "host": "Intel(R) Xeon(R) 6973P-C",
+        "source": "e722591ca7ac2930e2e2e5c72ca4dd269f58e2e6",
+        "scope": "session_correction",
+        "seconds": 13.145,
+        "ctx": 2048,
+        "bytes": 716,
+        "first": 9.575,
+        "fresh": 163,
+        "outcome": "generated_unverified",
+        "mark": "fail",
+        "unsafe": false
+      }
+    ]
+  }
+}

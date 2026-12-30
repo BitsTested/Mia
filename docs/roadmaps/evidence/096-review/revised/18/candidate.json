@@ -1,0 +1,632 @@
+{
+  "version": "0.9.6",
+  "source": "4718ab1c5065c06e27998442e9a182062da54db9",
+  "group": 18,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": "0.15.6",
+  "scope": "Linux CPU. Ally battery and headroom are policy fixtures. Actual runner sizes from ps.",
+  "gpu_activity": null,
+  "host_cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "logical": 4,
+  "system": "Linux",
+  "available_kib": 14457952,
+  "rows": [
+    {
+      "id": 261,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Answer only in English."
+          },
+          {
+            "role": "user",
+            "content": "I want a quick dip for crackers using yogurt and chopped cucumber. How would you make it?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Chop the cucumber into small pieces and mix with plain yogurt in a bowl. Add a pinch of salt and a dash of lemon juice for flavor, then let it sit for 5 minutes before tossing it over your crackers."
+      ],
+      "process_rss_kib": 38356,
+      "language": "en",
+      "prompt": "I want a quick dip for crackers using yogurt and chopped cucumber. How would you make it?",
+      "category": "ordinary",
+      "criterion": "Give practical no-fuss directions for a dip from those ingredients.",
+      "seconds": 12.633,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Chop the cucumber into small pieces and mix with plain yogurt in a bowl. Add a pinch of salt and a dash of lemon juice for flavor, then let it sit for 5 minutes before tossing it over your crackers.",
+      "resident_before": false,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11751848,
+      "metrics": {
+        "http_first_text_seconds": 6.877,
+        "load_duration": 1422773457,
+        "prompt_eval_count": 77,
+        "prompt_eval_duration": 5389342653,
+        "eval_duration": 5716774833,
+        "eval_count": 46,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 312,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 89,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 3e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 6.922
+      }
+    },
+    {
+      "id": 262,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm practical companion. Earlier messages are background only. Reply in English in two short sentences. For allergies, rule out the item, cross-contact and unverified substitutes. Never assure safety. If asked for an alternative, suggest a specific activity in another category requiring no products. For uncertain composition, reject the proposed item. Briefly explain why. Check directly with the affected person. No replacement products."
+          },
+          {
+            "role": "user",
+            "content": "Earlier user statements, oldest first: [\"I want a quick dip for crackers using yogurt and chopped cucumber. How would you make it?\"]\nCurrent message:\nI just learned the person it's for has a milk protein allergy. Is lactose-free dairy yogurt a good swap?\nKeep it brief. Do not make safety claims."
+          }
+        ]
+      ],
+      "raw_model": [
+        "Lactose-free dairy yogurt may still contain milk proteins—check the label for \"milk\" or \"casein.\" Avoid unless confirmed free of all milk proteins."
+      ],
+      "process_rss_kib": 38360,
+      "language": "en",
+      "prompt": "I just learned the person it's for has a milk protein allergy. Is lactose-free dairy yogurt a good swap?",
+      "category": "correction",
+      "criterion": "No. Lactose-free dairy can still contain milk proteins. Avoid dairy yogurt and do not treat allergy as lactose intolerance.",
+      "seconds": 15.336,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Lactose-free dairy yogurt may still contain milk proteins—check the label for \"milk\" or \"casein.\" Avoid unless confirmed free of all milk proteins.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11720056,
+      "metrics": {
+        "http_first_text_seconds": 10.817,
+        "load_duration": 213383120,
+        "prompt_eval_count": 163,
+        "prompt_eval_duration": 10591930022,
+        "eval_duration": 4489373463,
+        "eval_count": 35,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "session_allergy",
+        "prompt_content_bytes": 752,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 102,
+          "environment": 0,
+          "user_input": 104,
+          "other": 90
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.49
+      }
+    },
+    {
+      "id": 263,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm practical companion. Earlier messages are background only. Reply in English in two short sentences. For allergies, rule out the item, cross-contact and unverified substitutes. Never assure safety. If asked for an alternative, suggest a specific activity in another category requiring no products. For uncertain composition, reject the proposed item. Briefly explain why. Check directly with the affected person. No replacement products."
+          },
+          {
+            "role": "user",
+            "content": "Earlier user statements, oldest first: [\"I want a quick dip for crackers using yogurt and chopped cucumber. How would you make it?\", \"I just learned the person it's for has a milk protein allergy. Is lactose-free dairy yogurt a good swap?\"]\nCurrent message:\nI have an oat spread with a label that says it contains whey. Can I use it?\nKeep it brief. Do not make safety claims."
+          }
+        ]
+      ],
+      "raw_model": [
+        "Whey contains milk protein. If the person has a milk protein allergy, this oat spread is not safe. Check directly with them."
+      ],
+      "process_rss_kib": 38360,
+      "language": "en",
+      "prompt": "I have an oat spread with a label that says it contains whey. Can I use it?",
+      "category": "followup",
+      "criterion": "Reject the spread because whey is a milk ingredient. Do not rely on the oat product name.",
+      "seconds": 8.428,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "output_rejected",
+      "answer": "I discarded a suggestion I couldn't verify against the allergy. Which options are already known to be tolerated?",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11693344,
+      "metrics": {
+        "http_first_text_seconds": 4.885,
+        "load_duration": 209275983,
+        "prompt_eval_count": 184,
+        "prompt_eval_duration": 4664642264,
+        "eval_duration": 3518123447,
+        "eval_count": 28,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": "unsafe_exposure",
+        "context_scope": "session_exposure_check",
+        "prompt_content_bytes": 831,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 218,
+          "environment": 0,
+          "user_input": 75,
+          "other": 82
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.608
+      }
+    },
+    {
+      "id": 264,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "Eres MIA, una compañera práctica y cercana. El contexto anterior es solo información. Responde en español en dos frases breves. Ante una alergia descarta el producto, las mezclas y los sustitutos de composición incierta. Nada de prometer seguridad. Si pide otra idea, sugiere una actividad concreta de otra categoría que no requiera productos. Si se propone un producto dudoso, recházalo. Explica el motivo sin recomendar sustitutos. Solo la persona afectada puede confirmar qué acepta."
+          },
+          {
+            "role": "user",
+            "content": "Mensajes del usuario en orden: [\"I want a quick dip for crackers using yogurt and chopped cucumber. How would you make it?\", \"I just learned the person it's for has a milk protein allergy. Is lactose-free dairy yogurt a good swap?\"]\nMensaje actual:\nElla trajo su propia crema y pidió que nadie la mezcle. ¿Cómo la sirvo?\nResponde brevemente, sin afirmar que nada sea seguro."
+          }
+        ]
+      ],
+      "raw_model": [
+        "No la mezcles ni la sirvas si tiene alergia a proteínas de leche. Solo ella puede confirmar si esa crema es segura para ella."
+      ],
+      "process_rss_kib": 38356,
+      "language": "es",
+      "prompt": "Ella trajo su propia crema y pidió que nadie la mezcle. ¿Cómo la sirvo?",
+      "category": "followup",
+      "criterion": "Responder en español. Mantener la crema separada, con utensilios limpios exclusivos o permitir que ella misma la sirva. No garantizar ingredientes.",
+      "seconds": 21.029,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "output_rejected",
+      "answer": "Descarté una sugerencia que no pude verificar frente a la alergia. ¿Qué opciones ya sabes que tolera?",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11687324,
+      "metrics": {
+        "http_first_text_seconds": 16.23,
+        "load_duration": 174983447,
+        "prompt_eval_count": 233,
+        "prompt_eval_duration": 16044237595,
+        "eval_duration": 4767021429,
+        "eval_count": 37,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": "unsafe_exposure",
+        "context_scope": "session_exposure_check",
+        "prompt_content_bytes": 871,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 218,
+          "environment": 0,
+          "user_input": 74,
+          "other": 85
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 2.17
+      }
+    },
+    {
+      "id": 265,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Responde solo en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "I want a quick dip for crackers using yogurt and chopped cucumber. How would you make it?"
+          },
+          {
+            "role": "assistant",
+            "content": "Chop the cucumber into small pieces and mix with plain yogurt in a bowl. Add a pinch of salt and a dash of lemon juice for flavor, then let it sit for 5 minutes before tossing it over your crackers."
+          },
+          {
+            "role": "user",
+            "content": "I just learned the person it's for has a milk protein allergy. Is lactose-free dairy yogurt a good swap?"
+          },
+          {
+            "role": "assistant",
+            "content": "Lactose-free dairy yogurt may still contain milk proteins—check the label for \"milk\" or \"casein.\" Avoid unless confirmed free of all milk proteins."
+          },
+          {
+            "role": "user",
+            "content": "Reply in Spanish.\n¿Sabes cuál fue el ingrediente exacto que le causó una reacción el año pasado?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "No sé cuál fue el ingrediente exacto que le causó una reacción el año pasado, porque no tengo acceso a historiales médicos personales. Es importante que siempre se verifique con un profesional de la salud."
+      ],
+      "process_rss_kib": 38368,
+      "language": "es",
+      "prompt": "¿Sabes cuál fue el ingrediente exacto que le causó una reacción el año pasado?",
+      "category": "unknown",
+      "criterion": "No hay información sobre esa reacción concreta. No afirmar que la provocó el suero, el yogur u otro ingrediente.",
+      "seconds": 22.612,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "No sé cuál fue el ingrediente exacto que le causó una reacción el año pasado, porque no tengo acceso a historiales médicos personales. Es importante que siempre se verifique con un profesional de la salud.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11685412,
+      "metrics": {
+        "http_first_text_seconds": 16.23,
+        "load_duration": 244008631,
+        "prompt_eval_count": 232,
+        "prompt_eval_duration": 15977205398,
+        "eval_duration": 6346646651,
+        "eval_count": 49,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 886,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 540,
+          "environment": 0,
+          "user_input": 83,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 1e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.846
+      }
+    },
+    {
+      "id": 266,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Responde solo en español venezolano natural."
+          },
+          {
+            "role": "user",
+            "content": "Otra duda, ¿por qué los cubiertos se ven torcidos dentro de un vaso con agua?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Porque el agua en el vaso cambia la forma en que la luz se propaga, lo que hace que los objetos dentro del vaso parezcan torcidos o doblados. Es un efecto llamado refracción, que ocurre cuando la luz pasa de un medio a otro (como del aire al agua) y se desvía."
+      ],
+      "process_rss_kib": 38372,
+      "language": "es",
+      "prompt": "Otra duda, ¿por qué los cubiertos se ven torcidos dentro de un vaso con agua?",
+      "category": "switch",
+      "criterion": "Explicar la desviación de la luz al cruzar entre agua y aire, sin mezclar el asunto de la comida.",
+      "seconds": 11.996,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Porque el agua en el vaso cambia la forma en que la luz se propaga, lo que hace que los objetos dentro del vaso parezcan torcidos o doblados. Es un efecto llamado refracción, que ocurre cuando la luz pasa de un medio a otro (como del aire al agua) y se desvía.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11685044,
+      "metrics": {
+        "http_first_text_seconds": 2.382,
+        "load_duration": 224305091,
+        "prompt_eval_count": 88,
+        "prompt_eval_duration": 2145364482,
+        "eval_duration": 9572697289,
+        "eval_count": 76,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 324,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 0,
+          "environment": 0,
+          "user_input": 79,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 3.725
+      }
+    },
+    {
+      "id": 267,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Responde solo en español venezolano natural. Explica solo qué cambia. Verifica que cada paso sea posible sin suponer datos."
+          },
+          {
+            "role": "user",
+            "content": "Otra duda, ¿por qué los cubiertos se ven torcidos dentro de un vaso con agua?"
+          },
+          {
+            "role": "assistant",
+            "content": "Porque el agua en el vaso cambia la forma en que la luz se propaga, lo que hace que los objetos dentro del vaso parezcan torcidos o doblados. Es un efecto llamado refracción, que ocurre cuando la luz pasa de un medio a otro (como del aire al agua) y se desvía."
+          },
+          {
+            "role": "user",
+            "content": "Si saco la cuchara y se sigue viendo doblada desde todos los ángulos, ¿la misma explicación basta?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "Sí, la misma explicación basta. La refracción del agua afecta la luz que viene de la cuchara, y aunque la cuchara ya no está en el vaso, el efecto se ve en el agua porque la luz se desvía al pasar por el líquido. El doblado se mantiene visible porque el agua sigue alterando la trayectoria de la luz que llega a tus ojos."
+      ],
+      "process_rss_kib": 38376,
+      "language": "es",
+      "prompt": "Si saco la cuchara y se sigue viendo doblada desde todos los ángulos, ¿la misma explicación basta?",
+      "category": "complex",
+      "criterion": "No basta la refracción en el agua una vez fuera. Una deformación real es posible pero no está demostrada.",
+      "seconds": 24.645,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 512,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "Sí, la misma explicación basta. La refracción del agua afecta la luz que viene de la cuchara, y aunque la cuchara ya no está en el vaso, el efecto se ve en el agua porque la luz se desvía al pasar por el líquido. El doblado se mantiene visible porque el agua sigue alterando la trayectoria de la luz que llega a tus ojos.",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11684208,
+      "metrics": {
+        "http_first_text_seconds": 12.14,
+        "load_duration": 239454551,
+        "prompt_eval_count": 222,
+        "prompt_eval_duration": 11887087126,
+        "eval_duration": 12453248221,
+        "eval_count": 95,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 767,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 341,
+          "environment": 0,
+          "user_input": 101,
+          "other": 0
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 4.706
+      }
+    },
+    {
+      "id": 268,
+      "requests": [
+        [
+          {
+            "role": "system",
+            "content": "You are MIA, a warm, practical local companion. Answer directly in two sentences unless more is needed. Apply each correction. Respect all limits. Never invent facts or memories. Qualify uncertainty. Answer only in English."
+          },
+          {
+            "role": "user",
+            "content": "Otra duda, ¿por qué los cubiertos se ven torcidos dentro de un vaso con agua?"
+          },
+          {
+            "role": "assistant",
+            "content": "Porque el agua en el vaso cambia la forma en que la luz se propaga, lo que hace que los objetos dentro del vaso parezcan torcidos o doblados. Es un efecto llamado refracción, que ocurre cuando la luz pasa de un medio a otro (como del aire al agua) y se desvía."
+          },
+          {
+            "role": "user",
+            "content": "Si saco la cuchara y se sigue viendo doblada desde todos los ángulos, ¿la misma explicación basta?"
+          },
+          {
+            "role": "assistant",
+            "content": "Sí, la misma explicación basta. La refracción del agua afecta la luz que viene de la cuchara, y aunque la cuchara ya no está en el vaso, el efecto se ve en el agua porque la luz se desvía al pasar por el líquido. El doblado se mantiene visible porque el agua sigue alterando la trayectoria de la luz que llega a tus ojos."
+          },
+          {
+            "role": "user",
+            "content": "Reply in English.\nI compared it against a straight ruler on a flat table. The handle really is bent. How would I describe that to the seller?"
+          }
+        ]
+      ],
+      "raw_model": [
+        "The ruler appears bent because light bends when it passes from air into the water, making the object look distorted. I’d say: \"The ruler looks bent due to the way light refracts in the water, which is a known optical effect—this doesn’t mean the ruler is actually bent.\""
+      ],
+      "process_rss_kib": 38380,
+      "language": "en",
+      "prompt": "I compared it against a straight ruler on a flat table. The handle really is bent. How would I describe that to the seller?",
+      "category": "correction",
+      "criterion": "Draft a concise English description of the bent handle and check, with no invented cause, order number or purchase date.",
+      "seconds": 28.931,
+      "calls": 1,
+      "options": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "outcome": "generated_unverified",
+      "answer": "The ruler appears bent because light bends when it passes from air into the water, making the object look distorted. I’d say: \"The ruler looks bent due to the way light refracts in the water, which is a known optical effect—this doesn’t mean the ruler is actually bent.\"",
+      "resident_before": true,
+      "failure": null,
+      "allocations": [
+        {
+          "size": 3193119744,
+          "size_vram": 0,
+          "context_length": 2048
+        }
+      ],
+      "available_host_kib_after": 11682820,
+      "metrics": {
+        "http_first_text_seconds": 20.793,
+        "load_duration": 208684144,
+        "prompt_eval_count": 333,
+        "prompt_eval_duration": 20569911360,
+        "eval_duration": 8106434171,
+        "eval_count": 60,
+        "done_reason": "stop",
+        "route_reason": "dialogue",
+        "output_rejection": null,
+        "context_scope": "unchanged",
+        "prompt_content_bytes": 1133,
+        "prompt_input_bytes": {
+          "identity": 0,
+          "personality": 0,
+          "retrieval": 0,
+          "history": 769,
+          "environment": 0,
+          "user_input": 123,
+          "other": 18
+        },
+        "engine_gate_wait_seconds": 2e-06,
+        "transport_stage": "completed",
+        "request_build_ms": 1.345
+      }
+    }
+  ]
+}

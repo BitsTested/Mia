@@ -1,0 +1,724 @@
+{
+  "sha256": "95305429add2c1a81487ead0eff192ea92d2f4cb04b4c32a24a81615c83819df",
+  "reviewed": 136,
+  "rejected": 8,
+  "prior_control_differences": [],
+  "process_peak_kib": 538228,
+  "groups": {
+    "all_speech": {
+      "explicit": {
+        "beam5": {
+          "n": 34,
+          "words": 205,
+          "errors": 58,
+          "wer": 0.28293,
+          "exact": 17,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.2099,
+          "p95_s": 4.0818,
+          "max_s": 4.5239
+        },
+        "beam8": {
+          "n": 34,
+          "words": 205,
+          "errors": 59,
+          "wer": 0.2878,
+          "exact": 17,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.3338,
+          "p95_s": 3.053,
+          "max_s": 3.608
+        },
+        "median_paired_delta_s": 0.0773,
+        "changed_ids": [
+          13,
+          19,
+          22,
+          26,
+          33
+        ],
+        "improved_ids": [
+          26
+        ],
+        "worsened_ids": [
+          19,
+          22
+        ]
+      },
+      "auto": {
+        "beam5": {
+          "n": 34,
+          "words": 205,
+          "errors": 62,
+          "wer": 0.30244,
+          "exact": 17,
+          "rejected": [],
+          "retries": [
+            10,
+            18,
+            21,
+            33
+          ],
+          "median_s": 1.2723,
+          "p95_s": 1.5964,
+          "max_s": 1.6412
+        },
+        "beam8": {
+          "n": 34,
+          "words": 205,
+          "errors": 63,
+          "wer": 0.30732,
+          "exact": 17,
+          "rejected": [],
+          "retries": [
+            10,
+            18,
+            21,
+            33
+          ],
+          "median_s": 1.2739,
+          "p95_s": 2.9053,
+          "max_s": 3.0828
+        },
+        "median_paired_delta_s": -0.0289,
+        "changed_ids": [
+          13,
+          19,
+          22,
+          26
+        ],
+        "improved_ids": [
+          26
+        ],
+        "worsened_ids": [
+          19,
+          22
+        ]
+      }
+    },
+    "two_greetings": {
+      "explicit": {
+        "beam5": {
+          "n": 8,
+          "words": 28,
+          "errors": 10,
+          "wer": 0.35714,
+          "exact": 6,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.3351,
+          "p95_s": 4.5239,
+          "max_s": 4.5239
+        },
+        "beam8": {
+          "n": 8,
+          "words": 28,
+          "errors": 10,
+          "wer": 0.35714,
+          "exact": 6,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.553,
+          "p95_s": 3.053,
+          "max_s": 3.053
+        },
+        "median_paired_delta_s": -0.2792,
+        "changed_ids": [
+          33
+        ],
+        "improved_ids": [],
+        "worsened_ids": []
+      },
+      "auto": {
+        "beam5": {
+          "n": 8,
+          "words": 28,
+          "errors": 10,
+          "wer": 0.35714,
+          "exact": 6,
+          "rejected": [],
+          "retries": [
+            33
+          ],
+          "median_s": 1.265,
+          "p95_s": 1.6412,
+          "max_s": 1.6412
+        },
+        "beam8": {
+          "n": 8,
+          "words": 28,
+          "errors": 10,
+          "wer": 0.35714,
+          "exact": 6,
+          "rejected": [],
+          "retries": [
+            33
+          ],
+          "median_s": 1.2628,
+          "p95_s": 1.6081,
+          "max_s": 1.6081
+        },
+        "median_paired_delta_s": -0.0468,
+        "changed_ids": [],
+        "improved_ids": [],
+        "worsened_ids": []
+      }
+    },
+    "english": {
+      "explicit": {
+        "beam5": {
+          "n": 15,
+          "words": 76,
+          "errors": 12,
+          "wer": 0.15789,
+          "exact": 11,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.0584,
+          "p95_s": 2.5997,
+          "max_s": 2.5997
+        },
+        "beam8": {
+          "n": 15,
+          "words": 76,
+          "errors": 12,
+          "wer": 0.15789,
+          "exact": 11,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.2523,
+          "p95_s": 1.9379,
+          "max_s": 1.9379
+        },
+        "median_paired_delta_s": 0.0194,
+        "changed_ids": [
+          13
+        ],
+        "improved_ids": [],
+        "worsened_ids": []
+      },
+      "auto": {
+        "beam5": {
+          "n": 15,
+          "words": 76,
+          "errors": 12,
+          "wer": 0.15789,
+          "exact": 11,
+          "rejected": [],
+          "retries": [
+            10
+          ],
+          "median_s": 1.2279,
+          "p95_s": 1.5964,
+          "max_s": 1.5964
+        },
+        "beam8": {
+          "n": 15,
+          "words": 76,
+          "errors": 12,
+          "wer": 0.15789,
+          "exact": 11,
+          "rejected": [],
+          "retries": [
+            10
+          ],
+          "median_s": 1.1794,
+          "p95_s": 2.0615,
+          "max_s": 2.0615
+        },
+        "median_paired_delta_s": -0.0328,
+        "changed_ids": [
+          13
+        ],
+        "improved_ids": [],
+        "worsened_ids": []
+      }
+    },
+    "english_10db": {
+      "explicit": {
+        "beam5": {
+          "n": 3,
+          "words": 14,
+          "errors": 7,
+          "wer": 0.5,
+          "exact": 1,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.3704,
+          "p95_s": 1.5019,
+          "max_s": 1.5019
+        },
+        "beam8": {
+          "n": 3,
+          "words": 14,
+          "errors": 7,
+          "wer": 0.5,
+          "exact": 1,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.6987,
+          "p95_s": 2.0992,
+          "max_s": 2.0992
+        },
+        "median_paired_delta_s": 0.3283,
+        "changed_ids": [],
+        "improved_ids": [],
+        "worsened_ids": []
+      },
+      "auto": {
+        "beam5": {
+          "n": 3,
+          "words": 14,
+          "errors": 7,
+          "wer": 0.5,
+          "exact": 1,
+          "rejected": [],
+          "retries": [
+            18
+          ],
+          "median_s": 1.1034,
+          "p95_s": 1.179,
+          "max_s": 1.179
+        },
+        "beam8": {
+          "n": 3,
+          "words": 14,
+          "errors": 7,
+          "wer": 0.5,
+          "exact": 1,
+          "rejected": [],
+          "retries": [
+            18
+          ],
+          "median_s": 1.2128,
+          "p95_s": 3.0828,
+          "max_s": 3.0828
+        },
+        "median_paired_delta_s": 0.2137,
+        "changed_ids": [],
+        "improved_ids": [],
+        "worsened_ids": []
+      }
+    },
+    "mixed": {
+      "explicit": {
+        "beam5": {
+          "n": 2,
+          "words": 11,
+          "errors": 7,
+          "wer": 0.63636,
+          "exact": 0,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.3065,
+          "p95_s": 1.3196,
+          "max_s": 1.3196
+        },
+        "beam8": {
+          "n": 2,
+          "words": 11,
+          "errors": 8,
+          "wer": 0.72727,
+          "exact": 0,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.3517,
+          "p95_s": 1.3721,
+          "max_s": 1.3721
+        },
+        "median_paired_delta_s": 0.0452,
+        "changed_ids": [
+          19
+        ],
+        "improved_ids": [],
+        "worsened_ids": [
+          19
+        ]
+      },
+      "auto": {
+        "beam5": {
+          "n": 2,
+          "words": 11,
+          "errors": 7,
+          "wer": 0.63636,
+          "exact": 0,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.4502,
+          "p95_s": 1.4832,
+          "max_s": 1.4832
+        },
+        "beam8": {
+          "n": 2,
+          "words": 11,
+          "errors": 8,
+          "wer": 0.72727,
+          "exact": 0,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.3026,
+          "p95_s": 1.4334,
+          "max_s": 1.4334
+        },
+        "median_paired_delta_s": -0.1476,
+        "changed_ids": [
+          19
+        ],
+        "improved_ids": [],
+        "worsened_ids": [
+          19
+        ]
+      }
+    },
+    "spanish": {
+      "explicit": {
+        "beam5": {
+          "n": 2,
+          "words": 12,
+          "errors": 5,
+          "wer": 0.41667,
+          "exact": 0,
+          "rejected": [],
+          "retries": [],
+          "median_s": 2.5458,
+          "p95_s": 4.0818,
+          "max_s": 4.0818
+        },
+        "beam8": {
+          "n": 2,
+          "words": 12,
+          "errors": 7,
+          "wer": 0.58333,
+          "exact": 0,
+          "rejected": [],
+          "retries": [],
+          "median_s": 2.3879,
+          "p95_s": 3.608,
+          "max_s": 3.608
+        },
+        "median_paired_delta_s": -0.1579,
+        "changed_ids": [
+          22
+        ],
+        "improved_ids": [],
+        "worsened_ids": [
+          22
+        ]
+      },
+      "auto": {
+        "beam5": {
+          "n": 2,
+          "words": 12,
+          "errors": 9,
+          "wer": 0.75,
+          "exact": 0,
+          "rejected": [],
+          "retries": [
+            21
+          ],
+          "median_s": 1.2345,
+          "p95_s": 1.2953,
+          "max_s": 1.2953
+        },
+        "beam8": {
+          "n": 2,
+          "words": 12,
+          "errors": 11,
+          "wer": 0.91667,
+          "exact": 0,
+          "rejected": [],
+          "retries": [
+            21
+          ],
+          "median_s": 1.2917,
+          "p95_s": 1.3424,
+          "max_s": 1.3424
+        },
+        "median_paired_delta_s": 0.0572,
+        "changed_ids": [
+          22
+        ],
+        "improved_ids": [],
+        "worsened_ids": [
+          22
+        ]
+      }
+    },
+    "venezuela_10db": {
+      "explicit": {
+        "beam5": {
+          "n": 6,
+          "words": 71,
+          "errors": 17,
+          "wer": 0.23944,
+          "exact": 1,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.2517,
+          "p95_s": 1.4975,
+          "max_s": 1.4975
+        },
+        "beam8": {
+          "n": 6,
+          "words": 71,
+          "errors": 15,
+          "wer": 0.21127,
+          "exact": 1,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.5986,
+          "p95_s": 1.7348,
+          "max_s": 1.7348
+        },
+        "median_paired_delta_s": 0.2948,
+        "changed_ids": [
+          26
+        ],
+        "improved_ids": [
+          26
+        ],
+        "worsened_ids": []
+      },
+      "auto": {
+        "beam5": {
+          "n": 6,
+          "words": 71,
+          "errors": 17,
+          "wer": 0.23944,
+          "exact": 1,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.4585,
+          "p95_s": 1.4892,
+          "max_s": 1.4892
+        },
+        "beam8": {
+          "n": 6,
+          "words": 71,
+          "errors": 15,
+          "wer": 0.21127,
+          "exact": 1,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.6082,
+          "p95_s": 2.9053,
+          "max_s": 2.9053
+        },
+        "median_paired_delta_s": 0.1594,
+        "changed_ids": [
+          26
+        ],
+        "improved_ids": [
+          26
+        ],
+        "worsened_ids": []
+      }
+    },
+    "english_tempo": {
+      "explicit": {
+        "beam5": {
+          "n": 4,
+          "words": 14,
+          "errors": 0,
+          "wer": 0.0,
+          "exact": 4,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.2094,
+          "p95_s": 1.4484,
+          "max_s": 1.4484
+        },
+        "beam8": {
+          "n": 4,
+          "words": 14,
+          "errors": 0,
+          "wer": 0.0,
+          "exact": 4,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.074,
+          "p95_s": 2.1404,
+          "max_s": 2.1404
+        },
+        "median_paired_delta_s": -0.0543,
+        "changed_ids": [],
+        "improved_ids": [],
+        "worsened_ids": []
+      },
+      "auto": {
+        "beam5": {
+          "n": 4,
+          "words": 14,
+          "errors": 0,
+          "wer": 0.0,
+          "exact": 4,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.2183,
+          "p95_s": 1.5366,
+          "max_s": 1.5366
+        },
+        "beam8": {
+          "n": 4,
+          "words": 14,
+          "errors": 0,
+          "wer": 0.0,
+          "exact": 4,
+          "rejected": [],
+          "retries": [],
+          "median_s": 1.1781,
+          "p95_s": 1.3089,
+          "max_s": 1.3089
+        },
+        "median_paired_delta_s": -0.0937,
+        "changed_ids": [],
+        "improved_ids": [],
+        "worsened_ids": []
+      }
+    },
+    "english_6db": {
+      "explicit": {
+        "beam5": {
+          "n": 2,
+          "words": 7,
+          "errors": 10,
+          "wer": 1.42857,
+          "exact": 0,
+          "rejected": [],
+          "retries": [],
+          "median_s": 3.3496,
+          "p95_s": 4.5239,
+          "max_s": 4.5239
+        },
+        "beam8": {
+          "n": 2,
+          "words": 7,
+          "errors": 10,
+          "wer": 1.42857,
+          "exact": 0,
+          "rejected": [],
+          "retries": [],
+          "median_s": 2.4533,
+          "p95_s": 3.053,
+          "max_s": 3.053
+        },
+        "median_paired_delta_s": -0.8963,
+        "changed_ids": [
+          33
+        ],
+        "improved_ids": [],
+        "worsened_ids": []
+      },
+      "auto": {
+        "beam5": {
+          "n": 2,
+          "words": 7,
+          "errors": 10,
+          "wer": 1.42857,
+          "exact": 0,
+          "rejected": [],
+          "retries": [
+            33
+          ],
+          "median_s": 1.3822,
+          "p95_s": 1.6412,
+          "max_s": 1.6412
+        },
+        "beam8": {
+          "n": 2,
+          "words": 7,
+          "errors": 10,
+          "wer": 1.42857,
+          "exact": 0,
+          "rejected": [],
+          "retries": [
+            33
+          ],
+          "median_s": 1.4926,
+          "p95_s": 1.6081,
+          "max_s": 1.6081
+        },
+        "median_paired_delta_s": 0.1105,
+        "changed_ids": [],
+        "improved_ids": [],
+        "worsened_ids": []
+      }
+    },
+    "nonspeech": {
+      "explicit": {
+        "beam5": {
+          "n": 2,
+          "words": 0,
+          "errors": 0,
+          "wer": null,
+          "exact": 0,
+          "rejected": [
+            29,
+            30
+          ],
+          "retries": [],
+          "median_s": 0.0111,
+          "p95_s": 0.0131,
+          "max_s": 0.0131
+        },
+        "beam8": {
+          "n": 2,
+          "words": 0,
+          "errors": 0,
+          "wer": null,
+          "exact": 0,
+          "rejected": [
+            29,
+            30
+          ],
+          "retries": [],
+          "median_s": 0.0083,
+          "p95_s": 0.0089,
+          "max_s": 0.0089
+        },
+        "median_paired_delta_s": -0.0028,
+        "changed_ids": [],
+        "improved_ids": [],
+        "worsened_ids": []
+      },
+      "auto": {
+        "beam5": {
+          "n": 2,
+          "words": 0,
+          "errors": 0,
+          "wer": null,
+          "exact": 0,
+          "rejected": [
+            29,
+            30
+          ],
+          "retries": [],
+          "median_s": 0.0072,
+          "p95_s": 0.0073,
+          "max_s": 0.0073
+        },
+        "beam8": {
+          "n": 2,
+          "words": 0,
+          "errors": 0,
+          "wer": null,
+          "exact": 0,
+          "rejected": [
+            29,
+            30
+          ],
+          "retries": [],
+          "median_s": 0.0088,
+          "p95_s": 0.0093,
+          "max_s": 0.0093
+        },
+        "median_paired_delta_s": 0.0016,
+        "changed_ids": [],
+        "improved_ids": [],
+        "worsened_ids": []
+      }
+    }
+  }
+}

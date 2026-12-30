@@ -1,0 +1,43 @@
+{
+  "checkpoint": "02bfd62dca70cf0a52a144a10454978109a5bd63",
+  "phase": "window",
+  "step": "closing",
+  "prompt": "Why do stars twinkle at night?",
+  "timer_interval_ms": 20,
+  "streaming_ticks": 231,
+  "hwnd_visible": true,
+  "owner_selected": true,
+  "approved_sprites": true,
+  "answer": "Stars twinkle because Earth's atmosphere bends and distorts their light as it passes through different layers of air with varying densities and temperatures. This shifting causes the starlight to flicker or shimmer, especially when viewed from the ground.",
+  "first_visible_s": 7.915422499999977,
+  "reply_s": 7.921999999999912,
+  "timer_ticks": 308,
+  "max_gap_ms": 47.000000000025466,
+  "median_gap_ms": 30.99999999994907,
+  "distinct_motion_frames": 8,
+  "runtime": {
+    "engine": "llama.cpp-b13171",
+    "runtime_verified_owned": true,
+    "requested_vulkan": false,
+    "available_ram_bytes": 11285950464,
+    "os_visible_ram_bytes": 17174360064,
+    "installed_ram_bytes": 17179869184,
+    "available_commit_bytes": 16990736384,
+    "external_power": true,
+    "battery_percent": null,
+    "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "runner_generation": 1,
+    "runner_threads": 4,
+    "runner_batch": 512,
+    "kv_cache_type": "f16",
+    "resident_models_count": 1,
+    "backend": "cpu",
+    "allocation": {
+      "placement": "cpu",
+      "context_length": 2048
+    },
+    "native_requests": 1,
+    "native_startup_s": 5.234
+  },
+  "graceful_exit": true
+}

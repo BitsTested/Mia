@@ -1,0 +1,103 @@
+{
+  "checkpoint": "6c1c8755b75632837f199f072b6cbfa81f4bba49",
+  "phase": "worker",
+  "turns": [
+    {
+      "prompt": "What causes leaves to change color in autumn?",
+      "answer": "Leaves change color in autumn because as temperatures drop and daylight decreases, trees stop producing chlorophyll, the pigment that gives leaves their green color. This reveals other pigments like carotenoids (yellow and orange) and anthocyanins (red), which were present but masked by chlorophyll during the growing season.",
+      "seconds": 6.187999999999988,
+      "first_text_s": 0.794,
+      "tokens": 67,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11324497920,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 16961298432,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 1,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 1,
+        "native_startup_s": 3.141
+      }
+    },
+    {
+      "prompt": "What makes the sky look blue?",
+      "answer": "The sky looks blue because molecules in the atmosphere scatter blue light more than other colors of light. This scattering, called Rayleigh scattering, makes blue light spread out in all directions, so when we look up, we see the sky as blue.",
+      "seconds": 4.8589999999999804,
+      "first_text_s": 0.826,
+      "tokens": 50,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11299692544,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 16954556416,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 1,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 3,
+        "native_startup_s": 3.141
+      }
+    },
+    {
+      "prompt": "How do bees help a garden?",
+      "answer": "Bees help gardens by pollinating flowers, which allows plants to produce fruits and seeds. This pollination process helps gardens grow healthier and more productive.",
+      "seconds": 6.343000000000018,
+      "first_text_s": 3.89,
+      "tokens": 31,
+      "runtime": {
+        "engine": "llama.cpp-b13171",
+        "runtime_verified_owned": true,
+        "requested_vulkan": false,
+        "available_ram_bytes": 11327930368,
+        "os_visible_ram_bytes": 17174360064,
+        "installed_ram_bytes": 17179869184,
+        "available_commit_bytes": 16954662912,
+        "external_power": true,
+        "battery_percent": null,
+        "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "runner_generation": 2,
+        "runner_threads": 4,
+        "runner_batch": 512,
+        "kv_cache_type": "f16",
+        "resident_models_count": 1,
+        "backend": "cpu",
+        "allocation": {
+          "placement": "cpu",
+          "context_length": 2048
+        },
+        "native_requests": 4,
+        "native_startup_s": 3.156
+      }
+    }
+  ],
+  "cancel_seconds": 0.047000000000025466,
+  "profile_isolation": true,
+  "recovered_owned_process": true,
+  "shutdown": true
+}

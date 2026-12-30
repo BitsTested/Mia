@@ -1,0 +1,13 @@
+time=2026-12-23T07:47:05.032Z level=INFO source=types.go:60 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="15.6 GiB" available="14.0 GiB"
+time=2026-12-23T07:47:05.186Z level=INFO source=runner.go:1284 msg=load request="{Operation:fit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:Enabled KvSize:2048 KvCacheType: NumThreads:4 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+load_backend: loaded CPU backend from [local]/lib/ollama/libggml-cpu-icelake.so
+time=2026-12-23T07:47:05.216Z level=INFO source=runner.go:1284 msg=load request="{Operation:alloc LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:Enabled KvSize:2048 KvCacheType: NumThreads:4 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2026-12-23T07:47:05.338Z level=INFO source=runner.go:1284 msg=load request="{Operation:commit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:Enabled KvSize:2048 KvCacheType: NumThreads:4 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2026-12-23T07:47:05.338Z level=INFO source=ggml.go:494 msg="offloaded 0/37 layers to GPU"
+time=2026-12-23T07:47:11.377Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=0 prompt=83 used=0 remaining=83
+time=2026-12-23T07:47:16.534Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=110 prompt=78 used=37 remaining=41
+time=2026-12-23T07:47:18.734Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=85 prompt=67 used=37 remaining=30
+time=2026-12-23T07:47:20.619Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=74 prompt=68 used=37 remaining=31
+time=2026-12-23T07:47:24.408Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=100 prompt=64 used=37 remaining=27
+time=2026-12-23T07:47:28.094Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=97 prompt=79 used=37 remaining=42
+time=2026-12-23T07:47:34.498Z level=DEBUG source=cache.go:151 msg="loading cache slot" id=0 cache=141 prompt=59 used=37 remaining=22

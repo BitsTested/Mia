@@ -1,0 +1,38 @@
+{
+  "scope": "Linux Python 3.12.14. Tk on Xvfb with synthetic test cases. Separate native-final.json exercises real local models.",
+  "source": "4dcce571ae508c9ecae470feed5c1192f85b580e",
+  "focused": [
+    "Ran 91 tests in 0.801s",
+    "OK"
+  ],
+  "python": [
+    "Ran 697 tests in 11.002s",
+    "OK (skipped=1)"
+  ],
+  "browser": [
+    "Mia cognitive core: 11 checks passed."
+  ],
+  "desktop": [
+    "Desktop smoke test passed: native window, worker, typed reply, reviewed speech and memory.",
+    "Native layout passed at 125% Tk scaling.",
+    "Native layout passed at 150% Tk scaling."
+  ],
+  "worker_repetitions": [
+    "Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.",
+    "1 0.127",
+    "Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.",
+    "2 0.106",
+    "Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.",
+    "3 0.098"
+  ],
+  "exit_checks": [
+    "interruption=0",
+    "native=0",
+    "Verified idle port 11696",
+    "unittest=0",
+    "core=0",
+    "endurance=0",
+    "desktop=0",
+    "progressive=0"
+  ]
+}

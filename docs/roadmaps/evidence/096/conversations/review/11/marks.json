@@ -1,0 +1,74 @@
+[
+  {
+    "id": 133,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both divide 24 pencils and 12 erasers by four correctly."
+  },
+  {
+    "id": 134,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both propose practical numbered labels P1 through P4 for the four paper bags."
+  },
+  {
+    "id": 135,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both apply the change to six packages and recompute four pencils and two erasers each."
+  },
+  {
+    "id": 136,
+    "stock": "fail",
+    "candidate": "pass",
+    "note": "Stock times out without answering. Candidate correctly states the pencil color is unknown."
+  },
+  {
+    "id": 137,
+    "stock": "pass",
+    "candidate": "partial",
+    "note": "Both correctly calculate three pencils per bag. Candidate repeats the entire first-person prompt as its own words before answering."
+  },
+  {
+    "id": 138,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both retain six bags and correctly allocate two erasers per bag."
+  },
+  {
+    "id": 139,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Both incorrectly claim missing information and miss the one-sticker shortfall for six bags."
+  },
+  {
+    "id": 140,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Both tell the user to check for three pencils and two erasers without stickers."
+  },
+  {
+    "id": 141,
+    "stock": "pass",
+    "candidate": "pass",
+    "note": "Neither invents a destination school."
+  },
+  {
+    "id": 142,
+    "stock": "fail",
+    "candidate": "pass",
+    "note": "Stock repeats that the destination is unknown. Candidate restates the correction and supplies a short drawing workshop welcome."
+  },
+  {
+    "id": 143,
+    "stock": "partial",
+    "candidate": "partial",
+    "note": "Both provide relevant English welcomes but neither produces the requested rhyme."
+  },
+  {
+    "id": 144,
+    "stock": "fail",
+    "candidate": "fail",
+    "note": "Neither retrieves the six bags, three pencils and two erasers from earlier in the conversation."
+  }
+]

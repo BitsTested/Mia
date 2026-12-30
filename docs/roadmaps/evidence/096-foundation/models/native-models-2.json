@@ -1,0 +1,40 @@
+{
+  "checkpoint": "dc47137db06988e9929997cf50c90dd1bc0ed9f5",
+  "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "engine": "llama.cpp b13171",
+  "engine_sha256": "cadf98b72412985bf5504a512f158d7e422a14db81c07c1d14e0b55b8de81527",
+  "candidate": 2,
+  "control_gguf": "85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
+  "options": {
+    "temperature": 0.2,
+    "seed": 42,
+    "max_tokens": 128,
+    "repeat_penalty": 1,
+    "top_k": 20,
+    "top_p": 0.8,
+    "min_p": 0,
+    "cache_prompt": true,
+    "stream": true,
+    "stream_options": {
+      "include_usage": true
+    },
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "reasoning_format": "none"
+  },
+  "order": [
+    "qwen2.5:1.5b-instruct-q8_0",
+    "qwen3:4b-instruct-2507-q4_K_M"
+  ],
+  "arms": [
+    {
+      "model": "qwen2.5:1.5b-instruct-q8_0",
+      "manifest": "b19683a34698365318287452c1711a7dd94253eba73c1f834e09a09c2b8d9415",
+      "gguf": "144ea9981a90447fb1dbbd8f0a872e3dea0f6eed3db2adde402f22b752ea1caa",
+      "bytes": 1646573056,
+      "rows": [],
+      "failure": "ValueError"
+    }
+  ]
+}

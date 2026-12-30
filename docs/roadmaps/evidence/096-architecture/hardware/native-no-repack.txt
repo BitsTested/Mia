@@ -1,0 +1,10 @@
+0.02.304.251 I cmn          init: llama threadpool init, n_threads = 2
+0.02.860.420 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'
+0.06.457.351 I slot print_timing: id  0 | task 0 | prompt eval time =    2286.48 ms /    64 tokens (   35.73 ms per token,    27.99 tokens per second)
+0.06.457.374 I slot print_timing: id  0 | task 0 |        eval time =    1269.83 ms /     8 tokens (  181.40 ms per token,     5.51 tokens per second)
+0.19.307.609 I slot print_timing: id  0 | task 9 | prompt eval time =    2154.64 ms /    38 tokens (   56.70 ms per token,    17.64 tokens per second)
+0.19.307.691 I slot print_timing: id  0 | task 9 |        eval time =   10637.17 ms /    64 tokens (  168.84 ms per token,     5.92 tokens per second)
+0.23.360.696 I slot print_timing: id  0 | task 74 | prompt eval time =    1519.74 ms /    34 tokens (   44.70 ms per token,    22.37 tokens per second)
+0.23.360.700 I slot print_timing: id  0 | task 74 |        eval time =    2520.57 ms /    17 tokens (  157.54 ms per token,     6.35 tokens per second)
+0.29.100.735 I slot print_timing: id  0 | task 92 | prompt eval time =    1713.17 ms /    38 tokens (   45.08 ms per token,    22.18 tokens per second)
+0.29.100.753 I slot print_timing: id  0 | task 92 |        eval time =    4021.23 ms /    26 tokens (  160.85 ms per token,     6.22 tokens per second)

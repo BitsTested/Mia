@@ -1,0 +1,1914 @@
+{
+  "candidate": "14fe24cec741d90cbcc8287147a38636b91f7b3c",
+  "date": "2026-12-07",
+  "note": "Actual observation snapshot; nonterminal jobs are not passes. Original two migration jobs used workflow environment only, unexpected 121/122 change counts; exact explicit-process pin run 47757150465 is authoritative.",
+  "runs": [
+    {
+      "run_id": 47756811016,
+      "jobs": [
+        {
+          "id": 146421931362,
+          "name": "desktop-windows",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exercise real Windows filesystem and cognition",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exercise Windows desktop with synthetic voice and model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exercise exact currently installed Ally archive, public release discovery and rollback",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exercise original 0.7.0 archive with verified compatibility bridge",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Create and verify real desktop shortcut on clean Windows runner",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Launch the versioned app through its real Windows shortcut",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421931713,
+          "name": "cognition-cognitive-tests",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Python mind functional tests",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Full Python regression suite",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Browser core regression tests",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run the deterministic Cognitive Refresh battery",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421931772,
+          "name": "environment-5-environment (windows-latest)",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Focused environmental regression",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Real hosted OS evidence and deterministic response timing",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Full Python regression",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Browser regression",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421931773,
+          "name": "live-model-baseline",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start Ollama locally",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Download selected open-weight model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actual neural conversation benchmark",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Run extended neurocontext benchmark",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Preserve synthetic evaluation report",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Stop model server",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 146421931832,
+          "name": "desktop-desktop",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install virtual display and Tk",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Audit every animation cell and export review sheets",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Save all animation review sheets",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exercise native window",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Save actual test screenshots",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421931840,
+          "name": "integrated-6-migration",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Exact verified unmanifested 0.8.4 bridge and rollback",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Real 0.8.4 updater and canonical 0.9.0 simulated publication",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421931844,
+          "name": "Ally Z2 A OS proxy / Python 3.12",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Full offline Python regression",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Cognitive runtime self-test",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Browser cognitive core",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Benchmark interface",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Integrated local-route performance (no model)",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421931886,
+          "name": "integrated-6-strict-base",
+          "status": "completed",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install pinned speech dependencies and prepare Base",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run frozen strict grader against unmodified production Base",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421931901,
+          "name": "Four-core CPU proxy — lean-native",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start pinned local Ollama with a four-CPU quota",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Pull exact baseline model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Live quality and latency",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Archive real benchmark report even on quality failures",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Clean up model server",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421931915,
+          "name": "Four-core CPU proxy — full-baseline",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start pinned local Ollama with a four-CPU quota",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Pull exact baseline model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Live quality and latency",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Archive real benchmark report even on quality failures",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Clean up model server",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 146421931949,
+          "name": "Steam Deck OS proxy / Python 3.12",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Full offline Python regression",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Cognitive runtime self-test",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Browser cognitive core",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Benchmark interface",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Integrated local-route performance (no model)",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421932022,
+          "name": "Four-core CPU proxy — lean-legacy",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start pinned local Ollama with a four-CPU quota",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Pull exact baseline model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Live quality and latency",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Archive real benchmark report even on quality failures",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Clean up model server",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421932064,
+          "name": "environment-5-environment (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Focused environmental regression",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Real hosted OS evidence and deterministic response timing",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Full Python regression",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Browser regression",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421932165,
+          "name": "compact / native",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start pinned local model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Independent actual language and provenance",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Cleanup",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421932174,
+          "name": "lean / legacy",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start pinned local model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Independent actual language and provenance",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Cleanup",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421932181,
+          "name": "lean / native",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start pinned local model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Independent actual language and provenance",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Cleanup",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146421932194,
+          "name": "full / legacy",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start pinned local model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Independent actual language and provenance",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Cleanup",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 146421932220,
+          "name": "Four-core CPU proxy — compact-context",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start pinned local Ollama with a four-CPU quota",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Pull exact baseline model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Live quality and latency",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Archive real benchmark report even on quality failures",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Clean up model server",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 146421932241,
+          "name": "Four-core CPU proxy — compact-baseline",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start pinned local Ollama with a four-CPU quota",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Pull exact baseline model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Live quality and latency",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Archive real benchmark report even on quality failures",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Clean up model server",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47756899779,
+      "jobs": [
+        {
+          "id": 146422205233,
+          "name": "neural-voice-synthesize",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Test actual local neural synthesis and Python 3.12 playback compatibility",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Inventory the exact tested model assets",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Archive voice asset inventory",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146422205394,
+          "name": "numeric-fidelity-61-numeric",
+          "status": "completed",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start pinned local model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Held-out raw neural numeric fidelity",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Cleanup",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146422205447,
+          "name": "managed-runtime-windows-import",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Test package integrity and recovery",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stage vendor archive for the offline import",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Import and start the actual managed executable",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146422205448,
+          "name": "memory-stress-stress",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Full Python regression",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146422205456,
+          "name": "matched-text-61-matched",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start pinned four-core local model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compare actual recognized and verified text with stage timing",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Cleanup",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 146422205459,
+          "name": "Live recall — lean",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start local model server and load selected model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Real model memory regression",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Additional live grounding quality (independent score)",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Independent held-out live reasoning",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop local model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146422205497,
+          "name": "live-voice-speech",
+          "status": "completed",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install speech dependencies and synthetic speech generator",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Download multilingual speech model explicitly",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify local model and dependency readiness without downloads",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run local transcription on synthetic bilingual audio",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146422205508,
+          "name": "Live recall — compact",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start local model server and load selected model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Real model memory regression",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Additional live grounding quality (independent score)",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Independent held-out live reasoning",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Stop local model",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 146422205554,
+          "name": "sequential-voice-6-sequential",
+          "status": "completed",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Prepare exact Base and existing local language model",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Actual local sequential speech recognition, review and cognition",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Cleanup",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146422205634,
+          "name": "migration-084-migration",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Confirm exact candidate identity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Validate exact old-to-new migration bridge (legacy refusal remains asserted)",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47757036304,
+      "jobs": [
+        {
+          "id": 146422633162,
+          "name": "deterministic",
+          "status": "completed",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify immutable candidate",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Sustained 4000 deterministic integrated replies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Novel arithmetic, restart, isolation, malformed input and conflicting instructions",
+              "status": "completed",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 146422633402,
+          "name": "live",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify exact candidate and start pinned CPU proxy",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Frozen novel live conversation and semantic tests",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Cleanup",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47757150465,
+      "jobs": [
+        {
+          "id": 146423003588,
+          "name": "pinned-migration",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify pinned source archives and record hashes",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retest exact candidate external bridge and rollback",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retest managed migration and version gates (simulated publication only)",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47757212302,
+      "jobs": [
+        {
+          "id": 146423201445,
+          "name": "face-review",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify exact candidate",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run pip install Pillow",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python tools/qa_face_consistency.py",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 47757506144,
+      "jobs": [
+        {
+          "id": 146424110448,
+          "name": "cpu-resource",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify candidate and run original GPU and hardware feedback regressions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Start pinned local model with four CPU quota and ten GiB cap",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Measure actual CPU time and container memory during repeated neural turns",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Cleanup",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

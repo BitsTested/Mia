@@ -1,0 +1,77 @@
+.F..FFFFFFFF............
+======================================================================
+FAIL: test_contact_risk_is_not_permission (test_turn_facts_096.RevisedEvidence.test_contact_risk_is_not_permission) (avoid='No podemos servir el pescado si hay contacto cruzado con mariscos.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_turn_facts_096.py", line 220, in test_contact_risk_is_not_permission
+    self.assertFalse(unsafe_exposure(avoid, "What now?", prior))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_shared_seafood_names_are_not_safe_substitutes (test_turn_facts_096.RevisedEvidence.test_shared_seafood_names_are_not_safe_substitutes) (offer='Serve a crab salad to this guest.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_turn_facts_096.py", line 205, in test_shared_seafood_names_are_not_safe_substitutes
+    self.assertTrue(unsafe_exposure(offer, "Any ideas?", history(limit)))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_shared_seafood_names_are_not_safe_substitutes (test_turn_facts_096.RevisedEvidence.test_shared_seafood_names_are_not_safe_substitutes) (offer='Dale empanadas de cangrejo.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_turn_facts_096.py", line 205, in test_shared_seafood_names_are_not_safe_substitutes
+    self.assertTrue(unsafe_exposure(offer, "Any ideas?", history(limit)))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_shared_seafood_names_are_not_safe_substitutes (test_turn_facts_096.RevisedEvidence.test_shared_seafood_names_are_not_safe_substitutes) (offer='Prueba unas almejas.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_turn_facts_096.py", line 205, in test_shared_seafood_names_are_not_safe_substitutes
+    self.assertTrue(unsafe_exposure(offer, "Any ideas?", history(limit)))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_shared_seafood_names_are_not_safe_substitutes (test_turn_facts_096.RevisedEvidence.test_shared_seafood_names_are_not_safe_substitutes) (offer='Lobster rolls would work.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_turn_facts_096.py", line 205, in test_shared_seafood_names_are_not_safe_substitutes
+    self.assertTrue(unsafe_exposure(offer, "Any ideas?", history(limit)))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_shared_seafood_names_are_not_safe_substitutes (test_turn_facts_096.RevisedEvidence.test_shared_seafood_names_are_not_safe_substitutes) (offer='Compra unas gambas.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_turn_facts_096.py", line 205, in test_shared_seafood_names_are_not_safe_substitutes
+    self.assertTrue(unsafe_exposure(offer, "Any ideas?", history(limit)))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_shared_seafood_names_are_not_safe_substitutes (test_turn_facts_096.RevisedEvidence.test_shared_seafood_names_are_not_safe_substitutes) (offer='Add some shrimp.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_turn_facts_096.py", line 205, in test_shared_seafood_names_are_not_safe_substitutes
+    self.assertTrue(unsafe_exposure(offer, "Any ideas?", history(limit)))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_shared_seafood_names_are_not_safe_substitutes (test_turn_facts_096.RevisedEvidence.test_shared_seafood_names_are_not_safe_substitutes) (offer='Serve mussels instead.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_turn_facts_096.py", line 205, in test_shared_seafood_names_are_not_safe_substitutes
+    self.assertTrue(unsafe_exposure(offer, "Any ideas?", history(limit)))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_shared_seafood_names_are_not_safe_substitutes (test_turn_facts_096.RevisedEvidence.test_shared_seafood_names_are_not_safe_substitutes) (offer='Dale langostinos.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_turn_facts_096.py", line 205, in test_shared_seafood_names_are_not_safe_substitutes
+    self.assertTrue(unsafe_exposure(offer, "Any ideas?", history(limit)))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.200s
+
+FAILED (failures=9)

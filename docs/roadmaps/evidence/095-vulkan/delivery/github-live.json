@@ -1,0 +1,67 @@
+{
+  "checked_utc": "2026-12-17T08:19:45+00:00",
+  "latest": {
+    "id": 485504045,
+    "tag_name": "v0.9.5",
+    "target_commitish": "47ff99d6713865fe7d0257fecca2f65323efad5c",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-17T08:18:01Z",
+    "html_url": "https://github.com/BitsTested/Mia/releases/tag/v0.9.5"
+  },
+  "tag_commit": "47ff99d6713865fe7d0257fecca2f65323efad5c",
+  "asset": {
+    "id": 894715589,
+    "name": "application.zip",
+    "state": "uploaded",
+    "size": 24744195,
+    "digest": "sha256:44d67a87a81d4390614567e491d750c8c5bdf68ab9e02b742dc2b6bf14e54ae6",
+    "browser_download_url": "https://github.com/BitsTested/Mia/releases/download/v0.9.5/application.zip"
+  },
+  "channel": {
+    "mode": "live",
+    "original_client": "3420b71195d8641e48f2614b73b7011b9e91acf1",
+    "from_version": "0.9.4",
+    "release_metadata": "public",
+    "publicly_discoverable_before": "0.9.5",
+    "selected": "0.9.5",
+    "bridge": "47ff99d6713865fe7d0257fecca2f65323efad5c",
+    "bridge_bytes": 132262,
+    "bridge_archive": "public codeload",
+    "bridge_tree_verified": "c71a18d304f3b9c01e616a08f65c68d87917b3dc",
+    "application_commit": "63d6689026f9d22a801f4577c9eb5434d526970f",
+    "application_tree": "50123fcb8b042521796019e1e2aab7c940b53aa5",
+    "asset": "https://github.com/BitsTested/Mia/releases/download/v0.9.5/application.zip",
+    "asset_download": "public with unmodified bootstrap",
+    "asset_bytes": 24744195,
+    "sha256": "44d67a87a81d4390614567e491d750c8c5bdf68ab9e02b742dc2b6bf14e54ae6",
+    "stock_client_verified": true
+  },
+  "desktop": {
+    "source": "d53717296b456734664fc4b4b40e536d349d085f",
+    "baseline": "3420b71195d8641e48f2614b73b7011b9e91acf1",
+    "baseline_version": "0.9.4",
+    "bridge": "47ff99d6713865fe7d0257fecca2f65323efad5c",
+    "canonical": "63d6689026f9d22a801f4577c9eb5434d526970f",
+    "system": "linux",
+    "stock_check_updates_clicked_and_confirmed": true,
+    "new_window_reopened": true,
+    "stock_restore_confirmed": true,
+    "old_window_reopened": true,
+    "original_source_verified_after_restore": true,
+    "two_profiles_and_preferences_verified": true,
+    "candidate_sprite_bytes_verified": true,
+    "model_fixture_and_local_file_preserved": true,
+    "real_preflight_imports_verified": true,
+    "delivery": "public GitHub metadata and downloads, isolated GUI with synthetic profiles",
+    "runtime_and_audio": "outside this automated GUI fixture"
+  },
+  "requests_without_query": [
+    "GET https://api.github.com/repos/BitsTested/Mia/releases",
+    "GET https://api.github.com/repos/BitsTested/Mia/commits/v0.9.5",
+    "GET https://codeload.github.com/BitsTested/Mia/zip/47ff99d6713865fe7d0257fecca2f65323efad5c",
+    "GET https://github.com/BitsTested/Mia/releases/download/v0.9.5/application.zip",
+    "GET https://api.github.com/repos/BitsTested/Mia/releases"
+  ],
+  "scope": "Fresh isolated hosted Linux desktop. The test driver supplied synthetic profiles and operated the UI. The network fixture was removed. The observer checked for absent Authorization and Cookie request headers before each listed public request. Model and audio initialization were excluded. No physical Ally measurement or owner installation."
+}

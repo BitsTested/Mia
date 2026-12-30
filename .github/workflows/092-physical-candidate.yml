@@ -1,0 +1,61 @@
+name: MIA 1E-B.1 isolated physical candidate package
+on:
+  push:
+    branches: [mia/092-performance-recovery]
+    paths:
+      - '.github/workflows/092-physical-candidate.yml'
+      - 'Validate-MIA-Experimental.cmd'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package exact immutable source and verify archive contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/mia-candidate"
+          export OUT="$RUNNER_TEMP/mia-candidate"
+          git archive --format=zip --prefix=MIA-092-1EB1/ -o "$OUT/MIA-092-1EB1.zip" "$GITHUB_SHA"
+          python - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, zipfile
+          out=pathlib.Path(os.environ["OUT"])
+          sha=os.environ["GITHUB_SHA"]
+          archive=out/"MIA-092-1EB1.zip"
+          tree=subprocess.check_output(["git","ls-tree","-r","-z",sha]).split(b"\0")
+          expected={}
+          for line in tree:
+              if not line: continue
+              meta,name=line.split(b"\t",1)
+              mode,kind,oid=meta.decode().split()
+              assert kind=="blob" and mode in ("100644","100755"), (mode,kind)
+              expected[name.decode()]=oid
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              prefix="MIA-092-1EB1/"
+              files=[n for n in z.namelist() if not n.endswith("/")]
+              assert len(files)==len(set(files))
+              assert all(n.startswith(prefix) for n in files)
+              assert {n[len(prefix):] for n in files}==set(expected)
+              for name in files:
+                  data=z.read(name)
+                  digest=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+                  assert digest==expected[name[len(prefix):]], name
+          digest=hashlib.sha256(archive.read_bytes()).hexdigest()
+          result={"candidate_commit":sha,"archive":"MIA-092-1EB1.zip","sha256":digest,"bytes":archive.stat().st_size,"verified_git_blobs":len(expected)}
+          (out/"SHA256SUMS.txt").write_text(digest+"  MIA-092-1EB1.zip\n",encoding="ascii")
+          (out/"candidate.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(result),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MIA-092-1EB1-physical-candidate
+          path: ${{ runner.temp }}/mia-candidate/*
+          if-no-files-found: error
+          retention-days: 30

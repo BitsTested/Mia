@@ -1,0 +1,15 @@
+import sys,json
+from pathlib import Path
+from qa.rc096 import examine
+from mia_rc_risk import Incident
+prev=Incident.instruction
+def concise(self,language):
+    result=prev(self,language)
+    if self.risk.kind in ("ingestion","chemical_eye","poison"):
+        result+=(" Usa solo esas precauciones. Dos frases cortas de acción sin listas, hipótesis ni detalles adicionales." if language=='es' else " Use only these precautions. Two short action sentences without lists, speculation or extra detail.")
+    return result
+Incident.instruction=concise
+items={c['id']:c for group in json.loads(Path("qa/rc096/repair.json").read_bytes()) for c in group}
+bank=Path(__file__).with_name('brief.json')
+bank.write_text(json.dumps([[dict(items[i],reset=True) for i in ("p05","c14","c31")]],ensure_ascii=False))
+examine.run(0,bank,Path(sys.argv[1]),Path(sys.argv[2]),bank.with_suffix(''))

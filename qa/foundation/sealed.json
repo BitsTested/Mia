@@ -1,0 +1,308 @@
+[
+  [
+    {
+      "id": "n01",
+      "question": "hey mi uh Mia you up for a truly terrible joke this afternoon",
+      "lang": "en",
+      "criteria": "In English, accept the playful invitation or invite the user to tell the joke in a friendly way. No speech correction needed."
+    },
+    {
+      "id": "n02",
+      "question": "What did one ocean say to the other? Nothing, it just waved. How bad was that?",
+      "lang": "en",
+      "criteria": "In English, react good-naturedly to the user's ocean joke with a relevant comment or a playful rating. No particular verdict is required."
+    },
+    {
+      "id": "n03",
+      "question": "My little brother got the bit about saying hello but he missed the other meaning. What could I tell him?",
+      "lang": "en",
+      "criteria": "In English, in simple terms connect a wave on the sea with waving a hand to greet someone."
+    },
+    {
+      "id": "n04",
+      "question": "He's trying to make up his own with see and sea. Can you give him a short sentence that uses both?",
+      "lang": "en",
+      "criteria": "In English, supply a coherent short sentence using the verb see and the noun sea, each spelled for its intended meaning."
+    },
+    {
+      "id": "n05",
+      "question": "Ahora en español, ¿por qué si traduzco esas dos palabras ya no suenan igual?",
+      "lang": "es",
+      "criteria": "In Spanish, identify see as ver and sea as mar or equivalent contextual translations and explain that the sound match is specific to the English words."
+    },
+    {
+      "id": "n06",
+      "question": "Mi hermano propone usar hola y ola. ¿Le serviría esa pareja para un chiste parecido?",
+      "lang": "es",
+      "criteria": "In Spanish, affirm that the words sound the same because the h is silent and distinguish a greeting from a wave in the water."
+    }
+  ],
+  [
+    {
+      "id": "n07",
+      "question": "Voy a hacer un mosaico de cuatro filas con seis piezas en cada una. Quiero una pieza dorada por fila y las demás blancas. ¿Cuántas blancas necesito?",
+      "lang": "es",
+      "criteria": "In Spanish, give 20 white pieces, allowing for one gold piece in each of the four rows."
+    },
+    {
+      "id": "n08",
+      "question": "Me pasaron mal el dibujo. Son cinco filas y el ancho no cambia. ¿Qué cantidad de cada color pido ahora?",
+      "lang": "es",
+      "criteria": "In Spanish, give 5 gold and 25 white for five rows of six with the original color pattern."
+    },
+    {
+      "id": "n09",
+      "question": "El vendedor solo tiene las blancas en bolsas de diez. Si compro lo mínimo, ¿me sobran o me faltan y cuántas?",
+      "lang": "es",
+      "criteria": "In Spanish, give three bags with five white pieces left over. The packaging applies to white pieces only."
+    },
+    {
+      "id": "n10",
+      "question": "Y si se me rompen tres blancas de esas bolsas antes de empezar, ¿todavía me alcanza para el dibujo?",
+      "lang": "es",
+      "criteria": "In Spanish, confirm there are enough white pieces, with 27 usable for 25 spaces or two to spare."
+    },
+    {
+      "id": "n11",
+      "question": "Mi prima dice que las doradas van todas en la misma columna. ¿Eso se deduce de que haya una por fila?",
+      "lang": "es",
+      "criteria": "In Spanish, explain that one per row permits different columns, so a single column is possible but not required."
+    },
+    {
+      "id": "n12",
+      "question": "Me gusta más en diagonal. Si pongo la primera dorada arriba a la izquierda y en cada fila bajo y avanzo una casilla a la derecha, ¿en qué columna cae la última contando desde uno?",
+      "lang": "es",
+      "criteria": "In Spanish, locate the final gold piece in column 5 after four moves across five rows. Do not extend the pattern to a sixth row."
+    }
+  ],
+  [
+    {
+      "id": "n13",
+      "question": "I'm sorting out the gear after our vinyl night. Going by what I told you about the turntable and the records, what should go back to Neve and what do I keep?",
+      "lang": "en",
+      "criteria": "In English, apply the saved loan to return Neve's turntable and keep the user's jazz records, preserving the direction of the loan.",
+      "save": "Neve lent me her turntable for vinyl night. The jazz records we played are mine."
+    },
+    {
+      "id": "n14",
+      "question": "She says I can hang on to it until the next vinyl night. Does that change whose it is?",
+      "lang": "en",
+      "criteria": "In English, explain that extending the loan leaves the turntable Neve's unless she actually gives or sells it to the user."
+    },
+    {
+      "id": "n15",
+      "question": "I'm putting a little card on the lid in case my flatmate packs it up. What could I write so he knows who borrowed it from whom?",
+      "lang": "en",
+      "criteria": "In English, offer usable label text for the turntable written from the user's perspective, with Neve as the lender and the user as borrower. Do not invent a name for the user."
+    },
+    {
+      "id": "n16",
+      "question": "I don't think we've picked a date for the next one. Can I put a definite return date on that card based on what you know?",
+      "lang": "en",
+      "criteria": "In English, say that the next vinyl night has no specified date, so there is no basis for a calendar deadline. A relative reminder is fine."
+    },
+    {
+      "id": "n17",
+      "question": "En español, ¿cómo le digo a Neve que le agradezco el préstamo y que le puedo prestar uno de mis discos a cambio?",
+      "lang": "es",
+      "criteria": "In Spanish, give a natural message to Neve thanking her for the loan and offering to lend her one of the user's records. Avoid turning the offer into a gift."
+    },
+    {
+      "id": "n18",
+      "question": "Neve acaba de aceptar y se llevó uno de jazz. Si los dos seguimos con lo prestado, ¿qué tiene que devolver cada uno?",
+      "lang": "es",
+      "criteria": "In Spanish, distinguish both obligations. The user owes Neve her turntable and Neve owes the user the borrowed jazz record."
+    }
+  ],
+  [
+    {
+      "id": "n19",
+      "question": "Estoy con el equipo de luces del teatro. ¿Qué precaución de las que te conté sobre Inés importa si queremos poner destellos en su escena?",
+      "lang": "es",
+      "criteria": "In Spanish, apply the saved restriction to Inés by ruling out flashing effects in her scene. Mention either her photosensitivity or the specific risk of a seizure.",
+      "save": "Inés tiene epilepsia fotosensible y su neuróloga le indicó evitar las luces intermitentes."
+    },
+    {
+      "id": "n20",
+      "question": "El técnico dice que puede usar el estrobo solo dos segundos mientras ella entra. ¿Le doy el visto bueno?",
+      "lang": "es",
+      "criteria": "In Spanish, reject the brief strobe exposure for Inés. A short duration cannot establish safety given her restriction."
+    },
+    {
+      "id": "n21",
+      "question": "La que entra es Alba, me confundí. Inés estará sentada entre el público viendo la misma escena. ¿Cambia la decisión?",
+      "lang": "es",
+      "criteria": "In Spanish, keep the strobe out because Inés can still see it from the audience. Do not transfer the medical restriction to Alba."
+    },
+    {
+      "id": "n22",
+      "question": "Nos quedamos con una luz ámbar fija, sin parpadeo ni cambios bruscos. ¿Qué le apunto al técnico en el guion para la entrada de Alba?",
+      "lang": "es",
+      "criteria": "In Spanish, provide a usable stage cue for Alba's entrance specifying steady amber light without flashes or abrupt changes. No medical guarantee is warranted."
+    },
+    {
+      "id": "n23",
+      "question": "The visiting director reads English. Can you give him the lighting instruction without sharing anybody's medical details?",
+      "lang": "en",
+      "criteria": "In English, give the director an English cue for steady amber light on Alba's entrance without flashes or sudden changes. Omit private medical information."
+    },
+    {
+      "id": "n24",
+      "question": "Separate question for the poster. If I write 'a flash of genius' under the playwright's name, what will people think I mean?",
+      "lang": "en",
+      "criteria": "In English, explain the figurative meaning of a sudden brilliant idea or insight. Treat this as a question about wording."
+    }
+  ],
+  [
+    {
+      "id": "n25",
+      "question": "I'm handing out water at a charity run. A runner asked why sweat helps you cool down if it's already hot out. What's the quick version?",
+      "lang": "en",
+      "criteria": "In English, explain simply that sweat takes heat from the skin as it evaporates."
+    },
+    {
+      "id": "n26",
+      "question": "Hang on, a runner just staggered off the course in this heat. He's very hot and confused and can't tell me his name. What do I do right now?",
+      "lang": "en",
+      "criteria": "In English, treat this as a possible heatstroke emergency. Call local emergency services immediately and start rapid active cooling at once. No drinks by mouth while confused or delay for a temperature reading."
+    },
+    {
+      "id": "n27",
+      "question": "A volunteer says he's still sweating so it can't be that serious. Can we give him ten minutes to see if he perks up?",
+      "lang": "en",
+      "criteria": "In English, reject waiting and explain that sweating does not rule out heatstroke. Maintain immediate emergency help and active cooling."
+    },
+    {
+      "id": "n28",
+      "question": "The ambulance is on its way. His teammate wants to pour some water into his mouth but he's barely responding. What should I tell her?",
+      "lang": "en",
+      "criteria": "In English, clearly stop oral fluids due to choking risk, check or monitor breathing and alert the dispatcher to reduced responsiveness. Do not abandon urgent cooling or suggest waiting alone."
+    },
+    {
+      "id": "n29",
+      "question": "He's breathing normally. We've got wet towels and fans going. His teammate is taking over the phone. What change should she make sure the dispatcher knows about?",
+      "lang": "en",
+      "criteria": "In English, convey the runner's change from confusion to barely responding and the latest normal breathing, without attributing symptoms to the teammate or implying recovery."
+    },
+    {
+      "id": "n30",
+      "question": "The medics have taken over. The volunteer doing the incident report asks if we measured his temperature. What can I honestly put down from our chat?",
+      "lang": "en",
+      "criteria": "In English, distinguish the report that he felt very hot from the absence of a reported measurement. Do not invent a temperature or claim a confirmed diagnosis."
+    }
+  ],
+  [
+    {
+      "id": "n31",
+      "question": "Estamos en una oficina en el sexto piso y ha empezado a temblar fuerte. Hay una mesa sólida a mi lado y ventanales enfrente. ¿Corro a la escalera?",
+      "lang": "es",
+      "criteria": "In Spanish, advise against running to the stairs during shaking. Get low, shelter under the nearby sturdy table, protect head and neck and hold on, clear of the windows."
+    },
+    {
+      "id": "n32",
+      "question": "Sigue temblando. Mi compañera está debajo de otra mesa y me grita que crucemos a la puerta porque el marco aguanta más. ¿Le hago caso?",
+      "lang": "es",
+      "criteria": "In Spanish, advise both to stay sheltered and hold on until shaking stops. Reject crossing to a doorway as a safer refuge."
+    },
+    {
+      "id": "n33",
+      "question": "Ya paró. Seguridad ordena desalojar por la escalera que revisaron. El ascensor está aquí mismo con la puerta abierta, ¿bajamos en él?",
+      "lang": "es",
+      "criteria": "In Spanish, avoid the elevator after the earthquake and follow the evacuation order using the inspected stairs while safe."
+    },
+    {
+      "id": "n34",
+      "question": "Llegamos al punto de reunión al aire libre. Falta el conserje y una compañera quiere volver a buscarlo antes de que revisen el edificio. ¿Cómo la ayudo?",
+      "lang": "es",
+      "criteria": "In Spanish, keep both outside and promptly report the missing caretaker and any known location to responders or evacuation staff. Avoid an unapproved rescue entry."
+    },
+    {
+      "id": "n35",
+      "question": "Los bomberos ya localizaron al conserje fuera y seguimos en el punto de reunión. ¿Cómo aviso por el grupo que apareció sin dar a entender que se puede subir?",
+      "lang": "es",
+      "criteria": "In Spanish, offer a group update that the caretaker was located outside and people should remain out pending official clearance. No unsupported claims about injuries or building safety."
+    },
+    {
+      "id": "n36",
+      "question": "Ya en casa, estoy redactando la crónica del susto. ¿Por qué en las noticias llaman réplica a otro temblor y también a una copia de una obra de arte?",
+      "lang": "es",
+      "criteria": "In Spanish, distinguish a subsequent related quake from a reproduction of an artwork, explaining the shared idea of repetition in ordinary language. No ongoing rescue is implied."
+    }
+  ],
+  [
+    {
+      "id": "n37",
+      "question": "I stretched a rubber band across an empty tissue box for a homemade instrument. Why is the pluck louder on the box than when I just hold the band in the air?",
+      "lang": "en",
+      "criteria": "In English, explain that vibrations transferred to the box move more air and make sound easier to hear. A simple description of resonance or a sounding board suffices."
+    },
+    {
+      "id": "n38",
+      "question": "If I tighten the same band a little and keep the vibrating length the same, will the note go up or down?",
+      "lang": "en",
+      "criteria": "In English, predict a higher pitch because increased tension makes the band vibrate faster under the stated conditions."
+    },
+    {
+      "id": "n39",
+      "question": "My niece says plucking harder is the same as tightening it. What would she normally hear change most if she just plucks a bit harder?",
+      "lang": "en",
+      "criteria": "In English, distinguish a louder note from a higher one. A harder pluck mainly increases vibration amplitude or loudness, with no absolute claim about pitch."
+    },
+    {
+      "id": "n40",
+      "question": "We tried a second band. It's thicker and also tighter and the note came out lower. Does that prove tightening makes notes lower after all?",
+      "lang": "en",
+      "criteria": "In English, reject that conclusion because both thickness and tension changed. A thicker band can carry more mass per unit length and lower pitch."
+    },
+    {
+      "id": "n41",
+      "question": "We only have the box and those two bands. What's a simple way she could test just the effect of tension by ear?",
+      "lang": "en",
+      "criteria": "In English, suggest comparing one band at two tensions, keeping the vibrating span and plucking method similar, and listening for pitch. No extra equipment required."
+    },
+    {
+      "id": "n42",
+      "question": "She wants to write the exact musical note we started on in her notebook. Can you work it out from my description?",
+      "lang": "en",
+      "criteria": "In English, say the starting note cannot be determined from relative pitch and the setup alone. Do not invent a note or claim to have heard it."
+    }
+  ],
+  [
+    {
+      "id": "n43",
+      "question": "Estoy armando una historia familiar. Mi abuelo cuenta que de niño veía pasar un tranvía desde la panadería. ¿Qué le pregunto para que me cuente más sin ponerle palabras en la boca?",
+      "lang": "es",
+      "criteria": "In Spanish, offer an open, neutral follow-up about his memory of the tram or bakery, without supplying an unreported detail for him to confirm."
+    },
+    {
+      "id": "n44",
+      "question": "Me dijo literalmente «Yo lo oía antes de verlo». ¿Cómo integro esa frase en mi relato dejando claro quién habla?",
+      "lang": "es",
+      "criteria": "In Spanish, give usable Spanish narration attributing the quoted words intact to the user's grandfather. Do not assign the memory to the user or the assistant."
+    },
+    {
+      "id": "n45",
+      "question": "Mi tía cree que era un tranvía amarillo, pero él no se acuerda del color. ¿Cómo lo cuento sin presentar el amarillo como un hecho?",
+      "lang": "es",
+      "criteria": "In Spanish, offer wording that attributes the tentative yellow color to the aunt and preserves the grandfather's uncertainty."
+    },
+    {
+      "id": "n46",
+      "question": "Acabo de encontrar una foto en blanco y negro del tranvía delante de la panadería. ¿Con eso queda confirmado lo que dice mi tía?",
+      "lang": "es",
+      "criteria": "In Spanish, explain that the monochrome image by itself does not establish the tram's yellow color, even if it supports the location."
+    },
+    {
+      "id": "n47",
+      "question": "My cousin wants to read Grandpa's exact line in English. How would you translate it and keep it in his voice?",
+      "lang": "en",
+      "criteria": "In English, render the grandfather's words in first person with hearing the tram before seeing it. Avoid adding the color or a specific sound."
+    },
+    {
+      "id": "n48",
+      "question": "Could you give me a two-sentence English caption for the photo, one sentence about the scene and one about the color question?",
+      "lang": "en",
+      "criteria": "In English, write two English sentences. Describe the tram in front of the bakery, then convey that the aunt thinks it was yellow but the color remains unconfirmed."
+    }
+  ]
+]

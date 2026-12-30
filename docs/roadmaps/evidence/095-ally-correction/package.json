@@ -1,0 +1,70 @@
+{
+  "canonical": {
+    "source": "5a797d97337571451c8561685d13fb52ffcec5cf",
+    "projection_commit": "c1a846f0c20a0e6df90478c693b76b9696d9afe8",
+    "projection_tree": "fe108de49732fd5ae7dbf7a2722ffa3b2da7315c",
+    "archive_sha256": "99543ca52aeb288b545d65afe01523ebd2fca1192d5fbb956b461ef9363d1f03",
+    "archive_bytes": 24748094,
+    "expanded_bytes": 27407183,
+    "kept_files": 254,
+    "legacy_expanded_limit": 104857600,
+    "legacy_download_limit": 41943040,
+    "ordinary_git_export_mismatch_count": 0,
+    "canonical_blob_mode_verification": true
+  },
+  "bridge": {
+    "bridge": "8926413a042d286fdd5ff7924d048d38727728f7",
+    "bridge_tree": "0f14af798cb1b1fc95c608b66304ff74c0234f90",
+    "bridge_zip_sha256": "d4ece7fe728f1521c423ec4022ddc085103e4798d96de21f39fb1072c99bd985",
+    "bridge_bytes": 132141,
+    "canonical": "c1a846f0c20a0e6df90478c693b76b9696d9afe8",
+    "version": "0.9.5",
+    "legacy_baselines": [
+      "9129c163d2aec57cd92edac249072d43327178de",
+      "14fe24cec741d90cbcc8287147a38636b91f7b3c",
+      "166e76b04c12f9d3785f19a7c97682256c936b9f"
+    ]
+  },
+  "controlled_desktop": {
+    "source": "5a797d97337571451c8561685d13fb52ffcec5cf",
+    "baseline": "3420b71195d8641e48f2614b73b7011b9e91acf1",
+    "baseline_version": "0.9.4",
+    "bridge": "8926413a042d286fdd5ff7924d048d38727728f7",
+    "canonical": "c1a846f0c20a0e6df90478c693b76b9696d9afe8",
+    "system": "linux",
+    "stock_check_updates_clicked_and_confirmed": true,
+    "new_window_reopened": true,
+    "stock_restore_confirmed": true,
+    "old_window_reopened": true,
+    "original_source_verified_after_restore": true,
+    "two_profiles_and_preferences_verified": true,
+    "candidate_sprite_bytes_verified": true,
+    "model_fixture_and_local_file_preserved": true,
+    "real_preflight_imports_verified": true,
+    "delivery": "controlled release and archives",
+    "runtime_and_audio": "outside this automated GUI fixture"
+  },
+  "windows_ordinary_git_export_mismatch_count": 155,
+  "windows_controlled_desktop": {
+    "source": "5a797d97337571451c8561685d13fb52ffcec5cf",
+    "baseline": "3420b71195d8641e48f2614b73b7011b9e91acf1",
+    "baseline_version": "0.9.4",
+    "bridge": "8926413a042d286fdd5ff7924d048d38727728f7",
+    "canonical": "c1a846f0c20a0e6df90478c693b76b9696d9afe8",
+    "system": "win32",
+    "stock_check_updates_clicked_and_confirmed": true,
+    "new_window_reopened": true,
+    "stock_restore_confirmed": true,
+    "old_window_reopened": true,
+    "original_source_verified_after_restore": true,
+    "two_profiles_and_preferences_verified": true,
+    "candidate_sprite_bytes_verified": true,
+    "model_fixture_and_local_file_preserved": true,
+    "real_preflight_imports_verified": true,
+    "delivery": "controlled release and archives",
+    "runtime_and_audio": "outside this automated GUI fixture"
+  },
+  "windows_application_and_bridge_match": true,
+  "windows_proof": "https://github.com/BitsTested/Mia/actions/runs/50324706465/artifacts/17239902089",
+  "windows_review_kit": "https://github.com/BitsTested/Mia/actions/runs/50324706465/artifacts/17239581639"
+}

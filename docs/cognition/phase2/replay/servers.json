@@ -1,0 +1,58 @@
+[
+  {
+    "block": 0,
+    "workflow": "ebd624640962dd614a2e5ef795650e902f7d32b6",
+    "archive_sha256": "18d5d33a215a2f495a9afc1ecf95cdf2b05188500fa4fee7110e384cc1d262b9",
+    "checkpoint": "b0611c2e35edbf4ed277c5dee4f7b7a3b496d58e",
+    "kind": "native-no-repack",
+    "arm": "E",
+    "requested_layers": 0,
+    "alive_at_end": true,
+    "launch_count": 1,
+    "allocations": [
+      "0.06.586.946 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+    ]
+  },
+  {
+    "block": 1,
+    "workflow": "ebd624640962dd614a2e5ef795650e902f7d32b6",
+    "archive_sha256": "f29ad32c97ac5ee3a8cbcd75e766bccc5ac4d005cc4bfbb7e12884fa53064388",
+    "checkpoint": "b0611c2e35edbf4ed277c5dee4f7b7a3b496d58e",
+    "kind": "native-no-repack",
+    "arm": "E",
+    "requested_layers": 0,
+    "alive_at_end": true,
+    "launch_count": 1,
+    "allocations": [
+      "0.04.134.754 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+    ]
+  },
+  {
+    "block": 2,
+    "workflow": "ebd624640962dd614a2e5ef795650e902f7d32b6",
+    "archive_sha256": "2d7820bc3ca93a9fbe6b62cc683c280b4c4d1820018c88474518bd965a3ee48c",
+    "checkpoint": "b0611c2e35edbf4ed277c5dee4f7b7a3b496d58e",
+    "kind": "native-no-repack",
+    "arm": "E",
+    "requested_layers": 0,
+    "alive_at_end": true,
+    "launch_count": 1,
+    "allocations": [
+      "0.15.017.890 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+    ]
+  },
+  {
+    "block": 3,
+    "workflow": "ebd624640962dd614a2e5ef795650e902f7d32b6",
+    "archive_sha256": "06eca2a280e66151f3b06299a555d67a1ae0cd8fe72d6469907b93f52f037d3e",
+    "checkpoint": "b0611c2e35edbf4ed277c5dee4f7b7a3b496d58e",
+    "kind": "native-no-repack",
+    "arm": "E",
+    "requested_layers": 0,
+    "alive_at_end": true,
+    "launch_count": 1,
+    "allocations": [
+      "0.06.742.427 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+    ]
+  }
+]

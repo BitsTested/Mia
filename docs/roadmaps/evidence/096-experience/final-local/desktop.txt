@@ -1,0 +1,44 @@
+4d8aaa94226628d249ae29a1da7a623b6a5fb76d
+Python 3.12.14
+Thu Dec 24 23:36:50 UTC 2026
+python evaluate_desktop.py
+Scoped context native menu, restore, and unchanged inference settings passed.
+Runtime baseline native menu/worker: success, timeout, busy, no late report, privacy, typed/reviewed voice and cancel passed.
+Offline engine import menu and worker passed with a synthetic importer.
+Desktop worker speech overlap and coordinated single-wait, committed text, cancellation, ordering and fallback passed.
+{
+  "note": "Synthetic streamed text, WAV preparation and playback delays. First text is worker-queued, before Tk rendering.",
+  "trials_per_mode": 5,
+  "median_ms": {
+    "sequential": {
+      "first_text_queued_ms": 2.358,
+      "first_audio_ready_ms": 204.277,
+      "first_playback_ready_ms": 204.277,
+      "total_response_ms": 319.718
+    },
+    "concurrent": {
+      "first_text_queued_ms": 2.893,
+      "first_audio_ready_ms": 84.816,
+      "first_playback_ready_ms": 125.135,
+      "total_response_ms": 241.322
+    }
+  }
+}
+Approved walking and the legacy atlas rendered at native size. Legacy exercises, mouth groups and four scales passed.
+All five approved gym exercises use their verified anime atlases. The new stationary-bike art occupies the cycling slot; the old road bike remains a fallback. Other review-only clips remain quarantined.
+Historical six front slots contain 4 unique rendered poses.
+Restored six original front-walk slots match at all four rendering scales; other directions preserved.
+Progressive text updated one native chat reply and discarded abandoned text.
+Idle Exercise/Next/Stop cycles all verified exercises, completes real loops, and yields to chat without inference.
+Native timer played and wrapped 20 frames for down in both views.
+Native timer played and wrapped 20 frames for left in both views.
+Native timer played and wrapped 20 frames for right in both views.
+Traceback (most recent call last):
+  File "/workspace/Mia/evaluate_desktop.py", line 1508, in <module>
+    main()
+  File "/workspace/Mia/evaluate_desktop.py", line 971, in main
+    assert seen == expected, (activity, seen, expected, app.avatar.timing_summary())
+           ^^^^^^^^^^^^^^^^
+AssertionError: ('up', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 0, 1], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 0], {'walking_style': 'approved', 'ui_poll_interval_ms': {'idle': {'count': 123, 'median': 20.481, 'p95': 24.28, 'max': 45231.526}, 'inference': {'count': 256, 'median': 21.107, 'p95': 25.66, 'max': 59.101}}, 'walking_intervals': [{'phase': 'inference', 'direction': 'down', 'style': 'approved', 'actual_ms': {'count': 22, 'median': 63.773, 'p95': 72.594, 'max': 122.884}, 'expected_ms': {'count': 22, 'median': 60.0, 'p95': 60, 'max': 60}, 'late_by_20_ms': 1}, {'phase': 'inference', 'direction': 'left', 'style': 'approved', 'actual_ms': {'count': 22, 'median': 63.827, 'p95': 68.391, 'max': 68.414}, 'expected_ms': {'count': 22, 'median': 60.0, 'p95': 60, 'max': 60}, 'late_by_20_ms': 0}, {'phase': 'inference', 'direction': 'right', 'style': 'approved', 'actual_ms': {'count': 22, 'median': 64.222, 'p95': 66.071, 'max': 66.243}, 'expected_ms': {'count': 22, 'median': 60.0, 'p95': 60, 'max': 60}, 'late_by_20_ms': 0}, {'phase': 'inference', 'direction': 'up', 'style': 'approved', 'actual_ms': {'count': 19, 'median': 84.124, 'p95': 85.973, 'max': 85.973}, 'expected_ms': {'count': 19, 'median': 70, 'p95': 70, 'max': 70}, 'late_by_20_ms': 0}]})
+exit=1
+Thu Dec 24 23:37:57 UTC 2026

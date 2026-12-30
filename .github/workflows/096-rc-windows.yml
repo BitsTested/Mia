@@ -1,0 +1,32 @@
+name: MIA 0.9.6 controlled native Windows recovery
+on:
+  push:
+    branches: [mia/096-rc-recovery, mia/096-foundation-rebuild, mia/096-final-qualification, mia/096-conversation-final-recovery, mia/096-experience-recovery, mia/096-overnight-recovery, mia/096-cognitive-generalization, mia/096-owner-recovery]
+    paths: ['mia_foundation*.py', 'mia_stream_speech.py', 'mia_rc_*.py', 'mia_update_window.py', 'mia_desktop.pyw', 'mia_mind.py', 'mia_cognition.py', '.github/workflows/096-rc-windows.yml', 'qa/rc096/windows.py', 'qa/foundation/window_load.py', 'mia_sprite.py']
+permissions:
+  contents: read
+jobs:
+  recovery:
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && (github.ref == 'refs/heads/mia/096-rc-recovery' || github.ref == 'refs/heads/mia/096-foundation-rebuild' || github.ref == 'refs/heads/mia/096-final-qualification' || github.ref == 'refs/heads/mia/096-conversation-final-recovery' || github.ref == 'refs/heads/mia/096-experience-recovery' || github.ref == 'refs/heads/mia/096-overnight-recovery' || github.ref == 'refs/heads/mia/096-cognitive-generalization' || github.ref == 'refs/heads/mia/096-owner-recovery')
+    runs-on: windows-latest
+    timeout-minutes: 55
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      MIA_096_WINDOW_LAB: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare verified isolated installation and exercise production Worker
+        run: python -I -B qa/rc096/windows.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc-windows
+          path: ${{ runner.temp }}/rc-windows/*.json
+          if-no-files-found: warn

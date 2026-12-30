@@ -1,0 +1,37 @@
+{
+  "scope": "Synthetic message serialization comparison only. Four tags, 40 Python prompts compared to Go text/template output. No local inference.",
+  "inputs": [
+    {
+      "index": 0,
+      "tag": "qwen3:4b-instruct-2507-q4_K_M",
+      "sha256": "eade0a07cac7712787bbce23d12f9306adb4781d873d1df6e16f7840fa37afec",
+      "size": 1379,
+      "url": "https://registry.ollama.ai/v2/library/qwen3/blobs/sha256:eade0a07cac7712787bbce23d12f9306adb4781d873d1df6e16f7840fa37afec"
+    },
+    {
+      "index": 1,
+      "tag": "qwen2.5:1.5b-instruct-q4_K_M",
+      "sha256": "eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175",
+      "size": 1482,
+      "url": "https://registry.ollama.ai/v2/library/qwen2.5/blobs/sha256:eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175"
+    },
+    {
+      "index": 2,
+      "tag": "qwen2.5:1.5b-instruct-q8_0",
+      "sha256": "eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175",
+      "size": 1482,
+      "url": "https://registry.ollama.ai/v2/library/qwen2.5/blobs/sha256:eb4402837c7829a690fa845de4d7f3fd842c2adee476d5341da8a46ea9255175"
+    },
+    {
+      "index": 4,
+      "tag": "llama3.2:3b-instruct-q4_K_M",
+      "sha256": "966de95ca8a62200913e3f8bfbf84c8494536f1b94b49166851e76644e966396",
+      "size": 1429,
+      "url": "https://registry.ollama.ai/v2/library/llama3.2/blobs/sha256:966de95ca8a62200913e3f8bfbf84c8494536f1b94b49166851e76644e966396"
+    }
+  ],
+  "go": "go1.27.5.linux-amd64.tar.gz",
+  "go_sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
+  "reference": "https://github.com/ollama/ollama/blob/v0.15.6/template/template.go",
+  "check_json_sha256": "25042d3e921338353352050cb007185e51f4b126246252cc4c021384badf7ef2"
+}

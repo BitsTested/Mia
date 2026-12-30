@@ -1,0 +1,319 @@
+{
+  "scope": "Synthetic empty profiles, captured real pre-dispatch messages. Simulated unloaded, managed, pinned RC73YA and one integrated Radeon. No inference or real hardware in this check.",
+  "rows": [
+    {
+      "desktop_context": false,
+      "language": "en",
+      "message": "How can I keep my shoelaces from coming untied on a walk?",
+      "context_upper_bound": 6148,
+      "system_bytes": 5540,
+      "user_bytes": 160,
+      "budget": 256,
+      "choices": [
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 5.5,
+          "commit_GiB": 6,
+          "decision": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 5.75,
+          "commit_GiB": 6,
+          "decision": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 6,
+          "commit_GiB": 6,
+          "decision": {
+            "num_ctx": 8192,
+            "num_gpu": 16,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": false,
+          "battery": 34,
+          "RAM_GiB": 7,
+          "commit_GiB": 7,
+          "decision": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": false,
+          "battery": 35,
+          "RAM_GiB": 6.75,
+          "commit_GiB": 7,
+          "decision": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 8,
+          "commit_GiB": 8,
+          "decision": {
+            "num_ctx": 8192,
+            "num_gpu": 37,
+            "num_thread": 2
+          }
+        }
+      ]
+    },
+    {
+      "desktop_context": true,
+      "language": "en",
+      "message": "How can I keep my shoelaces from coming untied on a walk?",
+      "context_upper_bound": 728,
+      "system_bytes": 223,
+      "user_bytes": 57,
+      "budget": 256,
+      "choices": [
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 5.5,
+          "commit_GiB": 6,
+          "decision": {
+            "num_ctx": 2048,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 5.75,
+          "commit_GiB": 6,
+          "decision": {
+            "num_ctx": 2048,
+            "num_gpu": 16,
+            "num_thread": 4,
+            "num_batch": 512
+          }
+        },
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 6,
+          "commit_GiB": 6,
+          "decision": {
+            "num_ctx": 2048,
+            "num_gpu": 16,
+            "num_thread": 4,
+            "num_batch": 512
+          }
+        },
+        {
+          "AC": false,
+          "battery": 34,
+          "RAM_GiB": 7,
+          "commit_GiB": 7,
+          "decision": {
+            "num_ctx": 4096,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": false,
+          "battery": 35,
+          "RAM_GiB": 6.75,
+          "commit_GiB": 7,
+          "decision": {
+            "num_ctx": 2048,
+            "num_gpu": 16,
+            "num_thread": 4,
+            "num_batch": 512
+          }
+        },
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 8,
+          "commit_GiB": 8,
+          "decision": {
+            "num_ctx": 4096,
+            "num_gpu": 37,
+            "num_thread": 2
+          }
+        }
+      ]
+    },
+    {
+      "desktop_context": false,
+      "language": "es",
+      "message": "¿Cómo evito que se empañen mis lentes cuando uso una bufanda?",
+      "context_upper_bound": 6155,
+      "system_bytes": 5540,
+      "user_bytes": 167,
+      "budget": 256,
+      "choices": [
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 5.5,
+          "commit_GiB": 6,
+          "decision": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 5.75,
+          "commit_GiB": 6,
+          "decision": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 6,
+          "commit_GiB": 6,
+          "decision": {
+            "num_ctx": 8192,
+            "num_gpu": 16,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": false,
+          "battery": 34,
+          "RAM_GiB": 7,
+          "commit_GiB": 7,
+          "decision": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": false,
+          "battery": 35,
+          "RAM_GiB": 6.75,
+          "commit_GiB": 7,
+          "decision": {
+            "num_ctx": 8192,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 8,
+          "commit_GiB": 8,
+          "decision": {
+            "num_ctx": 8192,
+            "num_gpu": 37,
+            "num_thread": 2
+          }
+        }
+      ]
+    },
+    {
+      "desktop_context": true,
+      "language": "es",
+      "message": "¿Cómo evito que se empañen mis lentes cuando uso una bufanda?",
+      "context_upper_bound": 916,
+      "system_bytes": 404,
+      "user_bytes": 64,
+      "budget": 256,
+      "choices": [
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 5.5,
+          "commit_GiB": 6,
+          "decision": {
+            "num_ctx": 2048,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 5.75,
+          "commit_GiB": 6,
+          "decision": {
+            "num_ctx": 2048,
+            "num_gpu": 16,
+            "num_thread": 4,
+            "num_batch": 512
+          }
+        },
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 6,
+          "commit_GiB": 6,
+          "decision": {
+            "num_ctx": 2048,
+            "num_gpu": 16,
+            "num_thread": 4,
+            "num_batch": 512
+          }
+        },
+        {
+          "AC": false,
+          "battery": 34,
+          "RAM_GiB": 7,
+          "commit_GiB": 7,
+          "decision": {
+            "num_ctx": 4096,
+            "num_gpu": 0,
+            "num_thread": 4
+          }
+        },
+        {
+          "AC": false,
+          "battery": 35,
+          "RAM_GiB": 6.75,
+          "commit_GiB": 7,
+          "decision": {
+            "num_ctx": 2048,
+            "num_gpu": 16,
+            "num_thread": 4,
+            "num_batch": 512
+          }
+        },
+        {
+          "AC": true,
+          "battery": 70,
+          "RAM_GiB": 8,
+          "commit_GiB": 8,
+          "decision": {
+            "num_ctx": 4096,
+            "num_gpu": 37,
+            "num_thread": 2
+          }
+        }
+      ]
+    }
+  ]
+}

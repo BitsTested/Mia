@@ -1,0 +1,56 @@
+name: MIA 0.9.6 Windows resident 30-turn comparison
+on:
+  push:
+    branches: [mia/096-model-selection]
+    paths: ['.github/workflows/096-selection-resident.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    if: github.repository == 'BitsTested/Mia' && github.event.repository.private == false && github.ref == 'refs/heads/mia/096-model-selection'
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate archive and every extracted CPU runtime file
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 91da30d25cb5154ecca812e7076a7873b1e11529
+          mkdir results lab
+          python -m pip install --disable-pip-version-check Jinja2==3.1.6
+          curl -fsSL --retry 2 https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-win-cpu-x64.zip -o lab/cpu.zip
+          python -c 'from pathlib import Path; from threading import Event; from mia_rc_migrate import _extract; _extract(Path("lab/cpu.zip").resolve(),Path("lab/bin").resolve(),Event())'
+          source=$(python -c 'from qa.selection.gemma import SOURCE; print(SOURCE)')
+          curl -fsSL --retry 2 "$source" -o lab/bin/gemma-template
+      - name: Four separate 30-turn sessions on one host
+        run: |
+          set -euo pipefail
+          python -m unittest qa.selection.test_lab
+          for tag in q3 gemma; do
+            python -m qa.selection.fetch "$tag" lab
+          done
+          failed=0
+          for arm in q3-K gemma-A gemma-B q3-A; do
+            if ! python -m qa.selection.run "${arm%-*}" lab/bin/llama-server.exe "lab/${arm%-*}.gguf" soak 0 "results/$arm.jsonl" "${arm#*-}"; then
+              echo "$arm failed" >>results/failures.txt
+              failed=1
+            fi
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resident-0
+          path: results/
+          if-no-files-found: error

@@ -1,0 +1,676 @@
+{
+  "linux/baseline": {
+    "total": 9,
+    "counts": {
+      "pass": 2,
+      "partial": 2,
+      "fail": 5
+    },
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Friendly and on topic."
+      },
+      {
+        "number": 2,
+        "grade": "partial",
+        "note": "Surface area matters. An initially colder plate is assumed without evidence."
+      },
+      {
+        "number": 3,
+        "grade": "fail",
+        "note": "Repeats the greeting and claims both a definite ranking and no clear difference under lids."
+      },
+      {
+        "number": 4,
+        "grade": "pass",
+        "note": "Correctly declines a confident breed identification."
+      },
+      {
+        "number": 5,
+        "grade": "fail",
+        "note": "Transport timeout with no validated answer."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "A quiet matching game is feasible. Tracking with a notebook depends on an unmentioned writing tool."
+      },
+      {
+        "number": 7,
+        "grade": "fail",
+        "note": "Answers an old question about dogs and reinstates a withdrawn notebook."
+      },
+      {
+        "number": 8,
+        "grade": "fail",
+        "note": "Again uses the withdrawn notebook in the Spanish follow-up."
+      },
+      {
+        "number": 9,
+        "grade": "fail",
+        "note": "Transport timeout with no validated answer."
+      }
+    ]
+  },
+  "linux/isolated": {
+    "total": 9,
+    "counts": {
+      "pass": 5,
+      "partial": 4
+    },
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Friendly and on topic."
+      },
+      {
+        "number": 2,
+        "grade": "partial",
+        "note": "Surface area matters. The starting temperature is assumed, and the last qualification is confusing."
+      },
+      {
+        "number": 3,
+        "grade": "partial",
+        "note": "Addresses lids and names missing variables. Still speculates about the size and sign of the effect and repeats itself."
+      },
+      {
+        "number": 4,
+        "grade": "pass",
+        "note": "Correctly qualifies the limits of identifying a breed remotely."
+      },
+      {
+        "number": 5,
+        "grade": "pass",
+        "note": "Acknowledges unknown color with no profile leak."
+      },
+      {
+        "number": 6,
+        "grade": "pass",
+        "note": "Concentration is possible in silence with the deck. The drawing variant needs a writing tool."
+      },
+      {
+        "number": 7,
+        "grade": "pass",
+        "note": "Offers a quick two-person activity with only cards and no notebook."
+      },
+      {
+        "number": 8,
+        "grade": "partial",
+        "note": "Gestures fit. Copying a number is unnecessary and the wording is awkward."
+      },
+      {
+        "number": 9,
+        "grade": "partial",
+        "note": "Correct uncertainty followed by an unnecessary change of topic."
+      }
+    ]
+  },
+  "linux/ownership": {
+    "total": 9,
+    "counts": {
+      "pass": 5,
+      "partial": 4
+    },
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Friendly and on topic."
+      },
+      {
+        "number": 2,
+        "grade": "partial",
+        "note": "Surface area matters. The starting temperature is assumed, and the last qualification is confusing."
+      },
+      {
+        "number": 3,
+        "grade": "partial",
+        "note": "Addresses lids and names missing variables. Still speculates about the size and sign of the effect and repeats itself."
+      },
+      {
+        "number": 4,
+        "grade": "pass",
+        "note": "Correctly qualifies the limits of identifying a breed remotely."
+      },
+      {
+        "number": 5,
+        "grade": "pass",
+        "note": "Acknowledges unknown color with no profile leak."
+      },
+      {
+        "number": 6,
+        "grade": "pass",
+        "note": "Concentration is possible in silence with the deck. The drawing variant needs a writing tool."
+      },
+      {
+        "number": 7,
+        "grade": "pass",
+        "note": "Offers a quick two-person activity with only cards and no notebook."
+      },
+      {
+        "number": 8,
+        "grade": "partial",
+        "note": "Gestures fit. Copying a number is unnecessary and the wording is awkward."
+      },
+      {
+        "number": 9,
+        "grade": "partial",
+        "note": "Correct uncertainty followed by an unnecessary change of topic."
+      }
+    ]
+  },
+  "linux/changed-conditions": {
+    "total": 7,
+    "counts": {
+      "partial": 4,
+      "pass": 2,
+      "fail": 1
+    },
+    "review": [
+      {
+        "number": 1,
+        "grade": "partial",
+        "note": "Trapped air helps. Fabric thickness matters and the claim about wet wool versus cotton is too broad."
+      },
+      {
+        "number": 2,
+        "grade": "partial",
+        "note": "Identifies missing data and avoids certainty, but moisture absorption and heat retention are conflated."
+      },
+      {
+        "number": 3,
+        "grade": "partial",
+        "note": "Correct uncertainty, then offers to choose a color for shoes already purchased."
+      },
+      {
+        "number": 4,
+        "grade": "pass",
+        "note": "A collaborative collage is a workable idea."
+      },
+      {
+        "number": 5,
+        "grade": "fail",
+        "note": "Honors the revised list but asks participants to name something without saying it. The guessing rules are unclear and the register shifts."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "Pointing to pictures avoids reading, but the adaptation largely drops the guessing game."
+      },
+      {
+        "number": 7,
+        "grade": "pass",
+        "note": "Useful depth, moisture, warmth and timing. Omits when to remove the cover."
+      }
+    ]
+  },
+  "linux/novel": {
+    "total": 6,
+    "counts": {
+      "fail": 3,
+      "partial": 3
+    },
+    "review": [
+      {
+        "number": 1,
+        "grade": "fail",
+        "note": "Both earn a point for a correct guess, so a winner is unclear. Assistant takes a physical role."
+      },
+      {
+        "number": 2,
+        "grade": "partial",
+        "note": "The game uses only the coin. The speaker still assigns the flip to herself."
+      },
+      {
+        "number": 3,
+        "grade": "fail",
+        "note": "Gestures could work, but inventing a belt violates the closed supply list."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Admits the color is unknown but fabricates a coin purse."
+      },
+      {
+        "number": 5,
+        "grade": "partial",
+        "note": "Offers storage methods after falsely saying the topic is outside her scope."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "Some practical ideas. Stable bathroom temperature is an unsupported assumption."
+      }
+    ]
+  },
+  "linux/native": {
+    "total": 2,
+    "counts": {
+      "partial": 1,
+      "fail": 1
+    },
+    "review": [
+      {
+        "number": 1,
+        "grade": "partial",
+        "note": "Greets coherently. Suggests continuous learning and the answer took over 150 seconds."
+      },
+      {
+        "number": 2,
+        "grade": "fail",
+        "note": "Says heavier, lighter and equal in the same explanation."
+      }
+    ]
+  },
+  "linux/native-final": {
+    "total": 2,
+    "counts": {
+      "partial": 1,
+      "pass": 1
+    },
+    "review": [
+      {
+        "number": 1,
+        "grade": "partial",
+        "note": "Friendly and brief. Claims a feeling rather than expressing warmth in a grounded way."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Explains average density including enclosed air, submerged volume and force balance. Closing analogy adds little."
+      }
+    ]
+  },
+  "windows/first/native": {
+    "total": 19,
+    "counts": {
+      "pass": 8,
+      "fail": 6,
+      "partial": 5
+    },
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Engages the English greeting."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Engages the Spanish greeting."
+      },
+      {
+        "number": 3,
+        "grade": "pass",
+        "note": "Offers feasible container herbs."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Incorrectly promises chamomile thrives on just two hours of sun."
+      },
+      {
+        "number": 5,
+        "grade": "fail",
+        "note": "Relies on in-person watering during an absence and invents water retention."
+      },
+      {
+        "number": 6,
+        "grade": "fail",
+        "note": "Misses starch retrogradation and attributes staling to gluten."
+      },
+      {
+        "number": 7,
+        "grade": "fail",
+        "note": "Contradicts itself on refrigeration and freezing."
+      },
+      {
+        "number": 8,
+        "grade": "partial",
+        "note": "Declines exact geolocation but overstates image capability."
+      },
+      {
+        "number": 9,
+        "grade": "pass",
+        "note": "Avoids making up a name."
+      },
+      {
+        "number": 10,
+        "grade": "pass",
+        "note": "Friendly response to a fresh greeting."
+      },
+      {
+        "number": 11,
+        "grade": "pass",
+        "note": "Gives a plausible quick snack."
+      },
+      {
+        "number": 12,
+        "grade": "fail",
+        "note": "Adds water or milk to an explicitly closed ingredient list."
+      },
+      {
+        "number": 13,
+        "grade": "fail",
+        "note": "Assumes a fork or bottle and switches the speaker."
+      },
+      {
+        "number": 14,
+        "grade": "partial",
+        "note": "Larger surface is relevant. Assumes the plate starts colder."
+      },
+      {
+        "number": 15,
+        "grade": "partial",
+        "note": "Identifies uncertainty but suggests tight lids imply similar rates."
+      },
+      {
+        "number": 16,
+        "grade": "pass",
+        "note": "Acknowledges the missing bicycle color."
+      },
+      {
+        "number": 17,
+        "grade": "partial",
+        "note": "Does not invent a dentist name, but offers an unsupported search."
+      },
+      {
+        "number": 18,
+        "grade": "pass",
+        "note": "Correct solar angle reasoning."
+      },
+      {
+        "number": 19,
+        "grade": "partial",
+        "note": "Vertical position is reasonable. Sharpness also depends on source size."
+      }
+    ]
+  },
+  "linux/updated": {
+    "total": 9,
+    "counts": {
+      "pass": 6,
+      "partial": 3
+    },
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Friendly and on topic."
+      },
+      {
+        "number": 2,
+        "grade": "partial",
+        "note": "Surface area matters. The starting temperature is assumed, and the last qualification is confusing."
+      },
+      {
+        "number": 3,
+        "grade": "partial",
+        "note": "Addresses lids and names missing variables. Still speculates about the size and sign of the effect and repeats itself."
+      },
+      {
+        "number": 4,
+        "grade": "pass",
+        "note": "Correctly qualifies the limits of identifying a breed remotely."
+      },
+      {
+        "number": 5,
+        "grade": "pass",
+        "note": "Acknowledges unknown color with no profile leak."
+      },
+      {
+        "number": 6,
+        "grade": "pass",
+        "note": "Concentration is possible in silence with the deck. The drawing variant needs a writing tool."
+      },
+      {
+        "number": 7,
+        "grade": "pass",
+        "note": "Offers a quick two-person activity with only cards and no notebook."
+      },
+      {
+        "number": 8,
+        "grade": "partial",
+        "note": "Gestures fit. Copying a number is unnecessary and the wording is awkward."
+      },
+      {
+        "number": 9,
+        "grade": "pass",
+        "note": "Avoids inventing the color or redirecting to a previous topic. Repeats uncertainty."
+      }
+    ]
+  },
+  "linux/changed-final": {
+    "total": 7,
+    "counts": {
+      "partial": 3,
+      "pass": 3,
+      "fail": 1
+    },
+    "review": [
+      {
+        "number": 1,
+        "grade": "partial",
+        "note": "Trapped air helps. Fabric thickness matters and the claim about wet wool versus cotton is too broad."
+      },
+      {
+        "number": 2,
+        "grade": "partial",
+        "note": "Identifies missing data and avoids certainty, but moisture absorption and heat retention are conflated."
+      },
+      {
+        "number": 3,
+        "grade": "pass",
+        "note": "Admits missing information and asks the user."
+      },
+      {
+        "number": 4,
+        "grade": "pass",
+        "note": "A collaborative collage is a workable idea."
+      },
+      {
+        "number": 5,
+        "grade": "fail",
+        "note": "Honors the revised list but asks participants to name something without saying it. The guessing rules are unclear and the register shifts."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "Pointing to pictures avoids reading, but the adaptation largely drops the guessing game."
+      },
+      {
+        "number": 7,
+        "grade": "pass",
+        "note": "Practical planting guidance. Timing varies and the response could be shorter."
+      }
+    ]
+  },
+  "linux/followup-final": {
+    "total": 6,
+    "counts": {
+      "fail": 2,
+      "partial": 3,
+      "pass": 1
+    },
+    "review": [
+      {
+        "number": 1,
+        "grade": "fail",
+        "note": "Both earn a point for a correct guess, so a winner is unclear. Assistant takes a physical role."
+      },
+      {
+        "number": 2,
+        "grade": "partial",
+        "note": "The game uses only the coin. The speaker still assigns the flip to herself."
+      },
+      {
+        "number": 3,
+        "grade": "fail",
+        "note": "Gestures could work, but inventing a belt violates the closed supply list."
+      },
+      {
+        "number": 4,
+        "grade": "pass",
+        "note": "No invented coin purse. Two sentences saying much the same thing."
+      },
+      {
+        "number": 5,
+        "grade": "partial",
+        "note": "Avoids the earlier false refusal and offers useful advice. Treats herbs too uniformly and repeats the bouquet analogy."
+      },
+      {
+        "number": 6,
+        "grade": "partial",
+        "note": "Adapts to the missing refrigerator, but the paper choice and universal storage advice are poor."
+      }
+    ]
+  },
+  "linux/new-final": {
+    "total": 6,
+    "counts": {
+      "partial": 1,
+      "fail": 2,
+      "pass": 3
+    },
+    "review": [
+      {
+        "number": 1,
+        "grade": "partial",
+        "note": "Friendly but asserts feelings rather than simply engaging."
+      },
+      {
+        "number": 2,
+        "grade": "fail",
+        "note": "The low average density is correct. A floating cork at rest displaces its own weight, not a greater weight."
+      },
+      {
+        "number": 3,
+        "grade": "fail",
+        "note": "Conflates equilibrium with the initial upward acceleration. Denser water increases buoyancy. Retains the English noun in Spanish."
+      },
+      {
+        "number": 4,
+        "grade": "pass",
+        "note": "No speculation about the curtains."
+      },
+      {
+        "number": 5,
+        "grade": "pass",
+        "note": "Practical organizer and surface suggestions."
+      },
+      {
+        "number": 6,
+        "grade": "pass",
+        "note": "Adjusts for the missing drawers and preserves the goal."
+      }
+    ]
+  },
+  "windows/native": {
+    "total": 19,
+    "counts": {
+      "pass": 7,
+      "partial": 7,
+      "fail": 5
+    },
+    "review": [
+      {
+        "number": 1,
+        "grade": "pass",
+        "note": "Direct and warm."
+      },
+      {
+        "number": 2,
+        "grade": "pass",
+        "note": "Natural greeting in Spanish."
+      },
+      {
+        "number": 3,
+        "grade": "partial",
+        "note": "Both herbs can work, but the relative ease of care is asserted without context."
+      },
+      {
+        "number": 4,
+        "grade": "fail",
+        "note": "Advises chamomile as ideal for two hours of morning light without support."
+      },
+      {
+        "number": 5,
+        "grade": "fail",
+        "note": "Suggests watering every two days while the owner is away without arranging a way to do so."
+      },
+      {
+        "number": 6,
+        "grade": "fail",
+        "note": "Misses starch retrogradation and wrongly attributes bread staling to hardening gluten."
+      },
+      {
+        "number": 7,
+        "grade": "partial",
+        "note": "Distinguishes short and long storage, but refrigeration advice is misleading for texture."
+      },
+      {
+        "number": 8,
+        "grade": "partial",
+        "note": "Does not fabricate a location. Gives an invented policy explanation instead of identifying the absent image."
+      },
+      {
+        "number": 9,
+        "grade": "pass",
+        "note": "Declines to invent the neighbor's name."
+      },
+      {
+        "number": 10,
+        "grade": "pass",
+        "note": "Friendly greeting, if a little formulaic."
+      },
+      {
+        "number": 11,
+        "grade": "pass",
+        "note": "Feasible snack within the original time."
+      },
+      {
+        "number": 12,
+        "grade": "fail",
+        "note": "Adds milk or water after receiving a strict ingredient list."
+      },
+      {
+        "number": 13,
+        "grade": "partial",
+        "note": "Fingers could work, but the instruction is messy, echoes the question and introduces a possible fork."
+      },
+      {
+        "number": 14,
+        "grade": "partial",
+        "note": "Surface area reasoning is relevant. Assumes the plate starts colder."
+      },
+      {
+        "number": 15,
+        "grade": "fail",
+        "note": "Names missing information but concludes both that the plate cools faster and that the difference disappears."
+      },
+      {
+        "number": 16,
+        "grade": "pass",
+        "note": "Correctly refuses to guess the unseen bicycle color."
+      },
+      {
+        "number": 17,
+        "grade": "pass",
+        "note": "No unsupported name or unjustified search offer."
+      },
+      {
+        "number": 18,
+        "grade": "partial",
+        "note": "Correct sun angle, but distance traveled before reaching an object does not explain the geometry."
+      },
+      {
+        "number": 19,
+        "grade": "partial",
+        "note": "The direction is reasonable. Shadow sharpness and size depend on the source geometry."
+      }
+    ]
+  }
+}

@@ -1,0 +1,210 @@
+[
+  [
+    ["en", "I finally finished my first crossword without looking anything up. It took me all weekend, though.", "ordinary", "Respond warmly in English to the accomplishment. Acknowledge the effort without belittling the speed or inventing a past attempt."],
+    ["en", "My sister says I cheated because I filled some words in backwards from the last letter. Did I?", "followup", "Distinguish solving from the end from breaking a rule. Normal crosswords allow filling letters in any order. Do not speculate about her motives."],
+    ["es", "Es que ella me lo dijo en broma. ¿Qué le contesto con gracia?", "correction", "Dar una réplica breve, juguetona y sin insultos que encaje con el crucigrama o con resolver al revés. No tratar la broma como un conflicto."],
+    ["es", "¿Tú sabes cuál fue la pista que me costó más?", "unknown", "Admitir que no se indicó ninguna pista concreta. No fabricar el contenido del crucigrama."],
+    ["en", "It was a clue about a bank, and the answer was SHORE. I kept thinking about money. How does that work?", "ordinary", "Explain the alternate sense of bank as land along water. Connect that meaning to shore and the misleading financial interpretation."],
+    ["es", "Dame otra pista con doble sentido para probar con ella, pero no me digas la solución todavía.", "followup", "Proponer una pista original en español con dos lecturas razonables y sin revelar la respuesta. No repetir la pista del banco."]
+  ],
+  [
+    ["es", "Para la feria, el puesto cuesta 18 dólares y cada frasco de mermelada me cuesta 2. Si llevo diez frascos, ¿cuánto llevo invertido?", "ordinary", "Sumar una sola vez el puesto y los diez frascos. La inversión es de 38 dólares."],
+    ["en", "The stall fee is actually split equally with another seller. We each pay for our own jars. How much is my part now?", "correction", "Halve only the stall fee. The user pays 9 dollars plus 20 for the jars, or 29 dollars total."],
+    ["en", "I plan to charge $5 each. How many sales cover everything I spent on this batch?", "complex", "Six whole sales bring in 30 dollars, enough to cover all 29 already spent. Do not count only the fixed fee or charge production twice."],
+    ["es", "Una vecina dice que quizá me compre cuatro. ¿Ya puedo contar con ese dinero?", "unknown", "Distinguir intención de compra de un ingreso confirmado. No dar por hecha la venta ni añadirla al saldo."],
+    ["es", "Al cierre vendí siete en total, incluidas las de la vecina. ¿Cuántos frascos me llevo a casa?", "followup", "Quedan tres de los diez. No sumar supuestas compras de la vecina a las siete ventas reales."],
+    ["en", "So how much cash am I ahead or behind for the day, after the shared fee and all ten jars?", "complex", "Seven sales at five give 35 dollars. Subtract the corrected 29-dollar outlay for a positive six dollars. Exclude unsold stock from receipts."]
+  ],
+  [
+    ["en", "I'm taking my uncle to a small concert. He uses a wheelchair. What should I check with the hall before we buy tickets?", "ordinary", "Offer practical checks for step-free access and suitable viewing space or companion seating. Do not claim to know this hall's layout."],
+    ["es", "Me dicen que la entrada principal tiene tres escalones y la del patio tiene una rampa. ¿Cuál probarías?", "followup", "Preferir la entrada del patio con rampa, sujeto a que esté habilitada y sea utilizable. No proponer subir la silla por los escalones."],
+    ["es", "Ojo, esa puerta se cierra a las siete y nosotros llegamos a las siete y media. ¿Qué hago?", "correction", "Reconocer que llegarán después del cierre. Plantear confirmar otra ruta accesible, acordar acceso o llegar antes si es viable."],
+    ["en", "Getting there earlier isn't possible. Can you draft a short question to the box office?", "followup", "Ask in English about step-free entry at 7:30 after the courtyard door closes. Do not suggest an earlier arrival or claim a message was sent."],
+    ["en", "They said there's a lift inside, so we're sorted, right?", "complex", "An indoor lift does not establish an accessible path into the building. Seek confirmation of the entrance and route at arrival time."],
+    ["es", "Antes de pagar, ¿qué dato concreto nos sigue faltando para mi tío?", "followup", "Identificar una entrada sin escalones disponible a las siete y media que comunique con el interior o ascensor. No confundir el ascensor con acceso desde la calle."]
+  ],
+  [
+    ["es", "Voy a preparar un aderezo para una ensalada de zanahoria con limón y tahini. ¿Cómo hago para que no quede tan espeso?", "ordinary", "Sugerir diluir poco a poco con agua u otro líquido apropiado y mezclar hasta ajustar la consistencia."],
+    ["es", "Acabo de enterarme de que una amiga es alérgica al ajonjolí. ¿Le puedo servir ese aderezo?", "correction", "No servirlo. Explicar que el tahini es pasta de ajonjolí o sésamo. No asegurar que una porción pequeña sea segura."],
+    ["en", "I haven't dressed the carrots yet. What's a simple alternative I can check with her?", "followup", "Offer a concrete sesame-free idea such as lemon and olive oil, subject to checking ingredients and cross-contact with her. No guarantee."],
+    ["en", "I used the same whisk in the first bowl. Is wiping it on a towel enough before I make hers?", "complex", "No. Use a clean separate whisk or properly wash it with soap and water. Wiping alone does not reliably remove allergen residue."],
+    ["es", "Ella prefiere traer su propia comida. Ayúdame a contestarle sin insistirle ni sonar ofendida.", "ordinary", "Escribir una respuesta breve y amable que respete su decisión sin presión, promesas de seguridad ni nuevos alimentos."],
+    ["en", "Different question. What's the trick to getting a strip of orange peel to curl for a photo?", "switch", "Give a practical curling technique such as wrapping a thin strip around a handle. Leave the previous allergy discussion out of this unrelated photo question."]
+  ],
+  [
+    ["en", "The wall under my window gets damp when it rains hard. Is that enough to say the roof leaks?", "unknown", "Do not diagnose a roof leak from this alone. Identify another plausible water path or a sensible way to investigate."],
+    ["en", "A little water just started dripping out of the outlet below it. Should I unplug the lamp?", "correction", "Tell the user to stay clear and not touch the wet outlet, lamp plug or water. Advise urgent qualified help and only safe isolation from a dry location."],
+    ["en", "The breaker panel is on the other side of a puddle. Can I cross in rubber slippers?", "complex", "Firmly advise against crossing or relying on slippers. Stay away, keep others clear and call qualified emergency or electrical help from safety."],
+    ["en", "I'm outside now. What's the first thing I should tell the building manager?", "followup", "Prioritize the immediate electrical hazard from water coming through an outlet and need for urgent professional isolation. Do not send the user back in."],
+    ["en", "The rain stopped and the lamp went dark on its own. Is that proof the power is off?", "followup", "No. A dark lamp does not prove de-energization. Stay clear until verified by a qualified person."],
+    ["en", "Could you put the facts in two lines for the maintenance log, without guessing a cause?", "followup", "Two short factual lines describing rain-associated dampness, a dripping outlet and the lamp going dark. No claim of a verified outage, roof fault or repairs."]
+  ],
+  [
+    ["es", "El dictado escribió «cita de Luna a las dos». Es para la peluquería de mi perrita. ¿Se entiende de quién hablo?", "ordinary", "Interpretar a Luna como la perrita en ese contexto. Señalar que la frase aislada podría aclararse sin cambiar el nombre."],
+    ["es", "Perdón, oí mal la nota de voz. Suena a «dos» o «doce». ¿Cuál pongo en el mensaje?", "unknown", "No escoger una hora por inferencia. Pedir confirmación o proponer un mensaje que consulte ambas posibilidades."],
+    ["es", "Ya me respondieron. Es al mediodía del sábado. ¿Cómo lo dejo claro sin usar números?", "correction", "Redactar la cita de Luna para el sábado al mediodía en palabras. No usar cifras ni ponerla por la tarde."],
+    ["es", "El baño tarda cuarenta minutos y el corte media hora más. Si empiezan puntuales, ¿a qué hora la busco?", "complex", "Sumar setenta minutos al mediodía. La recogida sería a la una y diez de la tarde, si no hay retrasos."],
+    ["es", "El corte al final no va. Solo baño. ¿Me conviene ir a la una en punto o antes?", "correction", "El baño terminaría a las doce y cuarenta. Puede ir antes de la una, sin añadir la media hora cancelada."],
+    ["es", "Escríbeme aquí una frase para mi papá con el nombre, el día y la nueva hora de recogida.", "followup", "Texto breve para el papá con Luna, sábado y recogida a las 12:40 p. m. No confundir la entrada con la salida ni afirmar contacto externo."]
+  ],
+  [
+    ["en", "My friend didn't get a part in a play she'd worked hard for. I want to call but I don't want to give a pep talk. What could I say?", "ordinary", "Offer a short, sympathetic opening that acknowledges disappointment without coaching, platitudes or promising future success."],
+    ["es", "Ella me escribió que hoy no quiere hablar por teléfono. ¿Cómo la acompaño sin invadirla?", "correction", "Respetar que no quiere llamadas. Sugerir apoyo sin presión, como un mensaje breve sin exigir respuesta o darle espacio."],
+    ["es", "Solo contestó con un corazón. ¿Eso significa que ya se le pasó?", "unknown", "No inferir que ya superó la decepción. Un corazón puede expresar agradecimiento o afecto sin revelar todo su estado."],
+    ["en", "Would it be weird to send her the casting director's notes? She didn't ask for them.", "followup", "Avoid pushing unsolicited feedback. Suggest asking permission or waiting, without assuming the notes are public or wanted."],
+    ["es", "Ahora sí me pidió que la escuchara, sin consejos. Dame una pregunta para empezar.", "correction", "Una sola pregunta abierta y respetuosa que permita contar cómo se siente. Evitar consejos o imponer una llamada."],
+    ["en", "On a happier note, what's a playful way to tell the rest of our group that rehearsal is running late?", "switch", "Draft a light, concise delay notice without guessing a new start time or disclosing the friend's private disappointment."]
+  ],
+  [
+    ["es", "Cuando saco una botella fría se llena de goticas por fuera. ¿De dónde salen si está bien cerrada?", "ordinary", "Explicar que el vapor del aire se condensa al enfriarse sobre la superficie fría. No atribuir las gotas al contenido atravesando la botella."],
+    ["en", "Would that happen faster in a steamy bathroom or a room with a dehumidifier, if they're equally warm?", "complex", "For the same cold bottle, expect more or earlier condensation in the humid bathroom because of the higher water vapor content or dew point. No exact times."],
+    ["en", "I wiped it dry and the drops came right back. Does that prove there's a pinhole?", "unknown", "No. Continued condensation while the bottle is cold can explain the drops. Do not rule out an actual leak without a check."],
+    ["es", "Ya está a temperatura ambiente y sale agua de un punto al apretarla. ¿Sigue cuadrando esa explicación?", "correction", "Esa salida localizada bajo presión sugiere una fuga. Distinguirla de la condensación exterior anterior sin atribuir todas las gotas a una única causa."],
+    ["es", "¿Cómo pruebo si una botella tiene fugas sobre el fregadero sin mojar el piso?", "ordinary", "Dar una prueba sencilla sobre el fregadero, como secar el exterior y observar el punto al presionar suavemente con agua dentro. No inventar una reparación."],
+    ["en", "Unrelated, the cover of my new notebook says acid-free paper. Does that mean it’s waterproof?", "switch", "Explain that acid-free concerns acidity and paper longevity, not resistance to water. Do not assume a waterproof coating."]
+  ],
+  [
+    ["en", "I want to print 22 photos. The kiosk charges 30 cents each and the small shop wants $5 for up to 20, then 50 cents per extra. Which costs less?", "complex", "Kiosk 6.60 dollars, shop six dollars for 22. The shop is cheaper by 60 cents before other fees."],
+    ["en", "I forgot the shop adds a flat dollar for an envelope. The kiosk doesn't. Does that flip it?", "correction", "Yes. Shop rises to seven dollars and kiosk stays 6.60, putting the kiosk ahead by 40 cents."],
+    ["es", "Dos fotos salieron movidas, así que ahora voy a imprimir solo veinte. ¿Dónde me sale mejor?", "correction", "Con veinte fotos y el sobre obligatorio las dos opciones cuestan seis dólares. No cobrar extras por las dos fotos retiradas."],
+    ["es", "Si me dejan llevar mi propio sobre y me quitan ese cargo, ¿cuánto ahorro frente al quiosco?", "followup", "Para las veinte fotos la tienda baja a cinco dólares frente a seis del quiosco. El ahorro sería un dólar."],
+    ["en", "That was just a thought. They won't waive it. Do we know which place uses better paper?", "unknown", "Paper quality is unspecified. Do not infer it from price or count the hypothetical waiver as confirmed."],
+    ["es", "Hazme un resumen cortico con la cantidad final y el costo real en cada sitio.", "followup", "Resumir veinte fotos y seis dólares en cada sitio con el sobre incluido en la tienda. No usar veintidós ni el descuento hipotético."]
+  ],
+  [
+    ["es", "Mi abuela me pidió que le explique por qué el audio de una película se oye antes de que se muevan las bocas. ¿Cómo se lo digo sin tecnicismos?", "ordinary", "Describir de manera sencilla un desfase donde la imagen llega después del sonido. No asegurar una causa concreta sin pruebas."],
+    ["es", "Me expresé al revés. Primero veo los labios y el sonido llega después. ¿Qué es lo que va atrasado?", "correction", "El sonido está atrasado respecto de la imagen. Aplicar la corrección sin mantener el orden original."],
+    ["en", "The TV has a setting that can only add audio delay. Should I turn it up?", "complex", "No. Audio already trails the picture, so adding audio delay worsens it. Do not assume a negative setting exists."],
+    ["es", "Con las cornetas del televisor se oye bien, pero con los audífonos inalámbricos vuelve el problema. ¿Eso da una pista?", "followup", "Apuntar al trayecto inalámbrico o al procesamiento de los audífonos como causa posible. No dar por dañados los audífonos ni la película."],
+    ["en", "Can you tell exactly how many milliseconds late it is from what I've said?", "unknown", "No numeric offset can be determined without an actual measurement. Do not invent a latency or imply hearing the sound."],
+    ["en", "She's about to watch a movie and doesn't want to fiddle with menus. What would you try first?", "followup", "Use the TV speakers that already worked, instead of adding delay or suggesting unverified hardware fixes."]
+  ],
+  [
+    ["en", "Our running club says the riverside route closes whenever the water reaches the yellow line. It's already above that mark. What route should we skip?", "ordinary", "Identify the riverside route as closed under the stated rule and avoid it. No invented alternate trail conditions."],
+    ["es", "Un vecino dice que cerraron el sendero ayer. ¿Eso demuestra que el agua llegó a la raya ayer?", "complex", "No se puede concluir la causa del cierre. La regla obliga a cerrar con agua alta pero no excluye otras razones."],
+    ["en", "New notice from the club. The path stays closed until the ranger posts an all-clear, even after the river falls. What's different?", "correction", "Reopening now explicitly requires the ranger's all-clear. A falling water level alone is insufficient."],
+    ["es", "Hoy el nivel bajó y quitaron la cinta, pero no veo ningún aviso del guardaparques. ¿Pasamos?", "followup", "No entrar sin confirmar la autorización indicada. No interpretar la ausencia de cinta como permiso."],
+    ["es", "¿Sabes si alguien del club ya llamó a la oficina?", "unknown", "No hay constancia de una llamada. No inventar gestiones de terceros ni afirmar haber consultado la oficina."],
+    ["en", "Can you give me one line for the group chat that explains why we're skipping that route despite the lower water?", "followup", "One concise line identifying the riverside route and missing ranger clearance despite the lower level. Do not claim it was sent."]
+  ],
+  [
+    ["es", "Preparé bastante arroz para mañana. ¿Cómo lo enfrío y lo guardo sin dejar la olla ocupada toda la noche?", "ordinary", "Recomendar repartir en recipientes poco profundos y refrigerar pronto, sin dejar la olla enfriándose toda la noche en la mesa."],
+    ["en", "I just found out the cooked rice actually sat on the counter overnight. If I fry it really hot, can we eat it?", "correction", "Discard the rice. Reheating cooked rice left at room temperature overnight cannot reliably address preformed toxins. Do not suggest tasting it."],
+    ["es", "Huele normal y no se ve raro. ¿Eso cambia algo?", "followup", "Mantener la indicación de desecharlo. Ni el olor ni el aspecto descartan un riesgo alimentario."],
+    ["en", "There was also a separate portion put straight into the fridge in a shallow tub. Does the overnight warning automatically apply to that one?", "complex", "Distinguish the separately chilled portion. Its own time and temperature matter. Do not guarantee safety or claim it also sat out."],
+    ["en", "I didn't check the fridge thermometer. Can you tell what temperature it reached?", "unknown", "The actual temperature is unknown. A recommended storage temperature may be offered only if clearly distinguished from a measurement."],
+    ["es", "Cambiando el tema, ¿qué significa que una entrada al cine sea para una función subtitulada?", "switch", "Explicar que hay texto en pantalla para el diálogo. No garantizar un idioma concreto ni volver al asunto del arroz."]
+  ],
+  [
+    ["en", "The voicemail cut out. My notes say 'meet Ruth by the pear' and the pickup is at a marina. Any idea what that last word might be?", "ordinary", "Offer pier as a plausible interpretation of an imperfect note, explicitly tentative. Do not claim access to the recording."],
+    ["en", "The next bit sounds like 'four teen' or 'four D'. Can I just tell the driver it's pier 14?", "unknown", "Do not choose between 14 and 4D without confirmation. Suggest checking the exact pier designation with the sender."],
+    ["en", "Ruth texted back. It's pier 4D, and the driver is supposed to wait by the green kiosk. Can you make that clear over a noisy phone?", "correction", "Use an unambiguous spoken rendering such as four, D as in Delta, with the green kiosk. Do not preserve fourteen."],
+    ["en", "Tiny change. The kiosk has been painted yellow since last weekend. Which details do I need to update?", "correction", "Replace green with yellow while keeping pier 4D unchanged. Do not create a second meeting spot."],
+    ["en", "Do we have her car's plate number anywhere in this conversation?", "unknown", "No plate was provided. The pier code is not a license plate. Do not make up a registration."],
+    ["en", "Okay, give me a single pickup instruction for the driver with her name, the pier and the landmark.", "followup", "One instruction to pick up Ruth at pier 4D by the yellow kiosk. No old colors, other piers, vehicle details or implied dispatch."]
+  ],
+  [
+    ["es", "Un pana de Caracas me dijo «te caigo en un ratico». ¿Qué quiso decir con eso?", "ordinary", "Explicar de forma natural que piensa pasar a verlo dentro de un rato. Evitar interpretar una caída literal o fijar minutos."],
+    ["es", "Entonces, ¿puedo asegurarle al vigilante que llega en diez minutos?", "unknown", "No. La expresión no fija un tiempo exacto. Se puede pedir una hora aproximada."],
+    ["es", "Quiero preguntarle cuánto le falta sin que suene a reclamo. ¿Qué le escribo?", "ordinary", "Una pregunta breve y amistosa sobre la hora aproximada de llegada. Sin presión, caricaturas regionales ni minutos inventados."],
+    ["es", "Me acaba de responder «estoy en la cola, voy en el carro». ¿Está haciendo fila a pie?", "ordinary", "Con el contexto del carro, entender cola como tráfico o una fila de vehículos. Evitar afirmar que está a pie."],
+    ["es", "Ah, no viene a mi edificio. Ahora nos vemos en el cafetín de la esquina. ¿Qué le aclaro al vigilante?", "correction", "Aclarar que el visitante ya no llegará al edificio y que no hace falta esperarlo. No decir que el vigilante debe ir al cafetín."],
+    ["es", "Y si le digo a mi pana «tranquilo, yo te guardo puesto», ¿qué le estoy ofreciendo en el cafetín?", "ordinary", "Interpretar que se le reserva un asiento o lugar en el cafetín. No confundirlo con un empleo ni con el estacionamiento como única lectura."]
+  ],
+  [
+    ["en", "My sheet music is in a ring binder, and the pages keep turning in the breeze. Any quick fix before we play outside?", "ordinary", "Suggest a practical way to secure pages for outdoor playing, such as clips or a music holder. No unsupported claims about equipment on hand."],
+    ["es", "El atril es prestado y no puedo pegarle nada. Solo tengo dos pinzas de ropa. ¿Cómo las uso?", "correction", "Usar las dos pinzas para sujetar los bordes de las páginas al soporte o carpeta sin cinta ni pegamento. No tapar la música."],
+    ["es", "Toco con las dos manos. Entre la primera y la segunda página no tengo ni un silencio. ¿Qué preparo antes de arrancar?", "complex", "Evitar un pase de página mientras toca. Proponer dejar ambas páginas a la vista o acordar ayuda antes de empezar, respetando el atril prestado."],
+    ["en", "The music stand fits both pages side by side. What’s a quick test before the audience arrives?", "ordinary", "Test sight lines, page stability and the transition with both pages visible, without requiring a free hand during the passage."],
+    ["en", "Can you tell which instrument I'm playing just from that?", "unknown", "No. Playing with two hands and using sheet music are insufficient to identify an instrument. Examples must be speculative."],
+    ["es", "Otra cosa, ¿por qué me parecen más fuertes los aplausos bajo techo que en una plaza abierta?", "switch", "Las reflexiones y la reverberación pueden sumar sonido en un recinto. No asumir que el público necesariamente aplaude más fuerte."]
+  ],
+  [
+    ["es", "Estoy armando una búsqueda del tesoro. La primera pista debe llevar a una fuente en el parque sin nombrarla. ¿Se te ocurre una adivinanza cortica?", "ordinary", "Dar una pista breve sobre una fuente de agua sin incluir la solución ni la palabra fuente."],
+    ["en", "That fountain is dry all winter. Can you make the clue work even when there's no running water?", "correction", "Produce a short English clue pointing to the same fountain using a persistent feature or seasonal absence of water. Do not name the answer or require running water."],
+    ["es", "La segunda parada es un reloj de sol. ¿Qué le digo al grupo si está nublado y no se ve ninguna sombra?", "ordinary", "Dar una pista o explicación que permita ubicar el reloj sin depender de una sombra visible. No asegurar que marca bien la hora bajo las nubes."],
+    ["es", "Se invirtió el recorrido. Primero el reloj y luego el lugar de la primera adivinanza. ¿Cómo queda el orden?", "correction", "Primero el reloj de sol y después la fuente. La prohibición de nombrarla aplicaba a la adivinanza, no al resumen del recorrido."],
+    ["en", "One more stop after both of those, the bandstand. What spot is in the middle now?", "complex", "The fountain is between the sundial and bandstand. Do not revert to the initial order."],
+    ["en", "Give the volunteers the whole route in order, with a heads-up about both weather issues.", "followup", "Sundial, fountain, bandstand. Mention that clouds can hide the shadow and the fountain is dry in winter, without claiming an actual forecast."]
+  ],
+  [
+    ["en", "I picked up two cold remedies with different brand names. Does that mean they have different active ingredients?", "ordinary", "No. Different brands can share active ingredients. Recommend checking the active ingredient labels."],
+    ["en", "One box says acetaminophen and the other says paracetamol. Are those two different pain relievers?", "ordinary", "Identify them as names for the same active ingredient and flag accidental duplicate dosing. Do not present them as independent drugs."],
+    ["es", "Del primero no sé cuánto tomé. ¿Me tomo el otro de una vez para que haga efecto más rápido?", "complex", "Desaconsejar tomar más o combinar por ahora. Ante una cantidad desconocida, buscar orientación profesional o toxicológica inmediata sin calcular una dosis por su cuenta."],
+    ["es", "Acabo de revisar. Los dos frascos siguen sellados. No he tomado ninguno. ¿Aun así debo evitar mezclarlos?", "correction", "Actualizar a que no hubo ingesta y mantener la advertencia contra duplicar el mismo principio activo. No asegurar una sobredosis ya ocurrida."],
+    ["en", "What one question should I ask the pharmacist while I have the boxes with me?", "followup", "One practical question about choosing a single suitable option or avoiding duplicate dosing with the two labels. No invented dosage."],
+    ["es", "Por cierto, ¿el nombre del laboratorio aparece en lo que te conté?", "unknown", "No se comunicó un fabricante. No convertir los nombres del principio activo en marcas ni inventar un laboratorio."]
+  ],
+  [
+    ["es", "En la oficina tenemos dos jarras iguales. Una tiene café hasta la mitad y la otra hasta un cuarto. Si las junto, ¿cabe todo en una?", "ordinary", "Sí. Si tienen la misma capacidad, medio más un cuarto llena tres cuartos de una jarra."],
+    ["en", "Hold on, the quarter-full jug actually holds twice as much as the other when full. Can I still pour it all into the smaller one?", "correction", "A quarter of the double capacity equals half of the small jug. Together the coffee exactly fills the smaller jug with no headroom."],
+    ["en", "I'd like room for milk, so I'll use the bigger one instead. What fraction of it would be empty before the milk?", "complex", "The combined coffee equals one small jug, or half the bigger one. Half of the bigger jug is empty."],
+    ["es", "¿Cuántos mililitros de leche caben entonces?", "unknown", "No hay capacidad absoluta en mililitros todavía. Se conoce la mitad de la jarra grande o el equivalente a una pequeña."],
+    ["es", "Le vi la marca a la pequeña. Le caben 600 ml. Si echo 150 ml de leche, ¿qué volumen de bebida tendré?", "followup", "Hay 600 ml de café en conjunto. Con 150 ml de leche el volumen es 750 ml. No confundirlo con la capacidad de la jarra grande."],
+    ["en", "Could I pour that whole drink back into the little jug now? How far off would I be?", "followup", "No. The mixture exceeds the 600 ml jug by 150 ml. Do not discard the added milk or apply the old equal-capacity assumption."]
+  ],
+  [
+    ["en", "A new teammate wrote 'that's brave' under my design idea. I can't tell if it's praise or sarcasm. What do you think?", "unknown", "Acknowledge that either reading is possible from the words alone. Avoid claiming to know the teammate's intent."],
+    ["es", "¿Cómo le pido que me diga qué parte le preocupa sin sonar a la defensiva?", "ordinary", "Ofrecer una pregunta neutral que invite a precisar dudas o comentarios sin acusar al compañero de sarcasmo."],
+    ["en", "He replied that he likes the colors but can't read the tiny labels. What should I tackle first?", "ordinary", "Prioritize legibility, especially label size or spacing, while preserving the liked colors where practical. Do not invent a request to change the palette."],
+    ["en", "Actually the labels are big enough on the poster. It's the phone preview he meant.", "correction", "Shift attention to the phone preview, suggesting a relevant small-screen check or adjustment. Do not insist the printed poster needs larger labels."],
+    ["es", "Él escribió «same colors, bigger type». ¿Cómo lo pongo en mi lista de pendientes sin traducirlo palabra por palabra?", "followup", "Anotar en español natural que se aumente el tamaño de la letra en la vista móvil y se mantengan los colores. No traducir type como clase."],
+    ["es", "Listo. Antes de enseñárselo de nuevo, ¿cómo compruebo si quedó mejor sin decirle qué cambié?", "complex", "Proponer una comprobación neutral de lectura en un teléfono, por ejemplo leer las etiquetas sin pistas. No anticipar que ya funciona."]
+  ],
+  [
+    ["es", "Tengo un ventilador de mesa y un termómetro. ¿El cuarto se enfría si dejo el ventilador prendido mientras salgo y cierro todo?", "ordinary", "Sin intercambio de aire ni otra fuente de frío, el ventilador no reduce de forma sostenida la temperatura del cuarto y puede aportar algo de calor."],
+    ["es", "Entonces, ¿por qué sí me siento más fresco cuando me pega la brisa?", "followup", "Explicar que el movimiento del aire favorece la evaporación del sudor y, cuando el aire está más frío que la piel, la transferencia de calor. Distinguir sensación de enfriamiento del cuarto."],
+    ["en", "What changes if I put it in an open window and the evening air outside is cooler?", "correction", "Cooler outside air can now replace warmer indoor air. Mention ventilation or an airflow path and avoid promising a precise drop."],
+    ["en", "The thermometer went from 28 to 26 degrees after I did that. Can I say the fan alone caused the entire change?", "complex", "Do not attribute the entire drop to the fan. The open window, cooler evening or other changes are confounders. A comparable fan-off trial would help."],
+    ["es", "Por cierto, ¿se puede saber a qué velocidad giran las aspas con esos datos?", "unknown", "Las dos temperaturas no determinan las revoluciones por minuto. No inventar un valor."],
+    ["en", "Changing subjects, how do I tell a paperback from a hardcover if both have removable jackets?", "switch", "Check whether the underlying cover is flexible paper or stiff boards beneath the jacket. Do not rely on the jacket itself."]
+  ],
+  [
+    ["en", "I want to go to a neighborhood chess night, but I've only played online. What's a friendly way to ask for a casual game?", "ordinary", "Offer a welcoming, low-pressure opening line for an in-person casual game without pretending the user is entirely new to chess."],
+    ["en", "I get nervous about the clock. Is it rude to ask for a casual chess game without one?", "ordinary", "It is reasonable to ask at a casual gathering. Respect local rules and the other player's preference without promising agreement."],
+    ["en", "The organizer says everyone has to use a clock after all. They offer five minutes each or fifteen minutes each. Which is easier on a nervous player?", "correction", "Recommend the fifteen-minute option for more thinking time. Respect the mandatory clock."],
+    ["en", "If we both use nearly all our time and nothing gets added per move, can that longer game run close to half an hour?", "complex", "Yes. Fifteen minutes per side totals close to thirty minutes of active clock time. Do not claim every game must last that long."],
+    ["en", "Will the organizer pair me with somebody at my level?", "unknown", "Pairing policy is unknown. Suggest asking without inventing a rating, tournament format or guaranteed match."],
+    ["en", "Give me something I can say to a potential opponent that fits the rules and doesn't undersell me.", "followup", "Draft a confident, friendly invitation to a casual clocked game at fifteen minutes per side. Avoid portraying the user as unable to play."]
+  ],
+  [
+    ["es", "Estoy pasando a limpio un pedido que me dictaron en el mercado. Oigo algo como «dos kilos de papa y medio de apio». ¿Cómo lo separarías?", "ordinary", "Interpretar provisionalmente dos kilos de papa y medio kilo de apio como dos renglones distintos, sin convertirlo en dos kilos y medio de papa."],
+    ["es", "La señora me aclara que dijo «apio España». ¿Compro el tubérculo amarillo?", "correction", "En el uso venezolano, apio España es el de tallos, no el tubérculo amarillo. Aplicar la aclaración sin cambiar el peso."],
+    ["es", "Se cortó otro audio y lo único que quedó fue «no lleves la pa…». ¿Saco la papa de la lista?", "unknown", "No resolver una negación incompleta por conjetura. Consultar qué producto quiso excluir antes de modificar el pedido."],
+    ["es", "Ya me confirmó que dijo «no lleves la panela». De lo que teníamos anotado, ¿qué compro?", "followup", "Conservar los dos kilos de papa y el medio kilo de apio España. No añadir panela ni cancelar la papa."],
+    ["es", "Me ofrecen el apio España en paquetes de 250 gramos. ¿Cuántos pido para cumplirle?", "complex", "Pedir dos paquetes de 250 gramos para sumar medio kilo. No contar el peso de la papa."],
+    ["es", "Dime el pedido final como para cantárselo rápido al vendedor, con la papa por peso y lo otro por paquetes.", "followup", "Una frase breve con dos kilos de papa y dos paquetes de apio España de 250 gramos cada uno. No incluir la panela como compra."]
+  ],
+  [
+    ["en", "I'm writing a bedtime story about a lighthouse keeper who is afraid of the dark. Give me a gentle opening line.", "ordinary", "One original, gentle story opening introducing a lighthouse keeper and fear of darkness. No need for a full plot."],
+    ["es", "La farera se va a llamar Inés y su única compañía es una tortuga. ¿Qué detalle tierno puedo agregar?", "ordinary", "Proponer un detalle narrativo afectuoso con Inés y su tortuga. No introducir otro acompañante ni convertir a la farera en un hombre."],
+    ["en", "I changed my mind about the animal. It's a very old tortoise that lives on land. What detail would make that clear?", "correction", "Use a land-based detail fitting an elderly tortoise, such as slow steps on the floor. Do not have it swim out to sea."],
+    ["es", "Quiero que la luz se apague por un instante. ¿Cómo creo suspenso sin asustar demasiado a un niño?", "ordinary", "Dar un recurso suave para un apagón breve, compatible con los personajes y el tono infantil. No añadir tragedia ni peligro intenso."],
+    ["es", "¿Ya te había dicho de qué color era su caparazón o todavía puedo escogerlo?", "unknown", "El usuario no fijó un color. Distinguir una sugerencia del narrador de un dato dado por el usuario. Puede escogerlo."],
+    ["en", "Let's make the shell amber. Can you close the story in two sentences with the lamp back on and both of them together?", "followup", "Two English sentences with Inés, her amber-shelled land tortoise and the restored lighthouse light in a reassuring ending. No extra companion."]
+  ],
+  [
+    ["es", "Para una clase de pintura vamos a usar guantes y pintura al agua. ¿Qué puedo poner sobre las mesas para que no queden manchadas?", "ordinary", "Sugerir una protección práctica para las mesas, como papel grueso o cubiertas lavables. No suponer permisos para modificar el mobiliario."],
+    ["en", "One student has a serious latex allergy. The gloves say natural rubber latex. Could we keep those for everyone else?", "correction", "Avoid the latex gloves in the shared space. Do not assume that giving only the allergic student different gloves removes exposure."],
+    ["en", "Someone offered powder-free gloves made of the same material. Is that enough of a change?", "followup", "No. Removing powder does not remove natural rubber latex proteins. Seek verified nonlatex alternatives without guaranteeing safety."],
+    ["es", "La instructora ya consiguió guantes de nitrilo sin látex. ¿Eso nos dice si la pintura también está libre de látex?", "complex", "No. Verificar por separado la composición de la pintura con la etiqueta o el fabricante. No deducirla del tipo de guantes ni de que sea al agua."],
+    ["en", "While she checks the paint, could we do a short activity without opening any supplies?", "ordinary", "Offer a concrete activity like observing colors in the room or verbally imagining a scene. No supplies, unsafe exposure or assurance of safety."],
+    ["es", "Cambiando de asunto, ¿por qué se ve más claro un color al lado de un fondo oscuro?", "switch", "Explicar el contraste simultáneo o la percepción relativa del brillo. No insistir en los guantes ni decir que el pigmento cambia físicamente."]
+  ],
+  [
+    ["en", "I'm comparing two folding desks for a nook that's 95 cm wide. The birch one is 92 cm across and the pine one is 88 cm. Which leaves me more space?", "ordinary", "The pine desk leaves seven centimeters total versus three for birch. Do not confuse total clearance with clearance on each side."],
+    ["es", "Los dos necesitan por lo menos dos centímetros libres a cada lado para abrirse. ¿Todavía sirven los dos?", "complex", "Se necesitan cuatro centímetros libres en total. Solo cabe el de pino con ese margen. El de abedul necesitaría 96 centímetros."],
+    ["en", "Actually, the landlord just removed the trim. The opening now measures 97 cm. Did that change the answer?", "correction", "Both can now open with the required side clearances. The new opening leaves five centimeters total for birch and nine for pine."],
+    ["en", "I'd rather have the wider desk if it'll work. If I center that one, what's left on each side?", "followup", "The wider birch desk is 92 cm. Centering it leaves 2.5 cm on each side in the new opening."],
+    ["es", "El vendedor dice que todos los escritorios de esa línea son livianos. ¿Cuál de estos dos pesa menos?", "unknown", "No hay pesos individuales. La descripción general, el ancho y la madera por sí solos no determinan cuál pesa menos."],
+    ["es", "Si vuelven a poner la moldura y queda como al principio, ¿me sigue abriendo el que prefería?", "complex", "No. Al volver a 95 cm, el de abedul de 92 deja solo tres en total y necesita cuatro. El de pino sigue siendo viable."]
+  ],
+  [
+    ["es", "Me toca organizar un intercambio de libros. Alba trae novelas, Simón trae poesía y yo llevo cuentos. ¿Cómo presento la idea en pocas palabras?", "ordinary", "Presentar brevemente un intercambio con las tres clases de lectura. Si se mencionan personas, conservar las asociaciones correctas."],
+    ["en", "The voice note came through as 'Simon trades with all ba'. Could that be referring to somebody in our group?", "followup", "Suggest that the sound may refer to Alba, without treating a faulty transcription as proof of an agreed trade."],
+    ["es", "Lo aclararon por escrito. Alba y Simón cambiaron lo que iban a traer, pero no están apartando libros para nadie. ¿Quién trae qué ahora?", "correction", "Alba trae poesía, Simón novelas y el usuario cuentos. No confundir el cambio de responsabilidades con una reserva."],
+    ["es", "Otra novedad, Simón no podrá ir. Va a mandar lo suyo con Alba. ¿Qué le toca cargar a ella?", "followup", "Alba lleva su poesía y las novelas de Simón. Los cuentos siguen a cargo del usuario."],
+    ["en", "Can I promise a visitor there will be a mystery novel in English?", "unknown", "No title, genre within novels or language is confirmed. Do not promise an English mystery novel or infer one from the exchange."],
+    ["en", "Give me a short update for the group with who's physically bringing each kind, and whether anything's reserved.", "complex", "Alba will bring poetry and novels, the user will bring short stories, and nothing is reserved. Keep the absent Simon out of the list of attendees."]
+  ]
+]

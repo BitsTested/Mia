@@ -1,0 +1,27 @@
+name: MIA 6.1 numeric fidelity held-out
+on:
+  push:
+    branches: [mia/6-integrated-regression]
+    paths: ['mia_mind.py','evaluate_numeric_fidelity_61.py','.github/workflows/numeric-fidelity-61.yml','tests/test_numeric_fidelity_61.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  numeric:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start pinned local model
+        run: |
+          docker run -d --name mia-ollama --cpus=4 --memory=10g -p 127.0.0.1:11434:11434 ollama/ollama:0.12.11
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
+            sleep 2
+          done
+          docker exec mia-ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+      - name: Held-out raw neural numeric fidelity
+        run: python3 evaluate_numeric_fidelity_61.py
+      - name: Cleanup
+        if: always()
+        run: docker rm -f mia-ollama || true

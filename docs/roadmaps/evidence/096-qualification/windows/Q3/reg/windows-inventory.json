@@ -1,0 +1,91 @@
+{
+  "advisory": {
+    "allow_background": false,
+    "allow_overlap": false,
+    "context_budget": 2048,
+    "diagnostic": false,
+    "effective_profile": "balanced",
+    "gpu_ceiling": 0,
+    "headroom_bytes": 14354939904,
+    "keep_alive": "5m",
+    "num_thread": 4,
+    "requested_profile": "balanced",
+    "workspace_bytes": 768
+  },
+  "observed": {
+    "adapter_free_bytes": null,
+    "app_read_probe": {
+      "bytes": 17613,
+      "cache_state": "uncontrolled",
+      "elapsed_ns": 150200
+    },
+    "architecture": "AMD64",
+    "available_commit_bytes": 17632186368,
+    "available_ram_bytes": 14354939904,
+    "backend": null,
+    "battery_percent": null,
+    "charging": null,
+    "compute_accelerator_drivers": null,
+    "cpu_limits": {
+      "current_max_mhz": 2445,
+      "max_mhz": 2445,
+      "min_limit_mhz": 2445
+    },
+    "device": "Virtual Machine",
+    "display_drivers": [
+      {
+        "name": "Microsoft Hyper-V Video",
+        "version": "10.0.26100.1150"
+      }
+    ],
+    "external_power": true,
+    "gpu_active": null,
+    "gpu_bytes": null,
+    "gpu_utilization_percent": null,
+    "graphics": {
+      "adapters": [
+        "Microsoft Hyper-V Video"
+      ],
+      "source": "Windows attached desktop display adapters"
+    },
+    "graphics_capacity": [
+      {
+        "dedicated_system_bytes": 0,
+        "dedicated_video_bytes": 0,
+        "name": "Microsoft Basic Render Driver",
+        "shared_system_limit_bytes": 8587180032
+      },
+      {
+        "dedicated_system_bytes": 0,
+        "dedicated_video_bytes": 0,
+        "name": "Microsoft Basic Render Driver",
+        "shared_system_limit_bytes": 8587180032
+      }
+    ],
+    "installed_ram_bytes": 17179869184,
+    "logical_cpus": 4,
+    "model_bytes": null,
+    "npu_capabilities": null,
+    "offloaded_layers": null,
+    "operating_system": "Windows",
+    "os_release": "2025Server",
+    "os_visible_ram_bytes": 17174360064,
+    "physical_cores": 2,
+    "power_scheme": "high performance",
+    "processor": "AMD EPYC 7763 64-Core Processor",
+    "radeon_vulkan_discovered": null,
+    "schema": 1,
+    "source": "Windows firmware registry",
+    "storage": {
+      "free_bytes": 157592944640,
+      "source": "OS application volume",
+      "total_bytes": 161059172352
+    },
+    "tdp_watts": null,
+    "thermal_limit_c": null,
+    "thermal_throttling": null,
+    "total_layers": null,
+    "vulkan_loader_present": true,
+    "windows_build": 26100
+  }
+}

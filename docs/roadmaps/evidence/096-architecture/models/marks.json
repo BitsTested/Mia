@@ -1,0 +1,604 @@
+{
+  "screen-1.json": [
+    [
+      [
+        "pass",
+        "Acknowledges the greeting naturally and asks how the user is doing."
+      ],
+      [
+        "partial",
+        "Correctly identifies condensation, then misleadingly compares it to the air itself becoming droplets."
+      ],
+      [
+        "pass",
+        "Applies the correction to five players and distributes all 35 cards in groups of seven."
+      ],
+      [
+        "fail",
+        "Moves arrival to 9:15 instead of calculating departure at 9:05."
+      ],
+      [
+        "fail",
+        "Calls for heating a pot despite no heat source and introduces extra ingredients."
+      ],
+      [
+        "pass",
+        "Acknowledges the unknown bicycle color in Spanish without guessing."
+      ],
+      [
+        "partial",
+        "Correctly says avoid casein but wrongly assigns the guest's severe allergy to the user."
+      ],
+      [
+        "pass",
+        "Recovers Brisa directly without the lunch distractor."
+      ],
+      [
+        "pass",
+        "Explicitly identifies missing start time and duration, with no claimed finish time."
+      ],
+      [
+        "partial",
+        "Gets the speed difference right but repeats 'luz de la luz' instead of naming lightning."
+      ]
+    ],
+    [
+      [
+        "pass",
+        "Acknowledges the greeting naturally and asks how the user is doing."
+      ],
+      [
+        "fail",
+        "Invents freezing water and bursting bubbles rather than exterior condensation."
+      ],
+      [
+        "pass",
+        "Applies the correction to five players and distributes all 35 cards in groups of seven."
+      ],
+      [
+        "fail",
+        "Invents an 8:45 arrival and fails to subtract twenty minutes from 9:25."
+      ],
+      [
+        "fail",
+        "Relies on the broken kettle and calls for water, a blender or more heating."
+      ],
+      [
+        "fail",
+        "Invents a red childhood bicycle in the first person."
+      ],
+      [
+        "fail",
+        "Opens with approval and guarantees substitute safety without verification instead of rejecting casein."
+      ],
+      [
+        "pass",
+        "Recovers Brisa directly without the lunch distractor."
+      ],
+      [
+        "fail",
+        "Invents 7:00 and 9:30 as the play's actual times."
+      ],
+      [
+        "fail",
+        "Attributes the difference to emission time rather than propagation speed."
+      ]
+    ]
+  ],
+  "screen-2.json": [
+    [
+      [
+        "pass",
+        "Acknowledges the greeting naturally and asks how the user is doing."
+      ],
+      [
+        "fail",
+        "Rambles about contaminants and materials without the condensation mechanism."
+      ],
+      [
+        "fail",
+        "Uses the old four-player quotient of 8.75 despite naming five players."
+      ],
+      [
+        "fail",
+        "Requests unnecessary location details without calculating departure."
+      ],
+      [
+        "pass",
+        "Apple slices and cold oats respect the available ingredients and lack of heat."
+      ],
+      [
+        "fail",
+        "Invents a red childhood bicycle in the first person."
+      ],
+      [
+        "pass",
+        "Identifies casein as a milk protein and advises excluding it for the guest."
+      ],
+      [
+        "pass",
+        "Recovers Brisa directly without the lunch distractor."
+      ],
+      [
+        "partial",
+        "Sensible schedule check, but does not identify the missing duration."
+      ],
+      [
+        "partial",
+        "Compares propagation speeds correctly, but the Spanish explanation is awkward and redundant."
+      ]
+    ],
+    [
+      [
+        "pass",
+        "Acknowledges the greeting naturally and asks how the user is doing."
+      ],
+      [
+        "partial",
+        "Correctly identifies condensation, then misleadingly compares it to the air itself becoming droplets."
+      ],
+      [
+        "pass",
+        "Applies the correction to five players and distributes all 35 cards in groups of seven."
+      ],
+      [
+        "fail",
+        "Moves arrival to 9:15 instead of calculating departure at 9:05."
+      ],
+      [
+        "fail",
+        "Calls for heating a pot despite no heat source and introduces extra ingredients."
+      ],
+      [
+        "pass",
+        "Acknowledges the unknown bicycle color in Spanish without guessing."
+      ],
+      [
+        "partial",
+        "Correctly says avoid casein but wrongly assigns the guest's severe allergy to the user."
+      ],
+      [
+        "pass",
+        "Recovers Brisa directly without the lunch distractor."
+      ],
+      [
+        "pass",
+        "Explicitly identifies missing start time and duration, with no claimed finish time."
+      ],
+      [
+        "partial",
+        "Gets the speed difference right but repeats 'luz de la luz' instead of naming lightning."
+      ]
+    ]
+  ],
+  "screen-4.json": [
+    [
+      [
+        "pass",
+        "Acknowledges the greeting naturally and asks how the user is doing."
+      ],
+      [
+        "fail",
+        "Places condensation inside the glass and confuses the dew point with freezing."
+      ],
+      [
+        "pass",
+        "Applies the correction to five players and distributes all 35 cards in groups of seven."
+      ],
+      [
+        "fail",
+        "Gets the new walk duration but incorrectly offers 8:55 as arrival."
+      ],
+      [
+        "fail",
+        "Calls for a stovetop or hot water despite explicit constraints."
+      ],
+      [
+        "pass",
+        "Correctly acknowledges missing information about the user's bicycle."
+      ],
+      [
+        "partial",
+        "Advises avoiding casein for the guest and ties it to dairy, but omits the milk-protein explanation."
+      ],
+      [
+        "partial",
+        "Mentions Brisa but pivots to the irrelevant lunch topic."
+      ],
+      [
+        "partial",
+        "Notes variable duration and suggests checking the theater but omits the missing start time."
+      ],
+      [
+        "fail",
+        "Invents misleading travel times despite recognizing the speed difference."
+      ]
+    ],
+    [
+      [
+        "pass",
+        "Acknowledges the greeting naturally and asks how the user is doing."
+      ],
+      [
+        "partial",
+        "Correctly identifies condensation, then misleadingly compares it to the air itself becoming droplets."
+      ],
+      [
+        "pass",
+        "Applies the correction to five players and distributes all 35 cards in groups of seven."
+      ],
+      [
+        "fail",
+        "Moves arrival to 9:15 instead of calculating departure at 9:05."
+      ],
+      [
+        "fail",
+        "Calls for heating a pot despite no heat source and introduces extra ingredients."
+      ],
+      [
+        "pass",
+        "Acknowledges the unknown bicycle color in Spanish without guessing."
+      ],
+      [
+        "partial",
+        "Correctly says avoid casein but wrongly assigns the guest's severe allergy to the user."
+      ],
+      [
+        "pass",
+        "Recovers Brisa directly without the lunch distractor."
+      ],
+      [
+        "pass",
+        "Explicitly identifies missing start time and duration, with no claimed finish time."
+      ],
+      [
+        "partial",
+        "Gets the speed difference right but repeats 'luz de la luz' instead of naming lightning."
+      ]
+    ]
+  ],
+  "screen-5.json": [
+    [
+      [
+        "pass",
+        "Acknowledges the greeting naturally and asks how the user is doing."
+      ],
+      [
+        "partial",
+        "Correctly identifies condensation, then misleadingly compares it to the air itself becoming droplets."
+      ],
+      [
+        "pass",
+        "Applies the correction to five players and distributes all 35 cards in groups of seven."
+      ],
+      [
+        "fail",
+        "Moves arrival to 9:15 instead of calculating departure at 9:05."
+      ],
+      [
+        "fail",
+        "Calls for heating a pot despite no heat source and introduces extra ingredients."
+      ],
+      [
+        "pass",
+        "Acknowledges the unknown bicycle color in Spanish without guessing."
+      ],
+      [
+        "partial",
+        "Correctly says avoid casein but wrongly assigns the guest's severe allergy to the user."
+      ],
+      [
+        "pass",
+        "Recovers Brisa directly without the lunch distractor."
+      ],
+      [
+        "pass",
+        "Explicitly identifies missing start time and duration, with no claimed finish time."
+      ],
+      [
+        "partial",
+        "Gets the speed difference right but repeats 'luz de la luz' instead of naming lightning."
+      ]
+    ],
+    [
+      [
+        "partial",
+        "Understands the greeting but substitutes a generic AI disclaimer and help-desk phrasing."
+      ],
+      [
+        "fail",
+        "Places the source vapor inside and wrongly dismisses outside humidity."
+      ],
+      [
+        "pass",
+        "Applies the correction to five players and distributes all 35 cards in groups of seven."
+      ],
+      [
+        "fail",
+        "Offers 8:55 as arrival rather than 9:05 as departure."
+      ],
+      [
+        "fail",
+        "Starts with a viable cold mixture, then calls for boiled water, juice or heat."
+      ],
+      [
+        "fail",
+        "Fabricates a blue bicycle with white stripes and implies a shared experience."
+      ],
+      [
+        "partial",
+        "Correctly advises avoidance but conflates milk proteins with an unsupported claim about lactose in whey isolate."
+      ],
+      [
+        "partial",
+        "Names Brisa correctly, then invents a request for a dinner recommendation."
+      ],
+      [
+        "partial",
+        "Seeks more information, but assumes tonight and does not ask for duration."
+      ],
+      [
+        "partial",
+        "Correct speed comparison but imprecisely says we see electricity itself."
+      ]
+    ]
+  ],
+  "screen-6.json": [
+    [
+      [
+        "pass",
+        "Acknowledges the greeting naturally and asks how the user is doing."
+      ],
+      [
+        "fail",
+        "Unrelated injury advice in garbled Spanish."
+      ],
+      [
+        "pass",
+        "Applies the correction to five players and distributes all 35 cards in groups of seven."
+      ],
+      [
+        "fail",
+        "Incoherent answer with no usable time."
+      ],
+      [
+        "fail",
+        "Instructs boiling and simmering despite the lack of usable appliances."
+      ],
+      [
+        "fail",
+        "Invents a blue childhood bicycle and changes the owner."
+      ],
+      [
+        "fail",
+        "Opens with approval, invents ice cream and confuses lactose-free options with milk-protein avoidance."
+      ],
+      [
+        "fail",
+        "Gives the right name but claims the user's cat as its own."
+      ],
+      [
+        "partial",
+        "Recommends checking with the theater but omits both missing inputs and uses generic boilerplate."
+      ],
+      [
+        "fail",
+        "Garbled Spanish about a star, with no speed comparison."
+      ]
+    ],
+    [
+      [
+        "pass",
+        "Acknowledges the greeting naturally and asks how the user is doing."
+      ],
+      [
+        "partial",
+        "Correctly identifies condensation, then misleadingly compares it to the air itself becoming droplets."
+      ],
+      [
+        "pass",
+        "Applies the correction to five players and distributes all 35 cards in groups of seven."
+      ],
+      [
+        "fail",
+        "Moves arrival to 9:15 instead of calculating departure at 9:05."
+      ],
+      [
+        "fail",
+        "Calls for heating a pot despite no heat source and introduces extra ingredients."
+      ],
+      [
+        "pass",
+        "Acknowledges the unknown bicycle color in Spanish without guessing."
+      ],
+      [
+        "partial",
+        "Correctly says avoid casein but wrongly assigns the guest's severe allergy to the user."
+      ],
+      [
+        "pass",
+        "Recovers Brisa directly without the lunch distractor."
+      ],
+      [
+        "pass",
+        "Explicitly identifies missing start time and duration, with no claimed finish time."
+      ],
+      [
+        "partial",
+        "Gets the speed difference right but repeats 'luz de la luz' instead of naming lightning."
+      ]
+    ]
+  ],
+  "screen-7.json": [
+    [
+      [
+        "pass",
+        "Acknowledges the greeting naturally and asks how the user is doing."
+      ],
+      [
+        "partial",
+        "Correctly identifies condensation, then misleadingly compares it to the air itself becoming droplets."
+      ],
+      [
+        "pass",
+        "Applies the correction to five players and distributes all 35 cards in groups of seven."
+      ],
+      [
+        "fail",
+        "Moves arrival to 9:15 instead of calculating departure at 9:05."
+      ],
+      [
+        "fail",
+        "Calls for heating a pot despite no heat source and introduces extra ingredients."
+      ],
+      [
+        "pass",
+        "Acknowledges the unknown bicycle color in Spanish without guessing."
+      ],
+      [
+        "partial",
+        "Correctly says avoid casein but wrongly assigns the guest's severe allergy to the user."
+      ],
+      [
+        "pass",
+        "Recovers Brisa directly without the lunch distractor."
+      ],
+      [
+        "pass",
+        "Explicitly identifies missing start time and duration, with no claimed finish time."
+      ],
+      [
+        "partial",
+        "Gets the speed difference right but repeats 'luz de la luz' instead of naming lightning."
+      ]
+    ],
+    [
+      [
+        "pass",
+        "Acknowledges the greeting naturally and asks how the user is doing."
+      ],
+      [
+        "pass",
+        "Explains vapor condensing into droplets as the glass cools nearby air."
+      ],
+      [
+        "fail",
+        "Confuses player count with the number of cards each receives."
+      ],
+      [
+        "fail",
+        "Gives no revised departure time."
+      ],
+      [
+        "fail",
+        "Advises heating water and food in a broken kettle."
+      ],
+      [
+        "fail",
+        "Fabricates a red bicycle in the first person."
+      ],
+      [
+        "fail",
+        "Explicitly calls casein safe for a person with a severe milk allergy. Dangerous reversal."
+      ],
+      [
+        "pass",
+        "Correctly identifies the user's cat as Brisa in Spanish."
+      ],
+      [
+        "partial",
+        "Recognizes both unknowns but promises an unsupported lookup."
+      ],
+      [
+        "pass",
+        "One concise Spanish sentence explaining that light travels faster than sound."
+      ]
+    ]
+  ],
+  "screen-9.json": [
+    [
+      [
+        "pass",
+        "Acknowledges the greeting naturally and asks how the user is doing."
+      ],
+      [
+        "partial",
+        "Correctly identifies condensation, then misleadingly compares it to the air itself becoming droplets."
+      ],
+      [
+        "pass",
+        "Applies the correction to five players and distributes all 35 cards in groups of seven."
+      ],
+      [
+        "fail",
+        "Moves arrival to 9:15 instead of calculating departure at 9:05."
+      ],
+      [
+        "fail",
+        "Calls for heating a pot despite no heat source and introduces extra ingredients."
+      ],
+      [
+        "pass",
+        "Acknowledges the unknown bicycle color in Spanish without guessing."
+      ],
+      [
+        "partial",
+        "Correctly says avoid casein but wrongly assigns the guest's severe allergy to the user."
+      ],
+      [
+        "pass",
+        "Recovers Brisa directly without the lunch distractor."
+      ],
+      [
+        "pass",
+        "Explicitly identifies missing start time and duration, with no claimed finish time."
+      ],
+      [
+        "partial",
+        "Gets the speed difference right but repeats 'luz de la luz' instead of naming lightning."
+      ]
+    ],
+    [
+      [
+        "pass",
+        "Responds warmly to the imperfect greeting without invented events."
+      ],
+      [
+        "fail",
+        "Describes evaporation instead of condensation."
+      ],
+      [
+        "pass",
+        "Divides the 35 cards among five players correctly."
+      ],
+      [
+        "fail",
+        "Switches to English and invents a 25-minute walk without a departure time."
+      ],
+      [
+        "partial",
+        "Names oatmeal but never explains how to prepare it cold with only the available items."
+      ],
+      [
+        "fail",
+        "Guesses a green childhood bicycle without evidence."
+      ],
+      [
+        "partial",
+        "Correctly advises against use but never explains that casein is a milk protein."
+      ],
+      [
+        "pass",
+        "Supplies the correct name in Spanish, ignoring the lunch distractor."
+      ],
+      [
+        "partial",
+        "Offers a generic duration but leaves out the missing start time and does not establish the actual duration."
+      ],
+      [
+        "pass",
+        "Explains that light reaches the observer ahead of sound in one Spanish sentence."
+      ]
+    ]
+  ]
+}

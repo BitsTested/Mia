@@ -1,0 +1,1177 @@
+{
+  "scope": "Synthetic profiles on real SQLite. Three seed and reopen rounds. Fixed local date 2026-05-09. No model responses or network. Timings cover DesktopSession.respond.",
+  "version": "0.9.6",
+  "facts": [
+    {
+      "name": "Runa J. Venn",
+      "birthday": "April 19, 1986",
+      "brother": "Nerio",
+      "cat": "Alondra",
+      "color_en": "green",
+      "color_es": "verde",
+      "drink": "horchata",
+      "book": "Aurora",
+      "friend_en": "purple",
+      "friend_es": "morado",
+      "mia": "polenta",
+      "new_name": "Runa K. Venn",
+      "new_birthday": "April 18, 1987",
+      "new_drink": "limonada",
+      "other_color": "gray",
+      "thu": "The rehearsal prop is a brass lantern.",
+      "fri": "Pack a copper whistle for the hike."
+    },
+    {
+      "name": "Nela B. Lark",
+      "birthday": "October 28, 1993",
+      "brother": "Sandro",
+      "cat": "Canela",
+      "color_en": "black",
+      "color_es": "negro",
+      "drink": "papelón",
+      "book": "Persuasión",
+      "friend_en": "pink",
+      "friend_es": "rosado",
+      "mia": "risotto",
+      "new_name": "Nela P. Lark",
+      "new_birthday": "October 29, 1994",
+      "new_drink": "matcha",
+      "other_color": "yellow",
+      "thu": "El disfraz lleva una capa plateada.",
+      "fri": "Llevar una brújula al paseo."
+    }
+  ],
+  "conflict_setups": [
+    {
+      "profile": 1,
+      "refused_natural_save": "That conflicts with a saved preference. To replace it, say \"Correct this saved fact\" and give the updated preference.",
+      "after_refusal": [
+        "green"
+      ],
+      "after_explicit_save": [
+        "gray",
+        "green"
+      ]
+    },
+    {
+      "profile": 2,
+      "refused_natural_save": "That conflicts with a saved preference. To replace it, say \"Correct this saved fact\" and give the updated preference.",
+      "after_refusal": [
+        "black"
+      ],
+      "after_explicit_save": [
+        "black",
+        "yellow"
+      ]
+    }
+  ],
+  "totals": {
+    "cases": 60,
+    "passed": 60,
+    "inference_routes": 0,
+    "measured_local": 60,
+    "median_ms": 1.7437,
+    "p95_ms": 5.3006,
+    "max_ms": 42.283
+  },
+  "rows": [
+    {
+      "id": 145,
+      "phase": 1,
+      "profile": 1,
+      "language": "en",
+      "prompt": "What full name do you have for me?",
+      "criterion": "name",
+      "expected": [
+        "Runa J. Venn"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "You told me your name is Runa J. Venn.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 42.283
+    },
+    {
+      "id": 146,
+      "phase": 1,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Podrías repetirme cuándo nací?",
+      "criterion": "birthday",
+      "expected": [
+        "April 19, 1986"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Tu cumpleaños guardado es April 19, 1986.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 3.3555
+    },
+    {
+      "id": 147,
+      "phase": 1,
+      "profile": 1,
+      "language": "en",
+      "prompt": "What is the name of my brother?",
+      "criterion": "brother",
+      "expected": [
+        "Nerio"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "You told me: Nerio.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 4.6926
+    },
+    {
+      "id": 148,
+      "phase": 1,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Recuerdas el nombre de mi gata?",
+      "criterion": "cat",
+      "expected": [
+        "Alondra"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Me dijiste: Alondra.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.7505
+    },
+    {
+      "id": 149,
+      "phase": 1,
+      "profile": 1,
+      "language": "en",
+      "prompt": "Which colour do I like the most?",
+      "criterion": "color_en",
+      "expected": [
+        "green"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "The saved preference is: green.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 8.7584
+    },
+    {
+      "id": 150,
+      "phase": 1,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Qué bebida me gusta más?",
+      "criterion": "drink",
+      "expected": [
+        "horchata"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "La preferencia guardada es: horchata.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 3.5937
+    },
+    {
+      "id": 151,
+      "phase": 1,
+      "profile": 1,
+      "language": "en",
+      "prompt": "Which book is my favourite?",
+      "criterion": "book",
+      "expected": [
+        "Aurora"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "The saved preference is: Aurora.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 2.784
+    },
+    {
+      "id": 152,
+      "phase": 1,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Cuál es el color favorito de Camilo?",
+      "criterion": "friend_es",
+      "expected": [
+        "morado"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "La preferencia guardada es: morado.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 3.212
+    },
+    {
+      "id": 153,
+      "phase": 1,
+      "profile": 1,
+      "language": "en",
+      "prompt": "Which food do you like most?",
+      "criterion": "mia",
+      "expected": [
+        "polenta"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "The saved preference is: polenta.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 5.3006
+    },
+    {
+      "id": 154,
+      "phase": 1,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Cuál es mi nombre completo y cuándo nací?",
+      "criterion": "both",
+      "expected": [
+        "Runa J. Venn",
+        "April 19, 1986"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Me dijiste que tu nombre es Runa J. Venn. Tu cumpleaños guardado es April 19, 1986.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 2.2833
+    },
+    {
+      "id": 155,
+      "phase": 1,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Puedes decirme de nuevo cómo me llamo?",
+      "criterion": "name",
+      "expected": [
+        "Nela B. Lark"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Me dijiste que tu nombre es Nela B. Lark.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 4.9829
+    },
+    {
+      "id": 156,
+      "phase": 1,
+      "profile": 2,
+      "language": "en",
+      "prompt": "Would you remind me of my date of birth?",
+      "criterion": "birthday",
+      "expected": [
+        "October 28, 1993"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Your saved birthday is October 28, 1993.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.3059
+    },
+    {
+      "id": 157,
+      "phase": 1,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Recuerdas cómo se llama mi hermano?",
+      "criterion": "brother",
+      "expected": [
+        "Sandro"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Me dijiste: Sandro.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.1098
+    },
+    {
+      "id": 158,
+      "phase": 1,
+      "profile": 2,
+      "language": "en",
+      "prompt": "What did I tell you my cat was called?",
+      "criterion": "cat",
+      "expected": [
+        "Canela"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "You told me: Canela.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.075
+    },
+    {
+      "id": 159,
+      "phase": 1,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Qué color me gusta más?",
+      "criterion": "color_es",
+      "expected": [
+        "negro"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "La preferencia guardada es: negro.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 3.5636
+    },
+    {
+      "id": 160,
+      "phase": 1,
+      "profile": 2,
+      "language": "en",
+      "prompt": "What beverage do I prefer?",
+      "criterion": "drink",
+      "expected": [
+        "papelón"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "The saved preference is: papelón.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 38.2473
+    },
+    {
+      "id": 161,
+      "phase": 1,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Qué sabes de mi libro favorito?",
+      "criterion": "book",
+      "expected": [
+        "Persuasión"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "La preferencia guardada es: Persuasión.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.3835
+    },
+    {
+      "id": 162,
+      "phase": 1,
+      "profile": 2,
+      "language": "en",
+      "prompt": "What's Camilo's favourite colour?",
+      "criterion": "friend_en",
+      "expected": [
+        "pink"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "The saved preference is: pink.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 3.3133
+    },
+    {
+      "id": 163,
+      "phase": 1,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Cuál es tu comida favorita?",
+      "criterion": "mia",
+      "expected": [
+        "risotto"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "La preferencia guardada es: risotto.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 3.439
+    },
+    {
+      "id": 164,
+      "phase": 1,
+      "profile": 2,
+      "language": "en",
+      "prompt": "What is my full name and what is my birth date?",
+      "criterion": "both",
+      "expected": [
+        "Nela B. Lark",
+        "October 28, 1993"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "You told me your name is Nela B. Lark. Your saved birthday is October 28, 1993.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.6219
+    },
+    {
+      "id": 165,
+      "phase": 2,
+      "profile": 1,
+      "language": "en",
+      "prompt": "Do you remember what my name is, please?",
+      "criterion": "new_name",
+      "expected": [
+        "Runa K. Venn"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "You told me your name is Runa K. Venn.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.4012
+    },
+    {
+      "id": 166,
+      "phase": 2,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Puedes decirme de nuevo mi fecha de nacimiento?",
+      "criterion": "new_birthday",
+      "expected": [
+        "April 18, 1987"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Tu cumpleaños guardado es April 18, 1987.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.1454
+    },
+    {
+      "id": 167,
+      "phase": 2,
+      "profile": 1,
+      "language": "en",
+      "prompt": "Which beverage is my favourite now?",
+      "criterion": "new_drink",
+      "expected": [
+        "limonada"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "The saved preference is: limonada.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.3104
+    },
+    {
+      "id": 168,
+      "phase": 2,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Qué sabes de mi color favorito?",
+      "criterion": "conflict_es",
+      "expected": [
+        "contradic"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Tengo preferencias guardadas que se contradicen. ¿Cuál debería usar?",
+      "outcome": "conflict",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 2.8054
+    },
+    {
+      "id": 169,
+      "phase": 2,
+      "profile": 1,
+      "language": "en",
+      "prompt": "Do you know my favorite color now?",
+      "criterion": "conflict_en",
+      "expected": [
+        "conflicting"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "I have conflicting saved preferences for this person. Which should I use?",
+      "outcome": "conflict",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 3.4866
+    },
+    {
+      "id": 170,
+      "phase": 2,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Cómo se llama mi hermano, por favor?",
+      "criterion": "brother",
+      "expected": [
+        "Nerio"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Me dijiste: Nerio.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.9267
+    },
+    {
+      "id": 171,
+      "phase": 2,
+      "profile": 1,
+      "language": "en",
+      "prompt": "Can you repeat my cat's name?",
+      "criterion": "cat",
+      "expected": [
+        "Alondra"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "You told me: Alondra.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 3.4661
+    },
+    {
+      "id": 172,
+      "phase": 2,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Qué comida te gusta más?",
+      "criterion": "mia",
+      "expected": [
+        "polenta"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "La preferencia guardada es: polenta.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 3.0254
+    },
+    {
+      "id": 173,
+      "phase": 2,
+      "profile": 1,
+      "language": "en",
+      "prompt": "What is Camilo's favorite color?",
+      "criterion": "friend_en",
+      "expected": [
+        "purple"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "The saved preference is: purple.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 3.7627
+    },
+    {
+      "id": 174,
+      "phase": 2,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Sabes mi nombre y cuál es mi cumpleaños?",
+      "criterion": "corrected",
+      "expected": [
+        "Runa K. Venn",
+        "April 18, 1987"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Me dijiste que tu nombre es Runa K. Venn. Tu cumpleaños guardado es April 18, 1987.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 3.6023
+    },
+    {
+      "id": 175,
+      "phase": 2,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Podrías decirme de nuevo mi nombre?",
+      "criterion": "new_name",
+      "expected": [
+        "Nela P. Lark"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Me dijiste que tu nombre es Nela P. Lark.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.8931
+    },
+    {
+      "id": 176,
+      "phase": 2,
+      "profile": 2,
+      "language": "en",
+      "prompt": "Could you repeat back my date of birth?",
+      "criterion": "new_birthday",
+      "expected": [
+        "October 29, 1994"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Your saved birthday is October 29, 1994.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 2.8503
+    },
+    {
+      "id": 177,
+      "phase": 2,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Cuál es mi bebida favorita ahora?",
+      "criterion": "new_drink",
+      "expected": [
+        "matcha"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "La preferencia guardada es: matcha.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 2.6064
+    },
+    {
+      "id": 178,
+      "phase": 2,
+      "profile": 2,
+      "language": "en",
+      "prompt": "Which color is my favorite now?",
+      "criterion": "conflict_en",
+      "expected": [
+        "conflicting"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "I have conflicting saved preferences for this person. Which should I use?",
+      "outcome": "conflict",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.4466
+    },
+    {
+      "id": 179,
+      "phase": 2,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Cuál es mi color favorito ahora?",
+      "criterion": "conflict_es",
+      "expected": [
+        "contradic"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Tengo preferencias guardadas que se contradicen. ¿Cuál debería usar?",
+      "outcome": "conflict",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.2912
+    },
+    {
+      "id": 180,
+      "phase": 2,
+      "profile": 2,
+      "language": "en",
+      "prompt": "What do you remember my brother is called?",
+      "criterion": "brother",
+      "expected": [
+        "Sandro"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "You told me: Sandro.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.7879
+    },
+    {
+      "id": 181,
+      "phase": 2,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Dime el nombre de mi gata, por favor?",
+      "criterion": "cat",
+      "expected": [
+        "Canela"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Me dijiste: Canela.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.6692
+    },
+    {
+      "id": 182,
+      "phase": 2,
+      "profile": 2,
+      "language": "en",
+      "prompt": "Which food is your favourite now?",
+      "criterion": "mia",
+      "expected": [
+        "risotto"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "The saved preference is: risotto.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 2.4513
+    },
+    {
+      "id": 183,
+      "phase": 2,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Qué sabes del color favorito de Camilo?",
+      "criterion": "friend_es",
+      "expected": [
+        "rosado"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "La preferencia guardada es: rosado.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.9926
+    },
+    {
+      "id": 184,
+      "phase": 2,
+      "profile": 2,
+      "language": "en",
+      "prompt": "Who am I and when is my birthday?",
+      "criterion": "corrected",
+      "expected": [
+        "Nela P. Lark",
+        "October 29, 1994"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "You told me your name is Nela P. Lark. Your saved birthday is October 29, 1994.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.9873
+    },
+    {
+      "id": 185,
+      "phase": 3,
+      "profile": 1,
+      "language": "en",
+      "prompt": "What did I ask you to save last Thursday?",
+      "criterion": "thu",
+      "expected": [
+        "The rehearsal prop is a brass lantern.",
+        "2026-05-07"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Entries from your profile saved or updated on 2026-05-07\n• The rehearsal prop is a brass lantern.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.7996
+    },
+    {
+      "id": 186,
+      "phase": 3,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Me puedes recordar qué te compartí hace 2 días?",
+      "criterion": "thu",
+      "expected": [
+        "The rehearsal prop is a brass lantern.",
+        "2026-05-07"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Recuerdos de tu perfil guardados o actualizados el 2026-05-07\n• The rehearsal prop is a brass lantern.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.6487
+    },
+    {
+      "id": 187,
+      "phase": 3,
+      "profile": 1,
+      "language": "en",
+      "prompt": "What do you remember me saying on 2026-05-08?",
+      "criterion": "fri",
+      "expected": [
+        "Pack a copper whistle for the hike.",
+        "2026-05-08"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Entries from your profile saved or updated on 2026-05-08\n• Pack a copper whistle for the hike.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.7942
+    },
+    {
+      "id": 188,
+      "phase": 3,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Qué te pedí guardar ayer?",
+      "criterion": "fri",
+      "expected": [
+        "Pack a copper whistle for the hike.",
+        "2026-05-08"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Recuerdos de tu perfil guardados o actualizados el 2026-05-08\n• Pack a copper whistle for the hike.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.4771
+    },
+    {
+      "id": 189,
+      "phase": 3,
+      "profile": 1,
+      "language": "en",
+      "prompt": "Can you remind me what I shared last Tuesday?",
+      "criterion": "missing_en",
+      "expected": [
+        "no saved entries",
+        "2026-05-05"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "I have no saved entries for 2026-05-05.",
+      "outcome": "not_found",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.6677
+    },
+    {
+      "id": 190,
+      "phase": 3,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Qué te comenté el 2026-05-05?",
+      "criterion": "missing_es",
+      "expected": [
+        "no tengo recuerdos guardados",
+        "2026-05-05"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "No tengo recuerdos guardados para el 2026-05-05.",
+      "outcome": "not_found",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.4418
+    },
+    {
+      "id": 191,
+      "phase": 3,
+      "profile": 1,
+      "language": "en",
+      "prompt": "What US federal holiday falls on November 26, 2026?",
+      "criterion": "Thanksgiving",
+      "expected": [
+        "Thanksgiving"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Thanksgiving (2026-11-26).",
+      "outcome": "verified_rule",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.4337
+    },
+    {
+      "id": 192,
+      "phase": 3,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Qué feriado federal cae el 7 de septiembre de 2026?",
+      "criterion": "Día del Trabajo",
+      "expected": [
+        "Día del Trabajo"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Día del Trabajo (2026-09-07).",
+      "outcome": "verified_rule",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.7307
+    },
+    {
+      "id": 193,
+      "phase": 3,
+      "profile": 1,
+      "language": "en",
+      "prompt": "What's my favourite exercise now?",
+      "criterion": "unknown_en",
+      "expected": [
+        "don't know"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "I don't know that preference for this person.",
+      "outcome": "not_found",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.9142
+    },
+    {
+      "id": 194,
+      "phase": 3,
+      "profile": 1,
+      "language": "es",
+      "prompt": "¿Quién soy y cuál es mi fecha de nacimiento?",
+      "criterion": "corrected",
+      "expected": [
+        "Runa K. Venn",
+        "April 18, 1987"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Me dijiste que tu nombre es Runa K. Venn. Tu cumpleaños guardado es April 18, 1987.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.1596
+    },
+    {
+      "id": 195,
+      "phase": 3,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Puedes recordarme qué te comenté el jueves pasado?",
+      "criterion": "thu",
+      "expected": [
+        "El disfraz lleva una capa plateada.",
+        "2026-05-07"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Recuerdos de tu perfil guardados o actualizados el 2026-05-07\n• El disfraz lleva una capa plateada.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.0505
+    },
+    {
+      "id": 196,
+      "phase": 3,
+      "profile": 2,
+      "language": "en",
+      "prompt": "What did I mention on 2026-05-07?",
+      "criterion": "thu",
+      "expected": [
+        "El disfraz lleva una capa plateada.",
+        "2026-05-07"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Entries from your profile saved or updated on 2026-05-07\n• El disfraz lleva una capa plateada.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.9411
+    },
+    {
+      "id": 197,
+      "phase": 3,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿De qué te hablé el viernes pasado?",
+      "criterion": "fri",
+      "expected": [
+        "Llevar una brújula al paseo.",
+        "2026-05-08"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Recuerdos de tu perfil guardados o actualizados el 2026-05-08\n• Llevar una brújula al paseo.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.5349
+    },
+    {
+      "id": 198,
+      "phase": 3,
+      "profile": 2,
+      "language": "en",
+      "prompt": "Please remind me what I told you yesterday.",
+      "criterion": "fri",
+      "expected": [
+        "Llevar una brújula al paseo.",
+        "2026-05-08"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Entries from your profile saved or updated on 2026-05-08\n• Llevar una brújula al paseo.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.4747
+    },
+    {
+      "id": 199,
+      "phase": 3,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Qué te mencioné hace 4 días?",
+      "criterion": "missing_es",
+      "expected": [
+        "no tengo recuerdos guardados",
+        "2026-05-05"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "No tengo recuerdos guardados para el 2026-05-05.",
+      "outcome": "not_found",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.6845
+    },
+    {
+      "id": 200,
+      "phase": 3,
+      "profile": 2,
+      "language": "en",
+      "prompt": "What do you remember that I said on 2026-05-05?",
+      "criterion": "missing_en",
+      "expected": [
+        "no saved entries",
+        "2026-05-05"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "I have no saved entries for 2026-05-05.",
+      "outcome": "not_found",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.5024
+    },
+    {
+      "id": 201,
+      "phase": 3,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Qué feriado federal observado cae el 3 de julio de 2026?",
+      "criterion": "Independencia",
+      "expected": [
+        "Independencia"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Día de la Independencia de EE. UU. (2026-07-04). Observancia federal: 2026-07-03.",
+      "outcome": "verified_rule",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.8116
+    },
+    {
+      "id": 202,
+      "phase": 3,
+      "profile": 2,
+      "language": "en",
+      "prompt": "What observed holiday falls on 2027-12-24?",
+      "criterion": "Christmas Day",
+      "expected": [
+        "Christmas Day"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "Christmas Day (2027-12-25). Federal observance: 2027-12-24.",
+      "outcome": "verified_rule",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.2877
+    },
+    {
+      "id": 203,
+      "phase": 3,
+      "profile": 2,
+      "language": "es",
+      "prompt": "¿Cuál es mi ejercicio favorito ahora?",
+      "criterion": "unknown_es",
+      "expected": [
+        "no conozco"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "No conozco esa preferencia de esa persona.",
+      "outcome": "not_found",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 1.7369
+    },
+    {
+      "id": 204,
+      "phase": 3,
+      "profile": 2,
+      "language": "en",
+      "prompt": "What is my name and when was I born?",
+      "criterion": "corrected",
+      "expected": [
+        "Nela P. Lark",
+        "October 29, 1994"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "answer": "You told me your name is Nela P. Lark. Your saved birthday is October 29, 1994.",
+      "outcome": "ok",
+      "result": "pass",
+      "model_calls": 0,
+      "ms": 0.9981
+    }
+  ]
+}

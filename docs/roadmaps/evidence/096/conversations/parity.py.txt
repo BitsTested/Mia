@@ -1,0 +1,37 @@
+"""Compare message construction at archived histories, without calling the model.
+Usage: set PYTHONPATH to each tested tree, run from a separate working directory,
+and pass the absolute path of conversations/ as the first argument.
+"""
+import json,sys
+from pathlib import Path
+from unittest.mock import patch
+from io import BytesIO
+from tempfile import TemporaryDirectory
+from contextlib import closing
+from mia_desktop_session import DesktopSession
+from mia_mind import LocalModel, DEFAULT_MODEL
+root = Path(sys.argv[1])
+out = {}
+for i in range(14):
+    group = root/'review'/str(i)
+    if not group.is_dir():
+        group = root/'round1'/str(i)
+    bank = json.loads((group/'candidate.json').read_text(encoding="utf-8"))
+    model = LocalModel(DEFAULT_MODEL,ordinary_prompt=True,stream=True)
+    with TemporaryDirectory() as td,closing(DesktopSession(Path(td)/'trial.db',model=model,speech=object())) as ui:
+        quiet = lambda *_:None
+        for f in ("My full name is Izzy S. Jones.","My favorite music is jazz.","My favorite color is red.","I have a cat named Vega.","I work in a library.","I have a blue bike."):
+            ui.respond("/remember "+f,quiet)
+        for j,row in enumerate(bank["rows"]):
+            if not j or (bank["group"]<10 and j%4==0):
+                ui.mind.clear_context()
+            ui.configure(row["language"],False,None)
+            chat=BytesIO(json.dumps(dict(message=dict(content=row['answer']),done=True,done_reason='stop')).encode()+b'\n')
+            with patch.object(model,"_connect",return_value=chat) as wire:
+                ans=ui.respond(row["prompt"],quiet)
+            assert wire.call_count==1 and ans["text"]==row["answer"], row['id']
+            x=json.loads(wire.call_args.args[0].data)
+            out[row['id']] = dict(source=bank['source'],messages=x['messages'],
+                original_size=row["metrics"]["prompt_content_bytes"],size=model.last_metrics["prompt_content_bytes"])
+assert len(out)==168
+print(json.dumps(out))

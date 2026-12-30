@@ -1,0 +1,219 @@
+{
+  "archive_sha256": "44d67a87a81d4390614567e491d750c8c5bdf68ab9e02b742dc2b6bf14e54ae6",
+  "scope": "Unmodified application from the GitHub Windows review kit. Synthetic firmware and profile on Linux. Verified Linux executable substituted for the Windows-only installer path. Actual child, listener, launch flag and model inventory on every start. No menu action or externally supplied Vulkan setting. Only the control uses the real discovery result and neural generation. Other rows inject admission readings and intercept outgoing chat before transmission.",
+  "rows": [
+    {
+      "case": "Linux control without hardware",
+      "real_generation": true,
+      "submitted": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 2
+        }
+      ],
+      "owned": true,
+      "child_vulkan_enabled": true,
+      "preload": "skipped_experimental_request_policy",
+      "discovery": {
+        "runtime_verified_owned": true,
+        "runtime_trial": true,
+        "available_ram_bytes": 6051053568,
+        "os_visible_ram_bytes": 10452434944,
+        "logical_cpus": 3,
+        "resident_models_count": 0,
+        "requested_vulkan": true,
+        "cpu_fallback_observed": false,
+        "radeon_vulkan_discovered": false,
+        "devices_before_filtering": 0,
+        "version": "0.15.6",
+        "backend": null,
+        "backend_evidence": null,
+        "placement": "not_loaded",
+        "model_identity": null,
+        "kv_cache_type": null,
+        "runner_kv_cache_type": null,
+        "scope": "Runner and placement sample for the recorded instant."
+      },
+      "answer": "Use a sticky note or a small piece of tape to attach the bookmark to the inside of the book's cover. This holds it securely without damaging the pages.",
+      "complete_seconds": 19.047,
+      "after": {
+        "runtime_verified_owned": true,
+        "runtime_trial": true,
+        "available_ram_bytes": 2640756736,
+        "os_visible_ram_bytes": 10452434944,
+        "logical_cpus": 3,
+        "resident_models_count": 1,
+        "requested_vulkan": true,
+        "cpu_fallback_observed": true,
+        "offloaded_layers": 0,
+        "total_layers": 37,
+        "runner_threads": 2,
+        "runner_generation": 1,
+        "radeon_vulkan_discovered": false,
+        "runner_flash_attention": true,
+        "runner_batch": 512,
+        "devices_before_filtering": 0,
+        "version": "0.15.6",
+        "backend": "cpu",
+        "backend_evidence": "resident model reports zero GPU bytes",
+        "placement": "cpu",
+        "model_identity": {
+          "tag": "qwen3:4b-instruct-2507-q4_K_M",
+          "manifest_sha256": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+        },
+        "kv_cache_type": null,
+        "runner_kv_cache_type": null,
+        "model_bytes": 3193119744,
+        "cpu_bytes": 3193119744,
+        "gpu_bytes": 0,
+        "context_length": 2048,
+        "scope": "Runner and placement sample for the recorded instant."
+      },
+      "outcome": "generated_unverified"
+    },
+    {
+      "case": "AC full",
+      "real_generation": false,
+      "submitted": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 37,
+          "num_thread": 2
+        }
+      ],
+      "owned": true,
+      "child_vulkan_enabled": true,
+      "preload": "skipped_experimental_request_policy",
+      "synthetic_hardware": {
+        "ac": true,
+        "free_GiB": 8,
+        "charge": 90,
+        "available_commit_GiB": 9
+      }
+    },
+    {
+      "case": "AC compact",
+      "real_generation": false,
+      "submitted": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 16,
+          "num_thread": 4,
+          "num_batch": 512
+        }
+      ],
+      "owned": true,
+      "child_vulkan_enabled": true,
+      "preload": "skipped_experimental_request_policy",
+      "synthetic_hardware": {
+        "ac": true,
+        "free_GiB": 5.75,
+        "charge": 90,
+        "available_commit_GiB": 9
+      }
+    },
+    {
+      "case": "battery hybrid",
+      "real_generation": false,
+      "submitted": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 16,
+          "num_thread": 4,
+          "num_batch": 512
+        }
+      ],
+      "owned": true,
+      "child_vulkan_enabled": true,
+      "preload": "skipped_experimental_request_policy",
+      "synthetic_hardware": {
+        "ac": false,
+        "free_GiB": 7,
+        "charge": 65,
+        "available_commit_GiB": 9
+      }
+    },
+    {
+      "case": "battery reserve",
+      "real_generation": false,
+      "submitted": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "owned": true,
+      "child_vulkan_enabled": true,
+      "preload": "skipped_experimental_request_policy",
+      "synthetic_hardware": {
+        "ac": false,
+        "free_GiB": 8,
+        "charge": 34,
+        "available_commit_GiB": 9
+      }
+    },
+    {
+      "case": "AC memory reserve",
+      "real_generation": false,
+      "submitted": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 2048,
+          "num_gpu": 0,
+          "num_thread": 4
+        }
+      ],
+      "owned": true,
+      "child_vulkan_enabled": true,
+      "preload": "skipped_experimental_request_policy",
+      "synthetic_hardware": {
+        "ac": true,
+        "free_GiB": 5.5,
+        "charge": 70,
+        "available_commit_GiB": 9
+      }
+    },
+    {
+      "case": "fresh start after fallback",
+      "real_generation": false,
+      "submitted": [
+        {
+          "num_predict": 256,
+          "temperature": 0.2,
+          "seed": 42,
+          "num_ctx": 4096,
+          "num_gpu": 37,
+          "num_thread": 2
+        }
+      ],
+      "owned": true,
+      "child_vulkan_enabled": true,
+      "preload": "skipped_experimental_request_policy",
+      "synthetic_hardware": {
+        "ac": true,
+        "free_GiB": 8,
+        "charge": 70,
+        "available_commit_GiB": 9
+      }
+    }
+  ]
+}

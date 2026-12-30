@@ -1,0 +1,36 @@
+{
+  "published": {
+    "assets": [
+      {
+        "browser_download_url": "https://github.com/BitsTested/Mia/releases/download/v0.9.5/application.zip",
+        "digest": "sha256:44d67a87a81d4390614567e491d750c8c5bdf68ab9e02b742dc2b6bf14e54ae6",
+        "id": 894715589,
+        "name": "application.zip",
+        "size": 24744195
+      }
+    ],
+    "draft": false,
+    "html_url": "https://github.com/BitsTested/Mia/releases/tag/v0.9.5",
+    "id": 485504045,
+    "prerelease": false,
+    "published_at": "2026-12-17T08:18:01Z",
+    "tag_name": "v0.9.5"
+  },
+  "baseline_checkpoint": "Mia-63d6689026f9d22a801f4577c9eb5434d526970f",
+  "review_sha256": "d0673ab8540b3395e8357449cb78811091e66674b4f4d2d78055cf8987a7761c",
+  "entry_count": 254,
+  "archive_files_changed": [
+    "mia_acceleration.py",
+    "mia_context.py",
+    "mia_desktop_session.py",
+    "mia_diagnostics.py",
+    "mia_mind.py",
+    "mia_neural_voice.py",
+    "mia_runtime.py",
+    "mia_voice.py"
+  ],
+  "all_released_python_matches_baseline": true,
+  "identical_assets": 54,
+  "identical_sprite_files": 50,
+  "same_version_offered_by_actual_095_code_with_synthetic_inventory": false
+}

@@ -1,0 +1,21 @@
+{
+  "run": 48684475591,
+  "job": 149643517305,
+  "artifact": 16474240597,
+  "sha256": "df4d6da877de280d97ad08f0c0651a63ea9c905612d1ea8ef0e24b64ee9fab2f",
+  "conclusion": "failure",
+  "log": [
+    "2026-12-11T00:46:21.5959316Z   freethreaded: false\r",
+    "2026-12-11T00:46:21.7293427Z ##[group]Run python qa/k01a_pointer/examine.py\r",
+    "2026-12-11T00:46:21.7293812Z \u001b[36;1mpython qa/k01a_pointer/examine.py\u001b[0m\r",
+    "2026-12-11T00:46:23.8530722Z {\"dpi_per_monitor_v2_requested\": true, \"virtual_desktop\": [0, 0, 1024, 768], \"pointer_size\": 96, \"touch_size\": 144, \"pointer_id\": 0, \"max_count\": 1}\r",
+    "2026-12-11T00:46:25.2380216Z Fatal Python error: PyEval_RestoreThread: the function must be called with the GIL held, after Python initialization and before Python finalization, but the GIL is released (the current Python thread state is NULL)\r",
+    "2026-12-11T00:46:25.2386521Z Current thread 0x000026b8 (most recent call first):\r",
+    "2026-12-11T00:46:25.2388766Z   File \"D:\\a\\Mia\\Mia\\qa\\k01a_pointer\\examine.py\", line 47 in pump\r",
+    "2026-12-11T00:46:25.2389108Z   File \"D:\\a\\Mia\\Mia\\qa\\k01a_pointer\\examine.py\", line 69 in inject\r",
+    "2026-12-11T00:46:25.2389332Z   File \"D:\\a\\Mia\\Mia\\qa\\k01a_pointer\\examine.py\", line 83 in main\r",
+    "2026-12-11T00:46:25.2389566Z   File \"D:\\a\\Mia\\Mia\\qa\\k01a_pointer\\examine.py\", line 97 in <module>\r",
+    "2026-12-11T00:46:25.5086066Z ##[error]Process completed with exit code 1.\r"
+  ],
+  "interpretation": "Direct Tk calls inside native callback unsafe; queue-only callback and Tk timer candidate."
+}
