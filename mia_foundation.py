@@ -63,9 +63,10 @@ def _identity_note(q):
         note += (f" Your fictional character is {c['age']}, athletic, of Venezuelan heritage, "
                  f"{c['personality']}. Be warm and direct.")
     if project:
-        note += (f" {p['project_owner']} and ChatGPT created Project MIA around {p['local_time']} "
+        note += (f" MIA is the offline companion app with its own voice, profiles and memory. "
+                 f"{p['project_owner']} and ChatGPT created Project MIA around {p['local_time']} "
                  f"local time on {p['date']} in the {p['setting']}. Engineering by {p['engineering']}."
-                 " The app uses a separate language model from Alibaba's Qwen team. Project credits don't identify the user.")
+                 " Alibaba's Qwen team developed the separate model that generates text. Do not infer the user's identity.")
     return note
 
 
@@ -125,6 +126,11 @@ def prepare(mind, message):
     from mia_awareness import local_evidence
     q = fold(message)
     note = _identity_note(q)
+    # A sequence of local identity answers should not crowd user facts out
+    # of the rolling prompt. Retain the latest exchange for indirect follow-ups.
+    if any(item.get("canonical_read") for item in turns):
+        turns = [item for item in turns[:-1] if not item.get("canonical_read")] + turns[-1:]
+        prior = [item["user"] for item in turns]
     local = local_evidence(mind.awareness, q)
     # Never use project ownership or another person's name as the speaker's identity.
     own_name = bool(_SELF_NAME.search(q)) and not re.search(

@@ -262,7 +262,13 @@ def conversational_language(text, fallback="en"):
     regional_en = set("night jawn jawns drawlin boul youse tryna wanna gotta idk lmk pls thx".split())
     # Brief declarative corrections often have neither punctuation nor a
     # question word. Don't keep the previous turn's language by accident.
-    es.update("fecha hoy hora dia recuerdas recuerdos acuerdas apellido mochila ayer perdon correccion rectifico alergia alergias alergico alergica mejor dijeron acaban avisaron prefiero sabemos ahora".split())
+    es.update("fecha hoy hora dia recuerdas recuerdos acuerdas apellido ayer perdon correccion rectifico alergia alergias alergico alergica mejor dijeron acaban avisaron prefiero sabemos ahora".split())
+    # An imperative may lack inverted punctuation, especially in transcripts.
+    # Use the grammar rather than treating an isolated object name as a switch.
+    if re.match(r"^(?:mia[ ,]+)?(?:por favor[ ,]+)?(?:escribe(?:me)?|redacta|cuenta(?:me)?|"
+                r"haz(?:me)?|muestra(?:me)?|dame|saluda(?:me)?|repite|dime|recuerda)\b",n):
+        es.update({"escribe","escribeme","redacta","cuenta","cuentame","haz","hazme","muestra",
+                   "muestrame","dame","saluda","saludame","repite","recuerda","mi","un","una","el","la"})
     en.update("sorry correction actually allergic allergy meant checked instead prefer".split())
     # A new English question can follow a Spanish exchange without a
     # pronoun or article. Only count an auxiliary at the start of a clause.
@@ -1023,6 +1029,8 @@ class CognitiveMind(Mind):
             else:
                 replies.append(self.say("In your messages, I means you, the operator; you refers to me, MIA. In my replies, I means MIA and you refers to you.",
                                         "En tus mensajes, yo se refiere a ti, y tú a MIA. En mis respuestas, yo soy MIA y tú eres el usuario."))
+        if all(kind in ("mia_name", "mia_birthday", "project_origin", "creator") for kind in kinds):
+            self.context_stats["canonical_read"] = True
         return self._record("speaker_identity","ok","Resolved each question using explicit subject and local evidence."," ".join(replies))
 
     def _memory_overview(self, text):
@@ -1397,6 +1405,8 @@ class CognitiveMind(Mind):
 
     def _record(self, intent, outcome, reason, reply):
         self.turn_outcome = outcome
+        if intent in ("canonical_name", "character_identity"):
+            self.context_stats["canonical_read"] = True
         return super()._record(intent, outcome, reason, reply)
 
     def _session_definition(self, message):
@@ -1432,9 +1442,12 @@ class CognitiveMind(Mind):
         reply = self._respond(message)
         self.previous_operator_input = message.strip()
         # Include verified natural-language results in working memory, not command output.
-        if (self.turn_outcome == "verified_rule" and reply and not self.context_stats.get("local_read")
-                and not message.lstrip().startswith("/")):
+        canonical = self.context_stats.get("canonical_read")
+        if ((self.turn_outcome == "verified_rule" or canonical) and reply
+                and not self.context_stats.get("local_read") and not message.lstrip().startswith("/")):
             self.remember_turn(message.strip(), reply, status="verified_rule")
+            if canonical:
+                self.session_turns[-1]["canonical_read"] = True
         return reply
 
     def _respond(self, message):
