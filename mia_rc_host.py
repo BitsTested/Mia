@@ -1,4 +1,4 @@
-"""Controlled 0.9.6 desktop integration. No process, network or profile work on import."""
+"""Controlled 0.9.7 desktop integration. No process, network or profile work on import."""
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
@@ -114,7 +114,7 @@ def snapshot(model):
 
 
 def prepare_review():
-    """The validated 0.9.5 bridge invokes this only in a disposable 0.9.6 home."""
+    """The validated 0.9.5 bridge invokes this only in a disposable 0.9.7 home."""
     from mia_update import desktop_lock, update_lock
     directory = Path(__file__).resolve().parent
     with desktop_lock(), update_lock(directory,"application.lock"):

@@ -24,6 +24,7 @@ from mia_maintenance import backup_database
 from mia_release import installed_version
 from tools.install_managed_ollama import verify_candidate, verify_x64
 
+PUBLISHED_096 = "5855e912cf433bed1b17484b923ec40930bd2cbe"
 BUILD = "b13171"
 ARCHIVE = f"llama-{BUILD}-bin-win-cpu-x64.zip"
 URL = f"https://github.com/ggml-org/llama.cpp/releases/download/{BUILD}/{ARCHIVE}"
@@ -123,8 +124,8 @@ def verify(paths, *, cancel=None):
 def _installation(app, home):
     setup.validate_platform()
     commit, state = setup.installation_status(app, home)
-    if not state or installed_version(app) != "0.9.6":
-        raise ValueError("A prepared MIA 0.9.6 Windows installation is required.")
+    if not state or installed_version(app) != "0.9.7":
+        raise ValueError("A prepared MIA 0.9.7 Windows installation is required.")
     source = update.load_manifest(app)
     required = {"mia_rc_native.py", "mia_rc_migrate.py", "mia_desktop.pyw",
                 "MIA-VERSION.txt", setup.MANIFEST, "mia-qwen-manifest.json"}
@@ -157,6 +158,25 @@ def _receipt(commit, generation):
             "gguf_sha256": setup.GGUF, "manifest_sha256": setup.PINNED_DIGEST}
 
 
+def _prior_selection(app, home, commit):
+    """Reuse only the same installation's opted-in, compatible 0.9.6 generation.
+
+    The update journal identifies the prior app. Its engine selection remains
+    untouched for application rollback. A local deselection still wins.
+    """
+    path = _selection(home, commit)
+    if (installed_version(app) != "0.9.7" or not update.rollback_available(app)
+            or any(path.parent.glob(path.stem + ".*.disabled"))):
+        return None
+    previous = update.checked(app, [update.CONTROL, "rollback", "metadata"])
+    prior = update.load_manifest(previous)
+    if prior and prior["commit"] == PUBLISHED_096:
+        old = _selection(home, PUBLISHED_096)
+        if old.exists():
+            return _regular(old)
+    return None
+
+
 def _resolve(app, home):
     """Resolve a selection against installed source. No executable is trusted yet."""
     app, home = safe_absolute(app), safe_absolute(home or Path.home())
@@ -164,8 +184,12 @@ def _resolve(app, home):
     if not commit:
         return None
     path = _selection(home, commit)
+    selected = commit
     if not path.exists():
-        return None
+        path = _prior_selection(app, home, commit)
+        if path is None:
+            return None
+        selected = PUBLISHED_096
     with _regular(path).open("rb") as stream:
         payload = stream.read(4097)
     if len(payload) > 4096:
@@ -173,7 +197,7 @@ def _resolve(app, home):
     record = json.loads(payload)
     key = record.get("generation") if isinstance(record, dict) else None
     if (not isinstance(key, str) or not re.fullmatch("[0-9a-f]{32}", key)
-            or record != _receipt(commit, key)):
+            or record != _receipt(selected, key)):
         raise ValueError("Invalid RC runtime selection.")
     current, model = _installation(app, home)
     if current != commit:
@@ -304,7 +328,11 @@ def rollback(app, *, home=None):
         return False
     selection = _selection(home, commit)
     with update.update_lock(safe_absolute(home / ".mia" / "installation")):
-        if not selection.exists():
+        disabled = selection.with_suffix("." + uuid4().hex + ".disabled")
+        if selection.exists():
+            _regular(selection).rename(disabled)
+        elif _prior_selection(app, home, commit) is not None:
+            disabled.touch(exist_ok=False)
+        else:
             return False
-        _regular(selection).rename(selection.with_suffix("." + uuid4().hex + ".disabled"))
         return True

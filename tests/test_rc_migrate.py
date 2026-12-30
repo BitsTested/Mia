@@ -94,7 +94,7 @@ class NativeMigrationTests(unittest.TestCase):
         stage.mkdir()
         for name in ("mia_rc_migrate.py", "mia_rc_native.py", "mia_desktop.pyw"):
             (stage / name).write_bytes(b"# fixture")
-        (stage / "MIA-VERSION.txt").write_bytes(b"0.9.6\n")
+        (stage / "MIA-VERSION.txt").write_bytes(b"0.9.7\n")
         (stage / "mia-qwen-manifest.json").write_bytes(manifest)
         requirements = json.loads((Path(__file__).resolve().parents[1] / setup.MANIFEST).read_bytes())
         requirements["windows"]["model"].update(gguf_sha256=setup.GGUF,
@@ -200,6 +200,27 @@ class NativeMigrationTests(unittest.TestCase):
             self.assertEqual(self.active(), paths)
             self.assertTrue(rc.rollback(self.app, home=self.home))
         self.assertEqual(before, {p: p.read_bytes() for p in standard.rglob("*") if p.is_file()})
+
+    def test_only_same_install_upgrade_inherits_verified_native_opt_in(self):
+        paths = self.install()
+        manifest = update.load_manifest(self.app)
+        old = rc._selection(self.home, rc.PUBLISHED_096)
+        old.write_text(json.dumps(rc._receipt(rc.PUBLISHED_096, paths.binary.parent.parent.name)))
+        self.selection.unlink()
+        self.assertIsNone(self.active())  # another app's selection cannot enroll a fresh install
+        previous = self.app / update.CONTROL / "rollback" / "metadata"
+        previous.mkdir(exist_ok=True)
+        (previous / update.MANIFEST).write_text(json.dumps(dict(manifest, commit=rc.PUBLISHED_096)))
+        self.assertEqual(paths, self.active())
+        original = old.read_bytes()
+        old.write_text(json.dumps(rc._receipt(COMMIT, paths.binary.parent.parent.name)))
+        with self.assertRaisesRegex(ValueError, "Invalid RC"):
+            self.active()
+        old.write_bytes(original)
+        self.assertTrue(rc.rollback(self.app, home=self.home))
+        self.assertIsNone(self.active())
+        self.assertFalse(rc.rollback(self.app, home=self.home))
+        self.assertEqual(old.read_bytes(), original)
 
     def test_deselected_by_application_rollback(self):
         paths = self.install()
