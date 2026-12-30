@@ -2282,7 +2282,10 @@ class Mind:
             for text in getattr(self, "_foundation_pending", ()):
                 self.remember_turn(text, "", status="user_only")
             self._foundation_pending = []
-        self.remember_turn(message, answer)
+        if context.get("local_evidence"):
+            self.remember_turn(message, "", status="user_only")
+        else:
+            self.remember_turn(message, answer)
         return self._record("conversation", "generated_unverified",
                             "Local model generated text from supplied context; accuracy not verified.",
                             answer[:8000])

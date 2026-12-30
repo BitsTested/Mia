@@ -17,7 +17,9 @@ CHARACTER_IDENTITY = {"name":"MIA","full_name":"Metacognitive Intelligent Archit
                       "activity":"often exercises during prompt processing when supported artwork is available"}
 # Maintainer-authored project history, distinct from personal profile memory.
 PROJECT_ORIGIN = {"date":"2026-12-02","local_time":"03:30","time_zone":"not specified",
-                  "setting":"hospital parking lot","repository":"BitsTested/Mia",
+                  "setting":"Jeanes Hospital parking lot","repository":"BitsTested/Mia",
+                  "project_owner":"Christopher Heinberg","engineering":"ChatGPT Codex",
+                  "time_precision":"approximate",
                   "creators":"project owner and ChatGPT",
                   "source":"project owner account of project creation",
                   "kind":"software project origin, not biological birth"}
@@ -209,8 +211,11 @@ def device_status(*, include_commit=False):
                     ("total","available","page_total","page_available","virtual_total","virtual_available","extended")]
             power=Power()
             if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(power)):
-                if power.percent<=100 and not (power.flag!=255 and power.flag & 128):
-                    status["battery_percent"]=int(power.percent)
+                # Windows reports unknown percentage and unknown charging
+                # flags independently. External power alone proves neither.
+                if not (power.flag!=255 and power.flag & 128):
+                    if power.percent<=100:
+                        status["battery_percent"]=int(power.percent)
                     if power.flag!=255:
                         status["charging"]=bool(power.flag & 8)
                 if power.ac in (0,1):
@@ -457,3 +462,90 @@ def learning_priority(mind):
                 "count":gap["count"], "next_action":"ask the operator for teaching or run /study"}
     return {"priority":"baseline_practice", "reason":"no recorded skill failures or knowledge gaps",
             "next_action":"run /study"}
+
+
+# Full requests, not loose topic matches. In particular "where are you from?"
+# concerns identity and "a battery in my car" is not the host power supply.
+_LOCAL_READS = tuple((kind, lang, re.compile(pattern)) for kind, en, es in (
+    ("time", r"what (?:local )?time (?:is it|it is)|(?:the )?(?:current |local )?time|what(?:'s| is) the local time",
+     r"que hora (?:es|tienes)|(?:la )?hora(?: local| actual)?"),
+    ("date", r"what (?:day(?: of the week)?|date|weekday) (?:is it|it is|is today)(?: today)?|"
+             r"what(?:'s| is) (?:the date today|today's date|today)|(?:the |today's )date",
+     r"que (?:dia(?: de la semana)?|fecha) es(?: hoy)?|(?:a )?que (?:dia|fecha) estamos(?: hoy)?|(?:la )?fecha(?: de hoy)?"),
+    ("both", r"(?:what(?:'s| is) )?(?:the )?(?:local |current )?(?:date and time|time and date)",
+     r"(?:que |la )?(?:fecha y (?:la )?hora|hora y (?:la )?fecha)(?: es)?"),
+    ("next_actual", r"(?:(?:what|when)(?:'s| is) (?:the |our )?next (?:us )?holiday|what holiday (?:comes|is) next)",
+     r"(?:cual|cuando) es el (?:proximo|siguiente) (?:feriado|festivo|dia festivo)|que feriado (?:viene|sigue)"),
+    ("appointments", r"(?:can you (?:access|see|read)|what(?:'s| is) on|show me) my (?:personal )?calendar(?: today| tomorrow)?",
+     r"(?:puedes (?:ver|leer)|que hay en|muestrame) mi calendario(?: personal)?(?: hoy| manana)?"),
+    ("location", r"my (?:configured )?location|(?:what|which) (?:city|location) (?:did (?:i|we) (?:set|save|report|configure|enter)|"
+                 r"is (?:configured|set|saved|on file)|do you have (?:configured|saved|on file))|"
+                 r"what(?:'s| is) (?:my|the|our|your) (?:configured |saved |reported |current )?(?:city|location)|"
+                 r"where (?:are (?:we|you)|am i)(?: physically)?(?: located)?|(?:what|which) city (?:am i|are we|are you) in",
+     r"que (?:ciudad|ubicacion) (?:configure|configuramos|guarde|registre|tienes (?:guardada|configurada)|esta configurada)|"
+     r"cual es (?:mi|nuestra|tu|la) (?:ciudad|ubicacion)(?: configurada| guardada| actual)?|(?:donde|en que ciudad) (?:estamos|estoy|estas)"),
+    ("power", r"battery(?: status| level)?|(?:is (?:my |the )?(?:battery|device|ally|computer|handheld|laptop|it)|are (?:we|you)|am i) "
+              r"(?:charging|plugged in|on battery(?: power)?|on external power)|"
+              r"how much (?:battery(?: life| power)?|charge) (?:is (?:left|remaining)|do (?:i|we|you) have(?: left)?)|"
+              r"what(?:'s| is) (?:the |my |your |our )?(?:current )?battery(?: percentage| level| status| charge)|"
+              r"how(?:'s| is) (?:my |the |your )?battery(?: doing| holding up)?",
+     r"cuanta (?:bateria|carga) (?:(?:me |nos |te )?queda|tengo|tienes|tiene (?:mi|el) dispositivo)|"
+     r"(?:cual es el |que )(?:porcentaje|nivel) de (?:mi |la )?bateria(?: tengo| tienes| queda)?|"
+     r"(?:se )?esta(?:s)? (?:cargando(?:se)?|enchufad[oa])(?: la bateria| el equipo)?|(?:mi |la )?bateria se esta cargando"),
+    ("ram", r"(?:available |free )?ram|how much (?:free |available )?(?:ram|system memory|memory) "
+            r"(?:is (?:free|left|available|installed)|do (?:we|i|you) have(?: left| free| available)?)",
+     r"cuanta (?:memoria(?: ram)?|ram)(?: disponible| libre)? (?:tengo|tienes|tenemos|hay|(?:me |nos )?queda)(?: disponible| libre)?"),
+    ("host", r"(?:what|which) (?:device|computer|processor|cpu|operating system|system|hardware|handheld|pc) "
+             r"(?:am i using|are (?:you|we) (?:using|running on|installed on|on)|do (?:i|we|you) have|is this)|"
+             r"what(?:'s| is) (?:my|your|our|the) (?:processor|cpu|operating system|hardware|device)|"
+             r"what (?:are|do) you run(?:ning)? on",
+     r"(?:en )?que (?:dispositivo|procesador|cpu|equipo|computadora|sistema operativo|consola) "
+     r"(?:tengo|tienes|usas|usamos|estoy usando|estas(?: usando)?|funcionas|es este)"),
+    ("file", r"(?:(?:can|could|will) you |how (?:can|do) (?:i|you) )?(?:read|open|summarize|access) "
+             r"(?:(?:a|my|this|the|that|your|some|all my) )?(?:local |selected )?(?:text )?files?(?: for me| on my computer)?",
+     r"(?:(?:como )?(?:puedes|podrias|puedo) (?:acceder a |leer(?:me)? |abrir |resumir )|lee(?:me)? |abre |resume )"
+     r"(?:(?:el|mi|mis|los|un|este|estos|todos mis) )?archivos?(?: de texto| local| locales| seleccionado)?"),
+) for lang, pattern in (("en", en), ("es", es)))
+
+
+def local_question(normalized):
+    """Read-only requests on the compact path, with bounded spoken framing."""
+    if len(normalized) > 180 or normalized.startswith("/"):
+        return None
+    words = normalized.replace("’", "'")
+    words = re.sub(r"^(?:(?:hey|oye)[ ,]+)?(?:mia[ ,]+)?(?:please[ ,]+|por favor[ ,]+)?"
+                   r"(?:(?:can|could|would) you (?:please )?tell me |tell me |do you know |"
+                   r"dime |(?:me )?puedes decir(?:me)? |me dices |sabes )?[¿¡]*", "", words)
+    words = re.sub(r"[ ,]+(?:please|por favor|mia)$", "", words).strip(" ?!")
+    words = re.sub(r" (?:right now|now|here|ahora mismo|ahora|aqui)$", "", words)
+    for kind, lang, pattern in _LOCAL_READS:
+        if pattern.fullmatch(words):
+            return kind, lang
+    return None
+
+
+def local_evidence(awareness, folded):
+    """Only non-identifying current facts for a question requiring reasoning."""
+    data = {}
+    if re.search(r"\b(?:translate|translation|traduce|traducir|traduccion|smartphone|phone|car|watch|"
+                 r"remote|server|telefono|celular|automovil|carro|coche|reloj|servidor)\b", folded):
+        return data
+    if re.search(r"\b(?:(?:minutes?|hours?|days?|weeks?) from now|(?:minutes?|hours?) (?:ago|later)|"
+                 r"how many days until|dentro de \w+ (?:minutos?|horas?|dias?)|"
+                 r"cuantos dias faltan)\b", folded):
+        data["device_local_time"] = datetime.now().astimezone().isoformat(timespec="minutes")
+    if not re.search(r"\b(?:if|would|enough|until|si|suficiente|queda)\b", folded):
+        return data
+    if getattr(awareness, "host", None):
+        resources = re.search(r"\b(?:free ram|available ram|my ram|our ram|enough ram|"
+                              r"ram (?:libre|disponible|suficiente)|suficiente memoria ram)\b", folded)
+        power = re.search(r"\b(?:(?:my|our|your|remaining|enough) battery|"
+                          r"(?:mi|nuestra|tu) bateria|bateria (?:restante|suficiente))\b", folded)
+        if resources or power:
+            status = device_status()
+            if resources:
+                data["available_ram_bytes"] = status.get("available_ram_bytes")
+            if power:
+                for key in ("battery_percent", "external_power", "charging"):
+                    data[key] = status.get(key)
+    return data

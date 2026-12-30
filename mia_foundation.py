@@ -1,4 +1,4 @@
-"""Bounded user evidence and native dialogue for the isolated 0.9.6 desktop.
+"""Bounded user evidence and native dialogue for the isolated 0.9.7 desktop.
 
 No new persistent state, background work, or second inference. The legacy
 model, explicit skills, file questions and transcript review remain separate.
@@ -36,6 +36,37 @@ _CATEGORIES = (
 _FOLLOW = re.compile(r"\b(it|that|those|them|she|he|her|his|both|other|again|este|esta|eso|ella|ambos|tambien|su|entonces)\b")
 _DEVICE = re.compile(r"\b(gpu|vulkan|cpu|radeon|running locally|offline|sin internet|localmente|modelo de lenguaje|language model)\b")
 _GENERIC = set("what today how where which tell said come came doing like yes think good morning hello hi mia help sorry thanks please about why could make want just also your here when esto eso esta hacer ahora antes gracias hola favor".split())
+
+
+_PERSONA = re.compile(
+    r"\b(?:your (?:fictional |character.s )?(?:character|avatar|roots|heritage|age|interests|personality|"
+    r"background|hobbies|passions?|identity)|tu (?:personaje|avatar|edad|ascendencia|personalidad|identidad)|"
+    r"tus (?:raices|pasatiempos|aficiones)|introduce yourself|presentate|tell me about yourself|hablame de ti|"
+    r"why do you (?:like|love) (?:fitness|training)|por que te gusta (?:entrenar|el ejercicio))\b")
+_PROJECT = re.compile(
+    r"\b(?:project mia|proyecto mia|mia.s (?:history|origins?|creators?)|"
+    r"your (?:project|creation|creators?|origin|developers?|language model|story)|"
+    r"who (?:built|developed|designed|created|programmed) you|how (?:were you|was mia) (?:built|created|made)|"
+    r"tu (?:proyecto|historia|creacion|origen|modelo de lenguaje)|tus (?:creadores|origenes)|"
+    r"quien(?:es)? (?:te (?:creo|programo|desarrollo)|crearon a mia))\b")
+_SELF_NAME = re.compile(r"\b(?:my (?:saved |full |real )?name|mi nombre(?: completo)?|como me llamo)\b")
+
+
+def _identity_note(q):
+    """Canonical source, independent of editable profile facts or model weights."""
+    from mia_awareness import CHARACTER_IDENTITY as c, PROJECT_ORIGIN as p
+    character, project = _PERSONA.search(q), _PROJECT.search(q)
+    if not (character or project):
+        return ""
+    note = f"MIA means {c['full_name']}."
+    if character:
+        note += (f" Your fictional character is {c['age']}, athletic, of Venezuelan heritage, "
+                 f"{c['personality']}. Be warm and direct.")
+    if project:
+        note += (f" {p['project_owner']} and ChatGPT created Project MIA around {p['local_time']} "
+                 f"local time on {p['date']} in the {p['setting']}. Engineering by {p['engineering']}."
+                 " The app uses a separate language model from Alibaba's Qwen team. Project credits don't identify the user.")
+    return note
 
 
 def _memory(mind, question, history):
@@ -91,7 +122,25 @@ def prepare(mind, message):
     if new_topic(message) or everyday_check_in(message) == "social_check_in":
         turns.clear()
     prior = [r["user"] for r in turns]
-    rows, lessons = _memory(mind, message, prior)
+    from mia_awareness import local_evidence
+    q = fold(message)
+    note = _identity_note(q)
+    local = local_evidence(mind.awareness, q)
+    # Never use project ownership or another person's name as the speaker's identity.
+    own_name = bool(_SELF_NAME.search(q)) and not re.search(
+        r"\b(?:my (?:full )?name is|mi nombre (?:completo )?es|me llamo) [a-z]", q)
+    rows, lessons = _memory(mind, message, [] if (note or own_name) else prior)
+    if own_name and hasattr(mind, "_saved_identity"):
+        names = mind._saved_identity()["personal_name"]
+        rows = [r for r in rows if "name" not in terms(r["text"])]
+        if len(names) == 1:
+            rows = [{"text": ("Mi nombre es " if "mi nombre" in q else "My name is ")+names[0]}] + rows[:1]
+        elif names:
+            note += " Saved names conflict. Ask which name to use."
+    if note and not own_name and not re.search(r"\b(?:my|mi|mis|saved|guardado|remember|recuerdas)\b",q):
+        # The project record, not unrelated profile testimony, is authoritative.
+        rows = [r for r in rows if "creator" not in terms(r["text"])]
+        lessons = []
     retrieval = (perf_counter()-start)*1000
     explicit = language_request(message)
     language = explicit or conversational_language(message, getattr(mind,"language","en"))
@@ -105,7 +154,7 @@ def prepare(mind, message):
     if hasattr(mind, "_language"):
         mind._language(language)
     return dict(foundation=True, language=language, relevant_memories=rows, knowledge=lessons,
-                recent_session_turns=turns), retrieval
+                recent_session_turns=turns, identity_note=note, local_evidence=local), retrieval
 
 
 def messages(question, context):
@@ -119,6 +168,10 @@ def messages(question, context):
     # are independent, and a translation task can request another language.
     system = PREFIX + (" Responde en español venezolano natural." if context["language"] == "es"
                        else " Reply in English unless asked otherwise.")
+    if context.get("identity_note"):
+        system += " " + context["identity_note"]
+    if context.get("local_evidence"):
+        system += "\nCurrent device readings (null means unknown): "+json.dumps(context["local_evidence"])
     if context.get("input_mode"):
         source = "reviewed transcript" if context["input_mode"] == "confirmed_voice" else "typed message"
         system += f" You received a {source}. Never claim to hear live audio."

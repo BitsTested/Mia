@@ -40,7 +40,7 @@ class OriginRecallTests(unittest.TestCase):
             try:
                 self.assertNotIn("Alex",separate.respond("Who created you?"))
                 answer=separate.respond("Who created you?")
-                self.assertIn("project owner and ChatGPT",answer)
+                self.assertIn("Christopher Heinberg and ChatGPT",answer)
                 self.assertNotIn("Sam",answer)
                 self.assertNotIn("Taylor",answer)
                 self.assertEqual(separate.state()["memory_count"],0)

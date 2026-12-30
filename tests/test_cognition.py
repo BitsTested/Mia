@@ -144,7 +144,7 @@ class CognitionTests(unittest.TestCase):
         with patch.object(model,"answer",side_effect=AssertionError("Project history must not require Qwen")),patch("mia_cognition.datetime",wraps=datetime) as clock:
             clock.now.return_value=datetime(2026,12,3,12,tzinfo=timezone.utc)
             reply=self.mind.respond("When were you created?")
-            for expected in ("2026-12-02","3:30 AM","hospital parking lot","ChatGPT","BitsTested/Mia","in the past","2026-12-03","35"):
+            for expected in ("2026-12-02","3:30 AM","Jeanes Hospital parking lot","Christopher Heinberg","ChatGPT Codex","BitsTested/Mia","in the past","2026-12-03","35"):
                 self.assertIn(expected,reply)
             self.assertIn("2026-12-02",self.mind.respond("¿Cuándo te crearon?"))
             clock.now.return_value=datetime(2026,12,1,12,tzinfo=timezone.utc)

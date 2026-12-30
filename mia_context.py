@@ -29,7 +29,7 @@ for group in (
     "coffee cafe", "tea te", "drink beverage drinks beverages bebida bebidas",
     "code codigo", "garden gardens jardin jardineria gardening", "flower flowers flor flores",
     "appointment cita", "meeting reunion", "schedule horario", "time tiempo", "day dia",
-    "number numero", "city ciudad", "work trabajo", "exercise ejercicio",
+    "backpack mochila", "number numero", "city ciudad", "work trabajo", "exercise ejercicio",
     "math mathematics matematica matematicas", "reasoning razonamiento",
     "plan planning planificar planificacion", "practice practica practicar",
 ):

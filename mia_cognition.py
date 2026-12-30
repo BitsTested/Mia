@@ -259,10 +259,10 @@ def conversational_language(text, fallback="en"):
     # High-signal regional greetings and colloquial markers supplement, not
     # override, explicit language requests and ordinary grammatical evidence.
     regional_es = set("epa chamo chama pana chevere quiubo parce parcero bacano cachai bacan porfa xfa tqm ntp kiero".split())
-    regional_en = set("jawn jawns drawlin boul youse tryna wanna gotta idk lmk pls thx".split())
+    regional_en = set("night jawn jawns drawlin boul youse tryna wanna gotta idk lmk pls thx".split())
     # Brief declarative corrections often have neither punctuation nor a
     # question word. Don't keep the previous turn's language by accident.
-    es.update("perdon correccion rectifico alergia alergias alergico alergica mejor dijeron acaban avisaron prefiero sabemos ahora".split())
+    es.update("fecha hoy hora dia recuerdas recuerdos acuerdas apellido mochila ayer perdon correccion rectifico alergia alergias alergico alergica mejor dijeron acaban avisaron prefiero sabemos ahora".split())
     en.update("sorry correction actually allergic allergy meant checked instead prefer".split())
     # A new English question can follow a Spanish exchange without a
     # pronoun or article. Only count an auxiliary at the start of a clause.
@@ -358,7 +358,7 @@ def recognized_recall_language(text):
         return "es" if (explicit[1] or explicit[2]) in ("spanish", "espanol") else "en"
     return "es" if re.match(
         r"^(?:de que (?:color|material)|describe tu|donde|cuando|cual|que|quien|como|con quien|"
-        r"recuerdas|recuerdame|sabes|dime|puedes|podrias)\b", recall_question(text)
+        r"de donde|te acuerdas|recuerdas|recuerdame|sabes|dime|puedes|podrias)\b", recall_question(text)
     ) else "en"
 
 
@@ -878,6 +878,12 @@ class CognitiveMind(Mind):
                 "saved_operator_identity": identity,
                 "knowledge": matched, "skills": self._rows("SELECT * FROM skills ORDER BY name")}
 
+    def _project_creators(self):
+        origin = PROJECT_ORIGIN
+        return self.say(
+            f"{origin['project_owner']} and ChatGPT created Project MIA, with engineering by {origin['engineering']}.",
+            f"{origin['project_owner']} y ChatGPT crearon el proyecto MIA, con desarrollo de {origin['engineering']}.")
+
     def _project_origin_reply(self):
         origin=PROJECT_ORIGIN
         day=datetime.fromisoformat(origin["date"]).date()
@@ -885,8 +891,12 @@ class CognitiveMind(Mind):
         relation=self.say("in the past","en el pasado") if day<now else (
             self.say("today","hoy") if day==now else self.say("in the future according to my device clock","en el futuro según el reloj de mi dispositivo"))
         return self.say(
-            f"My project origin is {origin['date']} at 3:30 AM local time, in a hospital parking lot. The project owner and ChatGPT created me in the {origin['repository']} GitHub repository. That date is {relation} (device date: {now.isoformat()}). My fictional avatar is permanently 35 and of Venezuelan descent.",
-            f"Mi proyecto se originó el {origin['date']} a las 3:30 de la madrugada, en el estacionamiento de un hospital. El propietario del proyecto y ChatGPT me crearon en el repositorio {origin['repository']} de GitHub. Esa fecha está {relation} (fecha del dispositivo: {now.isoformat()}). Mi avatar ficticio tiene 35 años permanentes y es de ascendencia venezolana.")
+            f"{self._project_creators()} It began on {origin['date']} around 3:30 AM local time in the {origin['setting']}. "
+            f"That date is {relation} (device date: {now.isoformat()}). My character is permanently 35. "
+            f"{origin['repository']} is the application project, separate from the Qwen language model.",
+            f"{self._project_creators()} Empezó el {origin['date']} hacia las 3:30 de la madrugada en el estacionamiento de Jeanes Hospital. "
+            f"Esa fecha está {relation} (fecha del dispositivo: {now.isoformat()}). Mi personaje siempre tiene 35 años. "
+            f"{origin['repository']} es el proyecto de la aplicación, distinto del modelo de lenguaje Qwen.")
 
     def _identity_recall(self, text):
         """Answer only fully recognized identity queries, including mixed-subject turns."""
@@ -906,18 +916,20 @@ class CognitiveMind(Mind):
                 "can you remember my name","can you tell me my name","tell me my name",
                 "do you remember what my name is","do you know what my name is",
                 "can you tell me what my name is","what did i tell you my name was",
-                "what name did i tell you","what name do you have saved for me",
+                "did you forget my name","what name did i tell you","what name do you have saved for me",
                 "what is my full name","what's my full name",
                 "quien soy","como me llamo","cual es mi nombre",
-                "recuerdas mi nombre","recuerdas como me llamo","sabes mi nombre",
+                "te acuerdas de mi nombre","te acuerdas de como me llamo","recuerdas mi nombre","recuerdas como me llamo","sabes mi nombre",
                 "sabes como me llamo","dime mi nombre","puedes decirme mi nombre",
                 "puedes decirme como me llamo","cual es mi nombre completo"),
             "mia_name":("who are you","what is your name","what is your full name","what does mia stand for",
                 "what's your name","quien eres","como te llamas","cual es tu nombre","que significa mia"),
             "mia_birthday":("what is your birthday","what's your birthday","when is your birthday",
                 "when were you born","what is your date of birth","cuando es tu cumpleanos","cuando naciste","cual es tu fecha de nacimiento"),
-            "project_origin":("when were you created","when did you originate","where were you created","where were you born","what is your origin story","tell me your origin story","what is your project origin","is your creation date in the past","is december 2 2026 in the past","is december 2, 2026 in the past","cuando te crearon","donde te crearon","cual es tu historia de origen","cuando se creo mia"),
-            "creator":("who created you","who made you","who is your creator","quien te creo","quien es tu creador"),
+            "project_origin":("where was project mia created","when was project mia created","where did project mia start",
+                "where was mia created","donde se creo el proyecto mia","cuando se creo el proyecto mia",
+                "donde se creo mia","donde nacio el proyecto mia","when were you created","when did you originate","where were you created","where were you born","what is your origin story","tell me your origin story","what is your project origin","is your creation date in the past","is december 2 2026 in the past","is december 2, 2026 in the past","cuando te crearon","donde te crearon","cual es tu historia de origen","cuando se creo mia"),
+            "creator":("who created project mia","who created mia","quien creo el proyecto mia","quien creo mia","who created you","who made you","who is your creator","quien te creo","quien es tu creador"),
             "conversation_partner":("who am i talking to","who am i speaking to","who was i talking to",
                 "con quien estoy hablando","con quien estaba hablando"),
             "speaker_roles":("who is i and who is you","who is you and who is i","what do i and you refer to",
@@ -953,8 +965,8 @@ class CognitiveMind(Mind):
             if not 2<=len(parts)<=6 or any(p not in lookup for p in parts):
                 return None
         kinds=[lookup[p] for p in parts]
-        # Leave established detailed character and creator single-question paths intact.
-        if len(parts)==1 and kinds[0] in ("mia_name","creator"):
+        # Preserve the detailed character route for standalone questions.
+        if len(parts)==1 and kinds[0]=="mia_name" and normalized == normalize(text).strip("¿?¡!., "):
             return None
         self.awaiting_memory=False
         self._language(recognized_recall_language(text))
@@ -963,14 +975,21 @@ class CognitiveMind(Mind):
         started=perf_counter()
         facts=self._saved_identity() if any(k in ("operator_name","operator_birthday") for k in kinds) else {}
         self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),
-                            "route":"direct_identity"}
+                            "route":"direct_identity","local_read":bool(facts)}
         def values(subject,relation):
             return facts.get(relation,[]) if subject=="operator" else []
         replies=[]
         for kind in kinds:
             if kind=="operator_name":
                 names=values("operator","personal_name")
-                if len(names)==1:
+                # An introduction is evidence in this chat only, never a profile write.
+                temporary = next((f.value for turn in reversed(self.session_turns)
+                                  for f in identity_clauses(turn["user"])
+                                  if f.relation == "personal_name"), None)
+                if not names and temporary:
+                    replies.append(self.say("In this chat you told me your name is ",
+                                            "En esta conversación me dijiste que te llamas ")+temporary+".")
+                elif len(names)==1:
                     replies.append(self.say("You told me your name is ","Me dijiste que tu nombre es ")+names[0]+".")
                 elif len(names)>1:
                     replies.append(self.say("I have conflicting saved names for you; please confirm the correct one.",
@@ -989,7 +1008,12 @@ class CognitiveMind(Mind):
                     replies.append(self.say("Your saved birthday is ","Tu cumpleaños guardado es ")+dates[0]+"." if dates else
                                    self.say("I don't have your birthday saved in this profile.","No tengo tu cumpleaños guardado en este perfil."))
             elif kind in ("mia_birthday","project_origin"):
-                replies.append(self._project_origin_reply())
+                if len(parts)==1 and normalized.startswith(("where ","donde ")):
+                    replies.append(self.say(
+                        f"Project MIA began in the {PROJECT_ORIGIN['setting']} on December 2, 2026, around 3:30 AM.",
+                        "El proyecto MIA empezó en el estacionamiento de Jeanes Hospital el 2 de diciembre de 2026, hacia las 3:30 de la madrugada."))
+                else:
+                    replies.append(self._project_origin_reply())
             elif kind=="mia_name":
                 replies.append(self.say("I'm ","Soy ")+CHARACTER_IDENTITY["name"]+" — "+CHARACTER_IDENTITY["full_name"]+".")
             elif kind=="creator":
@@ -1000,6 +1024,54 @@ class CognitiveMind(Mind):
                 replies.append(self.say("In your messages, I means you, the operator; you refers to me, MIA. In my replies, I means MIA and you refers to you.",
                                         "En tus mensajes, yo se refiere a ti, y tú a MIA. En mis respuestas, yo soy MIA y tú eres el usuario."))
         return self._record("speaker_identity","ok","Resolved each question using explicit subject and local evidence."," ".join(replies))
+
+    def _memory_overview(self, text):
+        """Keep the volatile speaker log separate from private, explicitly saved records."""
+        q = recall_question(text)
+        overview = re.fullmatch(
+            r"what (?:do you (?:remember|know)|have you (?:saved|stored)) about me|"
+            r"what memories do you have (?:of|about) me|do you remember me|"
+            r"que (?:sabes|recuerdas|tienes guardado) (?:de|sobre|acerca de) mi|"
+            r"que recuerdos tienes de mi|te acuerdas de mi", q)
+        recent = re.fullmatch(
+            r"what (?:did we (?:discuss|talk about)(?: previously| earlier| before)?|"
+            r"were we (?:just )?(?:discussing|talking about)|did i (?:just )?(?:say|tell you))|"
+            r"do you remember what i (?:just )?told you|de que (?:hablamos|estabamos hablando)(?: antes)?|"
+            r"que (?:te dije|te acabo de decir)|(?:te acuerdas de|recuerdas) lo que te dije", q)
+        capability = re.fullmatch(
+            r"(?:can you remember (?:things|facts)(?: about me)?|do you have (?:a )?memor(?:y|ies)|"
+            r"tienes (?:memoria|recuerdos)|puedes recordar cosas(?: sobre mi)?)", q)
+        if not (overview or recent or capability):
+            return None
+        self.awaiting_memory = False
+        self._language("en" if q.startswith(("what ", "do ", "can ")) else "es")
+        # A private listing must never become assistant testimony on a later request.
+        self.context_stats = {"route":"memory_overview","local_read":True}
+        if capability:
+            reply = self.say("I can use our recent conversation and facts you ask me to save in this profile.",
+                             "Puedo usar la conversación reciente y los datos que me pidas guardar en este perfil.")
+            return self._record("memory_recall","ok","Local memory capabilities.",reply)
+        if recent and self.session_turns:
+            # Quote the source. A past answer or an inference isn't a user statement.
+            count = 1 if re.search(r"did i|told you|te dije|te acabo", q) else 2
+            snippets = " / ".join("“"+turn["user"][:210]+("…" if len(turn["user"])>210 else "")+"”"
+                                   for turn in self.session_turns[-count:])
+            return self._record("working_memory","ok","Recent user messages.",
+                                self.say("In this chat you said ", "En esta conversación dijiste ")+snippets)
+        rows = [row[0] for row in self.db.execute("SELECT text FROM memories ORDER BY id DESC LIMIT 3")]
+        prefix = self.say("I don't have an earlier chat transcript here. ",
+                          "Aquí no tengo la transcripción de una charla anterior. ") if recent else ""
+        if rows:
+            names = self._saved_identity()["personal_name"]
+            if len(names) == 1 and not any(
+                    f.relation=="personal_name" for row in rows for f in identity_clauses(row)):
+                rows[-1] = self.say("Name","Nombre")+" — "+names[0]
+            items = " / ".join("“"+r[:160]+("…" if len(r)>160 else "")+"”" for r in rows)
+            reply = self.say("Saved in this profile — ", "Guardado en este perfil — ")+items
+        else:
+            reply = self.say("I have no saved memories in this profile yet.",
+                             "Aún no hay recuerdos guardados en este perfil.")
+        return self._record("memory_recall","ok" if rows else "not_found","Active profile only.",prefix+reply)
 
     def _direct_conversation_recall(self, text):
         role=relationship_query(text)
@@ -1024,8 +1096,8 @@ class CognitiveMind(Mind):
             has_host=self.awareness.host is not None
             has_avatar=self.awareness.visual_interface.get("avatar_available")
             first=self.say(
-                f"I'm MIA, a fictional illustrated, athletic Latina of Venezuelan descent, passionate about fitness and permanently {CHARACTER_IDENTITY['age']} years old.",
-                f"Soy MIA, una latina ficticia e ilustrada, atlética, de ascendencia venezolana, apasionada por el ejercicio y de {CHARACTER_IDENTITY['age']} años permanentes.")
+                f"I'm MIA, a fictional illustrated, athletic Latina of Venezuelan descent, passionate about fitness and strength training and permanently {CHARACTER_IDENTITY['age']} years old.",
+                f"Soy MIA, una latina ficticia e ilustrada, atlética, de ascendencia venezolana, apasionada por el ejercicio y el entrenamiento de fuerza y de {CHARACTER_IDENTITY['age']} años permanentes.")
             # Conditional capabilities describe configured runtime only.
             observations=self.say("I can use your messages, saved testimony and the local clock",
                                    "Puedo usar tus mensajes, recuerdos guardados y el reloj local")
@@ -1039,6 +1111,7 @@ class CognitiveMind(Mind):
             return self._record("character_identity","verified_rule","Read canonical identity and configured capabilities.",first+" "+observations)
         values=[]
         uncertain_role=False
+        neutral_pets=[]
         if role is not None:
             # Generic English queries can match explicitly gendered records.
             # A gendered question never substitutes a different gender or
@@ -1052,8 +1125,14 @@ class CognitiveMind(Mind):
                 if fact[0]==role or (role==base and same_base):
                     if not any(memory_key(v)==memory_key(fact[1]) for v in values):
                         values.append(fact[1])
+                elif base in ("cat","dog") and fact[0]==base:
+                    if fact[1] not in neutral_pets:
+                        neutral_pets.append(fact[1])
                 elif same_base:
                     uncertain_role=True
+            # Use a unique neutral record without inventing the animal's sex.
+            if not values and not uncertain_role and neutral_pets:
+                values=neutral_pets
             route="direct_relationship"
         else:
             saved=[]
@@ -1077,7 +1156,7 @@ class CognitiveMind(Mind):
             self.awareness.observe_answer("working_memory","operator_testimony")
             return self._record("working_memory",evidence["status"],
                                 "Applied bounded source attribution policy without inference.",reply)
-        self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),"route":route}
+        self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),"route":route,"local_read":bool(role)}
         if len(values)>1:
             self.awareness.observe_answer("memory","conflict")
             return self._record("memory_recall","conflict","Multiple distinct explicit values; clarify.",
@@ -1094,6 +1173,8 @@ class CognitiveMind(Mind):
             return None
         self.awareness.observe_answer("memory" if role else "working_memory","operator_testimony",{"memory_count":1} if role else {"session_turns":1})
         reply=self.say("You told me: ","Me dijiste: ")+values[0]+"."
+        if values is neutral_pets:
+            reply = "Guardé el nombre "+values[0]+" para tu mascota, sin indicación de sexo."
         return self._record("memory_recall" if role else "working_memory","ok",
                             "Read explicit operator evidence without inference.",reply)
 
@@ -1108,6 +1189,11 @@ class CognitiveMind(Mind):
         if self.shared is not None:
             matched += self.shared.records("created_by")
         if not matched:
+            if query in ("who created you", "who made you", "quien te creo"):
+                return self._record("project_origin", "ok", "Read project credits.",
+                    self._project_creators() + self.say(
+                        " Qwen is the separate language model I use.",
+                        " Qwen es el modelo de lenguaje que uso, un proyecto distinto."))
             return self._record("project_origin","ok","Read maintainer-authored project history.",self._project_origin_reply())
         evidence = []
         for row in matched[:5]:
@@ -1123,10 +1209,10 @@ class CognitiveMind(Mind):
                 evidence.append(self.say("My saved creator information identifies ","La información guardada sobre mi creador identifica ")+row["value"]+".")
             else:
                 evidence.append("“" + row["original_statement"] + "”")
-        reply = self.say("My project was created by the project owner and ChatGPT. Additional profile testimony: ",
-                         "Mi proyecto fue creado por su propietario y ChatGPT. Información adicional del perfil: ") + " / ".join(dict.fromkeys(evidence))
+        reply = self._project_creators() + self.say(" Additional profile testimony: ",
+                         " Información adicional del perfil: ") + " / ".join(dict.fromkeys(evidence))
         self.awareness.observe_answer("memory", "operator_testimony", {"memory_count":len(matched[:5])})
-        self.remember_turn(query, reply, status="operator_testimony")
+        self.context_stats["local_read"]=True
         return self._record("memory_recall", "ok", "Read explicit self-origin records from active profile.", reply)
 
     def _recall_preference(self, fact):
@@ -1346,7 +1432,8 @@ class CognitiveMind(Mind):
         reply = self._respond(message)
         self.previous_operator_input = message.strip()
         # Include verified natural-language results in working memory, not command output.
-        if self.turn_outcome == "verified_rule" and reply and not message.lstrip().startswith("/"):
+        if (self.turn_outcome == "verified_rule" and reply and not self.context_stats.get("local_read")
+                and not message.lstrip().startswith("/")):
             self.remember_turn(message.strip(), reply, status="verified_rule")
         return reply
 
@@ -1509,6 +1596,9 @@ class CognitiveMind(Mind):
                 self._language(lang)
                 self.awaiting_memory=True
                 return self.say("Did you mean to save something? Tell me what to remember.","¿Quieres guardar algo? Dime qué debo recordar.")
+        overview = self._memory_overview(natural)
+        if overview is not None:
+            return overview
         identity_reply=self._identity_recall(natural)
         if identity_reply is not None:
             return identity_reply
@@ -1529,12 +1619,33 @@ class CognitiveMind(Mind):
                 source_status=("assistant_testimony" if plan["source"]=="mia_current_session" else "operator_testimony")
                 self.awareness.observe_answer("working_memory",source_status if plan["action"] in ("recall","acknowledge") else plan["action"])
                 return self._record("working_memory",plan["action"],"Bounded current-session plan testimony; no model call or persistent write.",reply)
+        # Native prompts intentionally omit the complete self-model. Resolve
+        # local readings here, before asking a model to infer absent facts.
+        from mia_awareness import local_question
+        compact = getattr(self.model, "foundation", False) is True
+        local = local_question(n) if compact else None
+        if local and local[0] == "file":
+            if compact:
+                self.context_stats["local_read"]=True
+            self.awaiting_memory=False
+            self._language(local[1])
+            return self._record("file_access","verified_rule","No file was selected or opened.",
+                self.say("Choose ☰ → Read selected text file, select one local text file and confirm your question. I can only read it for that reply.",
+                         "En ☰ → Read selected text file, elige un archivo de texto local y confirma tu pregunta. Solo puedo leerlo para esa respuesta."))
         # Explicit local location declaration; never infer geography from IP,
         # timezone, a profile name, or model weights. Preserve original spelling.
         location_set=re.fullmatch(r"(?:/location\s+|(?:please )?(?:remember|record|set) (?:that )?(?:your|our|the device's) (?:current )?location (?:is |to )|(?:recuerda|registra) (?:que )?(?:tu|nuestra) ubicaci[oó]n (?:es |en ))(.+?)\s*[.!]?",natural,re.I)
+        city_set = re.fullmatch(r"(?:(?:please )?(?:set|configure) (?:my|our|the|your) (?:reported )?city to |"
+                                r"(?:por favor )?(?:configura|establece) (?:mi|nuestra|la|tu) ciudad (?:en|como) )"
+                                r"(.+?)\s*[.!]?", natural, re.I)
+        if city_set and not re.search(r"[?¿;:]|\b(?:if|unless|si|instead|pero|then|and|y|or|o)\b", n):
+            location_set = city_set
         if location_set and n!="/location clear" and not natural.endswith("?"):
             self.awaiting_memory=False
-            self._language(conversational_language(natural,self.language))
+            if city_set:
+                self._language("es" if " ciudad " in n else "en")
+            else:
+                self._language(conversational_language(natural,self.language))
             city=location_set[1].strip()
             try:
                 self.awareness.set_location(city)
@@ -1570,18 +1681,31 @@ class CognitiveMind(Mind):
             "cual es tu ubicacion configurada":("location","es"),
         }
         env=environmental_queries.get(n)
+        if local and local[0] in ("ram","power","location","host"):
+            env=local
         if env:
+            if compact:
+                self.context_stats["local_read"]=True
             self.awaiting_memory=False
             kind,lang=env
             if lang:self._language(lang)
             # Do not assume that a non-desktop interface grants host sensing.
-            device=self.awareness.live_device() or {}
+            if kind=="location":
+                device={}
+            elif kind=="host":
+                device=self.awareness.host or {}
+            elif kind in ("ram","power") and compact:
+                from mia_awareness import device_status
+                device=device_status() if self.awareness.host else {}
+            else:
+                device=self.awareness.live_device() or {}
             replies=[]
-            if kind in ("all","resources"):
+            if kind in ("all","resources","ram"):
                 for key,en,es in (("ram_bytes","OS-visible RAM","RAM visible para el sistema"),
                                    ("available_ram_bytes","Available RAM","RAM disponible")):
                     value=device.get(key)
                     replies.append(self.say(en,es)+": "+(f"{value/2**30:.1f} GiB" if type(value) is int and value>=0 else self.say("unavailable","no disponible"))+".")
+            if kind in ("all","resources"):
                 disk=device.get("storage") or {}
                 for key,en,es in (("total_bytes","Application-volume capacity","Capacidad del volumen de la aplicación"),
                                    ("free_bytes","Application-volume free storage","Espacio libre del volumen de la aplicación")):
@@ -1609,7 +1733,7 @@ class CognitiveMind(Mind):
                 loc=self.awareness.location()
                 replies.append((self.say("Configured operator-reported location: ","Ubicación configurada por el usuario: ")+loc["city"]+" ("+loc["reported_at"]+").") if loc else self.say("No configured location.","No hay ubicación configurada."))
                 replies.append(self.say("Not live GPS.","No es GPS en vivo."))
-            if kind=="all":
+            if kind in ("all","host"):
                 replies.insert(0,self.say("Host: ","Equipo: ")+(device.get("device") or self.say("unidentified","sin identificar"))+". "+
                     self.say("Processor: ","Procesador: ")+(device.get("processor") or self.say("unknown","desconocido"))+". "+
                     self.say("Operating system: ","Sistema operativo: ")+(device.get("operating_system") or self.say("unknown","desconocido"))+" "+(device.get("os_release") or "")+". "+
@@ -1629,9 +1753,13 @@ class CognitiveMind(Mind):
             "/calendar":("calendar",None),
         }
         cq=calendar_queries.get(n)
+        if local and local[0] in ("next_actual","appointments"):
+            cq=local
         from mia_avatar_context import holiday_on, holiday_on_request
         requested_holiday = holiday_on_request(n)
         if requested_holiday is not None:
+            if compact:
+                self.context_stats["local_read"]=True
             day, lang, federal, observed = requested_holiday
             self.awaiting_memory=False
             self._language(lang)
@@ -1648,6 +1776,8 @@ class CognitiveMind(Mind):
                         reply += self.say(f" Federal observance: {row['date']}.", f" Observancia federal: {row['date']}.")
             return self._record("calendar", "verified_rule", "Built-in US holiday date and federal observance.", reply)
         if cq:
+            if compact:
+                self.context_stats["local_read"]=True
             from datetime import timedelta
             from mia_avatar_context import calendar_context,observed_context
             self.awaiting_memory=False
@@ -1656,6 +1786,9 @@ class CognitiveMind(Mind):
             day=datetime.now().astimezone().date()
             if kind=="appointments":
                 reply=self.say("I do not have access to your personal calendar or appointments.","No tengo acceso a tu calendario personal ni a tus citas.")
+            elif kind=="next_actual":
+                row=calendar_context(day)["next"]
+                reply=self.say("Next in my US calendar is ","Lo próximo en mi calendario de EE. UU. es ")+row[self.language]+" ("+row["date"]+")."
             elif kind=="tomorrow":
                 tomorrow=day+timedelta(days=1)
                 names=("Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday") if self.language=="en" else ("lunes","martes","miércoles","jueves","viernes","sábado","domingo")
@@ -1675,7 +1808,14 @@ class CognitiveMind(Mind):
         geographic=bool(re.search(r"\b(?:where (?:you|are you|do you)|physically|physical location|your location|current location|ubicacion|donde (?:estas|te encuentras|funcionas))\b",n))
         host_ref=bool(re.search(r"\b(?:you|your|this|my|the device|tu|tus|este|esta|estas|funcionas|tienes|te encuentras)\b",n))
         complex_query=bool(re.search(r"\b(?:translate|traduce|compare|compara|recommend|recomienda|buy|comprar|invent|imagine|hypothetical|fictional|should|upgrade|install|instala|repair|repara|calculate|calcula|replace|reemplaza|how to|como se)\b",n))
+        # Do not confuse character origin or a third-party device with our host.
+        if compact and n!="/device":
+            host_ref = bool(re.fullmatch(r"(?:do you know |can you tell me |tell me )?"
+                r"(?:where (?:you|are you) physically (?:are )?located and what device you run from|"
+                r"where (?:you are|are you) physically|what device (?:you|do you) run (?:from|on))",n))
         if n=="/device" or (self.awareness.host is not None and host_question and host_ref and (battery or hardware or geographic) and not complex_query and not re.search(r"\b(?:avatar|sprite|animation|animacion|fictional|story|game)\b",n)):
+            if compact:
+                self.context_stats["local_read"]=True
             self.awaiting_memory=False
             self._language(conversational_language(natural,self.language))
             device=self.awareness.live_device()
@@ -1774,6 +1914,8 @@ class CognitiveMind(Mind):
             return self._record("canonical_name","verified_rule","Read fixed system identity.",reply)
         # Canonical fictional identity does not age with the operating system clock.
         character_en={
+            "how old is your character","how old is your avatar","where are you from",
+            "what is your character's age","where is your character from","what are your roots",
             "how old are you","what is your age","what's your age","are you 35",
             "what is your heritage","what is your ethnicity","what is your descent",
             "are you latina","are you venezuelan","what is your nationality",
@@ -1781,6 +1923,8 @@ class CognitiveMind(Mind):
             "do you like fitness","do you work out","do you exercise","what are your hobbies",
         }
         character_es={
+            "de donde eres","de donde es tu personaje","cuantos anos tiene tu personaje",
+            "cuantos anos tiene tu avatar","que edad tienes","cual es tu ascendencia",
             "cuantos anos tienes","cual es tu edad","eres latina","eres venezolana",
             "como te ves","describe tu apariencia","te gusta el ejercicio","haces ejercicio",
         }
@@ -1790,9 +1934,16 @@ class CognitiveMind(Mind):
             self._language("es" if n in character_es or n in {"quien eres", "cual es tu origen"} else "en")
             age = CHARACTER_IDENTITY["age"]
             reply = self.say(
-                f"I'm MIA, Metacognitive Intelligent Architecture. My fictional character is a muscular, athletic Latina of Venezuelan descent, passionate about fitness and permanently {age} years old. My character age never increases.",
-                f"Soy MIA, Metacognitive Intelligent Architecture. Mi personaje ficticio es una latina atlética y musculosa de ascendencia venezolana, apasionada por el ejercicio y de {age} años permanentes. Mi edad no aumenta.")
-            if has_avatar:
+                f"I'm MIA, Metacognitive Intelligent Architecture. My fictional character is a muscular, athletic Latina of Venezuelan descent, passionate about fitness and strength training and permanently {age} years old. My character age never increases.",
+                f"Soy MIA, Metacognitive Intelligent Architecture. Mi personaje ficticio es una latina atlética y musculosa de ascendencia venezolana, apasionada por el ejercicio y el entrenamiento de fuerza y de {age} años permanentes. Mi edad no aumenta.")
+            if n in {"how old is your character","how old is your avatar","what is your character's age",
+                     "cuantos anos tiene tu personaje","cuantos anos tiene tu avatar"}:
+                reply = self.say(f"My fictional character is always {age} years old.",
+                                 f"Mi personaje ficticio siempre tiene {age} años.")
+            elif n in {"where are you from","where is your character from","what are your roots",
+                       "de donde eres","de donde es tu personaje","cual es tu ascendencia"}:
+                reply = self.say("My character is of Venezuelan heritage.", "Mi personaje es de ascendencia venezolana.")
+            elif has_avatar:
                 reply += self.say(" My avatar animates workouts when the artwork supports them.",
                                   " Mi avatar muestra rutinas de ejercicio cuando el arte lo permite.")
             return self._record("character_identity","verified_rule","Read canonical fictional character design.", reply)
@@ -1876,7 +2027,11 @@ class CognitiveMind(Mind):
                          "Sí. Mi interfaz de escritorio tiene un avatar ilustrado, con un personaje de estado y otro de cuerpo completo. Se anima mientras pienso, hablo y realizo actividades compatibles. ¡Esa soy yo en pantalla!"))
         # Live clock queries always bypass Qwen and pending memory capture.
         clock = clock_question(natural)
+        if local and local[0] in ("time","date","both"):
+            clock = local[1], local[0]
         if clock:
+            if compact:
+                self.context_stats["local_read"]=True
             self.awaiting_memory = False
             language, kind = clock
             self._language(language)
@@ -1999,7 +2154,7 @@ class CognitiveMind(Mind):
             r"(?:do you remember what i told you about|what did i tell you about|"
             r"what do you remember about|recuerdas lo que te dije sobre|que te dije sobre|"
             r"que recuerdas de)\s+(.+)", n)
-        if recalled_topic and n != "what do you remember about me":
+        if recalled_topic:
             self._language(recognized_recall_language(natural))
             rows = self.retrieve(recalled_topic[1])
             if rows:
@@ -2026,7 +2181,7 @@ class CognitiveMind(Mind):
             self.awaiting_memory = True
             return self.say("Of course. What would you like me to remember?",
                             "Claro. ¿Qué quieres que recuerde?")
-        if n in ("show my memories", "show me your memories", "show saved memories", "what do you remember about me", "muestra tus recuerdos"):
+        if n in ("show my memories", "show me your memories", "show saved memories", "muestra tus recuerdos"):
             return super().respond("/memory")
         if n in ("new chat", "start a new chat", "nueva conversacion"):
             return super().respond("/newchat")
