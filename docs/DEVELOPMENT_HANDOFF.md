@@ -1,3 +1,11 @@
+# MIA 0.9.7 · Desktop recovery · 30 December 2026 UTC
+
+The Director completed initial testing on the standard ROG Xbox Ally and reported improved 0.9.6 speed and voice quality alongside identity, recall, awareness and Spanish transcription regressions. [Current engineering evidence and remaining checks](roadmaps/097_DESKTOP_RECOVERY.md) supersede the previous development assignment. Resume on `mia/097-development`, application `d05aa15`. The published owner alpha is still 0.9.6. No public 0.9.7 update is authorized.
+
+Older checkpoints below retain their original dates and status.
+
+---
+
 # MIA 0.9.6 · Public experimental owner alpha · 27 December 2026 UTC
 
 [Published v0.9.6](https://github.com/BitsTested/Mia/releases/tag/v0.9.6) · [Update, rollback, limitations and evidence](roadmaps/096_PUBLIC_ALPHA.md) · [Live Windows test](https://github.com/BitsTested/Mia/actions/runs/52029560453)
