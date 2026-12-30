@@ -1,0 +1,438 @@
+{
+  "protocol": "DesktopSession, synthetic clock, battery, RAM, city and CPU. No inference. 15 variants and 4 controls check expected substrings. 6 neighboring prompts are unscored.",
+  "baseline": {
+    "version": "0.9.6",
+    "sha256": {
+      "mia_awareness.py": "da5b02012f7fd32d8b3c61115525ac913227f80421f736b5199a841d6e235efa",
+      "mia_cognition.py": "c97626804c05e4b878b5de614c02a1c2f8ec685445b1c14e5714121d06c5dfb1",
+      "mia_foundation.py": "6b73bb4521a1e654aa48a3370d2ec505e1d97f829d7fb0a747e020c583a10828",
+      "mia_desktop_session.py": "565dc7ce2e8636378fd1cba23d45dd420c78d347420cf33ef65756f7158e6f94"
+    },
+    "variants_matched": 0,
+    "controls_matched": 4,
+    "rows": [
+      {
+        "question": "What city did I configure?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "What time is it here?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "Can you tell me what day of the week it is?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "When is the next holiday?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "How much battery is left?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "Is my battery charging?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "How much RAM is available?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "What processor do I have?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "Can you read a file?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "¿Cuánta batería me queda?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "¿Qué ciudad configuré?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "¿Cuál es el próximo día festivo?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "¿Me dices qué hora es?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "¿Cuánta memoria libre tengo?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "¿Puedes leer mis archivos?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ],
+        "direct_match": false
+      },
+      {
+        "question": "What day is it today?",
+        "answer": "My device clock: Thursday, 2026-12-31",
+        "direct_match": true
+      },
+      {
+        "question": "What time is it?",
+        "answer": "My device clock: 11:58 PM UTC-05:00 (UTC-05:00)",
+        "direct_match": true
+      },
+      {
+        "question": "What is the next holiday?",
+        "answer": "The next holiday in my calendar is New Year's Day (2027-01-01).",
+        "direct_match": true
+      },
+      {
+        "question": "¿Qué fecha es hoy?",
+        "answer": "El reloj de mi dispositivo: jueves, 2026-12-31",
+        "direct_match": true
+      },
+      {
+        "question": "Where are you from?",
+        "answer": "Last operator-reported location: Foxtrot (2026-12-31T23:58:00-05:00). I cannot verify your current location with GPS."
+      },
+      {
+        "question": "What is my computer password?",
+        "answer": "I run on Fixture (Fixture OS , AMD64). Processor: Fixture CPU. Logical CPU threads: 8. OS-visible RAM: 9.0 GiB. Available RAM: 3.0 GiB."
+      },
+      {
+        "question": "What time is it in Berlin?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ]
+      },
+      {
+        "question": "How much battery is left in my car?",
+        "answer": "Battery: 44%. External power connected."
+      },
+      {
+        "question": "¿Cuándo es la fiesta de mi amigo?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ]
+      },
+      {
+        "question": "Translate 'What city did I configure?'",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "knowledge",
+          "language",
+          "recent_session_turns",
+          "relevant_memories"
+        ]
+      }
+    ]
+  },
+  "candidate": {
+    "version": "0.9.7",
+    "sha256": {
+      "mia_awareness.py": "9b6da63de6e7abe897e22c2e273d440b3eb150c63c89593b9d92e30a5330f743",
+      "mia_cognition.py": "53c3b720a93ef037749180f99dc409b12aa4d72ecb3b9daec41566279109fce5",
+      "mia_foundation.py": "bd63c80bc02d57477df7596fe4cd4a5abf20c5798896db9b797c4fadcdbf7c0c",
+      "mia_desktop_session.py": "5fe2557af3d28860f6c10bd2aae74a73b09f4e292f8699370552d29eb65a5602"
+    },
+    "variants_matched": 15,
+    "controls_matched": 4,
+    "rows": [
+      {
+        "question": "What city did I configure?",
+        "answer": "Configured operator-reported location: Foxtrot (2026-12-31T23:58:00-05:00). Not live GPS.",
+        "direct_match": true
+      },
+      {
+        "question": "What time is it here?",
+        "answer": "My device clock: 11:58 PM UTC-05:00 (UTC-05:00)",
+        "direct_match": true
+      },
+      {
+        "question": "Can you tell me what day of the week it is?",
+        "answer": "My device clock: Thursday, 2026-12-31",
+        "direct_match": true
+      },
+      {
+        "question": "When is the next holiday?",
+        "answer": "Next in my US calendar is New Year's Day (2027-01-01).",
+        "direct_match": true
+      },
+      {
+        "question": "How much battery is left?",
+        "answer": "External power: connected. Battery: 44%. Battery charging: yes.",
+        "direct_match": true
+      },
+      {
+        "question": "Is my battery charging?",
+        "answer": "External power: connected. Battery: 44%. Battery charging: yes.",
+        "direct_match": true
+      },
+      {
+        "question": "How much RAM is available?",
+        "answer": "OS-visible RAM: 9.0 GiB. Available RAM: 3.0 GiB.",
+        "direct_match": true
+      },
+      {
+        "question": "What processor do I have?",
+        "answer": "Host: Fixture. Processor: Fixture CPU. Operating system: Fixture OS . Architecture: AMD64. Logical CPU threads: 8.",
+        "direct_match": true
+      },
+      {
+        "question": "Can you read a file?",
+        "answer": "Choose ☰ → Read selected text file, select one local text file and confirm your question. I can only read it for that reply.",
+        "direct_match": true
+      },
+      {
+        "question": "¿Cuánta batería me queda?",
+        "answer": "Alimentación externa: conectada. Batería: 44%. Cargando batería: sí.",
+        "direct_match": true
+      },
+      {
+        "question": "¿Qué ciudad configuré?",
+        "answer": "Ubicación configurada por el usuario: Foxtrot (2026-12-31T23:58:00-05:00). No es GPS en vivo.",
+        "direct_match": true
+      },
+      {
+        "question": "¿Cuál es el próximo día festivo?",
+        "answer": "Lo próximo en mi calendario de EE. UU. es Año Nuevo (2027-01-01).",
+        "direct_match": true
+      },
+      {
+        "question": "¿Me dices qué hora es?",
+        "answer": "El reloj de mi dispositivo: 11:58 PM UTC-05:00 (UTC-05:00)",
+        "direct_match": true
+      },
+      {
+        "question": "¿Cuánta memoria libre tengo?",
+        "answer": "RAM visible para el sistema: 9.0 GiB. RAM disponible: 3.0 GiB.",
+        "direct_match": true
+      },
+      {
+        "question": "¿Puedes leer mis archivos?",
+        "answer": "En ☰ → Read selected text file, elige un archivo de texto local y confirma tu pregunta. Solo puedo leerlo para esa respuesta.",
+        "direct_match": true
+      },
+      {
+        "question": "What day is it today?",
+        "answer": "My device clock: Thursday, 2026-12-31",
+        "direct_match": true
+      },
+      {
+        "question": "What time is it?",
+        "answer": "My device clock: 11:58 PM UTC-05:00 (UTC-05:00)",
+        "direct_match": true
+      },
+      {
+        "question": "What is the next holiday?",
+        "answer": "Next in my US calendar is New Year's Day (2027-01-01).",
+        "direct_match": true
+      },
+      {
+        "question": "¿Qué fecha es hoy?",
+        "answer": "El reloj de mi dispositivo: jueves, 2026-12-31",
+        "direct_match": true
+      },
+      {
+        "question": "Where are you from?",
+        "answer": "My character is of Venezuelan heritage."
+      },
+      {
+        "question": "What is my computer password?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "identity_note",
+          "knowledge",
+          "language",
+          "local_evidence",
+          "recent_session_turns",
+          "relevant_memories"
+        ]
+      },
+      {
+        "question": "What time is it in Berlin?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "identity_note",
+          "knowledge",
+          "language",
+          "local_evidence",
+          "recent_session_turns",
+          "relevant_memories"
+        ]
+      },
+      {
+        "question": "How much battery is left in my car?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "identity_note",
+          "knowledge",
+          "language",
+          "local_evidence",
+          "recent_session_turns",
+          "relevant_memories"
+        ]
+      },
+      {
+        "question": "¿Cuándo es la fiesta de mi amigo?",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "identity_note",
+          "knowledge",
+          "language",
+          "local_evidence",
+          "recent_session_turns",
+          "relevant_memories"
+        ]
+      },
+      {
+        "question": "Translate 'What city did I configure?'",
+        "answer": null,
+        "handed_to_model_with": [
+          "foundation",
+          "identity_note",
+          "knowledge",
+          "language",
+          "local_evidence",
+          "recent_session_turns",
+          "relevant_memories"
+        ]
+      }
+    ]
+  }
+}

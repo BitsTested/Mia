@@ -1,0 +1,113 @@
+{
+  "stock": {
+    "model_load_ms": 995.027,
+    "mode": "en",
+    "es": {
+      "clips": 12,
+      "expected_language": 0,
+      "pending": 12,
+      "exact": 0,
+      "words": 91,
+      "errors": 97,
+      "wer_percent": 106.59,
+      "median_ms": 1483.57,
+      "max_ms": 2805.952
+    },
+    "en": {
+      "clips": 6,
+      "expected_language": 6,
+      "pending": 6,
+      "exact": 5,
+      "words": 41,
+      "errors": 1,
+      "wer_percent": 2.44,
+      "median_ms": 1485.668,
+      "max_ms": 1998.406
+    },
+    "synthetic": {
+      "clips": 4,
+      "expected_language": 2,
+      "pending": 4,
+      "exact": 3,
+      "words": 13,
+      "errors": 3,
+      "wer_percent": 23.08,
+      "median_ms": 1239.999,
+      "max_ms": 1432.349
+    }
+  },
+  "candidate": {
+    "model_load_ms": 1642.081,
+    "mode": "auto",
+    "es": {
+      "clips": 12,
+      "expected_language": 12,
+      "pending": 12,
+      "exact": 3,
+      "words": 91,
+      "errors": 12,
+      "wer_percent": 13.19,
+      "median_ms": 1956.245,
+      "max_ms": 3824.998
+    },
+    "en": {
+      "clips": 6,
+      "expected_language": 6,
+      "pending": 6,
+      "exact": 5,
+      "words": 41,
+      "errors": 1,
+      "wer_percent": 2.44,
+      "median_ms": 1726.932,
+      "max_ms": 2473.378
+    },
+    "synthetic": {
+      "clips": 4,
+      "expected_language": 3,
+      "pending": 4,
+      "exact": 3,
+      "words": 13,
+      "errors": 3,
+      "wer_percent": 23.08,
+      "median_ms": 1653.086,
+      "max_ms": 2084.471
+    }
+  },
+  "auto": {
+    "model_load_ms": 1606.441,
+    "mode": "auto",
+    "es": {
+      "clips": 12,
+      "expected_language": 12,
+      "pending": 12,
+      "exact": 3,
+      "words": 91,
+      "errors": 12,
+      "wer_percent": 13.19,
+      "median_ms": 1796.227,
+      "max_ms": 4588.176
+    },
+    "en": {
+      "clips": 6,
+      "expected_language": 6,
+      "pending": 6,
+      "exact": 5,
+      "words": 41,
+      "errors": 1,
+      "wer_percent": 2.44,
+      "median_ms": 2158.833,
+      "max_ms": 2746.756
+    },
+    "synthetic": {
+      "clips": 4,
+      "expected_language": 3,
+      "pending": 4,
+      "exact": 3,
+      "words": 13,
+      "errors": 3,
+      "wer_percent": 23.08,
+      "median_ms": 1691.942,
+      "max_ms": 1939.519
+    }
+  }
+}

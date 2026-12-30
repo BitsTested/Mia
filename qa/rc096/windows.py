@@ -13,7 +13,9 @@ from threading import Event
 from time import monotonic, sleep
 
 ROOT = Path(__file__).resolve().parents[2]
-QUALIFICATION = ("refs/heads/mia/096-final-qualification", "refs/heads/mia/096-conversation-final-recovery", "refs/heads/mia/096-experience-recovery", "refs/heads/mia/096-overnight-recovery", "refs/heads/mia/096-cognitive-generalization", "refs/heads/mia/096-owner-recovery")
+DEVELOPMENT = "refs/heads/mia/097-development"
+PRACTICAL = os.getenv("GITHUB_REF") == DEVELOPMENT
+QUALIFICATION = (DEVELOPMENT, "refs/heads/mia/096-final-qualification", "refs/heads/mia/096-conversation-final-recovery", "refs/heads/mia/096-experience-recovery", "refs/heads/mia/096-overnight-recovery", "refs/heads/mia/096-cognitive-generalization", "refs/heads/mia/096-owner-recovery")
 SOAK_REFS = ("refs/heads/mia/096-foundation-rebuild", *QUALIFICATION)
 LAB = os.getenv("GITHUB_REF") in QUALIFICATION and os.getenv("MIA_096_WINDOW_LAB") == "1"
 
@@ -180,6 +182,50 @@ def sustain(worker, model):
                for r in rows)
 
 
+def practical(worker, model, phase):
+    """Only fixed synthetic data. Keep local lookups separate from timed neural turns."""
+    checks = [
+        ("¿Cómo me llamo?", "es", "Vera León"),
+        ("What is my favorite color?", "en", "blue"),
+        ("What is my name?", "en", "Vera León"),
+        ("¿Cuál es mi color favorito?", "es", "azul"),
+    ]
+    if phase == "restart":
+        checks.extend([
+            ("Who are you?", "en", "MIA"),
+            ("How old is your character?", "en", "35"),
+            ("Where was Project MIA created?", "en", "Jeanes"),
+            ("Who created you?", "en", "Heinberg"),
+            ("What do you remember about me?", "en", "Vera León"),
+            ("What did we discuss previously?", "en", None),
+            ("What day is it today?", "en", None),
+            ("What time is it?", "en", None),
+            ("What is the next holiday?", "en", None),
+            ("What city did I configure?", "en", "Maracaibo"),
+            ("¿Cómo te llamas?", "es", "MIA"),
+            ("¿De dónde eres?", "es", "venez"),
+            ("¿Qué recuerdas de mí?", "es", "Vera León"),
+            ("¿Qué fecha es hoy?", "es", None),
+        ])
+    rows = []
+    for prompt, language, expected in checks:
+        before = model.diagnostics()["requests"]
+        start = monotonic()
+        worker.submit("respond", prompt)
+        result = until(worker, "idle")["reply"]
+        seconds = monotonic() - start
+        count = model.diagnostics()["requests"] - before
+        answer = result["text"]
+        ok = bool(answer and result["language"] == language and not result["inference_failure"]
+                  and count in (0, 1) and (not expected or expected.casefold() in answer.casefold()))
+        rows.append(dict(prompt=prompt, answer=answer, language=result["language"],
+                         failure=result["inference_failure"], seconds=seconds, requests=count,
+                         first_text_s=model.last_metrics.get("http_first_text_seconds") if count else None,
+                         expected_fragment=expected, expected_language=language, passed=ok))
+        report("practical-" + phase, turns=rows)
+    return all(row["passed"] for row in rows)
+
+
 def exercise(app, phase):
     from mia_rc_host import select, snapshot
     from mia_rc_migrate import active
@@ -214,15 +260,26 @@ def exercise(app, phase):
     try:
         startup = until(worker, "ready")
         assert startup["runtime"] == "ready" and not startup["ready"]["preferences"]["spoken"]
-        worker.submit("configure", "en", False, None)
+        if PRACTICAL:
+            assert startup["ready"]["preferences"]["language"] == ("en" if phase == "worker" else "auto")
+        worker.submit("configure", "auto" if PRACTICAL else "en", False, None)
         until(worker, "idle")
         assert "turquoise" in ask("/memory")
         if phase == "worker":
             ask("/remember The sample notebook is maroon.")
+            if PRACTICAL:
+                ask("Remember that my name is Vera León.")
+                ask("Recuerda que mi color favorito es azul.")
+                ask("/location Maracaibo")
             worker.submit("create_profile", "Fixture")
-            assert not until(worker, "profile")["profile"]["preferences"]["spoken"]
+            settings = until(worker, "profile")["profile"]["preferences"]
+            assert not settings["spoken"]
+            if PRACTICAL:
+                assert settings["language"] == "auto"
             other = ask("/memory")
             assert "turquoise" not in other and "maroon" not in other
+            if PRACTICAL:
+                assert "Vera León" not in other and "azul" not in other
             worker.submit("switch_profile", "owner")
             until(worker, "profile")
             assert "maroon" in ask("/memory")
@@ -243,6 +300,8 @@ def exercise(app, phase):
             evidence.update(persisted_after_restart=True, offline_python_guard=True, offline_asr_load=True)
             if os.getenv("GITHUB_REF") in SOAK_REFS:
                 evidence["soak_passed"] = sustain(worker, model)
+        if PRACTICAL:
+            evidence["practical_passed"] = practical(worker, model, phase)
     finally:
         child = model.proc
         worker.submit("close")
@@ -296,6 +355,9 @@ def window(app):
             step = "send"
         elif step == "send" and ui.profile_selected and not ui.busy:
             assert ui.active_id == "owner" and not ui.spoken.get()
+            if PRACTICAL:
+                assert ui.language.get() == "auto"
+                evidence["microphone_setting"] = ui.language.get()
             art = ui.avatar.art
             assert ui.avatar.available and ui.avatar.wardrobe.outfit == "gym"
             assert art.reconciled_084_data == mia_animation_084.ASSET.read_bytes()
@@ -366,6 +428,8 @@ def restore(app):
     with closing(DesktopSession()) as session:
         memory = session.respond("/memory", progress)["text"]
         assert "maroon" in memory and "turquoise" in memory and not session.preferences()["spoken"]
+        if PRACTICAL:
+            assert "Vera León" in memory and "azul" in memory and session.preferences()["language"] == "auto"
     from mia_installation import PORT
     from mia_runtime import LocalRuntime
     from mia_rc_host import select
@@ -438,6 +502,9 @@ def main():
                     samples.append((record["source_sha256"], [r["first_frame_sha256"] for r in record["trials"]]))
                 assert samples[0] == samples[1], "Approved asset or initial rendered frames differed"
                 report("lab-compare", same_asset_and_first_frames=True)
+            if PRACTICAL:
+                initial = json.loads((base/"rc-windows/worker.json").read_text(encoding="utf8"))
+                assert initial["practical_passed"] and restarted["practical_passed"], "See practical-*.json"
             report("status", passed=True)
         return
     app = Path.cwd()
