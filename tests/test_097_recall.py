@@ -180,3 +180,28 @@ class ProfileRecall(TestCase):
         self.assertNotIn("favorite color", self.out[0])
         self.ask("Write a verse using my favorite color.", "A red leaf.")
         self.assertIn("My favorite color is red", self.out[0])
+
+    def test_recent_object_reports_use_the_speaker_not_an_assistant_guess(self):
+        for source, question, lang in (
+            ("I put my spare keys under a tile.", "¿Dónde puse mis llaves?", "es"),
+            ("Guardé mi paraguas en el garaje.", "Where did I store my umbrella?", "en"),
+            ("I placed the green notebook by the stairs.", "Dónde dejé el cuaderno", "es"),
+        ):
+            self.ask(source, "I saw it by the train station.")
+            self.assertIn("reported where", self.out[0])
+            reply = self.local(question)
+            self.assertIn(source, reply)
+            self.assertNotIn("train", reply)
+            self.assertEqual(self.ui.mind.language, lang)
+        self.assertEqual(self.ui.mind.state()["memory_count"], 0)
+        self.local("/newchat")
+        self.assertFalse(self.ui.mind.session_turns)
+
+    def test_placement_recall_does_not_guess_across_subjects_or_corrections(self):
+        from mia_context import placement_report
+        query = "where did i put my keys"
+        for reports in (["I put my wallet in a drawer."], ["I left my keys in a box or on the shelf."],
+                        ["I put my keys by the door.", "Actually, that was a different set."],
+                        ["I put my keys in a bag and now I can't find them."],
+                        ["She put my keys in her bag."]):
+            self.assertIsNone(placement_report(query,[dict(user=source) for source in reports]))

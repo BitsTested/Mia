@@ -8,7 +8,7 @@ import re
 from time import perf_counter
 from urllib.request import Request
 
-from mia_context import everyday_check_in, rank_records, terms
+from mia_context import everyday_check_in, rank_records, terms, placement_item
 from mia_foundation_safety import guidance, reject
 from mia_foundation_facts import anchor, grounding
 import mia_foundation_incidents as incidents
@@ -192,6 +192,9 @@ def messages(question, context):
         system += " This reply runs locally on CPU using Qwen3 4B through llama.cpp. Other GPU activity is unknown."
     if risk:
         system += " Put urgent actions first. Preserve who is affected. "+risk
+    elif placement_item(question) and "input_mode" not in context:
+        system += (" The user just reported where they put something. Acknowledge their report briefly. "
+                   "Do not presume anything is lost, that you saw it or that it was saved.")
     notes = []
     for row in context["relevant_memories"]:
         notes.append(("Shared report" if row.get("shared") else "User's own words", row["text"]))

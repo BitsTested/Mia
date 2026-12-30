@@ -12,7 +12,7 @@ from mia_mind import Mind, VERSION, inline_language_task, main
 from mia_physics import qualitative_physics
 from mia_awareness import CHARACTER_IDENTITY, PROJECT_ORIGIN
 from mia_memory import interpret_fact, memory_key, preference, personal_identity_fact
-from mia_context import rank_records, possessive_subject
+from mia_context import rank_records, possessive_subject, placement_report
 from mia_plan_testimony import plan_evidence, direct_plan_reply, plan_question
 
 PERSONALITY = {
@@ -1074,12 +1074,18 @@ class CognitiveMind(Mind):
         capability = re.fullmatch(
             r"(?:can you remember (?:things|facts)(?: about me)?|do you have (?:a )?memor(?:y|ies)|"
             r"tienes (?:memoria|recuerdos)|puedes recordar cosas(?: sobre mi)?)", q)
-        if not (overview or recent or capability):
+        placement = placement_report(q, self.session_turns)
+        if not (overview or recent or capability or placement):
             return None
         self.awaiting_memory = False
         self._language("en" if q.startswith(("what ", "do ", "can ")) else "es")
         # A private listing must never become assistant testimony on a later request.
         self.context_stats = {"route":"memory_overview","local_read":True}
+        if placement:
+            language, source = placement
+            self._language(language)
+            return self._record("working_memory", "ok", "Quoted the user's placement report.",
+                                self.say("You told me ", "Me dijiste ")+f"“{source}”")
         if capability:
             reply = self.say("I can use our recent conversation and facts you ask me to save in this profile.",
                              "Puedo usar la conversación reciente y los datos que me pidas guardar en este perfil.")

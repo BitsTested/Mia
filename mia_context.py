@@ -29,7 +29,8 @@ for group in (
     "coffee cafe", "tea te", "drink beverage drinks beverages bebida bebidas",
     "code codigo", "garden gardens jardin jardineria gardening", "flower flowers flor flores",
     "appointment cita", "meeting reunion", "schedule horario", "time tiempo", "day dia",
-    "backpack mochila", "number numero", "city ciudad", "work trabajo", "exercise ejercicio",
+    "backpack mochila", "keys llaves", "wallet cartera", "charger cargador",
+    "umbrella paraguas", "notebook cuaderno", "glasses lentes gafas", "number numero", "city ciudad", "work trabajo", "exercise ejercicio",
     "math mathematics matematica matematicas", "reasoning razonamiento",
     "plan planning planificar planificacion", "practice practica practicar",
 ):
@@ -41,6 +42,35 @@ def terms(text):
                    if not unicodedata.combining(c))
     return {ALIASES.get(w, w) for w in re.findall(r"\w+", text)
             if w not in STOP and len(w) > 1}
+
+# A recent speaker report can establish what was said, never that the
+# assistant saw an object or knows its present whereabouts.
+_PLACEMENT = re.compile(
+    r"(?:(?:i (?:left|put|placed|stored) (?:my|the))|(?:dej[eé]|puse|guard[eé]) (?:mi|mis|el|la|los|las)) "
+    r"(?P<item>[\w '-]{1,55}?) (?:in|inside|at|on|under|by|near|behind|en|sobre|debajo de|junto a|detrás de) "
+    r"[\w '’-]{1,95}[.!]?", re.I)
+_FIND_REPORT = re.compile(
+    r"(?P<en>where did i (?:put|leave|place|store) (?:my|the)) (?P<item>[\w '-]{1,55})|"
+    r"donde (?:deje|puse|guarde) (?:mi|mis|el|la|los|las) (?P<obj>[\w '-]{1,55})")
+
+
+def placement_item(text):
+    match = _PLACEMENT.fullmatch(text.strip())
+    if match and not re.search(r"\b(?:but|or|and|not|if|pero|o|y|no|si)\b", text, re.I):
+        return match["item"]
+
+
+def placement_report(question, turns):
+    """A direct follow-up only. Intervening corrections invalidate the match."""
+    query = _FIND_REPORT.fullmatch(question)
+    if not query or not turns:
+        return None
+    source = turns[-1]["user"]
+    item = placement_item(source)
+    asked = terms(query["item"] or query["obj"])
+    if item and asked and asked <= terms(item):
+        return ("en" if query["en"] else "es"), source
+
 
 def possessive_subject(text):
     """Recognize an explicit possessive at the start of a saved statement."""
