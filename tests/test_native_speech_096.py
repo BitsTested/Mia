@@ -163,17 +163,17 @@ class NativeSpeechTests(TestCase):
                 self.assertTrue(self.session.say(dict(self.reply, text=head+tail)))
                 self.assertEqual([call.args[0] for call in self.render.call_args_list], [head, tail])
 
-    def test_native_recognition_defaults_to_english_until_explicitly_configured(self):
+    def test_native_recognition_defaults_to_auto_and_retains_profile_selection(self):
         session = self.session
-        self.assertEqual(session.preferences()["language"], "en")
-        session.configure("auto", False, None)
-        session.choose_voice("Dora", False, Mock(), regional=True)
         self.assertEqual(session.preferences()["language"], "auto")
-        other = session.create_profile("Example")["active"]
+        session.configure("en", False, None)
+        session.choose_voice("Dora", False, Mock(), regional=True)
         self.assertEqual(session.preferences()["language"], "en")
+        other = session.create_profile("Example")["active"]
+        self.assertEqual(session.preferences()["language"], "auto")
         session.configure("es", False, None)
         session.switch_profile("owner")
-        self.assertEqual(session.preferences()["language"], "auto")
+        self.assertEqual(session.preferences()["language"], "en")
         session.switch_profile(other)
         self.assertEqual(session.preferences()["language"], "es")
 
@@ -219,7 +219,7 @@ class NativeSpeechTests(TestCase):
         second = DesktopSession(path, model=model, speech=speech, review_first=True)
         try:
             draft = second.listen(Mock())
-            self.assertEqual(speech.transcribe.call_args.args[1], "en")
+            self.assertEqual(speech.transcribe.call_args.args[1], "auto")
             self.assertEqual(draft["original"], "Don't cancel the ride.")
             second.discard()
             self.assertFalse(second.mind.session_turns)
