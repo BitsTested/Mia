@@ -364,7 +364,7 @@ def recognized_recall_language(text):
         return "es" if (explicit[1] or explicit[2]) in ("spanish", "espanol") else "en"
     return "es" if re.match(
         r"^(?:de que (?:color|material)|describe tu|donde|cuando|cual|que|quien|como|con quien|"
-        r"de donde|te acuerdas|recuerdas|recuerdame|sabes|dime|puedes|podrias)\b", recall_question(text)
+        r"en que|de donde|te acuerdas|recuerdas|recuerdame|sabes|dime|puedes|podrias)\b", recall_question(text)
     ) else "en"
 
 
@@ -961,6 +961,22 @@ class CognitiveMind(Mind):
             if re.fullmatch(pattern,normalized):
                 lookup[normalized]=kind
                 break
+        # The two products have different authors. Resolve only complete
+        # factual requests. Keep open-ended discussions on the neural path.
+        app_en = r"(?:project mia|mia|your (?:project|app|application))"
+        model_en = r"(?:(?:your|the) (?:underlying )?(?:language )?model(?: behind (?:it|mia|you))?|qwen(?:3)?)"
+        app_es = r"(?:(?:el )?proyecto mia|mia|tu (?:proyecto|aplicacion))"
+        model_es = r"(?:(?:tu|el) modelo(?: de lenguaje)?|qwen(?:3)?)"
+        if re.fullmatch(
+                rf"how (?:is {app_en} different from|does {app_en} differ from) {model_en}|"
+                rf"what(?:'s| is) the difference between (?:{app_en} and {model_en}|{model_en} and {app_en})|"
+                rf"en que se (?:diferencia|distingue) {app_es} de {model_es}|"
+                rf"(?:que diferencia hay|cual es la diferencia) entre (?:{app_es} y {model_es}|{model_es} y {app_es})",
+                normalized):
+            lookup[normalized] = "project_model"
+        if re.fullmatch(rf"who (?:created|made|developed|trained|built) {model_en}|"
+                        rf"quien (?:creo|desarrollo|entreno) {model_es}", normalized):
+            lookup[normalized] = "model_credit"
         if normalized in lookup:
             parts=[normalized]
         else:
@@ -1022,6 +1038,14 @@ class CognitiveMind(Mind):
                     replies.append(self._project_origin_reply())
             elif kind=="mia_name":
                 replies.append(self.say("I'm ","Soy ")+CHARACTER_IDENTITY["name"]+" — "+CHARACTER_IDENTITY["full_name"]+".")
+            elif kind in ("model_credit", "project_model"):
+                if kind == "project_model":
+                    replies.append(self.say("MIA is the offline companion app with its own voice, profiles and memory.",
+                                            "MIA es la aplicación local con su propia voz, perfiles y memoria."))
+                    replies.append(self._project_creators())
+                replies.append(self.say(
+                    "Alibaba's Qwen team developed Qwen, the separate language model that generates text.",
+                    "El equipo Qwen de Alibaba desarrolló Qwen, el modelo de lenguaje que genera el texto."))
             elif kind=="creator":
                 replies.append(self._origin_recall("quien te creo" if self.language=="es" else "who created you"))
             elif kind=="conversation_partner":
@@ -1029,7 +1053,8 @@ class CognitiveMind(Mind):
             else:
                 replies.append(self.say("In your messages, I means you, the operator; you refers to me, MIA. In my replies, I means MIA and you refers to you.",
                                         "En tus mensajes, yo se refiere a ti, y tú a MIA. En mis respuestas, yo soy MIA y tú eres el usuario."))
-        if all(kind in ("mia_name", "mia_birthday", "project_origin", "creator") for kind in kinds):
+        if all(kind in ("mia_name", "mia_birthday", "project_origin", "creator",
+                         "project_model", "model_credit") for kind in kinds):
             self.context_stats["canonical_read"] = True
         return self._record("speaker_identity","ok","Resolved each question using explicit subject and local evidence."," ".join(replies))
 
@@ -1133,7 +1158,9 @@ class CognitiveMind(Mind):
                 if fact[0]==role or (role==base and same_base):
                     if not any(memory_key(v)==memory_key(fact[1]) for v in values):
                         values.append(fact[1])
-                elif base in ("cat","dog") and fact[0]==base:
+                elif role in ("cat_m","dog_m") and fact[0]==base:
+                    # Gato/perro can name the species. Gata/perra specify
+                    # sex, so an unsexed record still requires clarification.
                     if fact[1] not in neutral_pets:
                         neutral_pets.append(fact[1])
                 elif same_base:

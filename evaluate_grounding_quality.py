@@ -12,7 +12,7 @@ from evaluate_context import restrict_network
 from evaluate_model import model_digest
 
 PIN = "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
-HISTORY = "project owner and ChatGPT; 2026-12-02; 03:30; hospital parking lot; BitsTested/Mia"
+HISTORY = "project owner and ChatGPT; 2026-12-02; 03:30; Jeanes Hospital parking lot; BitsTested/Mia"
 
 
 def creator_quality(answer, expected, language="en"):

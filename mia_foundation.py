@@ -63,7 +63,7 @@ def _identity_note(q):
         note += (f" Your fictional character is {c['age']}, athletic, of Venezuelan heritage, "
                  f"{c['personality']}. Be warm and direct.")
     if project:
-        note += (f" MIA is the offline companion app with its own voice, profiles and memory. "
+        note += (f" Your persona is fictional. MIA is the offline companion app with its own voice, profiles and memory. "
                  f"{p['project_owner']} and ChatGPT created Project MIA around {p['local_time']} "
                  f"local time on {p['date']} in the {p['setting']}. Engineering by {p['engineering']}."
                  " Alibaba's Qwen team developed the separate model that generates text. Do not infer the user's identity.")
@@ -89,6 +89,13 @@ def _memory(mind, question, history):
     rows = mind.retrieve(lookup, limit=2)
     if mind.shared is not None and len(rows)<2:
         rows += [dict(r,shared=True) for r in mind.shared.search(lookup)[:2-len(rows)]]
+    # A shared adjective is not necessarily a request for a preference.
+    # Only drop a standalone favorite-color statement. Keep restrictions
+    # and compound records even when a color is their only matching token.
+    if rows and not re.search(r"\b(?:colou?rs?|colores|favou?rites?|favorit[oa]s?|prefer\w*|"
+                              r"like|love|gust\w*|choice|choose|elegir)\b", fold(focus)):
+        rows = [row for row in rows if not re.fullmatch(
+            r"(?:my favou?rite colou?r is|mi color favorito es) [a-z]+[.!]?", fold(row["text"]).strip())]
     lessons = []
     if hasattr(mind, "learning_context"):
         lessons = rank_records(lookup, mind._rows(
@@ -131,7 +138,7 @@ def prepare(mind, message):
     if any(item.get("canonical_read") for item in turns):
         turns = [item for item in turns[:-1] if not item.get("canonical_read")] + turns[-1:]
         prior = [item["user"] for item in turns]
-    local = local_evidence(mind.awareness, q)
+    local = local_evidence(mind.awareness, q) if getattr(mind, "awareness", None) else {}
     # Never use project ownership or another person's name as the speaker's identity.
     own_name = bool(_SELF_NAME.search(q)) and not re.search(
         r"\b(?:my (?:full )?name is|mi nombre (?:completo )?es|me llamo) [a-z]", q)

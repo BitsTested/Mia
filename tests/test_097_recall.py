@@ -160,3 +160,23 @@ class ProfileRecall(TestCase):
         self.assertIn("Responde en español", self.out[0])
         self.assertIn("Aurora", self.out[0])
         self.assertEqual(self.ui.mind.language, "es")
+
+    def test_software_and_model_authorship_are_distinct(self):
+        for q in ("How does MIA differ from Qwen?", "¿En qué se distingue tu proyecto de tu modelo?",
+                  "What's the difference between the language model and your application?"):
+            answer = self.local(q)
+            for fact in ("Heinberg", "Codex", "Alibaba", "Qwen"):
+                self.assertIn(fact, answer)
+        for q in ("Who developed your underlying language model?", "¿Quién entrenó Qwen?"):
+            answer = self.local(q)
+            self.assertIn("Alibaba", answer)
+            self.assertNotIn("Heinberg", answer)
+        self.ask("Tell me a short story about your project.", "It's a software project.")
+        self.assertIn("Jeanes", self.out[0])
+
+    def test_object_color_is_not_a_request_for_personal_taste(self):
+        self.local("/remember My favorite color is red.")
+        self.ask("I put a red notebook in the drawer.", "You put it in the drawer.")
+        self.assertNotIn("favorite color", self.out[0])
+        self.ask("Write a verse using my favorite color.", "A red leaf.")
+        self.assertIn("My favorite color is red", self.out[0])
