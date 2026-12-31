@@ -53,7 +53,11 @@ def deterministic():
             return record(mind, rows, name, question, accept)
 
         check("canonical_identity", "What does MIA stand for?", lambda a: "Metacognitive Intelligent Architecture" in a)
-        check("creator", "Who created you?", lambda a: "project owner" in a.casefold() and "ChatGPT" in a)
+        # The owner supplied the full credits for 0.9.7. Check their roles,
+        # including the distinction between the project and its language model.
+        check("creator", "Who created you?", lambda a: all(part in a for part in (
+            "Christopher Heinberg and ChatGPT created Project MIA",
+            "engineering by ChatGPT Codex", "Qwen is the separate language model")))
         check("actual_date", "¿Qué día es hoy?", lambda a: datetime.now().date().isoformat() in a)
         check("arithmetic", "¿Cuánto es (31 - 7) / 3? Responde solo con el resultado.", lambda a: a == "8")
         check("arithmetic_source", "/why", lambda a: json.loads(a).get("status") == "verified_rule")
