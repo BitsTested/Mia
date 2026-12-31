@@ -1,0 +1,32 @@
+name: Populate only the empty owner alpha draft with the pinned 0.9.7 ZIP
+on:
+  push:
+    branches: [mia/097-development]
+    paths: ['.github/workflows/097-stage.yml']
+permissions: {}
+jobs:
+  stage:
+    if: github.repository == 'BitsTested/Mia' && github.ref == 'refs/heads/mia/097-development' && github.actor == 'BitsTested'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: d05aa15d4cbf3f4807903f4dc90f202e589e6df0
+      - name: Reproduce the exact approved package from frozen application source
+        run: |
+          set -euo pipefail
+          python3 tools/build_application_archive.py HEAD review
+          echo "30c308db162b39b479f90b847327bc31cd74798f8fe12440c5e691c18a01c684  review/application.zip" | sha256sum --check
+      - name: Attach once to this draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api=repos/BitsTested/Mia/releases/504713496
+          gh api "$api" | jq -e '.draft and .tag_name == "v0.9.7" and .target_commitish == "706f065242d0b6b0df25dc893f1983d2511f331a" and (.assets | length == 0)'
+          curl --fail-with-body -sS --request POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/zip" --data-binary @review/application.zip 'https://uploads.github.com/repos/BitsTested/Mia/releases/504713496/assets?name=application.zip' |
+            jq -e '.state == "uploaded" and .name == "application.zip" and .size == 17478145 and .digest == "sha256:30c308db162b39b479f90b847327bc31cd74798f8fe12440c5e691c18a01c684"'
