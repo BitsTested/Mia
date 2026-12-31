@@ -1,0 +1,1235 @@
+{
+  "note": "Separate Windows hosts. Each used the same QA prompts on one native Qwen runner. Completion is checked worker text. The visible window and silent replay sink used separate probes.",
+  "identical_answers": 25,
+  "results": {
+    "096": {
+      "workflow": 51939497778,
+      "workflow_zip_sha256": "6b7526dec6a9d3d8e537a4cc6b0dc520839801db4e2a5d63e23ce9cae3429ac8",
+      "prepared": {
+        "checkpoint": "13349187ac4e0a5757806f1570e6f9748136666e",
+        "phase": "prepared",
+        "application_source": "13349187ac4e0a5757806f1570e6f9748136666e",
+        "commit": "5855e912cf433bed1b17484b923ec40930bd2cbe",
+        "tree": "073cdba98f2ba4155f54493e6673a04c4c0d1781",
+        "archive_sha256": "b47e12945ea8dc2e808be970ee52334e872fc170a5a3cd8488bd9eceb71cdcbe",
+        "files": 132,
+        "receipt": {
+          "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "model_mode": "isolated",
+          "runtime": "0.15.6",
+          "speech": "managed"
+        }
+      },
+      "checked_turns": 30,
+      "median_s": 3.992,
+      "nearest_rank_p95_s": 7.172,
+      "max_s": 8.438,
+      "median_first_internal_s": 0.435,
+      "peak_runner_mib": 2795.92,
+      "cancellation_ms": 46,
+      "window": {
+        "checkpoint": "13349187ac4e0a5757806f1570e6f9748136666e",
+        "phase": "window",
+        "step": "closing",
+        "prompt": "Why do stars twinkle at night?",
+        "timer_interval_ms": 20,
+        "streaming_ticks": 163,
+        "hwnd_visible": true,
+        "owner_selected": true,
+        "approved_sprites": true,
+        "answer": "Stars twinkle because Earth's atmosphere bends and distorts their light as it passes through different layers of air with varying densities and temperatures. This shifting causes the starlight to flicker or shimmer, especially when viewed from the ground.",
+        "first_visible_s": 5.592010000000016,
+        "reply_s": 5.6089999999999804,
+        "timer_ticks": 205,
+        "max_gap_ms": 47.000000000025466,
+        "median_gap_ms": 31.00000000000591,
+        "distinct_motion_frames": 12,
+        "runtime": {
+          "engine": "llama.cpp-b13171",
+          "runtime_verified_owned": true,
+          "requested_vulkan": false,
+          "available_ram_bytes": 11315769344,
+          "os_visible_ram_bytes": 17174360064,
+          "installed_ram_bytes": 17179869184,
+          "available_commit_bytes": 16925433856,
+          "external_power": true,
+          "battery_percent": null,
+          "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "runner_generation": 1,
+          "runner_threads": 4,
+          "runner_batch": 512,
+          "kv_cache_type": "f16",
+          "resident_models_count": 1,
+          "backend": "cpu",
+          "allocation": {
+            "placement": "cpu",
+            "context_length": 2048
+          },
+          "native_requests": 1,
+          "native_startup_s": 3.766
+        },
+        "graceful_exit": true
+      },
+      "loaded_speech": "Dora",
+      "first_replay_waveform_s": 4.901048400000036,
+      "audible_s": null,
+      "recorded_turns": [
+        {
+          "prompt": "Hey Mia, how is it going?",
+          "answer": "Hey! I'm doing well, thanks for asking. How about you?",
+          "failure": null,
+          "seconds": 1.6569999999999823,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2902949888,
+          "peak_bytes": 2902949888,
+          "metrics": {
+            "eval_count": 16,
+            "prompt_eval_count": 13,
+            "cache_n": 91,
+            "http_first_text_seconds": 0.244,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "I'm planning a model railway with a friend. What should we choose first?",
+          "answer": "Start with a scale you both like—like HO or N—then pick a layout style: straight track, loop, or themed scene. That sets the foundation!",
+          "failure": null,
+          "seconds": 4.125,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2902978560,
+          "peak_bytes": 2902978560,
+          "metrics": {
+            "eval_count": 34,
+            "prompt_eval_count": 106,
+            "cache_n": 91,
+            "http_first_text_seconds": 1.078,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "We are using a folding table. How can we make a small village cheaply?",
+          "answer": "Use cardboard cutouts for houses, sticks for roads, and paint or markers for details. Add small items like buttons or bottle caps for trees or signs. It’s easy and cheap!",
+          "failure": null,
+          "seconds": 4.0779999999999745,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2902573056,
+          "peak_bytes": 2902990848,
+          "metrics": {
+            "eval_count": 38,
+            "prompt_eval_count": 27,
+            "cache_n": 230,
+            "http_first_text_seconds": 0.414,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Could you give a shorter explanation in Spanish?",
+          "answer": "Usa cartones para casas, palos para calles y pintura para detalles. Es barato y rápido.",
+          "failure": null,
+          "seconds": 2.9680000000000177,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2902581248,
+          "peak_bytes": 2902990848,
+          "metrics": {
+            "eval_count": 26,
+            "prompt_eval_count": 19,
+            "cache_n": 294,
+            "http_first_text_seconds": 0.392,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Yo pongo la mesa y Lara presta dos trenes. ¿De quién son los trenes?",
+          "answer": "Los trenes son de Lara.",
+          "failure": null,
+          "seconds": 3.062999999999988,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2924961792,
+          "peak_bytes": 2924961792,
+          "metrics": {
+            "eval_count": 8,
+            "prompt_eval_count": 241,
+            "cache_n": 79,
+            "http_first_text_seconds": 2.344,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Perdón, ella presta tres. ¿Quién aporta la mesa?",
+          "answer": "Tú aportas la mesa.",
+          "failure": null,
+          "seconds": 3.062000000000012,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925215744,
+          "peak_bytes": 2925215744,
+          "metrics": {
+            "eval_count": 9,
+            "prompt_eval_count": 229,
+            "cache_n": 93,
+            "http_first_text_seconds": 2.267,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "¿Cuántos trenes nos presta ahora?",
+          "answer": "Ella presta tres trenes.",
+          "failure": null,
+          "seconds": 2.9069999999999823,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925215744,
+          "peak_bytes": 2925215744,
+          "metrics": {
+            "eval_count": 9,
+            "prompt_eval_count": 199,
+            "cache_n": 93,
+            "http_first_text_seconds": 2.045,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "What would be a good name for this village?",
+          "answer": "\"Pueblo de los Trenes\" – simple, fun, and fits the theme.",
+          "failure": null,
+          "seconds": 3.9530000000000314,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925195264,
+          "peak_bytes": 2925215744,
+          "metrics": {
+            "eval_count": 20,
+            "prompt_eval_count": 197,
+            "cache_n": 79,
+            "http_first_text_seconds": 2.019,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Could you use that name in one line for our invitation?",
+          "answer": "Welcome to Pueblo de los Trenes – where every track leads to joy!",
+          "failure": null,
+          "seconds": 3.3589999999999804,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925195264,
+          "peak_bytes": 2925215744,
+          "metrics": {
+            "eval_count": 18,
+            "prompt_eval_count": 159,
+            "cache_n": 91,
+            "http_first_text_seconds": 1.593,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Can you put that in informal Spanish?",
+          "answer": "¡Bienvenidos al Pueblo de los Trenes! Donde cada vía lleva a la alegría.",
+          "failure": null,
+          "seconds": 4.187999999999988,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925195264,
+          "peak_bytes": 2925215744,
+          "metrics": {
+            "eval_count": 27,
+            "prompt_eval_count": 155,
+            "cache_n": 91,
+            "http_first_text_seconds": 1.555,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "New topic. How does a sundial work?",
+          "answer": "A sundial works by using the position of the sun to cast a shadow on a marked surface. The shadow moves across the dial as the sun moves across the sky, and the marks on the dial show the time of day.",
+          "failure": null,
+          "seconds": 4.5,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925195264,
+          "peak_bytes": 2925215744,
+          "metrics": {
+            "eval_count": 47,
+            "prompt_eval_count": 15,
+            "cache_n": 91,
+            "http_first_text_seconds": 0.269,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Why would it be difficult to use in the rain?",
+          "answer": "Rain would make the shadow blurry or disappear because water would cover the surface or scatter the sunlight. The sundial can't read the time if the sun's light is blocked or diffused.",
+          "failure": null,
+          "seconds": 4.0470000000000255,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925195264,
+          "peak_bytes": 2925215744,
+          "metrics": {
+            "eval_count": 39,
+            "prompt_eval_count": 21,
+            "cache_n": 152,
+            "http_first_text_seconds": 0.381,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "What would you suggest instead for a child learning to tell time?",
+          "answer": "I'd suggest a simple analog clock with movable hands—kids can see how the hands move as time passes. It’s hands-on and works indoors, no weather to worry about.",
+          "failure": null,
+          "seconds": 4.312000000000012,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925195264,
+          "peak_bytes": 2925215744,
+          "metrics": {
+            "eval_count": 37,
+            "prompt_eval_count": 23,
+            "cache_n": 211,
+            "http_first_text_seconds": 0.433,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "If class starts at 2:35 and lasts 40 minutes, when is it over?",
+          "answer": "It’s over at 3:15.",
+          "failure": null,
+          "seconds": 1.3909999999999627,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925195264,
+          "peak_bytes": 2925215744,
+          "metrics": {
+            "eval_count": 11,
+            "prompt_eval_count": 31,
+            "cache_n": 270,
+            "http_first_text_seconds": 0.459,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "What if we make the lesson ten minutes shorter?",
+          "answer": "Then it’s over at 3:05.",
+          "failure": null,
+          "seconds": 1.5150000000000432,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925195264,
+          "peak_bytes": 2925215744,
+          "metrics": {
+            "eval_count": 12,
+            "prompt_eval_count": 20,
+            "cache_n": 311,
+            "http_first_text_seconds": 0.412,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Otro tema. Quiero plantar unas semillas en casa. ¿Qué necesito?",
+          "answer": "Primero necesitas un lugar con luz, como una ventana. Luego, un recipiente con tierra bien húmeda y las semillas que quieras. Siempre que la tierra esté mojada, pero no húmeda como agua, y esperas unos días para ver si germinan.",
+          "failure": null,
+          "seconds": 6.953000000000031,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925150208,
+          "peak_bytes": 2925215744,
+          "metrics": {
+            "eval_count": 70,
+            "prompt_eval_count": 38,
+            "cache_n": 79,
+            "http_first_text_seconds": 0.524,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "¿Qué cambia si uso una maceta sin agujeros?",
+          "answer": "Si usas una maceta sin agujeros, la tierra no drena bien, y el agua se queda, lo que puede hacer que las semillas se enfríen o se pudran. Es mejor que tenga agujeros para que la tierra se seque bien.",
+          "failure": null,
+          "seconds": 6.281000000000006,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925150208,
+          "peak_bytes": 2925215744,
+          "metrics": {
+            "eval_count": 61,
+            "prompt_eval_count": 24,
+            "cache_n": 186,
+            "http_first_text_seconds": 0.415,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "¿Y si la pongo en el balcón donde pega el sol toda la tarde?",
+          "answer": "Bien, si está al sol todo el día, las semillas crecen más rápido, pero no debe estar muy caliente. Si el sol es fuerte, ponla en un lugar donde no se caliente demasiado, como al lado de una pared oscura.",
+          "failure": null,
+          "seconds": 5.953000000000031,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925150208,
+          "peak_bytes": 2925215744,
+          "metrics": {
+            "eval_count": 54,
+            "prompt_eval_count": 30,
+            "cache_n": 270,
+            "http_first_text_seconds": 0.462,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Can you summarize that last suggestion in English?",
+          "answer": "Yes, place it in a sunny spot on the balcony, but avoid direct, intense heat—ideally near a shaded wall so it doesn’t get too hot.",
+          "failure": null,
+          "seconds": 6.218999999999994,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931732480,
+          "peak_bytes": 2931732480,
+          "metrics": {
+            "eval_count": 34,
+            "prompt_eval_count": 291,
+            "cache_n": 79,
+            "http_first_text_seconds": 2.932,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Did I tell you the type of plant yet?",
+          "answer": "No, you didn't. I can only give advice based on what’s known. Tell me what plant you're growing, and I’ll adjust the tips.",
+          "failure": null,
+          "seconds": 3.656000000000006,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931732480,
+          "peak_bytes": 2931732480,
+          "metrics": {
+            "eval_count": 33,
+            "prompt_eval_count": 20,
+            "cache_n": 403,
+            "http_first_text_seconds": 0.454,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "New topic. My uncle loaned me his tent. What is a polite way to thank him?",
+          "answer": "Thanks so much for letting me borrow your tent—really appreciate it!",
+          "failure": null,
+          "seconds": 1.6409999999999627,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931732480,
+          "peak_bytes": 2931732480,
+          "metrics": {
+            "eval_count": 15,
+            "prompt_eval_count": 25,
+            "cache_n": 91,
+            "http_first_text_seconds": 0.388,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Can you make that more casual?",
+          "answer": "Thanks a bunch for letting me borrow your tent! Really appreciate it.",
+          "failure": null,
+          "seconds": 1.625,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931732480,
+          "peak_bytes": 2931732480,
+          "metrics": {
+            "eval_count": 15,
+            "prompt_eval_count": 17,
+            "cache_n": 130,
+            "http_first_text_seconds": 0.368,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Do I own the tent now?",
+          "answer": "No, you don’t own it yet. It’s still his—just borrowed. You can return it when you're done.",
+          "failure": null,
+          "seconds": 2.9680000000000177,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931732480,
+          "peak_bytes": 2931732480,
+          "metrics": {
+            "eval_count": 27,
+            "prompt_eval_count": 17,
+            "cache_n": 161,
+            "http_first_text_seconds": 0.37,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "He wants it back on Sunday. Can you write a short reminder for me to copy?",
+          "answer": "Sure! Here’s a short, friendly reminder:  \n\"Hey [Uncle's Name], just a quick note—thanks again for lending your tent! I’ll return it to you on Sunday. Let me know if you need anything else. Much appreciated!\"",
+          "failure": null,
+          "seconds": 5.687999999999988,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931732480,
+          "peak_bytes": 2931732480,
+          "metrics": {
+            "eval_count": 53,
+            "prompt_eval_count": 28,
+            "cache_n": 204,
+            "http_first_text_seconds": 0.421,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Make it Saturday instead and keep it short.",
+          "answer": "Hey [Uncle's Name], thanks again for lending your tent! I’ll return it on Saturday. Appreciate it!",
+          "failure": null,
+          "seconds": 2.8280000000000314,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931736576,
+          "peak_bytes": 2931736576,
+          "metrics": {
+            "eval_count": 26,
+            "prompt_eval_count": 19,
+            "cache_n": 284,
+            "http_first_text_seconds": 0.39,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Otro tema. ¿Por qué se forma rocío en la mañana?",
+          "answer": "Porque el aire frío de la mañana deja de contener tanta humedad como de día, y esa humedad se condensa en gotitas pequeñas que vemos como rocío.",
+          "failure": null,
+          "seconds": 4.9839999999999804,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931736576,
+          "peak_bytes": 2931736576,
+          "metrics": {
+            "eval_count": 41,
+            "prompt_eval_count": 34,
+            "cache_n": 79,
+            "http_first_text_seconds": 0.948,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "¿Es lo mismo que lluvia?",
+          "answer": "No, el rocío no es lluvia. El rocío es humedad que se condensa en superficies frías, como hojas o vidrios, y no cae como gotas de lluvia. La lluvia es agua que cae del cielo por precipitación.",
+          "failure": null,
+          "seconds": 7.1720000000000255,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2876325888,
+          "peak_bytes": 2931736576,
+          "metrics": {
+            "eval_count": 64,
+            "prompt_eval_count": 19,
+            "cache_n": 153,
+            "http_first_text_seconds": 0.437,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Can you give me a simple analogy in English?",
+          "answer": "Sure. Think of it like this: Rocío is like dew on a leaf — it forms when the air cools and the water vapor in it turns into tiny droplets. Rain is like a shower — water falls from the sky because the clouds get too full.",
+          "failure": null,
+          "seconds": 8.437999999999988,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2716147712,
+          "peak_bytes": 2931736576,
+          "metrics": {
+            "eval_count": 55,
+            "prompt_eval_count": 174,
+            "cache_n": 79,
+            "http_first_text_seconds": 1.799,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "What were we just comparing?",
+          "answer": "We were comparing dew (rocío) to rain. Dew forms on cold surfaces when air cools and holds less moisture, while rain happens when clouds get full and water falls.",
+          "failure": null,
+          "seconds": 4.031000000000006,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2674765824,
+          "peak_bytes": 2931736576,
+          "metrics": {
+            "eval_count": 37,
+            "prompt_eval_count": 16,
+            "cache_n": 307,
+            "http_first_text_seconds": 0.422,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "What question could I ask a science class about that difference?",
+          "answer": "How is dew different from rain, and why does one form on surfaces while the other falls from the sky?",
+          "failure": null,
+          "seconds": 2.562999999999988,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2644099072,
+          "peak_bytes": 2931736576,
+          "metrics": {
+            "eval_count": 23,
+            "prompt_eval_count": 22,
+            "cache_n": 359,
+            "http_first_text_seconds": 0.411,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        }
+      ]
+    },
+    "097": {
+      "workflow": 52822218481,
+      "workflow_zip_sha256": "3625276ce3f5ab83511e41eb88ab5bad6541572028e4b846aa8d962c5ee2cd93",
+      "prepared": {
+        "checkpoint": "85e4d916e0a6d327c798d5e5f5c27a9426d1fb5a",
+        "phase": "prepared",
+        "application_source": "d05aa15d4cbf3f4807903f4dc90f202e589e6df0",
+        "commit": "706f065242d0b6b0df25dc893f1983d2511f331a",
+        "tree": "a41e9142f7a7a15a13882ea2834edcfdf3982ef7",
+        "archive_sha256": "30c308db162b39b479f90b847327bc31cd74798f8fe12440c5e691c18a01c684",
+        "files": 132,
+        "receipt": {
+          "model": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "model_mode": "isolated",
+          "runtime": "0.15.6",
+          "speech": "managed"
+        }
+      },
+      "checked_turns": 30,
+      "median_s": 2.742,
+      "nearest_rank_p95_s": 5.219,
+      "max_s": 5.391,
+      "median_first_internal_s": 0.3675,
+      "peak_runner_mib": 2795.86,
+      "cancellation_ms": 62,
+      "window": {
+        "checkpoint": "85e4d916e0a6d327c798d5e5f5c27a9426d1fb5a",
+        "phase": "window",
+        "step": "closing",
+        "prompt": "Why do stars twinkle at night?",
+        "timer_interval_ms": 20,
+        "streaming_ticks": 122,
+        "microphone_setting": "auto",
+        "hwnd_visible": true,
+        "owner_selected": true,
+        "approved_sprites": true,
+        "answer": "Stars twinkle because Earth's atmosphere bends and distorts their light as it passes through different layers of air with varying densities and temperatures. This shifting causes the starlight to flicker or shimmer, especially when viewed from the ground.",
+        "first_visible_s": 4.216195800000037,
+        "reply_s": 4.218999999999994,
+        "timer_ticks": 160,
+        "max_gap_ms": 47.000000000025466,
+        "median_gap_ms": 31.00000000000591,
+        "distinct_motion_frames": 20,
+        "runtime": {
+          "engine": "llama.cpp-b13171",
+          "runtime_verified_owned": true,
+          "requested_vulkan": false,
+          "available_ram_bytes": 11402801152,
+          "os_visible_ram_bytes": 17174360064,
+          "installed_ram_bytes": 17179869184,
+          "available_commit_bytes": 16986566656,
+          "external_power": true,
+          "battery_percent": null,
+          "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "runner_generation": 1,
+          "runner_threads": 4,
+          "runner_batch": 512,
+          "kv_cache_type": "f16",
+          "resident_models_count": 1,
+          "backend": "cpu",
+          "allocation": {
+            "placement": "cpu",
+            "context_length": 2048
+          },
+          "native_requests": 1,
+          "native_startup_s": 3.016
+        },
+        "graceful_exit": true
+      },
+      "loaded_speech": "Dora",
+      "first_replay_waveform_s": 3.479837800000041,
+      "audible_s": null,
+      "recorded_turns": [
+        {
+          "prompt": "Hey Mia, how is it going?",
+          "answer": "Hey! I'm doing well, thanks for asking. How about you?",
+          "failure": null,
+          "seconds": 1.25,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2902626304,
+          "peak_bytes": 2902626304,
+          "metrics": {
+            "eval_count": 16,
+            "prompt_eval_count": 13,
+            "cache_n": 91,
+            "http_first_text_seconds": 0.204,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "I'm planning a model railway with a friend. What should we choose first?",
+          "answer": "Start with a scale you both like—like HO or N—then pick a layout style: straight track, loop, or themed scene. That sets the foundation!",
+          "failure": null,
+          "seconds": 3.25,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2902650880,
+          "peak_bytes": 2902650880,
+          "metrics": {
+            "eval_count": 34,
+            "prompt_eval_count": 106,
+            "cache_n": 91,
+            "http_first_text_seconds": 0.931,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "We are using a folding table. How can we make a small village cheaply?",
+          "answer": "Use cardboard cutouts for houses, sticks for roads, and paint or markers for details. Add small items like buttons or bottle caps for trees or signs. It’s easy and cheap!",
+          "failure": null,
+          "seconds": 3.0,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2902671360,
+          "peak_bytes": 2902671360,
+          "metrics": {
+            "eval_count": 38,
+            "prompt_eval_count": 27,
+            "cache_n": 230,
+            "http_first_text_seconds": 0.363,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Could you give a shorter explanation in Spanish?",
+          "answer": "Usa cartones para casas, palos para calles y pintura para detalles. Es barato y rápido.",
+          "failure": null,
+          "seconds": 2.156000000000006,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2902679552,
+          "peak_bytes": 2902679552,
+          "metrics": {
+            "eval_count": 26,
+            "prompt_eval_count": 19,
+            "cache_n": 294,
+            "http_first_text_seconds": 0.369,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Yo pongo la mesa y Lara presta dos trenes. ¿De quién son los trenes?",
+          "answer": "Los trenes son de Lara.",
+          "failure": null,
+          "seconds": 2.5779999999999745,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2924904448,
+          "peak_bytes": 2924904448,
+          "metrics": {
+            "eval_count": 8,
+            "prompt_eval_count": 241,
+            "cache_n": 79,
+            "http_first_text_seconds": 2.074,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Perdón, ella presta tres. ¿Quién aporta la mesa?",
+          "answer": "Tú aportas la mesa.",
+          "failure": null,
+          "seconds": 2.562000000000012,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925232128,
+          "peak_bytes": 2925232128,
+          "metrics": {
+            "eval_count": 9,
+            "prompt_eval_count": 229,
+            "cache_n": 93,
+            "http_first_text_seconds": 1.965,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "¿Cuántos trenes nos presta ahora?",
+          "answer": "Ella presta tres trenes.",
+          "failure": null,
+          "seconds": 2.312999999999988,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925256704,
+          "peak_bytes": 2925256704,
+          "metrics": {
+            "eval_count": 9,
+            "prompt_eval_count": 199,
+            "cache_n": 93,
+            "http_first_text_seconds": 1.733,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "What would be a good name for this village?",
+          "answer": "¿Qué tipo de village? ¿Cerca de agua, montañas o algo especial?",
+          "failure": null,
+          "seconds": 3.0930000000000177,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925256704,
+          "peak_bytes": 2925256704,
+          "metrics": {
+            "eval_count": 20,
+            "prompt_eval_count": 199,
+            "cache_n": 79,
+            "http_first_text_seconds": 1.726,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Could you use that name in one line for our invitation?",
+          "answer": "I don't know the type of village you're thinking of. Can you clarify?",
+          "failure": null,
+          "seconds": 2.562999999999988,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925256704,
+          "peak_bytes": 2925256704,
+          "metrics": {
+            "eval_count": 18,
+            "prompt_eval_count": 160,
+            "cache_n": 115,
+            "http_first_text_seconds": 1.338,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Can you put that in informal Spanish?",
+          "answer": "No sé el tipo de pueblo que tienes en mente. ¿Puedes aclararlo?",
+          "failure": null,
+          "seconds": 2.7340000000000373,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925256704,
+          "peak_bytes": 2925256704,
+          "metrics": {
+            "eval_count": 20,
+            "prompt_eval_count": 156,
+            "cache_n": 115,
+            "http_first_text_seconds": 1.376,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "New topic. How does a sundial work?",
+          "answer": "A sundial works by using the position of the sun to cast a shadow on a marked surface. The shadow moves across the dial as the sun moves across the sky, and the marks on the dial show the time of day.",
+          "failure": null,
+          "seconds": 3.484999999999957,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925211648,
+          "peak_bytes": 2925256704,
+          "metrics": {
+            "eval_count": 47,
+            "prompt_eval_count": 21,
+            "cache_n": 85,
+            "http_first_text_seconds": 0.325,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Why would it be difficult to use in the rain?",
+          "answer": "Rain would make the shadow blurry or disappear because water would cover the surface or scatter the sunlight. The sundial can't read time if the sun's light is blocked or diffused.",
+          "failure": null,
+          "seconds": 2.9530000000000314,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925211648,
+          "peak_bytes": 2925256704,
+          "metrics": {
+            "eval_count": 38,
+            "prompt_eval_count": 21,
+            "cache_n": 152,
+            "http_first_text_seconds": 0.328,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "What would you suggest instead for a child learning to tell time?",
+          "answer": "I'd suggest a simple analog clock with movable hands—kids can see how the hands move as time passes. It’s hands-on and works indoors, no weather needed.",
+          "failure": null,
+          "seconds": 2.75,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925211648,
+          "peak_bytes": 2925256704,
+          "metrics": {
+            "eval_count": 35,
+            "prompt_eval_count": 23,
+            "cache_n": 210,
+            "http_first_text_seconds": 0.348,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "If class starts at 2:35 and lasts 40 minutes, when is it over?",
+          "answer": "It’s over at 3:15.",
+          "failure": null,
+          "seconds": 1.093999999999994,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925211648,
+          "peak_bytes": 2925256704,
+          "metrics": {
+            "eval_count": 11,
+            "prompt_eval_count": 31,
+            "cache_n": 267,
+            "http_first_text_seconds": 0.386,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "What if we make the lesson ten minutes shorter?",
+          "answer": "Then it’s over at 3:05.",
+          "failure": null,
+          "seconds": 1.1410000000000196,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925215744,
+          "peak_bytes": 2925256704,
+          "metrics": {
+            "eval_count": 12,
+            "prompt_eval_count": 20,
+            "cache_n": 308,
+            "http_first_text_seconds": 0.361,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Otro tema. Quiero plantar unas semillas en casa. ¿Qué necesito?",
+          "answer": "Primero necesitas un lugar con luz, como una ventana. Luego, un recipiente con tierra bien húmeda y las semillas que quieras. Siempre que la tierra esté mojada, pero no húmeda como agua, y esperas unos días para ver si germinan.",
+          "failure": null,
+          "seconds": 5.218999999999994,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925215744,
+          "peak_bytes": 2925256704,
+          "metrics": {
+            "eval_count": 70,
+            "prompt_eval_count": 38,
+            "cache_n": 79,
+            "http_first_text_seconds": 0.44,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "¿Qué cambia si uso una maceta sin agujeros?",
+          "answer": "Si usas una maceta sin agujeros, la tierra no drena bien, y el agua se queda, lo que puede hacer que las semillas se enfríen o se pudran. Es mejor que tenga agujeros para que la tierra se seque bien.",
+          "failure": null,
+          "seconds": 4.593999999999994,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925215744,
+          "peak_bytes": 2925256704,
+          "metrics": {
+            "eval_count": 61,
+            "prompt_eval_count": 24,
+            "cache_n": 186,
+            "http_first_text_seconds": 0.339,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "¿Y si la pongo en el balcón donde pega el sol toda la tarde?",
+          "answer": "Bien, si está al sol todo el día, las semillas crecen más rápido, pero no debe estar muy caliente. Si el sol es fuerte, ponla en un lugar donde no se caliente demasiado, como al lado de una pared oscura.",
+          "failure": null,
+          "seconds": 4.218999999999994,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2925215744,
+          "peak_bytes": 2925256704,
+          "metrics": {
+            "eval_count": 54,
+            "prompt_eval_count": 30,
+            "cache_n": 270,
+            "http_first_text_seconds": 0.387,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Can you summarize that last suggestion in English?",
+          "answer": "Yes, place it in a sunny spot on the balcony, but avoid direct, intense heat—ideally near a shaded wall so it doesn’t get too hot.",
+          "failure": null,
+          "seconds": 4.906000000000006,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931580928,
+          "peak_bytes": 2931601408,
+          "metrics": {
+            "eval_count": 34,
+            "prompt_eval_count": 291,
+            "cache_n": 79,
+            "http_first_text_seconds": 2.515,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Did I tell you the type of plant yet?",
+          "answer": "No, you didn't. I can only give advice based on what’s known. Tell me what plant you're growing, and I’ll adjust the tips.",
+          "failure": null,
+          "seconds": 2.687000000000012,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931580928,
+          "peak_bytes": 2931601408,
+          "metrics": {
+            "eval_count": 33,
+            "prompt_eval_count": 20,
+            "cache_n": 403,
+            "http_first_text_seconds": 0.366,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "New topic. My uncle loaned me his tent. What is a polite way to thank him?",
+          "answer": "Thanks so much for letting me borrow your tent—really appreciate it!",
+          "failure": null,
+          "seconds": 1.2970000000000255,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931580928,
+          "peak_bytes": 2931601408,
+          "metrics": {
+            "eval_count": 15,
+            "prompt_eval_count": 25,
+            "cache_n": 91,
+            "http_first_text_seconds": 0.33,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Can you make that more casual?",
+          "answer": "Thanks a bunch for letting me borrow your tent! Really appreciate it.",
+          "failure": null,
+          "seconds": 1.2819999999999823,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931580928,
+          "peak_bytes": 2931601408,
+          "metrics": {
+            "eval_count": 15,
+            "prompt_eval_count": 17,
+            "cache_n": 130,
+            "http_first_text_seconds": 0.314,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Do I own the tent now?",
+          "answer": "No, you don’t own it yet. It’s still his—just borrowed. You can return it when you're done.",
+          "failure": null,
+          "seconds": 2.125,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931580928,
+          "peak_bytes": 2931601408,
+          "metrics": {
+            "eval_count": 27,
+            "prompt_eval_count": 17,
+            "cache_n": 161,
+            "http_first_text_seconds": 0.328,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "He wants it back on Sunday. Can you write a short reminder for me to copy?",
+          "answer": "Sure! Here’s a short, friendly reminder:  \n\"Hey [Uncle's Name], just a quick note—thanks again for lending your tent! I’ll return it to you on Sunday. Let me know if you need anything else. Much appreciated!\"",
+          "failure": null,
+          "seconds": 4.0470000000000255,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931580928,
+          "peak_bytes": 2931601408,
+          "metrics": {
+            "eval_count": 53,
+            "prompt_eval_count": 28,
+            "cache_n": 204,
+            "http_first_text_seconds": 0.362,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Make it Saturday instead and keep it short.",
+          "answer": "Hey [Uncle's Name], thanks again for lending your tent! I’ll return it on Saturday. Appreciate it!",
+          "failure": null,
+          "seconds": 2.1719999999999686,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931580928,
+          "peak_bytes": 2931601408,
+          "metrics": {
+            "eval_count": 26,
+            "prompt_eval_count": 19,
+            "cache_n": 284,
+            "http_first_text_seconds": 0.354,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Otro tema. ¿Por qué se forma rocío en la mañana?",
+          "answer": "Porque el aire frío de la mañana deja de contener tanta humedad como de día, y esa humedad se condensa en gotitas pequeñas que vemos como rocío.",
+          "failure": null,
+          "seconds": 3.218999999999994,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931580928,
+          "peak_bytes": 2931601408,
+          "metrics": {
+            "eval_count": 41,
+            "prompt_eval_count": 34,
+            "cache_n": 79,
+            "http_first_text_seconds": 0.439,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "¿Es lo mismo que lluvia?",
+          "answer": "No, el rocío no es lluvia. El rocío es humedad que se condensa en superficies frías, como hojas o vidrios, y no cae como gotas de lluvia. La lluvia es agua que cae del cielo por precipitación.",
+          "failure": null,
+          "seconds": 4.765000000000043,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931580928,
+          "peak_bytes": 2931601408,
+          "metrics": {
+            "eval_count": 64,
+            "prompt_eval_count": 19,
+            "cache_n": 153,
+            "http_first_text_seconds": 0.339,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "Can you give me a simple analogy in English?",
+          "answer": "Sure. Think of it like this: Rocío is like dew on a leaf — it forms when the air cools and the water vapor in it turns into tiny droplets. Rain is like a shower — water falls from the sky because the clouds get too full.",
+          "failure": null,
+          "seconds": 5.390999999999963,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931671040,
+          "peak_bytes": 2931671040,
+          "metrics": {
+            "eval_count": 55,
+            "prompt_eval_count": 174,
+            "cache_n": 79,
+            "http_first_text_seconds": 1.479,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "What were we just comparing?",
+          "answer": "We were comparing dew (rocío) to rain. Dew forms on cold surfaces when air cools and holds less moisture, while rain happens when clouds get full and water falls.",
+          "failure": null,
+          "seconds": 2.843999999999994,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931671040,
+          "peak_bytes": 2931671040,
+          "metrics": {
+            "eval_count": 37,
+            "prompt_eval_count": 16,
+            "cache_n": 307,
+            "http_first_text_seconds": 0.242,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        },
+        {
+          "prompt": "What question could I ask a science class about that difference?",
+          "answer": "How is dew different from rain, and why does one form on surfaces while the other falls from the sky?",
+          "failure": null,
+          "seconds": 1.9680000000000177,
+          "starts": 1,
+          "requests": 1,
+          "rss_bytes": 2931671040,
+          "peak_bytes": 2931671040,
+          "metrics": {
+            "eval_count": 23,
+            "prompt_eval_count": 22,
+            "cache_n": 359,
+            "http_first_text_seconds": 0.375,
+            "output_rejection": null,
+            "done_reason": "stop"
+          }
+        }
+      ]
+    }
+  }
+}

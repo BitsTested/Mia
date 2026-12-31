@@ -1,3 +1,9 @@
+# MIA 0.9.7 · Public experimental owner alpha · 31 December 2026 UTC
+
+The Director authorized personal alpha playtesting. [Published release](https://github.com/BitsTested/Mia/releases/tag/v0.9.7) · [Installation, evidence, limitations and rollback](roadmaps/097_PUBLIC_ALPHA.md). The release tag points to the application projection `706f065` of frozen source `d05aa15`. Keep the release and 0.9.6 recovery path intact. The next milestone is the Director’s physical feedback on the standard Xbox Ally. The earlier hold and pending statuses below are historical. No further version work is authorized.
+
+---
+
 # MIA 0.9.7 · Desktop recovery · 30 December 2026 UTC
 
 The Director completed initial testing on the standard ROG Xbox Ally and reported improved 0.9.6 speed and voice quality alongside identity, recall, awareness and Spanish transcription regressions. [Current engineering evidence and remaining checks](roadmaps/097_DESKTOP_RECOVERY.md) supersede the previous development assignment. Resume on `mia/097-development`, application `d05aa15`. The published owner alpha is still 0.9.6. No public 0.9.7 update is authorized.
