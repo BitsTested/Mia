@@ -4,6 +4,7 @@ import json
 import math
 import operator
 import re
+import sqlite3
 import unicodedata
 from datetime import datetime
 from time import perf_counter
@@ -11,7 +12,7 @@ from time import perf_counter
 from mia_mind import Mind, VERSION, inline_language_task, main
 from mia_physics import qualitative_physics
 from mia_awareness import CHARACTER_IDENTITY, PROJECT_ORIGIN
-from mia_memory import interpret_fact, memory_key, preference, personal_identity_fact
+from mia_memory import Fact, interpret_fact, memory_key, preference, personal_identity_fact
 from mia_context import rank_records, possessive_subject, placement_report
 from mia_plan_testimony import plan_evidence, direct_plan_reply, plan_question
 
@@ -390,17 +391,24 @@ def relationship_statement(text):
     return _RELATIONSHIPS[role.casefold()], match["value"].strip()
 
 
+_NICKNAME = re.compile(
+    rf"(?:call me|i go by|my nickname is|me dicen|ll[aá]mame|mi apodo es) ({_NAME_PART})", re.I)
+
+
 def identity_clauses(text):
     """Read one or two complete identity assertions without mutating old rows."""
     s = text.strip(" .!¡")
     parts = re.split(r";\s*|(?<=\.)\s+(?=(?:my |mi |me llamo |i was born |nac[ií] el ))|"
                      r"\s+(?:and|y)\s+(?=(?:my (?:birthday|birth date|date of birth|(?:full )?name) is|"
                      r"mi (?:cumplea[ñn]os|fecha de nacimiento|nombre(?: completo)?) es|me llamo|i was born|nac[ií] el)\b)",s,flags=re.I)
+    if len(parts) == 1:
+        parts = re.split(r"(?:,? (?:but |and |pero |y )?)(?:you can )?(?=(?:call me|ll[aá]mame|me dicen|i go by) )", s, flags=re.I)
     if len(parts)>2:
         return ()
-    facts = [personal_identity_fact(part) for part in parts]
+    facts = [Fact("operator", "nickname", m[1]) if (m := _NICKNAME.fullmatch(part))
+             else personal_identity_fact(part) for part in parts]
     if any(f is None or f.subject!="operator" or
-           (f.relation=="personal_name" and _NAME_DISALLOWED.search(normalize(f.value))) or
+           (f.relation in ("personal_name","nickname") and _NAME_DISALLOWED.search(normalize(f.value))) or
            (f.relation=="birthday" and re.search(r"\b(?:not|never|no|nunca|maybe|perhaps|quizas|if|si)\b",normalize(f.value)))
            for f in facts):
         return ()
@@ -790,6 +798,7 @@ class CognitiveMind(Mind):
     def clear_context(self):
         super().clear_context()
         self.previous_operator_input = ""
+        self._saved_focus = self._pending_edit = self._preference_topic = None
         self.awaiting_memory = False
         self.awaiting_memory_scope = "profile"
         self.referent = None
@@ -812,6 +821,7 @@ class CognitiveMind(Mind):
                                 'Eso contradice una preferencia guardada. Para reemplazarla, di "Corrige este dato guardado" y da la preferencia actualizada.')
         existing = self.db.execute("SELECT id FROM memories WHERE text=? ORDER BY id LIMIT 1", (value,)).fetchone()
         if existing:
+            self._saved_focus = self.turn_number, existing[0], value
             return self.say(f"I already have that saved in my long-term memory (#{existing[0]}).",
                             f"Ya lo tengo guardado en mi memoria a largo plazo (#{existing[0]}).")
         result = super().respond("/remember " + value)
@@ -819,6 +829,7 @@ class CognitiveMind(Mind):
         match = re.fullmatch(r"Saved entry (\d+)\.", result)
         if not match:
             return result
+        self._saved_focus = self.turn_number, int(match[1]), value
         if fact and fact.subject.startswith("person:"):
             self.referent = fact.subject, self.turn_number
         return self.say(f"Saved to my long-term memory in the active profile (#{match[1]}).",
@@ -864,13 +875,80 @@ class CognitiveMind(Mind):
     def _saved_identity(self):
         # Read the actual active profile, including legacy rows. Identity does
         # not depend on keyword retrieval or the selected model/prompt mode.
-        facts = {"personal_name": [], "birthday": []}
+        facts = {"personal_name": [], "birthday": [], "nickname": []}
         for row in self.db.execute("SELECT text FROM memories ORDER BY id DESC LIMIT 1000"):
             for fact in identity_clauses(row[0]):
                 values = facts[fact.relation]
                 if not any(memory_key(value) == memory_key(fact.value) for value in values):
                     values.append(fact.value)
         return facts
+
+    def _profile_reference(self, reference):
+        """Resolve against this profile alone. Short forms are hints, never writes."""
+        facts = self._saved_identity()
+        names, nicknames = facts["personal_name"], facts["nickname"]
+        if len(names)>1 or len(nicknames)>1:
+            return None
+        saved = names or nicknames
+        label = getattr(self, "operator_name", "")
+        if not saved and normalize(label) in {"", "owner", "guest"}:
+            return None
+        name = saved[0] if saved else label
+        key = normalize(reference)
+        words = normalize(name).split()
+        if not words:
+            return None
+        if key in {normalize(name), words[0], words[-1], words[0]+" "+words[-1]} or (
+                nicknames and key == normalize(nicknames[0])):
+            return name, bool(saved)
+        if len(key)>=4 and words[0].startswith(key) and not nicknames:
+            return name, False
+        return None
+
+    def _contextual_recall(self, q):
+        if q in {"what is my nickname", "what's my nickname", "what do you call me", "cual es mi apodo"}:
+            self._language("es" if q.startswith("cual") else "en")
+            self.awaiting_memory = False
+            self.context_stats = {"route":"profile_nickname","local_read":True}
+            names = self._saved_identity()["nickname"]
+            if len(names)==1:
+                return self.say(f"You go by {names[0]}.", f"Te dicen {names[0]}.")
+            return self.say("Which nickname should I use?", "¿Qué apodo prefieres?")
+        alias = re.fullmatch(rf"(?:who is|do you know|am i|quien es|sabes quien es|soy) ({_NAME})", q)
+        if alias and (match := self._profile_reference(alias[1])):
+            name, confirmed = match
+            self._language("es" if q.startswith(("quien", "sabes", "soy")) else "en")
+            self.context_stats = {"route":"profile_reference","local_read":True}
+            self.awaiting_memory = False
+            if not confirmed:
+                return self.say(f"{alias[1].title()} might refer to you, {name}. Did you mean yourself or someone else?",
+                                f"{alias[1].title()} podría referirse a ti, {name}. ¿Hablas de ti o de otra persona?")
+            return self.say(f"That matches your saved name, {name}.",
+                            f"Coincide con tu nombre guardado, {name}.")
+        # Repeated choices are weak evidence, never new saved preferences.
+        if re.fullmatch(r"what do i (?:usually|normally|tend to) (?:choose|order|pick)|"
+                        r"que suelo (?:elegir|pedir|escoger)", q):
+            self._language("es" if q.startswith("que ") else "en")
+            self.awaiting_memory = False
+            choices = {}
+            for turn in self.session_turns:
+                option = re.fullmatch(r"(?:i (?:chose|picked|ordered|choose|order)|"
+                    r"(?:yo )?(?:elegí|pedí|elijo|pido)) ([^?.!,;]{1,48})[.!]?", turn["user"], re.I)
+                if option:
+                    choices.setdefault(normalize(option[1]), []).append(option[1])
+            if len(choices)==1 and len(examples:=next(iter(choices.values())))>=2:
+                return self.say(f"You mentioned {examples[0]} several times here. Is that your usual choice?",
+                                f"Mencionaste {examples[0]} varias veces aquí. ¿Es lo que sueles elegir?")
+            return self.say("I can't tell from this chat. What do you usually choose?",
+                            "No está claro en este chat. ¿Qué sueles elegir?")
+        previous = getattr(self, "_preference_topic", None)
+        if previous and previous[0]==self.turn_number-1 and q in {
+                "and mine","what about mine","and his","and hers","and theirs",
+                "y el mio","y la mia","y el suyo","y la suya"}:
+            self._language("es" if q.startswith("y ") else "en")
+            self.awaiting_memory = False
+            subject = "operator" if q.endswith(("mine", "mio", "mia")) else "third_party"
+            return self._recall_preference(Fact(subject,previous[1],""))
 
     def learning_context(self, message):
         rows = self._rows("SELECT label,fact,source FROM knowledge ORDER BY updated DESC,topic")
@@ -1003,7 +1081,7 @@ class CognitiveMind(Mind):
         replies=[]
         for kind in kinds:
             if kind=="operator_name":
-                names=values("operator","personal_name")
+                names=values("operator","personal_name") or values("operator","nickname")
                 # An introduction is evidence in this chat only, never a profile write.
                 temporary = next((f.value for turn in reversed(self.session_turns)
                                   for f in identity_clauses(turn["user"])
@@ -1072,13 +1150,15 @@ class CognitiveMind(Mind):
             r"do you remember what i (?:just )?told you|de que (?:hablamos|estabamos hablando)(?: antes)?|"
             r"que (?:te dije|te acabo de decir)|(?:te acuerdas de|recuerdas) lo que te dije", q)
         capability = re.fullmatch(
-            r"(?:can you remember (?:things|facts)(?: about me)?|do you have (?:a )?memor(?:y|ies)|"
-            r"tienes (?:memoria|recuerdos)|puedes recordar cosas(?: sobre mi)?)", q)
+            r"(?:(?:can you|are you able to) (?:remember|memorize|store|save) (?:things|facts|information|memories)"
+            r"(?: about me| for next time)?|do you have (?:a |persistent |long-term )?memor(?:y|ies)|"
+            r"tienes (?:memoria|recuerdos)|puedes (?:recordar|memorizar|guardar) (?:cosas|datos|informacion)"
+            r"(?: sobre mi)?)", q)
         placement = placement_report(q, self.session_turns)
         if not (overview or recent or capability or placement):
             return None
         self.awaiting_memory = False
-        self._language("en" if q.startswith(("what ", "do ", "can ")) else "es")
+        self._language("en" if q.startswith(("what ", "do ", "can ", "are ")) else "es")
         # A private listing must never become assistant testimony on a later request.
         self.context_stats = {"route":"memory_overview","local_read":True}
         if placement:
@@ -1101,7 +1181,8 @@ class CognitiveMind(Mind):
         prefix = self.say("I don't have an earlier chat transcript here. ",
                           "Aquí no tengo la transcripción de una charla anterior. ") if recent else ""
         if rows:
-            names = self._saved_identity()["personal_name"]
+            identity = self._saved_identity()
+            names = identity["personal_name"] or identity["nickname"]
             if len(names) == 1 and not any(
                     f.relation=="personal_name" for row in rows for f in identity_clauses(row)):
                 rows[-1] = self.say("Name","Nombre")+" — "+names[0]
@@ -1257,6 +1338,7 @@ class CognitiveMind(Mind):
         return self._record("memory_recall", "ok", "Read explicit self-origin records from active profile.", reply)
 
     def _recall_preference(self, fact):
+        self._preference_topic = self.turn_number, fact.relation
         subject = fact.subject
         if subject == "third_party":
             if self.referent is None or self.turn_number - self.referent[1] > 3:
@@ -1270,6 +1352,16 @@ class CognitiveMind(Mind):
         records = self.memory_metadata.records(fact.relation)
         if self.shared is not None and subject!="operator":
             records += self.shared.records(fact.relation)
+        # Prefer an explicitly named third party to an inferred alias. A
+        # profile label or abbreviated first name alone cannot establish identity.
+        if subject.startswith("person:") and not any(row["subject"] == subject for row in records):
+            match = self._profile_reference(subject[7:])
+            if match and not match[1]:
+                return self.say(f"Do you mean {match[0]} or someone else?",
+                                f"¿Te refieres a {match[0]} o a otra persona?")
+            if match:
+                subject = "operator"
+                records = [row for row in records if row["scope"] == "profile"]
         records = [row for row in records if row["subject"] == subject]
         self.context_stats={"retrieval_ms":round((perf_counter()-started)*1000,3),"route":"direct_preference"}
         if not records:
@@ -1295,6 +1387,8 @@ class CognitiveMind(Mind):
             return self._record("memory_recall","ambiguous","Saved statement does not establish an affirmative preference.",
                                 self.say("I have a saved statement, but it doesn't establish a clear favorite. Which value should I use?",
                                          "Tengo una declaración guardada, pero no establece una preferencia clara. ¿Cuál debería usar?"))
+        if len(records)==1 and records[0].get("scope")=="profile":
+            self._saved_focus = self.turn_number, records[0]["memory_id"], records[0]["original_statement"]
         value = localize_preference(fact.relation,records[0]["value"],self.language)
         return self._record("memory_recall", "ok", "Exact structured preference for the requested subject.",
                             self.say("The saved preference is: ", "La preferencia guardada es: ") + value + ".")
@@ -1352,6 +1446,66 @@ class CognitiveMind(Mind):
             self.say("I don't know that yet. Would you teach me using /learn topic = fact?",
                      "Todavía no lo sé. ¿Me enseñas con /learn tema = dato?"))
 
+    def _memory_followup(self, text, q):
+        """Only a single explicitly identified record may be changed by reference."""
+        pending, self._pending_edit = getattr(self, "_pending_edit", None), None
+        if pending and pending[0] == self.turn_number:
+            _, entry, old, replacement = pending
+            if q in {"yes", "si", "confirm", "confirmo"}:
+                live = self.db.execute("SELECT text FROM memories WHERE id=?", (entry,)).fetchone()
+                if live and live[0] == old:
+                    return self._edit_memory(old, replacement)
+                return self.say("That entry changed. Please check it again.",
+                                "Ese recuerdo cambió. Revísalo de nuevo.")
+            if q in {"no", "cancel", "cancela"}:
+                return self.say("Nothing changed.", "No cambié nada.")
+        # A natural correction identifies a possible edit, not permission to
+        # overwrite old testimony. Require an exact single slot and confirmation.
+        revised = re.fullmatch(
+            r"(actually|correction|en realidad|correcci[oó]n)[:, ]+([^?¿;\n]+)", text, re.I)
+        if revised:
+            statement = revised[2].strip()
+            fact = interpret_fact(statement)
+            if (fact.subject == "operator" and len(statement)<=1000
+                    and (fact.relation.startswith("favorite_") or len(identity_clauses(statement))==1)):
+                rows = self.memory_metadata.records(fact.relation)
+                rows = [r for r in rows if r["subject"]=="operator" and r["scope"]=="profile"]
+                if (len(rows)==1 and memory_key(rows[0]["value"])!=memory_key(fact.value)
+                        and len(identity_clauses(rows[0]["original_statement"]))<=1):
+                    self._language("es" if normalize(revised[1]) in {"en realidad","correccion"} else "en")
+                    self.awaiting_memory = False
+                    return self._confirm_edit(rows[0]["memory_id"],rows[0]["original_statement"],statement)
+        remove = q in {"forget what i previously told you", "forget what i just told you",
+                       "forget that", "olvida lo que te dije antes", "olvida eso"}
+        update = re.fullmatch(
+            r"(?:(?:actually[, ]+)?update what you remember about that|"
+            r"(?:en realidad[, ]+)?actualiza lo que recuerdas de eso)(?:[:,]\s*(.+))?[.!]?", text, re.I)
+        if not (remove or update):
+            return None
+        self.awaiting_memory = False
+        self._language("es" if q.startswith(("olvida", "en realidad", "actualiza")) else "en")
+        focus = getattr(self, "_saved_focus", None)
+        if not focus or focus[0] != self.turn_number - 1:
+            return self.say('Which saved statement? Say “Forget that …” with the exact text.' if remove else
+                            'Which one? Say “Replace the memory "old text" with "new text"”.',
+                            '¿Cuál? Di “Olvida que …” con el texto exacto.' if remove else
+                            '¿Cuál? Di “Reemplaza el recuerdo "texto anterior" por "texto nuevo"”.')
+        _, entry, old = focus
+        replacement = update[1].strip() if update and update[1] else None
+        if update and (not replacement or replacement.startswith("/") or len(replacement)>1000):
+            self._saved_focus = self.turn_number, entry, old
+            return self.say(f'For “{old}”, say “Update what you remember about that: …” with the new statement.',
+                            f'Para “{old}”, di “Actualiza lo que recuerdas de eso: …” con el nuevo dato.')
+        return self._confirm_edit(entry, old, replacement)
+
+    def _confirm_edit(self, entry, old, replacement):
+        self._pending_edit = self.turn_number + 1, entry, old, replacement
+        if replacement is None:
+            return self.say(f'Delete “{old}” from this profile? Yes or no.',
+                            f'¿Borro “{old}” de este perfil? Sí o no.')
+        return self.say(f'Replace “{old}” with “{replacement}”? Yes or no.',
+                        f'¿Reemplazo “{old}” por “{replacement}”? Sí o no.')
+
     def _edit_memory(self, original, replacement=None):
         # Only a unique saved statement may be edited. Retrieval ranking is
         # deliberately excluded from write operations.
@@ -1372,6 +1526,7 @@ class CognitiveMind(Mind):
             return self.say("That memory could not be updated.", "No pude actualizar ese recuerdo.")
         if replacement is None:
             return self.say("I deleted that saved memory.", "Eliminé ese recuerdo guardado.")
+        self._saved_focus = self.turn_number, entry, replacement
         return self.say("I corrected that saved memory.", "Corregí ese recuerdo guardado.")
 
     def _correct_saved_fact(self, statement):
@@ -1472,7 +1627,14 @@ class CognitiveMind(Mind):
         # Ordinary turns must not expose a stale neural context report.
         if message.strip().casefold() not in {"/why","/context","/state","/timings"}:
             self.context_stats.clear()
-        reply = self._respond(message)
+        try:
+            reply = self._respond(message)
+        except sqlite3.Error:
+            # Metadata and the user-visible statement form one write. A later
+            # successful turn must never commit half of a failed request.
+            self.db.rollback()
+            self._saved_focus = self._pending_edit = None
+            raise
         self.previous_operator_input = message.strip()
         # Include verified natural-language results in working memory, not command output.
         canonical = self.context_stats.get("canonical_read")
@@ -1504,6 +1666,18 @@ class CognitiveMind(Mind):
             self.awaiting_memory = False
             if self.model is not None:
                 return super().respond(message)
+        from mia_location import route
+        resolved = route(self.awareness, natural, n, self.language, owner=self.profile_id == 'owner')
+        if resolved is not None:
+            lang, text = resolved
+            if getattr(self.model, "foundation", False) is True:
+                self.context_stats["local_read"] = True
+            self._language(lang)
+            self.awaiting_memory = False
+            return self._record("environment_awareness", "verified_rule", "Local device or profile setting.", text)
+        edit = self._memory_followup(natural, n)
+        if edit is not None:
+            return edit
         session_reply = self._session_definition(natural)
         if session_reply is not None:
             return session_reply
@@ -1579,6 +1753,7 @@ class CognitiveMind(Mind):
         direct_save = re.fullmatch(
             r"(?:please |can you |could you |would you |i want you to |por favor |puedes )?"
             r"(?:memorize(?: that)?|hard[- ]memorize(?: that)?|long[- ]term memorize(?: that)?|"
+            r"commit (?:this|that) to (?:your )?memory|(?:don't|don’t|dont|do not) forget this|"
             r"save to (?:my |your )?(?:hard|long[- ]term|persistent|permanent) memory|"
             r"memoriza(?: que)?|guarda en (?:tu )?memoria a largo plazo)"
             r"\s*[:,]?\s+(.+)", natural, re.I)
@@ -1593,7 +1768,10 @@ class CognitiveMind(Mind):
         hard_phrase = (r"(?:place|put|save|store|commit|add|record|keep|log) (?:this|that|it|this information|that information) "
                        r"(?:to|in|into|as) (?:my |your )?(?:hard|long[- ]term|permanent|persistent) memory|"
                        r"(?:long[- ]term|hard)[- ]memorize (?:this|that)|"
-                       r"(?:memorize|remember) (?:this|that)|"
+                       r"(?:memorize|remember) (?:this|that)(?: for next time)?|"
+                       r"(?:commit|save) (?:this|that|it) to (?:your )?memory|"
+                       r"(?:don't|don’t|dont|do not) forget (?:this|that)|"
+                       r"no olvides (?:esto|eso)|recuerda (?:esto|eso) para la pr[oó]xima(?: vez)?|"
                        r"(?:memorize|remember|retain) (?:this|that|it) (?:long[- ]term|permanently|forever)|"
                        r"(?:keep|save|remember) (?:this|that|it) (?:for the future|for future conversations|for future reference)|"
                        r"(?:make a permanent note of|don't ever forget|do not ever forget) (?:this|that|it)|"
@@ -1606,7 +1784,7 @@ class CognitiveMind(Mind):
         hard_tail = re.fullmatch(r"([^?]+?)[,.;]\s*" + hard_prefix + r"(?:" + hard_phrase + r"|memorize this|remember this)[?!.]*", natural, re.I)
         if hard or hard_tail:
             phrase = natural if hard else natural[len(hard_tail[1]):]
-            if re.search(r"\b(?:recuerda|recordar|memoriza|memorizar|reconocer|reconcer|guarda|guardar|memoria|mete|pon|anota|registra)\b",normalize(phrase)):
+            if re.search(r"\b(?:olvides|recuerda|recordar|memoriza|memorizar|reconocer|reconcer|guarda|guardar|memoria|mete|pon|anota|registra)\b",normalize(phrase)):
                 self._language("es")
             else:
                 self._language(conversational_language(phrase,self.language))
@@ -1620,7 +1798,14 @@ class CognitiveMind(Mind):
             prior=getattr(self,"previous_operator_input","")
             # Only the immediately preceding affirmative, declarative user
             # statement is eligible. Never use a generated answer as memory.
-            if re.match(r"^(?:my |i (?:am|have|live|work|own|prefer|like|was|usually|always)|our |your |mi |mis |yo |soy |tengo |vivo |trabajo |me gusta |nuestro |tu )",normalize(prior)) and not re.search(r"[?¿\"“”]|\b(?:if|suppose|imagine|pretend|hypothetically|si|imagina|supongamos)\b",normalize(prior)) and len(prior)<=1000 and not self.db.execute("SELECT 1 FROM memories WHERE text=?", (prior,)).fetchone():
+            eligible = re.match(
+                r"^(?:my|i (?:am|have|live|work|own|prefer|like|was|usually|always|go by)|our|your|"
+                r"call me|mi|mis|yo|soy|tengo|vivo|trabajo|me (?:llamo|gusta|dicen)|nuestro|tu)\b", normalize(prior))
+            ambiguous = re.search(
+                r"[?¿\"“”]|\b(?:if|suppose|imagine|pretend|hypothetically|si|imagina|supongamos|"
+                r"do not save|don't save|no guardes|this chat only|solo para esta conversacion)\b", normalize(prior))
+            if (eligible and not ambiguous and len(prior)<=1000
+                    and not self.db.execute("SELECT 1 FROM memories WHERE text=?", (prior,)).fetchone()):
                 self.awaiting_memory=False
                 return self._save_explicit_memory(prior)
             self.awaiting_memory=True
@@ -1648,6 +1833,9 @@ class CognitiveMind(Mind):
         identity_reply=self._identity_recall(natural)
         if identity_reply is not None:
             return identity_reply
+        contextual = self._contextual_recall(recall_question(natural))
+        if contextual is not None:
+            return contextual
         direct_reply=self._direct_conversation_recall(natural)
         if direct_reply is not None:
             return direct_reply
@@ -1676,8 +1864,8 @@ class CognitiveMind(Mind):
             self.awaiting_memory=False
             self._language(local[1])
             return self._record("file_access","verified_rule","No file was selected or opened.",
-                self.say("Choose ☰ → Read selected text file, select one local text file and confirm your question. I can only read it for that reply.",
-                         "En ☰ → Read selected text file, elige un archivo de texto local y confirma tu pregunta. Solo puedo leerlo para esa respuesta."))
+                self.say("Choose ☰ → Read selected text file, select one local text file and confirm your question. I can only read it for that reply. The Owner profile can also use Browse & search files… to find a document and ask about it or request a summary.",
+                         "En ☰ → Read selected text file, elige un archivo de texto local y confirma tu pregunta. Solo puedo leerlo para esa respuesta. El perfil propietario también puede usar Browse & search files… para buscar documentos, hacer preguntas o pedir un resumen."))
         # Explicit local location declaration; never infer geography from IP,
         # timezone, a profile name, or model weights. Preserve original spelling.
         location_set=re.fullmatch(r"(?:/location\s+|(?:please )?(?:remember|record|set) (?:that )?(?:your|our|the device's) (?:current )?location (?:is |to )|(?:recuerda|registra) (?:que )?(?:tu|nuestra) ubicaci[oó]n (?:es |en ))(.+?)\s*[.!]?",natural,re.I)
@@ -1927,6 +2115,7 @@ class CognitiveMind(Mind):
             self._language("es" if n.startswith(("lo ","de verdad")) else "en")
             row=self.db.execute("SELECT id,text FROM memories ORDER BY id DESC LIMIT 1").fetchone()
             if row:
+                self._saved_focus = self.turn_number, row[0], row[1]
                 return self._record("memory_recall","ok","Checked actual stored memory, not a prior model claim.",
                     self.say("My latest saved entry is ","Mi último recuerdo guardado es ")+f'#{row[0]}: '+row[1]+
                     self.say(". That confirms this entry exists, not that a different statement was saved.",
@@ -2117,7 +2306,7 @@ class CognitiveMind(Mind):
             return self._math(match["expression"], only_number=bool(only_number))
         if self.awaiting_memory:
             self.awaiting_memory = False
-            if n in ("cancel", "never mind", "nevermind", "cancel that", "no thanks", "cancela", "olvidalo"):
+            if n in ("cancel", "never mind", "nevermind", "cancel that", "no", "no thanks", "no gracias", "cancela", "olvidalo"):
                 return self.say("Okay, I didn't save anything.", "De acuerdo, no guardé nada.")
             if re.match(r"^(?:please )?(?:(?:do not|don't|dont|never)\s+(?:save|remember|memorize|store)|no\s+(?:guardes|recuerdes|memorices)|nunca\s+(?:guardes|recuerdes|memorices))\b", n):
                 return self.say("Okay, I didn't save anything.", "De acuerdo, no guardé nada.")
@@ -2192,7 +2381,9 @@ class CognitiveMind(Mind):
         if n in ("what did i ask you to remember", "what was the last thing i asked you to remember",
                  "what did you last save", "que te pedi recordar", "que fue lo ultimo que guardaste"):
             self._language(recognized_recall_language(natural))
-            row = self.db.execute("SELECT text FROM memories ORDER BY id DESC LIMIT 1").fetchone()
+            row = self.db.execute("SELECT text,id FROM memories ORDER BY id DESC LIMIT 1").fetchone()
+            if row:
+                self._saved_focus = self.turn_number, row[1], row[0]
             return self._record("memory_recall", "ok" if row else "not_found", "Read latest saved private memory.",
                                 (self.say("Your latest saved memory is: ", "Tu último recuerdo guardado es: ") + row[0])
                                 if row else self.say("No saved memories in this profile yet.", "Todavía no hay recuerdos guardados en este perfil."))
@@ -2203,6 +2394,8 @@ class CognitiveMind(Mind):
         if recalled_topic:
             self._language(recognized_recall_language(natural))
             rows = self.retrieve(recalled_topic[1])
+            if len(rows)==1:
+                self._saved_focus = self.turn_number, rows[0]["id"], rows[0]["text"]
             if rows:
                 return self._record("memory_recall", "ok", "Read matching saved private memory.",
                                     self.say("Here is what you asked me to remember: ", "Esto me pediste recordar: ")

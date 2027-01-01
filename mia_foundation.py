@@ -1,4 +1,4 @@
-"""Bounded user evidence and native dialogue for the isolated 0.9.7 desktop.
+"""Bounded user evidence and native dialogue for the offline desktop.
 
 No new persistent state, background work, or second inference. The legacy
 model, explicit skills, file questions and transcript review remain separate.
@@ -49,7 +49,7 @@ _PROJECT = re.compile(
     r"who (?:built|developed|designed|created|programmed) you|how (?:were you|was mia) (?:built|created|made)|"
     r"tu (?:proyecto|historia|creacion|origen|modelo de lenguaje)|tus (?:creadores|origenes)|"
     r"quien(?:es)? (?:te (?:creo|programo|desarrollo)|crearon a mia))\b")
-_SELF_NAME = re.compile(r"\b(?:my (?:saved |full |real )?name|mi nombre(?: completo)?|como me llamo)\b")
+_SELF_NAME = re.compile(r"\b(?:my (?:saved |full |real )?(?:name|nickname)|mi nombre(?: completo)?|mi apodo|como me llamo)\b")
 
 
 def _identity_note(q):
@@ -144,16 +144,23 @@ def prepare(mind, message):
         r"\b(?:my (?:full )?name is|mi nombre (?:completo )?es|me llamo) [a-z]", q)
     rows, lessons = _memory(mind, message, [] if (note or own_name) else prior)
     if own_name and hasattr(mind, "_saved_identity"):
-        names = mind._saved_identity()["personal_name"]
+        identity = mind._saved_identity()
+        nickname = bool(re.search(r"\b(?:nickname|apodo)\b", q))
+        names = identity.get("nickname", []) if nickname else identity["personal_name"]
+        prefix = "Mi apodo es " if "apodo" in q else "My nickname is "
+        if not nickname:
+            prefix = "Mi nombre es " if "mi nombre" in q else "My name is "
         rows = [r for r in rows if "name" not in terms(r["text"])]
         if len(names) == 1:
-            rows = [{"text": ("Mi nombre es " if "mi nombre" in q else "My name is ")+names[0]}] + rows[:1]
+            rows = [{"text": prefix+names[0]}] + rows[:1]
         elif names:
             note += " Saved names conflict. Ask which name to use."
     if note and not own_name and not re.search(r"\b(?:my|mi|mis|saved|guardado|remember|recuerdas)\b",q):
         # The project record, not unrelated profile testimony, is authoritative.
         rows = [r for r in rows if "creator" not in terms(r["text"])]
         lessons = []
+    if re.search(r"\b(?:memor(?:y|ies|ize|ia|izar)|remember|saved?|recuerd\w*|guardad\w*)\b", q):
+        note += " Explicit profile memories persist offline. No write this turn. Cite only supplied records."
     retrieval = (perf_counter()-start)*1000
     explicit = language_request(message)
     language = explicit or conversational_language(message, getattr(mind,"language","en"))

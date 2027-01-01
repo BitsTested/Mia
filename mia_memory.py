@@ -69,20 +69,20 @@ def preference(text, is_query=False):
         # additional questions or requests for JSON, explanation, etc.
         text = re.sub(r"[?!.;,]\s*(?:(?:reply|respond|answer) in (?:english|spanish)|(?:responde|contesta) en (?:ingl[eé]s|espa[nñ]ol))$", "", text, flags=re.I).strip(" ¿?¡!.")
         patterns = (
-            rf"(?:what(?:'s| is)|do you know|remind me) (?P<owner>{OWNERSHIP}) favou?rite (?P<topic>{TOPIC})(?: now)?",
+            rf"(?:what(?:'s| is)|do you (?:know|remember)|remind me(?: of)?) (?P<owner>{OWNERSHIP}) favou?rite (?P<topic>{TOPIC})(?: now)?",
             rf"(?:which|what) (?P<topic>{TOPIC}) do (?P<speaker>I|you) (?:like (?:the )?most|prefer)",
             rf"(?:which|what) (?P<topic>{TOPIC}) is (?P<owner>{OWNERSHIP}) favou?rite(?: now)?",
             rf"(?:qu[eé]|cu[aá]l) (?P<topic>{TOPIC}) (?P<owner>me|te) gusta m[aá]s",
-            rf"(?:cu[aá]l es|qu[eé] sabes de|recu[eé]rdame) (?P<owner>{OWNERSHIP}) (?P<topic>{TOPIC}) favorit[oa](?: ahora)?",
+            rf"(?:cu[aá]l es|qu[eé] sabes de|recu[eé]rdame|recuerdas|te acuerdas de) (?P<owner>{OWNERSHIP}) (?P<topic>{TOPIC}) favorit[oa](?: ahora)?",
             rf"(?:what(?:'s| is)) (?P<person>{PERSON})['’]s favou?rite (?P<topic>{TOPIC})",
-            rf"(?:cu[aá]l es el|qu[eé] sabes (?:del|de el)) (?P<topic>{TOPIC}) favorit[oa] de (?P<person>{PERSON})",
+            rf"(?:cu[aá]l es (?:el|la)|qu[eé] sabes (?:del|de el|de la)) (?P<topic>{TOPIC}) favorit[oa] de (?P<person>{PERSON})",
         )
     else:
         patterns = (
             rf"(?P<owner>{OWNERSHIP}) favou?rite (?P<topic>{TOPIC}) is (?P<value>.+)",
             rf"(?P<owner>{OWNERSHIP}) (?P<topic>{TOPIC}) favorit[oa] es (?P<value>.+)",
             rf"(?P<person>{PERSON})['’]s favou?rite (?P<topic>{TOPIC}) is (?P<value>.+)",
-            rf"el (?P<topic>{TOPIC}) favorit[oa] de (?P<person>{PERSON}) es (?P<value>.+)",
+            rf"(?:el|la) (?P<topic>{TOPIC}) favorit[oa] de (?P<person>{PERSON}) es (?P<value>.+)",
         )
     for pattern in patterns:
         match = re.fullmatch(pattern, text, re.I)

@@ -1926,6 +1926,19 @@ class LocalModel:
         return value.strip()
 
 
+# Neural generation cannot modify a profile. A successful persistence
+# acknowledgement belongs only to the committed local command path.
+_FALSE_MEMORY = re.compile(
+    r"\b(?:i(?:['’]ve| have)? (?:just |already )?(?:saved|stored|memorized|updated|deleted|recorded) "
+    r"(?:this|that|it|your|the (?:memory|entry|fact|information))\b|"
+    r"i(?:['’]ll| will) (?:remember|save|store) .{0,80}(?:forever|permanently|next time|for (?:later|future chats))\b|"
+    r"i (?:can['’]t|cannot|am unable to) (?:memorize|save memories|remember (?:anything|things)|store (?:information|memories))\b|"
+    r"i (?:don['’]t|do not) have (?:(?:a |any )?(?:persistent |long.term )?memor(?:y|ies)|"
+    r"the (?:ability|capacity|capability) to (?:memorize|store information|save memories))\b|"
+    r"(?:ya )?(?:he (?:guardado|memorizado)|guardé|memoricé|actualicé|eliminé) (?:esto|eso|tu|el dato|el recuerdo)\b|"
+    r"no (?:puedo (?:memorizar|guardar recuerdos|recordar nada)|tengo memoria)\b)", re.I)
+
+
 class Mind:
     def __init__(self, path, model=None, *, profile_id="owner", shared=None):
         self.db = sqlite3.connect(path)
@@ -2229,6 +2242,8 @@ class Mind:
                 raise AnswerCancelled()
             if not isinstance(answer, str) or not answer.strip():
                 raise ValueError("Invalid model output")
+            if _FALSE_MEMORY.search(answer) and not inline_language_task(message):
+                raise OutputContractError("unsupported_memory_claim")
         except OutputContractError as exc:
             # Keep only an explicitly supplied exclusion, briefly and in RAM.
             # No generated text or rejected question/answer pair enters history.
@@ -2268,6 +2283,10 @@ class Mind:
                 reply = ("Descarté una sugerencia que no pude verificar frente a la alergia. ¿Qué opciones ya sabes que tolera?"
                          if context.get("language") == "es" else
                          "I discarded a suggestion I couldn't verify against the allergy. Which options are already known to be tolerated?")
+            if str(exc) == "unsupported_memory_claim":
+                reply = ('No cambié tus recuerdos. Para guardar un dato en este perfil, di “Recuerda que…” y el dato.'
+                         if context.get("language") == "es" else
+                         'I made no memory changes. To save a fact in this profile, say “Remember that…” followed by the fact.')
             if str(exc) == "unobserved_hearing":
                 reply = ("Descarté la respuesta porque afirmaba que podía oírte sin tener cómo verificarlo."
                          if context.get("language") == "es" else
