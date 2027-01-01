@@ -155,10 +155,13 @@ class Worker:
                     return "unavailable"
                 progress = lambda value: self.events.put(("status", value))
                 if native:
-                    progress("Loading the local Qwen model")
+                    session.model.startup_progress=progress
+                    progress("Checking available memory for local Qwen")
                     runtime_state = session.model.ensure_ready()
                     if session.model.verification_failed and runtime_state != "missing_model":
                         runtime_state = "verification_failed"
+                    elif runtime_state=="startup_failed" and session.model.diagnostics()["failure"]=="memory_exhausted":
+                        runtime_state="memory_exhausted"
                     elif runtime_state not in ("ready","missing_model"):
                         runtime_state = "unavailable"
                 elif isinstance(self.runtime, LocalRuntime) and isinstance(session.model, LocalModel):
@@ -215,7 +218,14 @@ class Worker:
                         text,render_state=args
                         session.mind.awareness.observe_render_state(render_state)
                         args=(text,)
-                    if native and job in ("performance_report","performance_baseline"):
+                    if job=="location_mode":
+                        from mia_location import configure
+                        mode,=args
+                        text=configure(session.mind.awareness,mode,owner=session.active_profile=="owner",
+                                       confirmed=True,es=session.mind.language=="es")
+                        self.events.put(("runtime_detail",text))
+                        self.events.put(("idle",None))
+                    elif native and job in ("performance_report","performance_baseline"):
                         from mia_rc_host import snapshot
                         self.events.put(("runtime_detail",json.dumps(snapshot(session.model),indent=2)))
                         self.events.put(("idle",None))
@@ -1037,7 +1047,15 @@ class App:
         self.menu.add_command(label="Device information",command=lambda:self.command("/device"))
         self.menu.add_command(label="Set reported city",command=self.set_reported_city)
         self.menu.add_command(label="Clear reported city",command=lambda:self.command("/location clear"))
+        places=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
+        self.menu.add_cascade(label="Location source",menu=places)
+        for mode,label in (("windows","Windows on request…"),("ip","Approximate by IP once…"),("cached","Use last saved offline")):
+            places.add_command(label=label,command=lambda m=mode:self.location_mode(m))
         self.menu.add_command(label="Read selected text file",command=self.select_text_file)
+        self.menu.add_command(label="Browse & search files…",command=self.browse_files)
+        self.menu.add_command(label="Auto microphone (English / Spanish)",command=self.auto_mic)
+        if sys.platform=="win32":
+            self.menu.add_command(label="Windows touch keyboard",command=self.windows_keyboard)
         self.voice_menu=tk.Menu(self.menu,tearoff=False,bg=PANEL,fg=TEXT)
         self.menu.add_cascade(label="Speaking voice",menu=self.voice_menu)
         self.voice_choice=tk.StringVar(value="Dora")
@@ -1258,6 +1276,8 @@ class App:
         self.saved_mic=prefs["microphone"]
         self.greeting.set(("Hola, " if prefs["language"]=="es" else "Hi, ")+self.active_name+"." if selected else "Who is speaking?")
         self.profile_hint.set(("¿Qué te gustaría explorar?" if prefs["language"]=="es" else "What are you curious about?") if selected else "Choose your profile above.")
+        if selected and prefs["language"]=="en":
+            self.profile_hint.set("English mic · Menu → Auto microphone for English and Spanish")
         self.pending=False
         self.reset_on_reply=False
         self.clear_chat()
@@ -1633,6 +1653,51 @@ class App:
         if city and city.strip():
             self.command("/location "+city.strip())
 
+    def auto_mic(self):
+        if not self.busy and self.profile_selected and not self.pending:
+            self.language.set("auto")
+            self.save_settings()
+
+    def windows_keyboard(self):
+        if not self.can_draft():
+            return
+        import ctypes
+        import subprocess
+        self.keyboard.hide()
+        self.entry.focus_set()
+        try:
+            common=ctypes.create_unicode_buffer(260)
+            if ctypes.windll.shell32.SHGetFolderPathW(None,0x2b,None,0,common)!=0:
+                raise OSError()
+            tabtip=Path(common.value)/"Microsoft Shared"/"ink"/"TabTip.exe"
+            if not tabtip.is_absolute() or not tabtip.is_file():
+                raise OSError()
+            subprocess.Popen([str(tabtip)],cwd=tabtip.parent)
+            self.status.set("Windows keyboard requested. Use Keyboard if Windows keeps it hidden.")
+        except (OSError,AttributeError):
+            self.keyboard.show()
+
+    def location_mode(self,mode):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
+            return
+        if self.active_id!="owner":
+            self.status.set("Device location is available only to the owner.")
+            return
+        message={
+            "windows":"Allow Windows location now and on future location questions? Coordinates, accuracy and time will be saved locally. Select Use last saved offline to stop.",
+            "ip":"Contact ipwho.is over HTTPS once? The provider will see your public IP. MIA saves the approximate city, region, country and time locally. No automatic IP refresh."}
+        if mode in message and not messagebox.askyesno("Location permission",message[mode],default="no",parent=self.root):
+            return
+        self.submit("location_mode",mode)
+
+    def browse_files(self):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
+            return
+        from mia_documents import open_browser
+        key=self.active_id
+        open_browser(self.root,lambda path,q:self.read_confirmed(path,q) if self.active_id==key else None,
+                     owner=key=="owner")
+
     def select_text_file(self):
         if self.busy or self.pending or self.closing or not self.profile_selected:
             return
@@ -1644,6 +1709,11 @@ class App:
         if not question or not question.strip():
             return
         if not messagebox.askyesno("Read only","Send this selected file to the local AI for one response? It will not be saved to MIA's memory.",parent=self.root):
+            return
+        self.read_confirmed(path,question)
+
+    def read_confirmed(self,path,question):
+        if self.busy or self.pending or self.closing or not self.profile_selected:
             return
         self.replay_reply=None
         self.reset_on_reply=False
@@ -1839,6 +1909,7 @@ class App:
                 elif kind=="runtime":
                     self.runtime_state=value
                     descriptions={"ready":"Local AI model available","missing_model":"Local AI model missing · Basic features available","unavailable":"Local AI engine unavailable · Basic features available",
+                                  "memory_exhausted":"Low memory · Close unused apps and choose Retry local AI engine",
                                   "verification_failed":"Qwen model or local engine verification failed · Check installation"}
                     self.footer.configure(text=descriptions.get(value,"Local conversation")+" · "+str(self.build_version))
                 elif kind=="runtime_detail":

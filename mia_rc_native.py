@@ -193,6 +193,7 @@ class NativeModel(LocalModel):
         self.cancel_event = Event()
         self.answer_cancelled = self.is_set
         self.proc = self._job = self._key = None
+        self.startup_progress = lambda text: None
         self._stats = dict(starts=0, requests=0, startup_s=None, failure=None, headroom_bytes=None)
         self.verification_failed = False
 
@@ -330,6 +331,18 @@ class NativeModel(LocalModel):
                         raise RuntimeNotReady("startup_failed")
         return True
 
+    def _check_listener(self, deadline, *, starting):
+        # A local socket can disappear between ownership and the first health
+        # handshake. Retry only connection setup, on the same child and clock.
+        for attempt in range(3):
+            check_interruption(self, deadline)
+            try:
+                return self._ready(deadline, starting=starting)
+            except (ConnectionRefusedError, ConnectionResetError, ConnectionAbortedError):
+                if attempt == 2 or self.proc is None or self.proc.poll() is not None:
+                    raise
+                sleep(.08)
+
     def ensure_ready(self):
         """One bounded start at most. A lost generation is never resubmitted."""
         with self._lock:
@@ -348,6 +361,7 @@ class NativeModel(LocalModel):
                     # Always sample again after hashing, immediately before spawn.
                     if self._verify is not None and not self._memory_ok(False):
                         raise RuntimeNotReady("memory_exhausted")
+                    self.startup_progress("Verifying local Qwen model and engine…")
                     self.verification_failed = False
                     try:
                         if not self.gguf.is_file():
@@ -366,13 +380,14 @@ class NativeModel(LocalModel):
                     raise RuntimeNotReady("memory_exhausted")
                 check_interruption(self, deadline)
                 if resident:
-                    if self._ready(min(deadline, monotonic() + 2), starting=False):
+                    if self._check_listener(min(deadline, monotonic() + 2), starting=False):
                         return "ready"
                     raise RuntimeNotReady("startup_failed")
+                self.startup_progress("Loading local Qwen and checking the connection…")
                 self._launch()
                 while self.proc.poll() is None:
                     check_interruption(self, deadline)
-                    if self._ready(deadline, starting=True):
+                    if self._check_listener(deadline, starting=True):
                         self._stats["startup_s"] = round(monotonic() - start, 4)
                         return "ready"
                     sleep(.05)
