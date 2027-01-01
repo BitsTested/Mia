@@ -205,7 +205,10 @@ def main():
         (root / "scratch").touch()
         for phase in ("install", "candidate", "restored"):
             subprocess.run([sys.executable, "-I", "-B", Path(__file__).resolve(), phase], cwd=app,
-                           env={"HOME": str(root / "home"), "TMPDIR": str(root), "PATH": os.defpath, "MIA_VERIFY_LIVE":str(int(LIVE))},
+                           env={**{k:v for k,v in os.environ.items() if LIVE and k.upper() in
+                                    {"HTTPS_PROXY","HTTP_PROXY","NO_PROXY","SSL_CERT_FILE","SSL_CERT_DIR"}},
+                                "HOME": str(root / "home"), "TMPDIR": str(root), "PATH": os.defpath,
+                                "MIA_VERIFY_LIVE":str(int(LIVE))},
                            stdout=sys.stderr, check=True)
             results[phase] = json.loads((root / (phase + ".json")).read_text())
     print(json.dumps(results, indent=2, ensure_ascii=False))

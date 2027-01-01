@@ -1,0 +1,51 @@
+{
+  "live": true,
+  "workflow": "7fede4d709912737666bad003018309c29f39bae",
+  "prior": "706f065242d0b6b0df25dc893f1983d2511f331a",
+  "installed": "fab52cee18ac96adcc41f28c540f0e7f09e33d1b",
+  "application_tree": "69a49a03a2b85e15a6dee6cfafb4263994fe9973",
+  "updater_archive": "8f0b6d04c6c09e47af52839082e55bb00fe296edc6da4361820455ae1f917424",
+  "files": 134,
+  "check_updates": true,
+  "native_selection_reused": true,
+  "owner_en": true,
+  "guest_es": true,
+  "bilingual_recall": true,
+  "shared_memory": true,
+  "app_rollback": true,
+  "native_reply": {
+    "ack": true,
+    "question": "¿Por qué flota el hielo en el agua?",
+    "answer": "Porque el hielo es menos denso que el agua líquida, y eso hace que flote. Cuando el agua se congela, sus moléculas se ordenan en una estructura que la hace más voluminosa, por eso pesa menos por unidad de volumen.",
+    "runtime": {
+      "engine": "llama.cpp-b13171",
+      "runtime_verified_owned": true,
+      "requested_vulkan": false,
+      "available_ram_bytes": 11330732032,
+      "os_visible_ram_bytes": 17174360064,
+      "installed_ram_bytes": 17179869184,
+      "available_commit_bytes": 16990728192,
+      "external_power": true,
+      "battery_percent": null,
+      "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "runner_generation": 1,
+      "runner_threads": 4,
+      "runner_batch": 512,
+      "kv_cache_type": "f16",
+      "resident_models_count": 1,
+      "backend": "cpu",
+      "allocation": {
+        "placement": "cpu",
+        "context_length": 2048
+      },
+      "native_requests": 1,
+      "native_startup_s": 4.75
+    },
+    "first_visible_s": 9.582365699999968
+  },
+  "observed_live_urls": [
+    "https://codeload.github.com/BitsTested/Mia/zip/fab52cee18ac96adcc41f28c540f0e7f09e33d1b",
+    "https://api.github.com/repos/BitsTested/Mia/commits/v0.9.8",
+    "https://api.github.com/repos/BitsTested/Mia/releases?per_page=100&page=1"
+  ]
+}

@@ -1,3 +1,11 @@
+# MIA 0.9.8 · Memory, bilingual speech and device awareness · 1 January 2027 UTC
+
+[Public owner alpha](https://github.com/BitsTested/Mia/releases/tag/v0.9.8) · [Upgrade, evidence, limitations and physical checklist](https://github.com/BitsTested/Mia/blob/mia/098-development/docs/roadmaps/098_PUBLIC_ALPHA.md)
+
+Application `fab52cee18ac96adcc41f28c540f0e7f09e33d1b` from `7c1ae15e71e2265c21828e26cc05035854b79ad5`. Continue from **mia/098-development**. The next evidence should come from testing on the standard white Xbox Ally. Check the inherited microphone preference, restart recall, short and mixed speech, first response under pressure, Windows location and touch input. Use only owner-approved, redacted diagnostics. Earlier records below are historical.
+
+---
+
 # MIA 0.9.7 · Public experimental owner alpha · 31 December 2026 UTC
 
 The Director authorized personal alpha playtesting. [Published release](https://github.com/BitsTested/Mia/releases/tag/v0.9.7) · [Installation, evidence, limitations and rollback](roadmaps/097_PUBLIC_ALPHA.md). The release tag points to the application projection `706f065` of frozen source `d05aa15`. Keep the release and 0.9.6 recovery path intact. The next milestone is the Director’s physical feedback on the standard Xbox Ally. The earlier hold and pending statuses below are historical. No further version work is authorized.

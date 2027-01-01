@@ -1,0 +1,242 @@
+{
+  "checkpoint": "055a916d4feeed97945cacb1bd5d78b5fb085bfa",
+  "phase": "matched-097",
+  "version": "0.9.7",
+  "turns": [
+    {
+      "text": "Hi, how are you?",
+      "answer": "I'm good, thanks for asking. How about you?",
+      "requests": 1,
+      "seconds": 3.492788399999995,
+      "failure": null,
+      "first_text_s": 1.894
+    },
+    {
+      "text": "I, how are you doing?",
+      "answer": "I'm doing well, thanks for asking. How about you?",
+      "requests": 1,
+      "seconds": 2.1426007000000027,
+      "failure": null,
+      "first_text_s": 0.522
+    },
+    {
+      "text": "Give me one simple idea for a rainy afternoon.",
+      "answer": "Try making a warm cup of tea and reading a book by the window.",
+      "requests": 1,
+      "seconds": 3.3987824999999248,
+      "failure": null,
+      "first_text_s": 1.521
+    },
+    {
+      "text": "¿Cómo estás hoy?",
+      "answer": "Estoy bien, gracias. ¿Y tú cómo estás?",
+      "requests": 1,
+      "seconds": 2.3436399000000847,
+      "failure": null,
+      "first_text_s": 0.744
+    },
+    {
+      "text": "¿Por qué cambia de color el cielo al atardecer? Una frase.",
+      "answer": "El cielo cambia de color por la luz del sol que se refracta en las partículas de aire.",
+      "requests": 1,
+      "seconds": 6.007690600000046,
+      "failure": null,
+      "first_text_s": 2.824
+    },
+    {
+      "text": "Name a small instrument I could learn on a trip.",
+      "answer": "A small instrument you could learn on a trip is the ukulele.",
+      "requests": 1,
+      "seconds": 5.115096300000005,
+      "failure": null,
+      "first_text_s": 3.153
+    }
+  ],
+  "speech": [
+    {
+      "reference": "Hi, how are you doing?",
+      "language": "en",
+      "review": {
+        "original": "Hi, how are you doing?",
+        "recognition_retry": false,
+        "suggestion": "Hi, how are you doing?",
+        "uncertain": [
+          "Hi,"
+        ],
+        "question_option": null,
+        "language": "en",
+        "language_probability": 0.9289550185203552,
+        "model_suggested": false,
+        "interface_suggested": false,
+        "transcription_ready_ms": 1213.752799999952
+      },
+      "ready_s": 2.7375654999999597,
+      "wav_sha256": "c3261c9b298071943851c4f62cb7a4701492831aa40482e4db53709782948b77",
+      "synthesis_s": 2.6707732999999507,
+      "timing": {
+        "input": "voice",
+        "submission_to_worker_ms": 0.0,
+        "asr_passes_ms": [
+          1211.693
+        ],
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "asr_model_cold": true,
+        "asr_init_ms": 1523.679,
+        "record_return_ms": 1523.798,
+        "record_total_ms": 0.003,
+        "asr_mode": "auto",
+        "unsupported_language_decode_skipped": false,
+        "asr_setup_vad_ms": 889.808,
+        "asr_decode_ms": 321.8,
+        "asr_total_ms": 1212.395,
+        "asr_result_language": "en",
+        "asr_retry": false,
+        "transcript_suggestion_ms": 0.757,
+        "repair_policy": "review_first",
+        "repair_deferred": true,
+        "transcript_repair_ms": 0.0,
+        "review_backend_ready_ms": 2737.554
+      }
+    },
+    {
+      "reference": "¿Cómo te llamas?",
+      "language": "es",
+      "review": {
+        "original": "como te llamas",
+        "recognition_retry": false,
+        "suggestion": "como te llamas",
+        "uncertain": [
+          "como"
+        ],
+        "question_option": null,
+        "language": "es",
+        "language_probability": 0.9090031385421753,
+        "model_suggested": false,
+        "interface_suggested": false,
+        "transcription_ready_ms": 1142.1583000000055
+      },
+      "ready_s": 1.142348200000015,
+      "wav_sha256": "5684ce4fe5f3935d94def77554ff652e968efe47c7ef1b21e92a370d3c9d7a04",
+      "synthesis_s": 0.9828493999999637,
+      "timing": {
+        "input": "voice",
+        "submission_to_worker_ms": 0.0,
+        "asr_passes_ms": [
+          1141.224
+        ],
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "asr_model_cold": false,
+        "asr_init_ms": 0.001,
+        "record_return_ms": 0.176,
+        "record_total_ms": 0.002,
+        "asr_mode": "auto",
+        "unsupported_language_decode_skipped": false,
+        "asr_setup_vad_ms": 837.94,
+        "asr_decode_ms": 303.124,
+        "asr_total_ms": 1141.45,
+        "asr_result_language": "es",
+        "asr_retry": false,
+        "transcript_suggestion_ms": 0.193,
+        "repair_policy": "review_first",
+        "repair_deferred": true,
+        "transcript_repair_ms": 0.0,
+        "review_backend_ready_ms": 1141.863
+      }
+    },
+    {
+      "reference": "What time is it?",
+      "language": "en",
+      "review": {
+        "original": "What time is it?",
+        "recognition_retry": false,
+        "suggestion": "What time is it?",
+        "uncertain": [],
+        "question_option": null,
+        "language": "en",
+        "language_probability": 0.5813808441162109,
+        "model_suggested": false,
+        "interface_suggested": false,
+        "transcription_ready_ms": 1109.403000000043
+      },
+      "ready_s": 1.1095435000000862,
+      "wav_sha256": "a5d96193268c567a12799307d0bc7411f323b1c2e4f45893f3bab8c6df6d9812",
+      "synthesis_s": 0.5002233999999817,
+      "timing": {
+        "input": "voice",
+        "submission_to_worker_ms": 0.0,
+        "asr_passes_ms": [
+          1108.307
+        ],
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "asr_model_cold": false,
+        "asr_init_ms": 0.0,
+        "record_return_ms": 0.129,
+        "record_total_ms": 0.001,
+        "asr_mode": "auto",
+        "unsupported_language_decode_skipped": false,
+        "asr_setup_vad_ms": 819.555,
+        "asr_decode_ms": 288.695,
+        "asr_total_ms": 1109.206,
+        "asr_result_language": "en",
+        "asr_retry": false,
+        "transcript_suggestion_ms": 0.16,
+        "repair_policy": "review_first",
+        "repair_deferred": false,
+        "transcript_repair_ms": 0.0,
+        "review_backend_ready_ms": 1109.533
+      }
+    },
+    {
+      "reference": "¿Qué día es hoy?",
+      "language": "es",
+      "review": {
+        "original": "¿Qué día es hoy?",
+        "recognition_retry": false,
+        "suggestion": "¿Qué día es hoy?",
+        "uncertain": [
+          "¿Qué"
+        ],
+        "question_option": null,
+        "language": "es",
+        "language_probability": 0.9028207659721375,
+        "model_suggested": false,
+        "interface_suggested": false,
+        "transcription_ready_ms": 1235.3497999999945
+      },
+      "ready_s": 1.2355012000000443,
+      "wav_sha256": "3f67ecd1cf6d58c5ec5f11ce9d83b76ec57d1247002225674053c25769a79640",
+      "synthesis_s": 0.47802500000000236,
+      "timing": {
+        "input": "voice",
+        "submission_to_worker_ms": 0.0,
+        "asr_passes_ms": [
+          1234.245
+        ],
+        "repair_attempts": 0,
+        "first_audible_ms": null,
+        "asr_model_cold": false,
+        "asr_init_ms": 0.0,
+        "record_return_ms": 0.139,
+        "record_total_ms": 0.002,
+        "asr_mode": "auto",
+        "unsupported_language_decode_skipped": false,
+        "asr_setup_vad_ms": 914.871,
+        "asr_decode_ms": 319.31,
+        "asr_total_ms": 1234.458,
+        "asr_result_language": "es",
+        "asr_retry": false,
+        "transcript_suggestion_ms": 0.197,
+        "repair_policy": "review_first",
+        "repair_deferred": true,
+        "transcript_repair_ms": 0.0,
+        "review_backend_ready_ms": 1235.485
+      }
+    }
+  ],
+  "audible_s": null,
+  "initialize_s": 1.729911500000071,
+  "starts": 1
+}
