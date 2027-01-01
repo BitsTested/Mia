@@ -119,8 +119,8 @@ def route(awareness, natural, n, language, *, owner=False):
     if re.fullmatch(r"(?:what (?:appointments|meetings) do i have|do i have (?:any )?(?:appointments|meetings)|"
                     r"que (?:citas|reuniones) tengo|tengo (?:citas|reuniones))(?: today| tomorrow| hoy| manana)?",n):
         if "tengo" in n:
-            return "es", "Puedo consultar el calendario local, pero no tengo acceso a tus citas personales."
-        return "en", "I can check the system calendar, but I don't have access to your personal appointments."
+            return "es", "Puedo consultar el calendario local, pero no tengo acceso a tu calendario personal ni a tus citas."
+        return "en", "I can check the system calendar, but I don't have access to your personal calendar or appointments."
     if not re.search(r"\b(?:location|city|where|ubicacion|ciudad|donde|estoy en|i am in|i'm in)\b",n):
         return None
     set_city = re.fullmatch(r"(?:(?P<en>(?:please )?(?:remember|save|update|change|set) (?:that )?(?:(?:my|our) (?:current )?(?:location|city) (?:is|to)|i am in|i'm in))|"
