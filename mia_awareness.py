@@ -276,6 +276,7 @@ class Awareness:
         self.host = None
         self.render_state = None
         self.last_completed_activity = None
+        self.db.execute("CREATE TABLE IF NOT EXISTS location_sample (id INTEGER PRIMARY KEY CHECK(id=1), mode TEXT NOT NULL, source TEXT, value TEXT, stamp TEXT)")
         self.db.execute("CREATE TABLE IF NOT EXISTS host_location (id INTEGER PRIMARY KEY CHECK(id=1), city TEXT NOT NULL, reported_at TEXT NOT NULL)")
         self.last_answer = None
         self.db.execute("""CREATE TABLE IF NOT EXISTS answer_feedback(
@@ -359,11 +360,13 @@ class Awareness:
             raise ValueError("Enter a city or city and region, not an address or coordinates.")
         timestamp=datetime.now().astimezone().isoformat(timespec="seconds")
         with self.db:
+            self.db.execute("DELETE FROM location_sample")
             self.db.execute("INSERT INTO host_location VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET city=excluded.city,reported_at=excluded.reported_at",(city,timestamp))
         return self.location()
 
     def clear_location(self):
         with self.db:
+            self.db.execute("DELETE FROM location_sample")
             self.db.execute("DELETE FROM host_location")
 
     def observe_input(self, mode):
@@ -501,10 +504,14 @@ _LOCAL_READS = tuple((kind, lang, re.compile(pattern)) for kind, en, es in (
              r"what (?:are|do) you run(?:ning)? on",
      r"(?:en )?que (?:dispositivo|procesador|cpu|equipo|computadora|sistema operativo|consola) "
      r"(?:tengo|tienes|usas|usamos|estoy usando|estas(?: usando)?|funcionas|es este)"),
-    ("file", r"(?:(?:can|could|will) you |how (?:can|do) (?:i|you) )?(?:read|open|summarize|access) "
-             r"(?:(?:a|my|this|the|that|your|some|all my) )?(?:local |selected )?(?:text )?files?(?: for me| on my computer)?",
-     r"(?:(?:como )?(?:puedes|podrias|puedo) (?:acceder a |leer(?:me)? |abrir |resumir )|lee(?:me)? |abre |resume )"
-     r"(?:(?:el|mi|mis|los|un|este|estos|todos mis) )?archivos?(?: de texto| local| locales| seleccionado)?"),
+    ("file", r"(?:(?:can|could|will|would) you |how (?:can|do) (?:i|you) )?"
+             r"(?:read|open|summarize|access|browse|search(?: for)?|find|locate|list|show me) "
+             r"(?:(?:a|my|this|the|that|your|some|all my) )?(?:local |selected )?(?:text )?"
+             r"(?:files?|documents?|folders?|directories|directory|drives?)(?: for me| on my computer| by name)?",
+     r"(?:(?:como )?(?:puedes|podrias|puedo) (?:acceder a|leer(?:me)?|abrir|resumir|buscar|encontrar|explorar|mostrar(?:me)?)|"
+     r"lee(?:me)?|abre|resume|busca|encuentra|explora|muestra(?:me)?) "
+     r"(?:(?:el|la|mi|mis|los|las|una?|este|estos|esta|estas|tod[oa]s mis) )?"
+     r"(?:archivos?|documentos?|carpetas?|directorios?|unidad(?:es)?|discos?)(?: de texto| local(?:es)?| seleccionad[oa]s?| por nombre)?"),
 ) for lang, pattern in (("en", en), ("es", es)))
 
 
