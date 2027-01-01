@@ -1,11 +1,11 @@
-"""Linux-only offline application transaction with synthetic profiles, never a live installer.
+"""Linux-only offline or live application transaction with synthetic profiles, never a live installer.
 
 Run python -I -B qa/recovery098/upgrade.py > qa/recovery098/upgrade.json
 with the published 0.9.7 application ZIP (097.zip), its extracted Mia-<commit>
 tree and the locally built build/{application.zip,package-report.json}
-in /dev/shm/dev098. Each application version starts in a fresh Python process.
+in /dev/shm/dev098. MIA_VERIFY_LIVE=1 additionally checks the live updater. Each application version starts in a fresh Python process.
 """
-from contextlib import closing
+from contextlib import closing, nullcontext
 from hashlib import sha256
 import json
 import os
@@ -23,6 +23,7 @@ OLD = "706f065242d0b6b0df25dc893f1983d2511f331a"
 OLD_SHA = "30c308db162b39b479f90b847327bc31cd74798f8fe12440c5e691c18a01c684"
 PACKAGE = BASE / "build"
 GENERATION = "1" * 32
+LIVE = os.getenv("MIA_VERIFY_LIVE") == "1"
 
 
 def contents(archive, commit, expected):
@@ -135,7 +136,11 @@ def run_phase(phase, info, old, new):
             assert len(data) == info["archive_bytes"] <= limit
             return data
 
-        with patch.object(maintenance, "request_bytes", local_download):
+        with (nullcontext() if LIVE else patch.object(maintenance, "request_bytes", local_download)):
+            if LIVE:
+                release_offer = release.check_release(app)
+                assert release_offer == release.Release("0.9.8",commit,info["projection_tree"]), release_offer
+                receipt["live_feed"]=vars(release_offer)
             try:
                 release.install_release(app, release.Release("0.9.8", commit, "0" * 40))
             except ValueError as exc:
@@ -145,7 +150,7 @@ def run_phase(phase, info, old, new):
                 raise AssertionError("Wrong Git tree accepted")
             check_files(OLD, old)
             assert not update.rollback_available(app) and profile_state(home) == state
-            approved = release.Release("0.9.8", commit, info["projection_tree"])
+            approved = release_offer if LIVE else release.Release("0.9.8", commit, info["projection_tree"])
             assert release.install_release(app, approved)
             assert not release.install_release(app, approved)
         check_files(commit, new)
@@ -174,7 +179,13 @@ def main():
         def offline(event, args):
             if event == "socket.connect":
                 raise PermissionError("Offline transaction")
-        sys.addaudithook(offline)
+        if LIVE and sys.argv[1]=="install":
+            def audit(event,args):
+                if event=="urllib.Request":
+                    print("GET",args[0], file=sys.stderr)
+            sys.addaudithook(audit)
+        else:
+            sys.addaudithook(offline)
         assert sys.argv[1] in ("install", "candidate", "restored")
         run_phase(sys.argv[1], info, old, new)
         return
@@ -185,6 +196,8 @@ def main():
                "candidate_commit": info["projection_commit"], "candidate_sha256": info["archive_sha256"],
                "assets_unchanged": sum(path.startswith("assets/") for path in old),
                "scope": "Linux local ZIP and synthetic native selection. No public feed, Windows dependency setup, engine launch, speech or playback."}
+    if LIVE:
+        results["scope"] = "Published 0.9.7 feed and download, synthetic profiles and engine receipt. No Windows, engine or microphone."
     with TemporaryDirectory(prefix="upgrade-", dir=BASE) as temporary:
         root = Path(temporary)
         app = shutil.copytree(source, root / "app")
@@ -192,7 +205,7 @@ def main():
         (root / "scratch").touch()
         for phase in ("install", "candidate", "restored"):
             subprocess.run([sys.executable, "-I", "-B", Path(__file__).resolve(), phase], cwd=app,
-                           env={"HOME": str(root / "home"), "TMPDIR": str(root), "PATH": os.defpath},
+                           env={"HOME": str(root / "home"), "TMPDIR": str(root), "PATH": os.defpath, "MIA_VERIFY_LIVE":str(int(LIVE))},
                            stdout=sys.stderr, check=True)
             results[phase] = json.loads((root / (phase + ".json")).read_text())
     print(json.dumps(results, indent=2, ensure_ascii=False))
