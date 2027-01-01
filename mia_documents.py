@@ -144,6 +144,15 @@ def _drives():
             if mask & (1 << i) and _fixed(Path(letter + ":/").anchor)]
 
 
+def _metadata(item):
+    info = item.stat(follow_symlinks=False)
+    # Windows DirEntry.stat can omit the link count. Query that one file's
+    # metadata without following links; never interpret a zero as a safe count.
+    if stat.S_ISREG(info.st_mode) and info.st_nlink == 0:
+        return os.lstat(item.path)
+    return info
+
+
 def browse(root, folder, query="", *, broad=False, stop=None):
     """List one directory or search names beneath it. Never open or index file contents."""
     root, folder = Path(root), Path(folder)
@@ -175,7 +184,7 @@ def browse(root, folder, query="", *, broad=False, stop=None):
                     if not _allowed(item.name):
                         continue
                     try:
-                        info = item.stat(follow_symlinks=False)
+                        info = _metadata(item)
                     except OSError:
                         continue
                     directory = stat.S_ISDIR(info.st_mode)

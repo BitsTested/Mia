@@ -51,6 +51,15 @@ class Documents(TestCase):
             self.assertEqual(docs.browse(self.root, self.nested)[0], [(self.note, False)])
         self.assertEqual(docs.read_document(self.note), "El color es azul.")
 
+    def test_windows_directory_entries_can_omit_link_counts(self):
+        def windows_stat(*, follow_symlinks):
+            self.assertFalse(follow_symlinks)
+            return SimpleNamespace(st_mode=stat.S_IFREG, st_nlink=0)
+        entry = SimpleNamespace(path=self.note, stat=windows_stat)
+        self.assertTrue(docs._ordinary(docs._metadata(entry), False))
+        os.link(self.note, self.root / "second-link.md")
+        self.assertFalse(docs._ordinary(docs._metadata(entry), False))
+
     def test_no_search_outside_grant_without_another_selection(self):
         drive = Path(self.root.anchor)
         for root, path in ((drive, drive), (self.root, self.folder), (self.root, self.root / "..")):
