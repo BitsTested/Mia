@@ -1,4 +1,5 @@
 """Synthetic scaled key geometry, using the real gesture decoder and pointer handlers."""
+import sys
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock, patch
@@ -19,6 +20,14 @@ class Key:
 
 class TouchRelease(TestCase):
     def setUp(self):
+        # The headless system Python in the Linux cognitive job has no Tk.
+        # These fake widgets only use its exception type for grab handling.
+        try:
+            import tkinter
+        except ModuleNotFoundError:
+            tk = patch.dict(sys.modules, tkinter=SimpleNamespace(TclError=type("TclError",(Exception,),{})))
+            tk.start()
+            self.addCleanup(tk.stop)
         self.keys = {ch: Key(col, row)
                      for row, chars in enumerate(("qwertyuiop", "asdfghjklñ", "zxcvbnm,.?"))
                      for col, ch in enumerate(chars)}
