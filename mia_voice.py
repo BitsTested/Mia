@@ -434,9 +434,25 @@ def _prepare_onset(audio):
     return np.pad(audio, (padding * 16, 0)) if padding else audio
 
 
+def _possible_language_change(info):
+    """Flag uncertain recordings or competing English and Spanish evidence.
+
+    A dominant first clause can win the whole window while the other language
+    is still plausible. Scores nominate a pause for checking, never a split
+    or a language override on their own.
+    """
+    if info is None or info.language_probability < .5:
+        return True
+    if info.language not in ("en", "es") or info.language_probability > .9:
+        return False
+    other = "es" if info.language == "en" else "en"
+    return any(code == other and score >= .1 for code, score in
+               (getattr(info, "all_language_probs", None) or ()))
+
+
 def _clause_break(audio):
     """One clear pause with speech on both sides, in short 16 kHz captures only."""
-    if getattr(audio, "ndim", None) != 1 or not 24000 <= len(audio) <= 5 * 16000:
+    if getattr(audio, "ndim", None) != 1 or not 24000 <= len(audio) <= 10 * 16000:
         return None
     import numpy as np
     if not isinstance(audio, np.ndarray) or audio.dtype != np.float32:
@@ -446,11 +462,16 @@ def _clause_break(audio):
     if not np.isfinite(rms).all():
         return None
     active = np.flatnonzero(rms >= MIN_RMS)
-    gaps = np.flatnonzero(np.diff(active) > 25)  # 500 ms of quiet
-    if len(gaps) != 1:
+    # Ignore edge noise. With multiple internal pauses, only consider a
+    # clearly dominant break. Never drop samples or decode a third clause.
+    durations = np.diff(active)
+    gaps = [int(i) for i in np.flatnonzero(durations > 25)
+            if min(i + 1, len(active) - i - 1) >= 16]
+    if not gaps:
         return None
-    i = int(gaps[0])
-    if min(i + 1, len(active) - i - 1) < 16:
+    gaps.sort(key=durations.__getitem__, reverse=True)
+    i = gaps[0]
+    if len(gaps) > 1 and durations[i] < 2 * durations[gaps[1]]:
         return None
     return int(active[i] + 1 + active[i + 1]) * 160
 
@@ -585,7 +606,7 @@ class LocalSpeech:
         # to avoid two extra encodes for an ordinary monolingual pause.
         split = None
         if (decoder is not None and supported_only and language == "auto"
-                and (info is None or info.language_probability < .5)):
+                and _possible_language_change(info)):
             split = _clause_break(audio)
         if split is not None:
             # Whisper detects one language per window. Keep both clauses
