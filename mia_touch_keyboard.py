@@ -173,6 +173,30 @@ def key_at_position(keys, x, y):
     return None
 
 
+def _letter_gutter(keys, x, y):
+    """Bridge only the 2px padding between adjacent letters, never an outside edge."""
+    sides = {}
+    for key, char in keys.items():
+        if not char.isalpha():
+            continue
+        left, top = key.winfo_rootx(), key.winfo_rooty()
+        right, bottom = left + key.winfo_width(), top + key.winfo_height()
+        if top <= y < bottom:
+            if right <= x < right + 2:
+                sides["left"] = char
+            elif left - 2 <= x < left:
+                sides["right"] = char
+        if left <= x < right:
+            if bottom <= y < bottom + 2:
+                sides["above"] = char
+            elif top - 2 <= y < top:
+                sides["below"] = char
+    for first, second in (("left", "right"), ("above", "below")):
+        if first in sides and second in sides:
+            return sides[first], sides[second]
+    return ()
+
+
 CONTROLLER_HINT = "A: select • B: backspace • X: space • Y: hide\nLB/RB: cursor • D-pad/stick: keys"
 
 
@@ -690,10 +714,19 @@ class TouchKeyboard:
         target=key_at_position(self.key_chars,event.x_root,event.y_root)
         self.cancel_pointer()
         self.refresh_clipboard()
-        if not self.can_edit() or target is None:return "break"
-        if pressed is target and (not points or max(hypot(p[0]-points[0][0],p[1]-points[0][1]) for p in points)<.48):
+        if not self.can_edit():return "break"
+        # Measure peak motion in key pitches. A swipe that returns to its start
+        # must not become a tap. Preserve the original key on slight letter drift.
+        travel=max((hypot(x-points[0][0],y-points[0][1]) for x,y in points),default=0)
+        gutter=_letter_gutter(self.key_chars,event.x_root,event.y_root) if target is None else ()
+        letters=self.key_chars[pressed].isalpha() and (gutter or self.key_chars.get(target,"").isalpha())
+        if (pressed is target and travel<.48) or (letters and travel<.18):
             self.put(self.key_chars[pressed])
-        elif self.key_chars[pressed].isalpha() and self.key_chars[target].isalpha():
+        elif letters:
+            # A finger lifted between letters can otherwise select the adjacent
+            # word. Anchor only to a bordering letter actually crossed.
+            if trace[-1] in gutter and trace[-1] in self.gesture_decoder.centers:
+                points[-1]=self.gesture_decoder.centers[trace[-1]]
             ranked=self.gesture_decoder.rank(points,self.gesture_language)
             words=[w for w,g in ranked]
             if not words:
