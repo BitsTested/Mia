@@ -1401,7 +1401,7 @@ class CognitiveMind(Mind):
             return self.say("Give me 1–1,000 characters of ordinary text.",
                             "Dame entre 1 y 1.000 caracteres de texto normal.")
         fact = interpret_fact(text)
-        personal = re.match(r"^(?:i|my|yo|mi|mis|me|soy|we|our|nosotros|nuestro)\b", memory_key(text))
+        personal = re.search(r"\b(?:i|my|yo|mi|mis|me|soy|we|our|nosotros|nuestro|llamame)\b", memory_key(text))
         if not remove and (personal or fact.actor == "speaker" or fact.subject in {"operator","third_party"} or fact.subject.startswith("person:")):
             return self.say("Keep personal or ambiguous statements in a private profile. For a shared creator fact, name the collaborators explicitly.",
                             "Guarda los datos personales o ambiguos en un perfil privado. Para compartir un dato sobre mis creadores, nómbralos explícitamente.")
@@ -2310,7 +2310,12 @@ class CognitiveMind(Mind):
                 return self.say("Okay, I didn't save anything.", "De acuerdo, no guardé nada.")
             if re.match(r"^(?:please )?(?:(?:do not|don't|dont|never)\s+(?:save|remember|memorize|store)|no\s+(?:guardes|recuerdes|memorices)|nunca\s+(?:guardes|recuerdes|memorices))\b", n):
                 return self.say("Okay, I didn't save anything.", "De acuerdo, no guardé nada.")
-            other_command = re.match(r"^(?:remember for everyone that|recuerda para todos que|forget|olvida|replace the memory|reemplaza el recuerdo)\b", n)
+            # A new save command selects its own destination. A prior bare
+            # request must never promote the entire command into shared data.
+            other_command = re.match(
+                r"^(?:please |can you |could you |would you |por favor |puedes )?"
+                r"(?:remember|memorize|save|commit|recuerda|memoriza|guarda|forget|olvida|"
+                r"replace the memory|reemplaza el recuerdo)\b", n)
             incidental = re.search(r"\b(?:memorize this|remember this|memoriza esto|recuerda esto|hard memorize)\b", n)
             question_like = re.match(r"^(?:what|why|when|where|who|how|can you|could you|would you|do you|did you|is it|que|cual|cuando|donde|quien|como|puedes|podrias)\b", n)
             if not natural.startswith("/") and not natural.endswith("?") and not other_command and not incidental and not question_like and not requested_language(natural) and n not in ("new chat", "start a new chat", "nueva conversacion", "hello", "hi", "hola", "thanks", "gracias"):

@@ -161,6 +161,19 @@ class ProfileMemory(TestCase):
         self.ask("Yes", "Okay.")
         self.assertEqual(len(self.saved()), 1)
 
+    def test_new_private_request_cannot_inherit_pending_shared_scope(self):
+        self.local("Save this to general memory")
+        self.local("Remember that my name is Sky Blue.")
+        self.local("Guarda esto en la memoria general")
+        self.local("Recuerda que mi color favorito es verde.")
+        self.assertIn("private profile", self.local("Save this to general memory: Call me Skye."))
+        self.restart()
+        self.assertIn("Sky Blue", self.local("Who am I?"))
+        self.assertIn("green", self.local("What is my favorite color?"))
+        self.ui.create_profile("Fixture guest")
+        self.assertEqual(self.ui.mind.shared.records(None), [])
+        self.assertNotIn("Sky Blue", self.local("Show general memory"))
+
     def test_failed_metadata_write_cannot_commit_on_next_turn(self):
         with patch.object(self.ui.mind.memory_metadata, "save", side_effect=sqlite3.OperationalError):
             with self.assertRaises(sqlite3.OperationalError):
